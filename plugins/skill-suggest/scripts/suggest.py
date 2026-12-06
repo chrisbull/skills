@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+sys.dont_write_bytecode = True  # never write __pycache__ into the installed plugin
 import build_index as bi  # noqa: E402
 
 # Defaults; $SKILL_CATALOG_DIR/config.toml [suggest] overrides low/high/ratio/max_candidates/norm_k.
