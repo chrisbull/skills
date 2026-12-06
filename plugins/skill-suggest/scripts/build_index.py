@@ -282,7 +282,8 @@ def compile_index(cdir, warn=None):
             "not_for": _as_list(e.get("not_for")),
             "tags": _as_list(e.get("tags")),
             "locked": bool(e.get("locked", False)),
-            "suggest": bool(e.get("suggest", True)),  # false: catalogued but never suggested
+            "suggest": bool(e.get("suggest", True)),
+            "t1": sorted({tk[0] for tk in (tokenize(p) for p in _as_list(e.get("triggers"))) if len(tk) == 1}),  # one-word triggers  # false: catalogued but never suggested
             "file": e["_file"],
             "w": weights,
             "neg": _negatives(e, bag),

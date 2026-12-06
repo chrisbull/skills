@@ -129,7 +129,7 @@ LANG_GATES = [
     ({"godot", "gdscript"}, {"godot", "gdscript"}),
 ]
 LANG_PENALTY = 0.35   # score multiplier for a gated entry whose language isn't in the prompt
-SHORT_N = 3           # prompts with fewer content words get a proportionally lower norm_k
+SHORT_N = 4           # prompts with fewer content words get a proportionally lower norm_k
 _RAWWORD = re.compile(r"[a-z0-9+#.]+")
 
 
@@ -170,7 +170,8 @@ def rank(index, prompt, norm_k=NORM_K):
         matched = [t for t in q if t in w]
         if not matched:
             continue
-        if not any("_" in t for t in matched) and len(matched) < MIN_EVIDENCE:
+        if (not any("_" in t for t in matched) and len(matched) < MIN_EVIDENCE
+                and not set(matched) & set(e.get("t1", []))):
             continue  # one shared word ("install", "theme") is not evidence
         raw = sum(w[t] for t in matched)
         penalty = 0.0
