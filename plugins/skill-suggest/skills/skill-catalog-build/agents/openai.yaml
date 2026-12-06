@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill Catalog Build"
+  short_description: "Generate or refresh the skill-suggest catalog from installed skills"
+policy:
+  allow_implicit_invocation: false

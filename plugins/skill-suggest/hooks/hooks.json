@@ -1,0 +1,16 @@
+{
+  "description": "On every prompt, suggest hidden catalog skills that fit it (one clear match: use it; several: ask the user).",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/suggest.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

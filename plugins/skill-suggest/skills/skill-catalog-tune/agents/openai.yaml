@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill Catalog Tune"
+  short_description: "Report on skill-suggest, test prompts, fix catalog entries and thresholds"
+policy:
+  allow_implicit_invocation: false

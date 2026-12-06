@@ -28,6 +28,18 @@
         "model-routing",
         "claude-projects"
       ]
+    },
+    {
+      "name": "skill-suggest",
+      "source": "./plugins/skill-suggest",
+      "description": "Make hidden skills discoverable: a tunable skill catalog plus a prompt hook that suggests the skills that fit each request.",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "discovery",
+        "hooks",
+        "catalog"
+      ]
     }
   ]
 }

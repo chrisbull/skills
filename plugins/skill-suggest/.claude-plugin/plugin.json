@@ -1,0 +1,21 @@
+{
+  "name": "skill-suggest",
+  "version": "0.1.0",
+  "description": "Make hidden skills discoverable: a hand-tunable skill catalog plus a prompt hook that suggests the skills that fit each request, and asks you to pick when several do.",
+  "author": {
+    "name": "Chris Bull",
+    "url": "https://github.com/chrisbull"
+  },
+  "repository": "https://github.com/chrisbull/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "discovery",
+    "hooks",
+    "catalog"
+  ],
+  "skills": [
+    "./skills/skill-catalog-tune",
+    "./skills/skill-catalog-build"
+  ]
+}

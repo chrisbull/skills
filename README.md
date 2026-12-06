@@ -134,6 +134,7 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Model routing for Claude Projects. Route each task to a worker subagent on the right model and effort (Opus at low to xhigh, or Fable), then review the results.
+- **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
 
 ## Contributing
 
