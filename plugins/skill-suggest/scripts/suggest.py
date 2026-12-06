@@ -80,6 +80,46 @@ def config_from(index):
 
 # ---------------------------------------------------------------- scoring
 
+# Language/framework-specific skills only count when the prompt names that
+# language: "add TDD" shouldn't surface the Rust or Kotlin TDD skills.
+# key: words that mark an entry (in its id or name) -> words that unlock it in a prompt.
+LANG_GATES = [
+    ({"rust"}, {"rust", "cargo"}),
+    ({"go", "golang"}, {"go", "golang"}),
+    ({"cpp", "c++"}, {"cpp", "c++", "cmake"}),
+    ({"kotlin", "ktor"}, {"kotlin", "ktor", "android"}),
+    ({"java", "jpa", "mybatis", "springboot", "spring", "quarkus", "gradle"}, {"java", "spring", "springboot", "quarkus", "jpa", "gradle", "maven"}),
+    ({"python", "django", "fastapi", "pytorch"}, {"python", "django", "fastapi", "pytorch", "pip", "py"}),
+    ({"flutter", "dart"}, {"flutter", "dart"}),
+    ({"csharp", "dotnet", "fsharp"}, {"csharp", "c#", "dotnet", ".net", "fsharp", "f#"}),
+    ({"perl"}, {"perl"}),
+    ({"laravel", "php"}, {"laravel", "php"}),
+    ({"rails", "ruby"}, {"rails", "ruby"}),
+    ({"vue", "nuxt", "nuxt4"}, {"vue", "nuxt"}),
+    ({"angular"}, {"angular"}),
+    ({"godot", "gdscript"}, {"godot", "gdscript"}),
+]
+LANG_PENALTY = 0.35   # score multiplier for a gated entry whose language isn't in the prompt
+SHORT_N = 5           # prompts with fewer content words get a proportionally lower norm_k
+_RAWWORD = re.compile(r"[a-z0-9+#.]+")
+
+
+def _words(text):
+    return set(w.strip(".") for w in _RAWWORD.findall(text.lower()))
+
+
+def lang_gate(e):
+    """Unlock words for this entry, or None if it isn't language-specific."""
+    if "_gate" not in e:
+        ws = _words(e["id"].replace("_", " ").replace("-", " ").replace(":", " ")) | _words(e.get("name", ""))
+        unlock = set()
+        for marks, keys in LANG_GATES:
+            if ws & marks:
+                unlock |= keys
+        e["_gate"] = unlock or None
+    return e["_gate"]
+
+
 def query_tokens(prompt):
     toks = bi.tokenize(prompt[:MAX_PROMPT_CHARS])
     return set(toks) | set(bi.bigrams(toks))
@@ -90,6 +130,9 @@ def rank(index, prompt, norm_k=NORM_K):
     q = query_tokens(prompt)
     if not q:
         return []
+    words = _words(prompt[:MAX_PROMPT_CHARS])
+    n_content = len([t for t in q if "_" not in t])
+    k = norm_k * min(1.0, max(n_content, 1) / SHORT_N)
     out = []
     for e in index.get("entries", []):
         w = e["w"]
@@ -104,7 +147,10 @@ def rank(index, prompt, norm_k=NORM_K):
                 penalty += frac
         if penalty:
             raw *= max(0.2, 1.0 - NOT_FOR_PENALTY * penalty)
-        norm = raw / (raw + norm_k)
+        gate = lang_gate(e)
+        if gate and not (gate & words):
+            raw *= LANG_PENALTY
+        norm = raw / (raw + k)
         out.append((norm, raw, e, matched))
     out.sort(key=lambda r: (-r[0], r[2]["id"]))
     return out

@@ -55,6 +55,7 @@ what which who whom whose why how when where
 please pls hey hi thanks thank ok okay
 help want need like let lets get got go going make made use using
 up out over not no yes one two
+add app new thing stuff something
 """.split())
 
 _SPLIT = re.compile(r"[^a-z0-9]+")
