@@ -45,6 +45,8 @@ Default for "make it look better" on existing UI: ecc:make-interfaces-feel-bette
 | Feel better (`ecc:make-interfaces-feel-better`) | Polishing spacing, borders, shadows, hit areas and details on existing UI | `~/.claude/plugins/cache/skillshare-ecc-*/ecc/*/skills/make-interfaces-feel-better/SKILL.md` |
 | Antislop (`antislop`) | General anti-slop rules for any UI, page or user-facing text task | `~/.config/skillshare/skills/_anti-slop/skills/antislop/SKILL.md` |
 | Antislop UI (`antislop-ui`) | Color, layout, components and motion choices that avoid generic AI looks | `~/.config/skillshare/skills/_anti-slop/skills/antislop-ui/SKILL.md` |
+| Unslop UI (`unslop`) | Turn AI-looking UI into a designed interface with character | `~/.config/skillshare/skills/unslop/SKILL.md` |
+| Antislop human (`antislop-human`) | Contrast, keyboard, focus and interaction states for humans | `~/.config/skillshare/skills/_anti-slop/skills/antislop-human/SKILL.md` |
 | Antislop pixel (`antislop-pixel`) | Reproduce a web UI 1:1 from screenshots or extract a measured spec | `~/.config/skillshare/skills/_anti-slop/skills/antislop-pixel/SKILL.md` |
 | Antislop code (`antislop-code`) | Remove generic AI comments from code, keep useful ones | `~/.config/skillshare/skills/_anti-slop/skills/antislop-code/SKILL.md` |
 | Web design guidelines (`web-design-guidelines`) | "Review my UI" against Vercel's Web Interface Guidelines | `~/.config/skillshare/skills/_vercel-agent-skills/skills/web-design-guidelines/SKILL.md` |
@@ -98,7 +100,6 @@ Default for tokens from an existing codebase: ecc:design-system. For a new token
 | Banner design (`banner-design`) | Social, ad, hero or print banners | `~/.config/skillshare/skills/_nextlevelbuilder-ui-ux-pro-max-skill/cli/assets/skills/banner-design/SKILL.md` |
 | Slides (`slides`) | Strategic HTML presentations with charts and tokens; default for decks | `~/.config/skillshare/skills/_nextlevelbuilder-ui-ux-pro-max-skill/cli/assets/skills/slides/SKILL.md` |
 | Frontend slides (`ecc:frontend-slides`) | Animation-rich HTML slides, or converting PPTX to web | `~/.claude/plugins/cache/skillshare-ecc-*/ecc/*/skills/frontend-slides/SKILL.md` |
-| Video taste (`ecc:taste`) | Creative direction for music videos and short edits, not UI | `~/.claude/plugins/cache/skillshare-ecc-*/ecc/*/skills/taste/SKILL.md` |
 
 ## Diagrams
 

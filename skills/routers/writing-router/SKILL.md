@@ -46,9 +46,6 @@ Default for headlines, CTAs and de-AI-ing prose: antislop-copywriting. For a reu
 |---|---|---|
 | Antislop copy (`antislop-copywriting`) | Headlines, tone, CTAs; remove AI-sounding writing | `~/.config/skillshare/skills/_anti-slop/skills/antislop-copywriting/SKILL.md` |
 | Brand voice (`ecc:brand-voice`) | Build a voice profile from real writing and reuse it | `~/.claude/plugins/cache/skillshare-ecc-*/ecc/*/skills/brand-voice/SKILL.md` |
-| Antislop human (`antislop-human`) | Contrast, keyboard, focus and interaction states for humans | `~/.config/skillshare/skills/_anti-slop/skills/antislop-human/SKILL.md` |
-| Unslop UI (`unslop`) | Turn AI-looking UI into a designed interface with character | `~/.config/skillshare/skills/unslop/SKILL.md` |
-| AI slop cleaner (`omc:ai-slop-cleaner`) | Clean AI-generated code slop, deletion first, regression-safe | `~/.claude/plugins/cache/omc/oh-my-claudecode/*/skills/ai-slop-cleaner/SKILL.md` |
 
 ## Social & personal
 

@@ -186,6 +186,12 @@ for name, spec in config.items():
                 dirs.add(os.path.realpath(d))
     if active is not None:
         dirs &= active.get(name, set())
+    # Directory-source marketplaces (e.g. skillshare-managed ones) are read in
+    # place by Claude Code, not from the cache, so they're always filtered.
+    for g in spec.get("source_globs", []):
+        for d in glob.glob(os.path.expandvars(os.path.expanduser(g))):
+            if os.path.isdir(d):
+                dirs.add(os.path.realpath(d))
     summary = {"hidden": 0, "restored": 0, "foreign": 0}
     ran = 0
     for d in sorted(dirs):

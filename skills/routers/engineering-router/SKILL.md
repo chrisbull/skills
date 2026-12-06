@@ -91,6 +91,7 @@ Default for reviewing a change: ponytail-review; whole repo: ponytail-audit. Bef
 | Deprecation (`deprecation-and-migration`) | Removing old systems or migrating users off an API | `~/.config/skillshare/skills/_addyosmani/skills/deprecation-and-migration/SKILL.md` |
 | Principles (`omc:principles`) | Engineering principles for design, debugging and verification | `~/.claude/plugins/cache/omc/oh-my-claudecode/*/skills/principles/SKILL.md` |
 | Software factory (`software-factory`) | Vocabulary for designing a software factory's tasks and services | `~/.config/skillshare/skills/_mattpocock/skills/in-progress/software-factory/SKILL.md` |
+| AI slop cleaner (`omc:ai-slop-cleaner`) | Clean AI-generated code slop, deletion first, regression-safe | `~/.claude/plugins/cache/omc/oh-my-claudecode/*/skills/ai-slop-cleaner/SKILL.md` |
 
 ## Git, PRs & CI
 

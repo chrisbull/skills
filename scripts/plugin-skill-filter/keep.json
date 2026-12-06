@@ -13,7 +13,10 @@
         "configure-ecc"
       ],
       "keep_commands": [],
-      "keep_commands_matching_skills": false
+      "keep_commands_matching_skills": false,
+      "source_globs": [
+        "$HOME/.local/state/skillshare/plugins/*/skillshare-ecc-*/content"
+      ]
     },
     "oh-my-claudecode": {
       "cache_globs": [
