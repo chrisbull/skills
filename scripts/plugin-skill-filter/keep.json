@@ -1,0 +1,39 @@
+{
+  "plugins": {
+    "ecc": {
+      "cache_globs": [
+        "$HOME/.claude/plugins/cache/skillshare-ecc-*/ecc/*"
+      ],
+      "keep_skills": [
+        "deep-research",
+        "search-first",
+        "verification-loop",
+        "skill-stocktake",
+        "browser-qa",
+        "configure-ecc"
+      ],
+      "keep_commands": [],
+      "keep_commands_matching_skills": false
+    },
+    "oh-my-claudecode": {
+      "cache_globs": [
+        "$HOME/.claude/plugins/cache/omc/oh-my-claudecode/*",
+        "$HOME/.claude/plugins/cache/skillshare-oh-my-claudecode-*/oh-my-claudecode/*"
+      ],
+      "keep_skills": [
+        "omc-setup",
+        "omc-doctor",
+        "cancel",
+        "hud",
+        "autopilot",
+        "ralph",
+        "ralplan",
+        "team",
+        "deep-interview",
+        "ultragoal"
+      ],
+      "keep_commands": [],
+      "keep_commands_matching_skills": true
+    }
+  }
+}
