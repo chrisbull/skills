@@ -1,6 +1,6 @@
 {
   "name": "skill-suggest",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Make hidden skills discoverable: a hand-tunable skill catalog plus a prompt hook that suggests the skills that fit each request, and asks you to pick when several do.",
   "author": {
     "name": "Chris Bull",

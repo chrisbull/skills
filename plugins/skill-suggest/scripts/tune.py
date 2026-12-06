@@ -5,6 +5,8 @@
   python3 -I tune.py --days 7             report window
   python3 -I tune.py --test "prompt" ...  rank one or more prompts (no logging)
   python3 -I tune.py --test "..." --haiku also run the Haiku filter on a choice
+  python3 -I tune.py --history            replay every prompt you typed in past sessions
+  python3 -I tune.py --history --days 14 --show all   (all = include prompts with no match)
 
 The report shows (a) the most suggested skills, (b) catalog skills never
 suggested in the window, (c) 'choice' prompts whose top scores nearly tied, and
@@ -139,12 +141,91 @@ def test_prompt(index, prompt, use_haiku):
     print("  legend: * shown to Claude, . above low but cut")
 
 
+def history_prompts(days=None):
+    """Prompts the user typed, from ~/.claude/projects/**/*.jsonl (deduped, oldest first).
+
+    Skips subagent transcripts, meta/sidechain entries, tool results and
+    harness tags, so only real user turns are kept.
+    """
+    import glob
+    import re
+    cutoff = time.time() - days * 86400 if days else None
+    seen, out = set(), []
+    root = os.path.expanduser("~/.claude/projects")
+    for f in glob.glob(os.path.join(root, "**", "*.jsonl"), recursive=True):
+        if "/subagents/" in f or (cutoff and os.path.getmtime(f) < cutoff):
+            continue
+        try:
+            fh = open(f, errors="ignore")
+        except OSError:
+            continue
+        with fh:
+            for line in fh:
+                if '"type":"user"' not in line and '"type": "user"' not in line:
+                    continue
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                if d.get("type") != "user" or d.get("isSidechain") or d.get("isMeta"):
+                    continue
+                c = (d.get("message") or {}).get("content")
+                if isinstance(c, list):
+                    c = " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
+                if not isinstance(c, str):
+                    continue
+                c = re.sub(r"\s+", " ", c).strip()
+                if not c or c.startswith("<") or c in seen:
+                    continue
+                seen.add(c)
+                out.append((d.get("timestamp", ""), c))
+    out.sort()
+    return [c for _, c in out]
+
+
+def history(index, days, show, top):
+    prompts = history_prompts(days)
+    counts, rows, skills = Counter(), [], Counter()
+    for pr in prompts:
+        why = sg.skip_reason(pr, None)
+        if why:
+            counts["skip: " + why] += 1
+            continue
+        ev = sg.evaluate(index, pr, use_haiku=False)
+        d = ev["decision"]
+        counts[d] += 1
+        for c in ev["candidates"]:
+            skills[c[2]["id"]] += 1
+        if d != "none" or show == "all":
+            rows.append((d, pr, ev["candidates"] or ev["ranked"][:2]))
+    scope = f"last {days} days" if days else "all sessions"
+    scored = sum(v for k, v in counts.items() if not k.startswith("skip"))
+    hits = counts["single"] + counts["choice"]
+    print(f"history: {len(prompts)} unique prompts ({scope}); scored {scored}; "
+          f"suggested on {hits} ({(100 * hits // scored) if scored else 0}%)")
+    print("  " + "  ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    print_thresholds(sg.config_from(index))
+    print(f"\nmost suggested skills:")
+    for sid, n in skills.most_common(top):
+        print(f"  {n:4d}  {sid}")
+    print(f"\nprompts ({'all' if show == 'all' else 'with a suggestion'}):  S=single  C=choice  -=none")
+    mark = {"single": "S", "choice": "C", "none": "-"}
+    for d, pr, cands in rows:
+        names = ", ".join(f"{c[2]['id']} {c[0]:.2f}" for c in cands)
+        print(f"  {mark.get(d, '?')} {pr[:90]}")
+        print(f"      -> {names}")
+    print("\nFix a bad match: edit that entry's triggers/examples/not_for (locked = true), "
+          "or set suggest = false to never suggest it.")
+
+
 def main(argv):
     p = argparse.ArgumentParser(description="Tune skill-suggest: usage report or prompt tests.")
     p.add_argument("--catalog-dir", help="default $SKILL_CATALOG_DIR or ~/.config/skill-catalog")
     p.add_argument("--test", nargs="+", metavar="PROMPT", help="rank these prompts and show the decision (no logging)")
     p.add_argument("--haiku", action="store_true", help="with --test: run the Haiku filter on a choice (needs ANTHROPIC_API_KEY)")
-    p.add_argument("--days", type=int, default=30, help="report window in days (default 30)")
+    p.add_argument("--history", action="store_true", help="replay the prompts you typed in past sessions (no logging)")
+    p.add_argument("--show", choices=["hits", "all"], default="hits", help="with --history: list only prompts with a suggestion (default) or all")
+    p.add_argument("--days", type=int, default=None, help="report window in days (default 30; --history default: all sessions)")
     p.add_argument("--tie", type=float, default=0.05, help="near-tie gap for (c) (default 0.05)")
     p.add_argument("--top", type=int, default=15, help="rows per section (default 15)")
     args = p.parse_args(argv)
@@ -160,7 +241,10 @@ def main(argv):
         for prompt in args.test:
             test_prompt(index, prompt, args.haiku)
         return 0
-    report(cdir, index, args.days, args.tie, args.top)
+    if args.history:
+        history(index, args.days, args.show, args.top)
+        return 0
+    report(cdir, index, args.days or 30, args.tie, args.top)
     return 0
 
 

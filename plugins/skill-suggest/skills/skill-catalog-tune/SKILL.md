@@ -31,6 +31,15 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --test "why does this compone
 
 For each prompt it prints the top 8 entries with their normalized score (0-1), raw BM25 score and matched terms, and then the decision: `skip`, `none`, `single` or `choice`. Nothing is logged. Add `--haiku` to also run the Haiku filter on a choice (needs `ANTHROPIC_API_KEY`).
 
+## 2b. Replay your past prompts
+
+```bash
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --history            # every prompt you typed, all sessions
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --history --days 14 --show all
+```
+
+Reads only your own prompts from `~/.claude/projects/**/*.jsonl` (no subagents, tool output or injected text), runs each through the matcher without logging, and prints how often it would suggest, the most suggested skills, and each prompt with its suggestion. Use it after every catalog or threshold change: a good catalog suggests on a small share of prompts, and the suggestions read as obviously right.
+
 Matched terms are stemmed (`rendering` shows as `render`, `make` as `mak`). A term like `land_pag` is a bigram from a trigger phrase ("landing page"), and a bigram match counts extra.
 
 ## 3. Fix an entry

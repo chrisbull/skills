@@ -44,6 +44,7 @@ Then build the catalog with `/skill-suggest:skill-catalog-build`, which runs `sc
 ```bash
 python3 -I scripts/tune.py                     # most / never suggested skills, near-tie choices
 python3 -I scripts/tune.py --test "make this React page faster"   # ranked top 8 and the decision
+python3 -I scripts/tune.py --history           # replay every prompt you typed in past sessions
 ```
 
 Thresholds go in `~/.config/skill-catalog/config.toml`:
