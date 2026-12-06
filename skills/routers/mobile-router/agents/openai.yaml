@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mobile Router"
+  short_description: "Route iOS, Swift, Expo and React Native work"

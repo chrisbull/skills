@@ -1,0 +1,3 @@
+interface:
+  display_name: "Web Stack Router"
+  short_description: "Route TypeScript, React, backend, deploy and perf work"

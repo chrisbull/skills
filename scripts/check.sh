@@ -13,7 +13,7 @@ manifest="$(node -e 'console.log(require("./.claude-plugin/plugin.json").skills.
 while IFS= read -r path; do
   [ -f "$path/SKILL.md" ] || err "plugin.json lists $path but $path/SKILL.md is missing"
   case "$path" in
-    ./skills/engineering/*|./skills/productivity/*) ;;
+    ./skills/engineering/*|./skills/productivity/*|./skills/routers/*) ;;
     *) err "plugin.json lists $path, which is not in a shipped bucket" ;;
   esac
 done <<< "$manifest"
@@ -48,7 +48,7 @@ while IFS= read -r skill_md; do
     || err "$name: not listed in skills/$bucket/README.md"
 
   case "$bucket" in
-    engineering|productivity)
+    engineering|productivity|routers)
       grep -qx "$dir" <<< "$manifest" || err "$name: missing from plugin.json skills"
       grep -q "($dir/SKILL.md)" README.md || err "$name: not listed in README.md"
       ;;

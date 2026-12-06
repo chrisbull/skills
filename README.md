@@ -110,7 +110,7 @@ Design calls and the final say never leave the router, and every worker report g
 
 ### Skills
 
-Everything in [skills/engineering](./skills/engineering/README.md) and [skills/productivity](./skills/productivity/README.md), included in the `chrisbull-skills` plugin.
+Everything in [skills/engineering](./skills/engineering/README.md), [skills/productivity](./skills/productivity/README.md) and [skills/routers](./skills/routers/README.md), included in the `chrisbull-skills` plugin.
 
 **User-invoked** (you type the name):
 
@@ -122,6 +122,12 @@ Everything in [skills/engineering](./skills/engineering/README.md) and [skills/p
 - **[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)**: Turn hard-won session knowledge into new skills, saved locally and reported in one line.
 - **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find and install a registry skill for a niche task, or write a new one when none fits.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
+- **[design-router](./skills/routers/design-router/SKILL.md)**: Route UI, motion, color, type, brand and diagram work to one specialised skill.
+- **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Route planning, debugging, review, architecture, git and agent work to one specialised skill.
+- **[mobile-router](./skills/routers/mobile-router/SKILL.md)**: Route iOS, Swift, Expo and React Native work to one specialised skill.
+- **[research-router](./skills/routers/research-router/SKILL.md)**: Route web, market and video research, scraping and forecasting to one specialised skill.
+- **[web-stack-router](./skills/routers/web-stack-router/SKILL.md)**: Route TypeScript, React, backend, deploy, performance and security work to one specialised skill.
+- **[writing-router](./skills/routers/writing-router/SKILL.md)**: Route docs, copy, articles, social posts and prompts to one specialised skill.
 
 ### Plugins
 
