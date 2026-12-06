@@ -31,6 +31,21 @@ Work that needs more than skills (subagent definitions, hooks) ships as its own 
 4. Skills in `in-progress/` and `deprecated/` appear in neither the plugin manifest nor the top-level `README.md`.
 5. Run `scripts/check.sh`. It must pass before committing.
 
+## Disabling a skill
+
+To keep a skill in the repo and its READMEs but stop it loading, disable it instead of moving it to `deprecated/`:
+
+```bash
+scripts/skill-state.sh disable <skill-name>   # or: enable <skill-name>
+scripts/skill-state.sh list                   # every skill with its state
+```
+
+- The skill folder name goes in `.skillignore` at the repo root. skillshare reads that file: `skillshare sync` links the skill into no target, and `skillshare list` still shows it, marked disabled. It travels with the repo, so other machines pick it up on `skillshare pull`.
+- The script also drops a shipped skill from `.claude-plugin/plugin.json` (and puts it back on enable), so plugin installs don't load it either.
+- Move its README lines by hand: under `## Disabled` in the bucket `README.md`, and under `**Disabled**` in the top-level `README.md`, in the list section. `scripts/check.sh` fails until the READMEs, `plugin.json` and `.skillignore` agree.
+- Disabling a shipped skill changes the plugin, so bump `version`.
+- This is for skills in this repo. Skills from other sources are turned off with `skillshare disable <name>` or a target `exclude` in skillshare's config.
+
 ## Invocation
 
 Every skill is one of two kinds. Keep the two harness settings in sync.

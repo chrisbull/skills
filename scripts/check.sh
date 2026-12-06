@@ -18,6 +18,22 @@ while IFS= read -r path; do
   esac
 done <<< "$manifest"
 
+# Disabled skills: bare folder names in .skillignore, one per line.
+disabled="$( [ -f .skillignore ] && sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' .skillignore || true)"
+is_disabled() { grep -qx "$1" <<< "$disabled"; }
+
+# Lines of a README's Disabled section ("## Disabled" or "**Disabled**"), up to the next heading or bold label.
+disabled_section() {
+  awk '/^(#+ Disabled|\*\*Disabled\*\*)/ { on=1; next } on && /^(#|\*\*[A-Z])/ { on=0 } on' "$1" 2>/dev/null
+}
+
+while IFS= read -r n; do
+  [ -n "$n" ] || continue
+  case "$n" in */*|*'*'*) err ".skillignore: '$n' must be a bare skill folder name"; continue ;; esac
+  count="$(find ./skills ./plugins -name SKILL.md -path "*/$n/SKILL.md" | wc -l | tr -d ' ')"
+  [ "$count" = 1 ] || err ".skillignore: '$n' matches $count skill folders (want 1)"
+done <<< "$disabled"
+
 fm_name() { sed -n 's/^name: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$1" | head -1; }
 
 # Frontmatter name, description, openai.yaml and invocation settings agree.
@@ -47,10 +63,21 @@ while IFS= read -r skill_md; do
   grep -q "($name/SKILL.md)\|(./$name/SKILL.md)" "skills/$bucket/README.md" 2>/dev/null \
     || err "$name: not listed in skills/$bucket/README.md"
 
+  in_disabled_bucket=0; in_disabled_top=0
+  disabled_section "skills/$bucket/README.md" | grep -q "(\./$name/SKILL.md)\|($name/SKILL.md)" && in_disabled_bucket=1
+  disabled_section README.md | grep -q "($dir/SKILL.md)" && in_disabled_top=1
+
   case "$bucket" in
     engineering|productivity|routers)
-      grep -qx "$dir" <<< "$manifest" || err "$name: missing from plugin.json skills"
       grep -q "($dir/SKILL.md)" README.md || err "$name: not listed in README.md"
+      if is_disabled "$name"; then
+        grep -qx "$dir" <<< "$manifest" && err "$name: disabled in .skillignore but still in plugin.json skills"
+        [ "$in_disabled_bucket" = 1 ] || err "$name: disabled, so list it under Disabled in skills/$bucket/README.md"
+        [ "$in_disabled_top" = 1 ] || err "$name: disabled, so list it under **Disabled** in README.md"
+      else
+        grep -qx "$dir" <<< "$manifest" || err "$name: missing from plugin.json skills"
+        [ "$in_disabled_bucket$in_disabled_top" = 00 ] || err "$name: listed under Disabled but not in .skillignore"
+      fi
       ;;
     *)
       grep -qx "$dir" <<< "$manifest" && err "$name: in $bucket/ but listed in plugin.json"
