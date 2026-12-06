@@ -282,6 +282,7 @@ def compile_index(cdir, warn=None):
             "not_for": _as_list(e.get("not_for")),
             "tags": _as_list(e.get("tags")),
             "locked": bool(e.get("locked", False)),
+            "suggest": bool(e.get("suggest", True)),  # false: catalogued but never suggested
             "file": e["_file"],
             "w": weights,
             "neg": _negatives(e, bag),

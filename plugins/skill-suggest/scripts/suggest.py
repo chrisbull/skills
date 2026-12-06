@@ -35,6 +35,34 @@ NOT_FOR_PENALTY = 0.5    # each matched not_for phrase scales the score down by 
 NOT_FOR_MIN_FRAC = 0.5   # share of a not_for phrase's tokens that must appear to count
 MAX_PROMPT_CHARS = 2000  # score only the start of long prompts (pasted logs add noise)
 MIN_WORDS = 4
+MIN_EVIDENCE = 2         # distinct matched words needed, unless a trigger phrase (bigram) matches
+FOLLOWUP_MAX_WORDS = 8   # "sounds good, send it" style replies up to this length are skipped
+# Text the harness or other tools inject as a "user" message; never a request to match.
+HARNESS_PREFIXES = (
+    "this session is being continued", "[orca:", "name this chat", "earlier conversation for context",
+    "task (from the session", "caveat:", "now: ", "[request interrupted",
+)
+FOLLOWUP_STARTS = (
+    "yes", "yep", "yeah", "sure", "ok", "okay", "sounds good", "looks good", "go ahead", "do it",
+    "send it", "perfect", "great", "thanks", "thank you", "nice", "lgtm", "cool", "no,", "nope",
+)
+_STRIP = [
+    re.compile(r"<pasted_content[^>]*>.*?</pasted_content>", re.S),
+    re.compile(r"<pasted_content[^>]*>.*", re.S),        # unclosed paste: drop the rest
+    re.compile(r"<([a-z][\w-]*)[^>]*>.*?</\1>", re.S),   # other injected <tag>...</tag> blocks
+    re.compile(r"```.*?```", re.S),                      # code blocks
+    re.compile(r'@"[^"]*"|@\S+'),                       # @file mentions
+    re.compile(r"https?://\S+"),
+    re.compile(r"\[Image #\d+\]"),
+]
+
+
+def clean_prompt(prompt):
+    """The user's own words: drop pasted blocks, code, file mentions and URLs."""
+    s = prompt
+    for rx in _STRIP:
+        s = rx.sub(" ", s)
+    return s.strip()
 LOG_MAX_BYTES = 5 * 1024 * 1024
 
 HAIKU_MODEL = "claude-haiku-4-5"
@@ -101,7 +129,7 @@ LANG_GATES = [
     ({"godot", "gdscript"}, {"godot", "gdscript"}),
 ]
 LANG_PENALTY = 0.35   # score multiplier for a gated entry whose language isn't in the prompt
-SHORT_N = 5           # prompts with fewer content words get a proportionally lower norm_k
+SHORT_N = 3           # prompts with fewer content words get a proportionally lower norm_k
 _RAWWORD = re.compile(r"[a-z0-9+#.]+")
 
 
@@ -122,7 +150,7 @@ def lang_gate(e):
 
 
 def query_tokens(prompt):
-    toks = bi.tokenize(prompt[:MAX_PROMPT_CHARS])
+    toks = bi.tokenize(clean_prompt(prompt)[:MAX_PROMPT_CHARS])
     return set(toks) | set(bi.bigrams(toks))
 
 
@@ -131,15 +159,19 @@ def rank(index, prompt, norm_k=NORM_K):
     q = query_tokens(prompt)
     if not q:
         return []
-    words = _words(prompt[:MAX_PROMPT_CHARS])
+    words = _words(clean_prompt(prompt)[:MAX_PROMPT_CHARS])
     n_content = len([t for t in q if "_" not in t])
     k = norm_k * min(1.0, max(n_content, 1) / SHORT_N)
     out = []
     for e in index.get("entries", []):
+        if not e.get("suggest", True):
+            continue
         w = e["w"]
         matched = [t for t in q if t in w]
         if not matched:
             continue
+        if not any("_" in t for t in matched) and len(matched) < MIN_EVIDENCE:
+            continue  # one shared word ("install", "theme") is not evidence
         raw = sum(w[t] for t in matched)
         penalty = 0.0
         for neg in e.get("neg", []):
@@ -187,9 +219,14 @@ def skip_reason(prompt, cwd):
         return "empty"
     if p[0] in "/!":
         return "command"
-    words = _WORD.findall(p.lower())
+    low = p.lower()
+    if low.startswith(HARNESS_PREFIXES) or "<trigger-context>" in low:
+        return "injected"
+    words = _WORD.findall(clean_prompt(p).lower())
     if len(words) < MIN_WORDS:
         return "short"
+    if len(words) <= FOLLOWUP_MAX_WORDS and low.startswith(FOLLOWUP_STARTS):
+        return "followup"
     if all(w.isdigit() or w.strip("'") in CONFIRM_WORDS for w in words):
         return "confirmation"
     return None
@@ -304,6 +341,8 @@ def evaluate(index, prompt, use_haiku=True):
                 elif len(cands) == 1:
                     decision = "single"
         cands = cands[:MAX_SHOWN]
+        if decision == "choice" and len(cands) == 1:
+            decision = "none"  # one weak match: too noisy to show unless Haiku confirmed it
     return {"decision": decision, "candidates": cands, "ranked": ranked, "haiku": haiku}
 
 
