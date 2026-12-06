@@ -62,6 +62,7 @@ Without access to Fable, change `model:` in `agents/worker-frontier.md` to `opus
 - **Kind of difficulty decides the tier, not size.** Insight needed: Deep. Thoroughness needed: Precise. A task that needs both is split in two: Deep investigates and writes the brief, Precise implements it.
 - **Torn between two tiers, the router takes the higher one.** Frontier is the exception: a reserve tier, used only when a task plainly fits it.
 - **Design and the final call stay with the router.** Workers never make visual or UX decisions unless the user asks for a bounded design feature, which goes to Frontier.
+- **Parallel writers get their own worktree.** Workers that change the same repo at the same time each run in a git worktree on their own branch; the router merges accepted branches one at a time.
 - **Every worker report gets checked.** The router reads the diff, re-runs cheap checks, and accepts the task or returns it with a list of defects, two rounds at most.
 
 ## Limits

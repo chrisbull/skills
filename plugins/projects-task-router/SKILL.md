@@ -69,6 +69,8 @@ Pick the cheapest tier that gets the task right the first time. The model sets t
 - Call the Agent tool with `subagent_type` set to the tier's agent name as listed. Send independent tasks together in one message so they run in parallel; chain dependent ones.
 - Briefs are self-contained, since workers can't see this conversation: file paths, the design specs you decided, the `CLAUDE.md` constraints that matter, and the exact verification you expect. Paste the task, not the whole plan.
 - Tell workers whether to commit. By default they don't; you commit after review.
+- Parallel workers that write to the same git repository each get their own worktree: pass `isolation: "worktree"` to the Agent tool and name a branch in the brief (`task/<short-name>`). Tell them to commit on that branch and not to touch other branches. Sharing one checkout lets one worker switch branches or commit under another. A lone writer, read-only workers, and workers in separate repositories or non-git folders need no worktree.
+- With worktrees, review each branch's diff against its base, then merge the accepted branches yourself one at a time, resolving conflicts as part of review. Delete each branch and worktree once merged or rejected.
 - Don't implement alongside workers. While they run, draft the next briefs or your review checklist.
 
 ## 6. Review every result
