@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I -B \"${CLAUDE_PLUGIN_ROOT}/scripts/suggest.py\"",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/suggest.sh\"",
             "timeout": 5
           }
         ]

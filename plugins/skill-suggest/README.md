@@ -8,6 +8,10 @@
 
 You see a one-line `💡 skill-suggest: <names>` note whenever it suggests something.
 
+## Requirements
+
+Python 3.11 or newer (for `tomllib`). macOS ships 3.9: install one with `brew install python`. The hook finds it on its own; without one it stays silent.
+
 ## How it works
 
 ```
