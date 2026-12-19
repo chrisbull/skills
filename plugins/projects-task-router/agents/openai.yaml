@@ -1,3 +1,3 @@
 interface:
   display_name: "Projects Task Router"
-  short_description: "Plan work, route each task to a worker on the right model, review the results"
+  short_description: "Reuse workers by topic and stay on the starting engine"

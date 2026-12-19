@@ -1,8 +1,6 @@
 # projects-task-router
 
-**Model routing for [Claude Projects](https://code.claude.com/docs/en/claude-projects).** In a Claude Project, the coordinator starts a thread for each piece of work, and every thread runs on one project-wide model and effort. This plugin lets each thread split its work up and run every piece on the model and effort it actually needs.
-
-It also works in a plain Claude Code session, where that session acts as the router.
+**One worker per topic, on the engine you started with.** In Codex, Claude Code or [Claude Projects](https://code.claude.com/docs/en/claude-projects), follow-ups go back to the same worker while its handle is usable in this session. Unrelated topics get separate workers.
 
 ## How it fits into a Claude Project
 
@@ -13,9 +11,9 @@ It also works in a plain Claude Code session, where that session acts as the rou
           thread
 ```
 
-- **Coordinator:** reads each message and decides which thread does the work. It can't load plugin agents, so this plugin can only nudge it: paste [`PROJECT_INSTRUCTIONS.md`](./PROJECT_INSTRUCTIONS.md) into the project instructions, and it names a model ("Use Opus." or "Use Fable.") whenever it starts a thread.
+- **Coordinator:** reads each message and decides which thread does the work. It can't load plugin agents, so this plugin can only nudge it: paste [`PROJECT_INSTRUCTIONS.md`](./PROJECT_INSTRUCTIONS.md) into the project instructions, and it names a model ("Use Opus." or "Use Fable.") for new Claude threads.
 - **Thread:** a full Claude Code session that loads the plugin. On multi-step work, the router skill takes over. It plans, keeps design decisions for itself, hands each task to a worker, and checks every result.
-- **Workers:** subagents with their model and effort fixed per tier. They do one task from a self-contained brief and report back.
+- **Workers:** subagents that take one brief at a time, including corrections after review.
 
 The coordinator decides *which* thread does the work. The router decides *how* a thread splits it up. They work at different levels, so they don't conflict.
 
@@ -39,11 +37,15 @@ The skill starts on its own for multi-step implementation, debugging or refactor
 
 A session-start hook adds a one-line pointer to the skill to every session's context. Claude Code cuts skill descriptions when many skills are installed, and a skill whose description was cut never gets matched to a task; the pointer keeps the router reachable either way.
 
+## Use it in Codex
+
+Load the [skill](./SKILL.md) through your skills directory. It uses native agents that inherit or explicitly pin Codex. Under OpenCodex in Claude Code, use a matching `ocx-self` or another verified Codex agent. The Claude plugin workers are not required. If no matching worker is available, the router explains why and stays on the starting engine.
+
 ## What ships
 
 - **Skill** [`projects-task-router`](./SKILL.md) (model-invoked): the router's playbook.
 - **Hook** [`hooks/hooks.json`](./hooks/hooks.json): a `SessionStart` hook that points each session at the skill.
-- **Agents**, one per tier. The router picks the cheapest one that gets the task right the first time:
+- **Claude agents**, one per tier. For Codex these tiers describe task difficulty, not model settings:
 
   | Agent | Model / effort | For |
   | --- | --- | --- |
@@ -59,11 +61,25 @@ Without access to Fable, change `model:` in `agents/worker-frontier.md` to `opus
 
 ## How it routes
 
-- **Kind of difficulty decides the tier, not size.** Insight needed: Deep. Thoroughness needed: Precise. A task that needs both is split in two: Deep investigates and writes the brief, Precise implements it.
+- **Kind of difficulty decides the tier, not size.** Insight needed: Deep. Thoroughness needed: Precise. For both, the worker investigates first and implements after review.
 - **Torn between two tiers, the router takes the higher one.** Frontier is the exception: a reserve tier, used only when a task plainly fits it.
 - **Design and the final call stay with the router.** Workers never make visual or UX decisions unless the user asks for a bounded design feature, which goes to Frontier.
-- **Parallel writers get their own worktree.** Workers that change the same repo at the same time each run in a git worktree on their own branch; the router merges accepted branches one at a time.
+- **Parallel writers get their own worktree and branch.** When commits are authorized, the brief names who commits. The router merges only when authorized, after checking the accepted changes are committed and the worktree is clean. Otherwise it reviews all changes, including untracked files, preserves the workspace and reports integration pending.
+- **Dependencies must be in the worker's checkout.** Without integration permission, run the chain serially in one checkout. Block dependent work if its prerequisites are still in other worktrees.
 - **Every worker report gets checked.** The router reads the diff, re-runs cheap checks, and accepts the task or returns it with a list of defects, two rounds at most.
+
+## Routing checks
+
+Dry-run these cases with the skill loaded. Compare the proposed calls, not just the tier names.
+
+| Scenario | Expected action |
+| --- | --- |
+| Claude Code reports `ocx-claude-native--gpt-6.3-astra`; both Opus Quick and a matching `ocx-self` are listed | Start `ocx-self`, not Quick, even for mechanical work. |
+| Native Codex has its own agent tools; the same bug needs investigation, implementation and a review fix | Spawn once; use native continuation on the returned handle after each result. |
+| A Claude Standard worker finished login in worktree A. A small login fix and an unrelated export change arrive | Send the fix to that ID in A; use a separate worker and worktree for export. Queue another login edit until the fix returns. |
+| Login worktree A was removed after merge, but the worker is reachable | Verify a fresh checkout and give its path and branch to the same worker before edits. |
+| No commits authorized; a worker changed a tracked file and added an untracked test | Review both, preserve the worktree and branch, and report integration pending. No merge or cleanup. |
+| A Codex session finds only a Claude worker for the topic, or its Codex ID has expired | Hand off to a verified Codex replacement once the old writer is stopped. With no Codex worker, explain and stay inline. |
 
 ## Limits
 

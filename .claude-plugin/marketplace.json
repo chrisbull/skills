@@ -20,7 +20,7 @@
     {
       "name": "projects-task-router",
       "source": "./plugins/projects-task-router",
-      "description": "Model routing for Claude Projects threads: plan work, route each task to a worker subagent on the right model and effort, review the results.",
+      "description": "Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.",
       "category": "engineering",
       "keywords": [
         "orchestration",

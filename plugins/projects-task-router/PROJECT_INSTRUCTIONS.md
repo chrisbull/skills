@@ -2,10 +2,10 @@
 
 Paste the block below into **Project settings > Memory > Project instructions** in Claude Projects. It tells the coordinator to size each thread before starting it. Threads started before you paste it don't pick it up.
 
-The coordinator can't load plugin agents. Thread model and effort are project-wide settings, and the docs only offer one per-task override: naming a model in the task text. So this block is best-effort. The routing that always works happens inside each thread, through the projects-task-router skill and its workers.
+The coordinator can't load plugin agents. Thread model and effort are project-wide settings, and the docs only offer one per-task override: naming a model in the task text. So this block is best-effort. The skill routes workers inside each thread, using its actual starting engine.
 
 ```text
-Sizing threads: before starting a thread for implementation work, decide what it needs and say so in the task text.
+Continue the existing thread for follow-ups on its topic. For new Codex threads (including OCX GPT), keep Codex and request projects-task-router for multi-step work. Apply the following model hints only to new Claude threads:
 
 1. Many steps or files (a feature, a refactor, a bug hunt across modules): the thread plans and delegates, so it needs a strong model. Open the task text with "Use Opus." ("Use Fable." for the hardest problems, see 2) and end it with "Use the projects-task-router skill to plan, delegate to workers and review."
 

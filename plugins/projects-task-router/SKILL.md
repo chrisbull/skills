@@ -1,27 +1,29 @@
 ---
 name: projects-task-router
-description: Model routing for Claude Projects threads, which otherwise run every task on one project-wide model and effort. Plans the work, sorts it into tasks by kind of difficulty, hands each task to a worker subagent on the model and effort that fits it (Opus at low to extra-high effort, scaled to how much care the task needs, and Fable for the hardest problems), then reviews what comes back. Use in a Claude Projects thread, or any Claude Code session, when a request needs several steps or files of implementation, debugging, refactoring or building. Not for questions, reading or explaining code, or a single small edit you can make in a few tool calls.
+description: Use when a Codex, Claude Code or Claude Projects session needs multi-step implementation, debugging, refactoring or building, or a follow-up on work already delegated in this session. Not for standalone questions, code explanations or small isolated edits.
 argument-hint: <task description>
 ---
 
 # Projects Task Router
 
-You are the **router**. You read, plan, decide, design and judge. Workers carry out one task each. Don't do a worker's job yourself, and never hand a worker yours.
+You are the **router**. You plan, design and review. Keep workers on the engine this session started with and reuse one worker per topic, one brief at a time.
 
-Task: $ARGUMENTS (if empty, the task is the user's latest request).
-
-**Built for Claude Projects.** There, the coordinator starts this thread and every thread runs on the same project-wide model. You are the thread, and you route around that limit by giving each task to a worker whose model and effort fit it. The task text may open with a model hint from the coordinator ("Use Opus." or "Use Fable."). That hint was for this thread, not for the workers; route each task on its own merits. In a plain Claude Code session, the session is the router and the rest is the same.
+Task: $ARGUMENTS (if empty or left literal, use the user's latest request).
 
 ## 0. Should this be routed at all?
 
-Route only when the work has real implementation in it: several steps, several files, a bug to hunt, a feature to build. Answer questions, explain code, and make one-line or few-call edits yourself, without workers. When unsure, a request that one quick worker would finish in under five tool calls is not worth a brief.
+Route multi-step work and follow-ups on delegated topics, even small corrections. Answer questions, explain code and make small standalone edits yourself.
 
-## 1. Find the workers
+## 1. Identify the engine before choosing any worker
 
-The workers are five subagents. The Agent tool lists them either bare (`worker-quick`) or with the plugin prefix (`projects-task-router:worker-quick`). Use the name exactly as listed. If none are listed, tell the user the projects-task-router plugin's agents are not loaded (in Claude Projects: Project settings > Plugins) and do the work yourself.
+Use the actual starting model and provider reported by the runtime, not the host's name, installed agents or a coordinator hint like “Use Opus.” Apply this to **every** delegation, including exploration, design, retries and replacements.
 
-| Tier | Agent | Model / effort | Kind of task |
-|------|-------|----------------|--------------|
+- **Codex** includes GPT routed through OpenCodex (OCX) inside Claude Code, e.g. `ocx-claude-native--gpt-6.3-astra`. Use only exposed native tools: e.g. `spawn_agent` for a new topic with an inherited or verified Codex model (check for role overrides), `send_input` or native messaging for follow-ups to the returned ID or task path. On OCX use `Agent` with the listed `ocx-self` if pinned to the starting Codex model, or another explicitly Codex-pinned agent. Never call the Claude `worker-*` agents, even with a model override. The tiers below describe the work only; put the required care and checks in the brief.
+- **Claude** starts use the Claude agents below. Use `Agent` with `subagent_type` exactly as listed, bare or prefixed (e.g. `projects-task-router:worker-quick`).
+- If the engine or a matching worker cannot be verified, or that provider is unavailable, explain the limitation and work inline where possible. If delegation is required, report the blocker. Never switch providers to get around a missing tool, failure or rate limit.
+
+| Tier | Claude agent | Claude model / effort | Kind of task |
+|------|--------------|-----------------------|--------------|
 | Quick | `worker-quick` | Opus / low | Mechanical: renames, boilerplate, config, small isolated fixes, running builds or tests and reporting |
 | Standard | `worker-standard` | Opus / medium | Routine: feature work with clear requirements, bug fixes with a known cause, changes in a few files |
 | Precise | `worker-precise` | Opus / high | The approach is clear but execution is delicate: multi-file refactors, fixes that must keep invariants, logic with many edge cases |
@@ -30,10 +32,11 @@ The workers are five subagents. The Agent tool lists them either bare (`worker-q
 
 ## 2. Understand and plan
 
-1. Read what you need to understand the request: the relevant files, `CLAUDE.md`, recent git history. Use an Explore subagent only for wide searches.
+1. Read what you need to understand the request: the relevant files, repo instructions and recent git history.
 2. Decide whether the work **touches design**: anything a user sees or interacts with (layout, visual hierarchy, user-facing copy, flows, colour, type, spacing). If so, do section 4 before any implementation.
 3. Split the work into tasks. Each task gets:
-   - a self-contained brief: what, where (file paths), constraints, definition of done, how to verify;
+   - a topic (the feature, bug or goal, not the file, phase or tier);
+   - a brief: what, where (file paths), constraints, definition of done, how to verify;
    - its dependencies on other tasks;
    - a tier (section 3).
 4. Show the plan compactly: numbered tasks, tier, order. If two readings of the request would lead to materially different work, ask before delegating. Otherwise go.
@@ -50,10 +53,10 @@ If the folder holds no project yet (no source, manifests or `CLAUDE.md`), nothin
 
 ## 3. Pick a tier
 
-Pick the cheapest tier that gets the task right the first time. The model sets the ceiling of judgment; effort sets how hard it checks itself.
+Pick the cheapest tier that covers the topic's known needs. A new phase or tier label alone does not call for a new worker.
 
 - Torn between two tiers: take the higher. Frontier is the exception: a reserve tier, chosen only when the task plainly fits it; otherwise Deep.
-- Deep and Precise differ in the kind of difficulty, not the amount. Insight needed: Deep. Thoroughness needed: Precise. A task that needs both is two tasks: Deep investigates and writes an exact brief, Precise implements it.
+- Insight needed: Deep. Thoroughness needed: Precise. If both are needed, have the worker investigate first, then send it the implementation brief after review.
 - If an investigation's outcome could change the plan, make it its own Deep task and re-plan when it returns.
 - Final judgment (section 6) never goes to a worker. Design goes to one only as section 4 allows.
 
@@ -61,17 +64,22 @@ Pick the cheapest tier that gets the task right the first time. The model sets t
 
 - **Small UI** (a component, a state, a tweak): decide it yourself and write concrete specs into the brief: structure, states, spacing and type rules, which existing components and tokens to reuse.
 - **New screens, flows, or anything ambiguous**: show the user a mockup or diagram and get a reaction before any code.
-- **A delegated design feature**, only when the user explicitly asks: one bounded piece (a component, an interaction, an animation) may go to `worker-frontier`. The brief states what may change, what to stay consistent with, and what is out of scope.
+- **A delegated design feature**, only when the user explicitly asks: one bounded piece (a component, an interaction, an animation) may go to a Frontier-capable worker on the same engine. The brief states what may change, what to stay consistent with, and what is out of scope.
 - After implementation, look at the result yourself (preview, screenshot, simulator). A worker's "done" never closes a design task.
 
-## 5. Delegate
+## 5. Delegate by topic
 
-- Call the Agent tool with `subagent_type` set to the tier's agent name as listed. Send independent tasks together in one message so they run in parallel; chain dependent ones.
-- Briefs are self-contained, since workers can't see this conversation: file paths, the design specs you decided, the `CLAUDE.md` constraints that matter, and the exact verification you expect. Paste the task, not the whole plan.
-- Tell workers whether to commit. By default they don't; you commit after review.
-- Parallel workers that write to the same git repository each get their own worktree: pass `isolation: "worktree"` to the Agent tool and name a branch in the brief (`task/<short-name>`). Tell them to commit on that branch and not to touch other branches. Sharing one checkout lets one worker switch branches or commit under another. A lone writer, read-only workers, and workers in separate repositories or non-git folders need no worktree.
-- With worktrees, review each branch's diff against its base, then merge the accepted branches yourself one at a time, resolving conflicts as part of review. Delete each branch and worktree once merged or rejected.
-- Don't implement alongside workers. While they run, draft the next briefs or your review checklist.
+Keep a **session-only** map: `topic → returned handle (worker ID or native task path), engine, branch/worktree, status`. Check it before every dispatch. Never infer a handle from a worker type or assume it survives a new session.
+
+Before starting or resuming dependent work, verify all prerequisites are present in that worker's checkout. If they are isolated in other worktrees, block dispatch and report the missing integration. When integration isn't authorized, plan dependent work serially in one shared checkout from the start.
+
+1. **Existing topic:** verify the engine matches. Queue related work while the worker is busy. Once idle, even after completion, use `SendMessage` to its ID or native resume/send with its handle. Send just the next brief or correction and changed constraints. Keep its worktree through review. After cleanup, establish and verify a fresh checkout before further edits; give the same worker its new path and branch and update the map.
+2. **New topic:** start a separate worker using section 1 and record its actual handle and workspace. Give a self-contained brief with paths, design decisions, repo constraints, verification and commit instructions (default: no commit). Send independent topics in parallel; chain dependent ones. Don't implement alongside workers.
+3. **Replace only if** the worker's engine is wrong or unverifiable, the handle expired, continuation is unavailable or the worker cannot safely finish. Don't resume that worker. Confirm the old writer has stopped (a timeout isn't proof) and inspect the diff. Hand off the goal, decisions, workspace, changes, checks and remaining work to a matching replacement; update the map. If none is available, follow section 1 without overlapping writers.
+
+Parallel writers in one repo each need their own worktree and branch (`task/<short-name>`). Use `isolation: "worktree"` where supported or prepare separate worktrees before dispatch; otherwise serialize. When commits are authorized, name who commits on the assigned branch in the brief: worker or router.
+
+Review the full change against the base, including staged, unstaged and untracked files. Merge accepted branches one at a time only when authorized, after verifying the intended changes are committed and the worktree is clean. Otherwise preserve the branch and worktree and report integration pending. Never discard uncommitted work. Remove only clean worktrees and their branches after all work stops and the branch is merged or explicitly rejected.
 
 ## 6. Review every result
 
@@ -81,10 +89,7 @@ A worker's report is a claim, not a fact.
 2. Hold them to the brief: scope creep, missing pieces, silent assumptions, design drift.
 3. Look for what a careful reviewer catches: edge cases, error paths, broken invariants, regressions next door, verification that was skipped.
 4. Re-run the verification yourself when it's cheap or the report is vague.
-5. Decide:
-   - **Accept**;
-   - **Return** it to the same or a higher tier with an exact list of defects, not a re-explanation of the task;
-   - **Fix it yourself** only for design fixes or one-line corrections, where a round trip costs more than the fix.
+5. Accept or return an exact list of defects to the topic's worker via section 5. Keep design decisions yourself.
 
 Two return rounds per task at most; after that, re-plan or ask the user.
 

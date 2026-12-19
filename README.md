@@ -85,7 +85,7 @@ Half the pages it fetches come back as boilerplate, cookie banners and nav menus
 
 Max effort on a rename. Low effort on a race condition. Either way you pay for it.
 
-**[projects-task-router](./plugins/projects-task-router/README.md)** makes the session a router. It plans the work, sorts each task by *kind* of difficulty, and hands it to a worker with the model and effort that fit:
+**[projects-task-router](./plugins/projects-task-router/README.md)** reuses a worker for follow-ups on the same topic. Codex sessions use Codex workers, including under Claude Code. Claude sessions use these five tiers:
 
 ```
                          ┌──────────────────────────┐
@@ -133,7 +133,7 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[projects-task-router](./plugins/projects-task-router/README.md)**: Model routing for Claude Projects. Route each task to a worker subagent on the right model and effort (Opus at low to xhigh, or Fable), then review the results.
+- **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 - **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
 
 ## Contributing
