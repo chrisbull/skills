@@ -1,4 +1,5 @@
 """Nudge once per frontend edit batch. Only inspect hook input, never the checkout."""
+from functools import partial
 import hashlib
 import json
 import os
@@ -20,7 +21,7 @@ FRONT = {'web', 'frontend', 'front-end', 'client', 'app', 'pages', 'views', 'com
          'hooks', 'layouts', 'screens', 'styles', 'ui', 'react', 'widgets'}
 BACK = {'backend', 'api', 'server', 'db', 'database', 'migrations', 'prisma'}
 REACT = re.compile(r'''['"]react(?:-dom)?(?:/[^'"]*)?['"]|\b(?:React\.|use[A-Z]\w*\s*\(|className\s*[:=])'''
-                   r'|(?<![\w$])</?[A-Za-z][\w.:-]*(?:\s|/?>)')
+                   r'|(?<![\w$])</?[A-Za-z][\w.:-]*(?:\s|/?>(?!\s*\())')
 PATCH_PATH = re.compile(r'^(?:\*\*\* (?:Add File|Update File|Delete File|Move to): |(?:---|\+\+\+) )([^\t\n]+)', re.M)
 SCRIPT_WRITES = (
     re.compile(r'''\bwriteFile(?:Sync)?\(\s*['"]([^'"]+)['"]'''),
@@ -29,10 +30,14 @@ SCRIPT_WRITES = (
 )
 
 
-def frontend(path, change=''):
+def is_frontend(project, path, change=''):
     if not isinstance(path, str) or not path:
         return False
-    parts = path.replace('\\', '/').split('/')
+    path = os.path.normpath(path.replace('\\', '/'))
+    if project and os.path.isabs(path):
+        # Lexical only: directory names above the checkout are not project clues.
+        path = path.removeprefix(os.path.normpath(project).rstrip('/') + '/')
+    parts = path.split('/')
     dirs = {d.lower() for d in parts[:-1]}
     name = parts[-1].lower()
     if dirs & IGNORE or re.search(r'\.(min|generated|gen|bundle|d)\.', name):
@@ -46,19 +51,45 @@ def frontend(path, change=''):
                 re.search(r'(^|\.)(app|page|layout|client|styles?|react)\.', name) or REACT.search(change))
 
 
-def patch(text):
+def patch(text, frontend):
     # Interleave filenames with their own hunks, so a React import in one diff
     # doesn't turn every other JS/TS file in the patch into frontend work.
     chunks = PATCH_PATH.split(text)
     return any(frontend(path.strip(), hunk) for path, hunk in zip(chunks[1::2], chunks[2::2]))
 
 
-def shell(command):
+def shell_lines(command):
+    # Keep quoted operators distinct. Join short multiline literals, but don't
+    # keep retrying an unclosed quote or tokenize heredoc bodies as commands.
+    lines = iter(command.splitlines())
+    for line in lines:
+        for _ in range(16):
+            lexer = shlex.shlex(line, posix=False, punctuation_chars=';&|<>()')
+            lexer.whitespace_split = True
+            try:
+                tokens = list(lexer)
+                break
+            except ValueError:
+                more = next(lines, None)
+                if more is None:
+                    return
+                line += '\n' + more
+        else:
+            return
+        body = []
+        for i, token in enumerate(tokens[:-1]):
+            if token == '<<':
+                end = tokens[i + 1].lstrip('-').strip("'\"")
+                for literal in lines:
+                    if literal.lstrip('\t') == end:
+                        break
+                    body.append(literal)
+        yield tokens, '\n'.join(body)
+
+
+def shell(command, frontend):
     # Only literal targets of familiar commands. Never execute or expand user text.
-    for line in command.splitlines():
-        lexer = shlex.shlex(line, posix=True, punctuation_chars=';&|<>()')
-        lexer.whitespace_split = True
-        tokens = list(lexer)
+    for tokens, body in shell_lines(command):
         start = 0
         for i, token in enumerate(tokens + [';']):
             if token not in (';', '&&', '||', '|', '&', '(', ')'):
@@ -67,11 +98,12 @@ def shell(command):
             start = i + 1
             if not words:
                 continue
-            cmd, args = os.path.basename(words[0]), words[1:]
-            if any(t in ('>', '>>') and frontend(args[j+1]) for j, t in enumerate(args[:-1])):
+            cmd = os.path.basename(words[0])
+            args = [a.strip("'\"") for a in words[1:]]
+            if any(t in ('>', '>>') and frontend(args[j+1]) for j, t in enumerate(words[1:-1])):
                 return True
-            if cmd == 'apply_patch':
-                return patch(command)
+            if cmd == 'apply_patch' and patch('\n'.join([*args, body]), frontend):
+                return True
             if cmd in ('cp', 'install') and args and frontend(args[-1]):
                 return True
             if cmd in ('sed', 'gsed', 'perl') and any(re.match(r'^-\w*i|^--in-place', a) for a in args):
@@ -80,24 +112,23 @@ def shell(command):
             if cmd in ('tee', 'mv', 'rm', 'touch') and any(frontend(a) for a in args):
                 return True
             if cmd in ('python', 'python3', 'node'):
-                if any(frontend(path) for pattern in SCRIPT_WRITES for path in pattern.findall(command)):
+                script = '\n'.join([*args, body])
+                if any(frontend(path) for pattern in SCRIPT_WRITES for path in pattern.findall(script)):
                     return True
-        # Don't interpret heredoc content as more shell commands.
-        if '<<' in tokens:
-            break
     return False
 
 
-def edited(tool, data, result):
+def edited(tool, data, result, project):
+    frontend = partial(is_frontend, project)
     tool = tool.split('__')[-1]
     if tool in ('ApplyPatch', 'apply_patch', 'applyPatch'):
         if isinstance(data, str):
-            return patch(data)
+            return patch(data, frontend)
         changes = data.get('changes', {})
-        return (any(patch(data.get(k, '')) for k in ('input', 'patch', 'patchText', 'patch_text')) or
+        return (any(patch(data.get(k, ''), frontend) for k in ('input', 'patch', 'patchText', 'patch_text')) or
                 (isinstance(changes, dict) and any(frontend(k, str(v)) for k, v in changes.items())))
     if tool == 'Bash':
-        return shell(data.get('command', ''))
+        return shell(data.get('command', ''), frontend)
     if tool in ('Edit', 'Write', 'MultiEdit', 'write_file', 'edit_file'):
         path = data.get('file_path') or data.get('path')
         original = result.get('originalFile', '') if isinstance(result, dict) else ''
@@ -122,10 +153,12 @@ def handle(event):
         if isinstance(result, dict) and (result.get('is_error') or result.get('isError') or
                                          result.get('error') or result.get('success') is False):
             return
+        if any(isinstance(d, dict) and (d.get('dryRun') or d.get('dry_run')) for d in (data, result)):
+            return
         if tool == 'Skill':
             if data.get('skill') not in (SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit'):
                 return
-        elif edited(tool, data, result):
+        elif edited(tool, data, result, os.environ.get('CLAUDE_PROJECT_DIR') or event.get('cwd')):
             dirty = True
         else:
             return
@@ -145,7 +178,10 @@ def handle(event):
     marker = root / hashlib.sha256(json.dumps([session, agent]).encode()).hexdigest()
     notice = NOTICE.replace(SKILL, installed or SKILL)
     if dirty:
-        if marker.exists() and time.time() - marker.lstat().st_mtime >= TTL:
+        if marker.exists():
+            if time.time() - marker.lstat().st_mtime < TTL:
+                os.utime(marker, follow_symlinks=False)
+                return
             marker.unlink()
         marker.touch(mode=0o600, exist_ok=False)
         return {'hookSpecificOutput': {'hookEventName': kind, 'additionalContext': notice}}

@@ -43,7 +43,7 @@ With Python 3 and a user-level `pixel-audit` skill (skillshare name or plain `pi
 
 The hook considers Write/Edit, patch headers and common literal shell writes. It recognizes HTML, stylesheets, JSX/TSX and React JS/TS by path or edit payload. Generated files and dependencies are excluded by convention. Ambiguous JS/TS, dynamic shell paths and unobserved tools can be missed; heuristics can also overmatch. The brief still requires a rendered check. Without the skill, use the local preview directly and report gaps.
 
-Only empty markers keyed by hashed session and agent IDs go in a private temporary directory. They expire after two hours and are consumed on invocation or stop. No transcript or project files are read and no paths or source are recorded. Run `python3 -I -B plugins/projects-task-router/tests/test_frontend_audit.py` from the repository root to test with isolated hook payloads.
+Only empty markers keyed by hashed session and agent IDs go in a private temporary directory. They expire two hours after the last matching edit and are consumed on invocation or stop. No transcript or project files are read and no paths or source are recorded. Run `python3 -I -B plugins/projects-task-router/tests/test_frontend_audit.py` from the repository root to test with isolated hook payloads.
 
 ## Use it in Codex
 

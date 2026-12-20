@@ -25,8 +25,8 @@ class FrontendAudit(unittest.TestCase):
         self.skill.touch()
 
     def fire(self, tool='', data=None, *, event='PostToolUse', session='test-session',
-             agent=None, active=False, response=None):
-        payload = dict(session_id=session, hook_event_name=event, tool_name=tool,
+             agent=None, active=False, response=None, project='', cwd=''):
+        payload = dict(session_id=session, hook_event_name=event, tool_name=tool, cwd=cwd,
                        tool_input=data or {}, tool_response=response, stop_hook_active=active)
         if agent:
             payload['agent_id'] = agent
@@ -37,7 +37,8 @@ class FrontendAudit(unittest.TestCase):
             for hook in group['hooks']:
                 command = hook['command'].replace('${CLAUDE_PLUGIN_ROOT}', str(ROOT))
                 result = subprocess.run(shlex.split(command), cwd=self.home, check=True,
-                                        env=dict(HOME=str(self.home), TMPDIR=str(self.tmp), PATH=os.environ['PATH']),
+                                        env=dict(HOME=str(self.home), TMPDIR=str(self.tmp),
+                                                 CLAUDE_PROJECT_DIR=project, PATH=os.environ['PATH']),
                                         input=json.dumps(payload), text=True, capture_output=True, timeout=5)
                 self.assertFalse(result.stderr)
                 if result.stdout.strip():
@@ -76,9 +77,45 @@ class FrontendAudit(unittest.TestCase):
                 self.assertIn(SKILL, out['additionalContext'])
                 self.assertEqual(self.fire(event='Stop')['decision'], 'block')
 
+    def test_relative_to_project(self):
+        self.assertFalse(self.edit('/app/repo/scripts/deploy.ts', project='/app/repo', cwd='/app'))
+        self.assertFalse(self.edit('/app/repo/scripts/deploy.ts', cwd='/app/repo'))
+        self.assertTrue(self.edit('/build/repo/a.css', cwd='/build/repo'))
+        self.fire(event='Stop')
+        self.assertTrue(self.fire('Bash', {'command': 'touch /build/repo/a.css'}, project='/build/repo'))
+        self.fire(event='Stop')
+        self.assertTrue(self.fire('apply_patch', {'input': '*** Update File: /build/repo/a.css'}, project='/build/repo'))
+
+    def test_non_react_generic(self):
+        generic = 'const id = <T>(x:T) => x'
+        self.assertFalse(self.fire('Write', {'file_path': 'src/lib/id.ts', 'content': generic}))
+        self.assertFalse(self.edit('src/lib/id.ts', response={'originalFile': generic}))
+
+    def test_preview_only(self):
+        for flag in ['dryRun', 'dry_run']:
+            self.assertFalse(self.fire('mcp__filesystem__edit_file', {'path': 'x.css', flag: True}))
+            self.assertFalse(self.edit(response={flag: True}))
+        self.assertFalse(self.fire(event='Stop'))
+
+    def test_active_marker_refreshed(self):
+        self.assertTrue(self.edit())
+        marker = next(p for p in self.tmp.rglob('*') if p.is_file())
+        old = marker.stat().st_mtime - 3600
+        os.utime(marker, (old, old))
+        self.assertFalse(self.edit())
+        self.assertGreater(marker.stat().st_mtime, old + 3500)
+        self.assertEqual(self.fire(event='Stop')['decision'], 'block')
+
     def test_original_file_in_payload_only(self):
         self.assertFalse(self.fire('Write', {'file_path': 'src/util.ts', 'content': 'function identity<T>(x:T) { return x; }'}))
         self.assertTrue(self.edit('src/drawer.ts', response={'originalFile': "import React from 'react'"}))
+
+    def test_shell_quotes_and_heredoc(self):
+        for command, expected in [('echo ">" site.css', False), ('cat <<A\nnone\nA\nprintf x > site.css', True),
+                                  ("printf 'a\nb' > site.css", True), ("cat <<'A'\nprintf x > site.css\nA", False)]:
+            with self.subTest(command=command):
+                self.assertEqual(bool(self.fire('Bash', {'command': command})), expected)
+                self.fire(event='Stop')
 
     def test_shell_writes(self):
         for command in ['(cd src && printf x > layout.css)', 'cd src && sed -i \'\' s/red/blue/g styles.css', 'cat > "my page.html" <<EOF\nX\nEOF',
@@ -119,6 +156,16 @@ class FrontendAudit(unittest.TestCase):
         self.assertTrue(self.edit())
         self.assertFalse(self.fire(event='Stop', active=True))
         self.assertFalse(self.fire(event='Stop'))
+
+    def test_delegated_skill_event(self):
+        self.assertTrue(self.edit(agent='worker'))
+        self.assertFalse(self.fire(event='Stop'))
+        self.assertFalse(self.fire('Skill', {'skill': SKILL}, agent='worker',
+                                   response={'success': True, 'commandName': SKILL}))
+        self.assertFalse(self.fire(event='SubagentStop', agent='worker'))
+        self.assertTrue(self.edit(agent='worker'))
+        self.assertFalse(self.fire(event='Stop'))
+        self.assertEqual(self.fire(event='SubagentStop', agent='worker')['decision'], 'block')
 
     def test_agent_isolation_and_private_state(self):
         self.assertTrue(self.edit(agent='worker-a'))
