@@ -1,5 +1,5 @@
 {
-  "description": "Point every session at the projects-task-router skill, even when its description is cut from the skill list.",
+  "description": "Point sessions at the router and remind pixel-audit users to verify frontend edits.",
   "hooks": {
     "SessionStart": [
       {
@@ -7,6 +7,40 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Write|Edit|MultiEdit|Bash|Skill|ApplyPatch|apply_patch|applyPatch|mcp__.+__(apply_patch|applyPatch|edit_file|write_file))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S \"${CLAUDE_PLUGIN_ROOT}/hooks/frontend-audit.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S \"${CLAUDE_PLUGIN_ROOT}/hooks/frontend-audit.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -S \"${CLAUDE_PLUGIN_ROOT}/hooks/frontend-audit.py\"",
             "timeout": 5
           }
         ]

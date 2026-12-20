@@ -1,6 +1,6 @@
 {
   "name": "projects-task-router",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.",
   "author": {
     "name": "Chris Bull",

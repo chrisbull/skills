@@ -121,7 +121,7 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 - **[agent-harness-tuner](./skills/engineering/agent-harness-tuner/SKILL.md)**: Tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
 - **[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)**: Turn hard-won session knowledge into new skills, saved locally and reported in one line.
 - **[darkmatter-ui](./skills/engineering/darkmatter-ui/SKILL.md)**: Preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
-- **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Inspect each new or changed UI component in a real render and turn visual defects into regression tests.
+- **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
 - **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find and install a registry skill for a niche task, or write a new one when none fits.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
 - **[design-router](./skills/routers/design-router/SKILL.md)**: Route UI, motion, color, type, brand and diagram work to one specialised skill.

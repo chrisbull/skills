@@ -1,6 +1,6 @@
 ---
 name: design-router
-description: 'Use when the task is about how something looks or feels: UI, layout, visual polish, "make it look better", landing page or hero, color palette, typography, fonts, animation, motion, transitions, design system, tokens, branding, logo, banners, slides, accessibility/WCAG, moodboards, generic AI-looking UI, or architecture diagrams. Picks the right specialised design skill.'
+description: 'Use for HTML, CSS and React frontend edits (even existing pages and small fixes), or when the task is about how something looks or feels: UI, layout, visual polish, "make it look better", landing page or hero, color palette, typography, fonts, animation, motion, transitions, design system, tokens, branding, logo, banners, slides, accessibility/WCAG, moodboards, generic AI-looking UI, or architecture diagrams. Picks the right specialised design skill.'
 ---
 
 # Design router
@@ -9,7 +9,7 @@ Routes UI, visual design, motion, color, type, brand and diagram work to one spe
 
 ## How to use
 
-For a component pixel audit, call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` (skillshare) or the listed plugin equivalent, e.g. `chrisbull-skills:pixel-audit`. Run it before sign-off for every new or visually changed UI component, even if no audit was requested.
+For a pixel audit and after every batch of HTML, CSS, React frontend or UI component edits, call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or its listed plugin equivalent (`chrisbull-skills:pixel-audit`). Include existing pages, states, styles, hooks, JSX/TSX, React JS/TS and tiny fixes even without an audit request. On Codex load `pixel-audit` directly; if unavailable, inspect the affected render and report evidence and gaps.
 
 1. Pick the row that best fits the task. Prefer one skill; take a second only when the task clearly spans two jobs.
 2. These member skills are hidden from the skill list, so the Skill tool can't load them. Read the chosen SKILL.md with the Read tool and follow it as if it were loaded; resolve relative references (references/, scripts/) against that skill's folder.

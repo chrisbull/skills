@@ -37,6 +37,14 @@ The skill starts on its own for multi-step implementation, debugging or refactor
 
 A session-start hook adds a one-line pointer to the skill to every session's context. Claude Code cuts skill descriptions when many skills are installed, and a skill whose description was cut never gets matched to a task; the pointer keeps the router reachable either way.
 
+### Frontend checks
+
+With Python 3 and a user-level `pixel-audit` skill (skillshare name or plain `pixel-audit` under Claude's skills directory), the first detected frontend edit adds a reminder. After the batch, invoke the skill and check the affected renders. A missed invocation can delay `Stop` or `SubagentStop` **once**. Further edits start another batch. This checks for a successful Skill event, not proof of a visual pass. No browser, second model or project command runs on save.
+
+The hook considers Write/Edit, patch headers and common literal shell writes. It recognizes HTML, stylesheets, JSX/TSX and React JS/TS by path or edit payload. Generated files and dependencies are excluded by convention. Ambiguous JS/TS, dynamic shell paths and unobserved tools can be missed; heuristics can also overmatch. The brief still requires a rendered check. Without the skill, use the local preview directly and report gaps.
+
+Only empty markers keyed by hashed session and agent IDs go in a private temporary directory. They expire after two hours and are consumed on invocation or stop. No transcript or project files are read and no paths or source are recorded. Run `python3 -I -B plugins/projects-task-router/tests/test_frontend_audit.py` from the repository root to test with isolated hook payloads.
+
 ## Use it in Codex
 
 Load the [skill](./SKILL.md) through your skills directory. It uses native agents that inherit or explicitly pin Codex. Under OpenCodex in Claude Code, use a matching `ocx-self` or another verified Codex agent. The Claude plugin workers are not required. If no matching worker is available, the router explains why and stays on the starting engine.
@@ -44,7 +52,7 @@ Load the [skill](./SKILL.md) through your skills directory. It uses native agent
 ## What ships
 
 - **Skill** [`projects-task-router`](./SKILL.md) (model-invoked): the router's playbook.
-- **Hook** [`hooks/hooks.json`](./hooks/hooks.json): a `SessionStart` hook that points each session at the skill.
+- **Hooks** [`hooks/hooks.json`](./hooks/hooks.json): `SessionStart` points to the router. Claude Code uses `PostToolUse`, `Stop` and `SubagentStop` for frontend checks; native Codex follows the brief instead.
 - **Claude agents**, one per tier. For Codex these tiers describe task difficulty, not model settings:
 
   | Agent | Model / effort | For |

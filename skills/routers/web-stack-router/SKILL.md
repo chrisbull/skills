@@ -1,6 +1,6 @@
 ---
 name: web-stack-router
-description: 'Use when writing or fixing web app code: TypeScript, React, Next.js, Vite, Bun, Node APIs, REST design, Postgres, Prisma, migrations, Docker, Vercel deploy, CI/CD, performance, bundle size, re-renders, security hardening, auth, logging/observability, Playwright E2E or React tests, MCP servers, launch checklists. Picks the right specialised web-stack skill.'
+description: 'Use when writing or fixing web app code: HTML, CSS, React frontend (including JSX/TSX, JS/TS hooks and small fixes), TypeScript, Next.js, Vite, Bun, Node APIs, REST design, Postgres, Prisma, migrations, Docker, Vercel deploy, CI/CD, performance, bundle size, re-renders, security hardening, auth, logging/observability, Playwright E2E or React tests, MCP servers, launch checklists. Picks the right specialised web-stack skill.'
 ---
 
 # Web-stack router
@@ -8,6 +8,8 @@ description: 'Use when writing or fixing web app code: TypeScript, React, Next.j
 Routes TypeScript, React/Next.js, backend, database, deploy, performance and security work to one specialised skill.
 
 ## How to use
+
+After every batch of HTML, CSS or React frontend edits, call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or its listed plugin equivalent (`chrisbull-skills:pixel-audit`) before sign-off. Include existing pages, states, styles, hooks, JSX/TSX, React JS/TS and tiny fixes. On Codex load `pixel-audit` directly; if unavailable, inspect the affected render and report evidence and gaps. Skip backend-only work.
 
 1. Pick the row that best fits the task. Prefer one skill; take a second only when the task clearly spans two jobs.
 2. These member skills are hidden from the skill list, so the Skill tool can't load them. Read the chosen SKILL.md with the Read tool and follow it as if it were loaded; resolve relative references (references/, scripts/) against that skill's folder.

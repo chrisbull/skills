@@ -14,6 +14,8 @@ Task: $ARGUMENTS (if empty or left literal, use the user's latest request).
 
 Route multi-step work and follow-ups on delegated topics, even small corrections. Answer questions, explain code and make small standalone edits yourself.
 
+**Frontend verification:** Include this in every HTML, CSS or React frontend brief and apply it to inline edits too, including tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. After each batch of edits, the editor calls the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or its listed plugin equivalent (`chrisbull-skills:pixel-audit`). In Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Require evidence and gaps in the result, not just a skill invocation.
+
 ## 1. Identify the engine before choosing any worker
 
 Use the actual starting model and provider reported by the runtime, not the host's name, installed agents or a coordinator hint like “Use Opus.” Apply this to **every** delegation, including exploration, design, retries and replacements.

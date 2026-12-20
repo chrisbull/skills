@@ -1,11 +1,11 @@
 ---
 name: pixel-audit
-description: Use whenever creating, composing or visually changing a UI component, control, variant or block in any framework, even if the user only asks to build it. Also use for pixel-level audits, visual regressions, spacing, alignment, clipping and component QA.
+description: Use for every HTML, CSS or React frontend change, even tiny fixes to existing pages, templates, styles, states, hooks, JSX/TSX or React JS/TS. Also use for new or changed UI components in any framework, pixel-level audits and visual regressions. No explicit audit request needed.
 ---
 
 # Pixel audit
 
-Check what actually renders before calling a component done. A passing test or a tidy outer box can hide a clipped glyph, crowded arrow or missing focus ring.
+Check what actually renders after each batch of frontend edits, not on every save. Cover the affected pages, components and states even if the change is only to markup, a shared style, copy, state logic or a hook. Trace shared changes to their consumers. If you edit again after the audit, recheck the affected renders before sign-off.
 
 ## Set up a reproducible comparison
 

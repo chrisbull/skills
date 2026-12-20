@@ -1,0 +1,158 @@
+"""Exercise the registered hook commands in a disposable user environment."""
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+HOOKS = json.loads((ROOT / 'hooks/hooks.json').read_text())['hooks']
+SKILL = '_chrisbull__skills__engineering__pixel-audit'
+
+
+class FrontendAudit(unittest.TestCase):
+    def setUp(self):
+        sandbox = tempfile.TemporaryDirectory()
+        self.addCleanup(sandbox.cleanup)
+        self.home = Path(sandbox.name)
+        self.tmp = self.home / 'tmp'
+        self.tmp.mkdir()
+        self.skill = self.home / '.claude/skills' / SKILL / 'SKILL.md'
+        self.skill.parent.mkdir(parents=True)
+        self.skill.touch()
+
+    def fire(self, tool='', data=None, *, event='PostToolUse', session='test-session',
+             agent=None, active=False, response=None):
+        payload = dict(session_id=session, hook_event_name=event, tool_name=tool,
+                       tool_input=data or {}, tool_response=response, stop_hook_active=active)
+        if agent:
+            payload['agent_id'] = agent
+        outputs = []
+        for group in HOOKS[event]:
+            if not re.search(group.get('matcher', ''), tool):
+                continue
+            for hook in group['hooks']:
+                command = hook['command'].replace('${CLAUDE_PLUGIN_ROOT}', str(ROOT))
+                result = subprocess.run(shlex.split(command), cwd=self.home, check=True,
+                                        env=dict(HOME=str(self.home), TMPDIR=str(self.tmp), PATH=os.environ['PATH']),
+                                        input=json.dumps(payload), text=True, capture_output=True, timeout=5)
+                self.assertFalse(result.stderr)
+                if result.stdout.strip():
+                    outputs.append(json.loads(result.stdout))
+        self.assertLessEqual(len(outputs), 1)
+        return outputs[0] if outputs else {}
+
+    def edit(self, path='pages/private-name.tsx', **kwargs):
+        return self.fire('Edit', {'file_path': path, 'new_string': 'private text'}, **kwargs)
+
+    def test_session_start_preserved(self):
+        out = self.fire(event='SessionStart')['hookSpecificOutput']
+        self.assertIn('projects-task-router', out['additionalContext'])
+
+    def test_frontend_writes(self):
+        for name, data in [
+            ('Write', {'file_path': 'index.HTML'}), ('Edit', {'file_path': 'src/site.module.css'}),
+            ('MultiEdit', {'file_path': 'ui/layout.scss'}), ('Edit', {'file_path': 'Root.jsx'}),
+            ('Edit', {'file_path': 'Box.tsx'}), ('Edit', {'file_path': 'src/hooks/useOpen.ts'}),
+            ('Edit', {'file_path': 'src/App.js'}), ('Edit', {'file_path': 'app/page.ts'}),
+            ('Write', {'file_path': 'frontend/src/state.ts'}), ('Edit', {'file_path': 'src/usePanel.js'}),
+            ('Write', {'file_path': 'src/state.ts', 'content': "import { useRef } from 'react'"}),
+            ('Edit', {'file_path': 'src/Button.js', 'new_string': 'Cancel'}),
+            ('Edit', {'file_path': 'src/card.js', 'new_string': 'className="open"'}),
+            ('apply_patch', {'patch_text': "*** Update File: src/copy.js\n@@\n+import React from 'react'"}),
+            ('Edit', {'file_path': 'src/h.js', 'new_string': 'return <Panel />'}),
+            ('apply_patch', {'input': '*** Begin Patch\n*** Update File: src/Page.tsx\n@@\n+x\n*** End Patch'}),
+            ('ApplyPatch', {'patch': '*** Move to: site/theme.css'}),
+            ('mcp__editor__apply_patch', {'patch': '--- a/site.css\n+++ b/site.css\n@@'}),
+            ('mcp__filesystem__edit_file', {'path': 'site.css'}),
+            ('apply_patch', {'changes': {'src/static/admin.html': {'type': 'delete'}}}),
+        ]:
+            with self.subTest(name=name, data=data):
+                out = self.fire(name, data)['hookSpecificOutput']
+                self.assertEqual(out['hookEventName'], 'PostToolUse')
+                self.assertIn(SKILL, out['additionalContext'])
+                self.assertEqual(self.fire(event='Stop')['decision'], 'block')
+
+    def test_original_file_in_payload_only(self):
+        self.assertFalse(self.fire('Write', {'file_path': 'src/util.ts', 'content': 'function identity<T>(x:T) { return x; }'}))
+        self.assertTrue(self.edit('src/drawer.ts', response={'originalFile': "import React from 'react'"}))
+
+    def test_shell_writes(self):
+        for command in ['(cd src && printf x > layout.css)', 'cd src && sed -i \'\' s/red/blue/g styles.css', 'cat > "my page.html" <<EOF\nX\nEOF',
+                        'printf x >> src/style.less', 'cp template.txt pages/app.jsx', 'mv page.tsx sample.txt',
+                        'tee -a styles.css', 'perl -pi -e s/x/y/ src/App.js', 'rm -f src/App.tsx',
+                        "apply_patch <<'PATCH'\n*** Begin Patch\n*** Add File: ui.css\n*** End Patch\nPATCH",
+                        '''python3 -c "Path('page.html').write_text('x')"''']:
+            with self.subTest(command=command):
+                self.assertTrue(self.fire('Bash', {'command': command}))
+                self.fire(event='Stop')
+
+    def test_nonmatches(self):
+        for path in ['api/users.ts', 'apps/web/app/api/account/route.ts', 'src/server/index.js',
+                     'src/lib/util.ts', 'foo.md', 'docs/example.css.md', 'node_modules/ui/a.tsx',
+                     'dist/site.css', 'app/.next/chunk.js', 'build/page.html', 'styles.min.css',
+                     'src/components/schema.generated.ts', 'vendor/lib.jsx']:
+            self.assertFalse(self.edit(path), path)
+        for command in ['cat src/Title.tsx', 'git diff -- site.css', 'rg site.css', 'sed -n 1p x.css',
+                        'printf "*** Update File: sample.html"', 'cp page.html backup.txt',
+                        'git apply --stat fix.patch', 'pnpm test', 'echo "cat > app.css"',
+                        'cat page.html > report.txt', 'python3 -c "print(open(\'index.html\').read())"']:
+            self.assertFalse(self.fire('Bash', {'command': command}), command)
+        self.assertFalse(self.fire('Read', {'file_path': 'a.jsx'}))
+        self.assertFalse(self.fire('Write', {'file_path': 'x.css'}, response={'is_error': True}))
+        self.assertFalse(self.fire(event='Stop'))
+
+    def test_batch_lifecycle(self):
+        for name in [SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit']:
+            self.assertTrue(self.edit())
+            self.assertFalse(self.edit('site.css'))
+            self.assertFalse(self.fire('Skill', {'skill': name}))
+            self.assertFalse(self.fire(event='Stop'))
+        self.assertTrue(self.edit())
+        self.fire('Skill', {'skill': 'not-pixel-audit', 'args': SKILL})
+        self.fire('Skill', {'skill': SKILL}, response={'success': False})
+        self.assertIn(SKILL, self.fire(event='Stop')['reason'])
+        self.assertFalse(self.fire(event='Stop'))
+        self.assertTrue(self.edit())
+        self.assertFalse(self.fire(event='Stop', active=True))
+        self.assertFalse(self.fire(event='Stop'))
+
+    def test_agent_isolation_and_private_state(self):
+        self.assertTrue(self.edit(agent='worker-a'))
+        self.assertTrue(self.edit())
+        markers = [p for p in self.tmp.rglob('*') if p.is_file()]
+        self.assertEqual(len(markers), 2)
+        for p in markers:
+            self.assertEqual(p.read_bytes(), b'')
+            self.assertRegex(p.name, '^[a-f0-9]{64}$')
+            self.assertEqual(p.parent.stat().st_mode & 0o077, 0)
+        self.fire('Skill', {'skill': SKILL})
+        self.assertFalse(self.fire(event='Stop'))
+        self.assertFalse(self.fire(event='SubagentStop', agent='worker-b'))
+        self.assertFalse(self.fire(event='SubagentStop', agent='worker-a', session='other'))
+        self.assertEqual(self.fire(event='SubagentStop', agent='worker-a')['decision'], 'block')
+        self.assertFalse(self.fire(event='SubagentStop', agent='worker-a'))
+
+    def test_unavailable_or_stale(self):
+        self.skill.unlink()
+        self.assertFalse(self.edit())
+        self.assertFalse(list(self.tmp.iterdir()))
+        self.skill.touch()
+        self.assertFalse(self.edit(session=''))
+        self.assertTrue(self.edit())
+        for p in self.tmp.rglob('*'):
+            if p.is_file():
+                os.utime(p, (1, 1))
+        self.assertFalse(self.fire(event='Stop'))
+        self.assertTrue(self.edit())
+        self.skill.unlink()
+        self.assertFalse(self.fire(event='Stop'))
+        self.skill.touch()
+        self.assertFalse(self.fire(event='Stop'))
+
+
+if __name__ == '__main__':
+    unittest.main()
