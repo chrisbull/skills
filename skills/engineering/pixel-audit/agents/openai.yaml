@@ -1,0 +1,3 @@
+interface:
+  display_name: "Pixel Audit"
+  short_description: "Check rendered UI components and guard against regressions"
