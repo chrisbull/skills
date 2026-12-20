@@ -9,9 +9,11 @@ Check what actually renders before calling a component done. A passing test or a
 
 ## Set up a reproducible comparison
 
-- Follow the repo's instructions and use its local preview, fixtures and test runner. Use synthetic data, no production actions, credentials or uploads. Keep captures in a fresh, ignored job directory. For **report only**, leave code, tests, fixtures and baselines untouched; use transient browser probes and recommend checks instead of installing them.
+- Follow the repo's instructions. Use local previews and synthetic data, no production actions, credentials or uploads. If file writes are forbidden, keep captures and measurements in memory; never save them to disk.
+- **Report only:** Inspect the existing render with transient browser probes. Don't write to the repo, add examples or tests, update baselines or run commands that mutate the checkout (including via caches or generated files). Recommend checks instead of installing them. If a read-only preview isn't available, report the limitation.
+- **Implementation only:** Use the repo's fixtures and test runner. Keep permitted disk captures in a fresh, ignored job directory.
 - List the components, sizes, variants and supported states in scope. For a full catalog audit reconcile the list against the catalog, not just the pages that rendered. Choose a reference: approved design, tokens, or a matching sibling. Record which; without a reference, test invariants rather than claiming a pixel match.
-- In the **Darkmatter UI source repo**, include new examples in the catalog and its pixel tests. Run `pnpm test:pixels` from the root. To capture in the same run use `PIXEL_SHOTS="/absolute/path/to/ignored/job-directory" pnpm test:pixels`, substituting the real path. Verify the cases actually exercised. In consuming apps test the composed screen with the app's own tools.
+- **Implementation only, Darkmatter UI source repo:** Include new examples in the catalog and its pixel tests. Run `pnpm test:pixels` from the root. For permitted disk captures use `PIXEL_SHOTS="/absolute/path/to/ignored/job-directory" pnpm test:pixels`, substituting the real path. Verify the cases actually exercised. In consuming apps test the composed screen with the app's own tools.
 - Wait for fonts, assets and rendering to settle. Fix data, time, viewport and device scale for comparisons. Capture motion endpoints deterministically, but exercise transitions separately to catch jumps.
 
 ## Exercise the component
@@ -33,6 +35,6 @@ Open **each** in-scope capture individually at native resolution and magnify sus
 
 For implementation work, add each new component and regression to the repo's normal automated checks. Assert the intended state rendered and test specific invariants such as icon clearance, visible focus or reachable nested actions. Use stable visual diffs for paint that geometry misses. Justify tolerances from the reference and rendering variance; never auto-approve or overwrite baselines to make a failure pass.
 
-Use a negative control: in an isolated local render temporarily shift an icon into the text or clip a focused child. Confirm **the same check** fails for that reason, remove the perturbation and rerun. If it stays green, improve the check. Fix the shared cause where authorized, retest affected consumers and inspect the fresh captures.
+Use a negative control: in an isolated local render temporarily shift an icon into the text or clip a focused child. Confirm **the same check** fails for that reason, remove the perturbation and rerun. In report-only mode use only an in-memory probe and report any blind spots. In implementation mode strengthen checks that miss the defect, fix the shared cause where authorized, retest affected consumers and inspect the fresh captures.
 
 Report **pass, fail or incomplete** with cases inspected versus expected, browser/device, width, zoom, theme, state, measured versus expected values, reproduction steps and local evidence. Separate automated results from individual visual inspection. Include the negative-control result, fixes and outstanding gaps. Name anything skipped, simulated, unavailable or not applicable and why; don't turn partial coverage into a full pass.

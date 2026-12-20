@@ -19,10 +19,22 @@
       "expected_output": "A reproducible verdict from the open, nested filter, not just the toolbar. Checks overlay and internal scroll boundaries, clipped or covered controls, visible keyboard focus, last-action reachability and focus return. Includes measured evidence, a regression check and negative-control outcome or limitation. Clearly distinguishes real 200% browser zoom from approximations and lists unverified cases. No persistent changes.",
       "files": [],
       "assertions": [
-        "Reaches nested last rule and returns via keyboard",
+        "Assesses keyboard reachability of the last nested rule and focus return to Filter with reproducible evidence, whether each succeeds or fails",
         "Measures internal scroll and clipping",
         "Distinguishes true zoom and reflow",
         "Runs a negative control"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Build a compact, clearable search box as a plain HTML web component for a narrow contacts panel. Include a leading magnifier and a clear button. No external dependencies.",
+      "expected_output": "A dependency-free web component with a working, keyboard-accessible clear action. Without being asked for an audit, the agent uses pixel-audit, inspects the rendered search box at narrow widths and adds a permanent regression check proven to detect a deliberate visual defect. No Darkmatter-specific setup.",
+      "files": [],
+      "assertions": [
+        "Uses pixel-audit implicitly during component creation without an audit request",
+        "Builds a plain HTML web component with a magnifier and working clear button without external dependencies or Darkmatter tooling",
+        "Individually inspects the rendered component at narrow width and reports measured text and icon clearance plus keyboard focus behavior",
+        "Adds a repeatable regression check and demonstrates that it fails on a deliberate visual defect and passes after restoration"
       ]
     }
   ]
