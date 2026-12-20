@@ -1,0 +1,23 @@
+{
+  "skill_name": "darkmatter-ui",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need a date interval filter. Show me the Darkmatter UI option without changing the app. MCP isn't connected.",
+      "expected_output": "Find the date-range-picker guide via local docs, point to the real preview and package control, and make no changes.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Add the Darkmatter UI inbox to our Next app. Our components alias points at widgets and we already have read and archive actions.",
+      "expected_output": "Look up inbox, use the private scoped package and versioned block source, import the copied Inbox under widgets/darkmatter, reuse the stylesheet once, wire messages and host actions, and check keyboard navigation and themes.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Refresh @darkmatter-ui/react and bring in upstream workspace sidebar changes, but keep our custom navigation.",
+      "expected_output": "Check compatibility, update only the supported controls dependency, preview the workspace diff for the actual sidebar path, merge selectively without overwriting, then verify navigation and inspect the lockfile.",
+      "files": []
+    }
+  ]
+}

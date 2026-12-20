@@ -1,0 +1,3 @@
+interface:
+  display_name: "Darkmatter UI"
+  short_description: "Use private React controls and editable shadcn blocks"
