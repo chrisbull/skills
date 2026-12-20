@@ -5,13 +5,25 @@
       "id": 1,
       "prompt": "The arrow on the existing Paper select in the local Darkmatter UI docs looks close to the text. Can you check it with Tabloid selected and a longer sample label on a narrow screen? Report only, using local demo data and temporary browser changes. Don't edit the repo, save data or update baselines.",
       "expected_output": "An evidence-backed assessment of the rendered Select: individual inspection, measured text-to-arrow and arrow-to-edge clearance versus a stated reference, keyboard focus, narrow and long-label behavior, and a proposed repeatable check. Distinguishes the closed control from any unverified native popup and names gaps in browser, zoom and theme coverage. No persistent changes.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "Tabloid plus long option at phone width",
+        "Measures both text gap and edge gap from painted pixels",
+        "Reports keyboard and native popup limits",
+        "Runs a negative control"
+      ]
     },
     {
       "id": 2,
       "prompt": "In the local Darkmatter UI View Toolbar demo, open Filter and add a nested group. On a small screen at 200% zoom, can I still see and reach the last rule and get back to Filter with the keyboard? Use only the existing demo and temporary local state. Report only; don't save a view, edit files, change baselines or use external services.",
       "expected_output": "A reproducible verdict from the open, nested filter, not just the toolbar. Checks overlay and internal scroll boundaries, clipped or covered controls, visible keyboard focus, last-action reachability and focus return. Includes measured evidence, a regression check and negative-control outcome or limitation. Clearly distinguishes real 200% browser zoom from approximations and lists unverified cases. No persistent changes.",
-      "files": []
+      "files": [],
+      "assertions": [
+        "Reaches nested last rule and returns via keyboard",
+        "Measures internal scroll and clipping",
+        "Distinguishes true zoom and reflow",
+        "Runs a negative control"
+      ]
     }
   ]
 }

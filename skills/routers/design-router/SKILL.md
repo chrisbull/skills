@@ -9,7 +9,7 @@ Routes UI, visual design, motion, color, type, brand and diagram work to one spe
 
 ## How to use
 
-For a component pixel audit, call the Skill tool with `pixel-audit`. When building or visually changing any UI component, also run `pixel-audit` before sign-off, even if no audit was requested.
+For a component pixel audit, call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` (skillshare) or the listed plugin equivalent, e.g. `chrisbull-skills:pixel-audit`. Run it before sign-off for every new or visually changed UI component, even if no audit was requested.
 
 1. Pick the row that best fits the task. Prefer one skill; take a second only when the task clearly spans two jobs.
 2. These member skills are hidden from the skill list, so the Skill tool can't load them. Read the chosen SKILL.md with the Read tool and follow it as if it were loaded; resolve relative references (references/, scripts/) against that skill's folder.

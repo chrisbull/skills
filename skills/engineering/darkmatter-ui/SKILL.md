@@ -24,6 +24,6 @@ Wire real app data and callbacks instead of demo fixtures. For `Inbox`, pass `me
 
 Check the local compatibility table and preserve pending edits. Update only the package within the supported range; copied blocks don't update with it. For source changes, preview the target version with shadcn `add <item> --diff <actual-file-path>` per affected file. Decline overwrite prompts and merge selected changes by hand. Review source and lockfile diffs.
 
-For every new, composed or changed component or block, call the Skill tool with `pixel-audit` on the rendered result before sign-off.
+For every new, composed or changed component or block, audit the rendered result before sign-off. Call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` (skillshare) or the listed plugin equivalent, e.g. `chrisbull-skills:pixel-audit`.
 
 Run the consumer's typecheck, relevant tests and build. Exercise the actual screen with pointer and keyboard, including focus return, narrow layout and applicable loading/error states. Check System on first paint and live changes, plus Light and Dark overrides. Report what changed, what passed and what couldn't be verified.
