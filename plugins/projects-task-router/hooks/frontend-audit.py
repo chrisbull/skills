@@ -20,8 +20,8 @@ IGNORE = {'.git', 'node_modules', 'vendor', '.next', '.nuxt', '.cache', '.output
 FRONT = {'web', 'frontend', 'front-end', 'client', 'app', 'pages', 'views', 'components',
          'hooks', 'layouts', 'screens', 'styles', 'ui', 'react', 'widgets'}
 BACK = {'backend', 'api', 'server', 'db', 'database', 'migrations', 'prisma'}
-REACT = re.compile(r'''['"]react(?:-dom)?(?:/[^'"]*)?['"]|\b(?:React\.|use[A-Z]\w*\s*\(|className\s*[:=])'''
-                   r'|(?<![\w$])</?[A-Za-z][\w.:-]*(?:\s|/?>(?!\s*\())')
+REACT = re.compile(r'''['"]react(?:-dom)?(?:/[^'"]*)?['"]|\b(?:React\.|use[A-Z]\w*\s*\(|className\s*[:=])''')
+JSX = re.compile(r'(?<![\w$])</?[A-Za-z][\w.:-]*(?:\s|/?>(?!\s*\())')
 PATCH_PATH = re.compile(r'^(?:\*\*\* (?:Add File|Update File|Delete File|Move to): |(?:---|\+\+\+) )([^\t\n]+)', re.M)
 SCRIPT_WRITES = (
     re.compile(r'''\bwriteFile(?:Sync)?\(\s*['"]([^'"]+)['"]'''),
@@ -48,7 +48,8 @@ def is_frontend(project, path, change=''):
         return False
     return bool(dirs & FRONT or re.match(r'use[A-Z]', parts[-1]) or
                 ('src' in dirs and re.match(r'[A-Z]\w*\.js$', parts[-1])) or
-                re.search(r'(^|\.)(app|page|layout|client|styles?|react)\.', name) or REACT.search(change))
+                re.search(r'(^|\.)(app|page|layout|client|styles?|react)\.', name) or REACT.search(change) or
+                (name.endswith(('.js', '.mjs', '.cjs')) and JSX.search(change)))
 
 
 def patch(text, frontend):

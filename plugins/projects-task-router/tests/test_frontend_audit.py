@@ -91,6 +91,19 @@ class FrontendAudit(unittest.TestCase):
         self.assertFalse(self.fire('Write', {'file_path': 'src/lib/id.ts', 'content': generic}))
         self.assertFalse(self.edit('src/lib/id.ts', response={'originalFile': generic}))
 
+    def test_constrained_generics_are_not_jsx_in_typescript(self):
+        for ext in ('ts', 'cts', 'mts'):
+            for bound in ('T extends object', 'T = string', 'T extends Record<string,number>'):
+                with self.subTest(ext=ext, bound=bound):
+                    self.assertFalse(self.edit(f'src/lib/id.{ext}', response={
+                        'originalFile': f'const id = <{bound}>(x:T) => x'}))
+                self.fire(event='Stop')
+            self.assertTrue(self.edit(f'src/lib/id.{ext}', response={'originalFile': 'const x = useRef(null)'}))
+            self.fire(event='Stop')
+        self.assertTrue(self.edit('src/lib/id.js', response={'originalFile': 'return <Panel open />'}))
+        self.fire(event='Stop')
+        self.assertTrue(self.edit('src/lib/id.tsx'))
+
     def test_preview_only(self):
         for flag in ['dryRun', 'dry_run']:
             self.assertFalse(self.fire('mcp__filesystem__edit_file', {'path': 'x.css', flag: True}))
