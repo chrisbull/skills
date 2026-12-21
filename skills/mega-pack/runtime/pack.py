@@ -157,12 +157,20 @@ def normal(text):
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
 BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks'}
+# Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
+RELEASE_KEYS = {
+    'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
+    'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
+    'gstack': 'e206b50e030159642b553312521c37d4e9088663174e0d4e410a483322c4293b',
+    'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
+}
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 
 
-def book_entries(family):
+def book_entries(family, index=None):
     folder = BOOKS[family]
-    index = decode(read(BASE, f'collections/{folder}/map.json'))
+    if index is None:
+        index = decode(read(BASE, f'collections/{folder}/map.json'))
     if not isinstance(index, dict) or not index or len(index) > 1000:
         raise ValueError('unexpected collection')
     for key, row in index.items():
@@ -282,7 +290,11 @@ def inspect_books(report, issue):
     counts = report['playbooks'] = {}
     for family, folder in BOOKS.items():
         try:
-            items = list(book_entries(family))
+            index = decode(read(BASE, f'collections/{folder}/map.json'))
+            items = list(book_entries(family, index))
+            fingerprint = hashlib.sha256('\n'.join(sorted(index)).encode()).hexdigest()
+            if fingerprint != RELEASE_KEYS[family]:
+                issue('error', 'collection_drift', family, 'Reconcile keys with the reviewed release inventory.')
             pages = {path: sections(path) for path in {i['path'] for i in items}}
             if not items or not all(pages[i['path']].get(i['heading']) for i in items):
                 raise ValueError('unresolved playbook')
@@ -298,7 +310,8 @@ def inspect_books(report, issue):
                         not case['assertions'] or not all(isinstance(t, str) and t.strip() for t in case['assertions'])):
                     raise ValueError('invalid case')
                 covered.add(by_id[case['source']])
-            counts[family] = dict(aliases=len(items), sections=len(set(by_id.values())),
+            counts[family] = dict(aliases=len(items), excluded=len(index) - len(items),
+                                  sections=len(set(by_id.values())),
                                   cases=len(cases), sections_with_cases=len(covered))
             if set(by_id.values()) != covered:
                 issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')

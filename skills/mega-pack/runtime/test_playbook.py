@@ -87,6 +87,13 @@ class Lookup(unittest.TestCase):
         self.assertIn('## sample', result['content'])
         self.assertNotIn('Unrelated', result['content'])
 
+    def test_doctor_flags_lost_entries_and_missing_fixtures(self):
+        issues = []
+        (self.folder / 'cases.json').write_text('[]')
+        pack.inspect_books({}, lambda *args: issues.append(args[1]))
+        self.assertIn('untested_playbook', issues)
+        self.assertIn('collection_drift', issues)
+
     def test_corrupt_and_unsafe_inputs(self):
         for k, value in [('file', '../fix.md'), ('file', 'bad.txt'), ('reason', 'excluded'), ('file', 'FIX.md'), ('domain', 'missing'),
                          ('heading', 'Missing'), ('retain', 'yes')]:
