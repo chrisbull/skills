@@ -1,6 +1,6 @@
 {
   "name": "megapack-hooks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opt-in package manager hints at session start and unfinished Git operation warnings at turn end.",
   "license": "MIT",
   "skills": [],

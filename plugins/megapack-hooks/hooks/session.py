@@ -95,7 +95,7 @@ def check(host):
         raise ValueError
     expected = {}
     for event, mode in [('SessionStart', 'start'), ('Stop', 'stop')]:
-        cmd = (f'case "${variable}:$MEGAPACK_HOOKS" in /*:all|/*:{mode}) '
+        cmd = (f'case "${variable}" in /*) ;; *) exit 0 ;; esac; case "$MEGAPACK_HOOKS" in all|{mode}) '
                f'/usr/bin/python3 -ISB "${variable}/hooks/session.py" {event} 2>/dev/null || : ;; esac')
         expected[event] = [{'hooks': [{'type': 'command', 'command': cmd, 'timeout': 2}]}]
     if bundled(path) != {'hooks': expected}:

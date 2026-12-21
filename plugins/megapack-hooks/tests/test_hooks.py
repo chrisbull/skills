@@ -41,6 +41,19 @@ class Hooks(unittest.TestCase):
         self.assertLess(len(result.stdout), 512)
         return result.stdout
 
+    def test_invalid_mode_never_launches_python(self):
+        # A probe instead of the real handler reveals launches even if handle() would be silent.
+        probe = self.cwd / 'plugin:probe'
+        (probe / 'hooks').mkdir(parents=True)
+        (probe / 'hooks/session.py').write_text('print("python started")')
+        for host in HOSTS:
+            for event, data, mode in [('SessionStart', START, 'start'), ('Stop', STOP, 'stop')]:
+                self.assertEqual(self.invoke(host, event, data, mode, probe), b'python started\n')
+                for invalid in ('disabled:all', 'disabled:' + mode, '', mode + ':all'):
+                    with self.subTest(host=host, event=event, mode=invalid):
+                        self.assertEqual(self.invoke(host, event, data, invalid, probe), b'')
+                self.assertEqual(self.invoke(host, event, data, mode, probe.name), b'')
+
     def test_platform_diagnostics(self):
         for host in HOSTS:
             result = subprocess.run(['/usr/bin/python3', '-ISB', str(ROOT / 'hooks/session.py'),

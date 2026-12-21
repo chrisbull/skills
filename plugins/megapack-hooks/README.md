@@ -57,7 +57,9 @@ The host supplies JSON on stdin, which can include private fields. The handler a
 
 Run `/usr/bin/python3 -ISB plugins/megapack-hooks/tests/test_hooks.py` from a writable checkout. The suite exercises both shell commands against synthetic inputs in temporary directories and prints per-event timings. On macOS with system Python 3.9.6, ten invocations per adapter/event took about 53–56 ms median in one sample, including shell and interpreter launch. An empty directory yielded 169 bytes at startup and none at stop. These are local fixture timings, not end-to-end host benchmarks. No live plugin install or hook trust is exercised.
 
-## Sources and scope · 0.1.0
+## Sources and scope · 0.1.1
+
+0.1.1 checks the absolute plugin path separately from the exact opt-in value. Invalid values such as `disabled:all` no longer launch Python.
 
 Original implementation. Design references only, all MIT:
 
