@@ -67,6 +67,26 @@ class Lookup(unittest.TestCase):
         self.config.write_text(json.dumps({'disabled_playbooks': ['superpowers:trcae']}))
         self.assertEqual(pack.playbook('trace')['status'], 'invalid_policy')
 
+    def test_control_sections_do_not_send_router_to_itself(self):
+        self.mapping['trace']['domain'] = 'router'
+        self.index.write_text(json.dumps(self.mapping))
+        result = pack.route('superpowers:trace')
+        self.assertEqual(result['domains'], [])
+        self.assertEqual(result['status'], 'selection_aid')
+
+    def test_secondary_map_damage_is_reported_not_global(self):
+        with patch.object(pack, 'BOOKS', {'missing': 'absent', 'superpowers': 'methods'}):
+            result = pack.playbook('failing job')
+            self.assertEqual(result['status'], 'matched')
+            self.assertEqual(result['unavailable'], ['missing'])
+            self.assertEqual(pack.playbook('missing:trace')['status'], 'invalid_collection')
+
+    def test_indented_boundaries_and_code_examples(self):
+        self.notes.write_text('## Isolate a failing job\nNormal\n~~~sh\n## sample\n~~~\n  ## Other\nUnrelated.')
+        result = pack.playbook('superpowers:trace', show=True)
+        self.assertIn('## sample', result['content'])
+        self.assertNotIn('Unrelated', result['content'])
+
     def test_corrupt_and_unsafe_inputs(self):
         for k, value in [('file', '../fix.md'), ('file', 'bad.txt'), ('reason', 'excluded'), ('file', 'FIX.md'), ('domain', 'missing'),
                          ('heading', 'Missing'), ('retain', 'yes')]:

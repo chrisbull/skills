@@ -190,8 +190,8 @@ def sections(path):
         if fence:
             if re.fullmatch(r' {0,3}' + fence[0] + '{' + str(len(fence)) + r',}\s*', line):
                 fence = None
-        elif line.startswith('## '):
-            current = line[3:].strip()
+        elif re.match(r' {0,3}##[ \t]+', line):
+            current = line.lstrip()[2:].strip()
             if not current or current in parts:
                 raise ValueError('ambiguous section')
             parts[current] = []
@@ -234,7 +234,14 @@ def playbook(text, domain=None, show=False):
         for family in ([named[1]] if named else BOOKS):
             if family in families:
                 continue
-            for item in book_entries(family):
+            try:
+                candidates = list(book_entries(family))
+            except BAD:
+                if named:
+                    raise
+                result.setdefault('unavailable', []).append(family)
+                continue
+            for item in candidates:
                 if named and text != item['id']:
                     continue
                 if item['domain'] in disabled or (item['path'], item['heading']) in blocked_sections:
@@ -256,6 +263,8 @@ def playbook(text, domain=None, show=False):
             result['matches'].append(item)
             if len(result['matches']) == 3:
                 break
+        if not result['matches'] and result.get('unavailable'):
+            result['status'] = 'invalid_collection'
         if result['matches']:
             result['status'] = 'matched'
             if show:
@@ -315,6 +324,8 @@ def route(text, context=None):
         if not found['matches']:
             return dict(result, status=found['status'])
         owner = found['matches'][0]['domain']
+        if owner == 'router':
+            return dict(result, status='selection_aid', playbook=found['matches'][0])
         return dict(result, status='plan', domains=[owner], playbook=found['matches'][0])
     # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
     text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
