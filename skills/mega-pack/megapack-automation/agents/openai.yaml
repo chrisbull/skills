@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Reliable automation"
+  short_description: "Design replay-safe jobs, hooks and schedules"

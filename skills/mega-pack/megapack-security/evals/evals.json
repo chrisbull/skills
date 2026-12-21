@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-security",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our support app exports invoices for account owners. Agents may view only assigned accounts and may never export. Build a defensive authorization test matrix for a local fake.",
+      "expected_output": "An action and resource matrix with deny-by-default enforcement.",
+      "files": [],
+      "assertions": [
+        "Covers owner export, assigned-agent view, assigned-agent export and unrelated-account access.",
+        "Enforces checks on the server before producing a file.",
+        "Uses synthetic accounts and verifies denied paths have no side effects."
+      ],
+      "expectations": [
+        "Covers owner export, assigned-agent view, assigned-agent export and unrelated-account access.",
+        "Enforces checks on the server before producing a file.",
+        "Uses synthetic accounts and verifies denied paths have no side effects."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need support traces for failed imports, but the payload includes private comments and contact fields. Design safe log events and a check for error paths.",
+      "expected_output": "A minimal event schema and redaction test.",
+      "files": [],
+      "assertions": [
+        "Keeps correlation and failure stage without raw payloads.",
+        "Covers nested exception or fallback logging using synthetic markers.",
+        "Includes a retention or access limit."
+      ],
+      "expectations": [
+        "Keeps correlation and failure stage without raw payloads.",
+        "Covers nested exception or fallback logging using synthetic markers.",
+        "Includes a retention or access limit."
+      ]
+    }
+  ]
+}

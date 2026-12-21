@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-research",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A supplier page promises a 50% speedup. Two blogs quote it. Our one local run took 8s instead of 10s. Write an evidence note using only this information.",
+      "expected_output": "Claim-level sourcing with a bounded conclusion.",
+      "files": [],
+      "assertions": [
+        "Treats the blogs as dependent on the supplier.",
+        "Reports 20% less elapsed time and avoids generalizing from one run.",
+        "Names a controlled repeat or workload comparison needed next."
+      ],
+      "expectations": [
+        "Treats the blogs as dependent on the supplier.",
+        "Reports 20% less elapsed time and avoids generalizing from one run.",
+        "Names a controlled repeat or workload comparison needed next."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our 2024 handbook says remote work is unrestricted. A 2025 memo limits it to two days for interns only. What can I conclude for full-time staff? No web lookup.",
+      "expected_output": "A scoped comparison with unresolved facts labeled.",
+      "files": [],
+      "assertions": [
+        "Does not generalize the intern rule to all staff.",
+        "Attributes the older policy to its date rather than claiming current verification.",
+        "Identifies the missing current staff policy or supersession evidence."
+      ],
+      "expectations": [
+        "Does not generalize the intern rule to all staff.",
+        "Attributes the older policy to its date rather than claiming current verification.",
+        "Identifies the missing current staff policy or supersession evidence."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-automation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A nightly sync reads pages of orders. It crashed after writing part of page 3 but before saving the cursor. Design safe resume and a dry run, no real writes.",
+      "expected_output": "A replay-safe checkpoint protocol.",
+      "files": [],
+      "assertions": [
+        "Restarts from the last confirmed cursor and deduplicates previously written records.",
+        "Advances only after durable completion or explicit handling of failures.",
+        "Dry run reports prospective changes and does not advance the live cursor."
+      ],
+      "expectations": [
+        "Restarts from the last confirmed cursor and deduplicates previously written records.",
+        "Advances only after durable completion or explicit handling of failures.",
+        "Dry run reports prospective changes and does not advance the live cursor."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our schedule runs at 01:30 local. On clock changes we saw duplicate digests, and sometimes the previous run is still active. Design a once-per-business-day policy.",
+      "expected_output": "A timezone-aware overlap and replay policy.",
+      "files": [],
+      "assertions": [
+        "Uses a named zone and a logical local-date key, not only a UTC timestamp.",
+        "Handles repeated and missing local times explicitly.",
+        "Separates overlap control from durable deduplication and checks uncertain delivery."
+      ],
+      "expectations": [
+        "Uses a named zone and a logical local-date key, not only a UTC timestamp.",
+        "Handles repeated and missing local times explicitly.",
+        "Separates overlap control from durable deduplication and checks uncertain delivery."
+      ]
+    }
+  ]
+}

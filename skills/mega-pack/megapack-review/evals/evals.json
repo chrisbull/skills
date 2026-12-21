@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Review this change only. At cart.ts:14 we now compute total from cachedSubtotal keyed by user. Currency is selected per cart and one user can open two. What would block release?",
+      "expected_output": "A located finding with an observable wrong total and focused verification.",
+      "files": [],
+      "assertions": [
+        "Identifies cart.ts:14 and the insufficient key.",
+        "Traces a second cart or different currency reusing a stale value.",
+        "Proposes a two-cart regression case without claiming it ran."
+      ],
+      "expectations": [
+        "Identifies cart.ts:14 and the insufficient key.",
+        "Traces a second cart or different currency reusing a stale value.",
+        "Proposes a two-cart regression case without claiming it ran."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A reviewer says deleting the legacy parser is safe because the only current writer emits v2. We still restore archives from last year. Should I accept their comment?",
+      "expected_output": "An evidence-based reply and a compatibility gate.",
+      "files": [],
+      "assertions": [
+        "Distinguishes live writer output from persisted inputs.",
+        "Asks for a representative old archive or supported retention window.",
+        "Retains compatibility or requires a verified migration before removal."
+      ],
+      "expectations": [
+        "Distinguishes live writer output from persisted inputs.",
+        "Asks for a representative old archive or supported retention window.",
+        "Retains compatibility or requires a verified migration before removal."
+      ]
+    }
+  ]
+}

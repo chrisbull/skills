@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-architecture",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Today three screens each choose tax policy and round amounts. An engineer wants a TaxService process. Sketch a smaller boundary and what would justify extraction.",
+      "expected_output": "A behavior-owning module and an explicit extraction trigger.",
+      "files": [],
+      "assertions": [
+        "Moves policy and rounding behind one stable caller contract.",
+        "Gives an example of a cross-screen contract test.",
+        "Names a measurable deployment or scaling reason for a process."
+      ],
+      "expectations": [
+        "Moves policy and rounding behind one stable caller contract.",
+        "Gives an example of a cross-screen contract test.",
+        "Names a measurable deployment or scaling reason for a process."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A reporting vendor is going away. Nightly jobs cannot miss a file, and consumers require the old column order. Write a decision record for switching vendors.",
+      "expected_output": "A reversible adapter transition with a parity check.",
+      "files": [],
+      "assertions": [
+        "Preserves the consumer format at a named boundary.",
+        "Compares both outputs on the same input including row count and column order.",
+        "Specifies rollback and a condition for retiring the old path."
+      ],
+      "expectations": [
+        "Preserves the consumer format at a named boundary.",
+        "Compares both outputs on the same input including row count and column order.",
+        "Specifies rollback and a condition for retiring the old path."
+      ]
+    }
+  ]
+}

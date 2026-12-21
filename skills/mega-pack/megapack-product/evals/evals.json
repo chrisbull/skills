@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-product",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Six users got stuck importing contacts because dates were ambiguous. Write the smallest useful spec, including what not to build and how to know it helped.",
+      "expected_output": "A narrow slice with acceptance examples and an observable outcome.",
+      "files": [],
+      "assertions": [
+        "Addresses ambiguous dates before saving and includes a recovery case.",
+        "Names an explicit non-goal.",
+        "Defines a completion or error rate with an eligible denominator."
+      ],
+      "expectations": [
+        "Addresses ambiguous dates before saving and includes a recovery case.",
+        "Names an explicit non-goal.",
+        "Defines a completion or error rate with an eligible denominator."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We can either add a tutorial or fix a broken first-save retry. Only 12 of 40 first-time users saved, and 18 saw retry errors. Pick the next experiment and explain limits.",
+      "expected_output": "A prioritized hypothesis with a measurable guardrail.",
+      "files": [],
+      "assertions": [
+        "Calculates a 30% first-save baseline.",
+        "Does not assume all 18 errors caused abandonment.",
+        "Specifies a comparison and a duplicate-save or reliability guardrail."
+      ],
+      "expectations": [
+        "Calculates a 30% first-save baseline.",
+        "Does not assume all 18 errors caused abandonment.",
+        "Specifies a comparison and a duplicate-save or reliability guardrail."
+      ]
+    }
+  ]
+}

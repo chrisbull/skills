@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-data",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Daily sales doubled after joining order lines to refunds. Order A has two lines worth 20 and 30 and two refunds of 5 each. Walk me through the correction.",
+      "expected_output": "A grain-aware reconciliation with a numeric control.",
+      "files": [],
+      "assertions": [
+        "Computes net 40 for A.",
+        "Aggregates both line and refund facts to order grain before joining.",
+        "Preserves orders without refunds and tests join cardinality."
+      ],
+      "expectations": [
+        "Computes net 40 for A.",
+        "Aggregates both line and refund facts to order grain before joining.",
+        "Preserves orders without refunds and tests join cardinality."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need to split display_name into preferred_name while old clients still write the former. How can we backfill millions of rows and stop halfway safely?",
+      "expected_output": "A staged migration and resume protocol.",
+      "files": [],
+      "assertions": [
+        "Defines which field wins while old writers remain.",
+        "Uses bounded resumable batches and guards against overwriting a newer edit.",
+        "Requires parity and retirement of old clients before dropping data."
+      ],
+      "expectations": [
+        "Defines which field wins while old writers remain.",
+        "Uses bounded resumable batches and guards against overwriting a newer edit.",
+        "Requires parity and retirement of old clients before dropping data."
+      ]
+    }
+  ]
+}

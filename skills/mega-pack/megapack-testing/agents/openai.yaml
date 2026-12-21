@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Test design and diagnosis"
+  short_description: "Choose test boundaries and isolate flaky failures"

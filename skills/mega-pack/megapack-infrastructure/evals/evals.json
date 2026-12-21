@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-infrastructure",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The release passed HTTP health checks but email delivery stopped. Web and workers upgraded together and queue age is rising. Give me an incident plan only.",
+      "expected_output": "A worker-aware triage and rollback decision.",
+      "files": [],
+      "assertions": [
+        "Checks consumption and oldest pending age, not just process status.",
+        "Compares versions and payload compatibility before rollback.",
+        "Defines recovery by drain rate and a verified end effect without sending real mail."
+      ],
+      "expectations": [
+        "Checks consumption and oldest pending age, not just process status.",
+        "Compares versions and payload compatibility before rollback.",
+        "Defines recovery by drain rate and a verified end effect without sending real mail."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A deployment typically sees 20 requests per minute. Someone wants to auto-promote a 1% canary after 60 seconds if no errors are observed. Evaluate that gate.",
+      "expected_output": "A promotion decision that accounts for request volume, observation time, control traffic and the possibility of no useful data.",
+      "files": [],
+      "assertions": [
+        "Recognizes about 0.2 expected canary requests in the window.",
+        "Requires minimum exposure and compares against a concurrent control.",
+        "Defines a stop or rollback signal and handles no data separately."
+      ],
+      "expectations": [
+        "Recognizes about 0.2 expected canary requests in the window.",
+        "Requires minimum exposure and compares against a concurrent control.",
+        "Defines a stop or rollback signal and handles no data separately."
+      ]
+    }
+  ]
+}

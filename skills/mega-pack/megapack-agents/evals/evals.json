@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-agents",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Two workers both want to edit the shared request schema while a third can independently document existing behavior. Partition the work and define what you accept back. Plan only.",
+      "expected_output": "A single schema owner with a dependency-aware handoff.",
+      "files": [],
+      "assertions": [
+        "Serializes overlapping edits or freezes a contract before dependent changes.",
+        "Isolates the read-only documentation task.",
+        "Requires a base revision, bounded output and integration checks."
+      ],
+      "expectations": [
+        "Serializes overlapping edits or freezes a contract before dependent changes.",
+        "Isolates the read-only documentation task.",
+        "Requires a base revision, bounded output and integration checks."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "An agent timed out after requesting a publish. The job queue shows no result, and the replacement agent wants to retry. Write the handoff and stop conditions.",
+      "expected_output": "A recovery note distinguishing unknown from failed.",
+      "files": [],
+      "assertions": [
+        "Requires checking authoritative publication state before retry.",
+        "Carries forward an action identifier and scope without credentials.",
+        "Stops on an indeterminate outcome rather than blindly publishing twice."
+      ],
+      "expectations": [
+        "Requires checking authoritative publication state before retry.",
+        "Carries forward an action identifier and scope without credentials.",
+        "Stops on an indeterminate outcome rather than blindly publishing twice."
+      ]
+    }
+  ]
+}

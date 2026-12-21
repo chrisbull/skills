@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-writing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Rewrite this outage banner for shop owners in under 30 words: We are experiencing a partial degradation. Facts: new orders still save; receipt emails are delayed; no recovery time yet.",
+      "expected_output": "Plain copy that identifies the affected channel.",
+      "files": [],
+      "assertions": [
+        "Under 30 words and mentions both saved orders and delayed receipt emails.",
+        "Invents neither an ETA nor data loss.",
+        "Does not instruct users to reorder."
+      ],
+      "expectations": [
+        "Under 30 words and mentions both saved orders and delayed receipt emails.",
+        "Invents neither an ETA nor data loss.",
+        "Does not instruct users to reorder."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Draft the first paragraph and checklist for a release note: existing exports keep comma delimiters, new workspaces default to tab, and Settings > Export can switch either. Audience is nontechnical admins.",
+      "expected_output": "An audience-specific migration note.",
+      "files": [],
+      "assertions": [
+        "Separates existing exports from new workspace defaults.",
+        "Names the exact setting and gives a small verification step.",
+        "Avoids implying that admins must migrate."
+      ],
+      "expectations": [
+        "Separates existing exports from new workspace defaults.",
+        "Names the exact setting and gives a small verification step.",
+        "Avoids implying that admins must migrate."
+      ]
+    }
+  ]
+}

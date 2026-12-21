@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Data integrity and migration"
+  short_description: "Reconcile data, tune queries and stage backfills"

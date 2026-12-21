@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Agent coordination"
+  short_description: "Partition work and verify agent handoffs"

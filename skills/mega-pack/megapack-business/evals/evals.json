@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-business",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Two hundred people joined our waitlist. One operations lead shared a spreadsheet workaround but cannot approve purchases. Recommend the next sales discovery step, no outreach.",
+      "expected_output": "A buyer-specific test of demand.",
+      "files": [],
+      "assertions": [
+        "Separates interest and observed pain from purchase authority.",
+        "Identifies the budget owner or approval path as missing.",
+        "Proposes a bounded priced commitment test without sending anything."
+      ],
+      "expectations": [
+        "Separates interest and observed pain from purchase authority.",
+        "Identifies the budget owner or approval path as missing.",
+        "Proposes a bounded priced commitment test without sending anything."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We can reach 80 of 500 local workshops this quarter, sell at $100 per month and onboard at most 10. Forecast at 5% and 20% conversion of those reachable. What matters most?",
+      "expected_output": "A capacity-constrained bottom-up forecast.",
+      "files": [],
+      "assertions": [
+        "Uses the 80 reachable workshops rather than 500.",
+        "Computes 4 and 10 onboarded and $400 and $1,000 in monthly recurring revenue at full activation.",
+        "Identifies onboarding capacity as a limit in the high case."
+      ],
+      "expectations": [
+        "Uses the 80 reachable workshops rather than 500.",
+        "Computes 4 and 10 onboarded and $400 and $1,000 in monthly recurring revenue at full activation.",
+        "Identifies onboarding capacity as a limit in the high case."
+      ]
+    }
+  ]
+}

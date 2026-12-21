@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-media",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan a lower third on my 1920 by 1080 interview for seconds 4–10, 25 fps. Preserve dialogue, keep text 5% inset, and tell me which frames to inspect.",
+      "expected_output": "A frame-accurate overlay plan with safe-area math.",
+      "files": [],
+      "assertions": [
+        "Computes 96 px horizontal and 54 px vertical insets.",
+        "Defines 100 inclusive to 250 exclusive at zero-based 25 fps or equivalent.",
+        "Checks neighboring clean frames, readability and unchanged audio."
+      ],
+      "expectations": [
+        "Computes 96 px horizontal and 54 px vertical insets.",
+        "Defines 100 inclusive to 250 exclusive at zero-based 25 fps or equivalent.",
+        "Checks neighboring clean frames, readability and unchanged audio."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I have a 16:9 demo, a portrait still I own, and captions. Storyboard a 12-second vertical clip that must work muted. Do not export anything.",
+      "expected_output": "A timed portrait edit with an accessibility check.",
+      "files": [],
+      "assertions": [
+        "Beats cover 12 seconds and preserve the key demo action.",
+        "Reframes or contains the demo instead of stretching it.",
+        "Checks caption placement and comprehension without sound; no render claim."
+      ],
+      "expectations": [
+        "Beats cover 12 seconds and preserve the key demo action.",
+        "Reframes or contains the demo instead of stretching it.",
+        "Checks caption placement and comprehension without sound; no render claim."
+      ]
+    }
+  ]
+}

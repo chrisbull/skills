@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Incremental implementation"
+  short_description: "Fix regressions and deliver testable code slices"

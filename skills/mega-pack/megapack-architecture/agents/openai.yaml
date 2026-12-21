@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Architecture decisions"
+  short_description: "Design boundaries and reversible migrations"

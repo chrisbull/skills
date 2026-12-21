@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Mobile application behavior"
+  short_description: "Handle device lifecycles and native performance"

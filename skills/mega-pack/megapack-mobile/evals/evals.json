@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-mobile",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A long React Native feed janks on older phones. After scrolling, other rows appear selected. What should we measure and change first?",
+      "expected_output": "A device-level profiling plan and identity-safe list design.",
+      "files": [],
+      "assertions": [
+        "Separates rendering cost from image or network cost.",
+        "Uses stable item IDs and selection independent of recycled views.",
+        "Retests scrolling and selection after data reordering."
+      ],
+      "expectations": [
+        "Separates rendering cost from image or network cost.",
+        "Uses stable item IDs and selection independent of recycled views.",
+        "Retests scrolling and selection after data reordering."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "On iPhone our unsent note disappears if the app is suspended during a poor connection. Design save and resume behavior, including a second edit on another device.",
+      "expected_output": "A durable draft and conflict-aware lifecycle plan.",
+      "files": [],
+      "assertions": [
+        "Persists edits before relying on a suspension callback.",
+        "Reconciles versions instead of silently overwriting a remote edit.",
+        "Covers restart while offline and recovery after reconnect."
+      ],
+      "expectations": [
+        "Persists edits before relying on a suspension callback.",
+        "Reconciles versions instead of silently overwriting a remote edit.",
+        "Covers restart while offline and recovery after reconnect."
+      ]
+    }
+  ]
+}

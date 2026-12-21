@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-design",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In our reconciliation dashboard reviewers compare a selected exception to its invoice, then edit a short note. What should stay visible on desktop and on a phone?",
+      "expected_output": "A workspace hierarchy with a preserved comparison anchor.",
+      "files": [],
+      "assertions": [
+        "Keeps identifying evidence and the selected exception connected.",
+        "Distinguishes draft, saved and failed notes.",
+        "Preserves selection and a return path in the narrow layout."
+      ],
+      "expectations": [
+        "Keeps identifying evidence and the selected exception connected.",
+        "Distinguishes draft, saved and failed notes.",
+        "Preserves selection and a return path in the narrow layout."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our onboarding page is an empty data grid with a disabled Export button. First-time users have no records; returning users sometimes filter every row away. Redesign both states, no code.",
+      "expected_output": "Distinct empty-state treatments with recovery actions.",
+      "files": [],
+      "assertions": [
+        "First use leads to creating or importing a record.",
+        "Filtered empty shows active scope and a clear-filter action.",
+        "Separates loading or failure from an empty result."
+      ],
+      "expectations": [
+        "First use leads to creating or importing a record.",
+        "Filtered empty shows active scope and a clear-filter action.",
+        "Separates loading or failure from an empty result."
+      ]
+    }
+  ]
+}

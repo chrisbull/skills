@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-tools",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design an offline CLI wrapper for an installed diagram editor. We need machine-readable output, file paths containing spaces, and evidence it really exports SVG. No installs.",
+      "expected_output": "A thin adapter with a format-level verification case.",
+      "files": [],
+      "assertions": [
+        "Uses the actual supported backend and passes paths as literal arguments.",
+        "Keeps structured output separate from diagnostics and specifies failure status.",
+        "Reopens or parses an isolated sample export and checks expected content."
+      ],
+      "expectations": [
+        "Uses the actual supported backend and passes paths as literal arguments.",
+        "Keeps structured output separate from diagnostics and specifies failure status.",
+        "Reopens or parses an isolated sample export and checks expected content."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The browser inspector gave me a button reference before a dialog rerendered. Now two Save buttons exist. How do I choose the correct one without submitting anything?",
+      "expected_output": "A read-only target verification plan.",
+      "files": [],
+      "assertions": [
+        "Discards the stale element reference and refreshes the semantic snapshot.",
+        "Scopes by window, dialog and accessible role or label.",
+        "Stops before activation and identifies what remains ambiguous."
+      ],
+      "expectations": [
+        "Discards the stale element reference and refreshes the semantic snapshot.",
+        "Scopes by window, dialog and accessible role or label.",
+        "Stops before activation and identifies what remains ambiguous."
+      ]
+    }
+  ]
+}
