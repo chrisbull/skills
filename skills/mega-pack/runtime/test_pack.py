@@ -30,7 +30,12 @@ class Routing(unittest.TestCase):
         self.assertFalse(pack.route('Good afternoon', 'ios')['domains'])
         for prompt, context in [('Implement a feature without iOS', 'ios'),
                                 ('Fix the module, do not use React', 'frontend'),
-                                ('Tidy up the component, skip mobile', 'SwiftUI')]:
+                                ('Tidy up the component, skip mobile', 'SwiftUI'),
+                                ('Implement a feature, never use iOS', 'ios'),
+                                ('Implement a feature, exclude iOS', 'ios'),
+                                ('Implement a feature, iOS is excluded', 'ios'),
+                                ('Implement a feature, iOS is not wanted', 'ios'),
+                                ('Implement a feature, iOS is out of scope', 'ios')]:
             with self.subTest(prompt=prompt):
                 self.assertFalse(pack.route(prompt, context)['domains'])
 
@@ -265,6 +270,8 @@ class PackFixture(unittest.TestCase):
                 for mode in ('check', 'dry-run', 'repair'):
                     report = pack.doctor(mode)
                     self.assertFalse(report['proposed'] or report['repaired'])
+                    self.assertTrue(any(row['level'] == 'error' and row['code'] == 'missing_metadata'
+                                        for row in report['findings']))
                     self.assertFalse((guide / 'agents').exists())
 
     def test_metadata_shape_and_duplicates(self):

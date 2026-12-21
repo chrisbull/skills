@@ -156,9 +156,16 @@ def route(text, context=None):
     # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
     text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
     clauses = re.split(r'[,;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
-    split = [re.split(r"\b(?:no|not|don['’]?t|do not|without|skip|avoid|ignore)\b", c, maxsplit=1) for c in clauses]
-    negated = normal(' '.join(parts[1] for parts in split if len(parts) > 1))
-    phrases = [normal(parts[0]) for parts in split if parts[0].strip()]
+    exclusions, phrases = [], []
+    for clause in clauses:
+        if re.search(r'\b(?:excluded|out of scope|off limits|not (?:wanted|needed|allowed|requested|required))\b', clause):
+            exclusions.append(clause)
+            continue
+        parts = re.split(r"\b(?:no|not|never|exclude|excluding|don['’]?t|do not|without|skip|avoid|ignore)\b", clause, maxsplit=1)
+        if parts[0].strip():
+            phrases.append(normal(parts[0]))
+        exclusions.extend(parts[1:])
+    negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
     clean = ' '.join(phases).strip()
     if not clean or re.match(r'^(what (does|is)|how should i react|define)\b', clean):
@@ -625,7 +632,7 @@ def inspect_guides(report, issue, mode, observed):
                 raise ValueError('metadata')
         except FileNotFoundError:
             if not repairable:
-                issue('info', 'metadata_skipped', name, 'Activation does not permit metadata repair.')
+                issue('error', 'missing_metadata', name, 'Required metadata is missing. Activation does not permit repair.')
             elif mode == 'repair':
                 try:
                     create_metadata(name, manual)
