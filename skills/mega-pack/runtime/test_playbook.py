@@ -86,6 +86,8 @@ class Lookup(unittest.TestCase):
         result = pack.playbook('superpowers:trace', show=True)
         self.assertIn('## sample', result['content'])
         self.assertNotIn('Unrelated', result['content'])
+        self.notes.write_text(self.notes.read_text() + '\n  ##\nNo name')
+        self.assertEqual(pack.playbook('superpowers:trace', show=True)['status'], 'invalid_collection')
 
     def test_doctor_flags_lost_entries_and_missing_fixtures(self):
         issues = []

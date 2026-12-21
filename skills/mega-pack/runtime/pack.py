@@ -198,7 +198,7 @@ def sections(path):
         if fence:
             if re.fullmatch(r' {0,3}' + fence[0] + '{' + str(len(fence)) + r',}\s*', line):
                 fence = None
-        elif re.match(r' {0,3}##[ \t]+', line):
+        elif re.match(r' {0,3}##(?:[ \t]+|$)', line):
             current = line.lstrip()[2:].strip()
             if not current or current in parts:
                 raise ValueError('ambiguous section')
