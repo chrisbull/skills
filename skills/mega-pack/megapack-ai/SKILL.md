@@ -1,11 +1,17 @@
 ---
 name: megapack-ai
-description: Use when prompt behavior, structured model output, retrieval-augmented answers, AI classification, hallucinations, inference cost or model evaluation are the problem. Agent coordination belongs to agents.
+description: Use when improving prompts, RAG, structured model outputs, inference cost or AI evaluations.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Separate model judgment from application policy
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+For model classification, hallucinations or retrieval, evaluate the model task here. Agent coordination is a separate decision.
 
 Define one task unit, allowed inputs, output schema, unknown state and cost of false positives versus misses. Record a simple baseline, such as a rule or existing prompt. Use synthetic or approved, minimized examples. Do not send private material to a model service or infer permission for tool calls.
 

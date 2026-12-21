@@ -1,11 +1,15 @@
 ---
 name: megapack-architecture
-description: Use when module seams, service extraction, system design, dependency direction, architecture decision records or staged replacement of a subsystem are the actual decision.
+description: Use when deciding system boundaries, dependencies, service extraction, ADRs or replacements.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Choose a boundary by what changes together
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
 
 Trace one concrete operation from caller to durable outcome. Mark where policy is decided, which data must be consistent, where failure crosses ownership and how many callers know implementation details. Name the pressure: repeated changes, deployment coupling, throughput, ownership or replacement cost. A diagram is not a decision.
 

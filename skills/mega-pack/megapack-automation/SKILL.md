@@ -1,11 +1,15 @@
 ---
 name: megapack-automation
-description: Use when recurring jobs, event-driven workflows, lifecycle hooks, scheduled sync, batch processing, retries or duplicate automation effects need a safe design. A one-off CLI adapter belongs to tools.
+description: Use when designing recurring jobs, event workflows, hooks, batch retries or scheduled sync.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Specify what happens on the second run
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
 
 Name the trigger, permitted scope, logical unit of work, destination effect, durable proof of completion and disable mechanism. Distinguish an invocation ID from the stable business key shared across retries. Start with a side-effect-free preview using synthetic or approved data. Do not enable hooks, install jobs or contact destinations merely to test a design.
 

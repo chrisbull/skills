@@ -1,11 +1,17 @@
 ---
 name: megapack-design
-description: Use when a design brief, layout critique, visual direction, typography, color system, onboarding or interaction specification is needed. For implementation in browser code use frontend.
+description: Use when defining visual direction, layout, type, color or UI interactions without coding.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Design around the decision on screen
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Critique the layout or specify onboarding here. A critique does not authorize fixes; browser implementation belongs to frontend.
 
 Identify who is looking, what they need to decide, which evidence supports that decision and the next action. Work with actual content lengths or clearly marked examples. Preserve existing visual language unless a change is requested. Separate problems of task flow from problems of presentation.
 

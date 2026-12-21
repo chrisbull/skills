@@ -1,11 +1,17 @@
 ---
 name: megapack-data
-description: Use when SQL, schemas, joins, reporting discrepancies, data pipelines, query performance, transformations or database migrations are the primary deliverable. Use finance for valuation assumptions.
+description: Use when working on SQL, joins, reporting errors, pipelines, query tuning or schema migrations.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Define what one row represents
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Own transformations and reconciliation, not financial valuation assumptions.
 
 Write the grain, candidate key, source of truth, units, time zone and observation window before touching a query. Distinguish missing, zero, unknown and suppressed values. Establish control totals on a small, permitted sample. Keep raw inputs unchanged; test writes only in isolated fixtures unless explicitly authorized separately.
 

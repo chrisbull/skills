@@ -1,13 +1,21 @@
 ---
 name: megapack-build
-description: Use when a feature, bug fix, build failure or refactor needs implementation in an existing codebase, especially when the cause is unknown or several callers share behavior. For a verdict on a diff alone use review.
+description: Use when implementing a general feature, debugging a bug or build failure, or refactoring code.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Change one observable behavior
 
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions.
+
+Use this general workflow when no narrower domain owns the patch. A verdict on a diff alone is review, not implementation.
+
 Translate the request into a before/after example at the nearest public entry point. Record one thing that must not change. Find the owning module by following a real caller through to the first side effect, not by guessing from file names. Check repository instructions and the actual test target before choosing tools.
+
+**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
 
 ## Pick the first cut
 

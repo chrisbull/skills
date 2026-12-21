@@ -1,11 +1,17 @@
 ---
 name: megapack-product
-description: Use when user needs, feature prioritization, customer interviews, MVP scope, onboarding outcomes, acceptance criteria, product experiments or a roadmap decision are the request. Commercial pricing belongs to business.
+description: Use when defining user needs, MVP scope, priorities, acceptance criteria or product experiments.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Test the problem before expanding the feature
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Use interviews and onboarding outcomes to inform roadmap decisions. Commercial pricing is a separate question.
 
 Write the actor, situation, current workaround, observed friction and desired outcome. Separate observed behavior from requests and inferred motives. If a pivotal fact is missing, ask for the most recent concrete occurrence or plan a low-cost test; do not substitute a feature list.
 

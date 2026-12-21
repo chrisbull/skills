@@ -1,13 +1,21 @@
 ---
 name: megapack-frontend
-description: Use when implementing or fixing browser UI, HTML, CSS, React components, async rendering, keyboard behavior, accessibility or web performance. Use design for a non-code visual brief.
+description: Use when building or fixing browser UI, HTML, CSS, React, accessibility or web performance.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Make the browser state explicit
 
-Read the existing component, its nearest data owner and one analogous interaction. Trace the event, state update, render and observable result. Reuse the project’s controls, layout rules and testing facilities. Capture the starting failure before editing and check other screens sharing the component.
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions.
+
+Own responsive websites here. A visual brief alone is design work.
+
+**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
+
+Read the existing component, its nearest data owner and one analogous interaction. Trace the event, state update, render and observable result. Reuse the project’s controls, layout rules and testing facilities. Check other screens sharing the component. For a bug, reproduce the failure before editing; for a pure refactor, characterization checks must pass before and after. For new behavior, verify a failing assertion first.
 
 ## Follow the symptom
 

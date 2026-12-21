@@ -1,11 +1,17 @@
 ---
 name: megapack-research
-description: Use when finding out what is true, comparing sources or competitors, assessing trends, reconciling contradictory accounts or writing a cited evidence brief is the deliverable.
+description: Use when verifying claims, comparing sources, competitors or trends, or writing a cited brief.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Trace each conclusion to evidence that can support it
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Reconcile disputed facts before drafting. Preserve supplied-material limits and use the project’s required documentation workflow when applicable.
 
 Convert the question into a decision, population, time window and standard of proof. List the claims that could change the answer. Define a stopping point: the pivotal claims have adequate evidence, or the remaining uncertainty would require access outside scope. Honor offline or supplied-material-only instructions.
 

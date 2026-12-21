@@ -6,6 +6,28 @@
 
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
+## Who owns the work?
+
+1. Honor safety, project and required process rules, then explicit user choices and exclusions. A named workflow does not grant additional authority. Report-only means no edits, repairs, commits or new artifacts. Preserve read-only limits even if a QA or review workflow normally fixes findings.
+2. For a clear deliverable go directly to one Mega Pack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
+3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `_chrisbull__plugins__projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
+4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or `chrisbull-skills:pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
+
+## Specialist gaps
+
+Only if the domain procedure leaves a **concrete gap**, name it and optionally consult one matching specialist router below. The Mega Pack domain remains the owner. On Claude call the Skill tool with that router's exact listed name (including any namespace); on Codex load the listed router directly. These are not required dependencies. No blanket second pass or recursive handoffs.
+
+| Missing detail | Optional router |
+|---|---|
+| Engineering method or architecture technique | `engineering-router` |
+| Framework, browser stack, database or deployment specifics | `web-stack-router` |
+| Native platform or device technique | `mobile-router` |
+| Visual system, brand or motion technique | `design-router` |
+| Editorial format, voice or style | `writing-router` |
+| Source collection or research method | `research-router` |
+
+Require every handoff to be visible, enabled, model-invocable and allowed by scope. Never load hidden, disabled, excluded or manual-only skills by path or through another guide. If a handoff would require that, skip it, use the bundled guidance and state the remaining gap. Do not install or change settings.
+
 ## Model-invoked
 
 - [megapack-router](megapack-router/SKILL.md) — select and combine guides for a mixed or ambiguous request.
