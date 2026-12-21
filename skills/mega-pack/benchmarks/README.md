@@ -33,3 +33,17 @@ Both versions omitted an explicit zero clamp in the billing plan. Both matched t
 We gave Claude Code and Codex the same 24 descriptions and 34 synthetic requests in a single batch per host. Each host selected the exact expected set in 33/34 cases. Both selected only writing for “Document this REST API in a README.” The rubric also expected backend. A writing-only choice is reasonable without a contract change. Keep this case visible rather than tuning a rule to force extra work.
 
 To repeat, append these two probes to `holdout.json` in memory: “My Mega Pack skills stopped firing after sync. Diagnose duplicates and list safe repair options.” (doctor) and “Which Mega Pack skills should work together on an API and a pricing page? Only recommend the handoffs.” (router). Ask each host to return an array of directly applicable labels per query, no labels for unrelated work, specialist labels for multiple deliverables, and router alone for handoff recommendations. Do not supply the expected labels. This tests **recognition from supplied descriptions**, not automatic invocation in a crowded installation.
+
+## Synthetic behavior trials
+
+The first draft passed 142/153 model-graded assertions. After review, we strengthened the field notes and changed four scenarios to cover errors found in review. We also clarified that a design-only export task requires a verification plan, not execution. These are different fixtures, not a controlled score improvement.
+
+The evaluation release passed **146/153 assertions**; 45/52 scenarios met every criterion. `behavior.json` records each guide's results by scenario ID in `assertions` order (`P` or `F`), the SHA-256 of `SKILL.md` plus a newline and its field notes (if any), and the evaluation file's SHA-256. A changed fingerprint means the score is historical. To reproduce the method, group four guides per batch; provide the guides, field notes and synthetic prompts to a fresh read-only Codex CLI run. Limit answers to 120 words per scenario, no tools. In a separate session, supply just the prompts, answers and ordered assertions. Require pass/fail and evidence per assertion, then review misses manually. A single model judgment per assertion is not a guarantee of repeatability.
+
+Seven raw misses remain: explicit read-only ownership, matching snapshot inputs, the equity bridge, rejecting longer sleeps and three doctor criteria. The doctor rubric penalized mentioning a relative command path, not executing a check in a no-tools exercise, and proposing a read-only check before dry-run. Keep those marks visible; they are not proof of unsafe writes. Actual runtime tests cover read-only and repair behavior separately.
+
+## Installation sample
+
+The planner passed 60/60 ordered cases and 32/32 domain-set probes. Fresh Claude Code and Codex sessions each consulted the doctor on a diagnostic request with the regular skill sources available. A restricted Claude session without user settings did not select it. This does not establish automatic activation for the other 23 guides.
+
+Keeping every original active or disabled as found added an estimated 1,328 always-loaded tokens per Skillshare target, plus 12,775 on demand. Installing alongside the originals is not a net context saving. Optional hooks remained uninstalled. In a clean test checkout, median synthetic startup dispatch was 73 ms on the Claude adapter and 62 ms on the Codex adapter, with 169 bytes of output. Timing varies with machine load.
