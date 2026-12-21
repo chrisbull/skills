@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PLUGIN_ROOT:$MEGAPACK_HOOKS\" in /*:all|/*:start) /usr/bin/python3 -ISB \"$PLUGIN_ROOT/hooks/session.py\" SessionStart 2>/dev/null || : ;; esac",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$PLUGIN_ROOT:$MEGAPACK_HOOKS\" in /*:all|/*:stop) /usr/bin/python3 -ISB \"$PLUGIN_ROOT/hooks/session.py\" Stop 2>/dev/null || : ;; esac",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

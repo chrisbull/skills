@@ -137,6 +137,7 @@ Standalone, so you can install or enable one without the rest (`/plugin install 
 
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 - **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
+- **[megapack-hooks](./plugins/megapack-hooks/README.md)**: Opt in to package manager hints at session start and unfinished Git operation warnings at turn end in Claude Code or Codex.
 
 ## Contributing
 

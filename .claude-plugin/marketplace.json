@@ -40,6 +40,17 @@
         "hooks",
         "catalog"
       ]
+    },
+    {
+      "name": "megapack-hooks",
+      "source": "./plugins/megapack-hooks",
+      "description": "Opt-in package manager hints at session start and unfinished Git operation warnings at turn end.",
+      "category": "engineering",
+      "keywords": [
+        "hooks",
+        "git",
+        "package-managers"
+      ]
     }
   ]
 }
