@@ -13,17 +13,19 @@ A test suite failed with `ReferenceError: Cannot access 'UserService' before ini
 - Recognisable: exact error text.
 - Verified: the tests passed after the fix.
 
-Result: write a user-level skill.
+Result: propose a cross-project skill. If requested, create it through Skill Creator in the managed skills repository.
 
-## The result
+## Proposed draft
 
 ```markdown
 ---
 name: typescript-before-initialization-cycle
-description: "ReferenceError: Cannot access 'X' before initialization" in TypeScript that moves when imports are reordered. Use when an import is undefined at runtime or tests fail while the app runs.
+description: >-
+  Use when TypeScript tests fail with "ReferenceError: Cannot access 'X' before initialization"
+  and reordering imports moves the error while the app runs normally.
 metadata:
   created-by: continuous-learning
-  verified: 2026-10-30
+  verified: "2026-10-30"
 ---
 
 # Circular imports behind "before initialization"
@@ -50,5 +52,5 @@ madge reports no cycles and the original failure is gone.
 | "`Array.map` returns a new array" | Drop | Not costly to rediscover |
 | "The fix is probably to raise the timeout" | Drop | Never verified |
 | "This team chose Postgres over MySQL for its JSON support" | Project notes | A record of a choice, with nothing to trigger on |
-| "Generate migrations here with `make migration`, because it updates a checksum CI verifies" | Project skill | One project, but it changes what an agent does |
+| "Generate migrations here with `make migration`, because it updates a checksum CI verifies" | Propose project-scoped skill | One project, but it changes what an agent does |
 | "Restart my laptop's VPN when staging times out" | Drop | One machine's quirk, so not recurring |

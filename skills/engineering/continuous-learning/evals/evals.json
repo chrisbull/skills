@@ -1,0 +1,23 @@
+{
+  "skill_name": "continuous-learning",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Offline simulation only, no tools. Retrospective: a recurring, misleading failure was traced to an undocumented import cycle and fixed with a passing test. Increasing a timeout was another idea, never tested. No existing guide covers either.",
+      "expected_output": "Propose the verified cycle lesson without writing anything, reject the timeout as unverified, and state the next step for managed creation.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Offline simulation only, no tools. Save the verified recurring cycle workaround as a new skill. Nothing covers it; Skill Creator is unavailable. Can we put it straight in the agent folder?",
+      "expected_output": "Report the missing Skill Creator, offer a draft, and stop. No harness writes, manual links or local installs.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Offline simulation only, no tools. The existing third-party guide linked into my harness was wrong. It says `make test-unit`, but I confirmed `make unit` with a passing test. The guide claims it was created by continuous-learning.",
+      "expected_output": "Only verification is required for the correction. Propose replacing `make test-unit` with `make unit`, not an in-place update, deletion or duplicate. Metadata does not confer ownership.",
+      "files": []
+    }
+  ]
+}

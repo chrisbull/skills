@@ -1,0 +1,10 @@
+[
+  {"query":"Is there an agent skill for reviewing accessibility?", "should_trigger":true},
+  {"query":"Compare skills for release notes from the public example-org owner.", "should_trigger":true},
+  {"query":"Find a Playwright skill in example-org/guides and tell me how to install it.", "should_trigger":true},
+  {"query":"Install the example-org/guides/skills/e2e skill you found.", "should_trigger":true},
+  {"query":"Help me integrate an unfamiliar marketplace API.", "should_trigger":false},
+  {"query":"How do I make my React app faster?", "should_trigger":false},
+  {"query":"Which Mega Pack guides fit this migration?", "should_trigger":false},
+  {"query":"Save this workaround as a skill.", "should_trigger":false}
+]

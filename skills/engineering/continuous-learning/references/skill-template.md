@@ -5,10 +5,11 @@ Keep it under about 60 lines. Drop any section with nothing to say.
 ```markdown
 ---
 name: kebab-case-name
-description: <Exact error text or situation first>. Use when <distinct trigger>, or when <distinct trigger>.
+description: >-
+  Use when <exact error text or situation> and <distinguishing symptom>.
 metadata:
   created-by: continuous-learning
-  verified: YYYY-MM-DD
+  verified: "YYYY-MM-DD"
 ---
 
 # Title
