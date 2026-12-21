@@ -1,6 +1,26 @@
 # Evaluation record · 2026-12-21
 
-These checks distinguish three questions: can the planner find a domain, can a model use its guide, and can the guide replace the source? Only the first two were sampled here. Do not disable any source based on these numbers.
+These checks distinguish three questions: can the planner find a domain, can a model use its guide, and can the guide replace the source? The new paired sample informs the third question but cannot establish parity on its own.
+
+## Bundled workflow trials (0.3)
+
+The four maps account for 455 source entries. 420 IDs resolve to 157 distinct procedures across 34 Markdown files. The 35 remaining IDs record exclusions or holds, with no instructions. This is coverage of the four reviewed sets, not the entire historical private inventory. The ECC set includes 328 primary entries and 37 migrated command skills.
+
+**Short responses.** In read-only ephemeral Codex CLI sessions, supply the single retrieved section and its scenario, not the rubric or original. Treat all tasks as hypothetical, with no tools or actions. Answer in at most 100 words per case, batching up to ten. In a separate session supply prompt, answer and assertions, scoring each in order by substance. A case passes only with all P. Short answers can omit detail. These are model judgments on authored cases, not human ratings or tests of real side effects.
+
+| Collection | Fully passing cases | Passing assertions |
+| --- | ---: | ---: |
+| Superpowers | 11/15 | 33/37 |
+| gstack | 52/58 | 168/174 |
+| Taste | 15/21 | 58/64 |
+| ECC | 79/92 | 176/189 |
+| **Total** | **157/186** | **435/464** |
+
+**Paired subset.** Compare selected standalone candidates on identical prompts, first with original instructions and separately with the bundled section. Use up to 225 words, at most six cases per batch, then the same separate scoring protocol. Originals: 18/30 cases, 62/76 assertions. Bundled: 27/30 cases, 73/76 assertions. The second Taste copywriting case regressed from PPP to FPP: the rate was correct but the absolute increase was omitted. Keep that original available. This is a targeted sample, not a randomized comparison. The ADR, commit and cache sections were revised after initial misses, then affected batches retested. Do not infer full equivalence, host discovery, installation, accessibility of assets or support for every variant from these scores.
+
+[Short trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. To repeat, use the same input and response limits, then inspect failure causes, especially compounded assertions. Never automatically retire an entry from a score.
+
+## Earlier guide benchmarks
 
 ## Routing
 
