@@ -25,7 +25,13 @@ Check one, zero and many children, including reused child labels and missing opt
 
 Wrap a pure transform with a cache service; keep the processor ignorant of storage. Authorize the input and isolate cache namespaces by visibility. Read a bounded immutable snapshot once (or stream into a private bounded spool), compute its SHA-256 via the standard library and transform **those same bytes**. Compose a key from namespace, digest, processor version and canonical options. Include any relevant external inputs such as font versions. If path affects output or inputs cannot be enumerated, bypass this cache.
 
-Store immutable metadata and result together. Validate schema, digest, length and version on read; treat a corrupt entry as a miss. For a local file store, publish a complete temporary entry by atomic rename in the same directory. Coalesce concurrent misses per key, recheck after locking and never cache failures. Evict by age and size. Test equal bytes under two names, equal length and timestamp with changed content, a resize option change and a crash during publication. Measure hashing plus I/O against recomputation; skip caching tiny or rarely repeated transforms.
+Store immutable metadata and result together. Validate schema, digest, length and version on read; treat a corrupt entry as a miss. For a local file store, publish a complete temporary entry by atomic rename in the same directory. Coalesce concurrent misses per key, recheck after locking and never cache failures. Evict by age and size. Measure hashing plus I/O against recomputation; skip caching tiny or rarely repeated transforms.
+
+In a disposable cache, count transforms and compare each result with an uncached reference:
+
+- Rename unchanged input: expect a hit. Change bytes without changing size or timestamp, then change a resize option: expect a miss each time.
+- Seed corrupt entries by truncating a result or altering its stored digest. Each must trigger recomputation, never serve damaged bytes, and yield a valid hit on the next read.
+- Release two concurrent writers at a barrier for the same cold key. Expect one transform under the per-key lock, identical complete results for both callers and one valid published entry. Verify a reader sees no partial result. Interrupt the first writer before rename and check that the next can recover the lock and publish safely.
 
 ## Protect the database during Redis misses
 
