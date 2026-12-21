@@ -1,6 +1,6 @@
 ---
 name: mobile-router
-description: Use when requested by name, for a mobile specialist gap, or for mobile without Mega Pack.
+description: Fallback for mobile if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Mobile router

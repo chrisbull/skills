@@ -1,6 +1,6 @@
 ---
 name: research-router
-description: Use when requested by name, for a research specialist gap, or for research without Mega Pack.
+description: Fallback for research if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Research router

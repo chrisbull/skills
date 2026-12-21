@@ -1,6 +1,6 @@
 ---
 name: web-stack-router
-description: Use when requested by name, for a web stack specialist gap, or for web stack without Mega Pack.
+description: Fallback for web stack if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Web-stack router

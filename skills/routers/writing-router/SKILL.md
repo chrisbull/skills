@@ -1,6 +1,6 @@
 ---
 name: writing-router
-description: Use when requested by name, for a writing specialist gap, or for writing without Mega Pack.
+description: Fallback for writing if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Writing router

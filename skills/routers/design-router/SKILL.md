@@ -1,6 +1,6 @@
 ---
 name: design-router
-description: Use when requested by name, for a design specialist gap, or for design without Mega Pack.
+description: Fallback for design if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Design router

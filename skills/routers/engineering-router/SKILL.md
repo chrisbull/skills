@@ -1,6 +1,6 @@
 ---
 name: engineering-router
-description: Use when requested by name, for an engineering specialist gap, or for engineering without Mega Pack.
+description: Fallback for engineering if named by user, for an exact specialist gap, or without Mega Pack.
 ---
 
 # Engineering router
