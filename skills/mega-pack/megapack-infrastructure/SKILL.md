@@ -1,11 +1,17 @@
 ---
 name: megapack-infrastructure
-description: Use when CI/CD failures, service health, container operations, deployment strategy, canary gates, observability, incidents or rollback readiness need operational reasoning, not a general code review.
+description: Use when diagnosing CI/CD, containers, service health, deployments, incidents or rollbacks.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Verify a user outcome, not a process light
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Distinguish operational reasoning and observability from general code review. Do not turn an investigation into a rollout.
 
 Identify environment, affected cohort, current and last healthy revisions, first failing time, dependency changes and permitted operations. Work from existing read-only evidence first. Keep investigation distinct from production changes; a recommendation is not authority to deploy, restart or alter infrastructure.
 

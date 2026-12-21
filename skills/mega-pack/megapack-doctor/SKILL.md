@@ -1,9 +1,13 @@
 ---
 name: megapack-doctor
-description: Use when Mega Pack skills, hooks or specialist references are missing, duplicated, slow, stale, broken, unsafe or firing incorrectly in Claude Code or Codex. Use for Mega Pack health checks, upgrade audits, repair previews and missing metadata. Not for application bugs or unrelated tool setup.
+description: Use when diagnosing Mega Pack health, missing guides, wrong triggers, drift or hook issues.
 ---
 
 # Diagnose before changing anything
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits.
+
+Diagnose the pack itself, not application bugs or unrelated setup. A repair preview is not permission to apply it.
 
 Resolve this `SKILL.md` to its physical file first. Use its containing directory, not the harness symlink or project directory. Run the following only in a trusted checkout. If unavailable, inspect the named guide and metadata as text; mark runtime, links and hashes unverified.
 

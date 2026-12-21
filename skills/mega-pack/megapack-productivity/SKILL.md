@@ -1,11 +1,17 @@
 ---
 name: megapack-productivity
-description: Use when organizing tasks, meeting notes, time blocks, personal knowledge, a workday plan or a human handoff is the goal. Agent delegation and automated scheduling are separate tasks.
+description: Use when organizing tasks, notes, time blocks, meeting decisions or a human handoff.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Leave a next action that fits
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Keep personal knowledge and workday plans separate from agent delegation and automated scheduling.
 
 Identify the time horizon, time zone, immovable commitments, energy or attention constraints and the consequence of missing a deadline. Separate decisions, tasks, reference material and waiting items. Keep unknown ownership and tentative dates explicit. A proposed plan does not change a calendar or send a message.
 

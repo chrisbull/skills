@@ -1,11 +1,17 @@
 ---
 name: megapack-media
-description: Use when a storyboard, video edit, motion graphic, audio treatment, lower third, illustration sequence, caption pass or media export specification is requested, rather than static UI layout.
+description: Use when planning or editing video, motion graphics, storyboards, audio, captions or exports.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Specify the timeline before the render
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Use this for timed illustration sequences and lower thirds, not static UI layouts.
 
 Inventory permitted source assets, ownership, consent, intended audience and delivery surface. Record frame size, aspect ratio, timebase, duration, audio layout, caption needs and whether a transparent overlay or finished composite is requested. Work non-destructively from authorized material; use original alternatives where rights or consent are unclear.
 

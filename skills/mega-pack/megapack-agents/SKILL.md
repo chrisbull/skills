@@ -1,11 +1,17 @@
 ---
 name: megapack-agents
-description: Use when multi-agent orchestration, parallel delegation, context budgeting, tool authority, agent handoff, recovery of interrupted work or harness evaluation is the main problem. Recurring event automation belongs to automation.
+description: Use when designing agent handoffs, parallel work, tool authority, recovery or harness evals.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Assign ownership before concurrency
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Plan coordination and context budgets here; this is not dispatch authority. Recurring event workflows belong to automation.
 
 Identify the desired artifact, verifiable acceptance criteria, allowed tools, shared resources and stopping conditions. Respect any no-delegation or plan-only instruction. Keep work local when the task is small, tightly coupled, lacks authorization or the coordination cost exceeds the benefit.
 

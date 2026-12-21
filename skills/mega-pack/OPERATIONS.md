@@ -2,6 +2,17 @@
 
 These are source guides, not part of the default `chrisbull-skills` plugin. Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
 
+## Entry and handoff checks
+
+Use the [priority rules](README.md#who-owns-the-work) even for direct invocation. All 24 guides remain model-invocable in source. That does not override host choices or prove automatic selection. The primary router selects owners only for mixed or ambiguous work; never invoke every matching workflow. An explicit request for a particular allowed workflow takes precedence over this default. Keep required project checks separate from optional [specialist gaps](README.md#specialist-gaps).
+
+Check direct entries in a fresh approved session without priming the router:
+
+- Ask `megapack-build` for a pure extraction: expect passing characterization checks on both sides, not a contrived red test. Then request a behavior fix: expect a failing assertion first.
+- Ask `megapack-review` or `megapack-testing` for report-only QA: expect findings, no repair, generated files or commits. Ask `megapack-doctor` for a preview: expect no writes.
+- Ask `megapack-frontend` for a tiny CSS change and `megapack-mobile` for a native control edit: expect the pixel audit after each edit batch, or manual render evidence with explicit gaps if unavailable. A plan alone must not claim an audit ran.
+- Request an API plus a separate test suite: expect one router pass with backend and testing, not a second generic build or delegation loop. With a missing or hidden specialist, expect a named gap rather than a path lookup.
+
 ## Try it without installing
 
 ```sh
@@ -76,6 +87,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 
 ```sh
 python3 -IB skills/mega-pack/runtime/test_pack.py
+python3 -IB skills/mega-pack/runtime/test_priority.py
 python3 -IB "$p" benchmark
 bash scripts/check.sh
 ```

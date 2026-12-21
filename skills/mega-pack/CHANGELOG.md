@@ -1,5 +1,11 @@
 # Mega Pack changelog
 
+## Unreleased
+
+- Shorten the 24 model-invocable triggers. Use direct domain ownership for clear tasks and the router for mixed or ambiguous requests. Reserve specialist routers for concrete gaps.
+- Distinguish execution from guide selection, report-only checks from repairs and pure refactors from behavior changes. Require pixel audit after browser and native UI edits.
+- Add offline guide contract checks and direct-entry review scenarios. No changes to activation, runtime ranking or host settings. Native selection remains unverified.
+
 ## 0.1.0 — initial evaluation release
 
 - Add 22 independent domain guides plus a router and doctor. Keep the main plugin manifest unchanged; managed visibility depends on Skillshare target filters.

@@ -1,11 +1,17 @@
 ---
 name: megapack-writing
-description: Use when the requested output is prose, a rewrite, technical documentation, release notes, interface copy, a headline, a memo or a voice edit. Researching disputed facts is a separate task.
+description: Use when drafting or editing prose, technical docs, release notes, interface copy or voice.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Start with what the reader must know or do
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Return the requested copy, headline or memo. Investigating disputed facts is a separate deliverable.
 
 Name the reader, what they already know, where the words will appear and the next decision. Extract a fact ledger: verified claims, required qualifiers, exact labels and numbers, unknowns and terms that must not change. Do not fill gaps with plausible dates, quotes or promises.
 

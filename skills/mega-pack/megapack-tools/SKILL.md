@@ -1,11 +1,17 @@
 ---
 name: megapack-tools
-description: Use when choosing or wrapping a CLI, inspecting tool availability, validating an exported file, or operating a browser or desktop tool for a bounded one-off task. Recurring orchestration belongs to automation.
+description: Use when choosing a CLI, validating exports or operating browser or desktop tools once.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Choose the narrowest interface that proves the result
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Use this for bounded one-off operations and adapters, not recurring orchestration.
 
 Identify the intended object, allowed action, expected result and evidence of success. Check available trusted capabilities and installed versions without revealing configuration values. Prefer a supported local file or structured interface when it represents the same operation. If the task requires visible interaction, verify the actual window and semantic target.
 

@@ -1,11 +1,17 @@
 ---
 name: megapack-backend
-description: Use when server endpoints, REST contracts, pagination, queues, idempotency, integration adapters or background job semantics need implementation or diagnosis. Storage migrations primarily belong to data.
+description: Use when building or fixing server APIs, REST contracts, queues, pagination or idempotency.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Follow a request past the response
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Own integration adapters and background job semantics here. Storage migrations alone are data work.
 
 Name the caller, authenticated scope, resource, preconditions, durable change and externally visible result. Start with one success and one failure exchange using synthetic values. Decide what a client may infer from each response, including a timeout. Preserve established error shapes and supported clients.
 

@@ -1,11 +1,17 @@
 ---
 name: megapack-review
-description: Use when a pull request, patch, code review comment or proposed change needs a release verdict, concrete regression findings or a reasoned response, not implementation by default.
+description: Use when reviewing code, a diff or PR, assessing regressions or answering review feedback.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Review the change, not the author
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+Give a release verdict or response, not a fix by default. Do not start a fix-first workflow for a review-only request.
 
 Identify the comparison base, intended behavior and exclusions. Read the changed hunks, then resolve each relevant caller, test and external contract. Mark missing context. A concern in untouched code is a finding against this change only if the change makes it reachable or worse.
 

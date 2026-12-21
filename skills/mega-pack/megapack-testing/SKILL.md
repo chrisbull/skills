@@ -1,11 +1,17 @@
 ---
 name: megapack-testing
-description: Use when the deliverable is a regression suite, test strategy, TDD cycle, browser QA, flaky CI diagnosis or proof of recovery behavior rather than a production patch.
+description: Use when the goal is a test suite, TDD plan, browser QA, flake diagnosis or recovery tests.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Test the promise at the layer that can break it
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions. UI edits require the [pixel-audit gate](../README.md#who-owns-the-work).
+
+A QA request alone does not authorize product repairs. In report-only mode propose tests without writing them. For a pure refactor, characterization checks must pass before and after; never manufacture a failure.
 
 Write the observable outcome and the incorrect implementation the test must catch. Derive one normal case, a boundary pair and a recovery case. Pick the cheapest layer that still contains the mechanism under test.
 

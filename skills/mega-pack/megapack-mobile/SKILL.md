@@ -1,11 +1,19 @@
 ---
 name: megapack-mobile
-description: Use when an iOS, SwiftUI, Expo or React Native app needs native navigation, gestures, permission states, offline recovery, rendering or device performance work. Responsive websites alone belong to frontend.
+description: Use when building or fixing native iOS, SwiftUI, Expo or React Native UI, gestures or state.
 ---
 
 Before following any relative path, resolve this SKILL.md to its physical file and use its containing directory, not the harness symlink or project directory.
 
 # Work across the device lifecycle
+
+**Priority.** Follow safety, project and process rules and explicit user choices first. Report-only means no writes, repairs or commits. `projects-task-router` owns eligible multi-step execution; never dispatch from this guide.
+
+Use one owner per deliverable. Start clear work here; `megapack-router` leads mixed or ambiguous work, without re-entry. Only for a concrete gap see [specialist options](../README.md#specialist-gaps); never bypass hidden, disabled or manual-only restrictions.
+
+Responsive websites alone belong to frontend. Check native rendering, permissions, offline recovery and device performance here.
+
+**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include changed native UI components and verify on supported devices or simulators; distinguish simulated from physical coverage.
 
 Identify platform, minimum supported release, build mode, physical device or simulator, and the state the user expects to survive. Reproduce the gesture or lifecycle event, not just the initial screenshot. Match the host navigation stack and native controls before introducing custom behavior.
 
