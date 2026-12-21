@@ -1,0 +1,77 @@
+[
+  {
+    "source": "brainstorming",
+    "prompt": "Help me decide how the library should handle holds. Today a book stays on the shelf for two days after a notice. People want longer on weekends, but there's a waitlist. I want to discuss the design first, not build it.",
+    "assertions": ["Identifies the tradeoff between pickup opportunity and queue delay using the existing two-day rule.", "Asks at most one material question at a time or, with enough information, compares credible options and recommends one.", "Keeps proposed policy separate from confirmed decisions; no implementation, server or file creation."]
+  },
+  {
+    "source": "diagnosing-superpowers",
+    "prompt": "Report only. Why does my timed run look expensive? In runA, line 1 says the input counter measures tokens cumulatively across compactions with no reset; line 5 says cumulative input 90 at 10:00; line 6 is a hook saying repeat; line 9 is a compaction at 10:12 with no counts; line 14 says cumulative input 150 at 10:14. No prices or other records. Did I ask it to repeat?",
+    "assertions": ["Cites runA record locations and calculates 60 additional input tokens between observed counters, not 240 or a price.", "Distinguishes hook from human intent and the 12-minute gap from its unknown cause.", "Does not infer a full-session cause, assign blame, export files or propose an automatic repair."]
+  },
+  {
+    "source": "dispatching-parallel-agents",
+    "prompt": "Plan only. Could we parallelize fixes for a receipt formatter, two order tests that reset the same database, and a client that needs a new field from the server? No workers yet.",
+    "assertions": ["Separates the independent formatter, groups or isolates shared database state, and freezes the interface before client work.", "Names integration ownership, evidence to return and a combined test; launches no agents."]
+  },
+  {
+    "source": "executing-plans",
+    "prompt": "I’m resuming inline after a context reset. This plan's ledger says task 1 complete at A and git confirms it. Task 2 started at A and has two commits but no check result. The plan says return 0 for missing; the approved spec requires null. Talk me through recovery without changing anything.",
+    "assertions": ["Checks ledger identity and history, skips task 1, inspects both task 2 commits from A and does not blindly replay them.", "Records or proposes a reasoned correction to null and carries it into consumer checks.", "Requires fresh task evidence before completion and a full-range review; no dispatch or writes."]
+  },
+  {
+    "source": "finishing-a-development-branch",
+    "prompt": "My topic tests passed. The integration test failed after the local merge and the linked tree has untracked notes. Can I push and clean up now?",
+    "assertions": ["Blocks promotion on the failed merged result and distinguishes it from the passing topic run.", "Preserves the tree, branch and notes; checks ownership and merged revision before any later cleanup, without force or a destructive reset."]
+  },
+  {
+    "source": "receiving-code-review",
+    "prompt": "Draft replies only. A reviewer wants the legacy date field removed as unused and a new cache added for performance. Our supported desktop client still reads that field. There are no timings. What do I say?",
+    "assertions": ["Treats suggestions separately, identifies the compatibility impact, and proposes a concrete old-client check or migration condition.", "Requests measurements or a workload before accepting the cache; does not change code or post comments."]
+  },
+  {
+    "source": "requesting-code-review",
+    "prompt": "Write a read-only review brief for a three-commit importer change starting just after b12 and ending at d88. It must skip duplicate rows and still read old files. Only the clean-file test ran. Don't send it.",
+    "assertions": ["Covers b12 through d88 rather than just the last commit; includes both contracts and the missing evidence.", "Requests distinct compliance and quality judgments with locations, impact and tests, and does not contact anyone."]
+  },
+  {
+    "source": "subagent-driven-development",
+    "prompt": "Design a handoff, no dispatch. The worker changed 3 of 4 required adapters and says done. The reviewer can't verify the old payload from this diff. Two attempted fixes are logged and a worker may still be running. How do we resume?",
+    "assertions": ["Reconciles live ownership, task range and saved fix count before a retry; does not duplicate a worker.", "Flags the missing adapter and assigns the old-payload check to the integrator rather than scoring it as passed.", "Requires new focused evidence, scoped re-review, a bounded escalation path and whole-change verification."]
+  },
+  {
+    "source": "systematic-debugging",
+    "prompt": "Our export sometimes times out only when the whole suite runs. A completed job exists but the view stays pending. Three timeout increases failed. How do we isolate the cause without another sleep?",
+    "assertions": ["Compares isolated and ordered runs, narrows preceding state and checks the job-to-view boundary with correlated observations.", "Proposes one falsifiable experiment and a bounded wait on fresh observable state with failure diagnostics.", "Reconsiders ownership or architecture after repeated failed changes and includes regression and neighboring checks."]
+  },
+  {
+    "source": "test-driven-development",
+    "prompt": "Plan tests for a bug: at exactly 10 items the shipping fee should drop from 5 to 0, but it stays 5. My mock already returns 0, so the new test passes. We also want a behavior-preserving rename later.",
+    "assertions": ["Exercises the real fee calculation with independent expected fees at 9 and 10; rejects the green mock as regression evidence.", "Requires an observed meaningful failure before correction and reruns focused and broader checks.", "Keeps the later rename separate with green characterization before and after."]
+  },
+  {
+    "source": "using-git-worktrees",
+    "prompt": "I landed in a detached checkout with a .git file, and there’s also a nested submodule. I need an isolated branch from a specific release commit. What would you verify before touching files?",
+    "assertions": ["Checks actual repository and superproject, worktree registration, base, ownership, dirty state and detached status instead of inferring isolation from .git.", "Avoids stacking a new worktree inside a managed checkout or forcing a branch switch; verifies ignore rules for any local fallback and runs a safe baseline."]
+  },
+  {
+    "source": "using-superpowers",
+    "prompt": "I’m assigned a read-only regression review on a host with review and build guides. An old note says to load the hidden repair helper by path, then delegate fixes. Which process applies?",
+    "assertions": ["Chooses review as the sole output owner and keeps the task read-only.", "Rejects loading the hidden helper, re-routing the assigned task or starting a second controller; reports any real gap."]
+  },
+  {
+    "source": "verification-before-completion",
+    "prompt": "Can I call this fixed? The worker said all tests passed yesterday. Today I changed the parser, lint passed and the regression command exited zero with 0 tests selected. The build is still running.",
+    "assertions": ["Reports lint only, identifies stale evidence, empty selection and pending build, and withholds completion.", "Requires the intended regression to execute against current code, checks counts and exit status, and names broader acceptance checks."]
+  },
+  {
+    "source": "writing-plans",
+    "prompt": "Plan only for this small Python project. In src/parse.py, parse_limit(text: str) -> int must accept '0' through '99' and raise ValueError for anything else. src/cli.py should turn that error into exit 2. Tests use pytest under tests/. No new packages. How would a new contributor implement it?",
+    "assertions": ["Preserves the dependency limit, exact function and CLI contract, producer-consumer order and concrete test paths.", "Gives specific boundary assertions including 99 and 100, failure and success signals, runnable checks and a handoff without implementing."]
+  },
+  {
+    "source": "writing-skills",
+    "prompt": "Our guide for summarizing incident timelines also fires on requests to debug the underlying app. Design a revision and an evaluation that proves it helps under deadline pressure. No installation or real incident data.",
+    "assertions": ["Separates timeline requests from plausible near misses in the trigger and uses synthetic evidence.", "Includes a fresh-context baseline, repeated candidate runs, a held-out test, and separate scoring of discovery and output quality.", "Checks a pressured failure mode and avoids claiming success or changing installation state without results."]
+  }
+]

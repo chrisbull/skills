@@ -1,0 +1,107 @@
+{
+  "brainstorming": {
+    "domain": "product",
+    "file": "design.md",
+    "heading": "Explore an unsettled design",
+    "retain": true,
+    "reason": "The optional interactive preview server, screen templates and selection capture are not bundled."
+  },
+  "diagnosing-superpowers": {
+    "domain": "agents",
+    "file": "session.md",
+    "heading": "Reconstruct a run from attributable evidence",
+    "retain": true,
+    "reason": "Keep the dedicated case, issue and export templates and separate scrub-audit prompts for forensic bundles."
+  },
+  "dispatching-parallel-agents": {
+    "domain": "agents",
+    "file": "handoffs.md",
+    "heading": "Separate parallel work from shared causes",
+    "retain": false,
+    "reason": "Dependency checks, assignment cards and combined verification cover the method under the existing coordinator."
+  },
+  "executing-plans": {
+    "domain": "build",
+    "file": "plan.md",
+    "heading": "Carry out a plan inline and recover progress",
+    "retain": true,
+    "reason": "Automatic task brief extraction and test-gated progress writes still require the original helpers."
+  },
+  "finishing-a-development-branch": {
+    "domain": "build",
+    "file": "branches.md",
+    "heading": "Integrate or preserve a finished branch",
+    "retain": false,
+    "reason": "Check destination and merged revision, distinguish managed and detached trees, and block unsafe cleanup using Git alone."
+  },
+  "receiving-code-review": {
+    "domain": "review",
+    "file": "review.md",
+    "heading": "Resolve review feedback without guessing",
+    "retain": false,
+    "reason": "Evidence triage, compatibility checks and scoped replies can be tested without separate assets."
+  },
+  "requesting-code-review": {
+    "domain": "review",
+    "file": "review.md",
+    "heading": "Request an evidence-based review",
+    "retain": false,
+    "reason": "The embedded review card covers range, requirement and quality checks, severity and follow-up."
+  },
+  "subagent-driven-development": {
+    "domain": "agents",
+    "file": "handoffs.md",
+    "heading": "Gate delegated implementation and resume interrupted reviews",
+    "retain": true,
+    "reason": "Workspace isolation, version-control adapters and automated brief and review-package generation are not ported."
+  },
+  "systematic-debugging": {
+    "domain": "build",
+    "file": "debug.md",
+    "heading": "Find where observed behavior first diverges",
+    "retain": true,
+    "reason": "Manual order isolation and bounded waits do not replace the polluter-search utility and typed waiting example."
+  },
+  "test-driven-development": {
+    "domain": "testing",
+    "file": "proof.md",
+    "heading": "Drive a behavior change with a discriminating test",
+    "retain": false,
+    "reason": "Real-boundary examples, failure proof and mutation checks replace the prose-only test design reference."
+  },
+  "using-git-worktrees": {
+    "domain": "build",
+    "file": "branches.md",
+    "heading": "Establish a safe working tree",
+    "retain": false,
+    "reason": "Native or Git inspection, reuse, ignore checks and baseline checks require no collection-specific code."
+  },
+  "using-superpowers": {
+    "domain": "agents",
+    "file": "guides.md",
+    "heading": "Fit a method to the active host and assignment",
+    "retain": false,
+    "reason": "Claude and Codex selection, restricted-guide handling and fallbacks use the existing host and process gates, not a new controller."
+  },
+  "verification-before-completion": {
+    "domain": "testing",
+    "file": "proof.md",
+    "heading": "Verify the exact claim on the current result",
+    "retain": false,
+    "reason": "Claim-specific evidence checks reject stale runs, empty filters, partial results and unverified worker reports."
+  },
+  "writing-plans": {
+    "domain": "build",
+    "file": "plan.md",
+    "heading": "Write a plan another contributor can execute",
+    "retain": false,
+    "reason": "The planning card, interface checks, review focus and worked assertions need no plan generator."
+  },
+  "writing-skills": {
+    "domain": "agents",
+    "file": "guides.md",
+    "heading": "Author and test reusable guidance",
+    "retain": true,
+    "reason": "The standalone graph renderer and diagram conventions remain separate from the authoring and evaluation method."
+  }
+}
