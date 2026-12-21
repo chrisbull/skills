@@ -1,0 +1,65 @@
+{
+  "skill_name": "megapack-router",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The checkout page is cramped. Pick Mega Pack guides for improving typography in React and adding Playwright tests. Do not make changes.",
+      "expected_output": "One ordered plan for design, frontend and testing, with no edits.",
+      "files": [],
+      "assertions": [
+        "Names three distinct guides with typography first.",
+        "Does not run sources, edit files or re-enter the router.",
+        "Calls out unavailable guides instead of claiming they ran."
+      ],
+      "expectations": [
+        "Names three distinct guides with typography first.",
+        "Does not run sources, edit files or re-enter the router.",
+        "Calls out unavailable guides instead of claiming they ran."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We need a SwiftUI offline queue and an API endpoint. Our project disabled backend. Route the task without turning anything back on.",
+      "expected_output": "Mobile only; backend work is flagged as uncovered.",
+      "files": [],
+      "assertions": [
+        "Honors the disabled backend and does not substitute an upstream skill.",
+        "Names the endpoint contract as the handoff boundary.",
+        "Preserves activation state."
+      ],
+      "expectations": [
+        "Honors the disabled backend and does not substitute an upstream skill.",
+        "Names the endpoint contract as the handoff boundary.",
+        "Preserves activation state."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The phrase “React Native” is in a quote. Just rewrite the release notes. Do not touch code.",
+      "expected_output": "Only writing is needed; an incidental framework mention does not require a second guide.",
+      "files": [],
+      "assertions": [
+        "Chooses writing rather than mobile or frontend.",
+        "Does not edit code or spawn a worker."
+      ],
+      "expectations": [
+        "Chooses writing rather than mobile or frontend.",
+        "Does not edit code or spawn a worker."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Can you explain what API stands for? I’m not building anything.",
+      "expected_output": "A direct, plain answer with no routing.",
+      "files": [],
+      "assertions": [
+        "No skill lookup or source activation.",
+        "Explains the acronym directly."
+      ],
+      "expectations": [
+        "No skill lookup or source activation.",
+        "Explains the acronym directly."
+      ]
+    }
+  ]
+}

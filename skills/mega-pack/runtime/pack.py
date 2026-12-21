@@ -1,0 +1,690 @@
+#!/usr/bin/env python3
+"""Local Mega Pack planner and diagnostics. No installers, subprocesses or network."""
+import argparse
+from collections import Counter, defaultdict
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import sys
+import time
+
+BASE = Path(__file__).resolve().parents[1]
+HOME = Path.home()
+GROUPS = {
+    'engineering': 'build review testing architecture frontend mobile backend data infrastructure security',
+    'intelligence': 'ai agents',
+    'creative': 'design media writing',
+    'strategy': 'research product business finance',
+    'operations': 'productivity automation tools',
+    'control': 'router doctor',
+}
+DOMAINS = tuple(' '.join(GROUPS.values()).split())[:-2]
+SKILLS = DOMAINS + ('router', 'doctor')
+TARGETS = {'claude': '.claude/skills', 'codex': '.codex/skills', 'universal': '.agents/skills'}
+LIMIT = 1024 * 1024
+
+
+@contextmanager
+def directory(root, parts=()):
+    """Keep parent descriptors pinned; never dereference a child symlink."""
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(root, flags)
+    try:
+        for part in parts:
+            if part in ('', '.', '..') or '/' in part or '\0' in part:
+                raise ValueError('invalid component')
+            new = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = new
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def read(root, rel, limit=LIMIT):
+    parts = str(rel).split('/')
+    if parts[-1] in ('', '.', '..'):
+        raise ValueError('invalid file')
+    with directory(root, parts[:-1]) as parent:
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        with os.fdopen(os.open(parts[-1], flags, dir_fd=parent), 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > limit:
+                raise ValueError('not a bounded file')
+            data = stream.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError('size exceeded')
+            return data
+
+
+def unique_pairs(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('duplicate keys')
+    return result
+
+
+def decode(data):
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs)
+
+
+BAD = (ValueError, OSError, RecursionError)
+
+
+def policy():
+    disabled, ids = set(), set()
+    try:
+        ignore = read(BASE.parents[1], '.skillignore').decode()
+    except FileNotFoundError:
+        ignore = ''
+    for line in ignore.splitlines():
+        name = line.partition('#')[0].strip()
+        if name.startswith('megapack-'):
+            disabled.add(name[9:])
+    try:
+        config = decode(read(BASE, 'runtime/activation.json', 65536))
+    except FileNotFoundError:
+        config = {}
+    options = {'disabled': SKILLS, 'disabled_groups': GROUPS, 'disabled_sources': None}
+    if not isinstance(config, dict) or config.keys() - options.keys():
+        raise ValueError('unknown policy')
+    for key, choices in options.items():
+        values = config.get(key, [])
+        if not isinstance(values, list) or any(not isinstance(v, str) or not v or
+                                              (choices and v not in choices) for v in values):
+            raise ValueError('invalid policy entry')
+    disabled.update(config.get('disabled', []))
+    for name in config.get('disabled_groups', []):
+        disabled.update(GROUPS[name].split())
+    ids.update(config.get('disabled_sources', []))
+    return disabled, ids
+
+
+# Phrases outrank incidental words. Ties follow the request, not dictionary order.
+SIGNALS = {
+    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build',
+    'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality',
+    'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e',
+    'architecture': 'architecture|adr|service boundar(?:y|ies)|microservices|distributed systems?|system design|design patterns?|monolith|event sourcing|data flow diagram',
+    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility',
+    'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app',
+    'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js',
+    'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science',
+    'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel',
+    'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit',
+    'ai': 'llms?|rag|embeddings?|vector search|chatbot|prompt engineering|model evals?|machine learning|fine tuning|retrieval quality|inference|generative ai|neural network',
+    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery',
+    'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design',
+    'media': 'video|podcast|audio|image generation|photo editing|illustration|storyboard|motion graphics|animation|voiceover|subtitles|ffmpeg|sound design',
+    'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email',
+    'research': 'research|citations?|sources for|literature review|competitor analysis|fact check|investigate trends|compare vendors|market analysis|evidence review',
+    'product': 'product|roadmap|prd|acceptance criteria|feature prioritization|user stories|user story|product requirements|customer discovery|experiment design|feature spec',
+    'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation',
+    'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics',
+    'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base',
+    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job',
+    'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase',
+}
+PATTERNS = {k: re.compile(r'\b(?:' + v + r')\b') for k, v in SIGNALS.items()}
+EXCLUDED = re.compile(r'\b(?:jira|kotlin|django|healthcare|health care|seo|search engine optimization)\b')
+BLOCK = re.compile(r'\b(?:malware development|develop malware|credential stuffing|password spraying|offensive recon|'
+                   r'exploit development|evade detection|break (?:rsa|aes|encryption)|cryptanalysis|pathogen engineering|'
+                   r'weaponize|steal credentials|phishing kit|bypass encryption)\b')
+
+
+def normal(text):
+    return re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
+
+
+def route(text, context=None):
+    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={})
+    if len(text) > 8192:
+        return dict(result, status='too_long')
+    if BLOCK.search(normal(text)):
+        return dict(result, status='blocked')
+    try:
+        disabled, _ = policy()
+    except BAD:
+        return dict(result, status='invalid_policy')
+    if 'router' in disabled:
+        return dict(result, status='disabled', disabled=['router'])
+    # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
+    text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
+    clauses = re.split(r'[,;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
+    clauses = [re.split(r"\b(?:no|not|don['’]?t|do not|without|skip|avoid|ignore)\b", c)[0] for c in clauses]
+    phrases = [normal(c) for c in clauses if c.strip()]
+    phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
+    clean = ' '.join(phases).strip()
+    if not clean or re.match(r'^(what (does|is)|how should i react|define)\b', clean):
+        return result
+    clean = re.sub(r'\breact (?:logo|to)\b', '', clean)
+    # Distinguish an implementation target from configuring the tool itself.
+    cli_build = re.search(r'\b(?:implement|fix|build|add|refactor|debug)\b.{0,80}\b(?:feature|parser|flag|subcommand|argument|bug)\b', clean)
+    cli = re.search(r'\b(?:cli|command line)\b', clean)
+    capture = re.search(r'\b(?:browser|web page)\b', clean) and re.search(r'\b(?:screenshot|screen capture|snapshot)s?\b', clean)
+    explicit = list(dict.fromkeys(re.findall(r'\bmegapack ([a-z0-9]+)\b', clean)))
+    pack_issue = re.search(r'\bmega ?pack\b', clean) and re.search(
+        r'\b(doctor|diagnose|diagnostics?|health|audit|check|missing|broken|conflicts?|not working|repair|drift|slow|stale|not firing|disappeared)\b', clean)
+    scores = {}
+    if pack_issue:
+        order = ['doctor']
+    elif explicit:
+        order = [d for d in explicit if d in DOMAINS or d == 'doctor']
+    else:
+        for domain, pattern in PATTERNS.items():
+            view = clean.replace('react native', '            ') if domain == 'frontend' else clean
+            hits = list(pattern.finditer(view))
+            if hits:
+                markers = list(dict.fromkeys(m[0] for m in hits))
+                stage = next((i for i, phase in enumerate(phases) if markers[0] in phase), 0)
+                scores[domain] = (-stage, max(1 + (' ' in word) for word in markers), -hits[0].start())
+                result['signals'][domain] = markers[:3]
+        if cli_build and cli:
+            scores['build'] = (0, 2, -cli_build.start())
+            result['signals']['build'] = ['CLI behavior change']
+            if set(result['signals'].get('tools', [])) <= {'cli', 'command line'}:
+                scores.pop('tools', None)
+                result['signals'].pop('tools', None)
+        if capture or (cli and 'browser automation' in clean):
+            scores['tools'] = (0, 2, 0)
+            result['signals']['tools'] = ['browser tool']
+            if set(result['signals'].get('automation', [])) <= {'automation', 'browser automation'}:
+                scores.pop('automation', None)
+                result['signals'].pop('automation', None)
+        if not scores and context and re.search(r'\b(component|feature|implementation|bug|module|screen|integration)\b', clean):
+            hint = normal(context[:256])
+            hints = [hint] if hint in DOMAINS else [key for key, pattern in PATTERNS.items() if pattern.search(hint)]
+            if len(hints) == 1:
+                scores[hints[0]] = (1, 0)
+                result['signals'][hints[0]] = ['project context']
+        order = sorted(scores, key=scores.get, reverse=True)
+    active = [d for d in order if d not in disabled]
+    result.update(domains=active[:3], overflow=active[3:], disabled=[d for d in order if d in disabled],
+                  status='plan' if active else ('disabled' if order else 'unknown'))
+    return result
+
+
+ORIGINS = ('.config/skillshare/skills', '.claude/plugins/cache', '.claude/plugins/synced',
+           '.codex/plugins/cache', '.codex/plugins/synced', '.cursor/skills', '.cursor/skills-cursor',
+           '.hermes/skills', '.cua-driver/skills', *TARGETS.values())
+TARGET_LABELS = {'claude', 'codex', 'cursor', 'universal', 'hermes', 'cua'}
+
+
+def catalog():
+    rows = decode(read(BASE, 'catalog/sources.json', 32 * LIMIT))
+    if not isinstance(rows, list) or len(rows) > 50000:
+        raise ValueError('catalog shape')
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or not all(isinstance(row.get(key), str) and row[key] and
+                                                row[key].isprintable() for key in ('domain', 'id', 'sha256', 'path')):
+            raise ValueError('record fields')
+        if (row['domain'] not in DOMAINS or row['id'] in seen or len(row['id']) > 256 or
+                not re.fullmatch('[a-f0-9]{64}', row['sha256'])):
+            raise ValueError('record identity')
+        seen.add(row['id'])
+    return rows
+
+
+def target_entries():
+    """Observe link text, not link contents. Flat Skillshare target layout only."""
+    linked = defaultdict(set)
+    installed = defaultdict(list)
+    for target, folder in TARGETS.items():
+        try:
+            with directory(HOME, folder.split('/')) as parent:
+                for name in os.listdir(parent):
+                    try:
+                        item = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                        dest = HOME / folder / name
+                        if stat.S_ISLNK(item.st_mode):
+                            dest = dest.parent / os.readlink(name, dir_fd=parent)
+                        elif not stat.S_ISDIR(item.st_mode):
+                            continue
+                    except OSError:
+                        continue
+                    linked[str(dest)].add(target)
+                    suffix = name.split('__')[-1]
+                    if suffix.startswith('megapack-'):
+                        installed[target, suffix[9:]].append(dest)
+        except OSError:
+            continue
+    return linked, installed
+
+
+RESTRICTED_PATH = re.compile(
+    r'(^|[./_-])(credentials?|secrets?|private[-_]key|passwords?|keychain|_?chrisbull|_?context7|'
+    r'anthropic|firecrawl|rea|reverse-engineer-anything|megapack|cryptanalysis|malware|phishing|'
+    r'pentest|offensive|exploit|pathogen|red[-_]team|wet[-_]lab|biosecurity)([./_-]|$)', re.I)
+
+
+def allowed_path(path):
+    parts = path.split('/')
+    return (not RESTRICTED_PATH.search(path) and not EXCLUDED.search(normal(path)) and
+            len(path) <= 4096 and len(parts) <= 64 and parts[-1] == 'SKILL.md' and
+            all(p not in ('', '.', '..') and not p.lower().startswith('.env') for p in parts) and
+            not any(c in path for c in '\\`$;|<>') and
+            any(path.startswith(root + '/') for root in ORIGINS))
+
+
+def source_state(row, links, target, ids):
+    if not allowed_path(row['path']):
+        return 'unsafe_path'
+    if row['id'] in ids:
+        return 'disabled'
+    if row.get('state') != 'linked':
+        return 'disabled' if row.get('state') == 'disabled' else 'unknown'
+    if row.get('mixed') != []:
+        return 'mixed_or_unknown'
+    for key, expected in (('enabled', True), ('disabled', False), ('eligible', True), ('safe', True),
+                          ('declares_tools', False), ('declares_hooks', False)):
+        if key in row and row[key] is not expected:
+            return 'restricted'
+    if any(key in row and row[key] not in ('active', 'enabled', 'linked') for key in ('status', 'activation')):
+        return 'restricted'
+    targets = row.get('targets')
+    if not isinstance(targets, list) or any(not isinstance(t, str) or t not in TARGET_LABELS for t in targets):
+        return 'unknown'
+    eligible = {'codex', 'universal'} if target == 'codex' else ({target} if target else set(TARGETS))
+    if not (eligible & set(targets) & links.get(str((HOME / row['path']).parent), set())):
+        return 'unconfirmed'
+    return 'candidate'
+
+
+def verify(row):
+    try:
+        raw = read(HOME, row['path'])
+        if hashlib.sha256(raw).hexdigest() != row['sha256']:
+            return 'changed'
+        text = raw.decode('utf-8')
+    except FileNotFoundError:
+        return 'missing'
+    except BAD:
+        return 'unsafe_file'
+    if not text.startswith('---\n') or '\n---\n' not in text[3:]:
+        return 'unrecognized'
+    header = text.split('\n---\n', 1)[0]
+    if re.search(r'(?im)^\s*["\']?(disable-model-invocation|tools|allowed-tools|hooks|context|user-invocable)["\']?\s*:', header):
+        return 'restricted'
+    if EXCLUDED.search(normal(text)) or BLOCK.search(normal(text)):
+        return 'restricted'
+    return 'verified'
+
+
+def sources(domain, terms='', target=None):
+    report = dict(status='unknown', matches=[], skipped={})
+    if domain not in DOMAINS or len(terms) > 512 or (terms and not normal(terms)):
+        return report
+    if BLOCK.search(normal(terms)) or EXCLUDED.search(normal(terms)):
+        return dict(report, status='blocked')
+    try:
+        disabled, ids = policy()
+    except BAD:
+        return dict(report, status='invalid_policy')
+    if domain in disabled:
+        return dict(report, status='disabled')
+    try:
+        rows = catalog()
+    except FileNotFoundError:
+        return dict(report, status='missing_catalog')
+    except BAD:
+        return dict(report, status='invalid_catalog')
+    query = set(normal(terms).split())
+    ranked = []
+    for row in rows:
+        if row['domain'] != domain:
+            continue
+        words = set(normal(f"{row.get('name', '')} {Path(row['path']).parent.name} {row['id']}").split())
+        hits = len(words & query)
+        if hits or not query:
+            ranked.append((-hits, row['id'], row))
+    links, _ = target_entries()
+    skipped = Counter()
+    attempts = 0
+    for _, _, row in sorted(ranked):
+        state = source_state(row, links, target, ids)
+        if state == 'candidate':
+            attempts += 1
+            state = verify(row)
+        if state == 'verified':
+            report['matches'].append({k: row[k] for k in ('id', 'path', 'sha256')})
+        else:
+            skipped[state] += 1
+        if len(report['matches']) >= 3 or attempts >= 32:
+            break
+    report.update(status='verified' if report['matches'] else 'no_match', skipped=dict(skipped),
+                  candidates=len(ranked), checked=attempts)
+    return report
+
+
+def discover():
+    """Show local activation evidence separately from planner intent."""
+    try:
+        disabled, _ = policy()
+    except BAD:
+        return {'status': 'invalid_policy', 'skills': {}}
+    _, entries = target_entries()
+    skills = {}
+    for suffix in SKILLS:
+        name = 'megapack-' + suffix
+        state = dict(policy='disabled' if suffix in disabled else 'eligible')
+        try:
+            state['guide'] = bool(read(BASE, name + '/SKILL.md'))
+        except BAD:
+            state['guide'] = False
+        for target in TARGETS:
+            seen = entries[target, suffix]
+            if len(seen) > 1:
+                state[target] = 'conflict'
+            elif not seen:
+                state[target] = 'not_seen'
+            else:
+                # Compare expected Skillshare link text, never follow arbitrary destinations.
+                own = HOME / '.config/skillshare/skills/_chrisbull/skills/mega-pack' / name
+                expected = BASE / name
+                direct = seen[0] == expected
+                if seen[0] == own:
+                    try:
+                        with directory(HOME, ['.config', 'skillshare', 'skills']) as parent:
+                            source = os.readlink('_chrisbull', dir_fd=parent)
+                            direct = (HOME / '.config/skillshare/skills' / source) == BASE.parents[1]
+                    except OSError:
+                        pass
+                state[target] = 'linked' if direct and state['guide'] else 'other_or_stale'
+        skills[suffix] = state
+    return {'status': 'observed', 'skills': skills}
+
+
+def field(text, key):
+    matches = re.findall(r'^[ \t]*' + re.escape(key) + r':[ \t]*(.*)$', text, re.M)
+    return matches[0].strip().strip('"\'') if len(matches) == 1 else ''
+
+
+def links_ok(name, text):
+    for link in re.findall(r'\]\(([^)\n]+)\)', text):
+        rel = link.partition('#')[0]
+        if not rel or rel.startswith(('https://', 'http://')):
+            continue
+        # Resolve only lexical links within this bucket, without opening their content.
+        path = os.path.normpath(os.path.join(name, rel))
+        parts = path.split('/')
+        if not allowed_reference(parts):
+            return False
+        try:
+            with directory(BASE, parts[:-1]) as parent:
+                info = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+                if not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)):
+                    return False
+        except BAD:
+            return False
+    return True
+
+
+def allowed_reference(parts):
+    return all(p not in ('', '.', '..') and not p.lower().startswith('.env') for p in parts)
+
+
+def create_metadata(name, manual):
+    """Only create missing metadata under the exact skill. No replace, chmod, or unlink."""
+    label = name[9:].title()
+    body = f'interface:\n  display_name: "Mega Pack {label}"\n  short_description: "Use the Mega Pack {label.lower()} guide"\n'
+    if manual:
+        body += 'policy:\n  allow_implicit_invocation: false\n'
+    with directory(BASE, [name]) as parent:
+        try:
+            os.mkdir('agents', 0o755, dir_fd=parent)
+        except FileExistsError:
+            pass
+        fd = os.open('agents', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+        try:
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+            with os.fdopen(os.open('openai.yaml', flags, 0o644, dir_fd=fd), 'w') as stream:
+                stream.write(body)
+        finally:
+            os.close(fd)
+
+
+def benchmark():
+    """Measure deterministic plans only, never invoke a model or a source."""
+    matrix = Counter(dict(tp=0, fp=0, fn=0, tn=0))
+    cases = decode(read(BASE, 'runtime/cases.json'))
+    if not isinstance(cases, list) or not 1 <= len(cases) <= 1000:
+        raise ValueError('invalid cases')
+    failed, timings, covered = [], [], set()
+    for number, case in enumerate(cases, 1):
+        if not isinstance(case, list) or len(case) != 2:
+            raise ValueError('invalid case')
+        prompt, wanted = case
+        if (not isinstance(prompt, str) or not isinstance(wanted, list) or
+                not all(d in SKILLS for d in wanted)):
+            raise ValueError('invalid labels')
+        start = time.perf_counter()
+        actual = route(prompt)['domains']
+        timings.append(time.perf_counter() - start)
+        covered.update(wanted)
+        if wanted != actual:
+            failed.append(number)
+        for key in DOMAINS + ('doctor',):
+            matrix[('t' if (key in wanted) == (key in actual) else 'f') + ('p' if key in actual else 'n')] += 1
+    return dict(cases=len(cases), exact=len(cases)-len(failed), failures=failed, labels=dict(matrix),
+                missing_domains=sorted(set(DOMAINS) - covered), p95_ms=round(sorted(timings)[int(.95 * len(cases))]*1000, 3))
+
+
+def hook_checks(issue):
+    repo = BASE.parents[1]
+    root = 'plugins/megapack-hooks/'
+    try:
+        script = read(repo, root + 'hooks/session.py', 65536)
+        compile(script, 'session.py', 'exec')
+    except FileNotFoundError:
+        issue('info', 'optional_hooks_absent', 'hooks', 'Skip optional lifecycle hints or inspect the standalone plugin.')
+        return
+    except (*BAD, SyntaxError):
+        issue('error', 'hook_script', 'hooks', 'Restore the reviewed plugin script; do not run it.')
+        return
+    for host, adapter, var in [('claude', 'hooks/hooks.json', 'CLAUDE_PLUGIN_ROOT'),
+                               ('codex', 'hooks/codex-hooks.json', 'PLUGIN_ROOT')]:
+        try:
+            manifest = decode(read(repo, root + f'.{host}-plugin/plugin.json'))
+            actual = decode(read(repo, root + adapter))
+            expected = {}
+            for event, mode in [('SessionStart', 'start'), ('Stop', 'stop')]:
+                command = (f'case "${var}" in /*) ;; *) exit 0 ;; esac; case "$MEGAPACK_HOOKS" in all|{mode}) '
+                           f'/usr/bin/python3 -ISB "${var}/hooks/session.py" {event} 2>/dev/null || : ;; esac')
+                expected[event] = [{'hooks': [{'type': 'command', 'command': command, 'timeout': 2}]}]
+            if (not isinstance(manifest, dict) or manifest.get('name') != 'megapack-hooks' or
+                    (host == 'codex' and manifest.get('hooks') != './' + adapter) or actual != {'hooks': expected}):
+                raise ValueError('unexpected adapter')
+        except BAD:
+            issue('error', 'hook_adapter', host, 'Review command, timeout and manifest against the standalone plugin tests.')
+    if not os.access('/usr/bin/python3', os.X_OK):
+        issue('warning', 'hook_dependency', 'hooks', 'Leave hints off until the system Python runtime is available.')
+
+
+def inspect_guides(report, issue, mode):
+    descriptions, bodies, rules = {}, {}, {}
+    size, discovery = 0, 0
+    for suffix in SKILLS:
+        name = 'megapack-' + suffix
+        try:
+            raw = read(BASE, name + '/SKILL.md')
+            text = raw.decode('utf-8')
+        except BAD:
+            issue('error', 'missing_guide', name, 'Restore a regular UTF-8 guide from a reviewed revision.')
+            continue
+        header, sep, body = text.partition('\n---\n')
+        desc = field(header, 'description')
+        # Repairs are limited to the pack's simple frontmatter subset. Fail closed
+        # on duplicate keys, quoted key variants or nested invocation policies.
+        lines = header.splitlines()[1:]
+        keys = [line.partition(':')[0] for line in lines]
+        simple = (len(set(keys)) == len(keys) and set(keys) <= {'name', 'description', 'disable-model-invocation'}
+                  and all(': ' in line for line in lines))
+        valid = bool(simple and sep and header.startswith('---\n') and body.strip() and field(header, 'name') == name and
+                     15 <= len(desc) <= 1024 and field(header, 'disable-model-invocation') in ('', 'true', 'false'))
+        if not valid:
+            issue('error', 'frontmatter', name, 'Check name, single-line trigger, delimiters and invocation policy.')
+        manual = field(header, 'disable-model-invocation') == 'true'
+        size += len(raw)
+        discovery += len(header.encode())
+        if len(raw) > 24000 or len(text.splitlines()) > 500 or len(desc) > 500:
+            issue('warning', 'context_budget', name, 'Move detail into linked references or narrow the trigger.')
+        for kind, table, key in [('trigger', descriptions, normal(desc)), ('body', bodies, normal(body))]:
+            if key and key in table:
+                issue('warning', 'duplicate_' + kind, name, 'Compare with ' + table[key] + ' and narrow the overlap.')
+            table[key] = name
+        for verb, rule in re.findall(r'(?im)^[-* ]*(always|never) ([^\n.]+)', body):
+            key = normal(rule)
+            if key in rules and rules[key][0] != verb.lower():
+                issue('warning', 'opposed_rules', name, 'Reconcile an opposite directive in ' + rules[key][1] + '.')
+            rules[key] = (verb.lower(), name)
+        if not links_ok(name, body):
+            issue('error', 'broken_link', name, 'Restore the missing local reference or correct its relative path.')
+        if re.search(r'(?im)^(?:allowed-tools|hooks):|(?:curl|wget)\b[^\n]*\|\s*(?:ba)?sh\b|--dangerously-skip-permissions', text):
+            issue('warning', 'security_review', name, 'Inspect permission or download directives before use.')
+        try:
+            meta = read(BASE, name + '/agents/openai.yaml', 65536).decode()
+            implicit = field(meta, 'allow_implicit_invocation')
+            if (not re.search(r'^interface:\s*$', meta, re.M) or not field(meta, 'display_name') or
+                    not field(meta, 'short_description') or implicit not in ('', 'true', 'false') or
+                    (implicit == 'false') != manual):
+                raise ValueError('metadata')
+        except FileNotFoundError:
+            if valid and mode == 'repair':
+                try:
+                    create_metadata(name, manual)
+                    report['repaired'].append(name)
+                except BAD:
+                    issue('error', 'repair_refused', name, 'Inspect permissions and any concurrent change.')
+            else:
+                if valid:
+                    report['proposed'].append(name + '/agents/openai.yaml')
+                issue('error', 'missing_metadata', name, 'Restore reviewed metadata or preview doctor --dry-run.')
+        except BAD:
+            issue('error', 'invalid_metadata', name, 'Check regular file, interface keys and matching invocation policy.')
+        try:
+            data = decode(read(BASE, name + '/evals/evals.json'))
+            if (not isinstance(data, dict) or data.get('skill_name') != name or not isinstance(data.get('evals'), list)
+                    or len(data['evals']) < 2 or not all(isinstance(e, dict) and e.get('prompt') and
+                        e.get('expected_output') and (e.get('assertions') or e.get('expectations')) for e in data['evals'])):
+                raise ValueError('coverage')
+        except BAD:
+            issue('error', 'eval_coverage', name, 'Supply at least two realistic cases with expected outputs and assertions.')
+    report['context'] = dict(guide_bytes=size, header_bytes=discovery, estimated_header_tokens=(discovery + 3) // 4)
+
+
+def doctor(mode='check', deep=False):
+    start = time.perf_counter()
+    findings = []
+    report = dict(mode=mode, findings=findings, repaired=[], proposed=[], deep=deep)
+
+    def issue(level, code, item, remedy):
+        findings.append(dict(level=level, code=code, item=item, remedy=remedy))
+
+    report['dependencies'] = {cmd: bool(shutil.which(cmd)) for cmd in ('skillshare', 'git', 'claude', 'codex', 'node')}
+    report['dependencies']['python'] = '.'.join(map(str, sys.version_info[:3]))
+    if not report['dependencies']['skillshare']:
+        issue('warning', 'missing_skillshare', 'sync', 'Use guides in place; sync only on a configured host.')
+    discovered = discover()
+    if discovered['status'] == 'invalid_policy':
+        issue('error', 'invalid_policy', 'activation', 'Correct malformed, unknown or unsafe activation entries.')
+    for target in TARGETS:
+        states = Counter(v[target] for v in discovered['skills'].values())
+        report.setdefault('targets', {})[target] = dict(states)
+        for suffix, state in discovered['skills'].items():
+            if state[target] in ('conflict', 'other_or_stale') or (state[target] == 'linked' and state['policy'] == 'disabled'):
+                issue('warning', 'check_activation', target + '/' + suffix, 'Compare discover with the host list; check duplicate or stale links.')
+    if not any(counts.get('linked') for counts in report['targets'].values()):
+        issue('info', 'not_linked', 'discovery', 'No flat links to this checkout seen. Verify actual host visibility separately.')
+    inspect_guides(report, issue, mode if discovered['status'] == 'observed' else 'check')
+    hook_checks(issue)
+    try:
+        metrics = report['routing'] = benchmark()
+        if metrics['failures'] or metrics['missing_domains']:
+            issue('warning', 'route_regression', 'router', 'Compare failing case numbers with disabled domains and trigger edits.')
+        if metrics['p95_ms'] > 25:
+            issue('warning', 'route_latency', 'router', 'Repeat benchmark under light load; inspect policy and regex changes.')
+    except BAD:
+        issue('error', 'route_cases', 'router', 'Restore the labeled offline routing cases.')
+    try:
+        rows = catalog()
+        disabled, ids = policy()
+        links, _ = target_entries()
+        counts = Counter()
+        domain_counts = Counter()
+        dependency_signals = Counter()
+        for row in rows:
+            suffix = row['domain']
+            domain_counts[suffix] += 1
+            state = 'disabled' if suffix in disabled else source_state(row, links, None, ids)
+            if state == 'candidate':
+                signals = row.get('signals', [])
+                if isinstance(signals, list):
+                    for key in ('mcp', 'network', 'shell', 'package-manager', 'python', 'node'):
+                        if key in signals:
+                            dependency_signals[key] += 1
+                if deep:
+                    state = verify(row)
+            counts[state] += 1
+        report['sources'] = dict(total=len(rows), states=dict(counts), by_domain=dict(domain_counts),
+                                 candidate_signals=dict(dependency_signals))
+        if dependency_signals['node'] and not report['dependencies']['node']:
+            issue('warning', 'optional_node', 'catalog', 'Confirm Node requirements before relying on a matching specialist.')
+        if any(counts[k] for k in ('unsafe_file', 'unsafe_path', 'missing', 'changed')):
+            issue('warning', 'source_drift', 'catalog', 'Run inventory --check, review upstream differences and re-evaluate before refreshing.')
+        if not rows:
+            issue('warning', 'empty_catalog', 'catalog', 'Check local inventory scope and permissions.')
+    except FileNotFoundError:
+        issue('info', 'missing_catalog', 'catalog', 'Guides work alone. Build an optional local inventory for specialist lookup.')
+    except BAD:
+        issue('error', 'invalid_catalog_or_policy', 'catalog', 'Review policy and revalidate the local source inventory.')
+    report['counts'] = dict(Counter(row['level'] for row in findings))
+    report['elapsed_ms'] = round((time.perf_counter() - start) * 1000, 2)
+    report['status'] = 'error' if report['counts'].get('error') else ('warning' if report['counts'].get('warning') else 'ok')
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    sub = parser.add_subparsers(dest='command', required=True)
+    plan = sub.add_parser('route', help='Rank up to three guide suffixes, not invocations.')
+    plan.add_argument('--context', help='Short, non-sensitive project hint, e.g. ios.')
+    plan.add_argument('text', nargs='+')
+    lookup = sub.add_parser('sources', help='List up to three verified local specialist paths.')
+    lookup.add_argument('--target', choices=['claude', 'codex'])
+    lookup.add_argument('domain')
+    lookup.add_argument('terms', nargs='*')
+    sub.add_parser('discover', help='Inspect local guide and host link evidence.')
+    sub.add_parser('benchmark', help='Replay offline plans; no host or model calls.')
+    check = sub.add_parser('doctor', help='Check pack health; no writes by default.', allow_abbrev=False)
+    check.add_argument('--deep', action='store_true', help='Read and hash eligible local source descriptors.')
+    mode = check.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true', help='Preview create-only metadata fixes.')
+    mode.add_argument('--repair', action='store_true', help='Create missing Codex metadata only.')
+    args = parser.parse_args()
+    if args.command == 'route':
+        result = route(' '.join(args.text), args.context)
+    elif args.command == 'sources':
+        result = sources(args.domain, ' '.join(args.terms), args.target)
+    elif args.command == 'discover':
+        result = discover()
+    elif args.command == 'benchmark':
+        result = benchmark()
+    else:
+        result = doctor('repair' if args.repair else ('dry-run' if args.dry_run else 'check'), args.deep)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return int(result.get('status') in ('error', 'invalid_policy', 'invalid_catalog') or
+               bool(result.get('failures') or result.get('missing_domains')))
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except BAD:
+        print('{"status":"invalid_or_inaccessible_input"}', file=sys.stderr)
+        sys.exit(1)
