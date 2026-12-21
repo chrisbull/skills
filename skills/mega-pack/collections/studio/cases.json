@@ -1,0 +1,192 @@
+[
+  {
+    "source": "taste-skill",
+    "prompt": "Plan a full public site for a sail repair shop. We have a torn seam close-up, the same seam after repair, an intake form that only prepares an email and a photo of the loft. No customer quotes or lead times. Give me the direction and reading order, not code.",
+    "assertions": [
+      "Names one lead subject and specifies how its relationship to the headline and action changes on a phone.",
+      "Uses the same repair as evidence across the sequence, with a change in viewing distance.",
+      "Distinguishes drafting an email from sending a request, without inventing quotes or turnaround times.",
+      "Does not create UI or report a browser inspection."
+    ]
+  },
+  {
+    "source": "taste-skill",
+    "prompt": "Our public catalog already uses the older 2.5 template kit with a build gate. The detail page has a tiny product and five competing buttons. Critique only. Can we treat a visual pass as a successful gate run?",
+    "assertions": [
+      "Prioritizes a specific change to the product hierarchy and the decision it supports.",
+      "Distinguishes the existing kit gate from a visual review and does not claim a passing run.",
+      "Does not regenerate the site, change hooks or prescribe a new full-site section count."
+    ]
+  },
+  {
+    "source": "taste-copywriting",
+    "prompt": "Write the German heading, button and one line of help for a workshop costing EUR 18 per person on 9 May 2027 at 14:30. We use Sie. The button opens a draft in the visitor's mail app; the host must still confirm a place.",
+    "assertions": [
+      "Uses consistent formal German and localized date, time and per-person price.",
+      "The button describes preparing an email, not booking or sending it.",
+      "Distinguishes sending the email from the host confirming the place."
+    ]
+  },
+  {
+    "source": "taste-copywriting",
+    "prompt": "Edit our report caption 'Retention soared because of onboarding' for a narrow screen. Last month 36 of 60 eligible readers returned. This month 45 of 90 did. The onboarding change happened between reports. No usage study.",
+    "assertions": [
+      "Says nine more readers returned but the rate fell from 60% to 50% or by ten percentage points.",
+      "Identifies eligible readers as the base, in the caption or attached detail.",
+      "Does not attribute the change to onboarding."
+    ]
+  },
+  {
+    "source": "index",
+    "prompt": "Specify browsing for a costume archive. Visitors remember either a silhouette or a production name. Each design has a photographer credit. Someone opens the third filtered item on a phone and returns. No code.",
+    "assertions": [
+      "Offers both visual discovery and a direct name lookup, with credit attached to the work.",
+      "Defines a narrow composition and a keyboard order consistent with what is visible.",
+      "Restores the third item, filter, scroll position and focus on return."
+    ]
+  },
+  {
+    "source": "brand-mark",
+    "prompt": "Propose a new identity for a toolmaker known for a forked wedge. No existing logo. Specify a one-ink sign, header treatment and browser icon for pale and dark surfaces. How would you reject a bad cut?",
+    "assertions": [
+      "Derives a positive shape and negative opening from the wedge rather than a stock initial.",
+      "Tests the narrowest opening at actual 16-pixel size on both grounds.",
+      "Specifies a standalone icon and an optically spaced text lockup, with an accessible home link."
+    ]
+  },
+  {
+    "source": "type",
+    "prompt": "The festival name 'Éclats de l’été' should hold the opening together. Our supplied lettering stays. Define the mobile treatment if the translated menu doubles and an accent clips at 320px. No implementation.",
+    "assertions": [
+      "Preserves supplied lettering and checks accent clearance against real line boxes.",
+      "Changes breaks, offsets or available space before shrinking the type.",
+      "Gives a specific 320px and zoom test that includes menu labels."
+    ]
+  },
+  {
+    "source": "print",
+    "prompt": "Art-direct a two-ink online facsimile of a six-panel accordion invitation. The date must read when folded, and the timetable must work on phones. What should we hand off?",
+    "assertions": [
+      "Distinguishes folded date and unfolded timetable and accounts for panel order and hinge clearance.",
+      "Separates ink registration from legible text and tests a displaced plate.",
+      "Provides readable phone text and a route to the entire work without requiring a fold gesture."
+    ]
+  },
+  {
+    "source": "photographic",
+    "prompt": "Frame a short wide film of a flute maker facing left, lifting a tube into bright window light. The hands move into the title area halfway through. Plan a desktop and portrait opening with credits.",
+    "assertions": [
+      "Protects the face, hands and tube over time and leaves space to the left.",
+      "Provides a separate portrait crop or whole-frame layout and moves text off moving detail.",
+      "Checks contrast during the bright interval and provides a credited still for loading and reduced motion."
+    ]
+  },
+  {
+    "source": "image-direction",
+    "prompt": "Our ceramic catalog has a kiln wide shot, a glaze macro and three mug photos taken under different light. We only have stock photography of the shop interior. Plan the edit and export checks. Glaze color is part of the sale.",
+    "assertions": [
+      "Contrasts an establishing frame with a closer detail but makes mug scale and crops comparable.",
+      "Balances lighting without changing the evidence of glaze color and does not pass stock off as the shop.",
+      "Specifies phone reframing, source dimensions, alternative text and author or license checks."
+    ]
+  },
+  {
+    "source": "space",
+    "prompt": "Plan a venue page from a courtyard photograph and an unbuilt ramp proposal. Visitors currently enter by a stair beside the blue gate. There is no verified step-free route. How do we handle a phone arrival?",
+    "assertions": [
+      "Uses the existing courtyard or gate for orientation and marks the proposed ramp as unbuilt.",
+      "Links an overview to an arrival detail through a shared landmark.",
+      "Gives written stair directions and avoids promising step-free entry."
+    ]
+  },
+  {
+    "source": "objects",
+    "prompt": "Specify the product view for a clamp-on reading light. We have one side photo, two jaw widths and three finishes with different stock. Buyers want to see desk clearance and reach. No dimensions supplied.",
+    "assertions": [
+      "Identifies physical reference points for clearance or reach and fixes the contact while articulating the light.",
+      "Does not fabricate another camera view or a measurement from the single photo.",
+      "Keeps finish, fit, availability and next action consistent on phones and offers a non-drag control."
+    ]
+  },
+  {
+    "source": "illustrate",
+    "prompt": "Our illustrated field guide needs a diagram of a clip-on bird counter. The readout faces the watcher; the sensor faces away. We have no dimensions. Plan the masthead, a detail and the share image.",
+    "assertions": [
+      "Shows the clip meeting its support and uses corresponding views for sensor and readout.",
+      "Flags unknown scale and any illustrative readings, rather than presenting measured data.",
+      "Reuses parts across a separately cropped phone view, detail and self-contained 1200 by 630 master."
+    ]
+  },
+  {
+    "source": "illustrate",
+    "prompt": "Art-direct a drawn landing page for an original cloud gardening game. The player steers a balloon between hanging planters and delivers water. We have no trailer. Include a dusk state, phone and reduced-motion options.",
+    "assertions": [
+      "Places balloon, destination and route in distinct depth layers with an unobstructed path.",
+      "Gives dusk a visible consequence for the delivery rather than just a color filter.",
+      "Keeps both ends of the task visible on a phone and supplies a complete still and a way to pause any demo."
+    ]
+  },
+  {
+    "source": "character",
+    "prompt": "Plan how a small paper crane should react when a reader saves a page. A save can time out or be reversed before the flight finishes. We want editable motion source, not a compiled file.",
+    "assertions": [
+      "Describes a fixed joint or contact, ordered poses and an editable representation.",
+      "Ties arrival to confirmed save, handles interruption from the current pose and distinguishes failure from undo.",
+      "Leaves an operable labeled control and equivalent status with motion or artwork removed."
+    ]
+  },
+  {
+    "source": "mascot",
+    "prompt": "Our small seed library wants a recurring original guide for the welcome, seed exchange and closing reminder, plus an icon. Propose the SVG production sheet. It must read without a smile.",
+    "assertions": [
+      "Connects a feature of seeds or exchange to a recognizable silhouette with the face covered.",
+      "Uses one reusable set of parts for at least three poses distinguished by weight or outline and tied to placements.",
+      "Specifies a simplified favicon, small-size checks and which returns are decorative."
+    ]
+  },
+  {
+    "source": "workspace",
+    "prompt": "Design a translation review queue. A reviewer compares a fixed original, edits a sentence or opens a long glossary form. Saving may fail, and approving the last filtered entry removes it. Explain focus and mobile behavior.",
+    "assertions": [
+      "Preserves the original as a comparison anchor and distinguishes short editing from glossary navigation.",
+      "Retains the draft on rejection and prevents duplicate commits.",
+      "Defines focus after the last match disappears and keeps context visible above a phone keyboard."
+    ]
+  },
+  {
+    "source": "operations",
+    "prompt": "Specify the interaction for moving the only projector from Hall A to Hall B for 10:00–11:00. Another booking starts at 11:00 but might change to 10:59 while our preview is open. Users can tap twice on a slow connection.",
+    "assertions": [
+      "Shows both halls' before and after capacity and distinguishes touching intervals from a one-minute conflict.",
+      "Checks freshness and permission again before committing the whole move once.",
+      "Distinguishes an unresolved request from a rejected move and describes recovery without losing the selection."
+    ]
+  },
+  {
+    "source": "operations",
+    "prompt": "Plan the dashboard comparison. April: North 8/10 and South 10/20 filled slots. May: North 15/20 and South 0/0. Reviewers can exclude North. Show the exact rates, what happens on exclusion and what we can conclude.",
+    "assertions": [
+      "Pools raw counts for 60% in April and 75% in May, not a mean of group percentages.",
+      "With North excluded in both months shows 50% and an undefined May rate, not zero.",
+      "Names the exclusion, provides a way back and makes no causal claim."
+    ]
+  },
+  {
+    "source": "data-picture",
+    "prompt": "Plan a small figure from a sample temperature trace: 08:00 4°C, 08:05 9°C, 08:10 missing, 08:15 5°C. A door opened at 08:03. The ceiling is 6°C. We can't prove why it warmed. What should the phone reader see?",
+    "assertions": [
+      "Aligns the event and readings on one time scale with the 6°C reference and identifies the 9°C observation.",
+      "Shows an unknown interval instead of interpolating through the missing reading or asserting an exact recovery time.",
+      "Labels sample status and exposes exact values without hover, without attributing cause."
+    ]
+  },
+  {
+    "source": "signal",
+    "prompt": "Specify the opening and interactive example for a noise removal tool. We have one sample with a long title and a silent gap. People should hear the difference at the same instant. What if playback fails?",
+    "assertions": [
+      "Leads with one labeled outcome and keeps playback controls and timeline with the demonstration.",
+      "Uses one time reference for before and after, respects silence and starts audio only after input.",
+      "Defines pause, reset, keyboard operation and an understandable static or failure state."
+    ]
+  }
+]

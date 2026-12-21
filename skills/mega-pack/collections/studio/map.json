@@ -1,0 +1,121 @@
+{
+  "taste-skill": {
+    "domain": "design",
+    "file": "direction.md",
+    "heading": "Choose a visual argument and carry it through the page",
+    "retain": true,
+    "reason": "Keep the intact bundle for kit gating, style selection, generators, nested guides and assets; guide links are separate."
+  },
+  "index": {
+    "domain": "design",
+    "file": "direction.md",
+    "heading": "Browse by sight and recover by name",
+    "retain": false,
+    "reason": "The separate link adds no tools; test name lookup, credits and return to a filtered item."
+  },
+  "taste-copywriting": {
+    "domain": "writing",
+    "file": "copy.md",
+    "heading": "Write the offer, the action and the recovery",
+    "retain": false,
+    "reason": "Standalone prose only; verify localized draft wording and divergent rates against raw counts."
+  },
+  "brand-mark": {
+    "domain": "design",
+    "file": "identity.md",
+    "heading": "Cut a one-ink mark that survives a tab",
+    "retain": true,
+    "reason": "Preserve the bundle’s SVG and lockup checker and example; no extra discovery link is needed."
+  },
+  "type": {
+    "domain": "design",
+    "file": "identity.md",
+    "heading": "Let the actual words set the grid",
+    "retain": false,
+    "reason": "Test accent and menu fit at zoom; custom lettering generators remain in the parent bundle, not this link."
+  },
+  "print": {
+    "domain": "design",
+    "file": "identity.md",
+    "heading": "Translate binding and ink into reading order",
+    "retain": false,
+    "reason": "Verify panel order and plate registration; fold assets and ink tools belong to the parent bundle."
+  },
+  "photographic": {
+    "domain": "design",
+    "file": "material.md",
+    "heading": "Protect the subject through a crop or a cut",
+    "retain": false,
+    "reason": "Test crop safety through a cut; automated framing and masks remain in the parent bundle."
+  },
+  "image-direction": {
+    "domain": "design",
+    "file": "material.md",
+    "heading": "Edit a photographic sequence around proof",
+    "retain": true,
+    "reason": "Keep the local-image dimension checker and shot-plan example in the bundle, independent of direct discovery."
+  },
+  "space": {
+    "domain": "design",
+    "file": "material.md",
+    "heading": "Orient someone arriving at a place",
+    "retain": false,
+    "reason": "Test landmark continuity and written access limits; window masking belongs to the parent bundle."
+  },
+  "objects": {
+    "domain": "design",
+    "file": "material.md",
+    "heading": "Show a product in physical contact",
+    "retain": false,
+    "reason": "No separate tools; verify contact geometry and variant consistency through both size extremes."
+  },
+  "illustrate": {
+    "domain": "design",
+    "file": "drawing.md",
+    "heading": "Explain an object or a world with reusable artwork",
+    "retain": true,
+    "reason": "Keep the bundle’s share-master and part-reference validator and drawing example, not a separate link requirement."
+  },
+  "mascot": {
+    "domain": "design",
+    "file": "drawing.md",
+    "heading": "Build one recognizable host across several poses",
+    "retain": true,
+    "reason": "Keep the bundle’s pose-sheet, sprite and favicon validator and examples; a direct link is not required."
+  },
+  "character": {
+    "domain": "design",
+    "file": "drawing.md",
+    "heading": "Tie a character reaction to confirmed state",
+    "retain": false,
+    "reason": "Test interruptible feedback; retain the drawing schema with the parent rig exporter, not a separate guide link."
+  },
+  "workspace": {
+    "domain": "design",
+    "file": "tasks.md",
+    "heading": "Preserve the selected work through an edit",
+    "retain": false,
+    "reason": "No independent tool assets; test rejected draft recovery and focus after the last match."
+  },
+  "operations": {
+    "domain": "design",
+    "file": "tasks.md",
+    "heading": "Reconcile a move and its totals before committing",
+    "retain": false,
+    "reason": "Verify move conservation and filtered rates; the optional count calculator lives in the parent bundle."
+  },
+  "data-picture": {
+    "domain": "design",
+    "file": "tasks.md",
+    "heading": "Encode a quantitative claim so it can be checked",
+    "retain": true,
+    "reason": "Preserve the seeded fixture, figure checker and example in the bundle; direct discovery is separate."
+  },
+  "signal": {
+    "domain": "design",
+    "file": "tasks.md",
+    "heading": "Demonstrate a software or audio result on one clock",
+    "retain": false,
+    "reason": "Test aligned playback and silent fallback; light generators and runtime assets stay in the parent bundle."
+  }
+}
