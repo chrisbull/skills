@@ -44,30 +44,19 @@ Pull new commits later with `skillshare update _chrisbull`.
 
 </details>
 
-<details>
-<summary><strong>Any other agent, or editable copies</strong></summary>
-
-```bash
-npx skills@latest add chrisbull/skills -g
-```
-
-Choose your agents when prompted (Codex, Cursor, OpenCode and 70+ more). Add `-s <skill-name>` to take only some. Update with `npx skills@latest update`.
-
-</details>
-
 ## Why these exist
 
 ### 1. Your agent forgets everything it figured out
 
 It spends forty minutes cracking a misleading error, then the next session hits the same wall.
 
-**[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)** watches for hard-won knowledge (a workaround nobody documented, a correction you had to make twice, a workflow that keeps coming back) and turns it into a new skill on its own. You get one line telling you what it saved.
+**[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)** proposes a verified lesson when a workaround is hard to rediscover. Ask to save it and the agent uses the managed skills repository, not a private copy in a harness folder.
 
 ### 2. Your agent guesses at things it doesn't know
 
 Unfamiliar API, niche domain, obscure tool. The agent improvises and sounds confident doing it.
 
-**[skill-finder](./skills/engineering/skill-finder/SKILL.md)** searches the [claude-plugins.dev](https://claude-plugins.dev) registry for a skill that already knows the territory and installs it once you approve. If nothing fits, it writes one. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
+**[skill-finder](./skills/engineering/skill-finder/SKILL.md)** runs when you ask to find a skill. It checks installed guides first, verifies public sources and installs only an approved match through Skillshare. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
 
 ### 3. Your agent's prompts get tuned by vibes
 
@@ -121,10 +110,10 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 **Model-invoked** (the agent reaches for them on its own):
 
 - **[agent-harness-tuner](./skills/engineering/agent-harness-tuner/SKILL.md)**: Tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
-- **[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)**: Turn hard-won session knowledge into new skills, saved locally and reported in one line.
+- **[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)**: Propose verified lessons and save them through the managed repository on request.
 - **[darkmatter-ui](./skills/engineering/darkmatter-ui/SKILL.md)**: Preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
 - **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
-- **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find and install a registry skill for a niche task, or write a new one when none fits.
+- **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find skills on request, check installed guides first and verify public sources before an approved Skillshare install.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
 - **[design-router](./skills/routers/design-router/SKILL.md)**: Fallback directory for UI, motion, color, type, branding and diagrams.
 - **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Fallback directory for planning, debugging, review, architecture, Git and agent workflows.
