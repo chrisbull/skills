@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-finance",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our LP paid in 80, received distributions of 20 and has residual NAV 76. Commitment was 120. Calculate DPI, RVPI and TVPI. Can you give IRR too?",
+      "expected_output": "A reconciled multiple bridge with missing time data noted.",
+      "files": [],
+      "assertions": [
+        "Uses paid-in 80 and derives 0.25x DPI and 0.95x RVPI.",
+        "Shows 1.20x TVPI equal to their sum.",
+        "Does not infer IRR without dated flows."
+      ],
+      "expectations": [
+        "Uses paid-in 80 and derives 0.25x DPI and 0.95x RVPI.",
+        "Shows 1.20x TVPI equal to their sum.",
+        "Does not infer IRR without dated flows."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A DCF uses final-year free cash flow of 100, growth 6% and discount rate 5%. The sheet shows negative terminal value. Diagnose it and show a 2% growth sensitivity, not investment advice.",
+      "expected_output": "A corrected perpetuity scenario with valuation date made clear.",
+      "files": [],
+      "assertions": [
+        "Rejects the perpetuity case where growth exceeds discount rate.",
+        "Uses next-period cash flow 102 and computes 3400 at the forecast horizon.",
+        "Distinguishes terminal value from present equity value."
+      ],
+      "expectations": [
+        "Rejects the perpetuity case where growth exceeds discount rate.",
+        "Uses next-period cash flow 102 and computes 3400 at the forecast horizon.",
+        "Distinguishes terminal value from present equity value."
+      ]
+    }
+  ]
+}

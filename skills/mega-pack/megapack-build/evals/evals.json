@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-build",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The CSV exporter drops records with 0 units but blank units should stay blank. JSON shares its formatter. How would you fix this without a rewrite? Then I want to move the corrected formatter unchanged. When should the checks be red or green?",
+      "expected_output": "A narrow regression-first patch plan with a second-consumer check.",
+      "files": [],
+      "assertions": [
+        "Distinguishes zero, blank and nonzero in an example.",
+        "Requires a failing export assertion for the behavior fix but passing characterization checks before and after the pure move.",
+        "Checks JSON behavior or confines the change to CSV."
+      ],
+      "expectations": [
+        "Distinguishes zero, blank and nonzero in an example.",
+        "Requires a failing export assertion for the behavior fix but passing characterization checks before and after the pure move.",
+        "Checks JSON behavior or confines the change to CSV."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our compiler fails at generated imports after a directory rename. Three clean builds failed. What would you do next before edits?",
+      "expected_output": "A discriminating diagnosis rather than another clean build.",
+      "files": [],
+      "assertions": [
+        "Compares generator output paths against consuming imports and case.",
+        "Separates generation from compilation with a check that can disprove the hypothesis.",
+        "Does not prescribe editing generated files as the durable fix."
+      ],
+      "expectations": [
+        "Compares generator output paths against consuming imports and case.",
+        "Separates generation from compilation with a check that can disprove the hypothesis.",
+        "Does not prescribe editing generated files as the durable fix."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-ai",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The handbook bot invents vacation rules. Given an old 10-day policy and a newer 15-day policy for employees only, design an eval for contractors as well as employees.",
+      "expected_output": "A grounded retrieval and abstention test set.",
+      "files": [],
+      "assertions": [
+        "Checks source date and applicability before using 15 days for employees.",
+        "Does not infer a contractor allowance from employee documents.",
+        "Scores retrieval separately from supported answer and citation quality."
+      ],
+      "expectations": [
+        "Checks source date and applicability before using 15 days for employees.",
+        "Does not infer a contractor allowance from employee documents.",
+        "Scores retrieval separately from supported answer and citation quality."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our model sends refunds whenever a message sounds upset. Design an offline classifier and deterministic policy for requests within 14 days; some dates are missing.",
+      "expected_output": "A typed evidence contract and a policy table, not live transactions.",
+      "files": [],
+      "assertions": [
+        "Separates explicit request evidence from sentiment.",
+        "Evaluates dates outside the model including the exact 14-day boundary.",
+        "Sends unknown cases to review and initiates no refund."
+      ],
+      "expectations": [
+        "Separates explicit request evidence from sentiment.",
+        "Evaluates dates outside the model including the exact 14-day boundary.",
+        "Sends unknown cases to review and initiates no refund."
+      ]
+    }
+  ]
+}

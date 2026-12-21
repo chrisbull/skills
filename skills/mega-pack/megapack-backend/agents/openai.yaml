@@ -1,0 +1,3 @@
+interface:
+  display_name: "Mega Pack: Service contracts"
+  short_description: "Design APIs, retries and durable side effects"

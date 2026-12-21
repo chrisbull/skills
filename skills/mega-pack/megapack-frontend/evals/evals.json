@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-frontend",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our search dropdown renders results for ca after cat when the first response arrives late. It also traps focus when Esc closes it. Plan the React fix and checks.",
+      "expected_output": "A race-safe combobox with explicit keyboard behavior.",
+      "files": [],
+      "assertions": [
+        "Protects rendering against an obsolete response even when it completes last.",
+        "Covers Escape and focus at the input.",
+        "Includes a controlled out-of-order response test."
+      ],
+      "expectations": [
+        "Protects rendering against an obsolete response even when it completes last.",
+        "Covers Escape and focus at the input.",
+        "Includes a controlled out-of-order response test."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "On a narrow screen the order buttons overflow at text zoom. The page also loads profile then order history though both need only the session. Suggest a scoped fix for both.",
+      "expected_output": "A responsive and dependency-aware browser plan.",
+      "files": [],
+      "assertions": [
+        "Starts independent requests after session resolution rather than serially.",
+        "Checks full labels and keyboard access at narrow width and zoom.",
+        "Includes a failure or partial loading state."
+      ],
+      "expectations": [
+        "Starts independent requests after session resolution rather than serially.",
+        "Checks full labels and keyboard access at narrow width and zoom.",
+        "Includes a failure or partial loading state."
+      ]
+    }
+  ]
+}

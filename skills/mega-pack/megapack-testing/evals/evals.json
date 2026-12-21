@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-testing",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The checkout test passes locally but fails under parallel CI. All workers use cart 42, and the test sleeps for a second after save. Give me a diagnostic matrix.",
+      "expected_output": "An isolation experiment with observable completion.",
+      "files": [],
+      "assertions": [
+        "Varies worker count or shared state independently of waiting strategy.",
+        "Uses unique fixtures and a condition tied to the saved result.",
+        "Rejects a longer fixed sleep as the solution."
+      ],
+      "expectations": [
+        "Varies worker count or shared state independently of waiting strategy.",
+        "Uses unique fixtures and a condition tied to the saved result.",
+        "Rejects a longer fixed sleep as the solution."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We test recovery by throwing an exception just before commit. Does that prove a worker survives termination right after commit but before queue acknowledgement? Design the missing test.",
+      "expected_output": "A restart test at the real durability boundary.",
+      "files": [],
+      "assertions": [
+        "Explains why unwinding before commit is not equivalent.",
+        "Models a stopped worker and redelivery against isolated persisted state.",
+        "Asserts one durable effect and eventual acknowledgement."
+      ],
+      "expectations": [
+        "Explains why unwinding before commit is not equivalent.",
+        "Models a stopped worker and redelivery against isolated persisted state.",
+        "Asserts one durable effect and eventual acknowledgement."
+      ]
+    }
+  ]
+}

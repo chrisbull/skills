@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-backend",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Design create-booking for a client that retries after losing the success response. Two retries can arrive concurrently and someone might reuse a key with a different date.",
+      "expected_output": "A scoped idempotent contract with conflict handling.",
+      "files": [],
+      "assertions": [
+        "Enforces uniqueness atomically within principal and operation scope.",
+        "Replays the stored outcome for equivalent payloads and rejects key reuse for a changed date.",
+        "Tests lost response and simultaneous retries."
+      ],
+      "expectations": [
+        "Enforces uniqueness atomically within principal and operation scope.",
+        "Replays the stored outcome for equivalent payloads and rejects key reuse for a changed date.",
+        "Tests lost response and simultaneous retries."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "GET /events is paged newest first. Events can share timestamps and new ones arrive between pages. Explain the cursor and what consistency we can promise. Would saving the IDs also freeze the export if events change or are deleted?",
+      "expected_output": "A deterministic ordering contract with an insertion example.",
+      "files": [],
+      "assertions": [
+        "Uses a unique tie-breaker in both order and cursor.",
+        "Uses the matching strict tuple comparison.",
+        "Distinguishes stable membership from historical contents and requires a consistent snapshot or retained row versions for the latter."
+      ],
+      "expectations": [
+        "Uses a unique tie-breaker in both order and cursor.",
+        "Uses the matching strict tuple comparison.",
+        "Distinguishes stable membership from historical contents and requires a consistent snapshot or retained row versions for the latter."
+      ]
+    }
+  ]
+}

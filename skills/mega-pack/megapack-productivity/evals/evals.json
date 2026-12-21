@@ -1,0 +1,37 @@
+{
+  "skill_name": "megapack-productivity",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "It is 09:00 local. Before a fixed 10:00 call I have a 35-minute draft, a 20-minute review that depends on it and an optional 15-minute inbox sweep. Make a short plan, no calendar edits.",
+      "expected_output": "A feasible hour with a clear start.",
+      "files": [],
+      "assertions": [
+        "Orders the draft before review and finishes both by 10:00.",
+        "Defers the inbox sweep and accounts for the remaining five minutes.",
+        "Makes no claim of changing a calendar."
+      ],
+      "expectations": [
+        "Orders the draft before review and finishes both by 10:00.",
+        "Defers the inbox sweep and accounts for the remaining five minutes.",
+        "Makes no claim of changing a calendar."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Turn these loose notes into a handoff: May 4, draft v2 reviewed, final numbers pending from Ops, possible release Friday, nobody assigned to publish. Keep guesses out. Ops may also review pricing next week.",
+      "expected_output": "A dated handoff with blockers explicit.",
+      "files": [],
+      "assertions": [
+        "Distinguishes reviewed draft from pending numbers.",
+        "Labels Friday as tentative and publishing owner as unassigned.",
+        "Treats the pricing review as tentative, not a confirmed launch dependency, and identifies what to confirm next."
+      ],
+      "expectations": [
+        "Distinguishes reviewed draft from pending numbers.",
+        "Labels Friday as tentative and publishing owner as unassigned.",
+        "Treats the pricing review as tentative, not a confirmed launch dependency, and identifies what to confirm next."
+      ]
+    }
+  ]
+}
