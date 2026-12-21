@@ -76,7 +76,7 @@ def decode(data):
 BAD = (ValueError, OSError, RecursionError)
 
 
-def policy():
+def policy(include_books=False):
     disabled, ids = set(), set()
     try:
         ignore = read(BASE.parents[1], '.skillignore').decode()
@@ -90,7 +90,8 @@ def policy():
         config = decode(read(BASE, 'runtime/activation.json', 65536))
     except FileNotFoundError:
         config = {}
-    options = {'disabled': SKILLS, 'disabled_groups': GROUPS, 'disabled_sources': None}
+    options = {'disabled': SKILLS, 'disabled_groups': GROUPS, 'disabled_sources': None,
+               'disabled_collections': BOOKS, 'disabled_playbooks': None}
     if not isinstance(config, dict) or config.keys() - options.keys():
         raise ValueError('unknown policy')
     for key, choices in options.items():
@@ -102,6 +103,19 @@ def policy():
     for name in config.get('disabled_groups', []):
         disabled.update(GROUPS[name].split())
     ids.update(config.get('disabled_sources', []))
+    aliases = config.get('disabled_playbooks', [])
+    if any(not BOOK_ID.fullmatch(v) or v.partition(':')[0] not in BOOKS for v in aliases):
+        raise ValueError('invalid playbook id')
+    blocked_sections = set()
+    for family in {a.partition(':')[0] for a in aliases}:
+        lookup = {item['id']: (item['path'], item['heading']) for item in book_entries(family)}
+        for alias in aliases:
+            if alias.startswith(family + ':'):
+                if alias not in lookup:
+                    raise ValueError('unknown playbook id')
+                blocked_sections.add(lookup[alias])
+    if include_books:
+        return disabled, ids, set(config.get('disabled_collections', [])), blocked_sections
     return disabled, ids
 
 
@@ -141,6 +155,148 @@ def normal(text):
     return re.sub(r'[^a-z0-9]+', ' ', text.lower()).strip()
 
 
+# Only these in-repository files are candidates. An alias never loads an upstream skill.
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks'}
+BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
+
+
+def book_entries(family):
+    folder = BOOKS[family]
+    index = decode(read(BASE, f'collections/{folder}/map.json'))
+    if not isinstance(index, dict) or not index or len(index) > 1000:
+        raise ValueError('unexpected collection')
+    for key, row in index.items():
+        alias = family + ':' + key
+        if (not BOOK_ID.fullmatch(alias) or not isinstance(row, dict) or
+                not isinstance(row.get('retain'), bool) or not isinstance(row.get('reason'), str)
+                or not row['reason'].strip()):
+            raise ValueError('invalid entry')
+        if row == {'retain': True, 'reason': 'excluded'}:
+            continue
+        if (set(row) != {'domain', 'heading', 'file', 'retain', 'reason'} or
+                row['reason'].strip().lower() == 'excluded' or row.get('domain') not in SKILLS or not isinstance(row.get('heading'), str) or
+                not row['heading'].strip() or '\n' in row['heading'] or
+                not isinstance(row.get('file'), str) or not re.fullmatch(r'[a-z0-9_-]+\.md', row['file'])):
+            raise ValueError('invalid playbook reference')
+        yield dict(id=alias, domain=row['domain'], heading=row['heading'],
+                   path=f"collections/{folder}/{row['file']}")
+
+
+def sections(path):
+    # Playbook headings are plain level-two headings outside fenced examples.
+    parts = {}
+    current = fence = None
+    for line in read(BASE, path).decode().splitlines():
+        if fence:
+            if re.fullmatch(r' {0,3}' + fence[0] + '{' + str(len(fence)) + r',}\s*', line):
+                fence = None
+        elif line.startswith('## '):
+            current = line[3:].strip()
+            if not current or current in parts:
+                raise ValueError('ambiguous section')
+            parts[current] = []
+            continue
+        else:
+            marker = re.match(r' {0,3}(`{3,}|~{3,})', line)
+            if marker:
+                fence = marker[1]
+        if current:
+            parts[current].append(line)
+    if fence:
+        raise ValueError('unclosed fence')
+    return {k: '\n'.join(v).strip() for k, v in parts.items()}
+
+
+def playbook(text, domain=None, show=False):
+    result = dict(status='unknown', matches=[])
+    if len(text) > 8192:
+        return dict(result, status='too_long')
+    text = text.strip().lower()
+    query = normal(text)
+    if BLOCK.search(query) or EXCLUDED.search(query):
+        return dict(result, status='blocked')
+    try:
+        disabled, _, families, blocked_sections = policy(include_books=True)
+    except BAD:
+        return dict(result, status='invalid_policy')
+    named = BOOK_ID.fullmatch(text)
+    if show and not named:
+        return dict(result, status='specify_id')
+    if named and named[1] not in BOOKS:
+        return result
+    if domain in disabled or (named and named[1] in families):
+        return dict(result, status='disabled')
+    words = set(query.split()) - {'a', 'and', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with'}
+    if not words:
+        return result
+    ranked = []
+    try:
+        for family in ([named[1]] if named else BOOKS):
+            if family in families:
+                continue
+            for item in book_entries(family):
+                if named and text != item['id']:
+                    continue
+                if item['domain'] in disabled or (item['path'], item['heading']) in blocked_sections:
+                    if named:
+                        return dict(result, status='disabled')
+                    continue
+                if domain and item['domain'] != domain:
+                    continue
+                key = normal(item['id'].partition(':')[2])
+                matches = words.intersection((key + ' ' + normal(item['heading'])).split())
+                if named or matches:
+                    ranked.append((key == query, len(matches), item))
+        seen = set()
+        for _, _, item in sorted(ranked, key=lambda r: r[:2], reverse=True):
+            section = (item['path'], item['heading'])
+            if section in seen:
+                continue
+            seen.add(section)
+            result['matches'].append(item)
+            if len(result['matches']) == 3:
+                break
+        if result['matches']:
+            result['status'] = 'matched'
+            if show:
+                item = result['matches'][0]
+                content = sections(item['path']).get(item['heading'])
+                if not content:
+                    raise ValueError('missing instructions')
+                result['content'] = content
+    except BAD:
+        return dict(status='invalid_collection', matches=[])
+    return result
+
+
+def inspect_books(report, issue):
+    counts = report['playbooks'] = {}
+    for family, folder in BOOKS.items():
+        try:
+            items = list(book_entries(family))
+            pages = {path: sections(path) for path in {i['path'] for i in items}}
+            if not items or not all(pages[i['path']].get(i['heading']) for i in items):
+                raise ValueError('unresolved playbook')
+            cases = decode(read(BASE, f'collections/{folder}/cases.json'))
+            by_id = {i['id'].partition(':')[2]: (i['path'], i['heading']) for i in items}
+            covered = set()
+            if not isinstance(cases, list):
+                raise ValueError('invalid fixtures')
+            for case in cases:
+                if (not isinstance(case, dict) or not isinstance(case.get('source'), str) or
+                        case['source'] not in by_id or not isinstance(case.get('prompt'), str) or
+                        not case['prompt'].strip() or not isinstance(case.get('assertions'), list) or
+                        not case['assertions'] or not all(isinstance(t, str) and t.strip() for t in case['assertions'])):
+                    raise ValueError('invalid case')
+                covered.add(by_id[case['source']])
+            counts[family] = dict(aliases=len(items), sections=len(set(by_id.values())),
+                                  cases=len(cases), sections_with_cases=len(covered))
+            if set(by_id.values()) != covered:
+                issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')
+        except BAD:
+            issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
+
+
 def route(text, context=None):
     result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={})
     if len(text) > 8192:
@@ -153,6 +309,13 @@ def route(text, context=None):
         return dict(result, status='invalid_policy')
     if 'router' in disabled:
         return dict(result, status='disabled', disabled=['router'])
+    named = BOOK_ID.fullmatch(text.strip().lower())
+    if named and named[1] in BOOKS:
+        found = playbook(text)
+        if not found['matches']:
+            return dict(result, status=found['status'])
+        owner = found['matches'][0]['domain']
+        return dict(result, status='plan', domains=[owner], playbook=found['matches'][0])
     # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
     text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
     clauses = re.split(r'[,;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
@@ -680,6 +843,7 @@ def doctor(mode='check', deep=False):
         issue('info', 'not_linked', 'discovery', 'No flat links to this checkout seen. Verify actual host visibility separately.')
     inspect_guides(report, issue, mode, discovered['skills'])
     hook_checks(issue)
+    inspect_books(report, issue)
     try:
         metrics = report['routing'] = benchmark()
         if metrics['failures'] or metrics['missing_domains']:
@@ -736,6 +900,10 @@ def main():
     lookup.add_argument('--target', choices=['claude', 'codex'])
     lookup.add_argument('domain')
     lookup.add_argument('terms', nargs='*')
+    book = sub.add_parser('playbook', allow_abbrev=False, help='Find bundled workflows or show one exact collection:id.')
+    book.add_argument('--domain', choices=DOMAINS)
+    book.add_argument('--show', action='store_true')
+    book.add_argument('terms', nargs='+')
     sub.add_parser('discover', help='Inspect local guide and host link evidence.')
     sub.add_parser('benchmark', help='Replay offline plans; no host or model calls.')
     check = sub.add_parser('doctor', help='Check pack health; no writes by default.', allow_abbrev=False)
@@ -748,6 +916,8 @@ def main():
         result = route(' '.join(args.text), args.context)
     elif args.command == 'sources':
         result = sources(args.domain, ' '.join(args.terms), args.target)
+    elif args.command == 'playbook':
+        result = playbook(' '.join(args.terms), args.domain, args.show)
     elif args.command == 'discover':
         result = discover()
     elif args.command == 'benchmark':
@@ -755,7 +925,7 @@ def main():
     else:
         result = doctor('repair' if args.repair else ('dry-run' if args.dry_run else 'check'), args.deep)
     print(json.dumps(result, indent=2, sort_keys=True))
-    return int(result.get('status') in ('error', 'invalid_policy', 'invalid_catalog') or
+    return int(result.get('status') in ('error', 'invalid_policy', 'invalid_catalog', 'invalid_collection') or
                bool(result.get('failures') or result.get('missing_domains')))
 
 
