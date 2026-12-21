@@ -1,0 +1,12 @@
+# Generated locally. Contains private discovery and activation metadata.
+/sources.json
+/coverage.csv
+/review.csv
+/exclusions.json
+/aliases.json
+/packages.json
+/baseline.json
+/attribution.json
+/migration.json
+/.scan-*
+/__pycache__/
