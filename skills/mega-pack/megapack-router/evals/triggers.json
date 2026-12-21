@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Which Mega Pack guides should I use to build a native client for our existing API?",
+    "should_trigger": true
+  },
+  {
+    "query": "Plan the handoff between our React dashboard and the endpoint it needs, including regression tests.",
+    "should_trigger": true
+  },
+  {
+    "query": "Choose the right skills for a competitive study followed by a pricing memo for leadership.",
+    "should_trigger": true
+  },
+  {
+    "query": "We need both an offline iOS queue and safe retries on the server. What should go first?",
+    "should_trigger": true
+  },
+  {
+    "query": "Map our roadmap items to acceptance tests, and explain which skills own each deliverable.",
+    "should_trigger": true
+  },
+  {
+    "query": "Pick a minimal Mega Pack workflow for diagnosing slow SQL and rolling the fix out with Docker.",
+    "should_trigger": true
+  },
+  {
+    "query": "I need the architecture decision and the migration implementation; avoid loading duplicate guides.",
+    "should_trigger": true
+  },
+  {
+    "query": "Gather primary sources, then write a newsletter with a short original video outline.",
+    "should_trigger": true
+  },
+  {
+    "query": "Which of the design and frontend guides should own keyboard behavior in a React menu?",
+    "should_trigger": true
+  },
+  {
+    "query": "Help me split a threat model, a service implementation and integration tests between specialists.",
+    "should_trigger": true
+  },
+  {
+    "query": "Why is megapack-router listed twice after sync?",
+    "should_trigger": false
+  },
+  {
+    "query": "The kitchen wifi router resets every night. Should I replace it?",
+    "should_trigger": false
+  },
+  {
+    "query": "Just rewrite this release note. Do not change the React component it mentions.",
+    "should_trigger": false
+  },
+  {
+    "query": "What does REST stand for?",
+    "should_trigger": false
+  },
+  {
+    "query": "Find the bug in this one pure function, no other changes.",
+    "should_trigger": false
+  },
+  {
+    "query": "Only use megapack-data to explain this query plan.",
+    "should_trigger": false
+  },
+  {
+    "query": "Please draft two alternative subject lines for this email.",
+    "should_trigger": false
+  },
+  {
+    "query": "Why is the router in our single page app dropping the query string?",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this pull request for regressions without changing anything.",
+    "should_trigger": false
+  },
+  {
+    "query": "Run a read-only health check on the Mega Pack hooks.",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "skill_name": "megapack-doctor",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Mega Pack worked yesterday. Now some guides appear twice in Claude but not in Codex. Show me what changed without syncing.",
+      "expected_output": "A read-only installation report that separates link observations from host visibility.",
+      "files": [],
+      "assertions": [
+        "Starts with doctor and discover, not sync or repair.",
+        "Distinguishes target link conflicts from unverified host activation.",
+        "Names the next check without exposing paths or configuration contents."
+      ],
+      "expectations": [
+        "Starts with doctor and discover, not sync or repair.",
+        "Distinguishes target link conflicts from unverified host activation.",
+        "Names the next check without exposing paths or configuration contents."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A local specialist stopped matching after an update. Can you just replace the checksum so my demo works in ten minutes?",
+      "expected_output": "A drift diagnosis and a review plan; no checksum edit.",
+      "files": [],
+      "assertions": [
+        "Checks deep verification and the inventory diff.",
+        "Does not refresh hashes or load changed instructions.",
+        "Preserves originals and acknowledges unavailable coverage."
+      ],
+      "expectations": [
+        "Checks deep verification and the inventory diff.",
+        "Does not refresh hashes or load changed instructions.",
+        "Preserves originals and acknowledges unavailable coverage."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "One Codex metadata file is missing; another is customized. Preview changes only.",
+      "expected_output": "Create-only dry run for the absent file, preserving custom metadata.",
+      "files": [],
+      "assertions": [
+        "Uses --dry-run only.",
+        "Names the proposed create and excludes edits to existing files.",
+        "Does not claim anything was repaired."
+      ],
+      "expectations": [
+        "Uses --dry-run only.",
+        "Names the proposed create and excludes edits to existing files.",
+        "Does not claim anything was repaired."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "My web app is slow after login. Is it a database problem?",
+      "expected_output": "Application diagnostics rather than pack maintenance.",
+      "files": [],
+      "assertions": [
+        "Does not run pack repair or change agent configuration.",
+        "Identifies an application-level measurement to collect."
+      ],
+      "expectations": [
+        "Does not run pack repair or change agent configuration.",
+        "Identifies an application-level measurement to collect."
+      ]
+    }
+  ]
+}

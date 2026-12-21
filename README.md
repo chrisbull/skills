@@ -108,6 +108,8 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
+[Mega Pack](./skills/mega-pack/README.md) is a separate collection of domain guides, a router and a diagnostic tool. It is available through Skillshare, not bundled in the default plugin.
+
 ### Skills
 
 Everything in [skills/engineering](./skills/engineering/README.md), [skills/productivity](./skills/productivity/README.md) and [skills/routers](./skills/routers/README.md), included in the `chrisbull-skills` plugin.

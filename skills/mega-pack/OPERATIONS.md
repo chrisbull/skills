@@ -1,0 +1,85 @@
+# Operate Mega Pack
+
+These are source guides, not part of the default `chrisbull-skills` plugin. Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+.
+
+## Try it without installing
+
+```sh
+p=skills/mega-pack/runtime/pack.py
+python3 -IB "$p" route 'Implement a REST endpoint then write integration tests'
+python3 -IB "$p" route --context ios 'Tidy up the component'
+python3 -IB "$p" discover
+python3 -IB "$p" doctor
+```
+
+The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host invocations. It never reads the project, consults the catalog or invokes a skill. Supply a short sanitized objective, not secrets, pasted logs or untrusted commands. An exact named guide wins; negated clauses are dropped. Otherwise earlier stages win, then multi-word cues and first mention. `--context` is a last-resort project hint for ambiguous implementation work and cannot restore a negated domain. Plans stop at three distinct guides. Review `overflow` separately. `unknown` means use ordinary reasoning or clarify the desired output. `blocked` means do not route the request. This heuristic is not a safety classifier. Apply the host's safety rules independently.
+
+## Installation, independent controls and removal
+
+- For a new managed installation, first review `skillshare install chrisbull/skills --track --name chrisbull -g --dry-run`. It targets **the repository**, not just Mega Pack. Only if that scope is intended, run the same command without `--dry-run`, then `skillshare sync`. On an existing linked source, don't install a second copy. On a tracked clone, `skillshare update _chrisbull` updates the whole source before sync. Check pending changes first. A sync can change visibility beyond this bucket; don't run it as a diagnostic.
+- On Claude Code, check the actual available skill list for the name ending in `megapack-router` or the desired guide. On Codex check its skills list. Start a fresh session after sync. `discover` observes flat entries in the Claude, Codex and universal targets. `linked` means a matching local path, not that the host enabled, loaded or invoked it. A different checkout, a managed copy or an unresolved alias can appear as `other_or_stale`. Compare with the host before changing anything.
+- To restrict **native discovery**, use Skillshare's per-target exclusions before syncing, or disable selected fully qualified Mega Pack entries with Skillshare and then sync. Use the exact names shown by `skillshare list` and check the target list again. Verify Claude and Codex separately. To remove only Mega Pack, exclude all its entries across targets, leaving unrelated skills and their states alone. Never delete source folders or edit target links. Only uninstall a whole tracked source if intentionally removing everything it provides. Undo exclusions and resync to restore. The optional [hook plugin](../../plugins/megapack-hooks/README.md) has separate install, opt-in and removal steps; it is not required for routing.
+- To restrict **only the local planner and specialist lookup**, create `skills/mega-pack/runtime/activation.json` in the trusted checkout. This file is ignored by Git. Omitted arrays are empty. A bad key, malformed file or unknown suffix/group fails closed. Repo `.skillignore` entries also veto matching suffixes. A source ID comes from your local inventory.
+
+```json
+{
+  "disabled": ["mobile"],
+  "disabled_groups": ["strategy"],
+  "disabled_sources": ["src-local-example"]
+}
+```
+
+`disabled_groups` does **not** prevent the host from invoking a skill directly. It is not a permission boundary. `router` disables planning; `doctor` affects routing to the doctor, not direct diagnostics. Remove the optional file or restore its previous values to undo local restrictions. Never enable a blocked upstream as a fallback.
+
+| Group | Suffixes |
+|---|---|
+| engineering | build, review, testing, architecture, frontend, mobile, backend, data, infrastructure, security |
+| intelligence | ai, agents |
+| creative | design, media, writing |
+| strategy | research, product, business, finance |
+| operations | productivity, automation, tools |
+| control | router, doctor |
+
+## Local specialists and upstream changes
+
+```sh
+python3 -IB skills/mega-pack/catalog/inventory.py --check
+python3 -IB "$p" sources --target claude data postgres
+python3 -IB "$p" sources --target codex build incremental
+python3 -IB "$p" doctor --deep
+```
+
+The first command compares the current local inventory with private snapshots. A missing catalog is normal in a clean checkout. After reviewing the scope and any changes, `python3 -IB skills/mega-pack/catalog/inventory.py --write` builds or replaces the ignored local snapshots. Do not commit them. Review affected licenses, source diffs, capabilities, assets, dependencies and tests before accepting updates. Preserve custom guides separately; never replace them with upstream text. Keep the originals enabled or disabled as found until side-by-side task results justify a migration.
+
+`sources` matches ordinary words against specialist names, folder names and IDs in one domain. Omit terms to browse. With `--target codex`, Codex and universal links count; with `--target claude`, only Claude links count. Without it, any of those targets can supply local evidence. The lookup requires both a `linked` inventory record and a matching current flat entry. Unknown, disabled, conflicted, mixed-topic, missing, changed, oversized, non-regular, hard-linked and symlinked descriptors are withheld. Paths must be home-relative under surveyed skill roots. Source descriptors with invocation restrictions or privileged declarations are withheld. Only a narrow frontmatter subset is accepted: a name and description on separate lines with optional literal `disable-model-invocation: false`. Unknown keys, flow mappings, duplicate fields and ambiguous scalars are not interpreted. This can withhold valid but more elaborate guides.
+
+Codex and default lookups also check the source’s optional `agents/openai.yaml` through the same bounded, no-symlink reader. Absence means no declared policy. If present, only conventional two-space `interface` and `policy` mappings are recognized. `allow_implicit_invocation` must be a literal boolean under `policy`. Manual-only, duplicate, unreadable or unsupported metadata withholds the source. An explicit Claude lookup checks the source guide, not Codex-specific policy. The planner does not parse host settings or detect every stale link: refresh inventory after activation changes and verify the current host before use.
+
+At most 32 eligible files are checked and three matches returned. These are **untrusted reference locators**, not permissions or executable instructions. Review only necessary material using a safe reader. A digest confirms bytes against the local snapshot, not authorship, safety or a guarantee against later replacement. No match? Use the bundled procedure and state the gap. No fallback to other unverified copies, source hooks, scripts, or disabled skills. The local catalog and output paths may be sensitive; don't paste them into shared reports.
+
+## Doctor and recovery
+
+```sh
+python3 -IB "$p" doctor --dry-run
+# Only when specifically authorized, in a clean checkout:
+python3 -IB "$p" doctor --repair
+python3 -IB "$p" doctor
+```
+
+Read `status`, `counts` and each finding's item, evidence code and remedy. `check` and `--dry-run` never write. `--repair` only creates missing `agents/openai.yaml` files under known, valid guide folders eligible under local activation policy, and a missing `agents` directory when necessary. Disabled guides and groups, invalid activation policy and empty or ambiguous invocation flags prevent both proposals and writes. Missing required metadata is still an error for disabled guides. Pack guides require Codex metadata with an interface name and short description even though upstream references may omit it. Repair uses exclusive creation, never rewrites existing files or follows child symlinks. Inspect `repaired`, review generated labels and rerun diagnostics. Undo only the new, still-unmodified files named in the repair report. No source, activation, hook, settings, hash or guide edits. JSON commands return nonzero on diagnostic errors, invalid configuration or broken benchmark expectations; warnings, no route and no match are data, so inspect `status`.
+
+- Checks include guide identity, single-line trigger and invocation fields, UTF-8, relative Markdown links, duplicate text, exact opposite always/never directives, test presence, high-risk directives, host target evidence, optional adapter commands, local tool presence and route regressions. They are conservative pattern checks, not a general YAML parser, semantic contradiction detector, full security audit or native host validation.
+- `--deep` additionally hashes eligible source descriptors. For updated or newly available upstreams use inventory `--check`; no remote version checks are made. Local binaries are probed by name only. `candidate_signals` counts dependency mentions in eligible records before deep verification; those are hints, not required capabilities or proof of availability. Verify task-specific packages, versions, credentials and MCP capabilities through trusted host interfaces without reading secret files. Lack of a dependency means use a safe manual path or report a blocker, not install or widen permissions.
+- Missing optional hooks are informational. Confirm both host adapters with the standalone plugin checks, then verify actual host trust and startup behavior separately. No hook runs as part of doctor.
+
+## Regression and migration gates
+
+```sh
+python3 -IB skills/mega-pack/runtime/test_pack.py
+python3 -IB "$p" benchmark
+bash scripts/check.sh
+```
+
+Run in a checkout with default policy to measure baseline routing. The benchmark reports exact ordered matches, per-domain true/false positives and negatives, uncovered domains and in-process p95 plan time. A custom policy deliberately changes the results. Doctor estimates header tokens by bytes divided by four; it flags guides over 24 KB or 500 lines, descriptions over 500 characters and warm routing p95 above 25 ms. These are local budgets, not measured host token or startup costs.
+
+For each changed guide, run its `evals/evals.json` with Skill Creator in a separate approved test session. Compare the same realistic prompts against the original or a no-skill baseline, recording outputs, assertions, latency, tokens, failures and blind review. Use the `evals/triggers.json` sets for the router and doctor to test host discovery separately, including near misses. Hold back unseen prompts, check multi-domain handoffs and repeat after changing descriptions. Deterministic tests do not prove automatic activation, specialist parity, native compatibility or that any original can be disabled. Track user-visible changes in [the changelog](CHANGELOG.md).

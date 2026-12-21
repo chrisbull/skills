@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Is my Mega Pack install healthy after the last sync? Do not modify any files.",
+    "should_trigger": true
+  },
+  {
+    "query": "Claude shows two copies of megapack-testing, but Codex shows none. What can you verify?",
+    "should_trigger": true
+  },
+  {
+    "query": "Preview a repair for the missing Mega Pack openai.yaml files.",
+    "should_trigger": true
+  },
+  {
+    "query": "The catalog hash changed after an upstream update. Is the specialist still usable?",
+    "should_trigger": true
+  },
+  {
+    "query": "Mega Pack suddenly sends iOS work to frontend. Check for trigger overlap and drift.",
+    "should_trigger": true
+  },
+  {
+    "query": "What is slowing down Mega Pack at startup? Give me evidence, not guesses.",
+    "should_trigger": true
+  },
+  {
+    "query": "Check whether the Mega Pack lifecycle adapter still has the right opt-in command.",
+    "should_trigger": true
+  },
+  {
+    "query": "The guide links under megapack-mobile stopped working after I moved the checkout.",
+    "should_trigger": true
+  },
+  {
+    "query": "Can we disable any originals after the Mega Pack upgrade? Audit the evidence first.",
+    "should_trigger": true
+  },
+  {
+    "query": "Why are all the local specialist matches unavailable in Mega Pack now?",
+    "should_trigger": true
+  },
+  {
+    "query": "Which Mega Pack guides fit a backend migration and regression tests?",
+    "should_trigger": false
+  },
+  {
+    "query": "Our API returns a 500 after login. Diagnose the regression.",
+    "should_trigger": false
+  },
+  {
+    "query": "Run a health check on the development database, not the agent skills.",
+    "should_trigger": false
+  },
+  {
+    "query": "How do I reschedule my doctor appointment?",
+    "should_trigger": false
+  },
+  {
+    "query": "The router in our web app skips authentication on refresh. Review the authorization design.",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a release announcement for Mega Pack 0.1.",
+    "should_trigger": false
+  },
+  {
+    "query": "Use megapack-testing to add a failing test for this parser bug.",
+    "should_trigger": false
+  },
+  {
+    "query": "How do we check a file checksum in our asset pipeline?",
+    "should_trigger": false
+  },
+  {
+    "query": "This repo uses a pre-commit hook. Help me understand its formatting failure.",
+    "should_trigger": false
+  },
+  {
+    "query": "Check the native app performance on an older phone.",
+    "should_trigger": false
+  }
+]
