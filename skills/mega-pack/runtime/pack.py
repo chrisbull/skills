@@ -156,8 +156,9 @@ def route(text, context=None):
     # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
     text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
     clauses = re.split(r'[,;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
-    clauses = [re.split(r"\b(?:no|not|don['’]?t|do not|without|skip|avoid|ignore)\b", c)[0] for c in clauses]
-    phrases = [normal(c) for c in clauses if c.strip()]
+    split = [re.split(r"\b(?:no|not|don['’]?t|do not|without|skip|avoid|ignore)\b", c, maxsplit=1) for c in clauses]
+    negated = normal(' '.join(parts[1] for parts in split if len(parts) > 1))
+    phrases = [normal(parts[0]) for parts in split if parts[0].strip()]
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
     clean = ' '.join(phases).strip()
     if not clean or re.match(r'^(what (does|is)|how should i react|define)\b', clean):
@@ -199,6 +200,8 @@ def route(text, context=None):
         if not scores and context and re.search(r'\b(component|feature|implementation|bug|module|screen|integration)\b', clean):
             hint = normal(context[:256])
             hints = [hint] if hint in DOMAINS else [key for key, pattern in PATTERNS.items() if pattern.search(hint)]
+            # Project hints may fill a gap, never override an explicit exclusion.
+            hints = [d for d in hints if not PATTERNS[d].search(negated) and d not in negated.split()]
             if len(hints) == 1:
                 scores[hints[0]] = (1, 0)
                 result['signals'][hints[0]] = ['project context']
@@ -296,7 +299,7 @@ def source_state(row, links, target, ids):
     return 'candidate'
 
 
-def verify(row):
+def verify(row, target=None):
     try:
         raw = read(HOME, row['path'])
         if hashlib.sha256(raw).hexdigest() != row['sha256']:
@@ -306,10 +309,22 @@ def verify(row):
         return 'missing'
     except BAD:
         return 'unsafe_file'
-    if not text.startswith('---\n') or '\n---\n' not in text[3:]:
-        return 'unrecognized'
-    header = text.split('\n---\n', 1)[0]
-    if re.search(r'(?im)^\s*["\']?(disable-model-invocation|tools|allowed-tools|hooks|context|user-invocable)["\']?\s*:', header):
+    try:
+        header, _, _ = guide_fields(text)
+        if header.get('disable-model-invocation', False):
+            return 'restricted'
+        if target != 'claude':
+            # Open only this known sibling. A missing optional file declares no
+            # policy; a symlink, unreadable file or unknown shape is not absence.
+            metadata = row['path'][:-len('SKILL.md')] + 'agents/openai.yaml'
+            try:
+                raw_meta = read(HOME, metadata, 65536)
+            except FileNotFoundError:
+                pass
+            else:
+                if not implicit_invocation(raw_meta.decode(), required=False):
+                    return 'restricted'
+    except BAD:
         return 'restricted'
     if EXCLUDED.search(normal(text)) or BLOCK.search(normal(text)):
         return 'restricted'
@@ -350,7 +365,7 @@ def sources(domain, terms='', target=None):
         state = source_state(row, links, target, ids)
         if state == 'candidate':
             attempts += 1
-            state = verify(row)
+            state = verify(row, target)
         if state == 'verified':
             report['matches'].append({k: row[k] for k in ('id', 'path', 'sha256')})
         else:
@@ -400,9 +415,69 @@ def discover():
     return {'status': 'observed', 'skills': skills}
 
 
-def field(text, key):
-    matches = re.findall(r'^[ \t]*' + re.escape(key) + r':[ \t]*(.*)$', text, re.M)
-    return matches[0].strip().strip('"\'') if len(matches) == 1 else ''
+def scalar(value):
+    """One printable string; no YAML directives, tags, flow, anchors or folding."""
+    if not value or not value.isprintable() or value != value.strip():
+        raise ValueError('empty or ambiguous scalar')
+    if value.startswith('"'):
+        value = json.loads(value)
+    elif value.startswith("'"):
+        if not re.fullmatch(r"'(?:[^']|'')*'", value):
+            raise ValueError('ambiguous quoting')
+        value = value[1:-1].replace("''", "'")
+    elif (not value[0].isalpha() or ': ' in value or ' #' in value or value.endswith(':') or
+          value.lower() in ('null', 'yes', 'no', 'true', 'false', 'on', 'off', 'y', 'n')):
+        raise ValueError('unsupported plain scalar')
+    if not value.strip() or not value.isprintable():
+        raise ValueError('invalid scalar')
+    return value
+
+
+def mapping(lines, strings, flag=None):
+    values = {}
+    for line in lines:
+        key, separator, value = line.partition(': ')
+        if not separator or key in values:
+            raise ValueError('missing or duplicate field')
+        if key == flag and value in ('true', 'false'):
+            values[key] = value == 'true'
+        elif key in strings:
+            values[key] = scalar(value)
+        else:
+            raise ValueError('unsupported field or boolean')
+    return values
+
+
+def guide_fields(text):
+    header, sep, body = text.partition('\n---\n')
+    if not header.startswith('---\n') or not sep or not body.strip():
+        raise ValueError('invalid delimiters or body')
+    fields = mapping(header[4:].split('\n'), {'name', 'description'}, 'disable-model-invocation')
+    if 'name' not in fields or 'description' not in fields:
+        raise ValueError('incomplete frontmatter')
+    return fields, header, body
+
+
+def implicit_invocation(text, required=True):
+    """Only the conventional two-level interface/policy subset is unambiguous."""
+    groups = {}
+    section = None
+    for line in text.split('\n'):
+        if not line:
+            continue
+        if line in ('interface:', 'policy:') and line not in groups:
+            section = groups[line] = []
+        elif line.startswith('  ') and section is not None:
+            section.append(line[2:])
+        else:
+            raise ValueError('invalid or duplicate section')
+    if not groups or not all(groups.values()):
+        raise ValueError('missing metadata')
+    interface = mapping(groups.get('interface:', []), {'display_name', 'short_description', 'default_prompt'})
+    if required and not {'display_name', 'short_description'} <= interface.keys():
+        raise ValueError('incomplete interface')
+    policy = mapping(groups.get('policy:', []), set(), 'allow_implicit_invocation')
+    return policy.get('allow_implicit_invocation', True)
 
 
 def links_ok(name, text):
@@ -506,7 +581,7 @@ def hook_checks(issue):
         issue('warning', 'hook_dependency', 'hooks', 'Leave hints off until the system Python runtime is available.')
 
 
-def inspect_guides(report, issue, mode):
+def inspect_guides(report, issue, mode, observed):
     descriptions, bodies, rules = {}, {}, {}
     size, discovery = 0, 0
     for suffix in SKILLS:
@@ -517,19 +592,16 @@ def inspect_guides(report, issue, mode):
         except BAD:
             issue('error', 'missing_guide', name, 'Restore a regular UTF-8 guide from a reviewed revision.')
             continue
-        header, sep, body = text.partition('\n---\n')
-        desc = field(header, 'description')
-        # Repairs are limited to the pack's simple frontmatter subset. Fail closed
-        # on duplicate keys, quoted key variants or nested invocation policies.
-        lines = header.splitlines()[1:]
-        keys = [line.partition(':')[0] for line in lines]
-        simple = (len(set(keys)) == len(keys) and set(keys) <= {'name', 'description', 'disable-model-invocation'}
-                  and all(': ' in line for line in lines))
-        valid = bool(simple and sep and header.startswith('---\n') and body.strip() and field(header, 'name') == name and
-                     15 <= len(desc) <= 1024 and field(header, 'disable-model-invocation') in ('', 'true', 'false'))
-        if not valid:
+        try:
+            fields, header, body = guide_fields(text)
+            desc = fields['description']
+            manual = fields.get('disable-model-invocation', False)
+            if fields['name'] != name or not 15 <= len(desc) <= 1024:
+                raise ValueError('guide identity')
+        except BAD:
             issue('error', 'frontmatter', name, 'Check name, single-line trigger, delimiters and invocation policy.')
-        manual = field(header, 'disable-model-invocation') == 'true'
+            continue
+        repairable = observed.get(suffix, {}).get('policy') == 'eligible'
         size += len(raw)
         discovery += len(header.encode())
         if len(raw) > 24000 or len(text.splitlines()) > 500 or len(desc) > 500:
@@ -549,21 +621,19 @@ def inspect_guides(report, issue, mode):
             issue('warning', 'security_review', name, 'Inspect permission or download directives before use.')
         try:
             meta = read(BASE, name + '/agents/openai.yaml', 65536).decode()
-            implicit = field(meta, 'allow_implicit_invocation')
-            if (not re.search(r'^interface:\s*$', meta, re.M) or not field(meta, 'display_name') or
-                    not field(meta, 'short_description') or implicit not in ('', 'true', 'false') or
-                    (implicit == 'false') != manual):
+            if implicit_invocation(meta) == manual:
                 raise ValueError('metadata')
         except FileNotFoundError:
-            if valid and mode == 'repair':
+            if not repairable:
+                issue('info', 'metadata_skipped', name, 'Activation does not permit metadata repair.')
+            elif mode == 'repair':
                 try:
                     create_metadata(name, manual)
                     report['repaired'].append(name)
                 except BAD:
                     issue('error', 'repair_refused', name, 'Inspect permissions and any concurrent change.')
             else:
-                if valid:
-                    report['proposed'].append(name + '/agents/openai.yaml')
+                report['proposed'].append(name + '/agents/openai.yaml')
                 issue('error', 'missing_metadata', name, 'Restore reviewed metadata or preview doctor --dry-run.')
         except BAD:
             issue('error', 'invalid_metadata', name, 'Check regular file, interface keys and matching invocation policy.')
@@ -601,7 +671,7 @@ def doctor(mode='check', deep=False):
                 issue('warning', 'check_activation', target + '/' + suffix, 'Compare discover with the host list; check duplicate or stale links.')
     if not any(counts.get('linked') for counts in report['targets'].values()):
         issue('info', 'not_linked', 'discovery', 'No flat links to this checkout seen. Verify actual host visibility separately.')
-    inspect_guides(report, issue, mode if discovered['status'] == 'observed' else 'check')
+    inspect_guides(report, issue, mode, discovered['skills'])
     hook_checks(issue)
     try:
         metrics = report['routing'] = benchmark()

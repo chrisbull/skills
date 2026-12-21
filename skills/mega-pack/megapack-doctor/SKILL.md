@@ -20,6 +20,6 @@ For dependencies check the actual task's required binary, package lock, host too
 
 ## Repair boundary
 
-`python3 -IB ../runtime/pack.py doctor --dry-run` lists proposed creates. Only when explicitly asked to apply those fixes, use `doctor --repair` from the same checkout. It creates missing `agents/openai.yaml` files for valid known guides. Inspect the diff and rerun the read-only check. Do not overwrite custom files, change activation, follow links to repair targets or update hashes to silence drift. For any other fix give a separate plan.
+`python3 -IB ../runtime/pack.py doctor --dry-run` lists proposed creates. Only when explicitly asked to apply those fixes, use `doctor --repair` from the same checkout. It creates missing `agents/openai.yaml` files for valid known guides eligible under the current local policy. Disabled guides and ambiguous invocation flags are never repair candidates. Inspect the diff and rerun the read-only check. Do not overwrite custom files, change activation, follow links to repair targets or update hashes to silence drift. For any other fix give a separate plan.
 
 Return **status → affected item and evidence → smallest next step → retest result or unknown**. Example: “Blocked: the reporting source changed. Review the local diff before refreshing. The bundled data guide remains available; specialist parity is unknown.” See [operations](../OPERATIONS.md) for limits and recovery.

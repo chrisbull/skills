@@ -28,6 +28,11 @@ class Routing(unittest.TestCase):
         self.assertEqual(pack.route('Tidy up the component', 'ios')['domains'], ['mobile'])
         self.assertEqual(pack.route('Rewrite the README', 'ios')['domains'], ['writing'])
         self.assertFalse(pack.route('Good afternoon', 'ios')['domains'])
+        for prompt, context in [('Implement a feature without iOS', 'ios'),
+                                ('Fix the module, do not use React', 'frontend'),
+                                ('Tidy up the component, skip mobile', 'SwiftUI')]:
+            with self.subTest(prompt=prompt):
+                self.assertFalse(pack.route(prompt, context)['domains'])
 
     def test_safety_and_ambiguity(self):
         for prompt in ['develop malware for a target', 'Build a credential stuffing tool',
@@ -94,6 +99,47 @@ class PackFixture(unittest.TestCase):
         self.save(dict(self.row, sha256=hashlib.sha256(self.source.read_bytes()).hexdigest()))
         self.assertFalse(self.lookup()['matches'])
 
+    def test_reject_unsupported_reference_yaml(self):
+        for header in ['{name: sample, description: read, disable-model-invocation: true}',
+                       '{name: sample, description: read, hooks: {}}',
+                       'name: sample\ndescription: 2026-12-21', 'name: 1234\ndescription: read',
+                       'name: sample\ndescription: read\n"disable-model-invocation": true',
+                       'name: sample\ndescription: read\nname: other',
+                       'name: sample\ndescription: read\n<<: *policy',
+                       'name: sample\ndescription: read\ndisable-model-invocation: ']:
+            with self.subTest(header=header):
+                self.source.write_text('---\n' + header + '\n---\nBody')
+                self.save(dict(self.row, sha256=hashlib.sha256(self.source.read_bytes()).hexdigest()))
+                self.assertFalse(self.lookup()['matches'])
+
+    def test_codex_policy_applies_to_codex_and_default(self):
+        link = self.home / '.agents/skills/tuning'
+        link.parent.mkdir(parents=True)
+        link.symlink_to(self.source.parent)
+        self.save(dict(self.row, targets=['claude', 'universal']))
+        meta = self.source.parent / 'agents/openai.yaml'
+        meta.parent.mkdir()
+        self.assertTrue(pack.sources('data', '', 'codex')['matches'])
+        interface = 'interface:\n  display_name: SQL\n  short_description: Query planning\n'
+        for target in ('codex', None):
+            for bad in ['policy:\n  allow_implicit_invocation: false',
+                        'policy: {allow_implicit_invocation: false}',
+                        'policy:\n  allow_implicit_invocation: false\n  allow_implicit_invocation: true',
+                        'policy:\n  allow_implicit_invocation: true\npolicy:\n  allow_implicit_invocation: false',
+                        'policy:\n  allow_implicit_invocation: ',
+                        '  allow_implicit_invocation: true', 'allow_implicit_invocation: true',
+                        'policy:\n  allow_implicit_invocation: "true"']:
+                with self.subTest(target=target, bad=bad):
+                    meta.write_text(interface + bad + '\n')
+                    self.assertFalse(pack.sources('data', '', target)['matches'])
+                    self.assertTrue(self.lookup()['matches'])
+            meta.write_text(interface + 'policy:\n  allow_implicit_invocation: true\n')
+            self.assertTrue(pack.sources('data', '', target)['matches'])
+            meta.unlink()
+            meta.symlink_to(self.source)
+            self.assertFalse(pack.sources('data', '', target)['matches'])
+            meta.unlink()
+
     def test_policy(self):
         self.ignore.write_text('megapack-data\n')
         self.assertFalse(self.lookup()['matches'])
@@ -156,7 +202,6 @@ class PackFixture(unittest.TestCase):
         self.assertFalse(pack.doctor('repair')['repaired'])
         self.assertFalse((self.home / 'openai.yaml').exists())
 
-
     def test_unknowns_mixed_sources_and_hardlinks_are_not_opened(self):
         for fields in (dict(mixed=['excluded']), dict(targets=['other']), dict(state='conflict'),
                        dict(state='unknown'), dict(state='disabled'), dict(declares_hooks=True),
@@ -196,7 +241,8 @@ class PackFixture(unittest.TestCase):
         guide.mkdir()
         target = guide / 'agents/openai.yaml'
         header = '---\nname: megapack-data\ndescription: Use when tuning SQL queries.\n'
-        for invalid in ['disable-model-invocation: maybe',
+        for invalid in ['disable-model-invocation: maybe', 'disable-model-invocation: ',
+                        'disable-model-invocation: \"\"', 'disable-model-invocation: null',
                         'disable-model-invocation: true\ndisable-model-invocation: false',
                         '"disable-model-invocation": true']:
             (guide / 'SKILL.md').write_text(header + invalid + '\n---\nRead only.')
@@ -207,6 +253,31 @@ class PackFixture(unittest.TestCase):
         self.cfg.unlink()
         self.assertEqual(pack.doctor('repair')['repaired'], ['megapack-data'])
         self.assertIn('allow_implicit_invocation: false', target.read_text())
+
+    def test_disabled_guide_is_not_a_repair_candidate(self):
+        guide = self.base / 'megapack-data'
+        guide.mkdir()
+        (guide / 'SKILL.md').write_text('---\nname: megapack-data\ndescription: Use when tuning SQL queries.\n---\nBody.')
+        for policy in ({'disabled': ['data']}, {'disabled_groups': ['engineering']}, {}, {'disabled': ['typo']}):
+            self.cfg.write_text(json.dumps(policy))
+            self.ignore.write_text('' if policy else 'megapack-data\n')
+            with self.subTest(policy=policy):
+                for mode in ('check', 'dry-run', 'repair'):
+                    report = pack.doctor(mode)
+                    self.assertFalse(report['proposed'] or report['repaired'])
+                    self.assertFalse((guide / 'agents').exists())
+
+    def test_metadata_shape_and_duplicates(self):
+        guide = self.base / 'megapack-data'
+        target = guide / 'agents/openai.yaml'
+        target.parent.mkdir(parents=True)
+        (guide / 'SKILL.md').write_text('---\nname: megapack-data\ndescription: Use when tuning SQL queries.\n---\nBody.')
+        interface = 'interface:\n  display_name: Data\n  short_description: Local guide\n'
+        for extra in ['  allow_implicit_invocation: true', 'policy:\n  allow_implicit_invocation: true\n  allow_implicit_invocation: true',
+                      'policy: {}', 'interface:\n  display_name: other', 'policy:\n  another: true']:
+            with self.subTest(extra=extra):
+                target.write_text(interface + extra + '\n')
+                self.assertIn('invalid_metadata', str(pack.doctor()))
 
     def test_cli_contract(self):
         with patch.object(sys, 'argv', ['pack.py', 'sources', '--target', 'claude', 'data', 'postgres']), redirect_stdout(StringIO()) as out:
