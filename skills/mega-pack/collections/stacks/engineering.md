@@ -34,9 +34,11 @@ Use a table of `false`, `0`, empty, missing and invalid values, with explicit ex
 
 ## Draft a commit from the index
 
-Read the repository's commit policy, staged names and staged diff only, omitting sensitive or generated content. If the index is empty say so. Separate independent intents and suggest splits rather than staging anything. Pick the dominant observable change: `fix` restores behavior, `feat` adds it, `refactor` preserves it; use `docs`, `test`, `perf`, `build` or `ci` for focused work. Pick a stable subsystem scope from history if useful.
+Read the repository's commit policy. Ground change claims only in staged names and the staged diff, omitting sensitive content. If the index is empty, say so. If it is unavailable, label the draft provisional and use only supplied facts about staged work. Never invent a cause, symptom, affected subsystem or scope. Ignore unstaged changes and suggest splits for unrelated staged work without staging or committing anything.
 
-Draft `fix(feed): preserve rows with tied timestamps`. Use an imperative, concrete subject without a final period, fit the local limit (aim for 50 characters if unspecified), and separate the body with a blank line. Explain why, not line mechanics. For an incompatible interface mark `!` and include a `BREAKING CHANGE:` footer with migration guidance. Verify issue references and test claims against evidence. Return only a draft and any blockers; never infer a commit request.
+Choose `fix` for restored behavior, `feat` for new behavior, `refactor` for preserved behavior, or a focused type such as `docs`, `test`, `perf`, `build` or `ci`. Use a scope only if supported by evidence and local convention. If all you know is “staged pagination fix,” a provisional subject is `fix: correct pagination`. Replace it with a more precise description only when verified. Use the imperative, no trailing period and the local length limit (aim for 50 characters if unspecified). Separate any evidenced rationale from the subject with a blank line.
+
+Explicitly verify compatibility by inspecting prior public behavior, unchanged callers and relevant contract tests read-only against the staged revision. Report the evidence or state “compatibility unverified” and name the missing check. Never infer that a fix is nonbreaking. For a confirmed incompatible change add `!` and a `BREAKING CHANGE:` footer with migration guidance. Verify issue and test claims before including them. Return the draft and blockers only.
 
 ## Review a change set and its release boundary
 

@@ -4,11 +4,14 @@ Work inside the owning guide's scope. Use fixtures, not production calls. Check 
 
 ## Record an architectural choice
 
-Read the decision index and related records before assigning the next unused number. Record consequential trade-offs with a long reversal path, not every library call. Reuse the repository layout or propose `docs/adr/0012-outbox.md` plus a README row with number, date, status and relative link. For report-only return the draft and proposed row inline. Confirm that the decision was made before marking it accepted.
+Read the decision index and relevant records. Verify a requested number is free, or propose the next unused one. If unavailable, mark the number and path unverified. Use the existing layout and status policy. Separate the team's stated choice from formal acceptance; leave unknown facts as placeholders. For report-only, return the draft and proposed index row inline.
 
-> 0012 · Proposed · Platform · date pending. Dispatch can fail after a sale commits. Save intent in the sale transaction; a worker may deliver more than once. Direct send is simpler but loses intent on crash. A distributed transaction would couple release schedules. Expect lower response latency but introduce queue lag, consumer deduplication and an on-call owner. Revisit if lag exceeds the customer promise.
+**Template, not project evidence.** Replace only fields supported by the request or records. Never infer the owner, business event or rationale from the technology chosen.
 
-Add the deciding evidence, dissent and a measurable check. On reversal create a new record with a `supersedes` link and update index status; keep old rationale intact. Check reciprocal references where edits are allowed, unique numbers and resolvable links. For “why?” distinguish accepted policy from current implementation.
+> ADR [number] · [decision title] · Status: [confirmed status or pending verification] · Owner: [unconfirmed] · Date: [unknown]
+> Context: [constraint and evidence]. Decision: [chosen approach]. Rejected: [alternative and known trade-off]. Consequences: [expected costs and benefits, labeled as hypotheses if untested]. Revisit when: [measurable signal].
+
+Record dissent and supporting evidence where known. Add an index row with number, date, status and relative link. A request not to edit an older ADR does **not** establish that it was superseded. Only link `supersedes` when the replacement is proven; otherwise flag the relationship as unconfirmed. Preserve the older rationale. If the old record is protected, reconcile a proven replacement in the new record and writable index without editing the old file. Whenever the index is protected, leave it untouched regardless of the old record’s permissions. Give its maintainer the proposed row and any proven status correction. Check unique numbers and link targets before claiming consistency.
 
 ## Cut a port without rewriting the service
 
