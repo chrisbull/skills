@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import tempfile
 
@@ -142,20 +143,37 @@ def skillshare_state():
     return None
 
 
-def checked_file(home, relative):
-    path = home / relative
-    if (not relative.endswith('/SKILL.md') or not relative.startswith(tuple(r + '/' for r in ROOTS))
-            or '..' in Path(relative).parts or path.resolve() != path or not path.is_file()
-            or path.stat().st_nlink != 1 or path.stat().st_size > 4 * 1024 * 1024):
-        raise ValueError('Not a standalone skill descriptor in a surveyed root')
-    return path
+def _read_descriptor(home, root, parts):
+    """Pin each directory and check the open leaf, never a separate pathname."""
+    if root not in ROOTS or not parts or any(part in ('', '.', '..') or '/' in part for part in parts):
+        raise ValueError('Invalid discovery path')
+    limit = 4 * 1024 * 1024
+    directory = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
+    fd = os.open(home, directory)
+    try:
+        for part in (*root.split('/'), *parts):
+            child = os.open(part, directory, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        leaf = os.open('SKILL.md', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    finally:
+        os.close(fd)
+    try:
+        info = os.fstat(leaf)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > limit:
+            raise ValueError('Not a standalone bounded descriptor')
+        with os.fdopen(leaf, 'rb', closefd=False) as source:
+            data = source.read(limit + 1)
+        if len(data) != info.st_size or os.fstat(leaf).st_nlink != 1:
+            raise ValueError('Descriptor changed during scan')
+        return data
+    finally:
+        os.close(leaf)
 
 
-def resolve(home, row):
-    path = checked_file(home, row['path'])
-    if sha256(path.read_bytes()).hexdigest() != row['sha256']:
-        raise ValueError('Source changed; rebuild and review the inventory')
-    return path
+def redacted(path):
+    # An earlier classification (e.g. fixture) must not make a held path publishable.
+    return bool(PRIVATE.search(path) or HOLD.search(path))
 
 
 def origin_for(root, parts):
@@ -192,8 +210,8 @@ def excluded(root, parts):
         return 'private'
     # Dedicated topics only. Ambiguous compounds and children of a mixed
     # collection stay reviewable, with a scope flag, rather than disappearing.
-    if parts:
-        name = parts[-1].replace('_', '-')
+    for part in parts:
+        name = part.lstrip('_').replace('_', '-')
         for key, pattern in TOPICS.items():
             if pattern.search(name) and DEDICATED.fullmatch(name):
                 return 'topic-' + key
@@ -320,6 +338,9 @@ def discover(home):
         packages.pop(origin, None)
     for origin, pack in packages.items():
         pack['metadata_sha256'] = sha256(''.join(by_origin[origin]).encode()).hexdigest()
+    # Root descriptors and alphabetically earlier siblings can precede the marker.
+    candidates = [(root, parts, origin, blocked.get(origin, reason))
+                  for root, parts, origin, reason in candidates]
     return candidates, links, packages, roots, gaps
 
 
@@ -393,12 +414,12 @@ def scan(home, state):
             registries.add(folder)
         if not reason:
             try:
-                body = checked_file(home, relative).read_bytes()
+                body = _read_descriptor(home, root, parts)
             except (OSError, RuntimeError, ValueError):
                 reason = 'unreadable-or-linked'
         if reason:
             exclusions[reason] += 1
-            if reason not in {'metadata-hold', 'private'}:
+            if not redacted(relative):
                 skipped.append({'path': relative, 'reason': reason})
             continue
         name = source_name(parts)
@@ -433,7 +454,7 @@ def scan(home, state):
         source_id = 'src-' + sha256(first['path'].encode()).hexdigest()[:20]
         primary, basis = domain(first['name'], first['origin'])
         statuses = {item['state'] for item in entries}
-        if 'conflict' in statuses or {'disabled', 'linked'} <= statuses:
+        if 'conflict' in statuses or ('disabled' in statuses and len(statuses) > 1):
             status = 'conflict'
         elif 'disabled' in statuses:
             status = 'disabled'
@@ -451,7 +472,7 @@ def scan(home, state):
     link_records = []
     for path, destination, target in links:
         if destination in seen:
-            link_records.append({'path': path, 'target': target, 'id': ids[destination]})
+            link_records.append({'path': None if redacted(path) else path, 'target': target, 'id': ids[destination]})
         else:
             ignored_links[target] += 1
     queue = io.StringIO()

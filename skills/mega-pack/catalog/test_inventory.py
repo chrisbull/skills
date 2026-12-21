@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -69,12 +70,9 @@ class CatalogTest(unittest.TestCase):
         self.file(self.share / 'react/credentials.json')
         self.file(self.share / 'react/scripts/demo.py', 'raise Exception()')
         ok = self.skill('react', 'UI uses Kotlin, Django or SEO as examples. Private prose.')
-        original = Path.open
-        def guarded(path, *args, **kwargs):
-            self.assertEqual(path, ok)
-            return original(path, *args, **kwargs)
-        with mock.patch.object(Path, 'open', guarded):
+        with mock.patch.object(inv, '_read_descriptor', wraps=inv._read_descriptor) as read:
             result = self.scan()
+            read.assert_called_once_with(self.home, inv.SHARE, (ok.parent.name,))
         self.assertEqual(len(result['sources.json']), 1)
         self.assertEqual(result['sources.json'][0]['mixed'], ['django', 'kotlin', 'seo'])
         self.assertEqual(result['sources.json'][0]['domain'], 'frontend')
@@ -95,11 +93,83 @@ class CatalogTest(unittest.TestCase):
         self.file('private/skills/untrusted/SKILL.md')
         result = self.scan()
         self.assertEqual(len(result['sources.json']), 1)
-        self.assertEqual(inv.resolve(self.home, result['sources.json'][0]), p)
-        for path in ['private/SKILL.md', '.config/skillshare/skills/elsewhere/SKILL.md',
-                     '.agents/skills/../../private/SKILL.md', '/private/SKILL.md']:
-            with self.assertRaises(ValueError):
-                inv.resolve(self.home, dict(result['sources.json'][0], path=path))
+        self.assertEqual(result['sources.json'][0]['path'], p.relative_to(self.home).as_posix())
+        self.assertEqual(result['baseline.json']['excluded']['unreadable-or-linked'], 1)
+
+    def test_overlapping_holds_never_disclose_paths_even_via_target_alias(self):
+        self.skill('fixtures/secret/alpha')
+        self.skill('firecrawl/cryptanalysis')
+        self.skill('anthropic/credential-attack')
+        self.skill('jira/skills/passwords')
+        valid = self.skill('valid')
+        alias = self.home / '.claude/skills/secret-alias'
+        alias.parent.mkdir(parents=True)
+        alias.symlink_to(valid.parent)
+        result = self.scan({'valid': True})
+        self.assertEqual(result['sources.json'][0]['state'], 'conflict')
+        self.assertEqual(result['sources.json'][0]['targets'], ['claude'])
+        self.assertIsNone(result['aliases.json']['links'][0]['path'])
+        self.assertEqual(sum(result['exclusions.json']['counts'].values()), 4)
+        self.assertEqual(result['exclusions.json']['entries'], [])
+        for term in ('secret', 'cryptanalysis', 'credential-attack', 'passwords'):
+            self.assertNotIn(term, str(result))
+
+    def test_blocked_origin_before_sibling_discovery_and_topic_ancestors(self):
+        for root, marker in [('.codex/plugins/cache/market/app-test/1', 'firecrawl'),
+                             ('.claude/plugins/synced/group/plugin', 'skill-creator')]:
+            self.file(f'{root}/SKILL.md', 'root')
+            self.file(f'{root}/a-earlier/other/SKILL.md', 'sibling')
+            self.file(f'{root}/skills/{marker}/SKILL.md', 'excluded')
+        self.skill('jira/skills/helper')
+        self.skill('pack/django-patterns/subskills/extra')
+        self.skill('seo/skills/marketing')
+        self.skill('jira-and-slack/skills/helper')
+        with mock.patch.object(inv, '_read_descriptor', wraps=inv._read_descriptor) as read:
+            result = self.scan()
+            read.assert_called_once_with(self.home, inv.SHARE, ('jira-and-slack', 'skills', 'helper'))
+        self.assertEqual(result['sources.json'][0]['mixed'], ['jira'])
+        self.assertEqual(sum(result['exclusions.json']['counts'].values()), 9)
+        self.assertEqual(result['baseline.json']['plugin_packages'], 0)
+
+    def test_no_follow_on_directory_and_leaf_even_if_swapped_after_discovery(self):
+        original = self.skill('safe')
+        outside = self.file('outside/SKILL.md', 'other')
+        open_fd = os.open
+        def swap_leaf(path, flags, **kwargs):
+            if path == 'SKILL.md':
+                original.unlink()
+                original.symlink_to(outside)
+            return open_fd(path, flags, **kwargs)
+        with mock.patch.object(os, 'open', swap_leaf):
+            self.assertEqual(self.scan()['sources.json'], [])
+        original.unlink()
+        self.skill('safe')
+        def swap_parent(path, flags, **kwargs):
+            if path == 'safe':
+                original.parent.rename(self.share / 'detached')
+                original.parent.symlink_to(outside.parent)
+            return open_fd(path, flags, **kwargs)
+        with mock.patch.object(os, 'open', swap_parent):
+            self.assertEqual(self.scan()['sources.json'], [])
+
+    def test_reject_nonregular_oversized_and_multiply_linked_files(self):
+        src = self.skill('first')
+        os.link(src, self.home / 'second')
+        fifo = self.share / 'pipe' / 'SKILL.md'
+        fifo.parent.mkdir()
+        os.mkfifo(fifo)
+        self.skill('large', 'x' * (4 * 1024 * 1024 + 1))
+        result = self.scan()
+        self.assertEqual(result['sources.json'], [])
+        self.assertEqual(result['baseline.json']['excluded']['unreadable-or-linked'], 3)
+
+    def test_disabled_requires_unanimous_explicit_evidence(self):
+        self.skill('one', 'same')
+        self.skill('two', 'same')
+        self.assertEqual(self.scan({'one': True})['sources.json'][0]['state'], 'conflict')
+        self.assertEqual(self.scan({'one': True, 'two': True})['sources.json'][0]['state'], 'disabled')
+        self.file('.codex/plugins/cache/sample-market/pkg/1/skills/two/SKILL.md', 'same')
+        self.assertEqual(self.scan({'one': True, 'two': True})['sources.json'][0]['state'], 'conflict')
 
     def test_only_body_matches_collapse_and_translation_is_a_variant(self):
         self.skill('skills/review', 'first')
@@ -128,8 +198,7 @@ class CatalogTest(unittest.TestCase):
         current = self.scan({})
         self.assertEqual(original['sources.json'][0]['id'], current['sources.json'][0]['id'])
         self.assertIn('sources.json', inv.changed(out, current))
-        with self.assertRaises(ValueError):
-            inv.resolve(self.home, original['sources.json'][0])
+        self.assertNotEqual(original['sources.json'][0]['sha256'], current['sources.json'][0]['sha256'])
         self.assertEqual(json.loads((out/'sources.json').read_text()), original['sources.json'])
 
     def test_mixed_compounds_fences_and_review_queue(self):

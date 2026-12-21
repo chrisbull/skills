@@ -1,6 +1,7 @@
 # Private source catalog
 
-Run from the repository root with Python 3.10+ (standard library). No installation,
+Run from the repository root with Python 3.10+ on macOS or Linux (standard library,
+POSIX directory-relative no-follow opens). No installation,
 sync, hook, source script, network request or activation is part of the scanner.
 The default prints counts. The only external command is the local read-only
 `skillshare list -g --json` status query; only `relPath` and `disabled` are used.
@@ -32,8 +33,10 @@ A new ID can mean a moved, upgraded or re-canonicalized source, not a new capabi
   count as direct local sources, not automatically as enabled. Marketplace
   checkouts, trash, service data, project checkouts, dependencies and embedded
   harness features without a local descriptor are not an installation inventory.
-- Read only bounded regular `SKILL.md` files after path checks. Do not traverse
-  symlinks. Record top-level links into surveyed roots as exposure evidence;
+- Read only bounded regular `SKILL.md` files after all package exclusions are
+  known, including sibling markers discovered later in the walk. Open each
+  directory and the leaf relative to pinned descriptors without following
+  symlinks. Check type, size and hard-link count on the open file. Record top-level links into surveyed roots as exposure evidence;
   count external links and unmatched Skillshare registrations separately. An
   excluded repository outside these roots can therefore have registration
   evidence but no descriptor rows. `plugin_only` means no eligible descriptor
@@ -42,7 +45,7 @@ A new ID can mean a moved, upgraded or re-canonicalized source, not a new capabi
   A denylist cannot certify an innocuously named source. Check new sources
   manually. Apply source exclusions to whole collections, including anonymous
   remote app bundles identified by provider-specific sibling directories.
-  Dedicated topic names are excluded; ambiguous compounds and incidental topic
+  Dedicated topic directories and their descendants are excluded; ambiguous compounds and incidental topic
   mentions stay in scope for **manual separation**, never automatic reuse.
   The exact fixture, translation, adapter and embedded labels are heuristics.
 - Count byte-identical bodies once. Different translations, changed adapters and
@@ -55,19 +58,19 @@ A new ID can mean a moved, upgraded or re-canonicalized source, not a new capabi
 
 | File | Evidence and limits |
 | --- | --- |
-| `sources.json` | Array of unique descriptor rows. `id` derives from the canonical relative path; `sha256` covers its exact bytes. `path`, `origin`, folder `name`, `variant`, `bytes`, `domain` suffix, mapping `basis`, `state`, `targets`, `mixed` topics, tool/hook declarations and dependency `signals` accompany each row. `resolve(home, row)` checks path containment, links, size and digest, not trust or authorization. |
+| `sources.json` | Array of unique descriptor rows. `id` derives from the canonical relative path; `sha256` covers its exact bytes. `path`, `origin`, folder `name`, `variant`, `bytes`, `domain` suffix, mapping `basis`, `state`, `targets`, `mixed` topics, tool/hook declarations and dependency `signals` accompany each row. A snapshot is not permission to open a path. Revalidate trust, scope, file identity and hash before use. |
 | `coverage.csv` | One proposed destination per ID; `needs-routing` when the fallback is unresolved. Every row starts `unverified` and `retain`. A tools fallback in the manifest is not a successful match. |
 | `review.csv` | Per-ID one-based inclusive line ranges for level 1–3 ATX sections outside fenced examples, with fallback for unstructured files. Mixed bodies require scope review. These are navigation anchors, **not** an enumeration of capabilities or permission to ingest content. |
-| `aliases.json` | Target links and exact duplicates, with each copy's own path, origin and state. |
-| `exclusions.json` | Counts and local paths for excluded descriptors. Sensitive holds are counts only. |
+| `aliases.json` | Target links and exact duplicates, with each copy's own path, origin and state. Sensitive alias paths are null; the target still counts as link evidence. |
+| `exclusions.json` | Counts and local paths for excluded descriptors. Sensitive paths are counts only, even when another exclusion takes precedence. |
 | `packages.json` | Package origin and cache version where available, asset-class counts, candidate entrypoint paths and a fingerprint of names and sizes. These include supporting code, not only active automation. Same-size asset edits are not detected; no script, configuration or reference content is inspected. |
 | `attribution.json` | Candidate license and notice filenames per origin; absent evidence is not permission. No author, license scope or reuse rights inferred. Check upstream terms and preserve applicable notices before any port. |
 | `baseline.json` | Root coverage, registry-only exceptions, states, exclusions, duplicates, overlaps, descriptor bytes and dependency indicators. Strings such as package-manager names can occur in examples. Neither missing signals nor a hash constitutes a security audit. Startup and behavioral measurements are intentionally unknown. |
 | `migration.json` | Retention list and blockers. No source or plugin is cleared for disabling. |
 
 States combine copies conservatively. `disabled` requires an explicit Skillshare
-flag; `linked` requires a target link, not just a missing flag. Both together are
-`conflict`. Otherwise state is `unknown`, including cached, synced and unmanaged
+flag on every copy; `linked` requires a target link, not just a missing flag.
+If a disabled copy coexists with a linked or unknown one, the group is `conflict`. Otherwise state is `unknown`, including cached, synced and unmanaged
 sources without activation evidence. `targets` records observed links only.
 Neither linked nor present implies invocation, authenticity or consent.
 
