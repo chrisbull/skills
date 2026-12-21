@@ -2,7 +2,7 @@
 
 ## Durable draft, uncertain save
 
-Persist a draft under account and record ID with base revision, local revision and sync state. Keep a stable operation ID for a retried send. Relaunch offline: recover the draft and visibly mark it pending. On reconnect compare the server revision to the base. If it changed, keep both versions and offer comparison or a domain-specific merge. If a success acknowledgement arrives for revision 4 after local revision 5, clear only the acknowledged work. Never replace the newer draft. Verify switching accounts cannot reveal the previous draft.
+Persist a draft under account and record ID with base revision, local revision and sync state. Keep a stable operation ID for a retried send. Relaunch offline: recover the draft and visibly mark it pending. On reconnect, first reconcile a lost acknowledgement by operation ID. If the server committed that operation, advance the base to its recorded result revision, not the latest server revision. If the outcome is unknown, keep the operation pending rather than guessing or resubmitting it as new. Compare the current server revision with the reconciled base. If they differ and unsynced edits remain, preserve both versions for comparison or a domain-specific merge. If a success acknowledgement arrives for revision 4 after local revision 5, clear only the acknowledged work. Never replace the newer draft. Verify switching accounts cannot reveal the previous draft.
 
 ## Reused rows
 

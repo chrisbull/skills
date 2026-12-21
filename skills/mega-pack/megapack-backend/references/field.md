@@ -6,6 +6,6 @@ Scope a request key to principal and operation; associate it with normalized req
 
 ## Tied timestamps
 
-With descending order `(created, id)`, page one ends at `(12:00, 7)`. Page two takes rows with earlier times, or the same time and ID less than 7, in the same ordering. Bind the cursor to filters and scope and validate it before use. An item inserted at 12:01 may be seen only on refresh. Mutable sort fields can still cause misses or duplicates: for a complete historical export use a fixed database snapshot or materialized list of IDs.
+With descending order `(created, id)`, page one ends at `(12:00, 7)`. Page two takes rows with earlier times, or the same time and ID less than 7, in the same ordering. Bind the cursor to filters and scope and validate it before use. An item inserted at 12:01 may be seen only on refresh. Mutable sort fields can still cause misses or duplicates. A materialized list of IDs freezes membership only: updating or deleting a row can change or remove its contents on a later page. For a historical export, read all pages from the same database snapshot or retain the exact row versions as of the cutoff, including versions of rows deleted later.
 
 Local comparison points (names only, not dependencies): api-and-interface-design, observability-and-instrumentation, codebase-design.

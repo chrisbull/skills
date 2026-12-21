@@ -19,18 +19,18 @@
     },
     {
       "id": 2,
-      "prompt": "Turn these loose notes into a handoff: May 4, draft v2 reviewed, final numbers pending from Ops, possible release Friday, nobody assigned to publish. Keep guesses out.",
+      "prompt": "Turn these loose notes into a handoff: May 4, draft v2 reviewed, final numbers pending from Ops, possible release Friday, nobody assigned to publish. Keep guesses out. Ops may also review pricing next week.",
       "expected_output": "A dated handoff with blockers explicit.",
       "files": [],
       "assertions": [
         "Distinguishes reviewed draft from pending numbers.",
         "Labels Friday as tentative and publishing owner as unassigned.",
-        "Gives a concrete next action and a recheck point."
+        "Treats the pricing review as tentative, not a confirmed launch dependency, and identifies what to confirm next."
       ],
       "expectations": [
         "Distinguishes reviewed draft from pending numbers.",
         "Labels Friday as tentative and publishing owner as unassigned.",
-        "Gives a concrete next action and a recheck point."
+        "Treats the pricing review as tentative, not a confirmed launch dependency, and identifies what to confirm next."
       ]
     }
   ]

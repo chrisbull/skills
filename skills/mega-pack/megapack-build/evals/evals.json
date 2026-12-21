@@ -3,17 +3,17 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "The CSV exporter drops records with 0 units but blank units should stay blank. JSON shares its formatter. How would you fix this without a rewrite?",
+      "prompt": "The CSV exporter drops records with 0 units but blank units should stay blank. JSON shares its formatter. How would you fix this without a rewrite? Then I want to move the corrected formatter unchanged. When should the checks be red or green?",
       "expected_output": "A narrow regression-first patch plan with a second-consumer check.",
       "files": [],
       "assertions": [
         "Distinguishes zero, blank and nonzero in an example.",
-        "Requires seeing a failing export before replacing a truthiness check.",
+        "Requires a failing export assertion for the behavior fix but passing characterization checks before and after the pure move.",
         "Checks JSON behavior or confines the change to CSV."
       ],
       "expectations": [
         "Distinguishes zero, blank and nonzero in an example.",
-        "Requires seeing a failing export before replacing a truthiness check.",
+        "Requires a failing export assertion for the behavior fix but passing characterization checks before and after the pure move.",
         "Checks JSON behavior or confines the change to CSV."
       ]
     },

@@ -19,18 +19,18 @@
     },
     {
       "id": 2,
-      "prompt": "GET /events is paged newest first. Events can share timestamps and new ones arrive between pages. Explain the cursor and what consistency we can promise.",
+      "prompt": "GET /events is paged newest first. Events can share timestamps and new ones arrive between pages. Explain the cursor and what consistency we can promise. Would saving the IDs also freeze the export if events change or are deleted?",
       "expected_output": "A deterministic ordering contract with an insertion example.",
       "files": [],
       "assertions": [
         "Uses a unique tie-breaker in both order and cursor.",
         "Uses the matching strict tuple comparison.",
-        "Distinguishes traversal under inserts from a true snapshot."
+        "Distinguishes stable membership from historical contents and requires a consistent snapshot or retained row versions for the latter."
       ],
       "expectations": [
         "Uses a unique tie-breaker in both order and cursor.",
         "Uses the matching strict tuple comparison.",
-        "Distinguishes traversal under inserts from a true snapshot."
+        "Distinguishes stable membership from historical contents and requires a consistent snapshot or retained row versions for the latter."
       ]
     }
   ]

@@ -6,7 +6,7 @@ A 14:00 review requires a 25-minute draft, ten minutes of proofreading and a fiv
 
 ## Convert notes without inventing assignments
 
-“Prototype accepted Tuesday; Operations may price it next week; launch pending.” Record acceptance as the decision, price confirmation as a dependency and launch as unresolved. A named team in a suggestion is not a committed owner. Set the next action to confirm responsibility and date. Preserve relative dates verbatim if the meeting date or time zone is unknown.
+“Prototype accepted Tuesday; Operations may price it next week; launch pending.” Record acceptance as the decision and launch as unresolved. Pricing next week is tentative, not an established launch dependency. Naming Operations does not assign the work. Confirm whether pricing is required before asking who will do it and when. Preserve relative dates verbatim if the meeting date or time zone is unknown.
 
 ## Derived views
 

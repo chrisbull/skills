@@ -18,7 +18,7 @@ Translate the request into a before/after example at the nearest public entry po
 
 ## Close the loop
 
-See the check fail for the intended reason, apply the smallest coherent change, then rerun the same check. Exercise sibling callers, the affected package and its consumer. Inspect the diff for accidental generated churn. Report the changed behavior, commands and observed outcomes; distinguish pre-existing failures and blocked checks. Stop expanding scope if the hypothesis fails.
+For a behavior change, see the intended assertion fail, apply the smallest coherent change and rerun the same check. For a pure refactor, run characterization checks against the original behavior first. They must pass before and after the move; investigate a red baseline rather than treating it as proof of a needed change. Exercise sibling callers, the affected package and its consumer. Inspect the diff for accidental generated churn. Report the changed behavior, commands and observed outcomes; distinguish pre-existing failures and blocked checks. Stop expanding scope if the hypothesis fails.
 
 For repeated failures or a shared-helper decision, open [Fault isolation](references/field.md).
 
