@@ -1,0 +1,408 @@
+{
+  "_gstack": {
+    "domain": "router",
+    "file": "planning.md",
+    "heading": "Pick a delivery stage",
+    "retain": false,
+    "reason": "Outcome selection and stage boundaries can be checked without a runtime."
+  },
+  "office-hours": {
+    "domain": "product",
+    "file": "planning.md",
+    "heading": "Test the idea before specifying it",
+    "retain": false,
+    "reason": "A premise interview and experiment can run in conversation."
+  },
+  "spec": {
+    "domain": "product",
+    "file": "planning.md",
+    "heading": "Turn intent into a testable work order",
+    "retain": true,
+    "reason": "The issue guard and linked issue publishing need host-specific checks."
+  },
+  "plan-ceo-review": {
+    "domain": "product",
+    "file": "planning.md",
+    "heading": "Challenge the scope without taking it over",
+    "retain": true,
+    "reason": "Mode handoff hooks preserve an approved scope between sessions."
+  },
+  "autoplan": {
+    "domain": "product",
+    "file": "planning.md",
+    "heading": "Sequence a whole plan review",
+    "retain": true,
+    "reason": "Per-phase publication and checkpoint hooks require the native pipeline."
+  },
+  "plan-design-review": {
+    "domain": "design",
+    "file": "planning.md",
+    "heading": "Review the interaction before building",
+    "retain": false,
+    "reason": "A proposed flow can be evaluated from its states and design contract."
+  },
+  "plan-devex-review": {
+    "domain": "product",
+    "file": "planning.md",
+    "heading": "Walk a proposed developer journey",
+    "retain": false,
+    "reason": "A paper walkthrough distinguishes design gaps from measured developer outcomes."
+  },
+  "plan-eng-review": {
+    "domain": "architecture",
+    "file": "planning.md",
+    "heading": "Review the engineering plan at its seams",
+    "retain": false,
+    "reason": "Plan tradeoffs, invariants and tests can be verified in text."
+  },
+  "review": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Review for landing readiness",
+    "retain": true,
+    "reason": "Native review precision and release gate records bind findings to a revision."
+  },
+  "gstack-review": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Return a narrow diff verdict",
+    "retain": false,
+    "reason": "A bounded review needs only the supplied diff and output contract."
+  },
+  "codex": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Get an independent second opinion",
+    "retain": true,
+    "reason": "Cross-model CLI availability, model probes and review transport need the installed adapter."
+  },
+  "modernize": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Decide whether an old change still belongs",
+    "retain": false,
+    "reason": "Disposition and intent preservation are testable against ordinary revision evidence."
+  },
+  "deslop-shared-libs": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Decide whether duplication pays for a library",
+    "retain": false,
+    "reason": "Two-call-site proof and net cost can be inspected without custom automation."
+  },
+  "test-audit": {
+    "domain": "testing",
+    "file": "reviews.md",
+    "heading": "Retire a test only with replacement evidence",
+    "retain": true,
+    "reason": "Automated knockout experiments and retirement evidence require the audit runner."
+  },
+  "devex-review": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Measure the live developer experience",
+    "retain": true,
+    "reason": "Live journey capture and paired repeat scorecards need the browser and error collector."
+  },
+  "health": {
+    "domain": "review",
+    "file": "reviews.md",
+    "heading": "Report code health without treating gaps as passes",
+    "retain": true,
+    "reason": "Dashboard calculation and comparable historical snapshots depend on the checks adapter."
+  },
+  "build-check": {
+    "domain": "build",
+    "file": "verification.md",
+    "heading": "Run a bounded preflight loop",
+    "retain": true,
+    "reason": "Repository-aware check planning and platform exclusions use the native runner."
+  },
+  "qa-only": {
+    "domain": "testing",
+    "file": "verification.md",
+    "heading": "Collect a report without repairing anything",
+    "retain": false,
+    "reason": "Read-only findings, reproduction and gaps require no specialist writer."
+  },
+  "qa": {
+    "domain": "testing",
+    "file": "verification.md",
+    "heading": "Repair and replay a verified failure",
+    "retain": true,
+    "reason": "Browser run capture and regression baselines remain separate from repair instructions."
+  },
+  "digital-twin": {
+    "domain": "testing",
+    "file": "verification.md",
+    "heading": "Prove integrations against an isolated twin",
+    "retain": true,
+    "reason": "A machine-verifiable end-to-end receipt and simulator transport require tooling."
+  },
+  "benchmark": {
+    "domain": "frontend",
+    "file": "verification.md",
+    "heading": "Tell a page regression from noise",
+    "retain": true,
+    "reason": "Repeated browser timing collection and baseline snapshots need instrumentation."
+  },
+  "ci-audit": {
+    "domain": "infrastructure",
+    "file": "verification.md",
+    "heading": "Find the CI bottleneck before spending more",
+    "retain": true,
+    "reason": "Workflow graph parsing, hosted run aggregation and spend snapshots require the CI adapter."
+  },
+  "port": {
+    "domain": "architecture",
+    "file": "verification.md",
+    "heading": "Prove a large port one slice at a time",
+    "retain": true,
+    "reason": "Dependency packing, isolated parity audits and conditional ref updates require the migration engine."
+  },
+  "setup-deploy": {
+    "domain": "infrastructure",
+    "file": "release.md",
+    "heading": "Define the deployment contract",
+    "retain": true,
+    "reason": "Provider detection and reusable deployment settings need the deployment adapter."
+  },
+  "landing-report": {
+    "domain": "infrastructure",
+    "file": "release.md",
+    "heading": "Read the release queue without reserving a version",
+    "retain": true,
+    "reason": "Cross-worktree activity and queue claims depend on the version planner."
+  },
+  "ship": {
+    "domain": "infrastructure",
+    "file": "release.md",
+    "heading": "Prepare a reviewed change for a pull request",
+    "retain": true,
+    "reason": "Release preparation, review receipts and version queue integration need the shipping engine."
+  },
+  "land-and-deploy": {
+    "domain": "infrastructure",
+    "file": "release.md",
+    "heading": "Separate landing from production rollout",
+    "retain": true,
+    "reason": "Hosted CI checks, deployment tracking and release state coordination are tool-backed."
+  },
+  "canary": {
+    "domain": "infrastructure",
+    "file": "release.md",
+    "heading": "Watch a release without changing it",
+    "retain": true,
+    "reason": "Timed browser probes and longitudinal baseline storage require the monitoring runner."
+  },
+  "captain": {
+    "domain": "agents",
+    "file": "release.md",
+    "heading": "Control a merge train by revision",
+    "retain": true,
+    "reason": "Crew coordination, train locking and slot verification require the queue service."
+  },
+  "design-consultation": {
+    "domain": "design",
+    "file": "studio.md",
+    "heading": "Define a usable visual system",
+    "retain": true,
+    "reason": "Font previews, design measurements and approved design storage need the studio adapters."
+  },
+  "design-taste": {
+    "domain": "design",
+    "file": "studio.md",
+    "heading": "Measure a reference without inventing tokens",
+    "retain": true,
+    "reason": "Browser style measurement and specimen verification require the design tools."
+  },
+  "design-shotgun": {
+    "domain": "design",
+    "file": "studio.md",
+    "heading": "Compare design alternatives on equal terms",
+    "retain": true,
+    "reason": "Variant generation, comparison boards and resumable selection depend on studio tooling."
+  },
+  "design-html": {
+    "domain": "frontend",
+    "file": "studio.md",
+    "heading": "Build the approved frame as responsive UI",
+    "retain": true,
+    "reason": "Specialized text layout, preview and render comparison need the design build tools."
+  },
+  "design-review": {
+    "domain": "design",
+    "file": "studio.md",
+    "heading": "Audit the rendered journey",
+    "retain": true,
+    "reason": "Cross-page measurement, capture and visual comparison require a browser adapter."
+  },
+  "design-motion": {
+    "domain": "media",
+    "file": "studio.md",
+    "heading": "Animate from a verified still",
+    "retain": true,
+    "reason": "Deterministic frame capture and video or image encoding require installed tools."
+  },
+  "diagram": {
+    "domain": "design",
+    "file": "studio.md",
+    "heading": "Deliver an editable diagram and consistent renders",
+    "retain": true,
+    "reason": "Editable geometry serialization and vector and raster rendering require format support."
+  },
+  "browse": {
+    "domain": "tools",
+    "file": "browser.md",
+    "heading": "Operate a browser with observable checkpoints",
+    "retain": true,
+    "reason": "Interactive session transport, page controls and capture require a browser driver."
+  },
+  "open-gstack-browser": {
+    "domain": "tools",
+    "file": "browser.md",
+    "heading": "Verify a visible browser session",
+    "retain": true,
+    "reason": "The dedicated browser launcher and side panel are native capabilities."
+  },
+  "setup-browser-cookies": {
+    "domain": "tools",
+    "file": "browser.md",
+    "heading": "Establish a scoped signed-in test session",
+    "retain": true,
+    "reason": "Authorized browser session selection and isolation require native controls."
+  },
+  "pair-agent": {
+    "domain": "tools",
+    "file": "browser.md",
+    "heading": "Bound a browser collaboration session",
+    "retain": true,
+    "reason": "Peer identity verification, session permission controls and revocation are host functions."
+  },
+  "scrape": {
+    "domain": "tools",
+    "file": "browser.md",
+    "heading": "Extract visible records without side effects",
+    "retain": true,
+    "reason": "Authenticated browser navigation and paginated extraction require a browser driver."
+  },
+  "skillify": {
+    "domain": "automation",
+    "file": "browser.md",
+    "heading": "Turn a proven extraction into a repeatable recipe",
+    "retain": true,
+    "reason": "Browser recipe compilation, fixture replay and atomic registration need the recipe host."
+  },
+  "careful": {
+    "domain": "security",
+    "file": "controls.md",
+    "heading": "Screen irreversible operations before execution",
+    "retain": true,
+    "reason": "Command interception and enforced denials require an active safety hook."
+  },
+  "freeze": {
+    "domain": "security",
+    "file": "controls.md",
+    "heading": "Constrain writes to one approved subtree",
+    "retain": true,
+    "reason": "Session scope enforcement and canonical path checks require the filesystem guard."
+  },
+  "guard": {
+    "domain": "security",
+    "file": "controls.md",
+    "heading": "Combine command and path safeguards",
+    "retain": true,
+    "reason": "Combined command and path interception cannot be enforced by prose."
+  },
+  "unfreeze": {
+    "domain": "security",
+    "file": "controls.md",
+    "heading": "Release only the requested temporary constraint",
+    "retain": true,
+    "reason": "Removing and verifying a session boundary needs the same state owner that set it."
+  },
+  "gstack-upgrade": {
+    "domain": "tools",
+    "file": "controls.md",
+    "heading": "Plan a reversible managed upgrade",
+    "retain": true,
+    "reason": "Version-channel selection, managed installation and binary checks depend on the updater."
+  },
+  "context-save": {
+    "domain": "productivity",
+    "file": "controls.md",
+    "heading": "Checkpoint unfinished work without moving it",
+    "retain": true,
+    "reason": "Persistent checkpoint indexing and retrieval require the checkpoint store."
+  },
+  "context-restore": {
+    "domain": "productivity",
+    "file": "controls.md",
+    "heading": "Resume by reconciling a checkpoint",
+    "retain": true,
+    "reason": "Checkpoint lookup and selection need the persistent store for cross-session recovery."
+  },
+  "learn": {
+    "domain": "productivity",
+    "file": "controls.md",
+    "heading": "Curate evidence-backed project lessons",
+    "retain": true,
+    "reason": "Indexed, versioned project learning records need the native storage layer."
+  },
+  "plan-tune": {
+    "domain": "productivity",
+    "file": "controls.md",
+    "heading": "Reduce avoidable questions without expanding authority",
+    "retain": true,
+    "reason": "Question history and reversible preference storage require the profile adapter."
+  },
+  "benchmark-models": {
+    "domain": "ai",
+    "file": "evidence.md",
+    "heading": "Compare models on the same task distribution",
+    "retain": true,
+    "reason": "Multi-provider dispatch, metering and blind grading rely on the benchmark harness."
+  },
+  "eval-plan": {
+    "domain": "ai",
+    "file": "evidence.md",
+    "heading": "Gate a paid evaluation with a priced pilot",
+    "retain": true,
+    "reason": "Cost reservation, pilot execution and stop enforcement require a metered runner."
+  },
+  "write-skill": {
+    "domain": "agents",
+    "file": "evidence.md",
+    "heading": "Improve a skill at the cheapest effective layer",
+    "retain": true,
+    "reason": "Generated-source drift and native size accounting need the authoring utilities."
+  },
+  "document-generate": {
+    "domain": "writing",
+    "file": "evidence.md",
+    "heading": "Write missing documentation from behavior",
+    "retain": false,
+    "reason": "A reference-first documentation set can be checked against code and examples."
+  },
+  "document-release": {
+    "domain": "writing",
+    "file": "evidence.md",
+    "heading": "Audit the documentation affected by a release",
+    "retain": false,
+    "reason": "A release coverage matrix and stale-claim search can be verified from a diff."
+  },
+  "make-pdf": {
+    "domain": "writing",
+    "file": "evidence.md",
+    "heading": "Preflight a print-ready export",
+    "retain": true,
+    "reason": "Print rendering, embedded fonts and page inspection need a PDF backend."
+  },
+  "retro": {
+    "domain": "productivity",
+    "file": "evidence.md",
+    "heading": "Reconstruct a delivery retrospective",
+    "retain": true,
+    "reason": "Cross-repository discovery, session grouping and historical metrics need the reporting adapter."
+  }
+}
