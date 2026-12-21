@@ -70,7 +70,7 @@
     "reason": "Real-boundary examples, failure proof and mutation checks replace the prose-only test design reference."
   },
   "using-git-worktrees": {
-    "domain": "build",
+    "domain": "tools",
     "file": "branches.md",
     "heading": "Establish a safe working tree",
     "retain": false,

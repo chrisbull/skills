@@ -21,6 +21,21 @@ class Release(unittest.TestCase):
                     self.assertIn(f'playbook --domain {domain} --', text)
                     self.assertLess(text.index('pack.py playbook'), text.index('pack.py sources'))
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_plain_language_discovery(self, _):
+        for query, domain, alias in [
+            ('wordmark', 'design', 'taste:brand-mark'), ('branding', 'design', 'taste:brand-mark'),
+            ('debug', 'build', 'superpowers:systematic-debugging'),
+            ('TDD', 'testing', 'superpowers:test-driven-development'),
+            ('ADR', 'architecture', 'ecc:architecture-decision-records'),
+            ('worktree', 'tools', 'superpowers:using-git-worktrees'),
+            ('install', 'tools', 'ecc:configure-ecc'),
+            ('integration tests', 'testing', 'ecc:react-testing'),
+            ('read only QA', 'testing', 'gstack:qa-only')]:
+            with self.subTest(query=query):
+                ids = [i['id'] for i in pack.playbook(query, domain)['matches']]
+                self.assertEqual(ids[:1], [alias])
+
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))

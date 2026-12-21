@@ -95,6 +95,8 @@ class Lookup(unittest.TestCase):
         pack.inspect_books({}, lambda *args: issues.append(args[1]))
         self.assertIn('untested_playbook', issues)
         self.assertIn('collection_drift', issues)
+        self.assertIn('missing_trials', issues)
+        self.assertNotIn('stale_trials', issues)
 
     def test_corrupt_and_unsafe_inputs(self):
         for k, value in [('file', '../fix.md'), ('file', 'bad.txt'), ('reason', 'excluded'), ('file', 'FIX.md'), ('domain', 'missing'),

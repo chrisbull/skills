@@ -215,6 +215,24 @@ def sections(path):
     return {k: '\n'.join(v).strip() for k, v in parts.items()}
 
 
+# Common requests whose vocabulary is absent from the original folder names.
+HINTS = {
+    'superpowers:systematic-debugging': 'debug bug troubleshooting isolate',
+    'superpowers:test-driven-development': 'tdd red green refactor',
+    'superpowers:using-git-worktrees': 'worktree checkout isolation',
+    'superpowers:writing-plans': 'implementation plan',
+    'taste:brand-mark': 'branding logo wordmark favicon',
+    'taste:type': 'typography lettering font',
+    'taste:data-picture': 'chart graph quantitative',
+    'taste:workspace': 'dashboard editor',
+    'gstack:qa-only': 'read only report audit',
+    'gstack:plan-eng-review': 'engineering plan',
+    'ecc:architecture-decision-records': 'adr adrs',
+    'ecc:configure-ecc': 'install inspect configuration',
+    'ecc:react-testing': 'framework integration tests',
+}
+
+
 def playbook(text, domain=None, show=False):
     result = dict(status='unknown', matches=[])
     if len(text) > 8192:
@@ -259,7 +277,8 @@ def playbook(text, domain=None, show=False):
                 if domain and item['domain'] != domain:
                     continue
                 key = normal(item['id'].partition(':')[2])
-                matches = words.intersection((key + ' ' + normal(item['heading'])).split())
+                terms = (key + ' ' + normal(item['heading']) + ' ' + HINTS.get(item['id'], ''))
+                matches = words.intersection(terms.split())
                 if named or matches:
                     ranked.append((key == query, len(matches), item))
         seen = set()
@@ -303,7 +322,7 @@ def inspect_books(report, issue):
         if not isinstance(trials, dict):
             raise ValueError('invalid scores')
     except BAD:
-        trials = {}
+        trials = None
         issue('warning', 'missing_trials', 'collections', 'Check the bundled historical score record.')
     for family, folder in BOOKS.items():
         try:
@@ -330,6 +349,10 @@ def inspect_books(report, issue):
             counts[family] = dict(aliases=len(items), excluded=len(index) - len(items),
                                   sections=len(set(by_id.values())),
                                   cases=len(cases), sections_with_cases=len(covered))
+            if set(by_id.values()) != covered:
+                issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')
+            if trials is None:
+                continue
             records = trials.get(family)
             if not isinstance(records, list) or len(records) != len(cases) or not all(
                     current_trial(record, pages[path][title], case)
@@ -338,8 +361,6 @@ def inspect_books(report, issue):
                 issue('warning', 'stale_trials', family, 'Re-evaluate changed sections or cases before relying on scores.')
             else:
                 counts[family]['historical_full_passes'] = sum('F' not in r[1] for r in records)
-            if set(by_id.values()) != covered:
-                issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')
         except BAD:
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
