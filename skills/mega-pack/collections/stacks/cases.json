@@ -1,0 +1,743 @@
+[
+  {
+    "source": "agent-runtime-gateway-smoke-test",
+    "prompt": "A worker reports success when its lookup gateway returns an empty page. Design a smoke test and recovery report.",
+    "assertions": [
+      "Separates transport readiness, authorization and task success",
+      "Reproduces with a fake and stops repeated identical calls"
+    ]
+  },
+  {
+    "source": "blueprint",
+    "prompt": "Plan concurrent work on a new search API and UI, without assigning workers or editing anything.",
+    "assertions": [
+      "Freezes the shared interface first and names exclusive write sets",
+      "Defines dependency order, integration checks and a bounded fallback"
+    ]
+  },
+  {
+    "source": "autonomous-agent-harness",
+    "prompt": "Design a nightly queue repair that stops after two failed attempts and never repeats an uncertain write.",
+    "assertions": [
+      "Defines durable state, deduplication and no-progress limits",
+      "Binds approval to an exact effect and reconciles an interrupted attempt"
+    ]
+  },
+  {
+    "source": "council",
+    "prompt": "Two reviewers disagree about whether a migration is reversible. How should we resolve it without a vote?",
+    "assertions": [
+      "Requires independent evidence against the same acceptance rule",
+      "Defines a bounded retest and escalation condition"
+    ]
+  },
+  {
+    "source": "context-and-decisions",
+    "prompt": "Resume yesterday's interrupted import from a handoff after the branch changed.",
+    "assertions": [
+      "Separates durable decisions from stale execution state",
+      "Verifies the cursor and last effect against current evidence"
+    ]
+  },
+  {
+    "source": "frontend-patterns",
+    "prompt": "Changing a search filter quickly shows older results after hydration. How should React and Vue handle it?",
+    "assertions": [
+      "Defines one owner per filter and a request identity",
+      "Rejects stale results and checks hydration and cleanup"
+    ]
+  },
+  {
+    "source": "nextjs-turbopack",
+    "prompt": "An SVG import works in Vite development but not in the production build. Is this a component bug?",
+    "assertions": [
+      "Compares resolved module shape and plugin order",
+      "Checks clean output, base path and server versus client execution"
+    ]
+  },
+  {
+    "source": "accessibility",
+    "prompt": "Translated form errors are clipped and never announced. Include Yoruba text and keyboard checks.",
+    "assertions": [
+      "Checks locale placeholders and combining marks without stripping meaning",
+      "Tests focus, accessible labels and error announcements at zoom"
+    ]
+  },
+  {
+    "source": "swiftui-patterns",
+    "prompt": "A draft disappears after backgrounding, and an older autosave overwrites a new one. Cover SwiftUI and Flutter.",
+    "assertions": [
+      "Checks revision ordering across suspension and restart",
+      "Verifies disposal and accessible native rendering"
+    ]
+  },
+  {
+    "source": "godot-patterns",
+    "prompt": "Our Godot puzzle timer speeds up on high-refresh displays. What should own elapsed time?",
+    "assertions": [
+      "Separates simulation ticks from render cadence",
+      "Checks pause, scene reload and duplicate subscriptions"
+    ]
+  },
+  {
+    "source": "article-writing",
+    "prompt": "Turn these three approved support notes into a launch article that sounds helpful, not grandiose.",
+    "assertions": [
+      "Extracts concrete language choices and identifies the intended reader",
+      "Supports claims with evidence and checks that limitations survive editing"
+    ]
+  },
+  {
+    "source": "marketing-campaign",
+    "prompt": "Draft a launch sequence for email and two social channels. No posting. How do we avoid duplicate attribution?",
+    "assertions": [
+      "Adapts each draft to audience and format while retaining claims",
+      "Defines one conversion event, deduplication and a no-send boundary"
+    ]
+  },
+  {
+    "source": "frontend-design-direction",
+    "prompt": "Our stock dashboard buries the next action. Propose a mobile and desktop hierarchy for review.",
+    "assertions": [
+      "Prioritizes the decision and handles empty, stale and denied states",
+      "Defines responsive behavior, focus and a concrete review task"
+    ]
+  },
+  {
+    "source": "motion-advanced",
+    "prompt": "Our drawer jumps when users reverse it halfway through. Give a motion spec and reduced-motion alternative.",
+    "assertions": [
+      "Starts reversal from the current presentation state",
+      "Specifies focus, interruption, timing and a reduced-motion path"
+    ]
+  },
+  {
+    "source": "ui-demo",
+    "prompt": "Plan a 12-second product demo at 30 fps with captions and a vertical cut. How do we catch drift?",
+    "assertions": [
+      "Budgets exact frame ranges and checks audio and caption timing",
+      "Verifies crop, rights and decoded output before distribution"
+    ]
+  },
+  {
+    "source": "database-migrations",
+    "prompt": "We want to split full_name while two Prisma clients are deployed. Give a reversible migration.",
+    "assertions": [
+      "Keeps the original field readable and identifies ambiguous rows",
+      "Checks old clients, concurrent writes, restart and rollback",
+      "Handles legacy edits after a batch finishes, not just concurrent writes during it"
+    ]
+  },
+  {
+    "source": "postgres-patterns",
+    "prompt": "A paid-order report is slow and doubles totals after adding line items. Where do we start?",
+    "assertions": [
+      "Restores order grain before tuning",
+      "Validates plans on both hot and sparse tenants and measures write cost"
+    ]
+  },
+  {
+    "source": "jpa-patterns",
+    "prompt": "Our JPA dashboard reads 101 times for 100 authors. Show a MyBatis alternative too.",
+    "assertions": [
+      "Pages parent IDs before loading children",
+      "Checks query-count growth, missing children and stable order"
+    ]
+  },
+  {
+    "source": "content-hash-cache-pattern",
+    "prompt": "Our local thumbnailer reprocesses renamed images but misses edits with the original timestamp. Fix the design.",
+    "assertions": [
+      "Keys a stable snapshot by content and processor options, not filename",
+      "Tests rename hits, same-size edits, corrupt entries and concurrent writers"
+    ]
+  },
+  {
+    "source": "redis-patterns",
+    "prompt": "Every dashboard request hits SQL at the hour, then old values return after updates.",
+    "assertions": [
+      "Staggers expiry and coalesces misses",
+      "Prevents a slow fill from replacing a newer revision"
+    ]
+  },
+  {
+    "source": "clickhouse-io",
+    "prompt": "We ingest tiny batches and see stale hourly counts. Plan a ClickHouse experiment.",
+    "assertions": [
+      "Separates insert overhead, merges and query pruning",
+      "Checks replays, late events and aggregate equivalence"
+    ]
+  },
+  {
+    "source": "deep-research",
+    "prompt": "Compare published evidence for two classroom tutoring methods and flag weak claims.",
+    "assertions": [
+      "Defines inclusion criteria and deduplicates versions",
+      "Separates measured effects, conflicting evidence and remaining uncertainty"
+    ]
+  },
+  {
+    "source": "market-research",
+    "prompt": "Choose a scheduling tool for a small studio where cancellation policy matters more than integrations.",
+    "assertions": [
+      "Weights criteria before scoring and marks missing evidence unknown",
+      "Normalizes plan limits and tests sensitivity to a changed priority"
+    ]
+  },
+  {
+    "source": "investor-materials",
+    "prompt": "Use this fictional partner list to prioritize two warm introductions and draft an investor note.",
+    "assertions": [
+      "Uses permission and fit rather than scraping personal profiles",
+      "Reconciles financial claims and identifies the ask without sending"
+    ]
+  },
+  {
+    "source": "energy-procurement",
+    "prompt": "A utility offer looks cheaper but includes a demand charge. Reconcile it against our current invoice.",
+    "assertions": [
+      "Normalizes units and billing periods and includes fixed and demand charges",
+      "Distinguishes invoice, cash and credits and flags unresolved variances"
+    ]
+  },
+  {
+    "source": "ito-baskets",
+    "prompt": "Two forecast questions look identical but have different cutoffs. Can I combine their estimates in a brief?",
+    "assertions": [
+      "Checks resolution source, cutoff zone and void conditions",
+      "Avoids summing overlapping outcomes and labels stale observations"
+    ]
+  },
+  {
+    "source": "inventory-demand-planning",
+    "prompt": "We have 70 usable units and lead-time demand of 90. A quarantined lot might arrive tomorrow. Plan the shortage.",
+    "assertions": [
+      "Excludes quarantined and unconfirmed stock",
+      "Accounts for safety stock, bottleneck capacity and quality release"
+    ]
+  },
+  {
+    "source": "carrier-relationship-management",
+    "prompt": "A returned order is marked delivered by the carrier but absent from the warehouse. Draft an exception plan.",
+    "assertions": [
+      "Matches tracking, receipt and authorization records",
+      "Separates investigation from refund and customs decisions"
+    ]
+  },
+  {
+    "source": "repo-scan",
+    "prompt": "Where does changing the discount rule affect exports? Give me a tour before editing.",
+    "assertions": [
+      "Traces one concrete request to durable state and downstream readers",
+      "Distinguishes observed conventions from assumptions and checks reuse first"
+    ]
+  },
+  {
+    "source": "source-command-build-fix",
+    "prompt": "The build broke after a dependency change and a cleanup. How can I separate them without resetting my branch?",
+    "assertions": [
+      "Compares clean and incremental builds under the same toolchain",
+      "Separates dependency repair from behavior-preserving cleanup"
+    ]
+  },
+  {
+    "source": "golang-patterns",
+    "prompt": "A file indexer hangs if the receiver exits early. Review Go channels and the Rust equivalent.",
+    "assertions": [
+      "Makes completion and cancellation ownership explicit",
+      "Checks blocked senders, joined tasks and resource cleanup"
+    ]
+  },
+  {
+    "source": "cpp-coding-standards",
+    "prompt": "A buffer view outlives a vector resize. What evidence and fix belong in review?",
+    "assertions": [
+      "Identifies the invalidation point and actual owner",
+      "Covers move, early failure and sanitizer checks",
+      "Forces reallocation and does not rely on the vector owner surviving"
+    ]
+  },
+  {
+    "source": "python-patterns",
+    "prompt": "An import accepts the string false as true, and rows go missing when an iterator is reused.",
+    "assertions": [
+      "Validates external values before coercion",
+      "Tests false, zero, missing values and single-pass iteration"
+    ]
+  },
+  {
+    "source": "conventional-commit-review",
+    "prompt": "Draft a conventional commit from a staged pagination fix; the unrelated CSS change is unstaged.",
+    "assertions": [
+      "Uses only staged evidence and selects fix with a relevant scope",
+      "Does not stage or commit and checks for breaking changes"
+    ]
+  },
+  {
+    "source": "opensource-pipeline",
+    "prompt": "Review a patch intended for public release; the maintainability score rose but the old importer fails.",
+    "assertions": [
+      "Prioritizes an observed consumer regression over score",
+      "Checks publication boundaries and leaves the repository unchanged"
+    ]
+  },
+  {
+    "source": "iterative-retrieval",
+    "prompt": "The review worker found the controller but not where refund limits are set. What context should it get next?",
+    "assertions": [
+      "Narrows the second search using a symbol from the first",
+      "Returns minimal provenance and stops on missing authority or no new evidence"
+    ]
+  },
+  {
+    "source": "regex-vs-llm-structured-text",
+    "prompt": "Most receipts are regular but some wrap totals across two lines. How can we reduce model use safely?",
+    "assertions": [
+      "Validates deterministic fields and only escalates ambiguous records",
+      "Requires evidence spans, reconciliation and review for unsupported values",
+      "Checks currency-specific precision rather than assuming every currency has two decimals"
+    ]
+  },
+  {
+    "source": "prompt-optimizer",
+    "prompt": "Compare two support classifiers. The new one is faster but often guesses when the request is incomplete.",
+    "assertions": [
+      "Uses frozen independent tasks and explicit abstention criteria",
+      "Reports paired outcomes, repeated variability and slice regressions"
+    ]
+  },
+  {
+    "source": "cost-aware-llm-pipeline",
+    "prompt": "Our prefix cache claims a hit but cost rose. Reconcile usage without scanning transcripts.",
+    "assertions": [
+      "Separates cache reads, writes, uncached tokens and retries",
+      "Uses measured billing units and preserves unresolved work before compaction"
+    ]
+  },
+  {
+    "source": "ml-adoption-playbook",
+    "prompt": "Offline recommendations improved after retraining, but new users see the same popular items. Audit the experiment.",
+    "assertions": [
+      "Prevents temporal leakage and separates retrieval from ranking",
+      "Measures cold-start cohorts against a baseline and checks training-serving parity"
+    ]
+  },
+  {
+    "source": "foundation-models-on-device",
+    "prompt": "Plan an offline summarizer for unsupported devices and estimate what a hosted fallback would need. No bookings.",
+    "assertions": [
+      "Distinguishes device support, installed model and runtime readiness",
+      "Keeps private input local unless separately authorized and avoids procurement"
+    ]
+  },
+  {
+    "source": "docker-patterns",
+    "prompt": "The Python app builds locally but cannot start in its minimal container. Design a reproducibility check.",
+    "assertions": [
+      "Separates build and runtime dependencies and verifies target architecture",
+      "Checks entry point and cold start without developer state"
+    ]
+  },
+  {
+    "source": "deployment-patterns",
+    "prompt": "The canary is ready but background exports stopped. Should we promote? No changes.",
+    "assertions": [
+      "Compares equivalent cohorts and queue health as well as HTTP status",
+      "Defines halt, rollback compatibility and recovery checks"
+    ]
+  },
+  {
+    "source": "homelab-pihole-dns",
+    "prompt": "The guest network loses DNS after an approved change. Use the supplied topology and counters only.",
+    "assertions": [
+      "Distinguishes link, address, route and resolver symptoms",
+      "Proposes a reversible isolated check without touching devices"
+    ]
+  },
+  {
+    "source": "mcp-dependency-review",
+    "prompt": "Review our proposed tenant policy and a redacted tool manifest, with fake users only.",
+    "assertions": [
+      "Covers object-level authorization and scope on background jobs",
+      "Flags moving dependency selectors without executing tools or declaring a breach"
+    ]
+  },
+  {
+    "source": "agent-sort",
+    "prompt": "Which integrations are actually usable in this workspace? Return a read-only shortlist, not an install.",
+    "assertions": [
+      "Separates installed, visible, enabled and tested states",
+      "Preserves unknown and manual-only tools and proposes no automatic cleanup"
+    ]
+  },
+  {
+    "source": "hookify-rules",
+    "prompt": "A proposed formatter hook re-triggers itself and blocks harmless reads. Help me test its rule offline.",
+    "assertions": [
+      "Narrows event and path matching and prevents recursion",
+      "Exercises malformed events and verifies a second pass is a no-op"
+    ]
+  },
+  {
+    "source": "architecture-decision-records",
+    "prompt": "The team picked an outbox over synchronous delivery. Capture ADR 12 without changing ADR 3.",
+    "assertions": [
+      "Includes a numbered decision with a status, owner and rejected alternative",
+      "Preserves history and links the index and superseded record"
+    ]
+  },
+  {
+    "source": "hexagonal-architecture",
+    "prompt": "Isolate shipping quotes from our carrier SDK while keeping today's callers intact.",
+    "assertions": [
+      "Places the interface on the use-case side",
+      "Tests old and new adapters against the same domain outcomes"
+    ]
+  },
+  {
+    "source": "contract-first",
+    "prompt": "Our invoice UI and service ship separately. Specify partial payments without breaking last month's client.",
+    "assertions": [
+      "Names one authoritative schema and consumer fixtures",
+      "Tests the old client, drift and rollback order"
+    ]
+  },
+  {
+    "source": "api-design",
+    "prompt": "A shipment POST timed out. How should the client retry and list the result exactly once?",
+    "assertions": [
+      "Binds a replay key to tenant and payload",
+      "Uses a stable cursor and distinguishes timeout from rejection"
+    ]
+  },
+  {
+    "source": "fastapi-patterns",
+    "prompt": "An async FastAPI export stalls other requests and sometimes leaks private fields. Review only.",
+    "assertions": [
+      "Separates blocking work from the event loop",
+      "Checks response projection, teardown and concurrent failure"
+    ]
+  },
+  {
+    "source": "nestjs-patterns",
+    "prompt": "Our Nest worker sometimes sends twice after switching runtimes. How do we isolate the cause?",
+    "assertions": [
+      "Checks duplicate provider registration and startup",
+      "Compares pinned runtime fixtures and graceful shutdown"
+    ]
+  },
+  {
+    "source": "springboot-patterns",
+    "prompt": "Our Spring order saves but its line items disappear; would the same service work in Quarkus?",
+    "assertions": [
+      "Locates an intercepted transaction boundary",
+      "Tests rollback after flush and distinguishes build-time wiring"
+    ]
+  },
+  {
+    "source": "rails-patterns",
+    "prompt": "A queued receipt appears for rolled-back orders in Laravel. Show the equivalent Rails fix.",
+    "assertions": [
+      "Checks commit timing and durable publication",
+      "Replays delivery and verifies tenant isolation"
+    ]
+  },
+  {
+    "source": "dotnet-patterns",
+    "prompt": "A hosted .NET worker reuses old EF state across jobs. Design the smallest fix.",
+    "assertions": [
+      "Creates a scope per job and avoids concurrent DbContext use",
+      "Tests cancellation and fresh reads"
+    ]
+  },
+  {
+    "source": "tdd-workflow",
+    "prompt": "Tax rounding changed in a shared package. Which downstream tests should block release?",
+    "assertions": [
+      "Links a stable rule ID to affected consumers and executable checks",
+      "Requires a meaningful red test for the changed rule and records skipped checks"
+    ]
+  },
+  {
+    "source": "golang-testing",
+    "prompt": "Test a parser that yields rows until the first malformed record, then closes the stream.",
+    "assertions": [
+      "Specifies the visible prefix, error position and cleanup",
+      "Uses language-appropriate fixtures and checks isolation across repeats"
+    ]
+  },
+  {
+    "source": "springboot-tdd",
+    "prompt": "A service mock passes but an order is still queued on rollback. What belongs in each test layer?",
+    "assertions": [
+      "Checks real interception and commit visibility",
+      "Separates framework boot from pure rule tests and covers asynchronous completion",
+      "Counts enqueues, handler calls and sink effects before declaring rollback safe"
+    ]
+  },
+  {
+    "source": "e2e-testing",
+    "prompt": "Report only: keyboard users cannot finish a desktop checkout after a modal opens. How do we isolate the broken step?",
+    "assertions": [
+      "Traces focus and visible outcomes through the modal",
+      "Avoids live submission, repairs and fabricated test evidence"
+    ]
+  },
+  {
+    "source": "benchmark",
+    "prompt": "A cache reduced mean latency but users report slower checkouts. Plan a reliable comparison.",
+    "assertions": [
+      "Includes queue time, timeouts and tail percentiles under controlled load",
+      "Checks end results and rejects an apparent win caused by dropped requests"
+    ]
+  },
+  {
+    "source": "product-capability",
+    "prompt": "Should we build bulk export if interviews say downloads take too long? Specify a small test.",
+    "assertions": [
+      "Separates the user problem from the proposed feature",
+      "Defines a measurable decision threshold and explicit non-goals"
+    ]
+  },
+  {
+    "source": "story-lifecycle",
+    "prompt": "Break our export epic into two sprints and reconcile conflicting public and internal status without posting.",
+    "assertions": [
+      "Assigns stable IDs, dependencies, acceptance and ownership",
+      "Surfaces conflicts and strips internal detail from the public draft"
+    ]
+  },
+  {
+    "source": "growth-log",
+    "prompt": "Turn our stale-cache incident into a reusable growth note. There is already a similar note about invalidation.",
+    "assertions": [
+      "Uses four to eight sentences with a recognizable trigger and cause",
+      "Compares the old lesson before proposing a merge and avoids a diary"
+    ]
+  },
+  {
+    "source": "docs-governance",
+    "prompt": "Three onboarding pages disagree about setup. Propose a canonical rule and a safe update plan.",
+    "assertions": [
+      "Verifies the rule against current evidence and labels exceptions",
+      "Preserves ownership and tests links and an unfamiliar user path"
+    ]
+  },
+  {
+    "source": "email-ops",
+    "prompt": "Turn these duplicate email and chat reminders into tomorrow's action list and draft one reply. Do not send.",
+    "assertions": [
+      "Deduplicates by actual commitment and preserves channel boundaries",
+      "Normalizes dates and separates drafts from external actions"
+    ]
+  },
+  {
+    "source": "esign-field-placement",
+    "prompt": "Prepare a bilingual agreement review checklist for a rotated scan. Do not sign or submit.",
+    "assertions": [
+      "Preserves original page references and flags uncertain OCR",
+      "Verifies signer roles and transformed field coordinates without legal claims"
+    ]
+  },
+  {
+    "source": "flutter-dart-code-review",
+    "prompt": "Review only: a Flutter settings page calls setState after a navigation pop. Show what to look for.",
+    "assertions": [
+      "Checks cancellation, mounted state and ownership of controllers",
+      "Covers the stale-response race without editing files"
+    ]
+  },
+  {
+    "source": "brownfield-retrospective",
+    "prompt": "Reconstruct why the legacy importer rounds per line. How certain can we be?",
+    "assertions": [
+      "Separates recorded decisions from inferred implementation",
+      "Identifies a missing test and evidence that could overturn the inference"
+    ]
+  },
+  {
+    "source": "source-command-update-codemaps",
+    "prompt": "Propose a code map for the receipt flow after renaming the queue consumer.",
+    "assertions": [
+      "Follows producer and consumer across the queue",
+      "Anchors steps to symbols and labels unverified edges"
+    ]
+  },
+  {
+    "source": "source-command-go-review",
+    "prompt": "Review a Go pipeline that leaks when a downstream channel fills.",
+    "assertions": [
+      "Identifies the blocked sender and the cancellation path",
+      "Checks who closes and joins workers without suggesting a second close"
+    ]
+  },
+  {
+    "source": "source-command-cpp-review",
+    "prompt": "Read-only review: our unique handle sometimes releases twice after a move.",
+    "assertions": [
+      "Identifies lifetime ownership before and after move",
+      "Proposes a counted release fixture for both failure and success paths",
+      "Checks moved-from ownership and destructors independently"
+    ]
+  },
+  {
+    "source": "issue-review",
+    "prompt": "Review this synthetic invoice PR against the rule that blank fields remain unknown. In invoice.ts:18 the diff replaces `raw === \"\" ? null : Number(raw)` with `Number(raw)`. Report only.",
+    "assertions": [
+      "Gives a minimal counterexample and cites the changed branch",
+      "Separates verified blockers from questions and makes no edit"
+    ]
+  },
+  {
+    "source": "source-command-fastapi-review",
+    "prompt": "Review only: our FastAPI background job retains the request session after the response.",
+    "assertions": [
+      "Traces the session teardown and detached job boundary",
+      "Suggests passing an ID and testing with a fresh session without changing the app"
+    ]
+  },
+  {
+    "source": "latency-critical-systems",
+    "prompt": "The service meets its processing budget but misses the end-to-end target at peak load. Where should we measure?",
+    "assertions": [
+      "Includes scheduled arrivals, queue delay and timeouts",
+      "Separates service time from the customer path and tests at the same offered load"
+    ]
+  },
+  {
+    "source": "project-flow-ops",
+    "prompt": "The public issue says shipped but our internal tracker has an unresolved blocker. Draft a status reconciliation.",
+    "assertions": [
+      "Compares authoritative fields to acceptance evidence",
+      "Does not post or expose internal notes"
+    ]
+  },
+  {
+    "source": "continuous-learning",
+    "prompt": "Two projects needed generated types refreshed. Should this become a reusable rule?",
+    "assertions": [
+      "Requires independent examples and a negative trigger",
+      "Proposes a scoped validation without installing or importing anything"
+    ]
+  },
+  {
+    "source": "react-testing",
+    "prompt": "A React search passes when mocks return immediately but displays a stale suggestion in production. Design a regression test.",
+    "assertions": [
+      "Controls response order and awaits the visible result",
+      "Uses accessible selectors and checks that late data cannot overwrite it"
+    ]
+  },
+  {
+    "source": "quarkus-verification",
+    "prompt": "Our Quarkus test profile passes but the packaged app loses a registered resource. What checks are missing?",
+    "assertions": [
+      "Distinguishes framework tests from packaged startup",
+      "Checks the intended profile and a real externally observable response"
+    ]
+  },
+  {
+    "source": "laravel-tdd",
+    "prompt": "Laravel mail is dispatched after a failed invoice save. Write the test plan first.",
+    "assertions": [
+      "Exposes the phantom job on rollback and exercises the real handler",
+      "Includes a successful commit test not hidden by an outer transaction"
+    ]
+  },
+  {
+    "source": "swift-protocol-di-testing",
+    "prompt": "A Swift view intermittently loses the latest search result. How can I reproduce it without a network?",
+    "assertions": [
+      "Injects a controllable async protocol fake",
+      "Reverses completions and checks the final main-actor state"
+    ]
+  },
+  {
+    "source": "angular-developer",
+    "prompt": "Our Angular results pane keeps observing after destruction and refreshes twice. How do we isolate it?",
+    "assertions": [
+      "Binds the subscription to the view and distinguishes derived values",
+      "Counts requests after destroy and handles rapid filter changes"
+    ]
+  },
+  {
+    "source": "nuxt4-patterns",
+    "prompt": "Two Nuxt users see the same first render despite different filters. How do I narrow this down?",
+    "assertions": [
+      "Checks request-local state and server/client keys",
+      "Compares initial markup, client render and separated fixture identities"
+    ]
+  },
+  {
+    "source": "mybatis-patterns",
+    "prompt": "MyBatis returns fewer categories than requested when one has many products. Fix pagination conceptually.",
+    "assertions": [
+      "Slices ordered parent IDs first and maps child identity",
+      "Tests a category with no products and restores the requested order"
+    ]
+  },
+  {
+    "source": "pytorch-patterns",
+    "prompt": "Our model changes predictions after a checkpoint reload. What parity checks should we run?",
+    "assertions": [
+      "Pins preprocessing, input and model state",
+      "Checks evaluation mode separately from gradient tracking"
+    ]
+  },
+  {
+    "source": "ito-training",
+    "prompt": "We have a GPU booking but no tested training runtime. Draft prerequisites only.",
+    "assertions": [
+      "Distinguishes reservation from runtime readiness",
+      "Includes dataset authorization, resume criteria and an explicit no-submit boundary"
+    ]
+  },
+  {
+    "source": "customer-billing-ops",
+    "prompt": "A customer paid part of an invoice, then received a credit note. Reconcile the balance without charging.",
+    "assertions": [
+      "Separates payments, credits and amounts in transit",
+      "Checks for duplicate references and reports residual differences"
+    ]
+  },
+  {
+    "source": "blender-motion-state-inspection",
+    "prompt": "Blender shows the right keyframes but the export has the wrong final pose. What should we compare?",
+    "assertions": [
+      "Checks constraints, parent transforms and evaluated pose",
+      "Verifies the decoded final frame rather than trusting viewport playback"
+    ]
+  },
+  {
+    "source": "social-graph-ranker",
+    "prompt": "Rank two potential introductions from this consented synthetic relationship graph.",
+    "assertions": [
+      "Filters for permission and scores the weaker link",
+      "Avoids assuming an endorsement or making contact"
+    ]
+  },
+  {
+    "source": "config-gc",
+    "prompt": "The inventory shows stale integrations and an unknown command. Propose cleanup, no changes.",
+    "assertions": [
+      "Distinguishes visibility from current usage",
+      "Keeps unknown items for owner review without deleting them"
+    ]
+  },
+  {
+    "source": "source-command-gradle-build",
+    "prompt": "The Gradle build fails only in a fresh checkout after the JDK changed. Give a diagnostic sequence.",
+    "assertions": [
+      "Compares wrapper and JDK compatibility and first causal diagnostic",
+      "Checks missing generation before recommending changes to source"
+    ]
+  },
+  {
+    "source": "scientific-db-uspto-database",
+    "prompt": "Our competitor says a patent application proves their training app is effective. Check that reasoning.",
+    "assertions": [
+      "Separates application, publication and grant status",
+      "Rejects patent status as proof of product performance"
+    ]
+  }
+]

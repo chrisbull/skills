@@ -1,0 +1,2452 @@
+{
+  "accessibility": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Make controls and translations operable",
+    "retain": true,
+    "reason": "Platform audit references and language-specific test corpora"
+  },
+  "agent-architecture-audit": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "agent-eval": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Test prompts as versioned interfaces",
+    "retain": true,
+    "reason": "Provider harnesses, task specifications and grading utilities"
+  },
+  "agent-harness-construction": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "agent-introspection-debugging": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "agent-payment-x402": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "agent-runtime-gateway-smoke-test": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "agent-security-hardening": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "agent-self-evaluation": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Test prompts as versioned interfaces",
+    "retain": true,
+    "reason": "Bundled specialist assets: agent self evaluation"
+  },
+  "agent-sort": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "agentic-engineering": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "agentic-os": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Host memory stores, persona formats, session commands and migrations"
+  },
+  "ai-first-engineering": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "ai-regression-testing": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Test prompts as versioned interfaces",
+    "retain": true,
+    "reason": "Provider harnesses, task specifications and grading utilities"
+  },
+  "android-clean-architecture": {
+    "domain": "architecture",
+    "file": "services.md",
+    "heading": "Cut a port without rewriting the service",
+    "retain": true,
+    "reason": "Framework layouts and module-specific ownership rules"
+  },
+  "angular-developer": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Bundled specialist assets: angular developer"
+  },
+  "api-connector-builder": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Design reads and replayable writes",
+    "retain": true,
+    "reason": "Provider-specific adapters, error libraries and transport settings"
+  },
+  "api-design": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Design reads and replayable writes",
+    "retain": true,
+    "reason": "Provider-specific adapters, error libraries and transport settings"
+  },
+  "architecture-decision-records": {
+    "domain": "architecture",
+    "file": "services.md",
+    "heading": "Record an architectural choice",
+    "retain": false,
+    "reason": "Numbered decision, alternative costs, index and supersession are covered without external tooling."
+  },
+  "article-writing": {
+    "domain": "writing",
+    "file": "creative.md",
+    "heading": "Translate brand evidence into useful prose",
+    "retain": true,
+    "reason": "Brand interviews, voice examples and editorial templates"
+  },
+  "automation-audit-ops": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "autonomous-agent-harness": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "autonomous-loops": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "backend-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Design reads and replayable writes",
+    "retain": true,
+    "reason": "Provider-specific adapters, error libraries and transport settings"
+  },
+  "benchmark": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Measure feedback and serving latency",
+    "retain": true,
+    "reason": "Benchmark harnesses, collection scripts and score histories"
+  },
+  "benchmark-methodology": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Compare markets and competitors fairly",
+    "retain": true,
+    "reason": "Industry scoring rubrics, research templates and competitor profiles"
+  },
+  "benchmark-optimization-loop": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Measure feedback and serving latency",
+    "retain": true,
+    "reason": "Bundled specialist assets: benchmark optimization loop"
+  },
+  "bengali-nlp": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Train and evaluate without target leakage",
+    "retain": true,
+    "reason": "Training frameworks, language datasets and ranking implementations"
+  },
+  "blender-motion-state-inspection": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Rendering engines, scene inspection, caption and distribution tooling"
+  },
+  "blueprint": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "brand-discovery": {
+    "domain": "writing",
+    "file": "creative.md",
+    "heading": "Translate brand evidence into useful prose",
+    "retain": true,
+    "reason": "Bundled specialist assets: brand discovery"
+  },
+  "brand-voice": {
+    "domain": "writing",
+    "file": "creative.md",
+    "heading": "Translate brand evidence into useful prose",
+    "retain": true,
+    "reason": "Bundled specialist assets: brand voice"
+  },
+  "brownfield-retrospective": {
+    "domain": "architecture",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Retrospective evidence rubric"
+  },
+  "browser-qa": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Reproduce a broken browser or desktop journey",
+    "retain": true,
+    "reason": "Browser and desktop driver selectors, traces and platform controls"
+  },
+  "bun-runtime": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Compose Node and Nest services",
+    "retain": true,
+    "reason": "Runtime-specific loader, lifecycle and provider APIs"
+  },
+  "canary-watch": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "carrier-relationship-management": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Resolve a shipment or return exception",
+    "retain": true,
+    "reason": "Carrier procedures, trade documents and return systems"
+  },
+  "change-impact": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "cisco-ios-patterns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "ck": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Bundled specialist assets: ck"
+  },
+  "click-path-audit": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Reproduce a broken browser or desktop journey",
+    "retain": true,
+    "reason": "Browser and desktop driver selectors, traces and platform controls"
+  },
+  "clickhouse-io": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Size ClickHouse ingestion and analytical reads",
+    "retain": true,
+    "reason": "Storage-engine settings and workload-specific accelerator choices"
+  },
+  "code-tour": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "codebase-onboarding": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "codehealth-mcp": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Repository-specific review rubrics and scoring integrations"
+  },
+  "coding-standards": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "competitive-platform-analysis": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Compare markets and competitors fairly",
+    "retain": true,
+    "reason": "Industry scoring rubrics, research templates and competitor profiles"
+  },
+  "competitive-report-structure": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Compare markets and competitors fairly",
+    "retain": true,
+    "reason": "Industry scoring rubrics, research templates and competitor profiles"
+  },
+  "compose-multiplatform-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "config-gc": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "config-health": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "configure-ecc": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "connections-optimizer": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Prepare investor materials and a consent-based introduction",
+    "retain": true,
+    "reason": "Contact graph tooling, document templates and channel-specific conventions"
+  },
+  "content-engine": {
+    "domain": "writing",
+    "file": "creative.md",
+    "heading": "Translate brand evidence into useful prose",
+    "retain": true,
+    "reason": "Brand interviews, voice examples and editorial templates"
+  },
+  "content-hash-cache-pattern": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Build a path-independent file cache",
+    "retain": false,
+    "reason": "Immutable content keys, service wrapper, file publication and invalidation replace the standalone pattern."
+  },
+  "context-and-decisions": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Bundled specialist assets: context and decisions"
+  },
+  "context-budget": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "continuous-agent-loop": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "continuous-learning": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Bundled specialist assets: continuous learning"
+  },
+  "continuous-learning-v2": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Bundled specialist assets: continuous learning v2"
+  },
+  "contract-first": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Freeze a consumer contract before parallel work",
+    "retain": false,
+    "reason": "Single versioned schema, generated client, provider verification and compatibility gate replace the duplicate."
+  },
+  "conventional-commit-review": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Draft a commit from the index",
+    "retain": false,
+    "reason": "Staged-only scope, type, subject, breaking change and split checks covered in a read-only draft."
+  },
+  "cost-aware-llm-pipeline": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "cost-tracking": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "council": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Reconcile independent evaluations",
+    "retain": true,
+    "reason": "Reviewer protocols, consensus formats and persistence conventions"
+  },
+  "council-multi-model": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Reconcile independent evaluations",
+    "retain": true,
+    "reason": "Bundled specialist assets: council multi model"
+  },
+  "counterparty-channel-discipline": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Triage messages into a private action list",
+    "retain": true,
+    "reason": "Bundled specialist assets: counterparty channel discipline"
+  },
+  "cpp-coding-standards": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Make C++ resource ownership observable",
+    "retain": true,
+    "reason": "Language standard variants and migration recipes"
+  },
+  "cpp-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "crosspost": {
+    "domain": "business",
+    "file": "creative.md",
+    "heading": "Adapt a campaign without accidental publishing",
+    "retain": true,
+    "reason": "Channel APIs, post schedules and publishing integrations"
+  },
+  "csharp-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "customer-billing-ops": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Reconcile invoices and procurement offers",
+    "retain": true,
+    "reason": "Invoice systems, tariff structures and approval workflows"
+  },
+  "customs-trade-compliance": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Resolve a shipment or return exception",
+    "retain": true,
+    "reason": "Carrier procedures, trade documents and return systems"
+  },
+  "dart-flutter-patterns": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "dashboard-builder": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Interactive canvases, design tokens and preview tooling"
+  },
+  "data-scraper-agent": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "data-throughput-accelerator": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Size ClickHouse ingestion and analytical reads",
+    "retain": true,
+    "reason": "Storage-engine settings and workload-specific accelerator choices"
+  },
+  "database-migrations": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Change a populated schema without a flag day",
+    "retain": true,
+    "reason": "Bundled specialist assets: database migrations"
+  },
+  "deep-research": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "deepseek-harness-setup": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Choose device inference or hosted compute",
+    "retain": true,
+    "reason": "Device capability APIs, provider manifests, booking and runtime adapters"
+  },
+  "defi-amm-security": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "delivery-gate": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Bundled specialist assets: delivery gate"
+  },
+  "deployment-patterns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "design-system": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Interactive canvases, design tokens and preview tooling"
+  },
+  "dev-team": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "devfleet": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "django-celery": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "django-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "django-security": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "django-tdd": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "django-verification": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "dmux-workflows": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "docker-patterns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Build a reproducible package",
+    "retain": true,
+    "reason": "Builder-specific lock formats, installers and package management commands"
+  },
+  "docs-governance": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Bundled specialist assets: docs governance"
+  },
+  "documentation-lookup": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "dotnet-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Bound .NET service lifetimes",
+    "retain": true,
+    "reason": "Host configuration and framework version recipes"
+  },
+  "dynamic-workflow-mode": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "e2e-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Reproduce a broken browser or desktop journey",
+    "retain": true,
+    "reason": "Browser and desktop driver selectors, traces and platform controls"
+  },
+  "ecc-contribution-review": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Bundled specialist assets: ecc contribution review"
+  },
+  "ecc-guide": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "ecc-recipes": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "ecc-tools-cost-audit": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "email-ops": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Triage messages into a private action list",
+    "retain": true,
+    "reason": "Connector-specific search, labels, calendars and message actions"
+  },
+  "energy-procurement": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Reconcile invoices and procurement offers",
+    "retain": true,
+    "reason": "Invoice systems, tariff structures and approval workflows"
+  },
+  "enterprise-agent-ops": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "error-handling": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Design reads and replayable writes",
+    "retain": true,
+    "reason": "Provider-specific adapters, error libraries and transport settings"
+  },
+  "esign-field-placement": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Check a document package before handoff",
+    "retain": true,
+    "reason": "Bundled specialist assets: esign field placement"
+  },
+  "eval-harness": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Test prompts as versioned interfaces",
+    "retain": true,
+    "reason": "Provider harnesses, task specifications and grading utilities"
+  },
+  "evm-token-decimals": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "exa-search": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "fal-ai-media": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Rendering engines, scene inspection, caption and distribution tooling"
+  },
+  "fastapi-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Wire FastAPI and Python services",
+    "retain": true,
+    "reason": "Version-sensitive dependency and response model APIs"
+  },
+  "finance-billing-ops": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Reconcile invoices and procurement offers",
+    "retain": true,
+    "reason": "Invoice systems, tariff structures and approval workflows"
+  },
+  "flox-environments": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Build a reproducible package",
+    "retain": true,
+    "reason": "Builder-specific lock formats, installers and package management commands"
+  },
+  "flutter-dart-code-review": {
+    "domain": "review",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Dart-specific review checklist"
+  },
+  "foundation-models-on-device": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Choose device inference or hosted compute",
+    "retain": true,
+    "reason": "Device capability APIs, provider manifests, booking and runtime adapters"
+  },
+  "frontend-a11y": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Make controls and translations operable",
+    "retain": true,
+    "reason": "Platform audit references and language-specific test corpora"
+  },
+  "frontend-design-direction": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Bundled specialist assets: frontend design direction"
+  },
+  "frontend-patterns": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "frontend-slides": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Bundled specialist assets: frontend slides"
+  },
+  "fsharp-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "gan-style-harness": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Reconcile independent evaluations",
+    "retain": true,
+    "reason": "Reviewer protocols, consensus formats and persistence conventions"
+  },
+  "gateguard": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "generating-python-installer": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Build a reproducible package",
+    "retain": true,
+    "reason": "Builder-specific lock formats, installers and package management commands"
+  },
+  "git-workflow": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Branch policies, release tooling and repository operations"
+  },
+  "github-ops": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Bundled specialist assets: github ops"
+  },
+  "godot-patterns": {
+    "domain": "build",
+    "file": "clients.md",
+    "heading": "Keep simulation independent of rendering",
+    "retain": true,
+    "reason": "Scene, node and resource APIs"
+  },
+  "godot-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "golang-patterns": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Keep Go and Rust work bounded",
+    "retain": true,
+    "reason": "Language idioms, ownership examples and runtime libraries"
+  },
+  "golang-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "google-workspace-ops": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Triage messages into a private action list",
+    "retain": true,
+    "reason": "Connector-specific search, labels, calendars and message actions"
+  },
+  "growth-log": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Capture a transferable lesson",
+    "retain": false,
+    "reason": "Concise cause, signal, transferable rule, counterexample and duplicate check replace a diary entry."
+  },
+  "healthcare-cdss-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "healthcare-emr-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "healthcare-eval-harness": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "healthcare-phi-compliance": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "hermes-imports": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Repository templates, release artifacts and documentation commands"
+  },
+  "hexagonal-architecture": {
+    "domain": "architecture",
+    "file": "services.md",
+    "heading": "Cut a port without rewriting the service",
+    "retain": true,
+    "reason": "Framework layouts and module-specific ownership rules"
+  },
+  "hipaa-compliance": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "homelab-network-readiness": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "homelab-network-setup": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "homelab-pihole-dns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "homelab-vlan-segmentation": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "homelab-wireguard-vpn": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "hookify-rules": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Hook syntax, command help and host-specific event adapters"
+  },
+  "i18n-sync": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Make controls and translations operable",
+    "retain": true,
+    "reason": "Platform audit references and language-specific test corpora"
+  },
+  "inherit-legacy-style": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "intent-driven-development": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Convert a request into a decision and a thin slice",
+    "retain": true,
+    "reason": "Product scoring templates and requirements handoff formats"
+  },
+  "inventory-demand-planning": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Plan stock and production under constraints",
+    "retain": true,
+    "reason": "Plant scheduling, inventory models and quality records"
+  },
+  "investor-materials": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Prepare investor materials and a consent-based introduction",
+    "retain": true,
+    "reason": "Contact graph tooling, document templates and channel-specific conventions"
+  },
+  "investor-outreach": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Prepare investor materials and a consent-based introduction",
+    "retain": true,
+    "reason": "Contact graph tooling, document templates and channel-specific conventions"
+  },
+  "ios-icon-gen": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Bundled specialist assets: ios icon gen"
+  },
+  "issue-review": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Repository-specific review rubrics and scoring integrations"
+  },
+  "iterative-retrieval": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Retrieve only the missing context",
+    "retain": false,
+    "reason": "Bounded search, relevance grading, revised query and explicit stopping condition cover context refinement."
+  },
+  "ito-baskets": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Read a forecast basket without conflating outcomes",
+    "retain": true,
+    "reason": "Bundled specialist assets: ito baskets"
+  },
+  "ito-compute": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Choose device inference or hosted compute",
+    "retain": true,
+    "reason": "Bundled specialist assets: ito compute"
+  },
+  "ito-inference": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Choose device inference or hosted compute",
+    "retain": true,
+    "reason": "Device capability APIs, provider manifests, booking and runtime adapters"
+  },
+  "ito-training": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Choose device inference or hosted compute",
+    "retain": true,
+    "reason": "Device capability APIs, provider manifests, booking and runtime adapters"
+  },
+  "java-coding-standards": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Scope JVM transactions and dependencies",
+    "retain": true,
+    "reason": "Container conventions, build integration and framework extensions"
+  },
+  "jira-integration": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "jpa-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Bound ORM and mapper query counts",
+    "retain": true,
+    "reason": "Mapper XML and provider-specific fetch controls"
+  },
+  "knowledge-ops": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Repository templates, release artifacts and documentation commands"
+  },
+  "kotlin-coroutines-flows": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "kotlin-exposed-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "kotlin-ktor-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "kotlin-patterns": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "kotlin-testing": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "kubernetes-patterns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "laravel-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Align Rails and Laravel request lifecycles",
+    "retain": true,
+    "reason": "Framework-specific generators, registration and deployment conventions"
+  },
+  "laravel-plugin-discovery": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Align Rails and Laravel request lifecycles",
+    "retain": true,
+    "reason": "Framework-specific generators, registration and deployment conventions"
+  },
+  "laravel-security": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "laravel-tdd": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "laravel-verification": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "latency-critical-systems": {
+    "domain": "architecture",
+    "file": "testing.md",
+    "heading": "Measure feedback and serving latency",
+    "retain": true,
+    "reason": "Low-latency runtime and hardware-specific techniques"
+  },
+  "lead-intelligence": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Prepare investor materials and a consent-based introduction",
+    "retain": true,
+    "reason": "Bundled specialist assets: lead intelligence"
+  },
+  "leanrea": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "liquid-glass-design": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "living-docs-governance": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Repository templates, release artifacts and documentation commands"
+  },
+  "llm-trading-agent-security": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "logistics-exception-management": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Resolve a shipment or return exception",
+    "retain": true,
+    "reason": "Carrier procedures, trade documents and return systems"
+  },
+  "loop-design-check": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "mailtrap-email-integration": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Design reads and replayable writes",
+    "retain": true,
+    "reason": "Provider-specific adapters, error libraries and transport settings"
+  },
+  "make-interfaces-feel-better": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Interactive canvases, design tokens and preview tooling"
+  },
+  "manim-video": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Bundled specialist assets: manim video"
+  },
+  "market-research": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Compare markets and competitors fairly",
+    "retain": true,
+    "reason": "Industry scoring rubrics, research templates and competitor profiles"
+  },
+  "marketing-campaign": {
+    "domain": "business",
+    "file": "creative.md",
+    "heading": "Adapt a campaign without accidental publishing",
+    "retain": true,
+    "reason": "Channel APIs, post schedules and publishing integrations"
+  },
+  "master-agreement-generator": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Check a document package before handoff",
+    "retain": true,
+    "reason": "Bundled specialist assets: master agreement generator"
+  },
+  "mcp-dependency-review": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "mcp-server-patterns": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Design a narrow action and diagnose a stuck run",
+    "retain": true,
+    "reason": "Runtime lifecycle, tool schemas and gateway integrations"
+  },
+  "messages-ops": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Triage messages into a private action list",
+    "retain": true,
+    "reason": "Connector-specific search, labels, calendars and message actions"
+  },
+  "ml-adoption-playbook": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Train and evaluate without target leakage",
+    "retain": true,
+    "reason": "Training frameworks, language datasets and ranking implementations"
+  },
+  "mle-workflow": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Train and evaluate without target leakage",
+    "retain": true,
+    "reason": "Training frameworks, language datasets and ranking implementations"
+  },
+  "module-governance": {
+    "domain": "architecture",
+    "file": "services.md",
+    "heading": "Cut a port without rewriting the service",
+    "retain": true,
+    "reason": "Framework layouts and module-specific ownership rules"
+  },
+  "module-regression": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Turn a requirement into a regression gate",
+    "retain": true,
+    "reason": "Bundled specialist assets: module regression"
+  },
+  "motion-advanced": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Motion libraries, aesthetic vocabularies and style references"
+  },
+  "motion-foundations": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Motion libraries, aesthetic vocabularies and style references"
+  },
+  "motion-patterns": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Motion libraries, aesthetic vocabularies and style references"
+  },
+  "mybatis-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Bound ORM and mapper query counts",
+    "retain": true,
+    "reason": "Mapper XML and provider-specific fetch controls"
+  },
+  "mysql-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Diagnose Postgres and MySQL access paths",
+    "retain": true,
+    "reason": "Engine-specific operators, indexes and lock diagnostics"
+  },
+  "nanoclaw-repl": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Host memory stores, persona formats, session commands and migrations"
+  },
+  "nasiko-control-plane": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Bundled specialist assets: nasiko control plane"
+  },
+  "nestjs-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Compose Node and Nest services",
+    "retain": true,
+    "reason": "Runtime-specific loader, lifecycle and provider APIs"
+  },
+  "netmiko-ssh-automation": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "network-bgp-diagnostics": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "network-config-validation": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "network-interface-health": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Triage an owned network from supplied evidence",
+    "retain": true,
+    "reason": "Device command sets, platform limits and managed network tooling"
+  },
+  "nextjs-turbopack": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Separate bundler failure from application failure",
+    "retain": true,
+    "reason": "Version-specific transforms and bundler configuration"
+  },
+  "nodejs-keccak256": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "nutrient-document-processing": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Check a document package before handoff",
+    "retain": true,
+    "reason": "Document conversion, legal templates, translation and signature tooling"
+  },
+  "nuxt4-patterns": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "openclaw-persona-forge": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Bundled specialist assets: openclaw persona forge"
+  },
+  "opensource-pipeline": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Branch policies, release tooling and repository operations"
+  },
+  "operator-approval-loop": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Bundled specialist assets: operator approval loop"
+  },
+  "orch-add-feature": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "orch-build-mvp": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "orch-change-feature": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "orch-fix-defect": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "orch-pipeline": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "orch-refine-code": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "osint-investigation": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "parallel-execution-optimizer": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "perl-patterns": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Guard Python, Perl and TypeScript data boundaries",
+    "retain": true,
+    "reason": "Runtime-specific syntax, packaging and type checker settings"
+  },
+  "perl-security": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "perl-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "plan-canvas": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Interactive canvases, design tokens and preview tooling"
+  },
+  "plan-orchestrate": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "plankton-code-quality": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Hook syntax, command help and host-specific event adapters"
+  },
+  "platform-factory": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Build a reproducible package",
+    "retain": true,
+    "reason": "Builder-specific lock formats, installers and package management commands"
+  },
+  "postgres-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Diagnose Postgres and MySQL access paths",
+    "retain": true,
+    "reason": "Engine-specific operators, indexes and lock diagnostics"
+  },
+  "prediction-market-oracle-research": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Read a forecast basket without conflating outcomes",
+    "retain": true,
+    "reason": "Provider-specific market catalogs and resolution policies"
+  },
+  "prediction-market-risk-review": {
+    "domain": "finance",
+    "file": "decisions.md",
+    "heading": "Read a forecast basket without conflating outcomes",
+    "retain": true,
+    "reason": "Provider-specific market catalogs and resolution policies"
+  },
+  "prisma-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Change a populated schema without a flag day",
+    "retain": true,
+    "reason": "Migration tools, generated clients and engine-specific recipes"
+  },
+  "product-capability": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Convert a request into a decision and a thin slice",
+    "retain": true,
+    "reason": "Product scoring templates and requirements handoff formats"
+  },
+  "product-lens": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Convert a request into a decision and a thin slice",
+    "retain": true,
+    "reason": "Product scoring templates and requirements handoff formats"
+  },
+  "production-audit": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "production-scheduling": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Plan stock and production under constraints",
+    "retain": true,
+    "reason": "Plant scheduling, inventory models and quality records"
+  },
+  "project-flow-ops": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Tracker linking and synchronization conventions"
+  },
+  "prompt-caching-strategy": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "prompt-optimizer": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Test prompts as versioned interfaces",
+    "retain": true,
+    "reason": "Provider harnesses, task specifications and grading utilities"
+  },
+  "python-patterns": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Guard Python, Perl and TypeScript data boundaries",
+    "retain": true,
+    "reason": "Runtime-specific syntax, packaging and type checker settings"
+  },
+  "python-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "pytorch-patterns": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Train and evaluate without target leakage",
+    "retain": true,
+    "reason": "Training frameworks, language datasets and ranking implementations"
+  },
+  "quality-nonconformance": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Plan stock and production under constraints",
+    "retain": true,
+    "reason": "Plant scheduling, inventory models and quality records"
+  },
+  "quarkus-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Scope JVM transactions and dependencies",
+    "retain": true,
+    "reason": "Container conventions, build integration and framework extensions"
+  },
+  "quarkus-security": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "quarkus-tdd": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "quarkus-verification": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "rails-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Align Rails and Laravel request lifecycles",
+    "retain": true,
+    "reason": "Framework-specific generators, registration and deployment conventions"
+  },
+  "rails-security": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "ralphinho-rfc-pipeline": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "react-native-patterns": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "react-patterns": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "react-performance": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "react-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "recsys-pipeline-architect": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Train and evaluate without target leakage",
+    "retain": true,
+    "reason": "Training frameworks, language datasets and ranking implementations"
+  },
+  "recursive-decision-ledger": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Reconcile independent evaluations",
+    "retain": true,
+    "reason": "Reviewer protocols, consensus formats and persistence conventions"
+  },
+  "redis-patterns": {
+    "domain": "data",
+    "file": "data.md",
+    "heading": "Protect the database during Redis misses",
+    "retain": true,
+    "reason": "Topology, persistence and client-specific commands"
+  },
+  "regex-vs-llm-structured-text": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Parse regular records before invoking a model",
+    "retain": false,
+    "reason": "Rule-first parsing, ambiguity scoring, selective validation and cost checks replace the extraction decision tree."
+  },
+  "remotion-video-creation": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Bundled specialist assets: remotion video creation"
+  },
+  "repo-scan": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "research-ops": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "returns-reverse-logistics": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Resolve a shipment or return exception",
+    "retain": true,
+    "reason": "Carrier procedures, trade documents and return systems"
+  },
+  "roundhouse-x402": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "rules-distill": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Bundled specialist assets: rules distill"
+  },
+  "rust-patterns": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Keep Go and Rust work bounded",
+    "retain": true,
+    "reason": "Language idioms, ownership examples and runtime libraries"
+  },
+  "rust-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Choose language-level test seams",
+    "retain": true,
+    "reason": "Runner flags, mocking libraries and language-specific fixtures"
+  },
+  "safety-guard": {
+    "domain": "automation",
+    "file": "agents.md",
+    "heading": "Bound an automated loop and its approvals",
+    "retain": true,
+    "reason": "Host hook semantics, persisted state and approval adapters"
+  },
+  "santa-method": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Reconcile independent evaluations",
+    "retain": true,
+    "reason": "Reviewer protocols, consensus formats and persistence conventions"
+  },
+  "scientific-db-openalex-database": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "scientific-db-pubmed-database": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "scientific-db-uspto-database": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "scientific-pkg-gget": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "scientific-thinking-literature-review": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "scientific-thinking-scholar-evaluation": {
+    "domain": "research",
+    "file": "decisions.md",
+    "heading": "Assemble a reproducible evidence brief",
+    "retain": true,
+    "reason": "Search adapters, scholarly metadata schemas and source-specific filters"
+  },
+  "search-first": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Local templates, tour formats and convention-specific checks"
+  },
+  "security-bounty-hunter": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "security-review": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "security-scan": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "seo": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "short-video-distribution": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Rendering engines, scene inspection, caption and distribution tooling"
+  },
+  "skill-comply": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Bundled specialist assets: skill comply"
+  },
+  "skill-host-compat": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "skill-scout": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "skill-stocktake": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Bundled specialist assets: skill stocktake"
+  },
+  "social-graph-ranker": {
+    "domain": "business",
+    "file": "decisions.md",
+    "heading": "Prepare investor materials and a consent-based introduction",
+    "retain": true,
+    "reason": "Contact graph tooling, document templates and channel-specific conventions"
+  },
+  "social-publisher": {
+    "domain": "business",
+    "file": "creative.md",
+    "heading": "Adapt a campaign without accidental publishing",
+    "retain": true,
+    "reason": "Channel APIs, post schedules and publishing integrations"
+  },
+  "source-command-auto-update": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Migrated command interface: auto update"
+  },
+  "source-command-build-fix": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Recover a broken build or isolate a refactor",
+    "retain": true,
+    "reason": "Migrated command interface: build fix"
+  },
+  "source-command-cpp-review": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Make C++ resource ownership observable",
+    "retain": true,
+    "reason": "Migrated command interface: cpp review"
+  },
+  "source-command-ecc-guide": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Migrated command interface: ecc guide"
+  },
+  "source-command-epic-claim": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic claim"
+  },
+  "source-command-epic-decompose": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic decompose"
+  },
+  "source-command-epic-publish": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic publish"
+  },
+  "source-command-epic-review": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic review"
+  },
+  "source-command-epic-sync": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic sync"
+  },
+  "source-command-epic-unblock": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic unblock"
+  },
+  "source-command-epic-validate": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Migrated command interface: epic validate"
+  },
+  "source-command-fastapi-review": {
+    "domain": "review",
+    "file": "services.md",
+    "heading": "Wire FastAPI and Python services",
+    "retain": true,
+    "reason": "Migrated command interface: fastapi review"
+  },
+  "source-command-feature-dev": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Recover a broken build or isolate a refactor",
+    "retain": true,
+    "reason": "Migrated command interface: feature dev"
+  },
+  "source-command-go-build": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Recover a broken build or isolate a refactor",
+    "retain": true,
+    "reason": "Migrated command interface: go build"
+  },
+  "source-command-go-review": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Keep Go and Rust work bounded",
+    "retain": true,
+    "reason": "Migrated command interface: go review"
+  },
+  "source-command-gradle-build": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Recover a broken build or isolate a refactor",
+    "retain": true,
+    "reason": "Migrated command interface: gradle build"
+  },
+  "source-command-hookify": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Migrated command interface: hookify"
+  },
+  "source-command-hookify-configure": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Migrated command interface: hookify configure"
+  },
+  "source-command-hookify-help": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Migrated command interface: hookify help"
+  },
+  "source-command-hookify-list": {
+    "domain": "automation",
+    "file": "operations.md",
+    "heading": "Simulate hooks before enforcement",
+    "retain": true,
+    "reason": "Migrated command interface: hookify list"
+  },
+  "source-command-instinct-export": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: instinct export"
+  },
+  "source-command-instinct-import": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: instinct import"
+  },
+  "source-command-instinct-status": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: instinct status"
+  },
+  "source-command-jira": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "source-command-learn": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: learn"
+  },
+  "source-command-plan-canvas": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Migrated command interface: plan canvas"
+  },
+  "source-command-projects": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Migrated command interface: projects"
+  },
+  "source-command-promote": {
+    "domain": "agents",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: promote"
+  },
+  "source-command-prune": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Migrated command interface: prune"
+  },
+  "source-command-refactor-clean": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Recover a broken build or isolate a refactor",
+    "retain": true,
+    "reason": "Migrated command interface: refactor clean"
+  },
+  "source-command-review-pr": {
+    "domain": "review",
+    "file": "engineering.md",
+    "heading": "Review a change set and its release boundary",
+    "retain": true,
+    "reason": "Migrated command interface: review pr"
+  },
+  "source-command-setup-pm": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Build a reproducible package",
+    "retain": true,
+    "reason": "Migrated command interface: setup pm"
+  },
+  "source-command-test-coverage": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Turn a requirement into a regression gate",
+    "retain": true,
+    "reason": "Migrated command interface: test coverage"
+  },
+  "source-command-token-card": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Migrated command interface: token card"
+  },
+  "source-command-ui-canvas": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Migrated command interface: ui canvas"
+  },
+  "source-command-update-codemaps": {
+    "domain": "writing",
+    "file": "engineering.md",
+    "heading": "Trace impact through an unfamiliar repository",
+    "retain": true,
+    "reason": "Migrated command interface: update codemaps"
+  },
+  "source-command-update-docs": {
+    "domain": "writing",
+    "file": "work.md",
+    "heading": "Maintain living documentation and reusable rules",
+    "retain": true,
+    "reason": "Migrated command interface: update docs"
+  },
+  "springboot-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Scope JVM transactions and dependencies",
+    "retain": true,
+    "reason": "Container conventions, build integration and framework extensions"
+  },
+  "springboot-security": {
+    "domain": "security",
+    "file": "operations.md",
+    "heading": "Verify access policy and dependency provenance",
+    "retain": true,
+    "reason": "Framework authorization mechanisms and static manifest formats"
+  },
+  "springboot-tdd": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "springboot-verification": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "story-lifecycle": {
+    "domain": "product",
+    "file": "work.md",
+    "heading": "Run an epic without losing ownership",
+    "retain": true,
+    "reason": "Bundled specialist assets: story lifecycle"
+  },
+  "strategic-compact": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "swift-actor-persistence": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "swift-concurrency-6-2": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "swift-protocol-di-testing": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Verify framework wiring beyond a mock",
+    "retain": true,
+    "reason": "Framework harness setup and platform-specific runners"
+  },
+  "swiftui-patterns": {
+    "domain": "mobile",
+    "file": "clients.md",
+    "heading": "Protect native lifecycle and persistence",
+    "retain": true,
+    "reason": "Platform-specific SDK behavior, rendering recipes and icon tooling"
+  },
+  "taste": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Bundled specialist assets: taste"
+  },
+  "taste-application": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Bundled specialist assets: taste application"
+  },
+  "taste-distillation": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Design motion from state transitions",
+    "retain": true,
+    "reason": "Bundled specialist assets: taste distillation"
+  },
+  "tasteforge-video": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Rendering engines, scene inspection, caption and distribution tooling"
+  },
+  "tdd-workflow": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Turn a requirement into a regression gate",
+    "retain": true,
+    "reason": "Test ledgers, coverage commands and project-specific acceptance gates"
+  },
+  "team-agent-orchestration": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "team-builder": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Partition work by evidence and write ownership",
+    "retain": true,
+    "reason": "Orchestrator commands, team profiles and workspace integrations"
+  },
+  "terminal-opener": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Bundled specialist assets: terminal opener"
+  },
+  "terminal-ops": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "terraform-patterns": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "test-collaboration": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Turn a requirement into a regression gate",
+    "retain": true,
+    "reason": "Bundled specialist assets: test collaboration"
+  },
+  "tinystruct-patterns": {
+    "domain": "backend",
+    "file": "services.md",
+    "heading": "Scope JVM transactions and dependencies",
+    "retain": true,
+    "reason": "Bundled specialist assets: tinystruct patterns"
+  },
+  "token-budget-advisor": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "token-card": {
+    "domain": "ai",
+    "file": "models.md",
+    "heading": "Budget context and inference by successful outcome",
+    "retain": true,
+    "reason": "Provider accounting, native meters, session formats and reporting tools"
+  },
+  "typescript-patterns": {
+    "domain": "build",
+    "file": "engineering.md",
+    "heading": "Guard Python, Perl and TypeScript data boundaries",
+    "retain": true,
+    "reason": "Runtime-specific syntax, packaging and type checker settings"
+  },
+  "ui-canvas": {
+    "domain": "design",
+    "file": "creative.md",
+    "heading": "Define a visual system around a real task",
+    "retain": true,
+    "reason": "Interactive canvases, design tokens and preview tooling"
+  },
+  "ui-demo": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Rendering engines, scene inspection, caption and distribution tooling"
+  },
+  "ui-to-vue": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "uncloud": {
+    "domain": "infrastructure",
+    "file": "operations.md",
+    "heading": "Gate a rollout by customer outcomes",
+    "retain": true,
+    "reason": "Cluster commands, ingress configuration and infrastructure state tooling"
+  },
+  "unified-memory": {
+    "domain": "agents",
+    "file": "agents.md",
+    "heading": "Resume from a small trustworthy checkpoint",
+    "retain": true,
+    "reason": "Host memory stores, persona formats, session commands and migrations"
+  },
+  "unified-notifications-ops": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Triage messages into a private action list",
+    "retain": true,
+    "reason": "Connector-specific search, labels, calendars and message actions"
+  },
+  "verification-loop": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Turn a requirement into a regression gate",
+    "retain": true,
+    "reason": "Test ledgers, coverage commands and project-specific acceptance gates"
+  },
+  "video-editing": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Bundled specialist assets: video editing"
+  },
+  "videodb": {
+    "domain": "media",
+    "file": "creative.md",
+    "heading": "Produce a timed demonstration and inspect the export",
+    "retain": true,
+    "reason": "Bundled specialist assets: videodb"
+  },
+  "visa-doc-translate": {
+    "domain": "productivity",
+    "file": "work.md",
+    "heading": "Check a document package before handoff",
+    "retain": true,
+    "reason": "Bundled specialist assets: visa doc translate"
+  },
+  "vite-patterns": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Separate bundler failure from application failure",
+    "retain": true,
+    "reason": "Version-specific transforms and bundler configuration"
+  },
+  "vue-patterns": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Resolve web state ownership and stale reads",
+    "retain": true,
+    "reason": "Framework APIs, scaffolds and component library integrations"
+  },
+  "web-perimeter-owasp-2025-audit": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "windows-desktop-e2e": {
+    "domain": "testing",
+    "file": "testing.md",
+    "heading": "Reproduce a broken browser or desktop journey",
+    "retain": true,
+    "reason": "Browser and desktop driver selectors, traces and platform controls"
+  },
+  "workspace-surface-audit": {
+    "domain": "tools",
+    "file": "operations.md",
+    "heading": "Inspect a tool installation without changing it",
+    "retain": true,
+    "reason": "Host discovery, migration commands and terminal integrations"
+  },
+  "x-api": {
+    "domain": "business",
+    "file": "creative.md",
+    "heading": "Adapt a campaign without accidental publishing",
+    "retain": true,
+    "reason": "Channel APIs, post schedules and publishing integrations"
+  },
+  "yoruba-localization-testing": {
+    "domain": "frontend",
+    "file": "clients.md",
+    "heading": "Make controls and translations operable",
+    "retain": true,
+    "reason": "Bundled specialist assets: yoruba localization testing"
+  }
+}
