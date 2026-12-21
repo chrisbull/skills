@@ -1,14 +1,14 @@
-# Routers
+# Specialist directories
 
-Six skills that stay in the skill list while specialised skills are hidden from it. Each router's description carries the trigger words for its domain; its body lists the member skills with when to use each and the path to its `SKILL.md`. When a router fires, the agent picks one or two members, reads their `SKILL.md` and follows it.
+[Mega Pack](../mega-pack/README.md) handles ordinary domain requests when available. These six directories stay model-invocable for explicit user selection, an exact specialist handoff for a gap, or installations without Mega Pack. For example, a SwiftUI question normally stays with the primary guide; a missing actor persistence pattern can use the mobile directory. The directory never calls Mega Pack back.
 
-Member paths point at skillshare's source (`~/.config/skillshare/skills/...`) and the ecc and oh-my-claudecode plugin caches, so they work on any machine with the same skillshare setup.
+The default plugin ships the directories, not Mega Pack or the third-party specialists. Use the host’s listed names. Skillshare source paths and plugin cache patterns are optional references, not activation instructions. Respect exclusions, disabled and manual-only skills, and project requirements such as Context7 and pixel-audit. If a specialist is unavailable, explain the gap and continue within scope. Read-only QA stays read-only.
 
 ## Model-invoked
 
-- **[design-router](./design-router/SKILL.md)**: Route UI, layout, visual polish, motion, color, type, design systems, brand and diagram work to one specialised skill.
-- **[engineering-router](./engineering-router/SKILL.md)**: Route planning, specs, debugging, review, refactoring, architecture, git, PRs, CI and agent workflows.
-- **[mobile-router](./mobile-router/SKILL.md)**: Route iOS, Swift, SwiftUI, Expo, React Native and native-feel work.
-- **[research-router](./research-router/SKILL.md)**: Route web, market, trend and video research, scraping, forecasting and reverse engineering.
-- **[web-stack-router](./web-stack-router/SKILL.md)**: Route TypeScript, React, Next.js, backend, database, deploy, performance and security work.
-- **[writing-router](./writing-router/SKILL.md)**: Route docs, copy, articles, social posts, prompts, agent instructions and Obsidian notes.
+- **[design-router](./design-router/SKILL.md)**: Fallback directory for UI, motion, color, type, branding and diagrams.
+- **[engineering-router](./engineering-router/SKILL.md)**: Fallback directory for planning, debugging, review, architecture, Git and agent workflows.
+- **[mobile-router](./mobile-router/SKILL.md)**: Fallback directory for iOS, Swift, Expo, React Native and native interactions.
+- **[research-router](./research-router/SKILL.md)**: Fallback directory for web, market and video research, scraping and forecasting.
+- **[web-stack-router](./web-stack-router/SKILL.md)**: Fallback directory for TypeScript, React, APIs, databases, deployment, performance and security.
+- **[writing-router](./writing-router/SKILL.md)**: Fallback directory for technical docs, articles, copy, posts, prompts and notes.

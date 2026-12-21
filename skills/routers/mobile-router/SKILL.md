@@ -1,18 +1,17 @@
 ---
 name: mobile-router
-description: 'Use when the task involves a mobile app or mobile feel: iOS, iPhone, iPad, Swift, SwiftUI, Swift concurrency, Xcode, Expo, React Native, native feel, gestures, swipe, drag, bottom sheets, haptics, Liquid Glass, app icons, on-device Apple models, or making a web app feel native on a phone. Picks the right specialised mobile skill.'
+description: Use when requested by name, for a mobile specialist gap, or for mobile without Mega Pack.
 ---
 
 # Mobile router
 
-Routes iOS, Swift, Expo and React Native work, and native-feel polish, to one specialised skill.
+Mega Pack is primary when available. Use this directory only if the user names it, a specific gap needs an exact specialist, or Mega Pack is absent (including plugin-only installs). Otherwise stop here. Never route back to Mega Pack or repeat a handoff.
 
-## How to use
+1. Match one row to the missing expertise. The defaults below are tie-breakers, not automatic steps. Keep the caller’s scope and required project workflows. For read-only QA, report findings only: no fixes, file writes, baseline updates or other side effects.
+2. Never use excluded or disabled skills or plugins, even by file path. Respect explicit exclusions from the user, project and host. For a manual-only skill (`disable-model-invocation: true` or `allow_implicit_invocation: false`), tell the user how to invoke it; never load it yourself. A hidden file, cache path or table entry is not permission to bypass a restriction.
+3. For an enabled, model-invocable match, call the Skill tool with its exact listed name (or use the host’s native equivalent). Only consult a trusted, eligible file as a reference with explicit permission for this target; verify the active install for `*`, not merely the newest cache. Resolve relative references from its directory. If eligibility is uncertain or no match is available, note the gap and continue within scope without it. Do not install or enable anything.
 
-1. Pick the row that best fits the task. Prefer one skill; take a second only when the task clearly spans two jobs.
-2. These member skills are hidden from the skill list, so the Skill tool can't load them. Read the chosen SKILL.md with the Read tool and follow it as if it were loaded; resolve relative references (references/, scripts/) against that skill's folder.
-3. Paths containing `*` are globs. Resolve them with `ls -d <path> | sort -V | tail -1` and use the newest version. The user can also type `/ecc:<name>` (ecc paths) or `/oh-my-claudecode:<name>` (omc paths) to run those directly.
-4. If no row fits, say so and carry on without a member skill.
+Follow project Context7 rules for current library and API docs. For a pixel audit or after each batch of HTML, CSS, React frontend or UI component changes, call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or `chrisbull-skills:pixel-audit` as listed (Codex: `pixel-audit`). Include tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. If unavailable, inspect the affected render within scope and report evidence and gaps.
 
 ## React Native & Expo
 

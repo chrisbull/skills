@@ -8,7 +8,7 @@ Skills live in bucket folders under `skills/`. Each skill is a folder with a `SK
 
 - `engineering/`: code and agent work
 - `productivity/`: non-code workflow tools
-- `routers/`: always-visible skills that route to hidden specialised skills by path
+- `routers/`: model-invocable fallback directories for specific specialist gaps, explicit requests or installs without Mega Pack
 - `in-progress/`: drafts, not shipped in the plugin
 - `deprecated/`: retired, not shipped in the plugin
 

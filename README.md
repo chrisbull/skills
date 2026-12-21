@@ -108,7 +108,7 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./skills/mega-pack/README.md) is a separate collection of domain guides, a router and a diagnostic tool. It is available through Skillshare, not bundled in the default plugin.
+[Mega Pack](./skills/mega-pack/README.md) is the primary set of domain guides when available through Skillshare. It is not bundled in the default plugin. The six [specialist directories](./skills/routers/README.md) remain available by name, for an exact handoff when a guide has a gap, or without Mega Pack. They don’t replace project workflows such as pixel-audit or grant access to disabled or manual-only skills.
 
 ### Skills
 
@@ -126,12 +126,12 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 - **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
 - **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find and install a registry skill for a niche task, or write a new one when none fits.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
-- **[design-router](./skills/routers/design-router/SKILL.md)**: Route UI, motion, color, type, brand and diagram work to one specialised skill.
-- **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Route planning, debugging, review, architecture, git and agent work to one specialised skill.
-- **[mobile-router](./skills/routers/mobile-router/SKILL.md)**: Route iOS, Swift, Expo and React Native work to one specialised skill.
-- **[research-router](./skills/routers/research-router/SKILL.md)**: Route web, market and video research, scraping and forecasting to one specialised skill.
-- **[web-stack-router](./skills/routers/web-stack-router/SKILL.md)**: Route TypeScript, React, backend, deploy, performance and security work to one specialised skill.
-- **[writing-router](./skills/routers/writing-router/SKILL.md)**: Route docs, copy, articles, social posts and prompts to one specialised skill.
+- **[design-router](./skills/routers/design-router/SKILL.md)**: Fallback directory for UI, motion, color, type, branding and diagrams.
+- **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Fallback directory for planning, debugging, review, architecture, Git and agent workflows.
+- **[mobile-router](./skills/routers/mobile-router/SKILL.md)**: Fallback directory for iOS, Swift, Expo, React Native and native interactions.
+- **[research-router](./skills/routers/research-router/SKILL.md)**: Fallback directory for web, market and video research, scraping and forecasting.
+- **[web-stack-router](./skills/routers/web-stack-router/SKILL.md)**: Fallback directory for TypeScript, React, APIs, databases, deployment, performance and security.
+- **[writing-router](./skills/routers/writing-router/SKILL.md)**: Fallback directory for technical docs, articles, copy, posts, prompts and notes.
 
 ### Plugins
 
