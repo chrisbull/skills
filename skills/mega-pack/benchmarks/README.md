@@ -14,12 +14,12 @@ The initial planner matched 28 of 32 cases. It missed a permissions audit, miscl
 
 | Measure | Original guides | Mega Pack |
 | --- | ---: | ---: |
-| Assertions passed | 10/12 | 10/12 |
+| In-scope assertions passed | 10/11 | 10/11 |
 | Guide bytes, total | 32,783 | 7,131 |
 | Mean wall time | 8.08 s | 8.87 s |
 | Mean CLI tokens including environment and answer | 21,424 | 18,383 |
 
-Both versions omitted an explicit zero clamp in the billing plan and a follow-up regression check in the import diagnosis. Both matched the existing decision record format. Results cover three narrow tasks, not all original skills or their scripts. Token counts include cached tokens. Wall time includes starting the CLI. Neither is a measurement of session-start latency.
+Both versions omitted an explicit zero clamp in the billing plan. Both matched the existing decision record format. The original rubric scored 10/12 in each arm. Review found the last debugging assertion required follow-up regression verification even though the task asked for diagnosis only. We exclude that entire bundled assertion from both scores above, retain it in the raw evidence and do not count either omission as a regression. The new answer gave a concrete cancellation hypothesis; the original recommended testing one hypothesis at a time without naming one. Results cover three narrow tasks, not all original skills or their scripts. Token counts include cached tokens. Wall time includes starting the CLI. Neither is a measurement of session-start latency.
 
 ## Repeat or extend
 

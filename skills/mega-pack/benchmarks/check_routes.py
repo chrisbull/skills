@@ -17,10 +17,10 @@ def main():
                              check=True, capture_output=True, text=True, timeout=10)
         result = json.loads(run.stdout)
         actual = result['domains']
-        if (result.get('status') in ('invalid_policy', 'disabled', 'blocked', 'too_long')
+        if (result.get('status') != ('plan' if case['expected'] else 'unknown')
                 or sorted(actual) != sorted(case['expected'])):
             failures += 1
-            print(f"Case {i}: expected {case['expected']}, received {actual} ({result['status']})")
+            print(f"Case {i}: expected {case['expected']}, received {actual} ({result.get('status')})")
     print(f'{len(cases) - failures}/{len(cases)} exact domain sets')
     return int(bool(failures))
 
