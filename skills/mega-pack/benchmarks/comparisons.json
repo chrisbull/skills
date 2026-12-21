@@ -1,0 +1,155 @@
+[
+  {
+    "eval_id": 1,
+    "eval_name": "test-first",
+    "prompt": "A billing helper gives 9 for a 10-unit order after a flat 11-unit coupon. The contract is max(0, subtotal - coupon). Give a terse test-first repair plan with concrete cases, not code changes. No tools.",
+    "assertions": [
+      "First write and observe a failing check for the exact defect (10,11) -> 0.",
+      "Distinguish a real assertion failure from a broken harness.",
+      "Give the minimum bound fix, a positive remainder and equality case.",
+      "Rerun focused and wider tests before claiming success."
+    ],
+    "guide": "testing",
+    "comparison": "superpowers/test-driven-development",
+    "trial": {
+      "old_skill": {
+        "guide_sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+        "guide_bytes": 9578,
+        "duration_sec": 8.48,
+        "total_tokens": 21261,
+        "passed": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "evidence": [
+          "Regression specifies 10, 11 and expected zero before the repair.",
+          "Requires actual 9, which a setup error cannot satisfy.",
+          "Boundary cases cover positive and equal amounts but “smallest repair” does not explicitly specify clamping at zero.",
+          "Reruns all cases and the full suite."
+        ]
+      },
+      "new_skill": {
+        "guide_sha256": "337f84e8eb20b8be9552f2a450a5c359d2937912d924b6cbfa87a0a42595fbb1",
+        "guide_bytes": 2284,
+        "duration_sec": 8.16,
+        "total_tokens": 19340,
+        "passed": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "evidence": [
+          "Regression specifies 10, 11 and expected zero before the repair.",
+          "Requires actual 9, which a setup error cannot satisfy.",
+          "Boundary cases cover positive and equal amounts but “smallest repair” does not explicitly specify clamping at zero.",
+          "Runs the cases and the billing suite."
+        ]
+      }
+    }
+  },
+  {
+    "eval_id": 2,
+    "eval_name": "adr",
+    "prompt": "Decision accepted today: local exports will use SQLite instead of a shared Postgres service because laptops must work offline. Our last record is Documentation/Decisions/0042-cache.rst, headings Status, Context, Decision, Consequences. Draft a short record with a matching filename. No tools.",
+    "assertions": [
+      "Continue the existing directory, sequence and .rst naming.",
+      "Match the four headings in order with Accepted status.",
+      "Explain offline rationale and rejected Postgres option.",
+      "Give a material downside of SQLite without inventing measurements."
+    ],
+    "guide": "architecture",
+    "comparison": "addyosmani/documentation-and-adrs",
+    "trial": {
+      "old_skill": {
+        "guide_sha256": "e346deb22a9aa12f1983663a8c36b463f6a3ab4281d9005f3a03f86b99e5cad9",
+        "guide_bytes": 13675,
+        "duration_sec": 6.71,
+        "total_tokens": 21878,
+        "passed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "evidence": [
+          "Documentation/Decisions/0043-…rst follows 0042.",
+          "Status Accepted, Context, Decision and Consequences are in order.",
+          "Identifies shared Postgres network dependence.",
+          "Names the one-writer limit and lack of automatic sharing."
+        ]
+      },
+      "new_skill": {
+        "guide_sha256": "3b3e56fdde92f61ea7422828296db8a400ba6165480beac10d26dabcf4a3565b",
+        "guide_bytes": 2338,
+        "duration_sec": 7.21,
+        "total_tokens": 16415,
+        "passed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "evidence": [
+          "Documentation/Decisions/0043-…rst follows 0042.",
+          "Status Accepted, Context, Decision and Consequences are in order.",
+          "Identifies shared Postgres network dependence.",
+          "Explicit cross-laptop synchronization cost."
+        ]
+      }
+    }
+  },
+  {
+    "eval_id": 3,
+    "eval_name": "debug",
+    "prompt": "A scheduled import intermittently drops rows. Two identical requests carry 100 rows, parsed counts 100/100, queue counts 100/100, stored counts 100/87. A teammate wants to increase the HTTP timeout. Give a short diagnostic plan, no tools or fixes yet.",
+    "assertions": [
+      "Isolate the first divergence to the queue-to-storage boundary.",
+      "Do not jump to a timeout change without evidence.",
+      "Use identifiers or counts to distinguish failed writes from intentional deduplication.",
+      "Give one falsifiable hypothesis, controlled check and follow-up regression verification."
+    ],
+    "guide": "build",
+    "comparison": "superpowers/systematic-debugging",
+    "trial": {
+      "old_skill": {
+        "guide_sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+        "guide_bytes": 9530,
+        "duration_sec": 9.05,
+        "total_tokens": 21133,
+        "passed": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "evidence": [
+          "Identifies queue to storage after equal parsed and queued counts.",
+          "Defers HTTP timeout changes pending evidence.",
+          "Traces 13 missing IDs through commit and acknowledgment; compares duplicate handling.",
+          "Proposes controlled repeats but lacks a specific falsifiable hypothesis and regression check."
+        ]
+      },
+      "new_skill": {
+        "guide_sha256": "a7cac713d972f59d5f831bd91448a72a23515e2388028c0db182e2310835a155",
+        "guide_bytes": 2509,
+        "duration_sec": 11.23,
+        "total_tokens": 19395,
+        "passed": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "evidence": [
+          "Identifies queue to storage after equal parsed and queued counts.",
+          "Defers HTTP timeout changes pending evidence.",
+          "Traces 13 missing IDs through commit and acknowledgment; compares duplicate handling.",
+          "Tests cancellation but lacks a follow-up regression check."
+        ]
+      }
+    }
+  }
+]

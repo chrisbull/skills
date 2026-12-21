@@ -1,0 +1,180 @@
+[
+  {
+    "query": "Implement a tiny parser feature in the existing CLI.",
+    "expected": [
+      "build"
+    ]
+  },
+  {
+    "query": "Do a code review of this pull request for regressions.",
+    "expected": [
+      "review"
+    ]
+  },
+  {
+    "query": "Write unit tests for an invoice calculation.",
+    "expected": [
+      "testing"
+    ]
+  },
+  {
+    "query": "Record an architecture decision for splitting a monolith into services.",
+    "expected": [
+      "architecture"
+    ]
+  },
+  {
+    "query": "Build a responsive React form with accessible keyboard navigation.",
+    "expected": [
+      "frontend"
+    ]
+  },
+  {
+    "query": "Fix this SwiftUI gesture on iOS.",
+    "expected": [
+      "mobile"
+    ]
+  },
+  {
+    "query": "Design a REST API with cursor pagination.",
+    "expected": [
+      "backend"
+    ]
+  },
+  {
+    "query": "Optimize a slow SQL query by reading the execution plan.",
+    "expected": [
+      "data"
+    ]
+  },
+  {
+    "query": "Fix our Docker image deployment in Kubernetes.",
+    "expected": [
+      "infrastructure"
+    ]
+  },
+  {
+    "query": "Audit file permissions and recommend least privilege settings.",
+    "expected": [
+      "security"
+    ]
+  },
+  {
+    "query": "Evaluate retrieval quality for a RAG pipeline.",
+    "expected": [
+      "ai"
+    ]
+  },
+  {
+    "query": "Design an agent handoff protocol with explicit stop conditions.",
+    "expected": [
+      "agents"
+    ]
+  },
+  {
+    "query": "Choose a color palette and typography for our brand.",
+    "expected": [
+      "design"
+    ]
+  },
+  {
+    "query": "Storyboard a short instructional video with captions.",
+    "expected": [
+      "media"
+    ]
+  },
+  {
+    "query": "Rewrite this blog post in plain English.",
+    "expected": [
+      "writing"
+    ]
+  },
+  {
+    "query": "Compare competing products using primary sources and citations.",
+    "expected": [
+      "research"
+    ]
+  },
+  {
+    "query": "Write a PRD for the onboarding flow with acceptance criteria.",
+    "expected": [
+      "product"
+    ]
+  },
+  {
+    "query": "Prepare a B2B sales pipeline and customer outreach plan.",
+    "expected": [
+      "business"
+    ]
+  },
+  {
+    "query": "Build a discounted cash flow model and sensitivity analysis.",
+    "expected": [
+      "finance"
+    ]
+  },
+  {
+    "query": "Organize my meeting notes and calendar for next week.",
+    "expected": [
+      "productivity"
+    ]
+  },
+  {
+    "query": "Automate a nightly task with a scheduled cron job.",
+    "expected": [
+      "automation"
+    ]
+  },
+  {
+    "query": "Use a browser automation CLI to take a screenshot.",
+    "expected": [
+      "tools"
+    ]
+  },
+  {
+    "query": "Hello there",
+    "expected": []
+  },
+  {
+    "query": "What is the capital of Peru?",
+    "expected": []
+  },
+  {
+    "query": "Thanks, that is all.",
+    "expected": []
+  },
+  {
+    "query": "Please review my dinner menu.",
+    "expected": []
+  },
+  {
+    "query": "How do I build a snowman?",
+    "expected": []
+  },
+  {
+    "query": "What color is the sky?",
+    "expected": []
+  },
+  {
+    "query": "I love mobile homes.",
+    "expected": []
+  },
+  {
+    "query": "What is the score of the game?",
+    "expected": []
+  },
+  {
+    "query": "Build a React widget and write unit tests.",
+    "expected": [
+      "frontend",
+      "testing"
+    ]
+  },
+  {
+    "query": "Document this REST API in a README.",
+    "expected": [
+      "backend",
+      "writing"
+    ]
+  }
+]
