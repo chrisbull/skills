@@ -1,6 +1,6 @@
 # Mega Pack
 
-**Evaluation release. Keep the originals.** The catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. Session hooks are separate and off by default.
+**Use bundled workflows first.** Keep the originals for tools, assets and unverified behavior. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. Session hooks are separate and off by default.
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Optional hooks](../../plugins/megapack-hooks/README.md) · [Changes](CHANGELOG.md)
 
@@ -12,6 +12,27 @@ Pick the guide that owns the requested result. For example, diagnosing an incorr
 2. For a clear deliverable go directly to one Mega Pack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
 3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `_chrisbull__plugins__projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
 4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or `chrisbull-skills:pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
+
+## Bundled workflows
+
+The 24 host entries stay small. A domain guide can retrieve one procedure without needing any upstream installation. The IDs below identify new material, not slash commands or permission to read another skill. One section may serve several related IDs.
+
+| Collection | Use it for | Example ID |
+| --- | --- | --- |
+| [Superpowers](collections/methods/map.json) | Design decisions, tests, isolated work, debugging and review | `superpowers:systematic-debugging` |
+| [gstack](collections/delivery/map.json) | Product review, QA, release gates and recovery | `gstack:qa-only` |
+| [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
+| [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
+
+From this physical folder in a trusted checkout:
+
+```sh
+python3 -IB runtime/pack.py playbook -- 'brand mark'
+python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
+python3 -IB runtime/pack.py route -- 'gstack:qa-only'
+```
+
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The four collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Specialist gaps
 

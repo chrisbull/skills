@@ -1,5 +1,11 @@
 # Mega Pack changelog
 
+## 0.3.0 — bundled procedures
+
+- Add four on-demand collections to the existing domain guides. A search lists up to three sections; exact IDs retrieve one. No new automatic host entries.
+- Add per-collection and per-section opt-outs. Check maps, section resolution and scenario coverage in Doctor. Keep upstream integrations and unique assets separate.
+- Treat earlier guide behavior scores as historical. The collection fixtures test different inputs; compare release fingerprints before reusing results.
+
 ## 0.2.0 — primary domain routing
 
 - Shorten the 24 model-invocable triggers. Use direct domain ownership for clear tasks and the router for mixed or ambiguous requests. Reserve specialist routers for concrete gaps.

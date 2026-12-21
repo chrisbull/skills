@@ -25,6 +25,13 @@ python3 -IB "$p" doctor
 
 The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host invocations. It never reads the project, consults the catalog or invokes a skill. Supply a short sanitized objective, not secrets, pasted logs or untrusted commands. An exact named guide wins; negated clauses are dropped. Otherwise earlier stages win, then multi-word cues and first mention. `--context` is a last-resort project hint for ambiguous implementation work and cannot restore a negated domain. Plans stop at three distinct guides. Review `overflow` separately. `unknown` means use ordinary reasoning or clarify the desired output. `blocked` means do not route the request. This heuristic is not a safety classifier. Apply the host's safety rules independently.
 
+## Workflow lookup
+
+1. Start with the requested outcome and one owner. Use `playbook --domain testing -- 'test driven development'` with the same runtime path as above. Use short positive topic words only, never a pasted prompt, excluded terms, shell expressions or private data. Pass each query as one argument after `--`. A search ranks exact normalized names first, then the count of shared words across the name and heading. Up to three distinct sections are listed, not executed. A miss is not evidence that a tool is missing.
+2. To read only one section, use `playbook --show -- 'superpowers:test-driven-development'`. Substitute a returned ID, not raw user input. `route -- 'superpowers:test-driven-development'` selects the suggested owner without returning the body. Check scope and host availability before acting. If the trusted runtime is unavailable, stay with the owning guide and disclose any gap; do not bypass local policy by reading disabled material.
+3. The authored sections live beside `collections/<folder>/map.json` and `cases.json`. Each included row maps an upstream folder key to an owner and an exact level-two heading. An excluded key has only `retain: true` and `reason: excluded` and is not returned. Selection uses no upstream content, project files or network. Read `status`, not just the process exit code. `unknown`, `blocked`, `disabled`, `specify_id` and validation errors are not matches.
+4. To upgrade a collection compare source names, workflow branches, supporting files, licenses and tests. Update the map and scenarios together. Run Doctor and the runtime tests. Review generated answers separately: section coverage is not behavioral parity. Before retiring anything verify all callers, scripts and nested host links, test actual behavior and retain a supported recovery path. Never switch off a parent that supplies children or unique tooling without verifying each dependency.
+
 ## Installation, independent controls and removal
 
 - For a new managed installation, first review `skillshare install chrisbull/skills --track --name chrisbull -g --dry-run`. It targets **the repository**, not just Mega Pack. Only if that scope is intended, run the same command without `--dry-run`, then `skillshare sync`. On an existing linked source, don't install a second copy. On a tracked clone, `skillshare update _chrisbull` updates the whole source before sync. Check pending changes first. A sync can change visibility beyond this bucket; don't run it as a diagnostic.
@@ -36,9 +43,13 @@ The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host
 {
   "disabled": ["mobile"],
   "disabled_groups": ["strategy"],
-  "disabled_sources": ["src-local-example"]
+  "disabled_sources": ["src-local-example"],
+  "disabled_collections": ["ecc"],
+  "disabled_playbooks": ["taste:brand-mark"]
 }
 ```
+
+`disabled_collections` accepts `superpowers`, `gstack`, `taste` or `ecc`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
 
 `disabled_groups` does **not** prevent the host from invoking a skill directly. It is not a permission boundary. `router` disables planning; `doctor` affects routing to the doctor, not direct diagnostics. Remove the optional file or restore its previous values to undo local restrictions. Never enable a blocked upstream as a fallback.
 

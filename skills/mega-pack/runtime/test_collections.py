@@ -1,0 +1,59 @@
+"""Validate the bundled release, not any machine's source catalog or activations."""
+import importlib.util
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('pack', HERE / 'pack.py')
+pack = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pack)
+
+
+class Release(unittest.TestCase):
+    def test_direct_guides_discover_bundled_workflows_first(self):
+        for domain in pack.DOMAINS + ('router',):
+            text = pack.read(pack.BASE, f'megapack-{domain}/SKILL.md').decode()
+            with self.subTest(domain=domain):
+                self.assertIn('pack.py playbook', text)
+                self.assertIn('playbook --show --', text)
+                if domain != 'router':
+                    self.assertIn(f'playbook --domain {domain} --', text)
+                    self.assertLess(text.index('pack.py playbook'), text.index('pack.py sources'))
+
+    def test_release_inventory_and_fixtures(self):
+        report, issues = {}, []
+        pack.inspect_books(report, lambda *args: issues.append(args))
+        self.assertEqual(issues, [])
+        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58)]:
+            prefix = 'collections/' + pack.BOOKS[family] + '/'
+            rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
+            cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
+            self.assertEqual(len(rows), count)
+            self.assertEqual(report['playbooks'][family]['cases'], len(cases))
+            proposals = {name for name, r in rows.items() if not r['retain']}
+            self.assertFalse(proposals - {c['source'] for c in cases})
+            self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_every_exact_alias_returns_its_own_section(self, _):
+        for family, folder in pack.BOOKS.items():
+            rows = pack.decode(pack.read(pack.BASE, f'collections/{folder}/map.json'))
+            for name, row in rows.items():
+                alias = family + ':' + name
+                with self.subTest(alias=alias):
+                    result = pack.playbook(alias, show=True)
+                    if row['reason'] == 'excluded':
+                        self.assertFalse(result['matches'])
+                        self.assertNotIn('content', result)
+                        continue
+                    self.assertEqual(result['status'], 'matched')
+                    self.assertEqual(len(result['matches']), 1)
+                    item = result['matches'][0]
+                    self.assertEqual((item['id'], item['domain'], item['heading']),
+                                     (alias, row['domain'], row['heading']))
+                    self.assertGreater(len(result['content']), 150)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -22,6 +22,10 @@ Start with `python3 -IB ../runtime/pack.py doctor`. **No writes by default.** Re
 
 For dependencies check the actual task's required binary, package lock, host tools and MCP availability separately. Never read secret settings, launch an installer or infer authorization from presence.
 
+## Missing bundled workflows
+
+Check `playbooks` in the Doctor output. For `invalid_collection` check the named map, plain Markdown filenames, unique headings and cases. For `untested_playbook` add an offline scenario in a reviewed change, not via repair. Compare a known ID with `python3 -IB ../runtime/pack.py playbook --show -- superpowers:writing-plans`. A blocked or disabled lookup is not a broken installation. Coverage counts are not passing scores.
+
 ## Repair boundary
 
 `python3 -IB ../runtime/pack.py doctor --dry-run` lists proposed creates. Only when explicitly asked to apply those fixes, use `doctor --repair` from the same checkout. It creates missing `agents/openai.yaml` files for valid known guides eligible under the current local policy. Disabled guides and ambiguous invocation flags are never repair candidates. Inspect the diff and rerun the read-only check. Do not overwrite custom files, change activation, follow links to repair targets or update hashes to silence drift. For any other fix give a separate plan.
