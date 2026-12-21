@@ -1,5 +1,9 @@
 # Mega Pack
 
+**Evaluation release. Keep the originals.** The catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. Session hooks are separate and off by default.
+
+[Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Optional hooks](../../plugins/megapack-hooks/README.md) · [Changes](CHANGELOG.md)
+
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
 ## Model-invoked

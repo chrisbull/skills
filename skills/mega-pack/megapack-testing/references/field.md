@@ -9,7 +9,7 @@
 | Fixed vs shuffled order | same worker count | leaked clock, storage, mock or session |
 | Fixed delay vs state predicate | same response schedule | incomplete synchronization |
 
-Retain the failing seed and first trace. A retry that passes is still a recorded failure. Repeat the failing configuration after the fix and keep a timeout with diagnostic state on every wait.
+A longer sleep only changes the likelihood of racing; replace the delay with a bounded check of the actual saved state. Retain the failing seed and first trace. A retry that passes is still a recorded failure. Repeat the failing configuration after the fix and keep a timeout with diagnostic state on every wait.
 
 ## Commit is not acknowledgement
 

@@ -2,7 +2,7 @@
 
 ## Discounted cash flow
 
-For end-of-year unlevered free cash flow, use `PV = Σ FCF_t / (1 + WACC)^t`. Under a stable perpetuity, `TV_n = FCF_n × (1 + g) / (WACC − g)` only when WACC exceeds growth. Discount that horizon value by `(1 + WACC)^n` before adding it to forecast PV. Add non-operating cash, subtract debt and other senior claims, then divide by diluted shares if appropriate. Do not subtract debt again from an equity cash flow valuation. Report sensitivity to both rate and growth and the terminal share of enterprise value.
+For end-of-year unlevered free cash flow, use `PV = Σ FCF_t / (1 + WACC)^t`. Under a stable perpetuity, `TV_n = FCF_n × (1 + g) / (WACC − g)` only when WACC exceeds growth. That amount is neither today’s enterprise value nor today’s equity value. Discount that horizon value by `(1 + WACC)^n` before adding it to forecast PV. Add non-operating cash, subtract debt and other senior claims, then divide by diluted shares if appropriate. Do not subtract debt again from an equity cash flow valuation. Report sensitivity to both rate and growth and the terminal share of enterprise value.
 
 ## LP bridge
 

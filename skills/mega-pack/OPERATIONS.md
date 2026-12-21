@@ -1,6 +1,6 @@
 # Operate Mega Pack
 
-These are source guides, not part of the default `chrisbull-skills` plugin. Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+.
+These are source guides, not part of the default `chrisbull-skills` plugin. Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
 
 ## Try it without installing
 

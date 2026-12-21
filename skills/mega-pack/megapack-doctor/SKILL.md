@@ -11,7 +11,7 @@ Start with `python3 -IB ../runtime/pack.py doctor`. **No writes by default.** Re
 
 | Symptom | Evidence to collect |
 |---|---|
-| Missing or double entry | `discover` instead of `doctor`. Compare policy and target link evidence with the host's actual list. Different checkouts, duplicate installs and stale sessions are distinct causes. |
+| Missing or double entry | After `doctor`, run `discover`. Compare policy and target link evidence with the host's actual list. Different checkouts, duplicate installs and stale sessions are distinct causes. |
 | Wrong skill | `benchmark`, then replay a sanitized example with `route`. Compare the requested output, exclusions, enabled categories and overlapping descriptions. Distinguish planner errors from host trigger misses. |
 | Missing detail after upgrade | `doctor --deep` checks eligible local hashes. Use the inventory's `--check` for wider drift. Changed is not trusted. Review the upstream diff, rights and affected evals before considering a refresh. |
 | Slow or missing hints | Inspect reported header bytes, routing latency and optional adapter findings. Check the host's hook list and switch separately. A valid bundled adapter does not prove it ran. |

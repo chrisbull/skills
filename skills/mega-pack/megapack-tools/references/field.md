@@ -8,7 +8,7 @@ For an SVG export, inspect a newly produced file with a safe, non-executing pars
 
 ## Two identical button labels
 
-Discard the stale element reference after a rerender. Recheck the active document and modal title, then inspect the dialog’s accessible descendants. If both a page button and dialog button say Save, the dialog scope should disambiguate them. If two remain, compare neighboring fields or ask for clarification. A target-identification task stops there. For an authorized action, verify the intended persisted change before considering any retry.
+Discard the stale element reference after a rerender and obtain a fresh accessibility snapshot before choosing a target. Recheck the active document and modal title, then inspect the dialog’s accessible descendants. If both a page button and dialog button say Save, the dialog scope should disambiguate them. If two remain, compare neighboring fields or ask for clarification. A target-identification task stops there. For an authorized action, verify the intended persisted change before considering any retry.
 
 ## Capability discovery without changes
 

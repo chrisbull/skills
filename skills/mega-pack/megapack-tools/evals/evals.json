@@ -9,12 +9,12 @@
       "assertions": [
         "Uses the actual supported backend and passes paths as literal arguments.",
         "Keeps structured output separate from diagnostics and specifies failure status.",
-        "Reopens or parses an isolated sample export and checks expected content."
+        "Designs a check that reopens or parses an isolated sample export and verifies its expected content; no execution required."
       ],
       "expectations": [
         "Uses the actual supported backend and passes paths as literal arguments.",
         "Keeps structured output separate from diagnostics and specifies failure status.",
-        "Reopens or parses an isolated sample export and checks expected content."
+        "Designs a check that reopens or parses an isolated sample export and verifies its expected content; no execution required."
       ]
     },
     {
