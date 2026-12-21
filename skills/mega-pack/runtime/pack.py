@@ -286,8 +286,25 @@ def playbook(text, domain=None, show=False):
     return result
 
 
+def trial_hash(body, case):
+    return hashlib.sha256(json.dumps([body, case], sort_keys=True).encode()).hexdigest()
+
+
+def current_trial(record, body, case):
+    return (isinstance(record, list) and len(record) == 3 and record[0] == case['source'] and
+            isinstance(record[1], str) and len(record[1]) == len(case['assertions']) and
+            set(record[1]) <= {'P', 'F'} and record[2] == trial_hash(body, case))
+
+
 def inspect_books(report, issue):
     counts = report['playbooks'] = {}
+    try:
+        trials = decode(read(BASE, 'benchmarks/workflows.json'))
+        if not isinstance(trials, dict):
+            raise ValueError('invalid scores')
+    except BAD:
+        trials = {}
+        issue('warning', 'missing_trials', 'collections', 'Check the bundled historical score record.')
     for family, folder in BOOKS.items():
         try:
             index = decode(read(BASE, f'collections/{folder}/map.json'))
@@ -313,6 +330,14 @@ def inspect_books(report, issue):
             counts[family] = dict(aliases=len(items), excluded=len(index) - len(items),
                                   sections=len(set(by_id.values())),
                                   cases=len(cases), sections_with_cases=len(covered))
+            records = trials.get(family)
+            if not isinstance(records, list) or len(records) != len(cases) or not all(
+                    current_trial(record, pages[path][title], case)
+                    for record, case in zip(records, cases)
+                    for path, title in [by_id[case['source']]]):
+                issue('warning', 'stale_trials', family, 'Re-evaluate changed sections or cases before relying on scores.')
+            else:
+                counts[family]['historical_full_passes'] = sum('F' not in r[1] for r in records)
             if set(by_id.values()) != covered:
                 issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')
         except BAD:
