@@ -1,6 +1,6 @@
 ---
 name: prompt-rewriter
-description: Rewrites a prompt the way a professional prompt engineer and an expert in the prompt's own field (software, marketing, business, legal, design and so on) would write it together. Use whenever the user pastes or points to a prompt and wants it rewritten, improved, optimized, tightened, fixed or made more professional, or asks for a rough idea to be turned into a proper prompt, even if they only say "make this prompt better" or "rewrite this for ChatGPT". Not for rewriting ordinary prose, or for measuring a production prompt against evals.
+description: Use before rewriting, improving or tightening any prompt, whether pasted, a system prompt or a prompt file, or when turning a rough idea into one. Rewrites it as a professional prompt engineer and an expert in its field (software, marketing, business and so on) would. Not for ordinary prose, or for scoring a prompt against evals.
 ---
 
 # Prompt rewriter
