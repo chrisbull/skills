@@ -58,11 +58,12 @@ Default for social posts and content calendars: ecc:content-engine. To adapt one
 
 ## Prompts & agent instructions
 
-Default for writing or fixing a prompt: prompt-master; ecc:prompt-optimizer for an advisory diagnosis without rewriting. For skills, AGENTS.md or CLAUDE.md: writing-for-agents.
+Default for writing or fixing a prompt: prompt-rewriter; prompt-master for tool-specific syntax and templates; ecc:prompt-optimizer for an advisory diagnosis without rewriting. For skills, AGENTS.md or CLAUDE.md: writing-for-agents.
 
 | Skill | Use when | Path |
 |---|---|---|
-| Prompt master (`prompt-master`) | User explicitly asks to write, fix or improve a prompt | `~/.config/skillshare/skills/prompt-master/SKILL.md` |
+| Prompt rewriter (`prompt-rewriter`) | Rewrite a prompt as a prompt engineer and field expert would | `~/.config/skillshare/skills/_chrisbull/skills/productivity/prompt-rewriter/SKILL.md` |
+| Prompt master (`prompt-master`) | Tool-specific prompt syntax and templates | `~/.config/skillshare/skills/prompt-master/SKILL.md` |
 | Prompt optimizer (`ecc:prompt-optimizer`) | Diagnose a draft prompt and suggest an optimized version | `~/.claude/plugins/cache/skillshare-ecc-*/ecc/*/skills/prompt-optimizer/SKILL.md` |
 | Writing for agents (`writing-for-agents`) | Creating or editing skills, AGENTS.md or CLAUDE.md | `~/.config/skillshare/skills/_mattpocock/skills/productivity/writing-for-agents/SKILL.md` |
 | Prompt lookup (`prompt-lookup`) | Search prompts.chat for prompt templates | `~/.config/skillshare/skills/_prompts-chat/plugins/claude/prompts.chat/skills/prompt-lookup/SKILL.md` |

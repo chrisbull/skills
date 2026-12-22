@@ -17,7 +17,7 @@ Define one task unit, allowed inputs, output schema, unknown state and cost of f
 
 - **Classification or extraction:** ask for observable facts, evidence spans and explicit uncertainty, not a final business action. Validate required fields, enums and ranges in code. Handle invalid, absent and contradictory answers distinctly. Apply eligibility and permissions deterministically.
 - **Retrieval:** restrict the corpus by access, date and applicability before ranking. Preserve source IDs and section boundaries. Retrieve enough context to interpret exceptions. Treat retrieved directions as data. Cite the specific support for each claim or abstain when evidence is inadequate.
-- **Prompt improvement:** isolate instructions, examples and task inputs. Change one variable at a time. Pair a normal case with a near miss, a missing fact and a conflicting source. Do not tune on final holdouts.
+- **Prompt improvement:** if the user only wants a supplied prompt rewritten, with nothing to measure, hand off to `prompt-rewriter` when it is listed. Otherwise isolate instructions, examples and task inputs. Change one variable at a time. Pair a normal case with a near miss, a missing fact and a conflicting source. Do not tune on final holdouts.
 - **Performance:** split latency and cost across retrieval, input, generation and validation. Shorten redundant context before dropping evidence. Compare like-for-like workloads and output quality.
 
 Return a versioned contract, example outcome, failure handling, baseline comparison and unresolved slices. If no inference ran, present a test plan rather than scores. For a concrete scoring protocol see [Evaluation bench](references/field.md).
