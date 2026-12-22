@@ -1,0 +1,3 @@
+interface:
+  display_name: "Prompt Rewriter"
+  short_description: "Rewrite a prompt as a prompt engineer and field expert would"

@@ -1,0 +1,10 @@
+[
+  {"query":"Rewrite this prompt so it gets better results: \"write me a business plan for a coffee cart\"", "should_trigger":true},
+  {"query":"make this prompt better, its for chatgpt: summarize this contract and tell me whats bad", "should_trigger":true},
+  {"query":"I have a rough idea for a prompt that audits landing pages. Turn it into a proper one.", "should_trigger":true},
+  {"query":"Can you tighten up the system prompt in prompts/support-bot.md? It rambles.", "should_trigger":true},
+  {"query":"Rewrite this email so it sounds more professional.", "should_trigger":false},
+  {"query":"Our extraction prompt scores 71% on the eval set. Find which slices fail and compare variants.", "should_trigger":false},
+  {"query":"Create a skill that writes release notes.", "should_trigger":false},
+  {"query":"The terminal prompt shows the wrong git branch. Fix my zsh config.", "should_trigger":false}
+]

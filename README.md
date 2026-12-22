@@ -115,6 +115,7 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 - **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
 - **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find skills on request, check installed guides first and verify public sources before an approved Skillshare install.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
+- **[prompt-rewriter](./skills/productivity/prompt-rewriter/SKILL.md)**: Rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
 - **[design-router](./skills/routers/design-router/SKILL.md)**: Fallback directory for UI, motion, color, type, branding and diagrams.
 - **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Fallback directory for planning, debugging, review, architecture, Git and agent workflows.
 - **[mobile-router](./skills/routers/mobile-router/SKILL.md)**: Fallback directory for iOS, Swift, Expo, React Native and native interactions.
