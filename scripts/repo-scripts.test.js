@@ -103,3 +103,41 @@ test('check.sh fails when a disabled plugin skill would still load', t => {
   fs.appendFileSync(repo.file('.skillignore'), 'skill-catalog-tune\n');
   repo.fails(/skill-catalog-tune can't be disabled/);
 });
+
+const entry = (market, name) => market.plugins.find(plugin => plugin.name === name);
+
+for (const [problem, breakRepo, message] of [
+  ['a marketplace source that does not exist',
+    repo => repo.edit(MARKET, market => { market.plugins.push({ name: 'ghost', source: './plugins/ghost' }); }),
+    /marketplace\.json: ghost: source \.\/plugins\/ghost does not exist/],
+  ['a marketplace source with no manifest',
+    repo => repo.edit(MARKET, market => { market.plugins.push({ name: 'docs', source: './skills' }); }),
+    /marketplace\.json: docs: \.\/skills has no \.claude-plugin\/plugin\.json/],
+  ['a marketplace name that differs from the manifest',
+    repo => repo.edit(MARKET, market => { entry(market, 'mega-pack').name = 'megapack'; }),
+    /marketplace\.json: megapack: .*\.\/plugins\/mega-pack is named 'mega-pack'/],
+  ['a wrong name for the main plugin',
+    repo => repo.edit(MARKET, market => { entry(market, 'chrisbull-skills').name = 'skills'; }),
+    /marketplace\.json: skills: .*is named 'chrisbull-skills'/],
+  ['a plugin folder with no manifest',
+    repo => fs.mkdirSync(repo.file('plugins/half-done')),
+    /half-done: missing \.claude-plugin\/plugin\.json/],
+  ['a plugin missing from the marketplace',
+    repo => repo.edit(MARKET, market => { market.plugins = market.plugins.filter(plugin => plugin.name !== 'skill-suggest'); }),
+    /skill-suggest: missing from marketplace\.json/]
+]) {
+  test(`check.sh fails on ${problem}`, t => {
+    const repo = copyRepo(t);
+    breakRepo(repo);
+    repo.fails(message);
+  });
+}
+
+test('check.sh accepts a trailing slash and a remote marketplace source', t => {
+  const repo = copyRepo(t);
+  repo.edit(MARKET, market => {
+    entry(market, 'mega-pack').source = './plugins/mega-pack/';
+    market.plugins.push({ name: 'elsewhere', source: { source: 'github', repo: 'example/elsewhere' } });
+  });
+  repo.passes();
+});

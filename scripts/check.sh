@@ -87,15 +87,36 @@ while IFS= read -r skill_md; do
 done < <(find ./skills -name SKILL.md | sort)
 
 # Standalone plugins under plugins/<name>/: manifest, files on disk, marketplace and README agree.
-marketplace_sources="$(node -e 'console.log(require("./.claude-plugin/marketplace.json").plugins.map(p => p.source).join("\n"))')"
-for manifest_file in ./plugins/*/.claude-plugin/plugin.json; do
-  [ -f "$manifest_file" ] || continue
-  pdir="$(dirname "$(dirname "$manifest_file")")"
-  pname="$(basename "$pdir")"
+# Local marketplace entries as "source<tab>name", sources with no trailing slash ("." for this repo's own plugin).
+marketplace="$(node -e '
+  const { plugins } = require("./.claude-plugin/marketplace.json");
+  const local = plugins.filter(p => typeof p.source === "string");
+  console.log(local.map(p => `${p.source.replace(/\/+$/, "") || "."}\t${p.name}`).join("\n"));
+')"
+manifest_name() { node -e 'console.log(require(require("path").resolve(process.argv[1])).name)' "$1"; }
 
-  [ "$(node -e 'console.log(require(process.argv[1]).name)' "$manifest_file")" = "$pname" ] \
+while IFS=$'\t' read -r source name; do
+  [ -n "$source" ] || continue
+  if [ ! -d "$source" ]; then
+    err "marketplace.json: $name: source $source does not exist"
+  elif [ ! -f "$source/.claude-plugin/plugin.json" ]; then
+    err "marketplace.json: $name: $source has no .claude-plugin/plugin.json"
+  else
+    actual="$(manifest_name "$source/.claude-plugin/plugin.json")"
+    [ "$actual" = "$name" ] || err "marketplace.json: $name: the plugin in $source is named '$actual'"
+  fi
+done <<< "$marketplace"
+
+for pdir in ./plugins/*/; do
+  [ -d "$pdir" ] || continue
+  pdir="${pdir%/}"
+  pname="$(basename "$pdir")"
+  manifest_file="$pdir/.claude-plugin/plugin.json"
+  [ -f "$manifest_file" ] || { err "$pname: missing .claude-plugin/plugin.json"; continue; }
+
+  [ "$(manifest_name "$manifest_file")" = "$pname" ] \
     || err "$manifest_file: name does not match folder '$pname'"
-  grep -qx "$pdir" <<< "$marketplace_sources" || err "$pname: missing from marketplace.json"
+  cut -f1 <<< "$marketplace" | grep -qxF "$pdir" || err "$pname: missing from marketplace.json"
   grep -q "($pdir/README.md)\|($pdir)" README.md || err "$pname: not listed in README.md"
   [ -f "$pdir/README.md" ] || err "$pname: missing README.md"
 
