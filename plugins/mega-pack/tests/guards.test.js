@@ -72,7 +72,26 @@ for (const command of [
   'git -c core.hooksPath=/dev/null commit -m "msg"',
   'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m "msg"',
   "sh -c 'git commit --no-verify -m msg'",
-  "git -c 'alias.ci=commit --no-verify' ci -m demo"
+  "git -c 'alias.ci=commit --no-verify' ci -m demo",
+  // -n wherever Git accepts it on commit.
+  'git commit -n',
+  'git commit -m "msg" -n',
+  'git commit --amend -n',
+  'git commit -nm "msg"',
+  'git add . && git commit -qn -m "msg"',
+  // core.hooksPath changed by git config, then used, in one command.
+  'git config core.hooksPath /dev/null && git commit -m "msg"',
+  'git config --local core.hookspath /dev/null; git commit -m "msg"',
+  "git config core.hooksPath '' && git commit -m msg",
+  'git config set core.hooksPath /dev/null && git commit -m "msg"',
+  'git config --global --add core.hooksPath /dev/null && git push',
+  'git config --type path core.hooksPath /dev/null && git commit -m "msg"',
+  'git config --unset core.hooksPath && git commit -m "msg"',
+  'git config unset core.hooksPath && git commit -m "msg"',
+  'git -C repo config core.hooksPath /dev/null && git -C repo merge topic',
+  "sh -c 'git config core.hooksPath /dev/null' && git commit -m msg",
+  'git config core.hooksPath /dev/null && timeout 60 git commit -m "msg"',
+  'git config include.path /tmp/other && git commit -m "msg"'
 ]) {
   test(`git guard blocks: ${command}`, () => assertBlocked(call('Bash', { command }, git)));
 }
@@ -85,6 +104,18 @@ for (const command of [
   'git push --push-option --no-verify',
   'git commit -uno -m "msg"',
   'echo --no-verify',
+  // Reading the setting, changing another one, or changing it with no commit.
+  'git config core.hooksPath && git commit -m "msg"',
+  'git config --get core.hooksPath; git commit -m "msg"',
+  'git config get core.hooksPath && git commit -m "msg"',
+  'git config --list && git commit -m "msg"',
+  'git config user.name core.hooksPath && git commit -m "msg"',
+  'git config core.hooksPath .githooks',
+  'git config core.hooksPath .githooks && git status',
+  'echo git config core.hooksPath /dev/null && git commit -m "msg"',
+  // -n means something else on these.
+  'git merge -n topic',
+  'git push -n',
   'ls -la'
 ]) {
   test(`git guard allows, silently: ${command}`, () => assertAllowed(call('Bash', { command }, git)));

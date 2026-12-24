@@ -4,7 +4,8 @@
  *
  * Changed from affaan-m/ECC@4adeee6 (MIT). See CREDITS.md.
  *
- * Blocks git hook-bypass flags (--no-verify, -c core.hooksPath=) to protect
+ * Blocks git hook-bypass flags (--no-verify, commit -n, -c core.hooksPath=) and
+ * a `git config` change to core.hooksPath in the same command, to protect
  * pre-commit, commit-msg, and pre-push hooks from being skipped by AI agents.
  *
  * Output piped into a shell (`... | sh`) is read through a static model, not
@@ -310,12 +311,45 @@ function findGitBypassFlag(words, budget, start, command) {
   return false;
 }
 
-/** Check a Git invocation for hook-bypass options or a command-supplied alias. */
-function checkGitWords(words, budget, start, environment) {
+// `git config` options that consume the following token.
+const CONFIG_OPTIONS_WITH_VALUE = new Set(['-f', '--file', '--blob', '--type', '--default', '--comment', '--value', '--url']);
+
+/**
+ * Return true when `git config` arguments set or remove a key that decides
+ * which hooks run. Reading it (`--get`, `get`, or a lone name) is not a change.
+ */
+function changesHookConfig(words, budget, start) {
+  const operands = [];
+  let unset = false;
+  for (let index = start; index < words.length; index++) {
+    const value = words[index].value;
+    budget.spend(value.length + 1);
+    if (!value.startsWith('-')) { operands.push(value); continue; }
+    if (value === '--') { operands.push(...words.slice(index + 1).map(word => word.value)); break; }
+    if (value.startsWith('--get') || value === '--list' || value === '-l') return false;
+    if (value.startsWith('--unset')) unset = true;
+    else if (optionConsumesNextValue(value, CONFIG_OPTIONS_WITH_VALUE)) index++;
+  }
+  const [first = '', second = ''] = operands;
+  if (first === 'set' || first === 'unset') return isHookRedirectConfigKey(second);
+  return isHookRedirectConfigKey(first) && (unset || operands.length > 1);
+}
+
+/**
+ * Check a Git invocation for hook-bypass options or a command-supplied alias.
+ * `seen` spans the whole tool call, so a `git config` that changes the hooks is
+ * matched with a commit elsewhere in the same command, in either order.
+ */
+function checkGitWords(words, budget, start, environment, seen) {
   const { index, keys } = scanGitGlobalOptions(words, budget, start);
   const command = words[index]?.value;
   budget.spend((command?.length || 0) + 1);
   if (!command) return null;
+  if (PROTECTED_GIT_COMMANDS.has(command)) seen.hookedCommand = command;
+  else if (command === 'config' && changesHookConfig(words, budget, index + 1)) seen.hookConfigChange = true;
+  if (seen.hookedCommand && seen.hookConfigChange) {
+    return `BLOCKED: Changing core.hooksPath in the same command as git ${seen.hookedCommand} is not allowed. Git hooks must not be bypassed.`;
+  }
   if (!PROTECTED_GIT_COMMANDS.has(command)) {
     if (GIT_BUILTINS_THAT_IGNORE_ALIASES.has(command)) return null;
     // Alias bodies can chain to other aliases or execute shell commands.
@@ -1248,6 +1282,7 @@ function applyDeclaration(current, key, equals, declaration) {
 
 function checkCommand(input) {
   const budget = createBudget(input.length);
+  const seen = { hookedCommand: null, hookConfigChange: false };
   const pending = [{ text: input, opaque: false, context: { states: [shellState(new Map(), budget)] } }];
   function enqueue(text, opaque = false, context = { states: [shellState(new Map(), budget)] }) {
     if (!text) return;
@@ -1259,7 +1294,7 @@ function checkCommand(input) {
       const word = words[index];
       budget.spend(word.value.length + 1);
       if (isGitExecutable(word.value)) {
-        const reason = checkGitWords(words, budget, index, environment);
+        const reason = checkGitWords(words, budget, index, environment, seen);
         if (reason) return reason;
       }
       if (word.value !== text && /git/i.test(word.value) && /[\s'"()]/.test(word.value)) enqueue(word.value, true, { states: [shellState(environment, budget)] });
@@ -1320,7 +1355,7 @@ function checkCommand(input) {
     const { words } = normalized;
     const reason = task.opaque || role.kind === 'opaque'
       ? inspectOpaque(command.words, task.text, environment)
-      : role.kind === 'git' ? checkGitWords(words, budget, 0, environment) : null;
+      : role.kind === 'git' ? checkGitWords(words, budget, 0, environment, seen) : null;
     if (reason) return reason;
     if (role.code) {
       if (normalized.local && words[0]?.value === 'eval') frame.sameShellCode = role.code;

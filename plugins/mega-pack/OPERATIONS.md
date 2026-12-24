@@ -103,6 +103,13 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 - **Blocked:** exit code 2, with the reason on stderr for Claude to read. **Allowed:** exit code 0 and no output, because Claude Code reads stdout as hook output.
 - Input over 1 MiB is blocked, because only part of it could be checked. If Node is missing, or a guard crashes or passes its 5-second limit, the call goes ahead.
 - The block message doesn't say how to turn the guard off, so the agent isn't handed a way around it. Set `MEGAPACK_SHOW_RECOVERY_HINTS=1` to add that for yourself.
+- `git` blocks a command that both changes `core.hooksPath` or `include.path` with `git config`, in any form, and runs a Git command that uses hooks, in either order. Reading the setting is allowed.
+- `git` does **not** catch:
+  - a bypass built at run time, such as a flag held in a variable, a script file or a shell function;
+  - `core.hooksPath` changed in one call and used in a later one, or changed by editing the Git config file or removing its section;
+  - switches that belong to a hook manager, such as `HUSKY=0 git commit`;
+  - an alias saved with `git config` and then used;
+  - `git am -n`, the short form of `git am --no-verify`.
 - `git` watches the Bash tool only. `config` watches Write, Edit and MultiEdit, so a shell command can still change a config file. `pyproject.toml` and build or test configs are not protected.
 
 Try one without installing; the first prints a reason and exits 2, the second prints nothing:
