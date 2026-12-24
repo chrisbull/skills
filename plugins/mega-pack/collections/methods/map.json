@@ -4,14 +4,14 @@
     "file": "design.md",
     "heading": "Explore an unsettled design",
     "retain": true,
-    "reason": "Visual choices work through a host preview or a static page. The live preview server, its page template and click capture are not bundled."
+    "reason": "Unverified, text new. Visual choices work through a host preview or a static page. The live preview server, its page template and click capture are not bundled."
   },
   "diagnosing-superpowers": {
     "domain": "agents",
     "file": "session.md",
     "heading": "Reconstruct a run from attributable evidence",
     "retain": true,
-    "reason": "Case record, reader, issue, export, scrub and audit cards are bundled for any guide, not only Superpowers. Keep the original until the two are compared."
+    "reason": "Unverified, text new. Case record, reader, issue, export, scrub and audit cards are bundled for any guide, not only Superpowers. Keep the original until the two are compared."
   },
   "dispatching-parallel-agents": {
     "domain": "agents",
@@ -25,7 +25,7 @@
     "file": "plan.md",
     "heading": "Carry out a plan inline and recover progress",
     "retain": true,
-    "reason": "Task extraction and test-gated progress use short shell and Git commands in the section. Keep the original until the two are compared."
+    "reason": "Unverified, text new. Task extraction and test-gated progress use short shell and Git commands in the section. Keep the original until the two are compared."
   },
   "finishing-a-development-branch": {
     "domain": "build",
@@ -53,14 +53,14 @@
     "file": "handoffs.md",
     "heading": "Gate delegated implementation and resume interrupted reviews",
     "retain": true,
-    "reason": "Per-plan scratch files, a checked review range and re-review verdicts use Git commands in the section. Other version control needs manual steps. Keep the original until the two are compared."
+    "reason": "Unverified, text new. Per-plan scratch files, a checked review range and re-review verdicts use Git commands in the section. Other version control needs manual steps. Keep the original until the two are compared."
   },
   "systematic-debugging": {
     "domain": "build",
     "file": "debug.md",
     "heading": "Find where observed behavior first diverges",
     "retain": true,
-    "reason": "A one-file-at-a-time leftover search for any test runner and a typed bounded wait are in the section. Keep the original until the two are compared."
+    "reason": "Unverified, text new. A one-file-at-a-time leftover search for any test runner and a typed bounded wait are in the section. Keep the original until the two are compared."
   },
   "test-driven-development": {
     "domain": "testing",
@@ -95,13 +95,13 @@
     "file": "plan.md",
     "heading": "Write a plan another contributor can execute",
     "retain": false,
-    "reason": "The planning card, interface checks, review focus and worked assertions need no plan generator."
+    "reason": "Unverified, text new. The planning card, interface checks, review focus and worked assertions need no plan generator."
   },
   "writing-skills": {
     "domain": "agents",
     "file": "guides.md",
     "heading": "Author and test reusable guidance",
     "retain": true,
-    "reason": "Wording choice, pressure scenarios and diagram rules are bundled. Rendering uses Graphviz directly and is optional. Keep the original until the two are compared."
+    "reason": "Unverified, text new. Wording choice, pressure scenarios and diagram rules are bundled. Rendering uses Graphviz directly and is optional. Keep the original until the two are compared."
   }
 }

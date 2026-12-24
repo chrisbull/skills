@@ -10,6 +10,13 @@ pack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pack)
 
 
+# Batch 1 of the coverage plan (Superpowers, Mega Pack 0.5.0) changed these sections without rerunning
+# their model trials, by the owner's decision. The map marks each one "Unverified, text new".
+# After a rerun, remove the section here and its mark in the map.
+UNVERIFIED = {'brainstorming', 'diagnosing-superpowers', 'executing-plans', 'subagent-driven-development',
+              'systematic-debugging', 'writing-plans', 'writing-skills'}
+
+
 class Release(unittest.TestCase):
     def test_direct_guides_discover_bundled_workflows_first(self):
         for domain in pack.DOMAINS + ('router',):
@@ -39,7 +46,8 @@ class Release(unittest.TestCase):
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
-        self.assertEqual(issues, [])
+        # Only the batch 1 staleness is allowed; the next test checks every other Superpowers section.
+        self.assertEqual([i for i in issues if i[1:3] != ('stale_trials', 'superpowers')], [])
         for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
@@ -49,6 +57,18 @@ class Release(unittest.TestCase):
             proposals = {name for name, r in rows.items() if not r['retain']}
             self.assertFalse(proposals - {c['source'] for c in cases})
             self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
+
+    def test_only_batch_1_sections_skip_fresh_trials(self):
+        rows = pack.decode(pack.read(pack.BASE, 'collections/methods/map.json'))
+        cases = pack.decode(pack.read(pack.BASE, 'collections/methods/cases.json'))
+        records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['superpowers']
+        self.assertEqual({k for k, r in rows.items() if r['reason'].startswith('Unverified, text new.')}, UNVERIFIED)
+        self.assertEqual(len(records), len(cases))
+        for record, case in zip(records, cases):
+            row = rows[case['source']]
+            body = pack.sections('collections/methods/' + row['file'])[row['heading']]
+            with self.subTest(source=case['source']):
+                self.assertEqual(pack.current_trial(record, body, case), case['source'] not in UNVERIFIED)
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_every_exact_alias_returns_its_own_section(self, _):
