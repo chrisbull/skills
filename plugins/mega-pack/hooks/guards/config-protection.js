@@ -161,7 +161,7 @@ function run(inputOrRaw, options = {}) {
     return {
       exitCode: 2,
       stderr:
-        `BLOCKED: Hook input exceeded ${options.maxStdin || MAX_STDIN} bytes. ` +
+        `BLOCKED: Hook input exceeded ${MAX_STDIN} bytes. ` +
         'Refusing to bypass config-protection on a truncated payload. ' +
         (showRecoveryHints()
           ? 'Retry with a smaller edit, or change MEGAPACK_GUARDS and restart to turn this guard off.'
@@ -248,7 +248,7 @@ module.exports = { run, PROTECTED_FILES, isProtectedName };
 
 // Started by hooks.json with the hook input on stdin.
 if (require.main === module) {
-  let truncated = /^(1|true|yes)$/i.test(String(process.env.MEGAPACK_HOOK_INPUT_TRUNCATED || ''));
+  let truncated = false;
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', chunk => {
     if (raw.length < MAX_STDIN) {
@@ -261,10 +261,7 @@ if (require.main === module) {
   });
 
   process.stdin.on('end', () => {
-    const result = run(raw, {
-      truncated,
-      maxStdin: Number(process.env.MEGAPACK_HOOK_INPUT_MAX_BYTES) || MAX_STDIN
-    });
+    const result = run(raw, { truncated });
 
     if (result.stderr) {
       process.stderr.write(result.stderr + '\n');
