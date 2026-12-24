@@ -103,7 +103,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 - **Blocked:** exit code 2, with the reason on stderr for Claude to read. **Allowed:** exit code 0 and no output, because Claude Code reads stdout as hook output.
 - Input over 1 MiB is blocked, because only part of it could be checked. If Node is missing, or a guard crashes or passes its 5-second limit, the call goes ahead.
 - The block message doesn't say how to turn the guard off, so the agent isn't handed a way around it. Set `MEGAPACK_SHOW_RECOVERY_HINTS=1` to add that for yourself.
-- `git` blocks a command that both changes `core.hooksPath` or `include.path` with `git config`, in any form, and runs a Git command that uses hooks, in either order. Reading the setting is allowed.
+- `git` blocks a command that both changes `core.hooksPath` or `include.path` with `git config` (setting, adding or unsetting it) and runs one of the Git commands below, in either order. Reading the setting is allowed.
 - `git` blocks `--no-verify` on `commit`, `push`, `merge`, `rebase`, `cherry-pick` and `am`, and `-n` on `commit`, the only one of these besides `am` where it means the same.
 - `git` can block harmless text. It reads the arguments of `echo`, `printf`, `cat`, `grep`, `egrep`, `fgrep`, `rg`, `sed` and a few similar commands as text, so `rg "git commit --no-verify" docs` is allowed. For a command it doesn't know, it can't tell text from a command to run, so `gh pr create --body "never use git commit --no-verify"` is blocked. Put such text in a file instead.
 - `git` does **not** catch:
