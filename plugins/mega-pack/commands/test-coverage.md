@@ -10,10 +10,12 @@ Analyze test coverage, identify gaps, and generate missing tests to reach 80%+ c
 
 ## Step 1: Detect Test Framework
 
+`npx --no-install` stops `npx` from downloading a missing tool; ask before installing one.
+
 | Indicator | Coverage Command |
 |-----------|-----------------|
-| `jest.config.*` or `package.json` jest | `npx jest --coverage --coverageReporters=json-summary` |
-| `vitest.config.*` | `npx vitest run --coverage` |
+| `jest.config.*` or `package.json` jest | `npx --no-install jest --coverage --coverageReporters=json-summary` |
+| `vitest.config.*` | `npx --no-install vitest run --coverage` |
 | `pytest.ini` / `pyproject.toml` pytest | `pytest --cov=src --cov-report=json` |
 | `Cargo.toml` | `cargo llvm-cov --json` |
 | `pom.xml` with JaCoCo | `mvn test jacoco:report` |

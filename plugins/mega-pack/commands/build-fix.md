@@ -10,12 +10,12 @@ Incrementally fix build and type errors with minimal, safe changes.
 
 ## Step 1: Detect Build System
 
-Identify the project's build tool and run the build:
+Identify the project's build tool and run the build. `npx --no-install` stops `npx` from downloading a missing tool; ask before installing one:
 
 | Indicator | Build Command |
 |-----------|---------------|
 | `package.json` with `build` script | `npm run build` or `pnpm build` |
-| `tsconfig.json` (TypeScript only) | `npx tsc --noEmit` |
+| `tsconfig.json` (TypeScript only) | `npx --no-install tsc --noEmit` |
 | `Cargo.toml` | `cargo build 2>&1` |
 | `pom.xml` | `mvn compile` |
 | `build.gradle` | `./gradlew compileJava` |

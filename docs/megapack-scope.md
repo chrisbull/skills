@@ -13,7 +13,7 @@
 
 ## First pass
 
-20 new components beside the 24 existing guides. All are portable, and all are Markdown except the two guards. None needs an MCP server, a package install or a secret; only `review-pr` uses the network, through `gh`. This takes everything in feature-dev, frontend-design and claude-md-management except their READMEs and example images.
+20 new components beside the 24 existing guides. All are portable, and all are Markdown except the two guards. None needs an MCP server, a package install or a secret; `review-pr` uses the network through `gh`, and the three Anthropic agents can through WebFetch and WebSearch. This takes everything in feature-dev, frontend-design and claude-md-management except their READMEs and example images.
 
 ### Commands (6)
 

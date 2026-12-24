@@ -24,9 +24,9 @@ Most of Mega Pack is original. The files below are copied or adapted from two pr
 | `commands/feature-dev.md` | claude-plugins-official | `plugins/feature-dev/commands/feature-dev.md` | Yes: scoped agent names, one-controller, question-style and project-check rules, diff passed to reviewers, user-invoked |
 | `commands/revise-claude-md.md` | claude-plugins-official | `plugins/claude-md-management/commands/revise-claude-md.md` | Yes: `CLAUDE.local.md`, Glob search, `AGENTS.md` imports |
 | `commands/review-pr.md` | ECC | `commands/review-pr.md` | Yes: scoped agent names, report-only rules, local diff without `gh`, user-invoked |
-| `commands/build-fix.md` | ECC | `commands/build-fix.md` | Yes: user-invoked, frontmatter only |
+| `commands/build-fix.md` | ECC | `commands/build-fix.md` | Yes: user-invoked, `npx` downloads nothing |
 | `commands/refactor-clean.md` | ECC | `commands/refactor-clean.md` | Yes: undo keeps uncommitted work, no unasked downloads, user-invoked |
-| `commands/test-coverage.md` | ECC | `commands/test-coverage.md` | Yes: user-invoked, frontmatter only |
+| `commands/test-coverage.md` | ECC | `commands/test-coverage.md` | Yes: user-invoked, `npx` downloads nothing |
 | `skills/claude-md-improver/SKILL.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/SKILL.md` | Yes: `CLAUDE.local.md`, `#` key tip and `tools:` field removed |
 | `skills/claude-md-improver/references/quality-criteria.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/quality-criteria.md` | No |
 | `skills/claude-md-improver/references/templates.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/templates.md` | No |

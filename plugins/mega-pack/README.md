@@ -58,7 +58,7 @@ Only in the plugin. You type the first five; Claude can also start `revise-claud
 
 ## Agents
 
-Only in the plugin. Names start with `mega-pack:`.
+Only in the plugin. Names start with `mega-pack:`. `code-explorer`, `code-architect` and `code-reviewer` have WebFetch and WebSearch, so they can reach the network.
 
 | Agent | What it does | Access, model |
 | --- | --- | --- |
