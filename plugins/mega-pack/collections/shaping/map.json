@@ -1,0 +1,201 @@
+{
+  "ask-matt": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "chief-of-staff": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "claude-handoff": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "code-review": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "codebase-design": {
+    "domain": "architecture",
+    "file": "model.md",
+    "heading": "Put more behavior behind a smaller interface",
+    "retain": true,
+    "reason": "Unverified, text new. The architecture guide gives the principle only. Adds how to find, compare and test a candidate. The full vocabulary and parallel design prompts stay with the original."
+  },
+  "diagnosing-bugs": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "domain-modeling": {
+    "domain": "architecture",
+    "file": "model.md",
+    "heading": "Settle the domain vocabulary before naming code",
+    "retain": true,
+    "reason": "Unverified, text new. The ECC section records a decision, not vocabulary. Adds term conflicts, edge cases, a glossary entry shape and rename cost."
+  },
+  "git-guardrails-claude-code": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "grill-me": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "grill-with-docs": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "grilling": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "handoff": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "implement": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "implement-spec": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "improve-codebase-architecture": {
+    "domain": "architecture",
+    "file": "model.md",
+    "heading": "Put more behavior behind a smaller interface",
+    "retain": true,
+    "reason": "Unverified, text new. Shares the interface section, including where to look first. The illustrated HTML report stays with the original."
+  },
+  "loop-me": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "migrate-to-shoehorn": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "perfect-docs": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "pr": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "prototype": {
+    "domain": "build",
+    "file": "trials.md",
+    "heading": "Answer one design question with a disposable prototype",
+    "retain": true,
+    "reason": "Unverified, text new. Bundled sections only mention a spike. Adds behavior, appearance and feasibility trials with a closing record. The page and switcher recipes stay with the original."
+  },
+  "research": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "retro": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "scaffold-exercises": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "setup-matt-pocock-skills": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "setup-pre-commit": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "setup-ts-deep-modules": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "software-factory": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "tdd": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "teach": {
+    "domain": "productivity",
+    "file": "people.md",
+    "heading": "Teach a topic across sessions from evidence of recall",
+    "retain": true,
+    "reason": "Unverified, text new. No bundled section taught a person. Adds a goal, small steps, recall and evidence of progress. HTML lessons and the course folder layout stay with the original."
+  },
+  "to-questionnaire": {
+    "domain": "productivity",
+    "file": "decisions.md",
+    "heading": "Write a questionnaire for the person who holds the answer",
+    "retain": true,
+    "reason": "Unverified, text new. No bundled section gathered facts from someone outside the conversation. Adds question selection, order and an answer page."
+  },
+  "to-spec": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "to-tickets": {
+    "domain": "product",
+    "file": "intake.md",
+    "heading": "Split an approved spec into tickets that land alone",
+    "retain": true,
+    "reason": "Unverified, text new. The gstack spec section writes one work order. This adds the split: requirement coverage, real dependencies and batches for one wide change. Tracker publishing stays with the original."
+  },
+  "triage": {
+    "domain": "product",
+    "file": "intake.md",
+    "heading": "Sort an issue queue into owned next steps",
+    "retain": true,
+    "reason": "Unverified, text new. No bundled section sorted a project issue queue. Adds states, claim checks, a delegation brief and a record of declined ideas. Tracker commands and label setup stay with the original."
+  },
+  "wait-what": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "wayfinder": {
+    "domain": "product",
+    "file": "decisions.md",
+    "heading": "Chart open decisions for work too big for one session",
+    "retain": true,
+    "reason": "Unverified, text new. No bundled section tracked open questions across sessions. Adds an index of settled, open, hazy and ruled-out items. Tracker maps and research branches stay with the original."
+  },
+  "wizard": {
+    "domain": "tools",
+    "file": "people.md",
+    "heading": "Guide a person through manual setup steps",
+    "retain": true,
+    "reason": "Unverified, text new. No bundled section guided manual setup. Adds stages, stop points and hidden secret entry with a short script. The full shell library stays with the original."
+  },
+  "writing-beats": {
+    "domain": "writing",
+    "file": "drafts.md",
+    "heading": "Grow an article from raw notes without losing the reader",
+    "retain": true,
+    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The build stage covers this draft skill, without its step-by-step choice game."
+  },
+  "writing-for-agents": {
+    "retain": true,
+    "reason": "excluded"
+  },
+  "writing-fragments": {
+    "domain": "writing",
+    "file": "drafts.md",
+    "heading": "Grow an article from raw notes without losing the reader",
+    "retain": true,
+    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The collecting stage covers this draft skill."
+  },
+  "writing-shape": {
+    "domain": "writing",
+    "file": "drafts.md",
+    "heading": "Grow an article from raw notes without losing the reader",
+    "retain": true,
+    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The build and cut stages cover this draft skill."
+  }
+}

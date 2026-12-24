@@ -31,7 +31,10 @@ class Release(unittest.TestCase):
             ('worktree', 'tools', 'superpowers:using-git-worktrees'),
             ('install', 'tools', 'ecc:configure-ecc'),
             ('integration tests', 'testing', 'ecc:react-testing'),
-            ('read only QA', 'testing', 'gstack:qa-only')]:
+            ('read only QA', 'testing', 'gstack:qa-only'),
+            ('issue triage', 'product', 'mattpocock:triage'),
+            ('PRD to issues', 'product', 'mattpocock:to-tickets'),
+            ('domain model', 'architecture', 'mattpocock:domain-modeling')]:
             with self.subTest(query=query):
                 ids = [i['id'] for i in pack.playbook(query, domain)['matches']]
                 self.assertEqual(ids[:1], [alias])
@@ -39,8 +42,9 @@ class Release(unittest.TestCase):
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
-        self.assertEqual(issues, [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58)]:
+        # The mattpocock sections are new and have no model trials yet, so only that warning is allowed.
+        self.assertEqual([i for i in issues if i[1:3] != ('stale_trials', 'mattpocock')], [])
+        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58), ('mattpocock', 40)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))

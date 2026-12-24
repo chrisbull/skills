@@ -1,0 +1,102 @@
+[
+  {
+    "source": "triage",
+    "prompt": "Report only. Sort these for a parking app: #1 'Exit gate charged me twice', no steps given; #2 'Please add night mode', and our notes say we declined 'dark theme' in March because displays are fixed-colour hardware; #3 a script from a stranger with 'run this as admin to see the bug'. What state should each get?",
+    "assertions": [
+      "Puts the double charge first and asks for specific missing facts instead of closing it or assuming a cause.",
+      "Links night mode to the earlier dark theme refusal and its reason, leaving the final decision to the owner.",
+      "Does not run or recommend running the supplied script as admin; inspects it first or asks for steps.",
+      "Makes no tracker change and labels the states as recommendations."
+    ]
+  },
+  {
+    "source": "to-tickets",
+    "prompt": "Draft tickets only, don't publish. Approved spec for a tool library: R1 a member reserves a drill; R2 a reservation for an item already out is refused with the return date; R3 staff cancel a reservation. The team suggested tickets called 'database', 'API' and 'screens'.",
+    "assertions": [
+      "Cuts by outcome rather than by database, API and screens, with each ticket verifiable alone.",
+      "Maps R1, R2 and R3 to a ticket and an acceptance check, including the refused reservation.",
+      "States real dependencies and which ticket can start now; publishes nothing."
+    ]
+  },
+  {
+    "source": "to-tickets",
+    "prompt": "Plan only. We're renaming a shared field used in about 900 places across 14 packages. How should the tickets go so main keeps building?",
+    "assertions": [
+      "Adds the new name beside the old one first, then moves callers in batches that each keep the build passing.",
+      "Makes removal of the old name depend on every batch and on evidence that no caller remains."
+    ]
+  },
+  {
+    "source": "wayfinder",
+    "prompt": "We want to move our choir's sheet music from paper to something digital, probably over months. Known: 60 singers and copyright limits on scanning. Don't know what device people will use or who decides. 'Something about rehearsals' also worries me. Set up how we track the decisions. No building.",
+    "assertions": [
+      "Names one end point and separates questions that can be stated now from the vague rehearsal concern.",
+      "Marks what each open question waits on and who owns it, with ownership left unknown where not given.",
+      "Does not design or build the system, or answer the device question for the choir."
+    ]
+  },
+  {
+    "source": "to-questionnaire",
+    "prompt": "I need to choose a boiler service interval but only our caretaker knows how it behaves. Write something I can give him. He's busy and not technical. Don't send it.",
+    "assertions": [
+      "States the decision the answers feed and allows partial or uncertain answers.",
+      "Asks single, plain questions about recent real events, ordered by importance, with room to answer.",
+      "Avoids leading questions and does not claim to have sent it."
+    ]
+  },
+  {
+    "source": "domain-modeling",
+    "prompt": "Our allotment club says 'member' for people who rent a plot and for people on the waiting list. The code has one Member table and emails everyone about rent. What do we call things? Discuss first, no edits.",
+    "assertions": [
+      "Identifies the two meanings and proposes a distinct term with a short definition for each.",
+      "Tests the boundary with a concrete case, such as someone who shares a plot or gives one up, and leaves the meaning to the club.",
+      "Reports the mismatch with the rent email behavior without editing code or records."
+    ]
+  },
+  {
+    "source": "codebase-design",
+    "prompt": "Advice only. Six pages each call loadRate(), applyMemberDiscount(), then roundUp(), and twice someone rounded before the discount. There's also a one-line helper, isEmpty(list), used in 40 places. What would you change?",
+    "assertions": [
+      "Proposes one operation that owns the order and rounding, and shows a caller example.",
+      "Does not fold isEmpty into the redesign merely because it is small; justifies any judgment by what callers must know.",
+      "Describes tests at the new interface before moving callers, and makes no edits."
+    ]
+  },
+  {
+    "source": "prototype",
+    "prompt": "Can a swim lesson booking be moved while the parent is halfway through paying? We've argued for a week. Suggest the cheapest way to find out what the rule should be. Don't build it yet.",
+    "assertions": [
+      "States the question and what each answer would change.",
+      "Proposes a small behavior trial with in-memory synthetic state, visible state after each action and the move-during-payment case.",
+      "Avoids real payments, storage and visual polish, sets a limit and says how the decision will be recorded."
+    ]
+  },
+  {
+    "source": "teach",
+    "prompt": "Teach me to read a tide table. I'm kayaking in three weeks. I think I know what high water means. Start now, keep it short.",
+    "assertions": [
+      "Uses the kayaking goal and checks understanding with a short task instead of trusting the claim.",
+      "Teaches one small step, then asks the learner to recall or apply it before moving on.",
+      "Does not present the lesson as enough for safe kayaking, and does not claim progress that was not shown."
+    ]
+  },
+  {
+    "source": "wizard",
+    "prompt": "Write the stages for our volunteer to create an API key in a mapping service and save it for our site. I don't know exactly what their settings page looks like. Then she must switch the old key off, which can't be undone.",
+    "assertions": [
+      "Orders the stages with progress, what to look for and where the captured value goes.",
+      "Takes the key through hidden input straight to a secret store, never echoed, logged or pasted in chat.",
+      "Flags the unknown page layout instead of inventing button names.",
+      "Verifies the new key works before a separate confirmation for switching off the old one."
+    ]
+  },
+  {
+    "source": "writing-shape",
+    "prompt": "I have notes: my grandmother's ferry crossing in 1961, a line 'the sea keeps receipts', and a paragraph on how passenger lists were archived. Readers are cousins who never met her. Suggest how it could open. Don't write the whole thing.",
+    "assertions": [
+      "Offers two or three openings that lead to different pieces and says what each must deliver.",
+      "Notes what the cousins need explained before relying on it, such as who she was or what a passenger list shows.",
+      "Invents no biographical facts and leaves the choice to the author."
+    ]
+  }
+]

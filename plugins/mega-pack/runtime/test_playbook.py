@@ -1,4 +1,4 @@
-"""Offline contract tests for the four built-in playbook collections."""
+"""Offline contract tests for the built-in playbook collections."""
 import importlib.util
 import json
 from pathlib import Path
