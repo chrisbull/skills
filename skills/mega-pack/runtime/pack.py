@@ -617,6 +617,16 @@ def sources(domain, terms='', target=None):
     return report
 
 
+def plugin_install():
+    """True for a copied plugin install: the plugin's own manifest, with no repository around it."""
+    try:
+        manifest = decode(read(BASE, '.claude-plugin/plugin.json', 65536))
+    except BAD:
+        return False
+    return (isinstance(manifest, dict) and manifest.get('name') == 'mega-pack' and
+            not os.path.lexists(BASE.parents[1] / '.git'))
+
+
 def discover():
     """Show local activation evidence separately from planner intent."""
     try:
@@ -624,6 +634,7 @@ def discover():
     except BAD:
         return {'status': 'invalid_policy', 'skills': {}}
     _, entries = target_entries()
+    installed = plugin_install()
     skills = {}
     for suffix in SKILLS:
         name = 'megapack-' + suffix
@@ -650,9 +661,12 @@ def discover():
                             direct = (HOME / '.config/skillshare/skills' / source) == BASE.parents[1]
                     except OSError:
                         pass
-                state[target] = 'linked' if direct and state['guide'] else 'other_or_stale'
+                # An installed plugin is its own route, so a link to another copy is not stale.
+                # Existence check only: the other copy is never read.
+                other = installed and os.path.isfile(seen[0] / 'SKILL.md')
+                state[target] = 'linked' if direct and state['guide'] else ('other_install' if other else 'other_or_stale')
         skills[suffix] = state
-    return {'status': 'observed', 'skills': skills}
+    return {'status': 'observed', 'layout': 'plugin' if installed else 'checkout', 'skills': skills}
 
 
 def scalar(value):
@@ -909,7 +923,9 @@ def doctor(mode='check', deep=False):
         for suffix, state in discovered['skills'].items():
             if state[target] in ('conflict', 'other_or_stale') or (state[target] == 'linked' and state['policy'] == 'disabled'):
                 issue('warning', 'check_activation', target + '/' + suffix, 'Compare discover with the host list; check duplicate or stale links.')
-    if not any(counts.get('linked') for counts in report['targets'].values()):
+    if discovered.get('layout') == 'plugin':
+        issue('info', 'plugin_install', 'discovery', 'Running from an installed plugin. If the host lists each guide twice, keep the plugin or the Skillshare links, not both.')
+    elif not any(counts.get('linked') for counts in report['targets'].values()):
         issue('info', 'not_linked', 'discovery', 'No flat links to this checkout seen. Verify actual host visibility separately.')
     inspect_guides(report, issue, mode, discovered['skills'])
     hook_checks(issue)

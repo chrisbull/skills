@@ -231,6 +231,45 @@ class PackFixture(unittest.TestCase):
         link.unlink()
         self.assertEqual(pack.discover()['skills']['data']['claude'], 'other_or_stale')
 
+    def test_plugin_install_accepts_links_to_another_copy(self):
+        manifest = self.base / '.claude-plugin/plugin.json'
+        manifest.parent.mkdir()
+        manifest.write_text('{"name": "mega-pack"}')
+        guide = self.base / 'megapack-data'
+        guide.mkdir()
+        (guide / 'SKILL.md').write_text('guide present')
+        elsewhere = self.home / 'checkout/megapack-data'
+        elsewhere.mkdir(parents=True)
+        (elsewhere / 'SKILL.md').write_text('guide present')
+        link = self.link.parent / 'source__megapack-data'
+        link.symlink_to(elsewhere)
+
+        def warned():
+            return any(row['code'] == 'check_activation' for row in pack.doctor()['findings'])
+
+        # A copied install has no repository around it: the link is another route, not a stale one.
+        self.assertEqual(pack.discover()['layout'], 'plugin')
+        self.assertEqual(pack.discover()['skills']['data']['claude'], 'other_install')
+        self.assertFalse(warned())
+        self.assertIn('plugin_install', str(pack.doctor()['findings']))
+        # Real problems still warn: two links for one guide, or a link to nothing.
+        second = link.parent / 'another__megapack-data'
+        second.symlink_to(elsewhere)
+        self.assertEqual(pack.discover()['skills']['data']['claude'], 'conflict')
+        self.assertTrue(warned())
+        second.unlink()
+        (elsewhere / 'SKILL.md').unlink()
+        self.assertEqual(pack.discover()['skills']['data']['claude'], 'other_or_stale')
+        self.assertTrue(warned())
+        (elsewhere / 'SKILL.md').write_text('guide present')
+        # In a checkout, or under another plugin's manifest, the same link is still reported.
+        (self.base.parents[1] / '.git').write_text('gitdir: elsewhere')
+        self.assertEqual(pack.discover()['layout'], 'checkout')
+        self.assertTrue(warned())
+        (self.base.parents[1] / '.git').unlink()
+        manifest.write_text('{"name": "something-else"}')
+        self.assertTrue(warned())
+
     def test_deep_verification_and_no_disclosure(self):
         self.source.write_text('changed text that must not be printed')
         with patch.object(pack, 'verify', side_effect=AssertionError('unexpected read')):

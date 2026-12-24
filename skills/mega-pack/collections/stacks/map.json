@@ -1914,7 +1914,7 @@
     "file": "engineering.md",
     "heading": "Recover a broken build or isolate a refactor",
     "retain": true,
-    "reason": "Migrated command interface: build fix"
+    "reason": "Plugin command /mega-pack:build-fix ports this; behavior not compared yet"
   },
   "source-command-cpp-review": {
     "domain": "review",
@@ -1991,7 +1991,7 @@
     "file": "engineering.md",
     "heading": "Recover a broken build or isolate a refactor",
     "retain": true,
-    "reason": "Migrated command interface: feature dev"
+    "reason": "Plugin command /mega-pack:feature-dev covers this with the Anthropic version; behavior not compared yet"
   },
   "source-command-go-build": {
     "domain": "build",
@@ -2107,14 +2107,14 @@
     "file": "engineering.md",
     "heading": "Recover a broken build or isolate a refactor",
     "retain": true,
-    "reason": "Migrated command interface: refactor clean"
+    "reason": "Plugin command /mega-pack:refactor-clean ports this; behavior not compared yet"
   },
   "source-command-review-pr": {
     "domain": "review",
     "file": "engineering.md",
     "heading": "Review a change set and its release boundary",
     "retain": true,
-    "reason": "Migrated command interface: review pr"
+    "reason": "Plugin command /mega-pack:review-pr ports this; behavior not compared yet"
   },
   "source-command-setup-pm": {
     "domain": "infrastructure",
@@ -2128,7 +2128,7 @@
     "file": "testing.md",
     "heading": "Turn a requirement into a regression gate",
     "retain": true,
-    "reason": "Migrated command interface: test coverage"
+    "reason": "Plugin command /mega-pack:test-coverage ports this; behavior not compared yet"
   },
   "source-command-token-card": {
     "domain": "ai",
