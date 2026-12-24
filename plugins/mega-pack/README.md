@@ -87,6 +87,10 @@ Only in the plugin, and **off by default**. They need Node 18+.
 
 Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
 
+## Tools
+
+The guides load without any extra tools, but some of the work they describe needs them: Graphviz for diagrams, Bun, Playwright with Chromium for browser checks, and tmux for side-by-side agents. [Tools](docs/tools.md) lists each one, what uses it, how to install it and what is optional. From a checkout, `sh scripts/check-tools.sh` shows what you have.
+
 ## Covered and deferred
 
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks. No live session has compared any of it with the originals, so matching behaviour is unproven.
