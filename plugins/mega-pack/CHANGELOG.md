@@ -1,5 +1,14 @@
 # Mega Pack changelog
 
+## 0.5.0 — Superpowers gaps
+
+- Extend the six Superpowers sections that still sent readers to the original for a script or template. All text is our own, and there are no new skills, scripts or hooks.
+- `systematic-debugging`: a search for the test that leaves a file behind, for any test runner, and a typed wait with a limit. `executing-plans`: commands to pull out one task and record it only when its test command succeeds. `subagent-driven-development`: a review file built from a checked commit range, and re-review verdicts.
+- `diagnosing-superpowers`: case record, reader, issue, export, scrub and audit cards. `writing-skills`: wording choice, pressure scenarios and diagram rules, with Graphviz optional. `brainstorming`: visual choices without a server.
+- `writing-plans`: ask for a `Task 3:` heading on each card, so one task can be pulled out.
+- Still missing: the live preview server for `brainstorming`, with its page template and click capture.
+- All six stay at `retain: true`, because none has been compared with its original. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale and `runtime/test_collections.py` fails until they are rerun.
+
 ## 0.4.0 — Claude Code plugin
 
 - Make this folder an installable plugin, `mega-pack@chrisbull`. The 24 guides are unchanged and still work through Skillshare. Use one route on Claude Code.

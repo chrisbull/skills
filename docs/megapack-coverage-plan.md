@@ -2,7 +2,7 @@
 
 **Goal:** Mega Pack becomes the one source of our own, improved versions of the skills and plugins it scanned. When it covers a source, that original is turned off and uninstalled.
 
-**This document only measures the gap and ranks the work.** Nothing here has been built, and no original is cleared for removal. [The scope doc](megapack-scope.md) lists what 0.4.0 took from ECC and three Anthropic plugins, and what it deferred.
+**This document only measures the gap and ranks the work.** Only batch 1, the Superpowers text, has been built since (Mega Pack 0.5.0), and no original is cleared for removal. [The scope doc](megapack-scope.md) lists what 0.4.0 took from ECC and three Anthropic plugins, and what it deferred.
 
 ## Summary
 
@@ -42,7 +42,7 @@ Columns: rows, skills, thousands of bytes, rows that declare hooks, rows that de
 | iart-ai (19 repos) | 57 | 56 | 611 | 0 | 0 | 1 | Partial | `megapack-media` and a few ECC sections give the method, not the techniques or templates. |
 | mattpocock/skills | 40 | 31 | 182 | 0 | 0 | 1 | Partial | About 14 overlap testing, build, review, architecture and product. Tickets, triage and domain modelling are missing. |
 | addyosmani/agent-skills | 26 | 26 | 364 | 0 | 0 | 2 | Partial | About 21 overlap a guide. Observability and deprecation lookups find nothing. |
-| Superpowers (2 copies) | 25 | 15 | 267 | 0 | 0 | 0 | Partial | `methods` collection covers all 15; the map releases 9 and keeps 6 for their scripts and templates. |
+| Superpowers (2 copies) | 25 | 15 | 267 | 0 | 0 | 0 | Partial | `methods` collection covers all 15; the map releases 9. 0.5.0 filled the text gaps in the other 6; they stay until compared, and `brainstorming` still lacks its preview server. |
 | emilkowalski/skills | 22 | 22 | 300 | 0 | 0 | 0 | None | One ECC motion section. Lookups for animation, gesture and layout shift find nothing. |
 | Taste | 17 | 17 | 41 | 1 | 0 | 0 | Partial | `studio` collection covers all 17; the map releases 11. The parent bundle has 120 MB of scripts and assets. |
 | 100x-engineer-skill | 16 | 14 | 151 | 0 | 0 | 0 | None | A second controller; `projects-task-router` has that job. |
@@ -106,13 +106,13 @@ Media and design hold the most different skills after agents, and the least bund
 | Excluded on purpose | 10 | 1% (M) |
 | Nothing mapped | 595 | 60% (M) |
 
-**Weighted total, about 16% (E).** Full counts 1. Partial counts 0.6 for Superpowers, 0.5 for Taste, 0.4 for gstack and 0.25 for ECC. The roughly 88 unmapped skills that overlap a guide count 0.3. Moving only ECC's weight between 0.15 and 0.4 gives 13% to 21%.
+**Weighted total, about 16% (E).** Full counts 1. Partial counts 0.6 for Superpowers (0.8 after 0.5.0, which adds about 0.1 points and leaves the total at 16%), 0.5 for Taste, 0.4 for gstack and 0.25 for ECC. The roughly 88 unmapped skills that overlap a guide count 0.3. Moving only ECC's weight between 0.15 and 0.4 gives 13% to 21%.
 
 How much source text each collection keeps (M):
 
 | Collection | Source skill files | Bundled sections | Kept |
 | --- | ---: | ---: | ---: |
-| Superpowers | 143 KB | 44 KB | 31% |
+| Superpowers (0.5.0) | 143 KB | 54 KB | 38% |
 | gstack | 1,265 KB | 70 KB | 5.5% |
 | ECC | 2,952 KB | 74 KB | 2.5% |
 
@@ -129,7 +129,7 @@ Shorter is not worse by itself: in the [paired trials](../plugins/mega-pack/benc
 
 | # | Origin | Size | Missing | Usage | Risk | Score | Licence | Why here |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | Superpowers | 2 | 2 | 5 | 0 | 14 | MIT | Most-used source we could replace, and closest to done: 6 skills left, all but one script portable. |
+| 1 | Superpowers | 2 | 2 | 5 | 0 | 14 | MIT | Most-used source we could replace, and closest to done: text added in 0.5.0; the preview server and live comparison are left. |
 | 2 | gstack | 4 | 4 | 3 | 1 | 13 | MIT, with Apache-2.0 and MIT parts | More of its skills are switched on than any other original's. Port the useful few, not the engine. |
 | 3 | ECC | 5 | 4 | 2 | 1 | 12 | MIT; 8 skills Apache-2.0, 1 CC BY-SA 4.0 | Largest gap: 93 commands, 62 agents, all but 2 hooks. Licences, map and tests already exist. |
 | 4 | oh-my-claudecode | 5 | 4 | 2 | 1 | 12 | MIT; 37 skills credit other projects | A text search finds no runtime calls in 65 of 85 skills, so most of it is portable text. |
@@ -154,6 +154,8 @@ Shorter is not worse by itself: in the [paired trials](../plugins/mega-pack/benc
 **P** is portable with small edits. **R** needs a rewrite. **D** cannot be done without a dependency Mega Pack does not have.
 
 ### 1. Superpowers
+
+**Batch 1 (0.5.0):** the scripts and prompts below now have short equivalents of our own inside the six sections, written as text and inline commands. Not built: the visual companion, which opens a port and needs a page design and a security review. No live comparison has been run, so the counts of full (36) and partly covered (345) skills do not change.
 
 | Kind | What to match | Mark |
 | --- | --- | --- |

@@ -20,6 +20,8 @@ The four maps account for 455 source entries. 420 IDs resolve to 157 distinct pr
 
 [Short trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. To repeat, use the same input and response limits, then inspect failure causes, especially compounded assertions. Never automatically retire an entry from a score.
 
+**Since 0.5.0:** seven Superpowers sections changed (`brainstorming`, `diagnosing-superpowers`, `executing-plans`, `subagent-driven-development`, `systematic-debugging`, `writing-plans`, `writing-skills`). Their scores above are for the earlier text and have not been rerun.
+
 ## Earlier guide benchmarks
 
 ## Routing
