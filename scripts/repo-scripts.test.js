@@ -1,0 +1,105 @@
+'use strict';
+// Run: node --test scripts/*.test.js
+// Each case runs skill-state.sh or check.sh in a throwaway copy of this repo, without the claude CLI.
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const REPO = path.join(__dirname, '..');
+const COPIED = ['.claude-plugin', '.skillignore', 'README.md', 'plugins', 'scripts', 'skills'];
+
+function copyRepo(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skills repo '));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const name of COPIED) fs.cpSync(path.join(REPO, name), path.join(root, name), { recursive: true });
+  fs.mkdirSync(path.join(root, 'bin'));
+  fs.symlinkSync(process.execPath, path.join(root, 'bin', 'node'));
+
+  const file = name => path.join(root, name);
+  const read = name => fs.readFileSync(file(name), 'utf8');
+  const run = (script, ...args) => {
+    const result = spawnSync('/bin/bash', [file(`scripts/${script}`), ...args], {
+      encoding: 'utf8', env: { ...process.env, PATH: `${file('bin')}:/usr/bin:/bin` }
+    });
+    assert.ifError(result.error);
+    return result;
+  };
+  return {
+    file,
+    read,
+    json: name => JSON.parse(read(name)),
+    edit(name, change) {
+      const value = JSON.parse(read(name));
+      change(value);
+      fs.writeFileSync(file(name), JSON.stringify(value, null, 2) + '\n');
+    },
+    state: (...args) => run('skill-state.sh', ...args),
+    passes() {
+      const result = run('check.sh');
+      assert.strictEqual(result.status, 0, result.stderr);
+    },
+    fails(message) {
+      const result = run('check.sh');
+      assert.strictEqual(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, message);
+    }
+  };
+}
+
+const MEGA = 'plugins/mega-pack/.claude-plugin/plugin.json';
+const ROUTER = 'plugins/projects-task-router/.claude-plugin/plugin.json';
+const SUGGEST = 'plugins/skill-suggest/.claude-plugin/plugin.json';
+const MAIN = '.claude-plugin/plugin.json';
+const MARKET = '.claude-plugin/marketplace.json';
+const ignored = repo => repo.read('.skillignore').split('\n').filter(line => line && !line.startsWith('#'));
+
+for (const [name, manifest, listed] of [
+  ['megapack-mobile', MEGA, './megapack-mobile'],
+  ['projects-task-router', ROUTER, './'],
+  ['pixel-audit', MAIN, './skills/engineering/pixel-audit']
+]) {
+  test(`disable and enable ${name} edit only the manifest that lists it`, t => {
+    const repo = copyRepo(t);
+    const files = ['.skillignore', MAIN, MEGA, ROUTER, SUGGEST];
+    const before = files.map(repo.read);
+
+    assert.strictEqual(repo.state('disable', name).status, 0);
+    assert.deepStrictEqual(ignored(repo), [name]);
+    assert.ok(!repo.json(manifest).skills.includes(listed));
+    for (const [i, file] of files.entries()) {
+      if (file !== manifest && file !== '.skillignore') assert.strictEqual(repo.read(file), before[i], file);
+    }
+    // Skills in the main plugin also need their README lines moved by hand first.
+    if (manifest !== MAIN) repo.passes();
+
+    assert.strictEqual(repo.state('enable', name).status, 0);
+    assert.deepStrictEqual(files.map(repo.read), before);
+    repo.passes();
+  });
+}
+
+for (const name of ['skill-catalog-tune', 'frontend-design']) {
+  test(`disable refuses ${name}, which its plugin loads anyway`, t => {
+    const repo = copyRepo(t);
+    const files = ['.skillignore', MAIN, MEGA, SUGGEST];
+    const before = files.map(repo.read);
+    const result = repo.state('disable', name);
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /loads every skill in its skills\/ folder/);
+    assert.deepStrictEqual(files.map(repo.read), before);
+  });
+}
+
+test('check.sh fails when a disabled plugin skill would still load', t => {
+  const repo = copyRepo(t);
+  fs.appendFileSync(repo.file('.skillignore'), 'megapack-mobile\n');
+  repo.fails(/megapack-mobile is disabled in \.skillignore but still in its plugin\.json skills/);
+  assert.strictEqual(repo.state('disable', 'megapack-mobile').status, 0);
+  repo.passes();
+  fs.appendFileSync(repo.file('.skillignore'), 'skill-catalog-tune\n');
+  repo.fails(/skill-catalog-tune can't be disabled/);
+});

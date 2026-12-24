@@ -116,8 +116,15 @@ for manifest_file in ./plugins/*/.claude-plugin/plugin.json; do
   done <<< "$listed_skills"
   while IFS= read -r skill_md; do
     rel="$(dirname "$skill_md")"
+    name="$(basename "$rel")"
     if [ "$rel" = "$pdir" ]; then rel="."; else rel="./${rel#"$pdir"/}"; fi
-    grep -qx "$rel" <<< "$listed_skills" || err "$pname: $rel is not in its plugin.json skills"
+    if is_disabled "$name"; then
+      # A plugin's skills/ folder loads whatever the manifest says.
+      case "$rel" in ./skills/*) err "$pname: $name can't be disabled in .skillignore, because the plugin loads its whole skills/ folder" ;; esac
+      grep -qxF "$rel" <<< "$listed_skills" && err "$pname: $name is disabled in .skillignore but still in its plugin.json skills"
+    else
+      grep -qxF "$rel" <<< "$listed_skills" || err "$pname: $rel is not in its plugin.json skills"
+    fi
   done < <(find "$pdir" -name SKILL.md | sort)
 
   listed_agents="$(node -e 'console.log((require(process.argv[1]).agents || []).join("\n"))' "$manifest_file")"

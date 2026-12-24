@@ -38,7 +38,7 @@ Work that needs more than skills (subagent definitions, hooks) ships as its own 
 2. Add `agents/openai.yaml` beside it with `interface.display_name` and `interface.short_description`.
 3. For a shipped bucket (`engineering/`, `productivity/`, `routers/`), add the skill path to the `skills` array in `.claude-plugin/plugin.json`, and list it in both the bucket `README.md` and the top-level `README.md`, with the name linked to its `SKILL.md`.
 4. Skills in `in-progress/` and `deprecated/` appear in neither the plugin manifest nor the top-level `README.md`.
-5. Run `scripts/check.sh`. It must pass before committing.
+5. Run `scripts/check.sh`. It must pass before committing. After changing a script in `scripts/`, also run `node --test scripts/*.test.js`.
 
 ## Disabling a skill
 
@@ -50,9 +50,10 @@ scripts/skill-state.sh list                   # every skill with its state
 ```
 
 - The skill folder name goes in `.skillignore` at the repo root. skillshare reads that file: `skillshare sync` links the skill into no target, and `skillshare list` still shows it, marked disabled. It travels with the repo, so other machines pick it up on `skillshare pull`.
-- The script also drops a shipped skill from `.claude-plugin/plugin.json` (and puts it back on enable), so plugin installs don't load it either.
-- Move its README lines by hand: under `## Disabled` in the bucket `README.md`, and under `**Disabled**` in the top-level `README.md`, in the list section. `scripts/check.sh` fails until the READMEs, `plugin.json` and `.skillignore` agree.
-- Disabling a shipped skill changes the plugin, so bump `version`.
+- The script also drops the skill from the manifest that ships it (and puts it back on enable), so plugin installs don't load it either. That is `.claude-plugin/plugin.json`, or `plugins/<plugin-name>/.claude-plugin/plugin.json` for a plugin's skill.
+- It refuses a skill in a plugin's `skills/` folder, because Claude Code loads that whole folder whatever the manifest says.
+- Move its README lines by hand. For a plugin's skill, that is the plugin's `README.md`. Otherwise: under `## Disabled` in the bucket `README.md`, and under `**Disabled**` in the top-level `README.md`, in the list section. `scripts/check.sh` fails until the READMEs, `plugin.json` and `.skillignore` agree.
+- Disabling a shipped skill changes the plugin, so bump that plugin's `version`.
 - This is for skills in this repo. Skills from other sources are turned off with `skillshare disable <name>` or a target `exclude` in skillshare's config.
 
 ## Invocation

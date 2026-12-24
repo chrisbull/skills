@@ -25,8 +25,11 @@ const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());
   assert.deepStrictEqual(listed('agents'), markdown('agents').sort());
+  // Guides turned off with scripts/skill-state.sh stay on disk but leave the manifest.
+  const ignore = path.join(ROOT, '..', '..', '.skillignore');
+  const disabled = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8').split('\n').map(line => line.replace(/#.*/, '').trim()) : [];
   const skills = [...fs.readdirSync(ROOT), ...fs.readdirSync(path.join(ROOT, 'skills')).map(name => `skills/${name}`)]
-    .filter(dir => fs.existsSync(path.join(ROOT, dir, 'SKILL.md')));
+    .filter(dir => fs.existsSync(path.join(ROOT, dir, 'SKILL.md')) && !disabled.includes(path.basename(dir)));
   assert.deepStrictEqual(listed('skills'), skills.sort());
 });
 

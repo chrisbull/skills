@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Turn a skill in this repo off or on without deleting it.
 #
-# Usage: skill-state.sh disable <name>   add it to .skillignore, drop it from plugin.json
+# Usage: skill-state.sh disable <name>   add it to .skillignore, drop it from its plugin.json
 #        skill-state.sh enable <name>    the reverse
 #        skill-state.sh list             every skill with its state
 #
 # A disabled skill stays in its bucket and in the READMEs (under "Disabled").
 # skillshare reads .skillignore, so `skillshare sync` unlinks it from every
 # target, and `skillshare list` still shows it, marked disabled.
+#
+# The manifest is the one that ships the skill: the repo's own plugin.json, or
+# plugins/<name>/.claude-plugin/plugin.json. Claude Code loads everything in a
+# plugin's skills/ folder whatever its manifest says, so those are refused.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,16 +31,33 @@ find_skill() {
 
 shipped() { case "$1" in ./skills/engineering/*|./skills/productivity/*|./skills/routers/*) return 0 ;; esac; return 1; }
 
-manifest_edit() { # add|remove <path>
+# The plugin folder that ships a skill folder ("." for the repo's own plugin), or nothing.
+owner() {
+  case "$1" in
+    ./plugins/*) local p="${1#./plugins/}"; echo "./plugins/${p%%/*}" ;;
+    *) if shipped "$1"; then echo .; fi ;;
+  esac
+}
+
+# Add or remove a skill folder in its plugin's manifest, and say so if that changed anything.
+manifest_edit() { # add|remove <skill folder>
+  local plugin
+  plugin="$(owner "$2")"
+  [ -n "$plugin" ] || return 0
   node -e '
-    const fs = require("fs"), f = ".claude-plugin/plugin.json";
+    const fs = require("fs");
+    const [op, plugin, dir] = process.argv.slice(1);
+    const f = plugin.replace(/^\.\//, "").replace(/^\.$/, "").replace(/(.)$/, "$1/") + ".claude-plugin/plugin.json";
     const m = JSON.parse(fs.readFileSync(f, "utf8"));
-    const [op, p] = process.argv.slice(1);
-    const s = new Set(m.skills);
-    op === "add" ? s.add(p) : s.delete(p);
-    m.skills = [...s].sort();
+    const skills = m.skills || [];
+    const same = p => (p.replace(/\/+$/, "") || ".");
+    const rel = dir === plugin ? "./" : "./" + dir.slice(plugin.length + 1);
+    const listed = skills.some(p => same(p) === same(rel));
+    if (listed === (op === "add")) process.exit(0);
+    m.skills = op === "add" ? [...skills, rel].sort() : skills.filter(p => same(p) !== same(rel));
     fs.writeFileSync(f, JSON.stringify(m, null, 2) + "\n");
-  ' "$1" "$2"
+    console.log(`${op === "add" ? "added" : "removed"} ${rel} ${op === "add" ? "to" : "from"} ${f}`);
+  ' "$1" "$plugin" "$2"
 }
 
 cmd="${1:-}"; name="${2:-}"
@@ -58,13 +79,19 @@ dir="$(find_skill "$name")"
 [ -n "$dir" ] || { echo "skill-state: no skill folder named '$name'" >&2; exit 1; }
 
 if [ "$cmd" = disable ]; then
+  case "$dir" in
+    ./plugins/*/skills/*)
+      echo "skill-state: can't disable $name: Claude Code loads every skill in its skills/ folder, whatever the manifest says." >&2
+      echo "Move $dir out of skills/ and list it in the manifest, or turn off the whole plugin." >&2
+      exit 1 ;;
+  esac
   if disabled_names | grep -qx "$name"; then
     echo "$name is already disabled"
   else
     printf '%s\n' "$name" >> "$IGNORE"
     echo "disabled $name (.skillignore)"
   fi
-  shipped "$dir" && manifest_edit remove "$dir" && echo "removed $dir from plugin.json"
+  manifest_edit remove "$dir"
   where="under a Disabled heading"
 else
   if disabled_names | grep -qx "$name"; then
@@ -75,7 +102,7 @@ else
   else
     echo "$name is already enabled"
   fi
-  shipped "$dir" && manifest_edit add "$dir" && echo "added $dir to plugin.json"
+  manifest_edit add "$dir"
   where="out of the Disabled heading, under User-invoked or Model-invoked"
 fi
 
