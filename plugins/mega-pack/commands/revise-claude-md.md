@@ -1,7 +1,7 @@
 ---
 # Changed from anthropics/claude-plugins-official@6690391 (Apache-2.0). See CREDITS.md.
 description: Update CLAUDE.md with learnings from this session
-allowed-tools: Read, Edit, Glob
+allowed-tools: Read, Glob
 ---
 
 Review this session for learnings about working with Claude Code in this codebase. Update CLAUDE.md with context that would help future Claude sessions be more effective.
