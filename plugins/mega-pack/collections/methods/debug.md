@@ -22,6 +22,7 @@ probe=./tmp/leftover
 tests() { find src -name '*.test.ts' | sort; }
 run() { npm test -- "$1"; }
 [ -e "$probe" ] && { echo "$probe already exists; clear it, then start again"; exit 2; }
+[ -n "$(tests)" ] || { echo "no test files matched; fix the search first"; exit 2; }
 tests | while IFS= read -r t; do
   run "$t" </dev/null >/dev/null 2>&1; code=$?
   [ -e "$probe" ] && { echo "created by $t"; break; }
@@ -29,7 +30,7 @@ tests | while IFS= read -r t; do
 done
 ```
 
-Silence means every file ran, passed and left nothing. A list of failures is not a clean result: the runner may never have reached the test. If no single file is guilty, the leftover needs two tests together or a certain order, so use the halving method above. For leftover state that isn't a file, replace both `-e` checks with a command that detects it.
+With no output and exit code 0, every matched file ran, passed and left nothing. It says nothing about files the search missed, so compare the list from `tests` with the full suite. Exit code 2 means nothing was checked. A list of failures is not a clean result: the runner may never have reached the test. If no single file is guilty, the leftover needs two tests together or a certain order, so use the halving method above. For leftover state that isn't a file, replace both `-e` checks with a command that detects it.
 
 ### Wait for the condition, with a limit
 

@@ -7,7 +7,8 @@
 - `diagnosing-superpowers`: case record, reader, issue, export, scrub and audit cards. `writing-skills`: wording choice, pressure scenarios and diagram rules, with Graphviz optional. `brainstorming`: visual choices without a server.
 - `writing-plans`: ask for a `Task 3:` heading on each card, so one task can be pulled out.
 - Still missing: the live preview server for `brainstorming`, with its page template and click capture.
-- All six stay at `retain: true`, because none has been compared with its original. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale. The map marks the seven changed sections "Unverified, text new", and `runtime/test_collections.py` exempts only those from needing fresh trials.
+- Those six stay at `retain: true`, because none has been compared with its original. `writing-plans` is also marked "Unverified, text new", but its flag stays `retain: false`: its earlier comparison covered the text before the heading sentence was added.
+- `playbook` shows a `note` of "Unverified, text new" on each of the seven changed sections. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale. The map marks the seven changed sections "Unverified, text new", and `runtime/test_collections.py` exempts only those from needing fresh trials.
 
 ## 0.4.0 — Claude Code plugin
 

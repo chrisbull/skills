@@ -42,7 +42,7 @@ Review round / open findings / next safe action
 
 ### Keep the record with plain shell and Git
 
-Where scratch files are allowed, these commands replace a helper script. Run them in one shell from the checkout being changed. The folder name includes a checksum of the plan path, so two plans called `plan.md` don't share progress.
+Where scratch files are allowed, these commands replace a helper script. Run them from the checkout being changed. Each block works in a new shell, because the starting commit is kept in a file. The folder name includes a checksum of the plan path, so two plans called `plan.md` don't share progress.
 
 ```sh
 plan=docs/plan.md n=3
@@ -53,19 +53,25 @@ awk -v n="$n" '/^(```|~~~)/ { code = !code }
   !code && /^#+ +Task +[A-Za-z]*[0-9]/ { id = $3; sub(/[:.]+$/, "", id); on = (id == n) }
   on' "$plan" > "$work/task-$n.md"
 [ -s "$work/task-$n.md" ] || echo "no 'Task $n' heading in $plan"
-base=$(git rev-parse HEAD)
+[ -s "$work/task-$n.base" ] || git rev-parse HEAD > "$work/task-$n.base"   # kept when you resume
+cat "$work/task-$n.base"
 ```
 
 Always spell the plan path the same way, relative to the root. Read the extracted task even if you remember it. After the work, let the test result decide whether a line is written:
 
 ```sh
+plan=docs/plan.md n=3
+work="$(git rev-parse --show-toplevel)/.megapack/$(basename "$plan" .md)-$(printf %s "$plan" | cksum | cut -d' ' -f1)"
+base=$(cat "$work/task-$n.base")
 check() { npm test -- tests/count.test.js; }   # this task's command
-if check > "$work/task-$n.log" 2>&1; then
+if [ -z "$base" ]; then
+  echo "Task $n: no saved start; run the first block before the work"
+elif check > "$work/task-$n.log" 2>&1; then
   echo "Task $n: complete | $base..$(git rev-parse HEAD) | uncommitted files: $(git status --porcelain | wc -l | tr -d ' ')" >> "$work/progress.md"
 else
   echo "Task $n: not recorded"
 fi
-tail -n 15 "$work/task-$n.log"
+[ -f "$work/task-$n.log" ] && tail -n 15 "$work/task-$n.log"
 ```
 
 Read the tail either way. An exit code of zero with no tests selected is not a pass; remove that line. Add decisions as `Task 3: decision | reason | cost if wrong`. At the end, copy every decision and postponed finding into the handoff, then delete only this plan's folder. `git clean -fdx` deletes it too, so recover from history if it is gone.

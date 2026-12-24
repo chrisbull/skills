@@ -38,15 +38,17 @@ Return: state | range or patch | files vs checklist | evidence before/after | co
 **Files, not pasted text.** Give each writer its own worktree when two may run at once. Keep one scratch folder per plan, using the commands in `superpowers:executing-plans`, with the task text, the worker's report and the review file. Pass paths, so long text stays out of the coordinator's context. Build the review file from the base saved before the task, never from `HEAD~1`:
 
 ```sh
-# work: the plan's scratch folder; base: saved before the task; head: the commit under review
-if git merge-base --is-ancestor "$base" "$head" && [ "$(git rev-list --count "$base..$head")" -gt 0 ]; then
-  { git log --oneline "$base..$head"; git diff --stat "$base" "$head"; git diff -U10 "$base" "$head"; } \
-    > "$work/review-$(git rev-parse --short "$base")-$(git rev-parse --short "$head").diff"
+# work and n: as in the plan record; round: 1 for the first review
+head=$(git rev-parse HEAD) round=1
+base=$(cat "$work/task-$n.base")
+if [ "$base" != "$head" ] && git merge-base --is-ancestor "$base" "$head"; then
+  { git log --reverse --format='%h %an: %s' "$base..$head"
+    git diff --stat --patch --unified=15 "$base" "$head"; } > "$work/task-$n-round-$round.diff"
 else
-  echo "wrong range: head must come after base"
+  echo "nothing to review: the head commit must come after the saved start"
 fi
 ```
 
-It leaves out uncommitted work, so commit first or attach that diff separately. For a re-review, set `base` to the last commit the reviewer saw. Ask for one verdict per finding, `fixed` or `still open`, plus anything the correction broke. Log each round as `Task 3: round 2 of 5 | fixed | still open | range`. In other version control systems, produce the same three parts: change list, file summary and full diff.
+It leaves out uncommitted work, so commit first or attach that diff separately. For a re-review, raise `round` and set `base` to the last commit the reviewer saw. Ask for one verdict per finding, `fixed` or `still open`, plus anything the correction broke. Log each round as `Task 3: round 2 of 5 | fixed | still open | range`. In other version control systems, produce the same three parts: change list, file summary and full diff.
 
 Before release, have the coordinator reconcile all tasks against the full spec and original base, including deferred items and neighboring consumers. Group final corrections into one scoped pass, recheck the diff and integrated suite, then surface remaining blockers instead of opening an endless review loop. Return the decisions, reasons, downside if wrong, evidence and outstanding owners. A local self-check never substitutes for required independent review.

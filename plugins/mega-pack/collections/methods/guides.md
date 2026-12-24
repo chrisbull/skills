@@ -21,16 +21,17 @@ Capture a recurring decision or technique, not private history. Identify the use
 4. **Measure discovery separately from execution.** With equivalent host, model, tools and budget, test natural selection against positive and neighboring negative requests. Track hits, misses and false triggers per host. Then explicitly supply the allowed candidate in a clean context to isolate task quality. Pair baseline and candidate prompts; for unstable wording aim for at least five fresh runs per variant when permitted. Inspect flagged matches for mere quotes. Score concrete outcomes, violations, variance, time and context cost; review examples qualitatively as well as checking totals. If trials aren't permitted, give the fixture and mark it unrun.
 5. **Close only observed gaps.** Fix the trigger for a selection error, add a counterexample for overreach, or make an overlooked stop condition visible at the decision point. Recheck prior failures and held-out prompts without leaking the rubric. Validate links, metadata, manifests, examples and repo checks before the authorized release process. Report remaining misses, regression tradeoffs and untested environments. A schema pass or a single good response does not establish parity.
 
-### Fit the wording to the failure
+### Choose the lightest fix that works
 
-| What the baseline run did | Write |
-| --- | --- |
-| Knew the rule and broke it under pressure | A firm rule, the excuses actually heard with an answer to each, and the signs that a breach is about to happen |
-| Followed the rule but produced the wrong shape | The parts of a good result, in order. A list of bans gives it something to argue with |
-| Left out a needed part | A required slot in the template it already fills in |
-| Should act differently by case | A condition it can check, such as "if a brief exists, link it" |
+Read the failed baseline runs side by side, then stop at the first step that would have prevented the miss:
 
-Avoid "unless it matters": it hands the decision back. Write a real exception as its own condition.
+1. **Let a tool do it.** If a script, linter or hook can catch the miss, add that and write no prose.
+2. **Change the form being filled in.** A blank `Rollback:` line gets an answer more often than a paragraph asking for one.
+3. **Show the finished result.** If the work was done but came out bloated or in the wrong order, give one short model answer and name its parts. Describe what belongs there; don't list what to leave out.
+4. **Tie the step to something visible.** For work needed only sometimes, name the fact that triggers it: "when the diff touches `migrations/`, attach the down script".
+5. **State a hard rule.** Keep this for runs that could recite the rule and still skipped it. Give the rule, its reason and a reply to each excuse those runs used.
+
+Soft words such as "where appropriate" undo any of these. If there is a true exception, give it a trigger of its own, as in step 4.
 
 ### Put a rule under pressure
 

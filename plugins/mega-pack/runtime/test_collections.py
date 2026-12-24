@@ -58,11 +58,18 @@ class Release(unittest.TestCase):
             self.assertFalse(proposals - {c['source'] for c in cases})
             self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_lookup_says_which_sections_are_unverified(self, _):
+        for name in pack.decode(pack.read(pack.BASE, 'collections/methods/map.json')):
+            with self.subTest(source=name):
+                item = pack.playbook('superpowers:' + name, show=True)['matches'][0]
+                self.assertEqual(item.get('note'), pack.UNVERIFIED if name in UNVERIFIED else None)
+
     def test_only_batch_1_sections_skip_fresh_trials(self):
         rows = pack.decode(pack.read(pack.BASE, 'collections/methods/map.json'))
         cases = pack.decode(pack.read(pack.BASE, 'collections/methods/cases.json'))
         records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['superpowers']
-        self.assertEqual({k for k, r in rows.items() if r['reason'].startswith('Unverified, text new.')}, UNVERIFIED)
+        self.assertEqual({k for k, r in rows.items() if r['reason'].startswith(pack.UNVERIFIED)}, UNVERIFIED)
         self.assertEqual(len(records), len(cases))
         for record, case in zip(records, cases):
             row = rows[case['source']]

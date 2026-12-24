@@ -165,6 +165,8 @@ RELEASE_KEYS = {
     'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
+# A map reason that starts with this marks a section whose current text has no model trial.
+UNVERIFIED = 'Unverified, text new'
 
 
 def book_entries(family, index=None):
@@ -186,8 +188,11 @@ def book_entries(family, index=None):
                 not row['heading'].strip() or '\n' in row['heading'] or
                 not isinstance(row.get('file'), str) or not re.fullmatch(r'[a-z0-9_-]+\.md', row['file'])):
             raise ValueError('invalid playbook reference')
-        yield dict(id=alias, domain=row['domain'], heading=row['heading'],
-                   path=f"collections/{folder}/{row['file']}")
+        item = dict(id=alias, domain=row['domain'], heading=row['heading'],
+                    path=f"collections/{folder}/{row['file']}")
+        if row['reason'].startswith(UNVERIFIED):
+            item['note'] = UNVERIFIED
+        yield item
 
 
 def sections(path):
