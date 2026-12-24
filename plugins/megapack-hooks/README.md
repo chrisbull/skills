@@ -5,7 +5,7 @@ Optional command hooks for Claude Code and Codex. **Off by default.** Installing
 - **SessionStart** adds a short router/doctor hint, reports npm, pnpm, Yarn or Bun lockfile markers in the launch directory and flags multiple managers. `resume` and `compact` also remind the agent to recheck unfinished work and test results. Neither skill is invoked automatically.
 - **Stop** normally prints nothing. At turn end it warns about possible unfinished Git merge, rebase, am, cherry-pick or revert operations. It never blocks a stop or starts another turn. It skips recursive stops, subdirectories without `.git/`, linked worktrees (`.git` pointer files) and symlinks. A marker is a clue, not proof; check `git status` yourself. The warning repeats while the marker remains.
 
-**These hooks only give hints.** The [`mega-pack` plugin](../../plugins/mega-pack/README.md#guards) has two guards that can block a call: commits or pushes that skip Git hooks, and edits to linter configs. They use a separate switch, `MEGAPACK_GUARDS`, so `MEGAPACK_HOOKS=all` never turns them on. ECC's other hooks are [deferred](../../docs/megapack-scope.md#ecc-hooks) in both plugins.
+**These hooks only give hints.** The [`mega-pack` plugin](../../plugins/mega-pack/README.md#guards) has two guards that can block a call: commits or pushes that skip Git hooks, and edits to a fixed list of linter and formatter configs. They use a separate switch, `MEGAPACK_GUARDS`, so `MEGAPACK_HOOKS=all` never turns them on. ECC's other hooks are [deferred](../../docs/megapack-scope.md#ecc-hooks) in both plugins.
 
 ## Try it without installing
 

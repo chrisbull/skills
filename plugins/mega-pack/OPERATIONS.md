@@ -110,7 +110,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
   - switches that belong to a hook manager, such as `HUSKY=0 git commit`;
   - an alias saved with `git config` and then used;
   - `git am -n`, the short form of `git am --no-verify`.
-- `git` watches the Bash tool only. `config` watches Write, Edit and MultiEdit, so a shell command can still change a config file. `pyproject.toml` and build or test configs are not protected.
+- `git` watches the Bash tool only. `config` watches Write, Edit and MultiEdit, so a shell command can still change a config file. It protects only the [files listed below](#protected-config-files).
 
 Try one without installing; the first prints a reason and exits 2, the second prints nothing:
 
@@ -119,6 +119,31 @@ g=plugins/mega-pack/hooks/guards/block-no-verify.js
 printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git commit --no-verify"}}' | node "$g"
 printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | node "$g"
 ```
+
+### Protected config files
+
+The `config` guard matches these file names in any folder, in upper or lower case, and nothing else. `{js,ts}` stands for one file per extension.
+
+| Tool | Files |
+| --- | --- |
+| ESLint | `.eslintrc`, `.eslintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `eslint.config.{js,mjs,cjs,ts,mts,cts}`, `.eslintignore` |
+| Prettier | `.prettierrc`, `.prettierrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `prettier.config.{js,mjs,cjs,ts,mts,cts}`, `.prettierignore` |
+| Stylelint | `.stylelintrc`, `.stylelintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `stylelint.config.{js,mjs,cjs,ts,mts,cts}`, `.stylelintignore` |
+| markdownlint | `.markdownlintrc`, `.markdownlintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `.markdownlint.{json,jsonc,yaml,yml,cjs,mjs}`, `.markdownlint-cli2.{jsonc,yaml,cjs,mjs}`, `.markdownlintignore` |
+| commitlint | `commitlint.config.{js,mjs,cjs,ts,mts,cts}` |
+| Oxlint | `.oxlintrc.json`, `oxlint.config.{js,mjs,cjs,ts,mts,cts}` |
+| Biome | `biome.{json,jsonc}`, `.biome.{json,jsonc}` |
+| TSLint | `tslint.json` |
+| Ruff | `ruff.toml`, `.ruff.toml` |
+| Flake8 | `.flake8` |
+| Pylint | `.pylintrc` |
+| RuboCop | `.rubocop.yml` |
+| golangci-lint | `.golangci.yml` |
+| rustfmt | `rustfmt.toml` |
+| ClangFormat | `.clang-format` |
+| ShellCheck | `.shellcheckrc` |
+
+Names with extra parts before the extension also match for the `*.config.*` files and for `.eslintrc.*`, `.prettierrc.*`, `.stylelintrc.*` and `.markdownlintrc.*`, such as `eslint.config.base.mjs` or `.eslintrc.base.json`. Other spellings, such as `.golangci.yaml` or `.rustfmt.toml`, don't. Neither do shared files that can hold linter settings, such as `pyproject.toml`, `setup.cfg` and `package.json`, nor build and test configs.
 
 ## Regression and migration gates
 

@@ -80,7 +80,7 @@ Only in the plugin, and **off by default**. They need Node 18+.
 | `MEGAPACK_GUARDS` | What it blocks |
 | --- | --- |
 | `git` | `git commit` or `git push` that skips Git hooks, such as `--no-verify`, `commit -n`, or a `core.hooksPath` changed in the same command |
-| `config` | Edits to an existing linter or formatter config. Creating a new one is allowed |
+| `config` | Edits to an existing config or ignore file on [this list](OPERATIONS.md#protected-config-files), which covers 16 linters and formatters. Creating a new one is allowed |
 | `all` | Both |
 
 Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](../../plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).

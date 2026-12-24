@@ -35,5 +35,5 @@ Most of Mega Pack is original. The files below are copied or adapted from two pr
 | `skills/frontend-design/LICENSE.txt` | claude-plugins-official | `plugins/frontend-design/skills/frontend-design/LICENSE.txt` | No |
 | `hooks/guards/block-no-verify.js` | ECC | `scripts/hooks/block-no-verify.js` | Yes: prints nothing when a call is allowed, blocks oversized input, blocks a `git config` change to `core.hooksPath` in the same command, runs without ECC's launcher |
 | `hooks/guards/shell-scan.js` | ECC | `scripts/hooks/lib/shell-scan.js` | No |
-| `hooks/guards/config-protection.js` | ECC | `scripts/hooks/config-protection.js` | Yes: prints nothing when a call is allowed, renamed variables, runs without ECC's launcher |
+| `hooks/guards/config-protection.js` | ECC | `scripts/hooks/config-protection.js` | Yes: prints nothing when a call is allowed, eight more config files, renamed variables, runs without ECC's launcher |
 | `hooks/guards/recovery-hints.js` | ECC | `scripts/lib/hooks/recovery-hints.js` | Yes: renamed variable |

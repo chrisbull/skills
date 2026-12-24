@@ -132,6 +132,31 @@ test('config guard blocks edits to an existing linter or formatter config', t =>
   }
 });
 
+for (const name of ['.flake8', '.pylintrc', '.rubocop.yml', '.golangci.yml', 'rustfmt.toml', '.clang-format', '.oxlintrc.json', 'tslint.json']) {
+  test(`config guard protects an existing ${name} and allows a new one`, t => {
+    const file = path.join(tempDir(t), name);
+    assertAllowed(call('Write', { file_path: file }, config));
+    fs.writeFileSync(file, '');
+    assertBlocked(call('Edit', { file_path: file }, config));
+  });
+}
+
+test('OPERATIONS.md lists exactly the config files the guard protects', () => {
+  const { PROTECTED_FILES, isProtectedName } = require(path.join(GUARDS, 'config-protection.js'));
+  const section = fs.readFileSync(path.join(ROOT, 'OPERATIONS.md'), 'utf8').split('### Protected config files')[1].split('\n## ')[0];
+  const documented = [...section.matchAll(/^\| [^|]+ \| (.+) \|$/gm)].flatMap(row => [...row[1].matchAll(/`([^`]+)`/g)]).flatMap(([, name]) => {
+    const braces = /^(.*)\{(.+)\}$/.exec(name);
+    return braces ? braces[2].split(',').map(extension => braces[1] + extension) : [name];
+  });
+  for (const name of documented) assert.ok(isProtectedName(name), `${name} is documented but not protected`);
+  // The patterns behind the list, with every extension they accept.
+  const scripts = ['js', 'mjs', 'cjs', 'ts', 'mts', 'cts'];
+  const matched = [...['eslint', 'prettier', 'stylelint', 'commitlint', 'oxlint'].flatMap(tool => scripts.map(extension => `${tool}.config.${extension}`)),
+    ...['.eslintrc', '.prettierrc', '.stylelintrc', '.markdownlintrc'].flatMap(rc => [...scripts, 'json', 'jsonc', 'json5', 'yml', 'yaml', 'toml'].map(extension => `${rc}.${extension}`))];
+  for (const name of matched) assert.ok(isProtectedName(name), name);
+  assert.deepStrictEqual([...documented].sort(), [...new Set([...PROTECTED_FILES, ...matched])].sort());
+});
+
 test('config guard checks each path of a multi-file edit', t => {
   const dir = tempDir(t);
   const file = path.join(dir, '.eslintrc.json');

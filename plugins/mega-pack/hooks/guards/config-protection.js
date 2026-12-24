@@ -58,6 +58,15 @@ const PROTECTED_FILES = new Set([
   // Note: pyproject.toml is intentionally NOT included here because it
   // contains project metadata alongside linter config. Blocking all edits
   // to pyproject.toml would prevent legitimate dependency changes.
+  // Other Python, Ruby, Go, Rust, C-family and JS/TS linters and formatters
+  '.flake8',
+  '.pylintrc',
+  '.rubocop.yml',
+  '.golangci.yml',
+  'rustfmt.toml',
+  '.clang-format',
+  '.oxlintrc.json',
+  'tslint.json',
   // Shell / Style / Markdown
   '.shellcheckrc',
   '.stylelintrc',
@@ -235,7 +244,7 @@ function checkTarget(filePath) {
   return null;
 }
 
-module.exports = { run };
+module.exports = { run, PROTECTED_FILES, isProtectedName };
 
 // Started by hooks.json with the hook input on stdin.
 if (require.main === module) {
