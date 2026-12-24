@@ -79,7 +79,7 @@ Only in the plugin, and **off by default**. They need Node 18+.
 
 | `MEGAPACK_GUARDS` | What it blocks |
 | --- | --- |
-| `git` | `git commit` or `git push` that skips Git hooks, such as `--no-verify`, `commit -n`, or a `core.hooksPath` changed in the same command |
+| `git` | `git commit`, `push`, `merge`, `rebase`, `cherry-pick` or `am` that skips Git hooks: `--no-verify`, `commit -n`, or a `core.hooksPath` changed in the same command. Harmless text that contains such a command can be blocked too |
 | `config` | Edits to an existing config or ignore file on [this list](OPERATIONS.md#protected-config-files), which covers 16 linters and formatters. Creating a new one is allowed |
 | `all` | Both |
 

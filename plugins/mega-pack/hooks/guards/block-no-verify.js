@@ -222,6 +222,9 @@ const PROTECTED_GIT_COMMANDS = new Set(['commit', 'push', 'merge', 'cherry-pick'
 const GIT_GLOBAL_VALUES = new Set(['-c', '-C', '--config-env', '--work-tree', '--git-dir', '--namespace', '--super-prefix']);
 const SHELLS = new Set(['sh', 'bash', 'dash', 'zsh', 'ksh']);
 const DATA_COMMANDS = new Set(['echo', 'printf', 'cat', 'tee', 'grep', 'head', 'tail', 'wc', 'sort', 'uniq', ':', 'true', 'false']);
+// Searches whose arguments are patterns and paths, never commands. Kept apart
+// from DATA_COMMANDS so that their output still counts when piped into a shell.
+const SEARCH_COMMANDS = new Set(['rg', 'egrep', 'fgrep']);
 const CONTROL_WORDS = new Set(['!', 'if', 'then', 'elif', 'while', 'until', 'do', 'else']);
 
 function basename(value) {
@@ -920,7 +923,7 @@ function commandRole(words, budget) {
     // contain "git ..." never execute.
     return { kind: 'data' };
   }
-  if (DATA_COMMANDS.has(name) || isLiteralNodeScript(words, name)) return { kind: 'data' };
+  if (DATA_COMMANDS.has(name) || SEARCH_COMMANDS.has(name) || isLiteralNodeScript(words, name)) return { kind: 'data' };
   return { kind: 'opaque', stdin: true };
 }
 

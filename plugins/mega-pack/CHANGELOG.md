@@ -6,7 +6,7 @@
 - Move the folder from `skills/mega-pack/` to `plugins/mega-pack/`. Skillshare link names change from `_chrisbull__skills__mega-pack__*` to `_chrisbull__plugins__mega-pack__*`, so run `skillshare sync` and update any filters that use the old names.
 - Add six commands: `feature-dev`, `review-pr`, `build-fix`, `refactor-clean`, `test-coverage` and `revise-claude-md`. Only the last can be started by the model.
 - Add ten agents, and the `claude-md-improver` and `frontend-design` skills.
-- Add two guards, off unless `MEGAPACK_GUARDS` is `git`, `config` or `all`: one blocks commits and pushes that skip Git hooks, the other blocks edits to the existing linter and formatter configs [listed in operations](OPERATIONS.md#protected-config-files).
+- Add two guards, off unless `MEGAPACK_GUARDS` is `git`, `config` or `all`: one blocks commits, pushes, merges, rebases, cherry-picks and `git am` calls that skip Git hooks, the other blocks edits to the existing linter and formatter configs [listed in operations](OPERATIONS.md#protected-config-files).
 - Change the ported parts where the originals had problems: `refactor-clean` no longer discards uncommitted work when it undoes a deletion, the `CLAUDE.md` tools use `CLAUDE.local.md`, `review-pr` only reports, and the guards print nothing when they allow a call.
 - Recognise an installed plugin in `discover` and Doctor, which used to give 48 false stale-link warnings there.
 - Credit every copied file in [CREDITS.md](CREDITS.md). The manifest licence is `MIT AND Apache-2.0`.

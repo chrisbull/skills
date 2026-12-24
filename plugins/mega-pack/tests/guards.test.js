@@ -91,7 +91,15 @@ for (const command of [
   'git -C repo config core.hooksPath /dev/null && git -C repo merge topic',
   "sh -c 'git config core.hooksPath /dev/null' && git commit -m msg",
   'git config core.hooksPath /dev/null && timeout 60 git commit -m "msg"',
-  'git config include.path /tmp/other && git commit -m "msg"'
+  'git config include.path /tmp/other && git commit -m "msg"',
+  // --no-verify on the other commands that run hooks.
+  'git merge --no-verify topic',
+  'git rebase --no-verify main',
+  'git cherry-pick --no-verify abc123',
+  'git am --no-verify fix.patch',
+  // A search is harmless only until its output is run, or a real bypass follows.
+  'rg "git commit --no-verify" docs | sh',
+  'rg "git commit --no-verify" docs; git commit --no-verify -m "msg"'
 ]) {
   test(`git guard blocks: ${command}`, () => assertBlocked(call('Bash', { command }, git)));
 }
@@ -113,6 +121,12 @@ for (const command of [
   'git config core.hooksPath .githooks',
   'git config core.hooksPath .githooks && git status',
   'echo git config core.hooksPath /dev/null && git commit -m "msg"',
+  // Search text is not a command.
+  'rg "git commit --no-verify" docs',
+  "/usr/bin/rg -n 'git commit -n' docs | head",
+  'egrep -r "git push --no-verify" docs',
+  'fgrep -r "git push --no-verify" docs',
+  'rg "git config core.hooksPath /dev/null" docs && git commit -m "msg"',
   // -n means something else on these.
   'git merge -n topic',
   'git push -n',
