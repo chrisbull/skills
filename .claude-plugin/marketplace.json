@@ -51,6 +51,19 @@
         "git",
         "package-managers"
       ]
+    },
+    {
+      "name": "mega-pack",
+      "source": "./skills/mega-pack",
+      "description": "24 domain guides plus feature, review, build and CLAUDE.md commands, the agents they use, and opt-in Git and config guards.",
+      "category": "engineering",
+      "keywords": [
+        "skills",
+        "agents",
+        "commands",
+        "code-review",
+        "hooks"
+      ]
     }
   ]
 }

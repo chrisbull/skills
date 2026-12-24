@@ -80,6 +80,7 @@ else
 fi
 
 case "$dir" in
+  ./skills/mega-pack/skills/*) readmes="skills/mega-pack/README.md" ;;
   ./skills/*) readmes="$(dirname "$dir")/README.md"; shipped "$dir" && readmes="$readmes and README.md" ;;
   *) p="${dir#./plugins/}"; readmes="plugins/${p%%/*}/README.md" ;;
 esac

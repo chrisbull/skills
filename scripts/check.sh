@@ -60,6 +60,13 @@ while IFS= read -r skill_md; do
 
   check_skill_files "$dir"
 
+  # Mega Pack is a plugin with its own skills/ folder; its README lists those too.
+  case "$dir" in
+    ./skills/mega-pack/skills/*)
+      grep -q "(skills/$name/SKILL.md)" skills/mega-pack/README.md || err "$name: not listed in skills/mega-pack/README.md"
+      continue ;;
+  esac
+
   grep -q "($name/SKILL.md)\|(./$name/SKILL.md)" "skills/$bucket/README.md" 2>/dev/null \
     || err "$name: not listed in skills/$bucket/README.md"
 
@@ -86,9 +93,9 @@ while IFS= read -r skill_md; do
   esac
 done < <(find ./skills -name SKILL.md | sort)
 
-# Standalone plugins under plugins/<name>/: manifest, files on disk, marketplace and README agree.
+# Standalone plugins under plugins/<name>/, plus skills/mega-pack/: manifest, files on disk, marketplace and README agree.
 marketplace_sources="$(node -e 'console.log(require("./.claude-plugin/marketplace.json").plugins.map(p => p.source).join("\n"))')"
-for manifest_file in ./plugins/*/.claude-plugin/plugin.json; do
+for manifest_file in ./plugins/*/.claude-plugin/plugin.json ./skills/mega-pack/.claude-plugin/plugin.json; do
   [ -f "$manifest_file" ] || continue
   pdir="$(dirname "$(dirname "$manifest_file")")"
   pname="$(basename "$pdir")"
@@ -128,6 +135,17 @@ for manifest_file in ./plugins/*/.claude-plugin/plugin.json; do
   for agent in "$pdir"/agents/*.md; do
     [ -f "$agent" ] || continue
     grep -qx "./agents/$(basename "$agent")" <<< "$listed_agents" || err "$pname: $agent is not in its plugin.json agents"
+  done
+
+  listed_commands="$(node -e 'console.log((require(process.argv[1]).commands || []).join("\n"))' "$manifest_file")"
+  while IFS= read -r rel; do
+    [ -n "$rel" ] || continue
+    [ -f "$pdir/${rel#./}" ] || err "$pname lists $rel but it is missing"
+  done <<< "$listed_commands"
+  for command_md in "$pdir"/commands/*.md; do
+    [ -f "$command_md" ] || continue
+    grep -q '^description:' "$command_md" || err "$command_md: missing description"
+    grep -qx "./commands/$(basename "$command_md")" <<< "$listed_commands" || err "$pname: $command_md is not in its plugin.json commands"
   done
 
   if command -v claude >/dev/null; then
