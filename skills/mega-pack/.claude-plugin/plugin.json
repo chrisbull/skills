@@ -41,7 +41,14 @@
     "./megapack-tools",
     "./megapack-writing"
   ],
-  "commands": [],
+  "commands": [
+    "./commands/build-fix.md",
+    "./commands/feature-dev.md",
+    "./commands/refactor-clean.md",
+    "./commands/review-pr.md",
+    "./commands/revise-claude-md.md",
+    "./commands/test-coverage.md"
+  ],
   "agents": [
     "./agents/a11y-architect.md",
     "./agents/code-architect.md",
