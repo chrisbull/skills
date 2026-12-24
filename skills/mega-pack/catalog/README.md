@@ -105,6 +105,6 @@ had a proposed label across 22 domains; 137 needed mixed-topic review. The
   excluded local collection. These denominators are not interchangeable.
 - Of 61 surveyed non-excluded plugin packages, 29 had no eligible descriptor;
   13 of those had hook candidates. No original automation was activated.
-- No source was cleared for removal or redistribution. Behavioral parity,
+- This scan cleared no source for removal or redistribution. The files copied into the 0.4.0 plugin were reviewed separately and are listed with their licences in [CREDITS.md](../CREDITS.md). Everything else in those sources is [deferred](../README.md#covered-and-deferred) and not cleared. Behavioral parity,
   activation across harnesses, cold-start costs and routing accuracy were not
   established. These counts are a reference, not a minimum or a universal lock.

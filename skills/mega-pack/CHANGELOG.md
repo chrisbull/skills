@@ -1,5 +1,16 @@
 # Mega Pack changelog
 
+## 0.4.0 — Claude Code plugin
+
+- Make this folder an installable plugin, `mega-pack@chrisbull`. The 24 guides are unchanged and still work through Skillshare. Use one route on Claude Code.
+- Add six commands: `feature-dev`, `review-pr`, `build-fix`, `refactor-clean`, `test-coverage` and `revise-claude-md`. Only the last can be started by the model.
+- Add ten agents, and the `claude-md-improver` and `frontend-design` skills.
+- Add two guards, off unless `MEGAPACK_GUARDS` is `git`, `config` or `all`: one blocks commits and pushes that skip Git hooks, the other blocks edits to existing linter and formatter configs.
+- Change the ported parts where the originals had problems: `refactor-clean` no longer discards uncommitted work when it undoes a deletion, the `CLAUDE.md` tools use `CLAUDE.local.md`, `review-pr` only reports, and the guards print nothing when they allow a call.
+- Recognise an installed plugin in `discover` and Doctor, which used to give 48 false stale-link warnings there.
+- Credit every copied file in [CREDITS.md](CREDITS.md). The manifest licence is `MIT AND Apache-2.0`.
+- Defer the rest of ECC's commands, agents, hooks and scripts; see [covered and deferred](README.md#covered-and-deferred). Behaviour in a live session, and parity with the originals, is unverified.
+
 ## 0.3.0 — bundled procedures
 
 - Add four on-demand collections to the existing domain guides. A search lists up to three sections; exact IDs retrieve one. No new automatic host entries.

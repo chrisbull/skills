@@ -1,6 +1,6 @@
 # Operate Mega Pack
 
-These are source guides, not part of the default `chrisbull-skills` plugin. Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
+These are source guides, and this folder is also the `mega-pack` Claude Code plugin. They are not part of the default `chrisbull-skills` plugin. The plugin adds 6 commands, 10 agents, 2 skills and 2 opt-in guards; the rest of ECC is [deferred](README.md#covered-and-deferred). Use the [bucket index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Of the commands, only `review-pr` uses the network, through `gh`. Keep the bucket intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
 
 ## Entry and handoff checks
 
@@ -34,8 +34,9 @@ The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host
 
 ## Installation, independent controls and removal
 
+- **Claude Code plugin:** `/plugin marketplace add chrisbull/skills`, then `/plugin install mega-pack@chrisbull`. To try a checkout for one session, run `claude --plugin-dir "$PWD/skills/mega-pack"`. Names start with `mega-pack:`, such as `/mega-pack:feature-dev` and `mega-pack:megapack-review`. Remove it with `claude plugin uninstall mega-pack@chrisbull`; the marketplace and other plugins stay. The guides may already be linked through Skillshare: keep one route on Claude, or each loads twice. The original feature-dev, frontend-design, claude-md-management and ECC plugins also overlap with it while enabled. Installing changes none of those settings for you.
 - For a new managed installation, first review `skillshare install chrisbull/skills --track --name chrisbull -g --dry-run`. It targets **the repository**, not just Mega Pack. Only if that scope is intended, run the same command without `--dry-run`, then `skillshare sync`. On an existing linked source, don't install a second copy. On a tracked clone, `skillshare update _chrisbull` updates the whole source before sync. Check pending changes first. A sync can change visibility beyond this bucket; don't run it as a diagnostic.
-- On Claude Code, check the actual available skill list for the name ending in `megapack-router` or the desired guide. On Codex check its skills list. Start a fresh session after sync. `discover` observes flat entries in the Claude, Codex and universal targets. `linked` means a matching local path, not that the host enabled, loaded or invoked it. A different checkout, a managed copy or an unresolved alias can appear as `other_or_stale`. Compare with the host before changing anything.
+- On Claude Code, check the actual available skill list for the name ending in `megapack-router` or the desired guide. On Codex check its skills list. Start a fresh session after sync. `discover` observes flat entries in the Claude, Codex and universal targets. `linked` means a matching local path, not that the host enabled, loaded or invoked it. From an installed plugin, `layout` is `plugin` and a link to a working guide elsewhere is `other_install`: a second route, not a fault. Broken or doubled links still warn. A different checkout, a managed copy or an unresolved alias can appear as `other_or_stale`. Compare with the host before changing anything.
 - To restrict **native discovery**, use Skillshare's per-target exclusions before syncing, or disable selected fully qualified Mega Pack entries with Skillshare and then sync. Use the exact names shown by `skillshare list` and check the target list again. Verify Claude and Codex separately. To remove only Mega Pack, exclude all its entries across targets, leaving unrelated skills and their states alone. Never delete source folders or edit target links. Only uninstall a whole tracked source if intentionally removing everything it provides. Undo exclusions and resync to restore. The optional [hook plugin](../../plugins/megapack-hooks/README.md) has separate install, opt-in and removal steps; it is not required for routing.
 - To restrict **only the local planner and specialist lookup**, create `skills/mega-pack/runtime/activation.json` in the trusted checkout. This file is ignored by Git. Omitted arrays are empty. A bad key, malformed file or unknown suffix/group fails closed. Repo `.skillignore` entries also veto matching suffixes. A source ID comes from your local inventory.
 
@@ -71,7 +72,7 @@ python3 -IB "$p" sources --target codex build incremental
 python3 -IB "$p" doctor --deep
 ```
 
-The first command compares the current local inventory with private snapshots. A missing catalog is normal in a clean checkout. After reviewing the scope and any changes, `python3 -IB skills/mega-pack/catalog/inventory.py --write` builds or replaces the ignored local snapshots. Do not commit them. Review affected licenses, source diffs, capabilities, assets, dependencies and tests before accepting updates. Preserve custom guides separately; never replace them with upstream text. Keep the originals enabled or disabled as found until side-by-side task results justify a migration.
+The first command compares the current local inventory with private snapshots. A missing catalog is normal in a clean checkout. After reviewing the scope and any changes, `python3 -IB skills/mega-pack/catalog/inventory.py --write` builds or replaces the ignored local snapshots. Do not commit them. Review affected licenses, source diffs, capabilities, assets, dependencies and tests before accepting updates. Preserve custom guides separately; never replace them with upstream text. Copied files are the exception, and only the ones in [credits](CREDITS.md): update them from Git at a new pinned commit, reapply the listed changes, and update the credits in the same change. Keep the originals enabled or disabled as found until side-by-side task results justify a migration.
 
 `sources` matches ordinary words against specialist names, folder names and IDs in one domain. Omit terms to browse. With `--target codex`, Codex and universal links count; with `--target claude`, only Claude links count. Without it, any of those targets can supply local evidence. The lookup requires both a `linked` inventory record and a matching current flat entry. Unknown, disabled, conflicted, mixed-topic, missing, changed, oversized, non-regular, hard-linked and symlinked descriptors are withheld. Paths must be home-relative under surveyed skill roots. Source descriptors with invocation restrictions or privileged declarations are withheld. Only a narrow frontmatter subset is accepted: a name and description on separate lines with optional literal `disable-model-invocation: false`. Unknown keys, flow mappings, duplicate fields and ambiguous scalars are not interpreted. This can withhold valid but more elaborate guides.
 
@@ -92,7 +93,25 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 
 - Checks include guide identity, single-line trigger and invocation fields, UTF-8, relative Markdown links, duplicate text, exact opposite always/never directives, test presence, high-risk directives, host target evidence, optional adapter commands, local tool presence and route regressions. They are conservative pattern checks, not a general YAML parser, semantic contradiction detector, full security audit or native host validation.
 - `--deep` additionally hashes eligible source descriptors. For updated or newly available upstreams use inventory `--check`; no remote version checks are made. Local binaries are probed by name only. `candidate_signals` counts dependency mentions in eligible records before deep verification; those are hints, not required capabilities or proof of availability. Verify task-specific packages, versions, credentials and MCP capabilities through trusted host interfaces without reading secret files. Lack of a dependency means use a safe manual path or report a blocker, not install or widen permissions.
+- Doctor does not check the commands, agents or guards. `claude plugin validate skills/mega-pack` and the Node tests below do.
 - Missing optional hooks are informational. Confirm both host adapters with the standalone plugin checks, then verify actual host trust and startup behavior separately. No hook runs as part of doctor.
+
+## Guards
+
+`MEGAPACK_GUARDS=git|config|all` in the environment that starts Claude Code turns the [guards](README.md#guards) on. Change it and restart to turn them off. Don't use `MEGAPACK_HOOKS`: it opts in to hints, not blocks.
+
+- **Blocked:** exit code 2, with the reason on stderr for Claude to read. **Allowed:** exit code 0 and no output, because Claude Code reads stdout as hook output.
+- Input over 1 MiB is blocked, because only part of it could be checked. If Node is missing, or a guard crashes or passes its 5-second limit, the call goes ahead.
+- The block message doesn't say how to turn the guard off, so the agent isn't handed a way around it. Set `MEGAPACK_SHOW_RECOVERY_HINTS=1` to add that for yourself.
+- `git` watches the Bash tool only. `config` watches Write, Edit and MultiEdit, so a shell command can still change a config file. `pyproject.toml` and build or test configs are not protected.
+
+Try one without installing; the first prints a reason and exits 2, the second prints nothing:
+
+```sh
+g=skills/mega-pack/hooks/guards/block-no-verify.js
+printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git commit --no-verify"}}' | node "$g"
+printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | node "$g"
+```
 
 ## Regression and migration gates
 
@@ -100,6 +119,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 python3 -IB skills/mega-pack/runtime/test_pack.py
 python3 -IB skills/mega-pack/runtime/test_priority.py
 python3 -IB "$p" benchmark
+node --test skills/mega-pack/tests/*.test.js
 bash scripts/check.sh
 ```
 

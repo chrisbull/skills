@@ -1,6 +1,6 @@
 # Mega Pack as a self-contained Claude Code plugin: scope
 
-Investigation only. Nothing here is built yet. Claude Code side only; Codex and the other harness folders are out of scope.
+**Status:** the [first pass](#first-pass) is built in Mega Pack 0.4.0, with one layout change: the two new skills are in `skills/mega-pack/skills/`. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written. Claude Code side only; Codex and the other harness folders are out of scope.
 
 **Goal:** installing one plugin gives the Mega Pack guides plus the commands, agents and hooks people relied on in feature-dev, frontend-design, claude-md-management and ECC, with none of those four installed.
 

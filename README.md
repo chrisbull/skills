@@ -18,7 +18,7 @@ No framework owns your process. Every skill is one folder you can read in a few 
 
 ## Install in 30 seconds
 
-Pick one route per agent. Installing two routes gives you every skill twice.
+Pick one route per agent. Installing two routes gives you every skill twice. That includes [Mega Pack](./skills/mega-pack/README.md): on Claude Code, use its plugin or its Skillshare links, not both.
 
 <details open>
 <summary><strong>Claude Code</strong></summary>
@@ -97,7 +97,7 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./skills/mega-pack/README.md) is the primary set of domain guides when available through Skillshare. It is not bundled in the default plugin. The six [specialist directories](./skills/routers/README.md) remain available by name, for an exact handoff when a guide has a gap, or without Mega Pack. They don’t replace project workflows such as pixel-audit or grant access to disabled or manual-only skills.
+[Mega Pack](./skills/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. The default `chrisbull-skills` plugin does not include it. The six [specialist directories](./skills/routers/README.md) remain available by name, for an exact handoff when a guide has a gap, or without Mega Pack. They don’t replace project workflows such as pixel-audit or grant access to disabled or manual-only skills.
 
 ### Skills
 
@@ -127,6 +127,7 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
+- **[mega-pack](./skills/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, and 2 guards that are off by default. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 - **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
 - **[megapack-hooks](./plugins/megapack-hooks/README.md)**: Opt in to package manager hints at session start and unfinished Git operation warnings at turn end in Claude Code or Codex.
@@ -137,4 +138,4 @@ House rules for humans and agents live in [AGENTS.md](./AGENTS.md). Run `scripts
 
 ## License
 
-[MIT](./LICENSE). Take what's useful.
+[MIT](./LICENSE). Take what's useful. Mega Pack also includes files from other projects under Apache-2.0 and MIT, listed in its [credits](./skills/mega-pack/CREDITS.md).
