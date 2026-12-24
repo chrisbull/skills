@@ -20,7 +20,7 @@ Most of Mega Pack is original. The files below are copied or adapted from two pr
 | `agents/type-design-analyzer.md` | ECC | `agents/type-design-analyzer.md` | No |
 | `agents/code-simplifier.md` | ECC | `agents/code-simplifier.md` | No |
 | `agents/planner.md` | ECC | `agents/planner.md` | Yes: automatic-use wording removed from the description |
-| `agents/a11y-architect.md` | ECC | `agents/a11y-architect.md` | Yes: automatic-use wording and a reference to the missing `accessibility` skill removed |
+| `agents/a11y-architect.md` | ECC | `agents/a11y-architect.md` | Yes: automatic-use wording and both references to the missing `accessibility` skill removed |
 | `commands/feature-dev.md` | claude-plugins-official | `plugins/feature-dev/commands/feature-dev.md` | Yes: scoped agent names, one-controller, question-style and project-check rules, diff passed to reviewers, user-invoked |
 | `commands/revise-claude-md.md` | claude-plugins-official | `plugins/claude-md-management/commands/revise-claude-md.md` | Yes: `CLAUDE.local.md`, Glob search, `AGENTS.md` imports |
 | `commands/review-pr.md` | ECC | `commands/review-pr.md` | Yes: scoped agent names, report-only rules, local diff without `gh`, user-invoked |
