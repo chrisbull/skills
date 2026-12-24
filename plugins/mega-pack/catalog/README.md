@@ -9,10 +9,10 @@ Add `--no-skillshare` to skip it. A failed or absent query is reported as null,
 not as zero disabled skills. Use the same mode for subsequent checks.
 
 ```sh
-python3 -IB skills/mega-pack/catalog/test_inventory.py
-python3 -IB skills/mega-pack/catalog/inventory.py
-python3 -IB skills/mega-pack/catalog/inventory.py --write
-python3 -IB skills/mega-pack/catalog/inventory.py --check
+python3 -IB plugins/mega-pack/catalog/test_inventory.py
+python3 -IB plugins/mega-pack/catalog/inventory.py
+python3 -IB plugins/mega-pack/catalog/inventory.py --write
+python3 -IB plugins/mega-pack/catalog/inventory.py --check
 ```
 
 `--write` replaces **local, ignored** snapshots beside the generator, one file at a

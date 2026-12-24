@@ -1,6 +1,6 @@
 # Mega Pack as a self-contained Claude Code plugin: scope
 
-**Status:** the [first pass](#first-pass) is built in Mega Pack 0.4.0, with one layout change: the two new skills are in `skills/mega-pack/skills/`. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written. Claude Code side only; Codex and the other harness folders are out of scope.
+**Status:** the [first pass](#first-pass) is built in Mega Pack 0.4.0, with two layout changes: the whole folder moved from `skills/mega-pack/` to `plugins/mega-pack/`, like every other standalone plugin, and the two new skills are in its `skills/` folder. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written, so its layout sections use the old path. Claude Code side only; Codex and the other harness folders are out of scope.
 
 **Goal:** installing one plugin gives the Mega Pack guides plus the commands, agents and hooks people relied on in feature-dev, frontend-design, claude-md-management and ECC, with none of those four installed.
 
@@ -207,9 +207,9 @@ ECC has 416 script files. The first pass takes four: the two guards, `shell-scan
 1. `bash scripts/check.sh`, the five `runtime/test_*.py` files and `test_inventory.py` pass.
 2. Guard tests: block, allow, off by default, silent when allowed, oversized input, Node missing.
 3. A packaging test: every component is in `CREDITS.md`; no file mentions `ecc:`, `ECC_`, `~/.claude/plugins` or `hidden-by`; every agent a command names exists.
-4. With the four originals disabled, one `claude --plugin-dir skills/mega-pack` session on a sample repo runs `feature-dev` to the approval stop, `review-pr` on a small diff, `claude-md-improver` to its report, and both guards.
+4. With the four originals disabled, one `claude --plugin-dir plugins/mega-pack` session on a sample repo runs `feature-dev` to the approval stop, `review-pr` on a small diff, `claude-md-improver` to its report, and both guards.
 5. Doctor reports no errors or false warnings from the checkout and from a copied install.
 
 ## Open question
 
-**How should machines that use Skillshare get the guides on Claude?** Recommended: add this checkout as a local marketplace, where plugins load in place and edits stay live, then exclude `_chrisbull__skills__mega-pack__*` from Skillshare's Claude target only. Codex keeps its links. This changes what is enabled, so it is the owner's decision and not part of the build.
+**How should machines that use Skillshare get the guides on Claude?** Recommended: add this checkout as a local marketplace, where plugins load in place and edits stay live, then exclude `_chrisbull__plugins__mega-pack__*` from Skillshare's Claude target only. Codex keeps its links. This changes what is enabled, so it is the owner's decision and not part of the build.

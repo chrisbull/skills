@@ -22,7 +22,7 @@ The coordinator decides *which* thread does the work. The router decides *how* a
 1. **Enable the plugin** under Project settings > Plugins. Each new thread loads the skill and the five workers. A repo's own plugin settings (`enabledPlugins`) don't reach project threads.
 2. **Set the thread model** to Opus or Fable at high effort, under Project settings > General. Each thread is the router, so it needs a strong model. The workers handle the cheap work.
 3. **Paste the coordinator block** from [`PROJECT_INSTRUCTIONS.md`](./PROJECT_INSTRUCTIONS.md) into Project settings > Memory > Project instructions. Threads already running don't pick up the change.
-4. **Enable only one orchestrator.** Leave other routing plugins off in this project, so a thread doesn't switch between systems. The [`mega-pack` plugin](../../skills/mega-pack/README.md#commands) can stay on: its `/mega-pack:feature-dev` command is a controller too, but it runs only when you type it and tells Claude not to start this router. ECC's `orch-*` controllers are [deferred](../../docs/megapack-scope.md#deferred), so Mega Pack doesn't include them.
+4. **Enable only one orchestrator.** Leave other routing plugins off in this project, so a thread doesn't switch between systems. The [`mega-pack` plugin](../../plugins/mega-pack/README.md#commands) can stay on: its `/mega-pack:feature-dev` command is a controller too, but it runs only when you type it and tells Claude not to start this router. ECC's `orch-*` controllers are [deferred](../../docs/megapack-scope.md#deferred), so Mega Pack doesn't include them.
 
 Threads started before the plugin was enabled won't have it. Start a new thread to pick it up.
 

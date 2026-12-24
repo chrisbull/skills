@@ -60,13 +60,6 @@ while IFS= read -r skill_md; do
 
   check_skill_files "$dir"
 
-  # Mega Pack is a plugin with its own skills/ folder; its README lists those too.
-  case "$dir" in
-    ./skills/mega-pack/skills/*)
-      grep -q "(skills/$name/SKILL.md)" skills/mega-pack/README.md || err "$name: not listed in skills/mega-pack/README.md"
-      continue ;;
-  esac
-
   grep -q "($name/SKILL.md)\|(./$name/SKILL.md)" "skills/$bucket/README.md" 2>/dev/null \
     || err "$name: not listed in skills/$bucket/README.md"
 
@@ -93,9 +86,9 @@ while IFS= read -r skill_md; do
   esac
 done < <(find ./skills -name SKILL.md | sort)
 
-# Standalone plugins under plugins/<name>/, plus skills/mega-pack/: manifest, files on disk, marketplace and README agree.
+# Standalone plugins under plugins/<name>/: manifest, files on disk, marketplace and README agree.
 marketplace_sources="$(node -e 'console.log(require("./.claude-plugin/marketplace.json").plugins.map(p => p.source).join("\n"))')"
-for manifest_file in ./plugins/*/.claude-plugin/plugin.json ./skills/mega-pack/.claude-plugin/plugin.json; do
+for manifest_file in ./plugins/*/.claude-plugin/plugin.json; do
   [ -f "$manifest_file" ] || continue
   pdir="$(dirname "$(dirname "$manifest_file")")"
   pname="$(basename "$pdir")"
@@ -116,6 +109,10 @@ for manifest_file in ./plugins/*/.claude-plugin/plugin.json ./skills/mega-pack/.
     sdir="$pdir/${rel#./}"; [ "$rel" = "." ] && sdir="$pdir"
     [ -f "$sdir/SKILL.md" ] || { err "$pname lists $rel but $rel/SKILL.md is missing"; continue; }
     check_skill_files "$sdir"
+    # Mega Pack's README is the index of its guides and skills.
+    if [ "$pname" = mega-pack ]; then
+      grep -q "(${rel#./}/SKILL.md)" "$pdir/README.md" || err "$rel: not listed in $pdir/README.md"
+    fi
   done <<< "$listed_skills"
   while IFS= read -r skill_md; do
     rel="$(dirname "$skill_md")"

@@ -1,6 +1,6 @@
 # Repo rules
 
-This repo holds my agent skills and ships them as a Claude Code plugin (`chrisbull-skills`), plus standalone plugins under `plugins/` and the `mega-pack` plugin in `skills/mega-pack/`.
+This repo holds my agent skills and ships them as a Claude Code plugin (`chrisbull-skills`), plus standalone plugins under `plugins/`.
 
 ## Layout
 
@@ -9,7 +9,6 @@ Skills live in bucket folders under `skills/`. Each skill is a folder with a `SK
 - `engineering/`: code and agent work
 - `productivity/`: non-code workflow tools
 - `routers/`: model-invocable fallback directories for specific specialist gaps, explicit requests or installs without Mega Pack
-- `mega-pack/`: the Mega Pack domain guides, which are also a standalone plugin (see below). Not shipped in `chrisbull-skills`
 - `in-progress/`: drafts, not shipped in the plugin
 - `deprecated/`: retired, not shipped in the plugin
 
@@ -24,14 +23,14 @@ Work that needs more than skills (subagent definitions, hooks) ships as its own 
 - Add the plugin to `.claude-plugin/marketplace.json` with `source: "./plugins/<plugin-name>"`, and list it under **Plugins** in the top-level `README.md`, linked to its `README.md`.
 - Each plugin keeps its own `version`; bump it when it changes behaviour.
 
-**Exception: `skills/mega-pack/` is itself a plugin root.** An installed plugin can't read files outside its own folder, and the guides, collections and `runtime/pack.py` already live there. It follows the rules above, with these differences:
+**`plugins/mega-pack/`** follows the rules above, plus these:
 
-- Its marketplace `source` is `./skills/mega-pack`. The guides stay at `megapack-*/`; skills taken from other projects go in `skills/<skill-name>/` and are listed in its `README.md`, not the top-level one.
+- The guides stay at `megapack-*/`; skills taken from other projects go in `skills/<skill-name>/`. Both are listed in its `README.md`, not the top-level one.
 - **Commands** are `commands/<command-name>.md` with a `description`, listed in the manifest's `commands` array. A command that starts agents or changes code is user-invoked (`disable-model-invocation: true`). Name agents in full, such as `mega-pack:code-reviewer`.
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file.
 - **Guards** in `hooks/` stay off unless `MEGAPACK_GUARDS` is set, and print nothing when they allow a call.
 - What is covered and what is deferred is in [docs/megapack-scope.md](./docs/megapack-scope.md#deferred). Don't add a deferred item without a decision to do so.
-- After a change, also run `node --test skills/mega-pack/tests/*.test.js`.
+- After a change, also run `node --test plugins/mega-pack/tests/*.test.js`.
 
 ## Adding or changing a skill
 

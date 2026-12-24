@@ -651,7 +651,7 @@ def discover():
                 state[target] = 'not_seen'
             else:
                 # Compare expected Skillshare link text, never follow arbitrary destinations.
-                own = HOME / '.config/skillshare/skills/_chrisbull/skills/mega-pack' / name
+                own = HOME / '.config/skillshare/skills/_chrisbull/plugins/mega-pack' / name
                 expected = BASE / name
                 direct = seen[0] == expected
                 if seen[0] == own:

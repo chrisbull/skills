@@ -3,6 +3,7 @@
 ## 0.4.0 — Claude Code plugin
 
 - Make this folder an installable plugin, `mega-pack@chrisbull`. The 24 guides are unchanged and still work through Skillshare. Use one route on Claude Code.
+- Move the folder from `skills/mega-pack/` to `plugins/mega-pack/`. Skillshare link names change from `_chrisbull__skills__mega-pack__*` to `_chrisbull__plugins__mega-pack__*`, so run `skillshare sync` and update any filters that use the old names.
 - Add six commands: `feature-dev`, `review-pr`, `build-fix`, `refactor-clean`, `test-coverage` and `revise-claude-md`. Only the last can be started by the model.
 - Add ten agents, and the `claude-md-improver` and `frontend-design` skills.
 - Add two guards, off unless `MEGAPACK_GUARDS` is `git`, `config` or `all`: one blocks commits and pushes that skip Git hooks, the other blocks edits to existing linter and formatter configs.

@@ -24,7 +24,7 @@ The four maps account for 455 source entries. 420 IDs resolve to 157 distinct pr
 
 ## Routing
 
-`holdout.json` was written before seeing the runtime results. Run `python3 -IB skills/mega-pack/benchmarks/check_routes.py` from the repository root with default activation. The check compares the set of selected domains, not their order. For ordered labels and latency use `python3 -IB skills/mega-pack/runtime/pack.py benchmark`.
+`holdout.json` was written before seeing the runtime results. Run `python3 -IB plugins/mega-pack/benchmarks/check_routes.py` from the repository root with default activation. The check compares the set of selected domains, not their order. For ordered labels and latency use `python3 -IB plugins/mega-pack/runtime/pack.py benchmark`.
 
 The initial planner matched 28 of 32 cases. It missed a permissions audit, misclassified a parser feature as CLI use, added an automation step to a screenshot request and read “mobile homes” as app development. After revising those rules it matched 32/32. These are now regression cases, not an independent estimate of future accuracy. No model runs or platform triggers are involved in these counts.
 

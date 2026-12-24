@@ -55,7 +55,7 @@ class PackFixture(unittest.TestCase):
         self.addCleanup(sandbox.cleanup)
         root = Path(sandbox.name)
         self.home = root / 'home'
-        self.base = root / 'skills/mega-pack'
+        self.base = root / 'plugins/mega-pack'
         self.base.mkdir(parents=True)
         self.home.mkdir()
         (self.base / 'runtime').mkdir()

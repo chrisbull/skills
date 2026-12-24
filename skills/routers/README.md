@@ -1,6 +1,6 @@
 # Specialist directories
 
-[Mega Pack](../mega-pack/README.md) handles ordinary domain requests when available. These six directories stay model-invocable for explicit user selection, an exact specialist handoff for a gap, or installations without Mega Pack. For example, a SwiftUI question normally stays with the primary guide; a missing actor persistence pattern can use the mobile directory. The directory never calls Mega Pack back.
+[Mega Pack](../../plugins/mega-pack/README.md) handles ordinary domain requests when available. These six directories stay model-invocable for explicit user selection, an exact specialist handoff for a gap, or installations without Mega Pack. For example, a SwiftUI question normally stays with the primary guide; a missing actor persistence pattern can use the mobile directory. The directory never calls Mega Pack back.
 
 The default plugin ships the directories, not Mega Pack (which has its own plugin) or the third-party specialists. Use the host’s listed names. Skillshare source paths and plugin cache patterns are optional references, not activation instructions. Respect exclusions, disabled and manual-only skills, and project requirements such as Context7 and pixel-audit. If a specialist is unavailable, explain the gap and continue within scope. Read-only QA stays read-only.
 

@@ -17,7 +17,7 @@ class Lookup(unittest.TestCase):
         temp = tempfile.TemporaryDirectory(dir=HERE)
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
-        self.base = root / 'skills/mega-pack'
+        self.base = root / 'plugins/mega-pack'
         self.folder = self.base / 'collections/methods'
         self.folder.mkdir(parents=True)
         (self.base / 'runtime').mkdir()

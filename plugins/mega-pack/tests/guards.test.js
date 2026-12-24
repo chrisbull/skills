@@ -1,5 +1,5 @@
 'use strict';
-// Run: node --test skills/mega-pack/tests/*.test.js
+// Run: node --test plugins/mega-pack/tests/*.test.js
 // Every case goes through the command in hooks.json, the way Claude Code starts it.
 
 const { test } = require('node:test');
