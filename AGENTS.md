@@ -18,14 +18,14 @@ Create a bucket folder (with its own `README.md`) the first time a skill goes in
 
 Work that needs more than skills (subagent definitions, hooks) ships as its own plugin under `plugins/<plugin-name>/`, so it can be installed or enabled (for example in a Claude Project) without the rest of `chrisbull-skills`.
 
-- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), so its skill name matches the plugin folder and skillshare can link the whole plugin as one skill folder, which Claude Code loads as `<name>@skills-dir`. A plugin with several skills uses `skills/<skill-name>/SKILL.md`. Each skill follows the same rules as above.
+- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, `commands/<command-name>.md` for slash commands, `hooks/` (`hooks.json` and its scripts), and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), so its skill name matches the plugin folder and skillshare can link the whole plugin as one skill folder, which Claude Code loads as `<name>@skills-dir`. A plugin with several skills uses `skills/<skill-name>/SKILL.md`; Mega Pack's guides are the one exception (below). Each skill follows the same rules as above.
 - The manifest's `name` matches the folder. Its `skills` and `agents` arrays list every skill folder and agent file in the plugin.
 - Add the plugin to `.claude-plugin/marketplace.json` with `source: "./plugins/<plugin-name>"`, and list it under **Plugins** in the top-level `README.md`, linked to its `README.md`.
 - Each plugin keeps its own `version`; bump it when it changes behaviour.
 
 **`plugins/mega-pack/`** follows the rules above, plus these:
 
-- The guides stay at `megapack-*/`; skills taken from other projects go in `skills/<skill-name>/`. Both are listed in its `README.md`, not the top-level one.
+- **Layout exception:** the 24 guides stay flat at `megapack-*/`, not in `skills/<skill-name>/`. Their relative links, the runtime and Skillshare's link names depend on that path, and a guide outside `skills/` can be disabled. Don't move them. Skills taken from other projects go in `skills/<skill-name>/`. Both are listed in its `README.md`, not the top-level one.
 - **Commands** are `commands/<command-name>.md` with a `description`, listed in the manifest's `commands` array. A command that starts agents or changes code is user-invoked (`disable-model-invocation: true`). Name agents in full, such as `mega-pack:code-reviewer`.
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file. Record each copied file's upstream Git blob ID in `tests/upstream-blobs.json`; a test uses it to check the "changed" column.
 - **Guards** in `hooks/` stay off unless `MEGAPACK_GUARDS` is set, and print nothing when they allow a call.
