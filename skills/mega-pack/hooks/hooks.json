@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) ;; *) exit 0 ;; esac; case \"$MEGAPACK_GUARDS\" in git|all) command -v node >/dev/null 2>&1 || exit 0; exec node \"$CLAUDE_PLUGIN_ROOT/hooks/guards/block-no-verify.js\" ;; esac",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) ;; *) exit 0 ;; esac; case \"$MEGAPACK_GUARDS\" in config|all) command -v node >/dev/null 2>&1 || exit 0; exec node \"$CLAUDE_PLUGIN_ROOT/hooks/guards/config-protection.js\" ;; esac",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
