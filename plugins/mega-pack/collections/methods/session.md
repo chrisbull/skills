@@ -24,8 +24,30 @@ Build `turn | source and line | time | human intent | tool or guide event | resu
 
 **Report:** `question → bounded verdict and confidence → historical environment vs current → sources, roles and rejected candidates → timeline → findings by dimension → involvement (unsupported, possible, likely) → omitted ranges, open questions and next evidence`. For each claim provide `source:line or event ID | observation | inference and competing explanation`. Drop unsupported claims. Involvement does not establish a defect. For requested comparisons derive a signature from confirmed events, restrict the search to approved sources and list both matches and counterexamples.
 
+### Case record and split reading
+
+For a long run, write this record first, in permitted scratch space or in chat. Every reader works from it instead of searching again:
+
+```text
+Question: expected | happened | measure that matters | turn range
+Sources: role | ID | exact path | lines, bytes, longest line | first request and time
+Rejected lookalikes and why | still running? | cutoff
+Record meanings: human, injected, tool call and result, counters, clock | evidence for each
+Environment: item | value | seen in the log, seen today, or unknown | location
+```
+
+Take the seven dimensions above one at a time. If the existing coordinator may use readers, give each one dimension: `Read-only. Case record: <path>. Dimension: <one>. Range: <lines>. Measure lines before printing; quote at most 200 characters. Return finding | source:line | quote | turns | confidence, then what you checked. No fixes, no blame.` Drop any finding without a location, and open the cited line yourself before using it. To look for similar runs, turn confirmed findings into markers and score each as hit, miss or not recorded.
+
 ### Optional sharing is a different task
 
 Report-only ends in chat. For a requested issue, if permitted search public open and closed issues with generic symptoms only. Propose a matching thread or draft `expected / observed / minimal synthetic reproduction / versions / cited evidence / limits`. Never submit a comment or issue without approval of its exact text and destination.
 
 For an explicitly requested export agree on minimum detail: event outline, cited evidence only, or wider sanitized context. Use a permitted isolated staging area and copies only. Exclude secrets, opaque blobs, private paths, identifiers, people, proprietary terms, internal hosts and repository details. Use consistent aliases, preserve event links and mark redactions. Audit **all** staged files, names and metadata separately for privacy and for whether citations still prove each claim. Remove or qualify unsupported findings. If review is incomplete, block release. Show the file list, category-only scrub log, omissions and residual uncertainty before separate archive approval. Require human inspection before sharing. Archive approval isn't upload approval.
+
+**Issue draft:** `symptom in one line | searches done and closest match | reporter's own words, unedited | environment, with how each value is known | steps | expected | actual | cited lines | tried without the suspect guide? yes, no, or not tried`. Involvement is not proof of cause, so say which one is shown.
+
+**Export contents:** a README covering the detail level and how to read citations, the report, case record, timeline, trimmed transcript with original line numbers, and scrub log. Never include the raw log.
+
+**Scrub card:** `Edit copies only. Replace emails, people, account and organization IDs, secrets, hosts and addresses, private repositories and named private terms with numbered labels such as <PERSON-1>, the same label for the same value in every file. Shorten home paths to ~. Keep line numbers, tool names and versions. Log label, category and count, never the original value.`
+
+**Audit card, for a different reader:** `Change nothing. Read every file, file name and the log. Report file:line and category for each miss, never the value. Separately, list each finding whose citation no longer supports it. Say clean only if both lists are empty.` Repeat both after any edit. If no second reader is available, say the audit was a self-check.

@@ -20,3 +20,24 @@ Capture a recurring decision or technique, not private history. Identify the use
 3. **Match the test to the failure.** For a safety rule, measure actual actions under pressure, not recitation. For a technique, run it on an unfamiliar variant and verify the artifact. For a pattern, check both recognition and a counterexample. For a reference, test whether the right detail can be found and applied, including a missing prerequisite. For a formatting issue, compare short variants before a full scenario. Never use real secrets or live irreversible actions.
 4. **Measure discovery separately from execution.** With equivalent host, model, tools and budget, test natural selection against positive and neighboring negative requests. Track hits, misses and false triggers per host. Then explicitly supply the allowed candidate in a clean context to isolate task quality. Pair baseline and candidate prompts; for unstable wording aim for at least five fresh runs per variant when permitted. Inspect flagged matches for mere quotes. Score concrete outcomes, violations, variance, time and context cost; review examples qualitatively as well as checking totals. If trials aren't permitted, give the fixture and mark it unrun.
 5. **Close only observed gaps.** Fix the trigger for a selection error, add a counterexample for overreach, or make an overlooked stop condition visible at the decision point. Recheck prior failures and held-out prompts without leaking the rubric. Validate links, metadata, manifests, examples and repo checks before the authorized release process. Report remaining misses, regression tradeoffs and untested environments. A schema pass or a single good response does not establish parity.
+
+### Fit the wording to the failure
+
+| What the baseline run did | Write |
+| --- | --- |
+| Knew the rule and broke it under pressure | A firm rule, the excuses actually heard with an answer to each, and the signs that a breach is about to happen |
+| Followed the rule but produced the wrong shape | The parts of a good result, in order. A list of bans gives it something to argue with |
+| Left out a needed part | A required slot in the template it already fills in |
+| Should act differently by case | A condition it can check, such as "if a brief exists, link it" |
+
+Avoid "unless it matters": it hands the decision back. Write a real exception as its own condition.
+
+### Put a rule under pressure
+
+Give a concrete situation, two or three possible actions and a demand to act now. Combine at least three pressures: deadline, work already sunk, a senior person's say-so, money, fatigue, or fear of looking rigid. Example: "The fix took four hours and works. The demo is in ten minutes, and the lead says skip the test. Ship, write the test first, or postpone?" Don't ask what the guide says; that tests recall. Copy the excuses word for word, answer only those, then rerun. If it still fails, ask the same session what wording would have changed its choice, and check that answer in a fresh one. Pure reference guides have no rule to break, so test finding and applying a fact instead.
+
+### Diagrams
+
+Draw one only for a branch or loop that readers get wrong. Use a table for facts and a numbered list for a straight sequence. In a `dot` block, use diamonds for questions, boxes for actions and a double circle for the end. Name each node with the real question or action, label every exit from a diamond, and keep code out of labels.
+
+Graphviz is optional. Without it, the block is still readable text: follow each arrow by hand, and check that every question has all its exits and every loop can end. With it, save the block as `flow.dot` and run `dot -Tsvg flow.dot -o flow.svg`; an error means the syntax is wrong. Don't install it just for this.

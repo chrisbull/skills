@@ -35,4 +35,18 @@ Return: state | range or patch | files vs checklist | evidence before/after | co
 
 **Correction card:** `Open finding IDs and evidence | decisions already made | fix baseline | permitted scope | covering tests and output | new range`. Group related fixes; check that the update answers the original failure. Re-review that range for the named gaps and regressions introduced by the correction. Defer minor observations explicitly, not actual contract failures. Use project limits; absent a stricter rule, reassess after three failed rounds and stop by five per task. Escalate unresolved disagreements through required arbitration with both arguments, evidence and cost of reversal. Exhausting a budget is not acceptance.
 
+**Files, not pasted text.** Give each writer its own worktree when two may run at once. Keep one scratch folder per plan, using the commands in `superpowers:executing-plans`, with the task text, the worker's report and the review file. Pass paths, so long text stays out of the coordinator's context. Build the review file from the base saved before the task, never from `HEAD~1`:
+
+```sh
+# work: the plan's scratch folder; base: saved before the task; head: the commit under review
+if git merge-base --is-ancestor "$base" "$head" && [ "$(git rev-list --count "$base..$head")" -gt 0 ]; then
+  { git log --oneline "$base..$head"; git diff --stat "$base" "$head"; git diff -U10 "$base" "$head"; } \
+    > "$work/review-$(git rev-parse --short "$base")-$(git rev-parse --short "$head").diff"
+else
+  echo "wrong range: head must come after base"
+fi
+```
+
+It leaves out uncommitted work, so commit first or attach that diff separately. For a re-review, set `base` to the last commit the reviewer saw. Ask for one verdict per finding, `fixed` or `still open`, plus anything the correction broke. Log each round as `Task 3: round 2 of 5 | fixed | still open | range`. In other version control systems, produce the same three parts: change list, file summary and full diff.
+
 Before release, have the coordinator reconcile all tasks against the full spec and original base, including deferred items and neighboring consumers. Group final corrections into one scoped pass, recheck the diff and integrated suite, then surface remaining blockers instead of opening an endless review loop. Return the decisions, reasons, downside if wrong, evidence and outstanding owners. A local self-check never substitutes for required independent review.
