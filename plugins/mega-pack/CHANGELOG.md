@@ -1,5 +1,19 @@
 # Mega Pack changelog
 
+## 0.6.0 — gstack gaps
+
+**Unverified text.** None of the new sections has been compared with its original or run in a model trial.
+
+- Add 19 sections to the gstack collection, in our own words. No new skills, scripts, agents or hooks, and the 58 earlier gstack sections are unchanged.
+- QA: `qa.exploratory`, `qa.functional`, `qa.worst-case` and `qa.severity`.
+- Review lenses: `review.api-contract`, `review.data-migration`, `review.security`, `review.targeted` (spending limits and release gates), `review.performance`, `review.state-machines`, `review.testing`, `review.simplification`, `review.maintainability` and `review.cross-cutting`.
+- iOS: `ios-qa`, `ios-fix`, `ios-design-review` and `ios-clean`, using Xcode's own commands instead of gstack's device bridge. They need Xcode, which has no entry in a tools doc yet.
+- Agents: `runaway-stopper`, without the original's usage scan.
+- An ID with a dot, such as `qa.severity`, is one procedure from inside an original skill.
+- Skipped: `ios-sync` (only updates gstack's own bridge), `ubicloud` (needs an account), `setup-gbrain` and `sync-gbrain` (need the gbrain service), and the OpenClaw, Capy and `gstack-plan` copies (already covered).
+- All 19 stay at `retain: true`, so keep gstack installed. The map marks them "Unverified, text new", Doctor reports gstack trials as stale, and `runtime/test_collections.py` still requires fresh trials for the earlier 58.
+- 0.5.0 (Superpowers gaps) is a separate change that may not be merged yet.
+
 ## 0.4.0 — Claude Code plugin
 
 - Make this folder an installable plugin, `mega-pack@chrisbull`. The 24 guides are unchanged and still work through Skillshare. Use one route on Claude Code.

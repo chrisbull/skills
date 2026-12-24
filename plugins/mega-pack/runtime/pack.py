@@ -161,7 +161,7 @@ BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
-    'gstack': 'e206b50e030159642b553312521c37d4e9088663174e0d4e410a483322c4293b',
+    'gstack': 'f6dbce903f40d08e02f7f454d2fcadabb61b6c82556f1d1b8e0bcd258d615242',
     'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
@@ -227,6 +227,11 @@ HINTS = {
     'taste:workspace': 'dashboard editor',
     'gstack:qa-only': 'read only report audit',
     'gstack:plan-eng-review': 'engineering plan',
+    'gstack:qa.severity': 'triage priority taxonomy',
+    'gstack:qa.worst-case': 'edge cases long names empty states',
+    'gstack:ios-qa': 'iphone ipad xcode',
+    'gstack:ios-fix': 'iphone ipad swift crash',
+    'gstack:runaway-stopper': 'stuck loop tokens subagent',
     'ecc:architecture-decision-records': 'adr adrs',
     'ecc:configure-ecc': 'install inspect configuration',
     'ecc:react-testing': 'framework integration tests',
