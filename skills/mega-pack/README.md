@@ -88,6 +88,13 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 - [megapack-finance](megapack-finance/SKILL.md) — reconcile forecasts, valuations and fund metrics.
 - [megapack-productivity](megapack-productivity/SKILL.md) — fit work into real constraints and preserve human decisions.
 
+### Bundled from other projects
+
+These come from Anthropic's plugins, not from the guides. See [credits](CREDITS.md).
+
+- [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
+- [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+
 ## Reading and checking a guide
 
 Resolve the physical `SKILL.md` first when a harness links each skill separately. Start with that file; open its `references/field.md` only for the relevant worked example or decision check. Each domain also has `agents/openai.yaml` and a self-contained `evals/evals.json`. The same grading statements appear as `assertions` and `expectations` for readers using either Skill Creator convention; count them once. Fixtures describe expected behavior, not proof of a model run.

@@ -39,7 +39,9 @@
     "./megapack-security",
     "./megapack-testing",
     "./megapack-tools",
-    "./megapack-writing"
+    "./megapack-writing",
+    "./skills/claude-md-improver",
+    "./skills/frontend-design"
   ],
   "commands": [
     "./commands/build-fix.md",

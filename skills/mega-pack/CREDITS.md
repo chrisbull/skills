@@ -27,3 +27,9 @@ Most of Mega Pack is original. The files below are copied or adapted from two pr
 | `commands/build-fix.md` | ECC | `commands/build-fix.md` | Yes: user-invoked, frontmatter only |
 | `commands/refactor-clean.md` | ECC | `commands/refactor-clean.md` | Yes: undo keeps uncommitted work, no unasked downloads, user-invoked |
 | `commands/test-coverage.md` | ECC | `commands/test-coverage.md` | Yes: user-invoked, frontmatter only |
+| `skills/claude-md-improver/SKILL.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/SKILL.md` | Yes: `CLAUDE.local.md`, `#` key tip and `tools:` field removed |
+| `skills/claude-md-improver/references/quality-criteria.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/quality-criteria.md` | No |
+| `skills/claude-md-improver/references/templates.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/templates.md` | No |
+| `skills/claude-md-improver/references/update-guidelines.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/update-guidelines.md` | No |
+| `skills/frontend-design/SKILL.md` | claude-plugins-official | `plugins/frontend-design/skills/frontend-design/SKILL.md` | No |
+| `skills/frontend-design/LICENSE.txt` | claude-plugins-official | `plugins/frontend-design/skills/frontend-design/LICENSE.txt` | No |

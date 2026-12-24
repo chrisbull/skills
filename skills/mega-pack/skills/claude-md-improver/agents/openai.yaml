@@ -1,0 +1,3 @@
+interface:
+  display_name: "CLAUDE.md Improver"
+  short_description: "Audit CLAUDE.md files, report, then update on approval"
