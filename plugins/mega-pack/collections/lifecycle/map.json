@@ -1,0 +1,86 @@
+{
+  "accessibility-engineering": {
+    "domain": "frontend",
+    "file": "checking.md",
+    "heading": "Audit a finished page and name what was not tested",
+    "retain": true,
+    "reason": "Unverified, text new. An audit order with untested methods named. The original's script that runs two pinned checkers is not bundled. Keep the original until the two are compared."
+  },
+  "constraint-driven-development": {
+    "domain": "review",
+    "file": "deciding.md",
+    "heading": "Write the quality bar down and notice when it drops",
+    "retain": true,
+    "reason": "Unverified, text new. A written bar, proof for each check and a diff search for a lowered bar. The original's severity gate script, floor checker and tool table are not bundled. Keep the original until the two are compared."
+  },
+  "deprecation-and-migration": {
+    "domain": "architecture",
+    "file": "changing.md",
+    "heading": "Retire a system after its last user has moved",
+    "retain": true,
+    "reason": "Unverified, text new. No other section covers finding users, moving them and removing the old system. Schema steps stay in ecc:database-migrations. Keep the original until the two are compared."
+  },
+  "documentation-and-adrs": {
+    "domain": "writing",
+    "file": "checking.md",
+    "heading": "Find documents the code has left behind",
+    "retain": true,
+    "reason": "Unverified, text new. Adds the stale-document check. Decision records, API docs and release docs are already in other sections. Keep the original until the two are compared."
+  },
+  "doubt-driven-development": {
+    "domain": "review",
+    "file": "deciding.md",
+    "heading": "Try to break a decision before building on it",
+    "retain": true,
+    "reason": "Unverified, text new. Adds a check during the work, before a diff exists. The original's command lines for other vendors' tools are not bundled. Keep the original until the two are compared."
+  },
+  "git-workflow-and-versioning": {
+    "domain": "tools",
+    "file": "changing.md",
+    "heading": "Split mixed work and pick the next version number",
+    "retain": true,
+    "reason": "Unverified, text new. Adds splitting a mixed tree and choosing a version. Commit wording and worktrees are already in other sections. Keep the original until the two are compared."
+  },
+  "interview-me": {
+    "domain": "product",
+    "file": "deciding.md",
+    "heading": "Find out what a request is for before specifying it",
+    "retain": true,
+    "reason": "Unverified, text new. Adds a guess with each question, borrowed answers and a played-back purpose, which come before superpowers:brainstorming. Keep the original until the two are compared."
+  },
+  "observability-and-instrumentation": {
+    "domain": "infrastructure",
+    "file": "running.md",
+    "heading": "Instrument a feature from the questions it must answer",
+    "retain": true,
+    "reason": "Unverified, text new. No other section covers choosing signals, run IDs, alerts and runbooks. The original's library code samples are not bundled. Keep the original until the two are compared."
+  },
+  "performance-optimization": {
+    "domain": "build",
+    "file": "changing.md",
+    "heading": "Keep a speed-up only if it beats the noise",
+    "retain": true,
+    "reason": "Unverified, text new. Adds the keep-or-undo rule, attempt record and cache questions. The original's worked fixes per pattern are not bundled. Keep the original until the two are compared."
+  },
+  "security-and-hardening": {
+    "domain": "security",
+    "file": "checking.md",
+    "heading": "Guard inputs that choose an address, a path or a package",
+    "retain": true,
+    "reason": "Unverified, text new. Adds server fetches, derived paths, install scripts and deletion checks. The original's code patterns, header settings and wider checklist are not bundled. Keep the original until the two are compared."
+  },
+  "shipping-and-launch": {
+    "domain": "infrastructure",
+    "file": "running.md",
+    "heading": "Give a feature flag an owner and an end date",
+    "retain": true,
+    "reason": "Unverified, text new. Adds the flag lifecycle. Rollout gates and rollback are already in other sections. The original's launch checklist is not bundled. Keep the original until the two are compared."
+  },
+  "source-driven-development": {
+    "domain": "build",
+    "file": "changing.md",
+    "heading": "Check a library call against its own documentation",
+    "retain": true,
+    "reason": "Unverified, text new. No other section ties a library call to the installed version and its official page. Keep the original until the two are compared."
+  }
+}

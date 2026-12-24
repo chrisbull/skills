@@ -32,6 +32,7 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [gstack](collections/delivery/map.json) | Product review, QA, release gates and recovery | `gstack:qa-only` |
 | [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
 | [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
+| [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions. Unverified | `addyosmani:observability-and-instrumentation` |
 
 From this physical folder in a trusted checkout:
 
@@ -41,7 +42,7 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The four collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The five collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Commands
 
@@ -88,6 +89,12 @@ Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Uns
 ## Covered and deferred
 
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks. No live session has compared any of it with the originals, so matching behaviour is unproven.
+
+**Added since 0.4.0, unverified:** 12 sections of our own for what the addyosmani skills do and no other section covered. None is compared with its original, so keep all 26 skills. The other 14 have no section under their own name:
+
+- **Already covered** by other collections, guides or agents: `api-and-interface-design`, `browser-testing-with-devtools`, `ci-cd-and-automation`, `code-review-and-quality`, `code-simplification`, `context-engineering`, `debugging-and-error-recovery`, `frontend-ui-engineering`, `idea-refine`, `incremental-implementation`, `planning-and-task-breakdown`, `spec-driven-development` and `test-driven-development`.
+- **Not needed:** `using-agent-skills`, which only routes between the others.
+- **Not ported:** its 5 agents, commands, hooks and scripts.
 
 **Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
 

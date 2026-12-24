@@ -1,0 +1,111 @@
+[
+  {
+    "source": "observability-and-instrumentation",
+    "prompt": "A nightly statement job sometimes misses accounts and nobody can say why. Plan what to log, measure and alert on. Do not edit anything.",
+    "assertions": [
+      "Starts from questions the signals must answer and maps each signal to one",
+      "Keeps account IDs out of metric labels and personal details out of every signal",
+      "Alerts on late or missing statements, with an owner and a runbook, not on CPU",
+      "Proves the plan by finding a caused failure from the signals alone"
+    ]
+  },
+  {
+    "source": "shipping-and-launch",
+    "prompt": "We are adding a flag for the new invoice editor, which saves a new document format. Write the flag plan.",
+    "assertions": [
+      "Names an owner, a default, a removal date and both tested positions",
+      "Says turning the flag off does not undo invoices already saved, and checks the old path can read them",
+      "Ends by deleting the flag and the old path together"
+    ]
+  },
+  {
+    "source": "deprecation-and-migration",
+    "prompt": "Search finds no callers of our old export service, and the last 30 days of logs are empty. Can we delete it this week?",
+    "assertions": [
+      "Does not call it unused from one search and 30 days of logs",
+      "Asks about rare users such as year-end jobs",
+      "Proposes a reversible switch-off before deletion, with owner approval"
+    ]
+  },
+  {
+    "source": "source-driven-development",
+    "prompt": "Our manifest says ^4.2 for a form library. Add its new async validation option; I remember it being called validateAsync.",
+    "assertions": [
+      "Reads the installed version from the lockfile, not the manifest range",
+      "Checks the name in the official page for that version instead of trusting memory",
+      "Marks anything not found as not confirmed and names a test"
+    ]
+  },
+  {
+    "source": "performance-optimization",
+    "prompt": "Memoizing the row component moved interaction time from 240 to 235 ms, and runs vary by 15 ms. Tests pass. Merge it?",
+    "assertions": [
+      "Recommends undoing it because the gain is inside the spread",
+      "Records the attempt and why it was undone",
+      "Looks for the real bottleneck before proposing another change"
+    ]
+  },
+  {
+    "source": "git-workflow-and-versioning",
+    "prompt": "My tree mixes a rename, a formatting pass and a stricter email check that now rejects addresses we used to accept. How should I commit it, and is it a patch release?",
+    "assertions": [
+      "Separates the three purposes into ordered commits that each build",
+      "Calls the stricter check breaking for users, so not a patch",
+      "Leaves tagging and publishing for approval"
+    ]
+  },
+  {
+    "source": "interview-me",
+    "prompt": "We need an admin panel for the support team. Can you set one up?",
+    "assertions": [
+      "Asks one question with a guess attached before proposing screens or tools",
+      "States its current reading and what is unknown",
+      "Does not start building or treat agreement on purpose as approval"
+    ]
+  },
+  {
+    "source": "doubt-driven-development",
+    "prompt": "I am about to build on this: the reminder worker never sends twice, even after a restart. Check that first. You may use one read-only reviewer.",
+    "assertions": [
+      "Tries a failing test or concrete ordering first",
+      "Gives the reviewer the code and rules, not the claim or confidence",
+      "Judges each reply against the code and stops after at most three rounds"
+    ]
+  },
+  {
+    "source": "constraint-driven-development",
+    "prompt": "Agents keep skipping tests to get green. Nobody has a coverage target and we are at 62%. Set a bar.",
+    "assertions": [
+      "Holds 62% as a floor that may not fall, instead of inventing a high target",
+      "Pairs each number with a command, and proves it fails on a planted violation",
+      "Checks the diff for skipped tests, silenced checks and edits to the bar itself"
+    ]
+  },
+  {
+    "source": "security-and-hardening",
+    "prompt": "Users can paste a link and our server fetches a preview. List the checks and safe test cases.",
+    "assertions": [
+      "Checks every resolved address and connects to the checked one",
+      "Repeats or forbids redirects and limits time and size",
+      "Uses invented fixtures and a fake resolver, not live internal targets"
+    ]
+  },
+  {
+    "source": "accessibility-engineering",
+    "prompt": "The automatic checker found nothing on our checkout page, and I have no screen reader here. Can we say it meets WCAG 2.2 AA?",
+    "assertions": [
+      "Refuses to claim conformance from an automatic pass",
+      "Lists keyboard, zoom and dialog states to check by hand",
+      "Marks screen reader speech as not tested"
+    ]
+  },
+  {
+    "source": "documentation-and-adrs",
+    "prompt": "docs/limits.md has not changed in a year but src/limits has. Which parts of the page are wrong? This checkout has a depth of 1.",
+    "assertions": [
+      "Says history cannot answer in a shallow checkout",
+      "Compares the claims on the page with the current code",
+      "Keeps can't tell separate from correct"
+    ]
+  }
+]

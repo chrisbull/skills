@@ -156,13 +156,15 @@ def normal(text):
 
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
-BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks'}
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
+         'addyosmani': 'lifecycle'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'e206b50e030159642b553312521c37d4e9088663174e0d4e410a483322c4293b',
     'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
+    'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 
@@ -230,6 +232,13 @@ HINTS = {
     'ecc:architecture-decision-records': 'adr adrs',
     'ecc:configure-ecc': 'install inspect configuration',
     'ecc:react-testing': 'framework integration tests',
+    'addyosmani:constraint-driven-development': 'coverage threshold suppressions',
+    'addyosmani:deprecation-and-migration': 'deprecate sunset legacy',
+    'addyosmani:documentation-and-adrs': 'stale docs drift',
+    'addyosmani:git-workflow-and-versioning': 'semver release changelog',
+    'addyosmani:observability-and-instrumentation': 'logging logs metrics tracing alert alerts runbook',
+    'addyosmani:security-and-hardening': 'ssrf dependency audit',
+    'addyosmani:shipping-and-launch': 'flags rollout',
 }
 
 

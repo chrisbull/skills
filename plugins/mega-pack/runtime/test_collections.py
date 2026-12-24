@@ -9,6 +9,10 @@ spec = importlib.util.spec_from_file_location('pack', HERE / 'pack.py')
 pack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pack)
 
+# The addyosmani collection has no model trials yet. Its map marks every section
+# "Unverified, text new". After trials are recorded, remove this and the marks in the map.
+UNTRIED = 'addyosmani'
+
 
 class Release(unittest.TestCase):
     def test_direct_guides_discover_bundled_workflows_first(self):
@@ -31,7 +35,9 @@ class Release(unittest.TestCase):
             ('worktree', 'tools', 'superpowers:using-git-worktrees'),
             ('install', 'tools', 'ecc:configure-ecc'),
             ('integration tests', 'testing', 'ecc:react-testing'),
-            ('read only QA', 'testing', 'gstack:qa-only')]:
+            ('read only QA', 'testing', 'gstack:qa-only'),
+            ('observability', 'infrastructure', 'addyosmani:observability-and-instrumentation'),
+            ('deprecation', 'architecture', 'addyosmani:deprecation-and-migration')]:
             with self.subTest(query=query):
                 ids = [i['id'] for i in pack.playbook(query, domain)['matches']]
                 self.assertEqual(ids[:1], [alias])
@@ -39,8 +45,8 @@ class Release(unittest.TestCase):
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
-        self.assertEqual(issues, [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58)]:
+        self.assertEqual([i for i in issues if i[1:3] != ('stale_trials', UNTRIED)], [])
+        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
@@ -49,6 +55,14 @@ class Release(unittest.TestCase):
             proposals = {name for name, r in rows.items() if not r['retain']}
             self.assertFalse(proposals - {c['source'] for c in cases})
             self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
+
+    def test_untried_collection_is_marked_and_keeps_every_original(self):
+        rows = pack.decode(pack.read(pack.BASE, f'collections/{pack.BOOKS[UNTRIED]}/map.json'))
+        self.assertNotIn(UNTRIED, pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json')))
+        for name, row in rows.items():
+            with self.subTest(source=name):
+                self.assertTrue(row['retain'])
+                self.assertTrue(row['reason'].startswith('Unverified, text new.'))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_every_exact_alias_returns_its_own_section(self, _):
