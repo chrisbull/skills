@@ -2,7 +2,7 @@
 
 **Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. Session hooks are a separate plugin, and the guards here are off by default.
 
-[Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Optional hooks](../../plugins/megapack-hooks/README.md) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
+[Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Optional hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
 ## Install as a Claude Code plugin
 
@@ -83,13 +83,13 @@ Only in the plugin, and **off by default**. They need Node 18+.
 | `config` | Edits to an existing config or ignore file on [this list](OPERATIONS.md#protected-config-files), which covers 16 linters and formatters. Creating a new one is allowed |
 | `all` | Both |
 
-Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](../../plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
+Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
 
 ## Covered and deferred
 
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks. No live session has compared any of it with the originals, so matching behaviour is unproven.
 
-**Deferred**, so keep ECC if you use them ([full list and reasons](../../docs/megapack-scope.md#deferred)):
+**Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
 
 - **Commands:** the other 95, including `orch-*`, `hookify*`, the learning and instinct commands, `epic-*`, `plan-canvas` and `ui-canvas`, language-specific build, review and test commands, `update-docs` and `update-codemaps`, `issue-review`, `marketing-campaign`, `security-scan`, `token-card`, `setup-pm`, `jira`, `prp-*`, `multi-*`, long-running loops, session history and ECC's own maintenance commands.
 - **Agents:** the other 65, including language reviewers and build resolvers, `architect`, `security-reviewer`, `tdd-guide` and `docs-lookup`.
