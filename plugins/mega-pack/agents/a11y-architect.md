@@ -1,4 +1,5 @@
 ---
+# Changed from affaan-m/ECC@4adeee6 (MIT). See CREDITS.md.
 name: a11y-architect
 description: Accessibility Architect specializing in WCAG 2.2 compliance for Web and Native platforms. Use when designing UI components, establishing design systems, or auditing code for inclusive user experiences.
 model: sonnet

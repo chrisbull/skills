@@ -3,6 +3,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -38,6 +39,18 @@ test('every copied or adapted file is credited', () => {
 test('changed files say so and unchanged files do not', () => {
   for (const [, file, changed] of read('CREDITS.md').matchAll(/^\| `([^`]+)` \|.*\| (Yes|No)\b[^|]*\|$/gm)) {
     assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0)\)/.test(read(file)), changed === 'Yes', file);
+  }
+});
+
+// upstream-blobs.json holds each file's Git blob ID at the commit CREDITS.md pins, so this needs no network.
+test('files credited as unchanged match upstream, and changed ones differ', () => {
+  const upstream = JSON.parse(read('tests/upstream-blobs.json'));
+  const rows = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|.*\| (Yes|No)\b[^|]*\|$/gm)];
+  assert.deepStrictEqual(rows.map(row => row[1]).sort(), Object.keys(upstream).sort());
+  for (const [, file, changed] of rows) {
+    const bytes = fs.readFileSync(path.join(ROOT, file));
+    const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+    assert.strictEqual(blob === upstream[file] ? 'No' : 'Yes', changed, `${file}: wrong Changed value in CREDITS.md`);
   }
 });
 
