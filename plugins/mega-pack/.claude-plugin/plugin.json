@@ -1,6 +1,6 @@
 {
   "name": "mega-pack",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "24 domain guides with a router and doctor, plus feature, review, build and CLAUDE.md commands, the agents they use, and opt-in Git and config guards.",
   "author": {
     "name": "Chris Bull",

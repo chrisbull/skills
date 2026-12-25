@@ -1,6 +1,6 @@
 # Mega Pack's own MCP server: design
 
-**Status:** design only. Nothing here is built. A throwaway prototype checked the claims marked **P**, then was deleted.
+**Status:** built, and shipped in Mega Pack 0.9.0. The live check in step 5 is still to do. The rest of this page is the design as written before the build, corrected where the build differed. A throwaway prototype checked the claims marked **P**, then was deleted.
 
 **Goal:** Mega Pack ships its own small MCP server and never depends on one from oh-my-claudecode (OMC), ECC, gstack or Superpowers.
 
@@ -148,7 +148,7 @@ The server runs as the user, so these are limits on our code, not a sandbox.
 | Limit | How |
 | --- | --- |
 | No network | No network module. `GIT_NO_LAZY_FETCH=1`: without it, a diff in a partial clone downloaded a missing file (**P**) |
-| No writes | No file writing. `GIT_OPTIONAL_LOCKS=0` left the Git index byte for byte the same (**P**) |
+| No writes | No file writing. `GIT_OPTIONAL_LOCKS=0` is not enough: `git diff` can still save new file times to the index. The build also sets `diff.autoRefreshIndex=false`, and together they leave the index unchanged |
 | Only two programs | `python3` and `git`, with fixed options and no shell. 10-second limit, 4 MB of output, at most four at once |
 | No secrets passed on | Child programs get only `PATH`, `HOME`, a language setting and the Git switches |
 | Stay in the project | Compare real paths. A link out, an outside folder and a repository whose settings point elsewhere were all refused (**P**) |
@@ -162,7 +162,7 @@ The server runs as the user, so these are limits on our code, not a sandbox.
 - `--no-ext-diff`, `--no-textconv` and `core.fsmonitor=false` stopped three kinds.
 - **Clean filters still ran.** List every `filter.*` setting and blank it for the call.
 - **Blank them with `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n` and `GIT_CONFIG_VALUE_n`, not `-c`.** With `-c`, a filter named `a=b` still ran.
-- Add `--ignore-submodules=dirty`, because a submodule has settings of its own.
+- Add `--ignore-submodules=dirty` and `--submodule=short`, because a submodule has settings of its own. Any other `--submodule` style starts a second Git inside the submodule, which uses those settings.
 - Side effect: a changed Git LFS file shows its contents, not its pointer.
 
 ## Testing without a live session

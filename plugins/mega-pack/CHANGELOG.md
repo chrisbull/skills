@@ -1,7 +1,12 @@
 # Mega Pack changelog
 
-## Unreleased
+## 0.9.0 — MCP server
 
+- Add a small MCP server to the plugin, with four read-only tools: `playbook_search`, `playbook_read`, `route` and `review_diff`. It is on with the plugin; turn it off in `/mcp`. It has no packages, writes no files and doesn't use the network. See the [README](README.md#mcp-server).
+- The router and the 22 domain guides use the lookup tools when they are listed. Otherwise they run the same command as before, so Skillshare links and Codex work as they did. `megapack-doctor` is unchanged.
+- `review-pr` and `feature-dev` no longer paste the whole diff into every prompt when the branch is checked out. They tell the agents where it is, and the agents read it. They still paste it for any other pull request, when the tool is missing or fails, and in `feature-dev` when you had uncommitted changes before the feature started.
+- `code-reviewer`, `comment-analyzer` and `type-design-analyzer` can use `review_diff`. The last two were exact copies from ECC until now, so the [credits](CREDITS.md) list them as changed.
+- **Not yet checked:** no live session has called the server or run these commands with it.
 - `playbook` now finds a Taste section by the original skill's own name, such as `design-taste-frontend`, `taste-mascot` or `taste-style-index`. Results for other searches are unchanged.
 
 ## 0.5.0 — Superpowers gaps

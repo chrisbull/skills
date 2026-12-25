@@ -11,7 +11,7 @@
 /plugin install mega-pack@chrisbull
 ```
 
-This gives you the 24 guides plus the commands, agents, skills and guards below. Skillshare links the skills. Whether it can install the commands, agents or guards is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
+This gives you the 24 guides plus the commands, agents, skills, guards and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, guards or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
 
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
@@ -86,6 +86,29 @@ Only in the plugin, and **off by default**. They need Node 18+.
 | `all` | Both |
 
 Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
+
+## MCP server
+
+Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `review_diff` also needs Git 2.31+. The server is called `pack` and has four read-only tools:
+
+| Tool | What it does | Used by |
+| --- | --- | --- |
+| `playbook_search` | Finds up to three bundled procedures for a topic | The router and the 22 domain guides |
+| `playbook_read` | Reads one procedure by its ID | The same guides |
+| `route` | Suggests up to three guides for a task | `megapack-router` |
+| `review_diff` | Reads the changes on a checked-out branch, for agents that have no Bash | `code-reviewer`, `comment-analyzer` and `type-design-analyzer`, when `review-pr` or `feature-dev` asks |
+
+**Turn it off** in `/mcp`. Nothing else stops working: the guides run the same lookup as a command, and the two commands paste the diff instead.
+
+**What it does not do:**
+
+- Write files, use the network or install anything.
+- Start any program except `python3` and `git`, or pass your tokens to them.
+- Read a pull request that isn't checked out, or a repository outside the project and its worktrees.
+- Show files whose names look secret, such as `.env` or a private key. It names them instead. A secret inside an ordinary file still shows.
+- Diagnose the pack, browse the web, look up library docs or remember anything.
+
+These are limits in our own code, not a sandbox. No live session has called the server yet. [Where it fits in the lookup order](OPERATIONS.md#workflow-lookup) · [Design](https://github.com/chrisbull/skills/blob/main/docs/mega-pack-mcp-design.md)
 
 ## Tools
 
