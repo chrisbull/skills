@@ -36,6 +36,22 @@ CASES = [
     ('tools', 'choose a CLI'), ('tools', 'check my tool exports'),
 ]
 
+# Own skills: each request must return the named skill in `own_skills`.
+OWN_CASES = [
+    ('pixel-audit', 'review my CSS for accessibility'), ('pixel-audit', 'check the rendered page after my React change'),
+    ('prompt-rewriter', 'rewrite my prompt'), ('prompt-rewriter', 'improve this prompt'),
+    ('one-at-a-time-questions', 'ask me questions one at a time'),
+    ('continuous-learning', 'save this lesson for later'),
+    ('agent-harness-tuner', 'tune my agent harness'),
+    ('crawl4ai-setup', 'set up crawl4ai'),
+    ('darkmatter-ui', 'install darkmatter ui blocks'),
+    ('skill-finder', 'find me a skill for PDFs'),
+    ('claude-md-improver', 'improve my CLAUDE.md'),
+    ('frontend-design', 'make a distinctive UI design'),
+    ('skill-catalog-build', 'build the skill catalog'),
+    ('skill-catalog-tune', 'tune the skill catalog'),
+]
+
 
 class RoutingCoverage(unittest.TestCase):
     def test_realistic_requests_reach_their_domain(self):
@@ -45,6 +61,15 @@ class RoutingCoverage(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             if domain not in json.loads(out).get('domains', []):
                 misses.append((request, domain))
+        self.assertEqual(misses, [])
+
+    def test_own_skills_are_routed(self):
+        misses = []
+        for skill, request in OWN_CASES:
+            out = subprocess.run([sys.executable, str(PACK), 'route', '--', request],
+                                 capture_output=True, text=True, check=True).stdout
+            if skill not in json.loads(out).get('own_skills', []):
+                misses.append((request, skill))
         self.assertEqual(misses, [])
 
 

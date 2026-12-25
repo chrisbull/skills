@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.12.0 — Router finds your own skills
+
+- The router now returns your own skills in `own_skills` in its output, not only the domain guides. Eleven skills are covered: pixel-audit, prompt-rewriter, one-at-a-time-questions, continuous-learning, agent-harness-tuner, crawl4ai-setup, darkmatter-ui, skill-finder, claude-md-improver, frontend-design, and the two skill-catalog skills.
+- Add `test_routing_coverage.py` cases for each own skill, so a missed own skill fails the build.
+
 ## 0.11.1 — Router finds realistic requests
 
 - Widen the router's keyword lists so realistic requests reach their domain. Before this, 32 of 52 sample requests were routed correctly; now 52 of 52, and the existing holdout set still matches 32 of 32.

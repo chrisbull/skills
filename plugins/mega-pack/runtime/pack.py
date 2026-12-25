@@ -408,8 +408,25 @@ def inspect_books(report, issue):
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
 
+# Chris's own skills in MegaPack. A request that matches one returns its name in `own_skills`.
+OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
+    'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
+    'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
+    'one-at-a-time-questions': 'one at a time|questions? one by one|ask (?:me )?(?:several|a few|multiple) questions',
+    'continuous-learning': 'continuous learning|save (?:a |this )?lesson|learn from (?:this|the) session|lessons? learned',
+    'agent-harness-tuner': 'tune (?:an |my |the )?agent|agent harness|role card|agent eval suite',
+    'crawl4ai-setup': 'crawl4ai|web crawl|crawl (?:a |the )?site',
+    'darkmatter-ui': 'darkmatter|dark matter ui|shadcn blocks?|private react controls?',
+    'skill-finder': 'find (?:me )?(?:a |an )?skills?|skill finder|search for (?:a )?skills?|which skill (?:exists|can)',
+    'claude-md-improver': 'claude md|claude\\.md|improve (?:my |the )?claude md',
+    'frontend-design': 'frontend design|distinctive (?:ui|design)|aesthetic direction',
+    'skill-catalog-build': 'build (?:the |my )?skill catalog|skill catalog build|index my skills',
+    'skill-catalog-tune': 'tune (?:the |my )?skill catalog|skill catalog tune|skill suggest(?:ions)? tuning',
+}.items()}
+
+
 def route(text, context=None):
-    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={})
+    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={}, own_skills=[])
     if len(text) > 8192:
         return dict(result, status='too_long')
     if BLOCK.search(normal(text)):
@@ -489,6 +506,7 @@ def route(text, context=None):
                 scores[hints[0]] = (1, 0)
                 result['signals'][hints[0]] = ['project context']
         order = sorted(scores, key=scores.get, reverse=True)
+    result['own_skills'] = [name for name, pattern in OWN_SKILLS.items() if pattern.search(clean)]
     active = [d for d in order if d not in disabled]
     result.update(domains=active[:3], overflow=active[3:], disabled=[d for d in order if d in disabled],
                   status='plan' if active else ('disabled' if order else 'unknown'))
