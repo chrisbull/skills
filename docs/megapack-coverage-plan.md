@@ -10,7 +10,7 @@
 - **Covered now:** our maps mark 36 of the 986 (4%) as not needing the original, and 345 (35%) as partly covered. 595 (60%) have no bundled procedure at all. Weighted, that is **about 16%** (estimated; range 13% to 21%).
 - **Order:** Superpowers, gstack, ECC, oh-my-claudecode, mattpocock/skills, then ten smaller ones.
 - **Main obstacle:** the missing parts are mostly programs, not text: a browser driver, a release engine, a session store and MCP servers.
-- **Before any uninstall:** this repo's [fallback routers](../skills/routers/README.md) name many of the originals. Removing one without updating the routers leaves dead handoffs.
+- **Before any uninstall:** the six fallback routers that named many of the originals were removed in 0.13.0, so this is no longer a risk.
 
 ## How this was measured
 
@@ -262,7 +262,7 @@ The [scope doc](megapack-scope.md#deferred) gives a reason for every deferred it
 
 1. Every skill in it is full, deliberately dropped, or listed above as retained.
 2. The replacement was compared with the original in a live session, not only from text.
-3. The [fallback routers](../skills/routers/README.md) no longer name it. Today they name 32 of 40 mattpocock skills, 21 of 22 from emilkowalski, 16 of 26 from addyosmani, and all of vercel-labs/agent-skills, anti-slop, ponytail and ui-ux-pro-max (M).
+3. The fallback routers that were removed in 0.13.0 used to name it. Today they name 32 of 40 mattpocock skills, 21 of 22 from emilkowalski, 16 of 26 from addyosmani, and all of vercel-labs/agent-skills, anti-slop, ponytail and ui-ux-pro-max (M).
 4. It is off on every harness, not only Claude Code.
 
 ## Not verified
