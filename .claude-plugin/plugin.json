@@ -1,6 +1,6 @@
 {
   "name": "chrisbull-skills",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Chris Bull's agent skills: small, composable skills for engineering work.",
   "author": {
     "name": "Chris Bull",
@@ -22,12 +22,6 @@
     "./skills/engineering/pixel-audit",
     "./skills/engineering/skill-finder",
     "./skills/productivity/one-at-a-time-questions",
-    "./skills/productivity/prompt-rewriter",
-    "./skills/routers/design-router",
-    "./skills/routers/engineering-router",
-    "./skills/routers/mobile-router",
-    "./skills/routers/research-router",
-    "./skills/routers/web-stack-router",
-    "./skills/routers/writing-router"
+    "./skills/productivity/prompt-rewriter"
   ]
 }

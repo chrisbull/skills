@@ -16,7 +16,6 @@ Skills live in bucket folders under `skills/`. Each skill is a folder with a `SK
 
 - `engineering/`: code and agent work
 - `productivity/`: non-code workflow tools
-- `routers/`: model-invocable fallback directories for specific specialist gaps, explicit requests or installs without Mega Pack
 - `in-progress/`: drafts, not shipped in the plugin
 - `deprecated/`: retired, not shipped in the plugin
 
@@ -44,7 +43,7 @@ Work that needs more than skills (subagent definitions, hooks) ships as its own 
 
 1. Put the skill at `skills/<bucket>/<skill-name>/SKILL.md`. The folder name must match the `name` in the frontmatter.
 2. Add `agents/openai.yaml` beside it with `interface.display_name` and `interface.short_description`.
-3. For a shipped bucket (`engineering/`, `productivity/`, `routers/`), add the skill path to the `skills` array in `.claude-plugin/plugin.json`, and list it in both the bucket `README.md` and the top-level `README.md`, with the name linked to its `SKILL.md`.
+3. For a shipped bucket (`engineering/`, `productivity/`), add the skill path to the `skills` array in `.claude-plugin/plugin.json`, and list it in both the bucket `README.md` and the top-level `README.md`, with the name linked to its `SKILL.md`.
 4. Skills in `in-progress/` and `deprecated/` appear in neither the plugin manifest nor the top-level `README.md`.
 5. Run `scripts/check.sh`. It must pass before committing. After changing a script in `scripts/`, also run `node --test scripts/*.test.js`.
 

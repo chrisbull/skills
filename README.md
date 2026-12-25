@@ -97,11 +97,11 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. The default `chrisbull-skills` plugin does not include it. The six [specialist directories](./skills/routers/README.md) remain available by name, for an exact handoff when a guide has a gap, or without Mega Pack. They don’t replace project workflows such as pixel-audit or grant access to disabled or manual-only skills.
+[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. The default `chrisbull-skills` plugin does not include it. The six specialist routers were removed in 0.13.0 because Mega Pack's own router replaces them.
 
 ### Skills
 
-Everything in [skills/engineering](./skills/engineering/README.md), [skills/productivity](./skills/productivity/README.md) and [skills/routers](./skills/routers/README.md), included in the `chrisbull-skills` plugin.
+Everything in [skills/engineering](./skills/engineering/README.md), [skills/productivity](./skills/productivity/README.md), included in the `chrisbull-skills` plugin.
 
 **User-invoked** (you type the name):
 
@@ -116,12 +116,6 @@ Everything in [skills/engineering](./skills/engineering/README.md), [skills/prod
 - **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find skills on request, check installed guides first and verify public sources before an approved Skillshare install.
 - **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
 - **[prompt-rewriter](./skills/productivity/prompt-rewriter/SKILL.md)**: Rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
-- **[design-router](./skills/routers/design-router/SKILL.md)**: Fallback directory for UI, motion, color, type, branding and diagrams.
-- **[engineering-router](./skills/routers/engineering-router/SKILL.md)**: Fallback directory for planning, debugging, review, architecture, Git and agent workflows.
-- **[mobile-router](./skills/routers/mobile-router/SKILL.md)**: Fallback directory for iOS, Swift, Expo, React Native and native interactions.
-- **[research-router](./skills/routers/research-router/SKILL.md)**: Fallback directory for web, market and video research, scraping and forecasting.
-- **[web-stack-router](./skills/routers/web-stack-router/SKILL.md)**: Fallback directory for TypeScript, React, APIs, databases, deployment, performance and security.
-- **[writing-router](./skills/routers/writing-router/SKILL.md)**: Fallback directory for technical docs, articles, copy, posts, prompts and notes.
 
 ### Plugins
 

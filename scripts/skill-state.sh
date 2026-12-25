@@ -29,7 +29,7 @@ find_skill() {
   [ -n "$hit" ] && dirname "$hit"
 }
 
-shipped() { case "$1" in ./skills/engineering/*|./skills/productivity/*|./skills/routers/*) return 0 ;; esac; return 1; }
+shipped() { case "$1" in ./skills/engineering/*|./skills/productivity/*) return 0 ;; esac; return 1; }
 
 # The plugin folder that ships a skill folder ("." for the repo's own plugin), or nothing.
 owner() {
