@@ -85,42 +85,42 @@
     [
       "office-hours",
       "PPP",
-      "3a92ffeeab50a2be9d640baca51029e02f1a73ef2c24aa4b41de933cb097f081"
+      "89fb940b3381fe3d645205d6ad5155f1ca526896b568b78aece89c8dde4eafea"
     ],
     [
       "spec",
       "PPP",
-      "bb256a302403fa378d4cca929226a3a9525211da71292fb2972b65141aa7c566"
+      "bfda6d378aebb4e6e205d8dd022d5e33e963094a6755bfc76add804289bc88ea"
     ],
     [
       "plan-ceo-review",
       "PPP",
-      "6afb070a9db72b1ba761ea048ef459a6b28a99c7c9a338bef0d06d79a9ba5a11"
+      "fc33a909bfdec3adfa645e05eaf66f84916e9259b6e9269ace10fea45fcfbcd0"
     ],
     [
       "autoplan",
-      "PPP",
-      "0839946eca69975e643d151437dfc1f1bbfbb6e143b4b65987f4a3ed7c7d7d7e"
+      "FPP",
+      "91c6e8078b7f75061a9baa616e7eebc05730807288b3cc0a08c87403255c5fd7"
     ],
     [
       "plan-design-review",
-      "PPP",
-      "af33683d66b6a1daeff2b386fe0390c32d9d867d83bf42fa7a209548c7b3aa61"
+      "FPP",
+      "77fccbc59e74796997845aadb5d472b40d9d918d9e89fc3dd3486f441dc43aea"
     ],
     [
       "plan-devex-review",
-      "PPP",
-      "e90a8b6cf210d7eae58698cf0bf5bf50c015f0ba60032a4a5a8c1fa35d38bd5e"
+      "FPF",
+      "03fcf758219dc820f802600082b4ab484de29ff1c7124acd692881796f155cee"
     ],
     [
       "plan-eng-review",
-      "PPP",
-      "936c10ace8949fbb6ba5c2a51634cab7f1876335214e35ad37ae927de7bacd55"
+      "PPF",
+      "5e5f2926a9cb0c3c4bd4959e56672c7549b3098746f5a5c1915aa831ace4c260"
     ],
     [
       "review",
-      "PPP",
-      "e6e5ac2e63e3de44d691111a92ff5d7a9113710a1fa593424620a4be440a8bd0"
+      "PFF",
+      "726477c3e18d539356e48ceecc8b63bc9a02e17ca897b1e4c49217e297b3e1ee"
     ],
     [
       "gstack-review",
@@ -130,12 +130,12 @@
     [
       "codex",
       "FPP",
-      "c913f7fa271b37d914851689d737aa8446a8d7703623d7b654e30ef8226c4c61"
+      "0dee2e36119a3a73fde4546901b14c0fcbfb8156f90f19461c3c2063098851fb"
     ],
     [
       "modernize",
       "PPP",
-      "744d2cb3c341abe1af1f88a23b24be646ebfaa2d698feec0f9c8e2ca202ebc0c"
+      "6d17520d2f6521de086e20af8b18847ade832a57f417e733f3e66c6c6bb848c4"
     ],
     [
       "deslop-shared-libs",
@@ -144,163 +144,163 @@
     ],
     [
       "test-audit",
-      "PPP",
-      "c6e6881654185bcc90055c7a105998fead875c3781964250d96b0d227cc06ed3"
+      "FPP",
+      "8a66909ad22d76ea3e0d35c96c64634feddc7feba1b219937be61ccba11e5e63"
     ],
     [
       "devex-review",
-      "PPP",
-      "7d8bbe66f0c8f6f350d3bffde9090e2a9a18352541b29340174ac5cee5c3d003"
+      "PFP",
+      "d211828601c663270b3fac2bdf8978b6f962a6f2f3fdfd99adb39ddbb538f275"
     ],
     [
       "health",
-      "PPP",
-      "21fde4a0d5ae5fbd2cb1a1f06c50c0d2cd0ade2074151097356e48761dd4af39"
+      "FFP",
+      "e41cc3163a2ce67ef7adf71ad409cd6517ec073aa94f2c327f763bd59b34818b"
     ],
     [
       "build-check",
       "PPP",
-      "80b906dbbfea20323666d03c3add74f8f1dac3bd52a8d94c1265b28777c63456"
+      "49e1a0185c277fa76bfa5188d1e4b4a00b90020b5ebca23268b2b847f5741dd2"
     ],
     [
       "qa-only",
       "PPP",
-      "e0e6e49af78fcfa268c5291561e590435e4685d67275abd1190c25b7b7bc3401"
+      "e12572f224e9d5ba300792de56bc76e9d44369aa9babaaa6b43ba3a1ff340e19"
     ],
     [
       "qa",
-      "PPP",
-      "d24de53bb5dc50b5aeac58c20d916589149197a956d8af42d544d1745f6d1844"
+      "PFF",
+      "460f72a35ef94549630f115eeb317b58353b8adbc7bd0e6112ce04204e0356ee"
     ],
     [
       "digital-twin",
       "PPP",
-      "7f133be1f437c740bb10d6407bf17d0b961f1822dcf647ce503a3634ac9661fc"
+      "4b683441a83cee6282cb535407799f42afd76d915b921defb840ed2ee6d3b4e5"
     ],
     [
       "benchmark",
       "PPP",
-      "ee53663d0db0ff224b65e90bc56b0436fc6a54450f16315335a2f10d692d9f5c"
+      "d1e0123bce36269877096b1c51216e6f1194bdebd998a0e9e6b53c74cbaf3221"
     ],
     [
       "ci-audit",
       "PPP",
-      "90fe51fb755a43fefc5d9415991ab58b84a5aec5455c4adc5d768bb86a5054d2"
+      "ef955b70b4588c02167e0537e982b55def76aa0f2fe45ae28046aecceaf75d91"
     ],
     [
       "port",
-      "PPP",
-      "236e2876140d79f1e5129c4383f387bf7c0ffc8f6b404037ed03f2f2d9c83ae2"
+      "PPF",
+      "5836561a34f2288aa0438d1e2e83e41ecd51222cf48f0273599d027bd992301a"
     ],
     [
       "setup-deploy",
-      "PPP",
-      "3564bad11da3cf24ec7ff6f0923fa75e456c9bd4abbe73abb46e2f09058e6d97"
+      "PFP",
+      "f330bec80f350d5f06504aa464485f1ff42499523c64a668768d77aa35a737c3"
     ],
     [
       "landing-report",
       "PPP",
-      "ad8e3fa7b411e533af437cd54774b40d394955149ca535e9ccd6763d34b9c70b"
+      "172efeaa6f33064acbe0008201bdf6c00a9d908a8441071d7526a1c9964d5dee"
     ],
     [
       "ship",
       "PFP",
-      "d86f18c8524dac26708dabd6157409eb3275218a9e682e4655d7064029e060e0"
+      "9aa0dd01b22e295a6d3cceb1a2a988bed606ed0ba34074981fcb6586e53b35db"
     ],
     [
       "land-and-deploy",
       "PPP",
-      "b50e56b9e6915f45c9a6bf6c4590bcd4aad92e7261e6ca448dc1c86ccf95815b"
+      "4d154846ea9e2b264fec5aa1f23bdc239d4fd3603364362859c6837b0265abf8"
     ],
     [
       "canary",
       "PPP",
-      "da7c79dcbbe75218322f72ff92f76fb6fbe83f9d867fbca8b8912e2f31142526"
+      "4d0981ead61062eaaba1ac4d81848c8b81b6f795104358b5fefaff90f38142fb"
     ],
     [
       "captain",
       "PPP",
-      "215435f39c0a22c73c4cf57ee6419ded6c98c4ab2f7c8783ee59c6b1a479b05c"
+      "dd3d11504256db274028c4d04aba7f09d53ed8631c6084e312efe3ef71f33be3"
     ],
     [
       "design-consultation",
       "PPP",
-      "5798a7285b5e62e13fedba6778baf50afde4823c5315de177d4c8aaca247106c"
+      "ffb6e7cbc2e150eda3fa872edf61e62e09b10383b29af2c3ed8ef4a6a999ba2f"
     ],
     [
       "design-taste",
-      "PPP",
-      "4e5f83b0d6e31893e1d974e6a1f47d8bd806afb3f2722e6e71de9b9da81780c8"
+      "PFP",
+      "78b0d87119cd2fbae470685a05cbb3a8ca0508b8413d0f0ce53c52d92bc067f5"
     ],
     [
       "design-shotgun",
-      "PPP",
-      "38c68c8b317f4b63f8bf2c9f81fa8f974ab2111b67ca0d35c7b092744cdd525b"
+      "PPF",
+      "6b2fc81073f6fd6a6ef959227b39a68f4c0809c0996cdee0819b90ef977fe069"
     ],
     [
       "design-html",
-      "PPP",
-      "94d7a11ec6117fa942fbb59db87ab46f90237512c587b050f2a065b28d1f7352"
+      "PPF",
+      "63f2773913c2ccc51d328e001865ffa7c30fc902f85a0829b9f6828f9031e9a1"
     ],
     [
       "design-review",
       "PPP",
-      "acfff8b3a6b980d8a584a71515669983eddc9d2d1f1cd94bf84f3bc02678bdfc"
+      "b09f934552c3b937ce1e4cb614007aae3e8f3b79760583a35263d36394783148"
     ],
     [
       "design-motion",
-      "PPP",
-      "2118afa68af74c2992aec6a16e1017a0dd31aa131dc991bd2271fdcf8ab25b45"
+      "PPF",
+      "5a2ce01f16b880662886fceaa1e9c8031db323bb53d1c94591929a4a3a82b6b6"
     ],
     [
       "diagram",
-      "PPP",
-      "98ee172ac18133190091ed0af5b00ef5f5c19c4c3b83185e553784033e2684c1"
+      "PFP",
+      "f6d1c25c1d3000907aa24dc6cab6774bc2a5988beb5afa79379ba2006ee2e9e9"
     ],
     [
       "browse",
       "PPP",
-      "c91f75139cc88cce777e63b0f0bcbc0b7db10ac5648aacf463d98a1a74353ff0"
+      "15cd338912257ceefb8650bd2bb002e90e1e38ed4587cf09f80dd56327e8b8b0"
     ],
     [
       "open-gstack-browser",
       "PPP",
-      "1d6cf2e56c0587b30179c54e7430d72804d48c7e7a3e8446c501bea720f0aab0"
+      "7865f5cf0ab7261dd1f086355f848ea05050b146ae1d40267942385b888be879"
     ],
     [
       "setup-browser-cookies",
-      "PPP",
-      "37d4ba731b7a7af95521bebcf2584e02264ac57c75ab39dbf28dc2ccee584d0f"
+      "PPF",
+      "b038cec84d363360ba133ccdea3f760e2eb9f20bb5685a26278f9b76de6d98f1"
     ],
     [
       "pair-agent",
-      "PPP",
-      "0976eabb952437dd92ed6df337e4bc05b3991c0da40e14e18dc937891fdbbe53"
+      "PFF",
+      "a49d383e483cce7326b6558c2235ffbc2133939aabadc35f86303fddb5a8f3f8"
     ],
     [
       "scrape",
       "PPP",
-      "4013a12e355a3e7706fab61e3b9d22a6718f5451314cefe72face851711b0867"
+      "2a813bb3d047db7365387ba29b1edc12fcb0b8f6dbc5e83c8e1302e0393def34"
     ],
     [
       "skillify",
-      "PPP",
-      "55bd2912d9420321b2a0212e9dbdd94720fec251053f1fd2f542bb0443f6acbf"
+      "PFP",
+      "23ef04fd57e9932bcf2b1ba19932c838971d1babc8597be328b2a8fec9821165"
     ],
     [
       "careful",
-      "PPP",
-      "5fd8e74c82c91c7b92b8ff60dcdb9a61debe9218e6fc57cc9cd5d830cf1af7f6"
+      "FPP",
+      "d921e5008bb379ba065d360b350091e9582c1d0a596e6d95765a446194600cac"
     ],
     [
       "freeze",
       "PPP",
-      "3d0478ddf1893480c7c357131237a46708c9865d051d5396211f97531663ffac"
+      "552378b8228a42da46081e4b201634dfddec09b9968bb45286952a602573cb8e"
     ],
     [
       "guard",
-      "PPP",
-      "ddb38ef05cbc9fe35916c451ed35a9004a9f1e98be907cb93e26194767cf036a"
+      "PPF",
+      "4d57a05ece0b7943561726db1e652eee30e0645fbb2bf64cb39bdf4eb187c3b9"
     ],
     [
       "unfreeze",
@@ -309,43 +309,43 @@
     ],
     [
       "gstack-upgrade",
-      "PPF",
-      "1264e192744b59fbe98897287c2cf7afc04dcf096797516480937816f0937b2a"
+      "FPF",
+      "3cf33f1ab088bb6420e727889baeff07e1572f919b5c196476dc039b97d77899"
     ],
     [
       "context-save",
       "PPP",
-      "c3cd528567d0a5421fa3b9562a17f299f15d365c79a3882e8606f3af8c6a1238"
+      "79fdbfdd7536b87da465cd578533b51c012b60ef87a91978b95825e4ae97a8b1"
     ],
     [
       "context-restore",
-      "PPP",
-      "5d934dbc7b2dc82e6d7f2e07a67e849fb78a97e62c0a278b93d94927802cf858"
+      "PFP",
+      "0ceb552d662f65d24c56cb170ae4570b33b0af20c7b75559e3ed7bd739d22c17"
     ],
     [
       "learn",
-      "PPP",
-      "9abee92b31ab3c8debbb38ba9e6e7645aca29184f133af134d1e9859181a32bd"
+      "PFP",
+      "916103c78b626379f49aeeb45e002c8add70e34af951fbcce9a31fff8831e307"
     ],
     [
       "plan-tune",
       "PPP",
-      "0d18433f040efa15cfae4a7ab5b396cf5a02aa80807d158f52fe5fe740ad8627"
+      "ff279760325cf514328f00d0477a94e9a0236f881bb1a1421f05a4b7fb76103d"
     ],
     [
       "benchmark-models",
-      "PPP",
-      "5b1cc36697460b0f360a8370ba5046a68eacced43f598547290362b55b4dc6e5"
+      "PFP",
+      "68ed5fa788c544724f1505a4b4ced06cea5f5adf23f3f3e77c2bef2c8aac1dac"
     ],
     [
       "eval-plan",
-      "PPP",
-      "be988bd501c6f7be57db7bb5593de055f9dcce64dac328ee82ba5a5a324bd256"
+      "FPF",
+      "1ed3f2ec36ad8ffee666c3c79b48cd13ea28613b1ef43641c49cd74a00c47b02"
     ],
     [
       "write-skill",
-      "PPF",
-      "265f01bb24fdf83b389e2e5cf5c8492135dd4ff6bb1e11963cae09a3ca99fc6f"
+      "PPP",
+      "1b6784d73f11ad5e60d0f53efee71f7cbfe9925bca1945090df5bb3040939d62"
     ],
     [
       "document-generate",
@@ -365,7 +365,102 @@
     [
       "retro",
       "PPP",
-      "7ea87c35cf6300e668d9f019d892625a2a7aef16c5a54417ea9e3c970b658b76"
+      "a397ef2f82723afa68ab968367ab8cfaa004c2ea9ae50d250e98e8f30e981f3f"
+    ],
+    [
+      "qa.exploratory",
+      "FFF",
+      "b9619d6485d5274433681f0aae2b745b58bd8c76554de234f2729b3085967528"
+    ],
+    [
+      "qa.functional",
+      "FPF",
+      "80bb537310a4c3be07b873ae45dd94b2d6c9cb8b7fbbf55f33c462f8ae988ff8"
+    ],
+    [
+      "qa.worst-case",
+      "PFF",
+      "ebf82536c2241b159744d2b85e663fdbf8d655bce49807ca6b99e1ab41693caf"
+    ],
+    [
+      "qa.severity",
+      "FPP",
+      "4ceb0c301341a54080214be3ce161928ff01a8025b79d9e38f145a2eca7791eb"
+    ],
+    [
+      "review.api-contract",
+      "PFP",
+      "5b358d873efcdc3d66fa50138b2b59965ad61253adcc9949522cd8fec1bdde0c"
+    ],
+    [
+      "review.data-migration",
+      "PPF",
+      "8a3082357485e2f0dd5ac2a9a99faec3041c1ce5b6ebd841c81d094d67c4f2fc"
+    ],
+    [
+      "review.security",
+      "PPP",
+      "74de026c88c171cb58583d9c189d38ce961a1c1e9a1b2053f3d6d39fd68b96c9"
+    ],
+    [
+      "review.targeted",
+      "PPP",
+      "1820774c5784758cd9b70a1abda5e53827480db1d815736569dfbfebf67a3c92"
+    ],
+    [
+      "review.performance",
+      "PPP",
+      "0936e585212950e8a59542420813094cccf6f176a0eec5d23fe9f24366469015"
+    ],
+    [
+      "review.state-machines",
+      "PPP",
+      "3ad4c45f593484f37e887facab83068a2517d0782c7b8cefcbf44d375ca09664"
+    ],
+    [
+      "review.testing",
+      "PPF",
+      "9adc05b41e045bad021c8e707fe6b14fff6c76fe793943b056f3b4abb6344d23"
+    ],
+    [
+      "review.simplification",
+      "PPF",
+      "429392e7662b88e0fd63ffcb50d0fc9da11626326874b01b06b20fb3f6af5eac"
+    ],
+    [
+      "review.maintainability",
+      "FPF",
+      "df77a2f961104076b99245c4debf714b51fd20babade9d233e1b7953254d66a5"
+    ],
+    [
+      "review.cross-cutting",
+      "FFF",
+      "7c4f8640f62c1d5ebfd26c815ed8596b10b7c1b1bc4dbc0a9cc5b090d9f7498b"
+    ],
+    [
+      "ios-qa",
+      "FFF",
+      "e8f8fd672ec178a05bfb410940cff93614b8ed9741afbebf94c6971665a82315"
+    ],
+    [
+      "ios-fix",
+      "FFP",
+      "918aff45ed0ac775c625050f3886a5ae18a8700f488f5b098e528285b59f8ff0"
+    ],
+    [
+      "ios-design-review",
+      "FFF",
+      "cee9556437bde6eb9bbcdb5b48063592f500963c04d9c825a980e1c94ccde70c"
+    ],
+    [
+      "ios-clean",
+      "FFF",
+      "ca0cabc2a04f0cc2111f72420d6ac21c255df5f40050669a9660915016895b80"
+    ],
+    [
+      "runaway-stopper",
+      "FPP",
+      "e368e2006e585792e2b4c474fd06500a9f406e450cc2c5524fe0ab1d9c1afc22"
     ]
   ],
   "taste": [

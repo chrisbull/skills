@@ -12,7 +12,7 @@ Assume the old client stays in use: a phone app nobody updated, a partner's scri
 4. For each break, name a real consumer, or say none was found and where you looked. Generated clients, webhook receivers and saved links count.
 5. Require a safe path: add beside the old form, support both, tell consumers, measure use, then remove. A version number does not help if the old version changed too.
 
-Also compare with neighbouring routes: same error shape, paging and rate limits, and no internal detail in messages. Check that the schema, docs and examples changed in the same diff.
+Also compare with neighbouring routes: same error shape, paging and rate limits, and no internal detail in messages. Check that the schema, docs and examples changed in the same diff. A breaking change needs a version bump, one versioning style per API (URL and header not mixed), and a sunset date for any deprecated endpoint. A changed webhook event schema needs notice to its subscribers.
 
 Example: `total` becomes `{amount, currency}`. An old app shows `[object Object]`. Keep `total`, add `total_money`, and plan the removal separately.
 
@@ -25,10 +25,12 @@ Walk three moments: old code with the new schema, new code with the old schema, 
 Then check:
 
 - **Loss:** a dropped column still holding data, a shorter type, a merge of two values into one. Rolling back restores the column, not its contents.
-- **Locks:** which statement blocks reads or writes, and for how long at the real row count. If the count is unknown, say so. Look for the database's non-blocking form, and check that the migration tool permits it: PostgreSQL cannot build an index concurrently inside a transaction.
+- **Locks:** which statement blocks reads or writes, and for how long at the real row count. If the count is unknown, say so. Look for the database's non-blocking form, and check that the migration tool permits it: PostgreSQL cannot build an index concurrently inside a transaction. Combine separate ALTERs on one table into one statement so the lock is taken once.
 - **Backfill:** done in batches, able to resume, and safe while users write. A required column needs its values before its rule.
 - **Every reader:** raw SQL, views, reports, exports and jobs, not only the models.
 - **Way back:** the down step was run, or is marked as impossible.
+- **Indexes:** a new foreign key column needs one, unless an existing index already leads with that column.
+- **Mixed versions:** a feature flag can keep old and new paths apart while servers still run both versions.
 
 Example: renaming `phone` to `mobile` in one release breaks every old server still running. Add, copy, switch readers, then drop later.
 
@@ -39,8 +41,12 @@ A finding needs a specific harm: who gets what they should not. "Could be more s
 - **Access:** for each new route, job, export and download, find the check, then find what happens without it. Test the wrong owner, not only the signed-out visitor. Follow list, detail and file access separately, since they often load the record differently. Check that a lowered role takes effect on old records and open sessions.
 - **After a correct refusal:** the error page, log line and timing must not reveal the hidden record.
 - **Untrusted input:** follow each outside value to where it is used as a query, command, path, address, template, header or HTML. The defence belongs at that point. Checks only in the browser do not count.
-- **Secrets:** look in logs, errors, addresses, process arguments, test data and build output. Treat a committed secret as exposed: recommend replacing it, and never repeat it in the review.
+- **Secrets:** look in logs, errors, addresses, process arguments, test data and build output. A fallback to a hardcoded value is a finding. Treat a committed secret as exposed: recommend replacing it, and never repeat it in the review.
 - **Tokens:** made by a secure random source, expiring, revocable, and single-use where the flow says so. Passwords need a slow password hash.
+- **Inputs at the boundary:** a webhook checks its signature before the body is used; an upload checks type and size on the server; untrusted data never goes to pickle, Marshal or YAML.load-style loaders.
+- **Sign-in flows:** an account switch must not clear or regenerate the session before the callback's single-use state is checked, and the denied and error branches must not leave the previous identity live.
+- **Hashes and comparisons:** no MD5 or SHA-1 for a security purpose; secrets and digests are compared in constant time, not with `==`.
+- **PII:** personal data stored in plaintext where the design expects encryption.
 - **Removed lines:** a deleted check or mask is the change under review.
 
 Do not report the user's own configured services as a leak. Do report a new outside destination for customer data. Confirm with an invented account in an isolated copy, never against a live system.
@@ -49,7 +55,7 @@ Do not report the user's own configured services as a leak. Do report a new outs
 
 Two kinds of code fail quietly and expensively: code that spends money, and code that decides whether something may ship.
 
-**Money.** Find every paid call the diff adds or can now reach, including through a retry, a loop or a parallel batch. Multiply it out: 3 retries × 200 rows × 2 models is 1,200 calls. Each path needs a limit that is checked **before** the call, in the same unit as the price, and shared by parallel workers. A missing limit must mean stop, not unlimited. Failed calls that are still billed must be counted. An unlimited paid loop is a blocker.
+**Money.** Find every paid call the diff adds or can now reach, including through a retry, a loop or a parallel batch. Multiply it out: 3 retries × 200 rows × 2 models is 1,200 calls. Each path needs a limit that is checked **before** the call, in the same unit as the price, and shared by parallel workers. A missing limit must mean stop, not unlimited. A cap moved behind a flag that defaults to off is a finding. Failed calls that are still billed must be counted, and an estimate must never be stored as the actual cost. An unlimited paid loop is a blocker.
 
 **Gates.** For each check that can stop a merge, release or approval, ask what it does when its input is missing, empty, late or unreadable. Anything but "stop" is a finding. Then check:
 
@@ -69,7 +75,7 @@ Ask of each changed path: what happens at a hundred times today's rows, users or
 - **Missing index:** a new filter, sort or join on a large table. Ask for the query plan before asserting it.
 - **Nested search:** scanning one list for every item of another. A lookup table usually fixes it.
 - **Waiting:** independent calls run one after another, slow work inside a request, a blocking call on an event loop, an outside call with no timeout.
-- **Browser:** a large package for one function, unsized images, work repeated on each keystroke, layout read and written in turns.
+- **Browser:** a large package for one function, unsized images, work repeated on each keystroke, layout read and written in turns. New object or array props that re-render children, barrel imports that pull a whole library into one route, no route-level code splitting, and below-the-fold images without lazy loading.
 
 Rank by how often the path runs times how fast it grows. A nested loop over five menu items is not a finding. Skip caching advice unless the repeated cost is shown and someone can say when the cache becomes wrong.
 
@@ -90,13 +96,13 @@ Use this when a diff touches records that wait for a decision: approvals, invita
 | Suspend member | Member kept, suspended | Member unchanged |
 | Change role | Same member, new role | Old role kept |
 
-If "suspend" runs the "delete" branch, accepting it destroys the member, and a passing delete test hides that. Report wrong results first, then branches that send different kinds to one destructive step, then empty cells. Also check a second accept, and an accept after expiry. Never shorten the table to make it look complete.
+If "suspend" runs the "delete" branch, accepting it destroys the member, and a passing delete test hides that. Report wrong results first, then branches that send different kinds to one destructive step, then empty cells. Also check a second accept, and an accept after expiry. Never shorten the table to make it look complete. Where the repo has a test runner, keep the table as data that a test checks against the code's kinds and actions. When the diff changes a shared settle path, the kinds it did not add belong in the table too.
 
 ## Judge the tests in a diff
 
 Ask one question of each changed behaviour: which test fails if this breaks? Break it in your head, or in a disposable copy when running code is allowed.
 
-**Missing:** the refused user, the failed call, the early return, the empty and single-item cases, the limit itself and one past it, two at once, and text outside plain English.
+**Missing:** the refused user, the failed call, the early return, the empty and single-item cases, the limit itself and one past it, two at once, and text outside plain English. Also the denied case of every permission check, rate limits that must actually block, and malformed input to each sanitizer.
 
 **Present but weak:**
 
@@ -110,7 +116,7 @@ Ask one question of each changed behaviour: which test fails if this breaks? Bre
 
 A test that something no longer works records a product decision. Ask where it was decided.
 
-Report each gap with the input, the expected result and the lowest level that can catch it: a unit test for logic, an integration test for storage or permissions. Do not ask for a test that would catch nothing. Coverage percentage proves a line ran, not that anything checked it.
+Report each gap with the input, the expected result and the lowest level that can catch it: a unit test for logic, an integration test for storage or permissions. Do not ask for a test that would catch nothing. A regression test needs a record that it failed before the fix. A new test should answer four things: what behaviour it protects, what regression makes it fail, why existing coverage does not catch that (prefer a new row in an existing table-driven test), and whether it needs a production seam no production caller uses; if so, test at the real boundary instead. Before removing a test, search for its callers and record what it detects and what stronger proof replaces it. Coverage percentage proves a line ran, not that anything checked it.
 
 ## Cut structure nobody asked for
 
@@ -119,11 +125,14 @@ This lens only suggests. It never blocks a merge. Look for code that can go with
 - an interface, factory or base class with one implementation
 - a setting nobody sets, or a parameter every caller passes the same way
 - a wrapper that only forwards
-- hand-written code the language, platform or an installed package already provides
+- hand-written code the language, platform or an installed package already provides, including manual loops that a built-in expresses in one line
 - a new dependency for one small call
 - code the diff itself left unused
+- a file that exports one thing, where the diff could keep it inline
 
 For each, name what replaces it and about how many lines go. "Nothing" is a good replacement. Before calling something unused, search dynamic lookups, configuration, templates, other packages and public exports. If outside code can import it, it is not dead.
+
+Tag each suggestion with one of five words: `delete` (dead code or unused flexibility; nothing replaces it), `stdlib` (hand-rolled standard library), `native` (the platform or a dependency already does it), `speculative` (one implementation, an unset setting, or a layer with one caller), or `shrink` (the same logic in at least five fewer lines).
 
 **Leave alone:** tests, input checks, error handling, access rules, accessibility, and repetition that makes code easier to read. Two similar blocks that change for different reasons should stay apart. Do not suggest a rewrite of code the diff did not touch.
 
@@ -152,6 +161,6 @@ Run this last, on a large or risky diff, with the other findings in hand. Do not
 3. **Check the unusual start:** first use with no data, the largest allowed input, a missing setting, old records written before this change, and half of the servers still on the old version.
 4. **Check who would notice.** For each failure, name the alert, log or message. A job that dies silently is a finding even if it rarely dies.
 5. **Combine findings.** Two small ones can make a large one: a slow query plus a retry with no limit is an outage.
-6. **Test the assumptions** behind "only our code calls this" and "that is validated earlier". Find the line that does it.
+6. **Test the assumptions** behind "only our code calls this" and "that is validated earlier". Find the line that does it. Also check a malformed or unexpected answer from an outside service, validation that exists only in the browser, a configuration value assumed present, and a catch-all handler that swallows its error. Try zero, empty and null inputs.
 
 List which paths you followed and which you did not. Give at most five findings, each with a sequence of events that produces it. Drop any you cannot trace through real code. If other reviewers disagree, say what evidence would settle it. Finding nothing new is a valid result.
