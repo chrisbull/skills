@@ -19,6 +19,8 @@ Ruled out: item and the reason it sits past the end point
 
 - **Open or hazy?** If you can write the exact question, it is open, even when blocked. If you cannot, leave it hazy. Splitting haze into neat questions invents certainty.
 - **Kinds:** *look up* a fact; *try* something disposable; *discuss* with the owner; *prepare*, meaning a chore that a decision waits on, such as loading a sample. Only the first and some chores can finish without the owner.
+- **Live or alone?** Mark each open question HITL (the owner must take part live) or AFK (the agent can finish it alone). The agent never answers for the owner's side of a HITL question.
+- **Chores feed decisions.** A chore records the facts later decisions depend on, such as where a credential is kept, a new address or a row count.
 - Store each answer once, in its record. The index gives the gist and the link. Refer to questions by name, since a row of bare numbers tells a reader nothing.
 
 Working session:

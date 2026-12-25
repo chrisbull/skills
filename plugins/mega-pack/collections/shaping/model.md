@@ -17,17 +17,19 @@ Use when people mean different things by one word, use two words for one thing, 
 Not: booking, reservation. Differs from **Loan**, which starts at collection.
 ```
 
-Say what the thing is in a sentence or two, link related terms and list the words to avoid. Leave out general programming terms, table layouts and plans. If one word is right in two parts of the business, such as "account" in billing and in sign-in, keep a glossary for each part and a short map of how they connect. Do not force one shared definition.
+Say what the thing is in a sentence or two, link related terms and list the words to avoid. Leave out general programming terms, table layouts and plans. The glossary holds no implementation details: it is not a spec, a scratch pad or a log of technical decisions. If one word is right in two parts of the business, such as "account" in billing and in sign-in, keep a glossary for each part and a GLOSSARY-MAP.md at the root that shows how they connect. Do not force one shared definition.
 
 A changed term has a cost. List the affected screens, interfaces, stored values and documents, and rename them as separate work with compatibility for outside users. Until then, note the old name beside the new one.
 
-Some choices found here deserve a decision record. Write one only when reversing it would be costly, a newcomer would question it and a real alternative was turned down. Follow the project's format and its rule for replacing old records.
+Some choices found here deserve a decision record. Write one only when reversing it would be costly, a newcomer would question it and a real alternative was turned down. Number records in sequence (0001-…) in docs/adr/. To replace one, write a new record, then delete the old one. Follow the project's format.
 
 ## Put more behavior behind a smaller interface
 
-Use when one idea is spread over many small pieces, callers must know too much, or tests break on every refactor. The interface is everything a caller has to know: arguments, order of calls, errors, configuration and speed, not only the signature.
+Use when one idea is spread over many small pieces, callers must know too much, or tests break on every refactor. The interface is everything a caller has to know: arguments, order of calls, errors, configuration and speed, not only the signature. Use module, interface, depth, seam, adapter, leverage and locality with these exact meanings, and avoid component, service, API and boundary. Make the module testable: accept dependencies instead of creating them, return results instead of changing state, and keep the surface small so each test needs less setup.
 
 **Pick where to look.** Honor a named area. Otherwise use recent history to find files that change often and together. Rarely touched code can stay awkward. Read decision records first, and challenge one only with new evidence.
+
+**Scan for friction in a fresh sub-agent.** Give the walk to a sub-agent with a clean context and note where the code causes friction: one concept needs many small modules to understand, modules leak across their seams, or tests reach past the entry point. Apply the deletion test to anything that looks shallow; a case is real when complexity would concentrate.
 
 **Look for:**
 
@@ -36,7 +38,7 @@ Use when one idea is spread over many small pieces, callers must know too much, 
 - Rules extracted into neat functions while faults sit in how they are combined.
 - Tests that reach past the entry point, because it does not expose the result that matters.
 
-**Shape one candidate.** Write three calls a real caller would make, including a failure. Sketch at least two clearly different interfaces, such as fewest entry points against easiest common case. Compare what each hides, what a caller can still get wrong and which likely change stays in one place. Recommend one.
+**Shape one candidate.** Write three calls a real caller would make, including a failure. Sketch at least two clearly different interfaces, such as fewest entry points against easiest common case. Compare what each hides, what a caller can still get wrong and which likely change stays in one place. Recommend one and rate the case Strong, Worth exploring or Speculative.
 
 Treat each dependency by kind:
 
@@ -51,4 +53,4 @@ Add a swap point only where something varies today, and a test double can count.
 
 **Example.** Four screens each load a tariff, apply a discount, round and format the result. `quote(items, customer, date)` returning lines and a total hides order and rounding. Formatting stays with the screens, because it really differs.
 
-Return at most a few candidates: `where | friction with evidence | proposed interface | what disappears | risk | strength of case`. After approval, pin current behavior with tests at the new interface, move one caller at a time, then delete older tests only where the new ones cover the same failure. If no candidate removes knowledge from callers, recommend leaving the code alone.
+Return at most a few candidates: `where | friction with evidence | proposed interface | what disappears | risk | strength of case`. After approval, pin current behavior with tests at the new interface, move one caller at a time, then delete older tests only where the new ones cover the same failure. Flag a conflict with a decision record only when the friction justifies reopening it, and say so in the candidate. Don't list every refactor a record forbids. If no candidate removes knowledge from callers, recommend leaving the code alone.
