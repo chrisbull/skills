@@ -20,6 +20,12 @@ Play it back in their words:
 
 Agreement on the purpose is not approval to build. Give the summary to the next step they choose. If the purpose is clear and only the approach is open, use `superpowers:brainstorming`. To test whether anyone needs it at all, use `gstack:office-hours`.
 
+**Only an explicit yes closes the summary.** "Sounds good", "sure, let's go" and silence after the summary are not yes. Ask what they would refine, fold in each correction, and play it back again until they say yes in words. Silence followed by "okay, start" means they have stopped answering, so ask whether something was missed.
+
+**Once they say yes, end the turn.** Deliver the confirmed summary, offer the next steps (save it, write a spec, plan the tasks), and then stop. Do not call tools or start downstream work in the same turn. If they want it kept across sessions, save it as `docs/intent/<topic>.md` with the playback headings, and only after they confirm.
+
+Example: the request "build me a dashboard for our metrics" becomes "You want to see which experiments are running and their early signal. Unknown: who asks, and what a stalled one means." The first answer reveals there is no list yet, so the work is a list, not a dashboard.
+
 ## Try to break a decision before building on it
 
 Use this in the middle of the work, on a decision that would be costly to get wrong: new branching logic, a promise between two parts, ordering or concurrency, a data change, or a claim such as "this is safe to retry". Skip renames and anything one test run settles.
@@ -75,3 +81,27 @@ git diff --stat "$base" -- CONSTRAINTS.md '*eslint*' '*tsconfig*' '*vitest*' '*j
 ```
 
 Adjust the patterns to the language. A hit is a question, not a verdict: a moved test also shows as deleted. Read the diff for the ones no pattern finds, such as an empty `catch` or an assertion that now accepts anything. Making the bar stricter needs no discussion. Making it looser needs the owner's yes, in its own change.
+
+**Ask four questions at most, each with a default.** Which qualities to enforce beyond the basics (default: test coverage and security scanning). Whether a failing check blocks or warns (default: block the floor, warn on the rest for two weeks). Whether to measure today's value or set a target (default: measure and hold). The slowest check you will tolerate before work goes back (default: about 90 seconds at task end). "I don't know" still gives a working setup.
+
+**The floor needs no setup and applies to every change.** No new suppression comments (`@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`). No stub that throws "not implemented" and no empty `catch`. No skipped or deleted test without a reason in the commit. No secret in source. The bar file is never weakened to get a change through.
+
+**Pick a tool for each dimension, and run it by a command.** Use what the project already has; install only what is missing.
+
+| Dimension | Tool and command | Gate |
+| --- | --- | --- |
+| Types | `tsc --noEmit` or `mypy .` | any error |
+| Coverage | the test runner's coverage, read on changed lines | the changed-line number |
+| Secrets | `gitleaks dir . --redact` | any finding |
+| Dependencies | `osv-scanner scan source -r .` | high or above |
+| Page speed | Lighthouse against a running URL | LCP, CLS |
+| Accessibility | axe-core against a running URL | zero critical or serious |
+| Architecture | `depcruise src` | any violation |
+
+Use `--redact` on secret scanners, so the matched value never reaches a transcript. A dimension with no URL to test, such as a CLI or a library, is dropped rather than faked.
+
+**Default numbers, each with its reason.** Changed-line coverage at 80%, which forces a test but allows a config line. Project coverage at today's value, not allowed to fall. Nothing at high or above in dependencies, since lower is mostly noise. LCP at 2500 ms or less and CLS at 0.1 or less, the Core Web Vitals "good" thresholds. Zero critical or serious accessibility violations, since moderate ones are often debatable. Exceptions expire after 90 days. A threshold without a reason is deleted by the next person who hits it.
+
+**Rank checks by how circular they are.** External checks (axe-core, a vulnerability database, a browser measurement) cannot be argued with. Project checks (lint rules, layer boundaries) are owned by a person. Suite checks (your own tests) are the only circular kind, so a bar made only of them is weak.
+
+**Climb in levels only as needed.** Level 1 is a written file the agent reads: free, but it relies on compliance. Level 2 is a script such as `npm run check`, wired to the post-edit hook and CI. Level 3 is a tool-backed runner for diff scope, budgets and ratchets, needed once the shell script passes about thirty lines. Most projects stop at 2. A first run can enforce only the floor, which needs no install.

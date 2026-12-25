@@ -1,6 +1,7 @@
 ---
 # Changed from anthropics/claude-plugins-official@6690391 (Apache-2.0). See CREDITS.md.
 name: claude-md-improver
+tools: Read, Glob, Grep, Bash, Edit
 description: Audit and improve CLAUDE.md files in repositories. Use when user asks to check, audit, update, improve, or fix CLAUDE.md files. Scans for all CLAUDE.md files, evaluates quality against templates, outputs quality report, then makes targeted updates. Also use when the user mentions "CLAUDE.md maintenance" or "project memory optimization".
 ---
 
@@ -157,6 +158,7 @@ When presenting recommendations, remind users:
 - **Keep it concise**: CLAUDE.md should be human-readable; dense is better than verbose
 - **Actionable commands**: All documented commands should be copy-paste ready
 - **Use `CLAUDE.local.md`**: For personal preferences not shared with team (add to `.gitignore`)
+- **`#` key shortcut**: During a Claude session, press `#` to have Claude auto-incorporate learnings into CLAUDE.md
 - **Global defaults**: Put user-wide preferences in `~/.claude/CLAUDE.md`
 
 ## What Makes a Great CLAUDE.md

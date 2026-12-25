@@ -71,3 +71,15 @@ Compare against the last released tag, not the last commit. Raising a required r
 Write the change note in the same change as the code, for the person upgrading: what they can do now, what they must do, and what will go away and when. Leave out internal work. Keep one source for the version and derive the rest from it. A published version never changes: fix a bad release with a new one.
 
 **Return:** the ordered commits with files and check results, the proposed version with the one change that decided it, the note, and what was not checked. Tagging and publishing wait for approval.
+
+**Keep `main` deployable, and keep branches short.** Merge a branch within one to three days and delete it after the merge. Ship unfinished work behind a flag rather than on a long branch. Name branches `feature/`, `fix/`, `chore/` or `refactor/` with a short description.
+
+**Commit each slice that passes its checks.** One commit does one logical thing, and a commit of about 100 changed lines is easy to review. Over about 1000 lines, split it. Write the subject as `type: short description`, where type is `feat`, `fix`, `refactor`, `test`, `docs` or `chore`, and write the body as the reason, not a list of edits. Keep refactors out of feature commits. If the next change breaks something, reset to the last commit and investigate, so at most one slice is lost.
+
+**Before every commit,** read `git diff --staged`, check the staged names for secrets with `git diff --staged -i -G'password|secret|api_key|token' --name-only`, and run the tests, the linter and the type check.
+
+**Generated files:** commit lockfiles and migrations the project expects. Never commit build output, `.env` files or personal editor settings. Keep a `.gitignore` covering dependencies, build output, environment files and keys.
+
+**To find the commit that broke something,** run `git bisect` between a known good commit and the bad one, and run the failing test at each step it checks out.
+
+**Changelog sections** are Added, Changed, Fixed, Deprecated, Removed and Security, newest first. Each entry names the effect on the user. Write it in the same change as the code, not at release time.

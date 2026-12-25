@@ -36,3 +36,20 @@ A flag separates putting code live from letting people use it. It also doubles t
 5. When everyone is on and the watch period has passed, delete the flag, the old path, its tests and the setting in one change. Search for the name in code, configuration, dashboards and documents.
 
 At each review, list flags past their date with their owner. One that must stay for good is a setting or a permission: rename it, document it and test it as one. For live exposure limits and abort rules, use the owning infrastructure guide.
+
+**Before the first release, check:** tests, build, lint and types pass with no new warnings; review is done; no debugging output or open TODOs that block launch; errors are handled; no secrets in code; the dependency audit has no critical or high finding; input is validated and authorization is checked on every endpoint; security headers and CORS origins are set, with rate limits on login; the speed budget and bundle budget hold; keyboard use and screen-reader use work; environment variables, migrations, DNS, SSL, the CDN, a health check and error reporting are in place; the README, API docs, decision records and changelog are updated.
+
+**Advance a rollout only when each metric is green.** Compare the canary with the baseline over 24 to 48 hours.
+
+| Metric | Advance | Hold and investigate | Roll back |
+| --- | --- | --- | --- |
+| Error rate | within 10% of baseline | 10% to 100% above | more than 2x baseline |
+| P95 latency | within 20% of baseline | 20% to 50% above | more than 50% above |
+| Client JS errors | no new types | new, under 0.1% of sessions | new, over 0.1% of sessions |
+| Business metrics | neutral or positive | down under 5% (may be noise) | down over 5% |
+
+Roll back at once on a data-integrity problem, a security finding, or a spike in user reports.
+
+**Watch these at every step:** error rate in total and by endpoint; response time at p50, p95 and p99; request volume; CPU, memory, database connection pool, disk and queue depth; Core Web Vitals (LCP, INP, CLS), client errors and page load time.
+
+**Write a rollback plan before each release:** the triggers (error rate over 2x baseline, p95 over a set number of milliseconds, a named user complaint); the steps (turn the flag off, or redeploy the previous version with `git revert` and push); the check afterwards (health, error monitoring) and who is told. For data, name each migration's verified rollback and say whether the new feature's data is kept or removed. Record the time each route takes: a flag under a minute, a redeploy under five, a database rollback under fifteen.

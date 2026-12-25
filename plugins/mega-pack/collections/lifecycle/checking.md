@@ -18,6 +18,16 @@ For personal data, write per field: why it is needed, who receives it, when it i
 
 **Return:** `input | who can write it | check | refused cases tried | result | gap`. For roles and tenants, use the access table in the security guide.
 
+Before hardening a feature, map its trust boundaries: requests, form fields, uploads, webhooks, queue messages, third-party responses, and model output. Name the assets (credentials, personal data, payments, admin actions, money movement). Run a quick STRIDE pass over each boundary (spoofing, tampering, repudiation, information disclosure, denial of service, privilege elevation), and write one abuse case beside each use case. The first test is the abuse case. A feature whose boundaries cannot be named is not ready to secure.
+
+Sort the rules into three tiers. **Always:** validate external input at the boundary with a schema, parameterize every query, use the framework's output encoding, use HTTPS, hash passwords with bcrypt, scrypt or argon2, set security headers, use `httpOnly`, `secure` and `sameSite` cookies, and run the package manager's audit against the committed lockfile before a release. **Ask first:** new authentication flows, new kinds of personal or payment data, new outside services, CORS changes, file upload handlers, rate-limit changes, and granting roles. **Never:** commit secrets, log passwords or tokens, treat client-side checks as a boundary, switch off security headers, pass user data to `eval` or `innerHTML`, keep auth tokens in `localStorage`, or show stack traces to users.
+
+Hardening specifics: check authorization on each request for the specific resource, not only that someone is signed in (this stops one user reading another's records). Restrict CORS to an explicit origin list from configuration, never `*` with credentials. Start the CSP at `default-src 'self'` and loosen only with a reason. Strip fields such as password hashes and reset tokens before any response, and return generic errors. Validate uploads by allowlisted type, a size cap and content checks, since the extension proves nothing. Limit auth endpoints to about 10 attempts per 15 minutes, with a store shared by all instances, because in-memory counters multiply by instance count.
+
+Calls to a language model add their own rules. Model output is untrusted: never pass it to `eval`, SQL, a shell, `innerHTML` or a file path; parse it, validate it against a schema, then encode it. Untrusted text, such as a user message, a fetched page or a PDF, can carry instructions, and the system prompt is not a security boundary, so enforce permissions in code. Keep secrets, other tenants' data and the full system prompt out of the context. Scope tool permissions, check every tool argument, and confirm destructive actions. Cap tokens, request rate and recursion depth, and partition retrieval indexes per tenant.
+
+Before sign-off, walk the security checklist in the security guide, covering authentication, authorization, input, data protection, headers and CORS, dependencies, language-model features and error handling.
+
 ## Audit a finished page and name what was not tested
 
 Fix the scope first: pages, states (empty, error, open dialog, signed in), the target level, usually WCAG 2.2 AA, and which browser, screen reader and zoom are really available.
@@ -56,3 +66,17 @@ fi
 **Return:** `document | claim | what the code does now, with location | stale, correct or can't tell | repair`. "Can't tell" is a valid result, so never fold it into "correct".
 
 To stop it recurring, keep the fact in one place and generate or link the rest, or make a test run the documented example. A reminder that fires on every code change is soon ignored.
+
+**Write a decision record for anything expensive to reverse:** a framework, a database, an authentication strategy, an API style, a host. Use the repository's existing folder, numbering and format if it has one. Otherwise give each record a title, a status (proposed, accepted, superseded or deprecated), a date, the context, the decision, the alternatives with why each was rejected, and the consequences, including what the choice makes harder. Never delete an old record; supersede it with a new one that links back.
+
+**Comment the why, not the what.** Comment a non-obvious constraint or a known gotcha, next to the code it affects. Do not restate obvious code, leave TODOs for work you can just do, or keep commented-out code, since git holds it.
+
+**Document public interfaces where the types live.** Give each public function its parameters, return value, errors and one example in its type comments. For a REST API, keep the OpenAPI description current.
+
+**Keep the README to what a newcomer needs:** a paragraph on what the project does, quick start, a commands table, a short architecture overview that links to the decision records, and how to contribute.
+
+**Keep the changelog for users.** Newest entry first, grouped as Added, Changed, Fixed, Deprecated, Removed and Security. Each entry says what changed for the user and links the issue. Do not rewrite older entries; add a new one.
+
+**Keep the rules files and specs current for agents.** A stale rules file makes agents re-decide settled questions and walk into known traps.
+
+**Review the prose last.** Mark the names, numbers, units, commands, paths, links, conditions and trade-offs that must survive. Cut stock introductions and promotional words. Never replace a caveat with a stronger promise. Run the examples as written and restore any qualifier the edit dropped.

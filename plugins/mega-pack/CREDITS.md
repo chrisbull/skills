@@ -30,7 +30,7 @@ Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-lear
 | `commands/build-fix.md` | ECC | `commands/build-fix.md` | Yes: user-invoked, `npx` downloads nothing |
 | `commands/refactor-clean.md` | ECC | `commands/refactor-clean.md` | Yes: undo keeps uncommitted work, no unasked downloads, user-invoked |
 | `commands/test-coverage.md` | ECC | `commands/test-coverage.md` | Yes: user-invoked, `npx` downloads nothing |
-| `skills/claude-md-improver/SKILL.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/SKILL.md` | Yes: `CLAUDE.local.md`, `#` key tip and `tools:` field removed |
+| `skills/claude-md-improver/SKILL.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/SKILL.md` | Yes: `CLAUDE.local.md` (the name in the current Claude Code docs) |
 | `skills/claude-md-improver/references/quality-criteria.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/quality-criteria.md` | No |
 | `skills/claude-md-improver/references/templates.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/templates.md` | No |
 | `skills/claude-md-improver/references/update-guidelines.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/update-guidelines.md` | No |
