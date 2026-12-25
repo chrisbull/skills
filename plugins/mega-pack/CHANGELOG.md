@@ -17,6 +17,14 @@
 - Keep the other 27 of the 40 source skills as `excluded` in the map. Fifteen overlap a section or guide we already have: `tdd`, `diagnosing-bugs`, `code-review`, `to-spec`, `implement`, `implement-spec`, `grilling`, `grill-me`, `grill-with-docs`, `handoff`, `research`, `retro`, `pr`, `writing-for-agents` and `perfect-docs`. `loop-me` overlaps the automation guide. None was compared line by line.
 - Skip the rest: `chief-of-staff`, `claude-handoff` and `software-factory` would be a second controller; `setup-pre-commit` and `setup-ts-deep-modules` install packages per project; `git-guardrails-claude-code` is a hook; `migrate-to-shoehorn`, `scaffold-exercises`, `setup-matt-pocock-skills` and `ask-matt` serve the author's own setup; `wait-what` is a one-line prompt.
 - Unverified: no section has a model trial or a live comparison, so every row stays at `retain: true`, starts with "Unverified, text new" and Doctor reports `stale_trials` for this collection. `runtime/test_collections.py` allows only that warning. No original was turned off.
+## Unreleased — addyosmani gaps (unverified)
+
+- Add a fifth collection, `addyosmani`, with 12 sections for what those skills do and no other section covered. All text is our own, and there are no new skills, agents, commands, scripts or hooks.
+- **Infrastructure:** choosing signals, alerts and runbooks; the life of a feature flag. **Architecture:** retiring a system. **Build:** checking a library call against its own documentation; keeping or undoing a speed-up.
+- **Review:** a written quality bar and a search for changes that lower it; trying to break a decision before building on it. **Product:** finding out what a request is for. **Tools:** splitting mixed work and choosing a version number.
+- **Security:** guarding fetched addresses, deleted paths and installed packages. **Frontend:** auditing a finished page. **Writing:** finding stale documents.
+- Leave 14 of the 26 skills without a section of their own; the [README](README.md#covered-and-deferred) says why. Its 5 agents are not ported.
+- **Unverified:** no section has model trials or a comparison with its original, so every map row stays at `retain: true` and starts "Unverified, text new". Doctor reports stale trials for this collection, and `runtime/test_collections.py` exempts only that.
 
 ## 0.4.0 — Claude Code plugin
 

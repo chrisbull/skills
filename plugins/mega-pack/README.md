@@ -33,6 +33,7 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
 | [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
 | [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching (unverified) | `mattpocock:triage` |
+| [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions. Unverified | `addyosmani:observability-and-instrumentation` |
 
 From this physical folder in a trusted checkout:
 
@@ -91,6 +92,11 @@ Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Uns
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks. No live session has compared any of it with the originals, so matching behaviour is unproven.
 
 **Added in 0.5.0:** our own text for the scripts and templates that six Superpowers sections lacked, except the `brainstorming` preview server. None is compared with the original yet, so keep Superpowers.
+**Added since 0.4.0, unverified:** 12 sections of our own for what the addyosmani skills do and no other section covered. None is compared with its original, so keep all 26 skills. The other 14 have no section under their own name:
+
+- **Already covered** by other collections, guides or agents: `api-and-interface-design`, `browser-testing-with-devtools`, `ci-cd-and-automation`, `code-review-and-quality`, `code-simplification`, `context-engineering`, `debugging-and-error-recovery`, `frontend-ui-engineering`, `idea-refine`, `incremental-implementation`, `planning-and-task-breakdown`, `spec-driven-development` and `test-driven-development`.
+- **Not needed:** `using-agent-skills`, which only routes between the others.
+- **Not ported:** its 5 agents, commands, hooks and scripts.
 
 **Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
 

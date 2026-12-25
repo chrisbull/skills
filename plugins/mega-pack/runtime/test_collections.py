@@ -9,6 +9,10 @@ spec = importlib.util.spec_from_file_location('pack', HERE / 'pack.py')
 pack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pack)
 
+# The addyosmani collection has no model trials yet. Its map marks every section
+# "Unverified, text new". After trials are recorded, remove this and the marks in the map.
+UNTRIED = 'addyosmani'
+
 
 # Batch 1 of the coverage plan (Superpowers, Mega Pack 0.5.0) changed these sections without rerunning
 # their model trials, by the owner's decision. The map marks each one "Unverified, text new".
@@ -41,7 +45,9 @@ class Release(unittest.TestCase):
             ('read only QA', 'testing', 'gstack:qa-only'),
             ('issue triage', 'product', 'mattpocock:triage'),
             ('PRD to issues', 'product', 'mattpocock:to-tickets'),
-            ('domain model', 'architecture', 'mattpocock:domain-modeling')]:
+            ('domain model', 'architecture', 'mattpocock:domain-modeling'),
+            ('observability', 'infrastructure', 'addyosmani:observability-and-instrumentation'),
+            ('deprecation', 'architecture', 'addyosmani:deprecation-and-migration')]:
             with self.subTest(query=query):
                 ids = [i['id'] for i in pack.playbook(query, domain)['matches']]
                 self.assertEqual(ids[:1], [alias])
@@ -50,9 +56,9 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock')
+        allowed = ('superpowers', 'mattpocock', UNTRIED)
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58), ('mattpocock', 40)]:
+        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
@@ -61,6 +67,14 @@ class Release(unittest.TestCase):
             proposals = {name for name, r in rows.items() if not r['retain']}
             self.assertFalse(proposals - {c['source'] for c in cases})
             self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
+
+    def test_untried_collection_is_marked_and_keeps_every_original(self):
+        rows = pack.decode(pack.read(pack.BASE, f'collections/{pack.BOOKS[UNTRIED]}/map.json'))
+        self.assertNotIn(UNTRIED, pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json')))
+        for name, row in rows.items():
+            with self.subTest(source=name):
+                self.assertTrue(row['retain'])
+                self.assertTrue(row['reason'].startswith('Unverified, text new.'))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_lookup_says_which_sections_are_unverified(self, _):
