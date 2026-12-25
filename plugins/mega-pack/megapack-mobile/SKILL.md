@@ -13,7 +13,7 @@ Use one owner per deliverable. Start clear work here; `megapack-router` leads mi
 
 Responsive websites alone belong to frontend. Check native rendering, permissions, offline recovery and device performance here.
 
-**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include changed native UI components and verify on supported devices or simulators; distinguish simulated from physical coverage.
+**After each batch of UI edits**, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include changed native UI components and verify on supported devices or simulators; distinguish simulated from physical coverage.
 
 Identify platform, minimum supported release, build mode, physical device or simulator, and the state the user expects to survive. Reproduce the gesture or lifecycle event, not just the initial screenshot. Match the host navigation stack and native controls before introducing custom behavior.
 

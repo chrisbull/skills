@@ -5,4 +5,4 @@
 #
 # One skill folder name per line (no paths). Use scripts/skill-state.sh
 # disable|enable <name> rather than editing by hand: it also updates the
-# plugin.json that ships the skill. scripts/check.sh checks this file against the READMEs.
+# plugin.json that ships the skill. scripts/check.sh checks this file against the manifests.

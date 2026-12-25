@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that the plugin manifests, marketplace, READMEs and skill folders agree.
+# Check that the plugin manifests, marketplace, READMEs and skill folders under plugins/ agree.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -7,30 +7,14 @@ cd "$REPO"
 fail=0
 err() { echo "error: $*" >&2; fail=1; }
 
-manifest="$(node -e 'console.log(require("./.claude-plugin/plugin.json").skills.join("\n"))')"
-
-# Every manifest entry exists and sits in a shipped bucket.
-while IFS= read -r path; do
-  [ -f "$path/SKILL.md" ] || err "plugin.json lists $path but $path/SKILL.md is missing"
-  case "$path" in
-    ./skills/engineering/*|./skills/productivity/*) ;;
-    *) err "plugin.json lists $path, which is not in a shipped bucket" ;;
-  esac
-done <<< "$manifest"
-
 # Disabled skills: bare folder names in .skillignore, one per line.
 disabled="$( [ -f .skillignore ] && sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' .skillignore || true)"
 is_disabled() { grep -qx "$1" <<< "$disabled"; }
 
-# Lines of a README's Disabled section ("## Disabled" or "**Disabled**"), up to the next heading or bold label.
-disabled_section() {
-  awk '/^(#+ Disabled|\*\*Disabled\*\*)/ { on=1; next } on && /^(#|\*\*[A-Z])/ { on=0 } on' "$1" 2>/dev/null
-}
-
 while IFS= read -r n; do
   [ -n "$n" ] || continue
   case "$n" in */*|*'*'*) err ".skillignore: '$n' must be a bare skill folder name"; continue ;; esac
-  count="$(find ./skills ./plugins -name SKILL.md -path "*/$n/SKILL.md" | wc -l | tr -d ' ')"
+  count="$(find ./plugins -name SKILL.md -path "*/$n/SKILL.md" | wc -l | tr -d ' ')"
   [ "$count" = 1 ] || err ".skillignore: '$n' matches $count skill folders (want 1)"
 done <<< "$disabled"
 
@@ -53,41 +37,8 @@ check_skill_files() {
   [ "$user_fm" = "$user_yaml" ] || err "$name: disable-model-invocation and allow_implicit_invocation disagree"
 }
 
-while IFS= read -r skill_md; do
-  dir="$(dirname "$skill_md")"
-  name="$(basename "$dir")"
-  bucket="$(basename "$(dirname "$dir")")"
-
-  check_skill_files "$dir"
-
-  grep -q "($name/SKILL.md)\|(./$name/SKILL.md)" "skills/$bucket/README.md" 2>/dev/null \
-    || err "$name: not listed in skills/$bucket/README.md"
-
-  in_disabled_bucket=0; in_disabled_top=0
-  disabled_section "skills/$bucket/README.md" | grep -q "(\./$name/SKILL.md)\|($name/SKILL.md)" && in_disabled_bucket=1
-  disabled_section README.md | grep -q "($dir/SKILL.md)" && in_disabled_top=1
-
-  case "$bucket" in
-    engineering|productivity)
-      grep -q "($dir/SKILL.md)" README.md || err "$name: not listed in README.md"
-      if is_disabled "$name"; then
-        grep -qx "$dir" <<< "$manifest" && err "$name: disabled in .skillignore but still in plugin.json skills"
-        [ "$in_disabled_bucket" = 1 ] || err "$name: disabled, so list it under Disabled in skills/$bucket/README.md"
-        [ "$in_disabled_top" = 1 ] || err "$name: disabled, so list it under **Disabled** in README.md"
-      else
-        grep -qx "$dir" <<< "$manifest" || err "$name: missing from plugin.json skills"
-        [ "$in_disabled_bucket$in_disabled_top" = 00 ] || err "$name: listed under Disabled but not in .skillignore"
-      fi
-      ;;
-    *)
-      grep -qx "$dir" <<< "$manifest" && err "$name: in $bucket/ but listed in plugin.json"
-      grep -q "($dir/SKILL.md)" README.md && err "$name: in $bucket/ but listed in README.md"
-      ;;
-  esac
-done < <(find ./skills -name SKILL.md | sort)
-
-# Standalone plugins under plugins/<name>/: manifest, files on disk, marketplace and README agree.
-# Local marketplace entries as "source<tab>name", sources with no trailing slash ("." for this repo's own plugin).
+# Plugins under plugins/<name>/: manifest, files on disk, marketplace and README agree.
+# Local marketplace entries as "source<tab>name", sources with no trailing slash.
 marketplace="$(node -e '
   const { plugins } = require("./.claude-plugin/marketplace.json");
   const local = plugins.filter(p => typeof p.source === "string");

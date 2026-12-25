@@ -13,7 +13,7 @@ Use one owner per deliverable. Start clear work here; `megapack-router` leads mi
 
 Own responsive websites here. A visual brief alone is design work.
 
-**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
+**After each batch of UI edits**, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
 
 Read the existing component, its nearest data owner and one analogous interaction. Trace the event, state update, render and observable result. Reuse the project’s controls, layout rules and testing facilities. Check other screens sharing the component. For a bug, reproduce the failure before editing; for a pure refactor, characterization checks must pass before and after. For new behavior, verify a failing assertion first.
 

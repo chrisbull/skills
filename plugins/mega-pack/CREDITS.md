@@ -1,11 +1,14 @@
 # Credits
 
-Most of Mega Pack is original. The files below are copied or adapted from two projects, pinned to one commit each. Changed Markdown files say so in their frontmatter, and changed scripts say so in their header comment.
+Most of Mega Pack is original. The files below are copied or adapted from three projects, pinned to one commit each. Changed Markdown files say so in their frontmatter, and changed scripts say so in their header comment.
 
 | Source | Version | Commit | Licence |
 | --- | --- | --- | --- |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (feature-dev, frontend-design, claude-md-management) | 1.0.1, 1.1.1, 1.0.0 | `6690391` | [Apache-2.0](licenses/claude-plugins-official-Apache-2.0.txt), no NOTICE file |
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 2.2.3 | `4adeee6` | [MIT](licenses/ECC-MIT.txt) |
+| [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
+
+Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 "No" under **Changed** means byte for byte the same as upstream. `tests/packaging.test.js` checks this against the upstream Git blob IDs in `tests/upstream-blobs.json`.
 
@@ -33,6 +36,7 @@ Most of Mega Pack is original. The files below are copied or adapted from two pr
 | `skills/claude-md-improver/references/update-guidelines.md` | claude-plugins-official | `plugins/claude-md-management/skills/claude-md-improver/references/update-guidelines.md` | No |
 | `skills/frontend-design/SKILL.md` | claude-plugins-official | `plugins/frontend-design/skills/frontend-design/SKILL.md` | No |
 | `skills/frontend-design/LICENSE.txt` | claude-plugins-official | `plugins/frontend-design/skills/frontend-design/LICENSE.txt` | No |
+| `skills/skill-finder/SKILL.md` | claude-skills | `skills/skill-finder/SKILL.md` | Yes: explicit discovery, source review and approved Skillshare installs |
 | `hooks/guards/block-no-verify.js` | ECC | `scripts/hooks/block-no-verify.js` | Yes: prints nothing when a call is allowed, blocks oversized input, blocks a `git config` change to `core.hooksPath` in the same command, reads `rg`, `egrep` and `fgrep` arguments as text, runs without ECC's launcher |
 | `hooks/guards/shell-scan.js` | ECC | `scripts/hooks/lib/shell-scan.js` | No |
 | `hooks/guards/config-protection.js` | ECC | `scripts/hooks/config-protection.js` | Yes: prints nothing when a call is allowed, eight more config files, runs without ECC's launcher or its variables |

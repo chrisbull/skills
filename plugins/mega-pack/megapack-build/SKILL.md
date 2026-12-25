@@ -15,7 +15,7 @@ Use this general workflow when no narrower domain owns the patch. A verdict on a
 
 Translate the request into a before/after example at the nearest public entry point. Record one thing that must not change. Find the owning module by following a real caller through to the first side effect, not by guessing from file names. Check repository instructions and the actual test target before choosing tools.
 
-**After each batch of UI edits**, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or the listed plugin equivalent `chrisbull-skills:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
+**After each batch of UI edits**, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
 
 ## Pick the first cut
 

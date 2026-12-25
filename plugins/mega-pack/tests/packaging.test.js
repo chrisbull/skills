@@ -34,9 +34,15 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
   assert.deepStrictEqual(listed('skills'), skills.sort());
 });
 
+// Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
+const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'darkmatter-ui',
+  'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-finder'];
+const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md';
+
 test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
-  const own = file => file === 'hooks/hooks.json' || file.endsWith('/agents/openai.yaml');
+  const own = file => file === 'hooks/hooks.json' || file.endsWith('/agents/openai.yaml') ||
+    (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });
 
@@ -90,7 +96,9 @@ test('every full MCP tool name in a guide, command or agent is one the server ha
   const guides = fs.readdirSync(ROOT).filter(dir => dir.startsWith('megapack-')).flatMap(markdown);
   const used = [...guides, ...markdown('skills'), ...markdown('commands'), ...markdown('agents')]
     .flatMap(file => [...read(file).matchAll(/\bmcp__[\w-]+/g)].map(match => [file, match[0]]));
-  for (const [file, name] of used) assert.ok(real.includes(name), `${file} names ${name}`);
+  // crawl4ai-setup installs a server of its own and tests it by name.
+  const other = ([file, name]) => file === 'skills/crawl4ai-setup/SKILL.md' && name === 'mcp__crawl4ai__md';
+  for (const [file, name] of used.filter(use => !other(use))) assert.ok(real.includes(name), `${file} names ${name}`);
   const withDiff = used.filter(([, name]) => name.endsWith('__review_diff')).map(([file]) => file).sort();
   assert.deepStrictEqual(withDiff, ['agents/code-reviewer.md', 'agents/comment-analyzer.md', 'agents/type-design-analyzer.md']);
 });

@@ -7,17 +7,6 @@
   "description": "Chris Bull's skills and plugins for Claude Code.",
   "plugins": [
     {
-      "name": "chrisbull-skills",
-      "source": "./",
-      "description": "Chris Bull's agent skills for engineering work.",
-      "category": "engineering",
-      "keywords": [
-        "skills",
-        "engineering",
-        "agents"
-      ]
-    },
-    {
       "name": "projects-task-router",
       "source": "./plugins/projects-task-router",
       "description": "Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.",

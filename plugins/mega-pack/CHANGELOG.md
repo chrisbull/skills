@@ -1,5 +1,12 @@
 # Mega Pack changelog
 
+## 0.10.0 — Chris's own skills
+
+- Move eight skills into `skills/`: `agent-harness-tuner`, `continuous-learning`, `crawl4ai-setup`, `darkmatter-ui`, `one-at-a-time-questions`, `pixel-audit`, `prompt-rewriter` and `skill-finder`. What they do is unchanged.
+- Remove the separate `chrisbull-skills` plugin, which is now empty. If you installed it, uninstall it and install `mega-pack@chrisbull`.
+- Plugin names change from `chrisbull-skills:<name>` to `mega-pack:<name>`, such as `/mega-pack:crawl4ai-setup`. Skillshare link names change from `_chrisbull__skills__engineering__<name>` and `_chrisbull__skills__productivity__<name>` to `_chrisbull__plugins__mega-pack__skills__<name>`, so run `skillshare sync` and update any filters that use the old names.
+- These skills can't be turned off one by one with `scripts/skill-state.sh`, because Claude Code loads a plugin's whole `skills/` folder.
+
 ## 0.9.0 — MCP server
 
 - Add a small MCP server to the plugin, with four read-only tools: `playbook_search`, `playbook_read`, `route` and `review_diff`. It is on with the plugin; turn it off in `/mcp`. It has no packages, writes no files and doesn't use the network. See the [README](README.md#mcp-server).

@@ -5,11 +5,11 @@
 #        skill-state.sh enable <name>    the reverse
 #        skill-state.sh list             every skill with its state
 #
-# A disabled skill stays in its bucket and in the READMEs (under "Disabled").
+# A disabled skill stays in its plugin folder and README (under "Disabled").
 # skillshare reads .skillignore, so `skillshare sync` unlinks it from every
 # target, and `skillshare list` still shows it, marked disabled.
 #
-# The manifest is the one that ships the skill: the repo's own plugin.json, or
+# The manifest is the one that ships the skill,
 # plugins/<name>/.claude-plugin/plugin.json. Claude Code loads everything in a
 # plugin's skills/ folder whatever its manifest says, so those are refused.
 set -euo pipefail
@@ -25,29 +25,21 @@ disabled_names() { [ -f "$IGNORE" ] && sed -e 's/#.*//' -e 's/[[:space:]]*$//' -
 # Path of the skill folder for a name, or nothing.
 find_skill() {
   local name="$1" hit
-  hit="$(find ./skills ./plugins -name SKILL.md -path "*/$name/SKILL.md" 2>/dev/null | head -1)"
+  hit="$(find ./plugins -name SKILL.md -path "*/$name/SKILL.md" 2>/dev/null | head -1)"
   [ -n "$hit" ] && dirname "$hit"
 }
 
-shipped() { case "$1" in ./skills/engineering/*|./skills/productivity/*) return 0 ;; esac; return 1; }
-
-# The plugin folder that ships a skill folder ("." for the repo's own plugin), or nothing.
-owner() {
-  case "$1" in
-    ./plugins/*) local p="${1#./plugins/}"; echo "./plugins/${p%%/*}" ;;
-    *) if shipped "$1"; then echo .; fi ;;
-  esac
-}
+# The plugin folder that ships a skill folder.
+owner() { local p="${1#./plugins/}"; echo "./plugins/${p%%/*}"; }
 
 # Add or remove a skill folder in its plugin's manifest, and say so if that changed anything.
 manifest_edit() { # add|remove <skill folder>
   local plugin
   plugin="$(owner "$2")"
-  [ -n "$plugin" ] || return 0
   node -e '
     const fs = require("fs");
     const [op, plugin, dir] = process.argv.slice(1);
-    const f = plugin.replace(/^\.\//, "").replace(/^\.$/, "").replace(/(.)$/, "$1/") + ".claude-plugin/plugin.json";
+    const f = plugin.replace(/^\.\//, "") + "/.claude-plugin/plugin.json";
     const m = JSON.parse(fs.readFileSync(f, "utf8"));
     const skills = m.skills || [];
     const same = p => (p.replace(/\/+$/, "") || ".");
@@ -64,7 +56,7 @@ cmd="${1:-}"; name="${2:-}"
 case "$cmd" in
   list)
     off="$(disabled_names)"
-    find ./skills ./plugins -name SKILL.md | sort | while read -r f; do
+    find ./plugins -name SKILL.md | sort | while read -r f; do
       d="$(dirname "$f")"; n="$(basename "$d")"
       if grep -qx "$n" <<< "$off"; then s=disabled; else s=enabled; fi
       printf '%-9s %s\n' "$s" "${d#./}"
@@ -106,16 +98,13 @@ else
   where="out of the Disabled heading, under User-invoked or Model-invoked"
 fi
 
-case "$dir" in
-  ./skills/*) readmes="$(dirname "$dir")/README.md"; shipped "$dir" && readmes="$readmes and README.md" ;;
-  *) p="${dir#./plugins/}"; readmes="plugins/${p%%/*}/README.md" ;;
-esac
+readme="$(owner "$dir")/README.md"
 
 cat <<EOF
 
 Next:
   1. Move its README lines $where:
-     $readmes
+     ${readme#./}
   2. scripts/check.sh
   3. skillshare sync
 EOF

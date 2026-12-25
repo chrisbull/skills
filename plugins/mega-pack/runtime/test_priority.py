@@ -58,8 +58,8 @@ class Priority(unittest.TestCase):
         for suffix in ('build', 'frontend', 'mobile'):
             with self.subTest(suffix=suffix):
                 body = guide(suffix)[2]
-                for rule in ('each batch', 'Skill tool', '_chrisbull__skills__engineering__pixel-audit',
-                             'chrisbull-skills:pixel-audit', 'Codex', '`pixel-audit`', 'unavailable',
+                for rule in ('each batch', 'Skill tool', '_chrisbull__plugins__mega-pack__skills__pixel-audit',
+                             'mega-pack:pixel-audit', 'Codex', '`pixel-audit`', 'unavailable',
                              'render', 'gaps'):
                     self.assertIn(rule, body)
 

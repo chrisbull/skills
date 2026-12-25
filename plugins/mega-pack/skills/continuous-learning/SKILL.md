@@ -54,7 +54,7 @@ For library, tool or API behavior, check official documentation for the version 
 
 For an explicit creation request, call the Skill tool with `skill-creator:skill-creator`. Follow the project's managed skills workflow for both new skills and approved updates:
 
-- Use a feature worktree of the designated skills repository, under `skills/<category>/<name>/`. Scope project-specific triggers narrowly. If the required creator, repository or instructions are unavailable, offer a draft and stop.
+- Use a feature worktree of the designated skills repository, under `plugins/mega-pack/skills/<name>/`. Scope project-specific triggers narrowly. If the required creator, repository or instructions are unavailable, offer a draft and stop.
 - Use [the template](references/skill-template.md). Match folder and frontmatter names. For updates, integrate the lesson where it belongs and refresh `metadata.verified`. Check the saved file, test the trigger and fix, and run repository checks.
 - Follow repository rules for metadata, review, merge and publishing. Use `skillshare sync -g` and verify the link resolves into the managed repository. Never install a local copy. Follow the project's `skillshare push` and other-machine update instructions. Respect any narrower user limits.
 

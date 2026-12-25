@@ -20,7 +20,7 @@ Pick the guide that owns the requested result. For example, diagnosing an incorr
 1. Honor safety, project and required process rules, then explicit user choices and exclusions. A named workflow does not grant additional authority. Report-only means no edits, repairs, commits or new artifacts. Preserve read-only limits even if a QA or review workflow normally fixes findings.
 2. For a clear deliverable go directly to one Mega Pack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
 3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `_chrisbull__plugins__projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
-4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `_chrisbull__skills__engineering__pixel-audit` or `chrisbull-skills:pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
+4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
 
 ## Bundled workflows
 
@@ -127,6 +127,8 @@ The guides load without any extra tools, but some of the work they describe need
 
 **Added in 0.6.0:** 19 gstack sections of our own text for QA, review lenses, iOS and runaway agents. None is compared with the original yet, so keep gstack. The four iOS sections need Xcode.
 
+**Added in 0.10.0:** Chris's own eight skills, moved from the removed `chrisbull-skills` plugin: `agent-harness-tuner`, `continuous-learning`, `crawl4ai-setup`, `darkmatter-ui`, `one-at-a-time-questions`, `pixel-audit`, `prompt-rewriter` and `skill-finder`.
+
 **Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
 
 - **Commands:** the other 95, including `orch-*`, `hookify*`, the learning and instinct commands, `epic-*`, `plan-canvas` and `ui-canvas`, language-specific build, review and test commands, `update-docs` and `update-codemaps`, `issue-review`, `marketing-campaign`, `security-scan`, `token-card`, `setup-pm`, `jira`, `prp-*`, `multi-*`, long-running loops, session history and ECC's own maintenance commands.
@@ -188,12 +190,26 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 - [megapack-finance](megapack-finance/SKILL.md) — reconcile forecasts, valuations and fund metrics.
 - [megapack-productivity](megapack-productivity/SKILL.md) — fit work into real constraints and preserve human decisions.
 
+### Chris's own skills
+
+- [agent-harness-tuner](skills/agent-harness-tuner/SKILL.md) — tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
+- [continuous-learning](skills/continuous-learning/SKILL.md) — propose verified lessons and save them through the managed repository on request.
+- [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
+- [one-at-a-time-questions](skills/one-at-a-time-questions/SKILL.md) — ask several questions one by one with lettered options and a recommended pick, then recap.
+- [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
+- [prompt-rewriter](skills/prompt-rewriter/SKILL.md) — rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
+- [skill-finder](skills/skill-finder/SKILL.md) — find skills on request, check installed guides first and verify public sources before an approved Skillshare install. Adapted from another project; see [credits](CREDITS.md).
+
 ### Bundled from other projects
 
 These come from Anthropic's plugins, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+
+## User-invoked
+
+- [crawl4ai-setup](skills/crawl4ai-setup/SKILL.md) — run a local Crawl4AI Docker server and connect it to Claude Code over MCP. Type `/mega-pack:crawl4ai-setup`.
 
 ## Reading and checking a guide
 

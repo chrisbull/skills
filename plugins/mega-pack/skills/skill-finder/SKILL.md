@@ -1,4 +1,5 @@
 ---
+# Changed from ckorhonen/claude-skills@947001b (MIT). See CREDITS.md.
 name: skill-finder
 description: Use when the user explicitly asks to find, compare or recommend agent skills, asks if one exists, or wants to install a discovery result.
 ---
