@@ -18,17 +18,17 @@ No framework owns your process. Every skill is one folder you can read in a few 
 
 ## Install in 30 seconds
 
-Pick one route per agent. Installing two routes gives you every skill twice. That includes [Mega Pack](./plugins/mega-pack/README.md): on Claude Code, use its plugin or its Skillshare links, not both.
+Pick one route per agent. Installing two routes gives you every skill twice: on Claude Code, use the [Mega Pack](./plugins/mega-pack/README.md) plugin or its Skillshare links, not both.
 
 <details open>
 <summary><strong>Claude Code</strong></summary>
 
 ```text
 /plugin marketplace add chrisbull/skills
-/plugin install chrisbull-skills@chrisbull
+/plugin install mega-pack@chrisbull
 ```
 
-The plugin keeps itself up to date. Skills show up namespaced, like `/chrisbull-skills:crawl4ai-setup`.
+The plugin keeps itself up to date. Skills show up namespaced, like `/mega-pack:crawl4ai-setup`.
 
 </details>
 
@@ -50,25 +50,25 @@ Pull new commits later with `skillshare update _chrisbull`.
 
 It spends forty minutes cracking a misleading error, then the next session hits the same wall.
 
-**[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)** proposes a verified lesson when a workaround is hard to rediscover. Ask to save it and the agent uses the managed skills repository, not a private copy in a harness folder.
+**[continuous-learning](./plugins/mega-pack/skills/continuous-learning/SKILL.md)** proposes a verified lesson when a workaround is hard to rediscover. Ask to save it and the agent uses the managed skills repository, not a private copy in a harness folder.
 
 ### 2. Your agent guesses at things it doesn't know
 
 Unfamiliar API, niche domain, obscure tool. The agent improvises and sounds confident doing it.
 
-**[skill-finder](./skills/engineering/skill-finder/SKILL.md)** runs when you ask to find a skill. It checks installed guides first, verifies public sources and installs only an approved match through Skillshare. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
+**[skill-finder](./plugins/mega-pack/skills/skill-finder/SKILL.md)** runs when you ask to find a skill. It checks installed guides first, verifies public sources and installs only an approved match through Skillshare. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
 
 ### 3. Your agent's prompts get tuned by vibes
 
 You tweak the role card, it feels better, and you have no idea whether it is.
 
-**[agent-harness-tuner](./skills/engineering/agent-harness-tuner/SKILL.md)** tunes an agent's role card and skills against its eval suite: reflect, edit, probe, compose. Then it checks the result once on a held-out set so the score means something. Follows Google Research's [Harness²](https://github.com/google-research/harness2).
+**[agent-harness-tuner](./plugins/mega-pack/skills/agent-harness-tuner/SKILL.md)** tunes an agent's role card and skills against its eval suite: reflect, edit, probe, compose. Then it checks the result once on a held-out set so the score means something. Follows Google Research's [Harness²](https://github.com/google-research/harness2).
 
 ### 4. Your agent can't read the web properly
 
 Half the pages it fetches come back as boilerplate, cookie banners and nav menus.
 
-**[crawl4ai-setup](./skills/engineering/crawl4ai-setup/SKILL.md)** stands up a local [Crawl4AI](https://github.com/unclecode/crawl4ai) Docker server and wires it into Claude Code over MCP, so pages come back as clean markdown. Run `/crawl4ai-setup --update` to move to the latest image.
+**[crawl4ai-setup](./plugins/mega-pack/skills/crawl4ai-setup/SKILL.md)** stands up a local [Crawl4AI](https://github.com/unclecode/crawl4ai) Docker server and wires it into Claude Code over MCP, so pages come back as clean markdown. Run `/mega-pack:crawl4ai-setup --update` to move to the latest image.
 
 ### 5. Your agent throws the same effort at every task
 
@@ -97,31 +97,13 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. The default `chrisbull-skills` plugin does not include it. The six specialist routers were removed in 0.13.0 because Mega Pack's own router replaces them.
-
-### Skills
-
-Everything in [skills/engineering](./skills/engineering/README.md), [skills/productivity](./skills/productivity/README.md), included in the `chrisbull-skills` plugin.
-
-**User-invoked** (you type the name):
-
-- **[crawl4ai-setup](./skills/engineering/crawl4ai-setup/SKILL.md)**: Run a local Crawl4AI Docker server and connect it to Claude Code over MCP.
-
-**Model-invoked** (the agent reaches for them on its own):
-
-- **[agent-harness-tuner](./skills/engineering/agent-harness-tuner/SKILL.md)**: Tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
-- **[continuous-learning](./skills/engineering/continuous-learning/SKILL.md)**: Propose verified lessons and save them through the managed repository on request.
-- **[darkmatter-ui](./skills/engineering/darkmatter-ui/SKILL.md)**: Preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
-- **[pixel-audit](./skills/engineering/pixel-audit/SKILL.md)**: Check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
-- **[skill-finder](./skills/engineering/skill-finder/SKILL.md)**: Find skills on request, check installed guides first and verify public sources before an approved Skillshare install.
-- **[one-at-a-time-questions](./skills/productivity/one-at-a-time-questions/SKILL.md)**: Ask several questions one by one with lettered options and a recommended pick, then recap.
-- **[prompt-rewriter](./skills/productivity/prompt-rewriter/SKILL.md)**: Rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
+[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. It also holds my own eight skills, which used to be a separate plugin. The [Mega Pack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
 
 ### Plugins
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, and 2 guards that are off by default. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
+- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, 2 guards that are off by default, and 8 skills of my own. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 - **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
 - **[megapack-hooks](./plugins/megapack-hooks/README.md)**: Opt in to package manager hints at session start and unfinished Git operation warnings at turn end in Claude Code or Codex.
