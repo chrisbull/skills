@@ -10,6 +10,8 @@ Most of MegaPack is original. The files below are copied or adapted from three p
 
 Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
+Written from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `57d90c8` (MIT, © 2025 Addy Osmani). Nothing is copied; the `collections/lifecycle/` sections are rewritten in MegaPack's own words, and the upstream licence is [licenses/addyosmani-MIT.txt](licenses/addyosmani-MIT.txt).
+
 "No" under **Changed** means byte for byte the same as upstream. `tests/packaging.test.js` checks this against the upstream Git blob IDs in `tests/upstream-blobs.json`.
 
 | File | From | Upstream path | Changed |

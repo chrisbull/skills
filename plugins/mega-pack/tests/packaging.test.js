@@ -42,7 +42,7 @@ const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'sk
 
 test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
-  // hooks/session/ is Chris's own session-hint code (megapack-hooks), not copied.
+  // hooks/session/ is Chris's own session-hint code (the former megapack-hooks plugin), not copied.
   const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
     (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());

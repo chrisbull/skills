@@ -190,6 +190,7 @@ def excluded(root, parts):
     tokens = set(parts)
     if tokens & FIXTURE:
         return 'fixture'
+    # Legacy install names stay here so existing copies on disk are still classed as own source.
     if tokens & {'_chrisbull', 'chrisbull-skills', 'skill-suggest', 'projects-task-router',
                  'one-at-a-time-questions', 'bullsos-control', 'mega-pack'}:
         return 'own-source'

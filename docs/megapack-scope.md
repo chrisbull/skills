@@ -1,5 +1,7 @@
 # MegaPack as a self-contained Claude Code plugin: scope
 
+> **Historical design record.** This plan was written before MegaPack was built. Since 0.11.0, the `chrisbull-skills`, `megapack-hooks` and `skill-suggest` plugins are removed, and their skills and hooks live in `plugins/mega-pack/`. Rows that name those plugins are kept as history, not as current options.
+
 **Status:** the [first pass](#first-pass) is built in MegaPack 0.4.0, with two layout changes: the whole folder moved from `skills/mega-pack/` to `plugins/mega-pack/`, like every other standalone plugin, and the two new skills are in its `skills/` folder. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written, so its layout sections use the old path. Claude Code side only; Codex and the other harness folders are out of scope.
 
 **Goal:** installing one plugin gives the MegaPack guides plus the commands, agents and hooks people relied on in feature-dev, frontend-design, claude-md-management and ECC, with none of those four installed.

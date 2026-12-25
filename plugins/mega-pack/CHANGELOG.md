@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.12.1 — Audit fixes
+
+- Fix the `pixel-audit` name in the `direction.md` guide. It now says `mega-pack:pixel-audit` (the old `_chrisbull__skills__…` and `chrisbull-skills:` names no longer exist).
+- Fix the dead hook-plugin link in `OPERATIONS.md`. The session hints and guards are hooks in this plugin, switched by `MEGAPACK_HOOKS` and `MEGAPACK_GUARDS`.
+- Remove the `skills/routers/` skip from the skill-suggest inventory; that folder no longer exists.
+- Credit `addyosmani/agent-skills` in `CREDITS.md` for the lifecycle sections, pinned to `57d90c8`.
+- Mark the scope doc as a historical design record.
+
 ## 0.12.0 — Router finds your own skills
 
 - The router now returns your own skills in `own_skills` in its output, not only the domain guides. Eleven skills are covered: pixel-audit, prompt-rewriter, one-at-a-time-questions, continuous-learning, agent-harness-tuner, crawl4ai-setup, darkmatter-ui, skill-finder, claude-md-improver, frontend-design, and the two skill-catalog skills.

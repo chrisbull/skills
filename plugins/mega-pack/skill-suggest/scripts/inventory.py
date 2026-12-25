@@ -13,8 +13,7 @@ Sources:
   omc         oh-my-claudecode skills and commands (active install)
   plugin:<n>  skills of every other enabled Claude Code plugin
 
-Skipped: gstack and gsd-* (they have their own routers) and the six
-skills/routers/*-router skills.
+Skipped: gstack and gsd-* (they have their own routers).
 """
 
 from __future__ import annotations
@@ -134,7 +133,7 @@ def skillshare_items() -> list[dict]:
         if s.get("kind", "skill") != "skill" or s.get("disabled"):
             continue
         name, rel = s["name"], s["relPath"]
-        if skip_name(name) or skip_name(rel.split("/")[0]) or "/routers/" in "/" + rel + "/":
+        if skip_name(name) or skip_name(rel.split("/")[0]):
             continue
         path = os.path.join(SKILLSHARE_SRC, rel, "SKILL.md")
         if not os.path.isfile(path):
