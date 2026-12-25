@@ -38,7 +38,7 @@
 - An ID with a dot, such as `qa.severity`, is one procedure from inside an original skill.
 - Skipped: `ios-sync` (only updates gstack's own bridge), `ubicloud` (needs an account), `setup-gbrain` and `sync-gbrain` (need the gbrain service), and the OpenClaw, Capy and `gstack-plan` copies (already covered).
 - All 19 stay at `retain: true`, so keep gstack installed. The map marks them "Unverified, text new", Doctor reports gstack trials as stale, and `runtime/test_collections.py` still requires fresh trials for the earlier 58.
-- Stale-trial warnings are allowed per collection family (superpowers, mattpocock, addyosmani, gstack), not per section.
+- The release test allows stale-trial warnings for the superpowers, mattpocock, addyosmani and gstack families. Per-section tests still check the Superpowers and gstack sections.
 
 ## 0.4.0 — Claude Code plugin
 
