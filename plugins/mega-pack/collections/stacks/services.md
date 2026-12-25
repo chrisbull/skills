@@ -50,6 +50,8 @@ Keep HTTP binding in a controller or resource, invariants in a service and persi
 
 Save an order and two lines in one service transaction. Force the second insert to violate a fixture constraint, flush, then query with a **new** session: expect neither order nor lines. On success map to DTOs before closing the session; check serialization adds no lazy queries. Run a packaged startup smoke test with the production-like profile and fake dependencies. Treat native image reflection/resource differences as a separate test target.
 
+Tinystruct patterns: the bin dispatcher routes commands, @Action methods bind to URLs, AbstractData maps records, SSE streams responses, and uploads and Builder JSON sit in the same layer. Trace registration to action binding to model mapping in the packaged artifact, not only in an IDE run.
+
 ## Align Rails and Laravel request lifecycles
 
 Trace route binding, policy, permitted attributes, validation, transaction and job enqueue in that order. Scope records to the caller before binding nested IDs. Never accept ownership or price via mass assignment. Use a form request and policy in Laravel, strong parameters and an explicit policy in Rails. Keep callbacks small: enqueue after commit to avoid phantom jobs; use a transactional outbox if a crash after commit must not lose the notification. Reload by scoped ID in the job, not a stale model snapshot.

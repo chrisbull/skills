@@ -14,6 +14,8 @@ Define the smallest demonstrable result. An MVP needs a working vertical slice, 
 
 Example graph: agree on search fixtures → API and UI may proceed independently → integrate against a real fixture → check old client and accessibility → review. Split only if the saved critical-path time exceeds setup and reconciliation costs. Cap concurrency by memory, shared services and reviewer capacity. A terminal pane is not isolation. Before accepting a handoff verify base, changed paths, observed checks and unresolved assumptions. If the contract drifts, pause dependents and revalidate from that edge rather than merging incompatible outputs.
 
+Team builder finds agent personas on the machine and lets the owner pick up to five. It dispatches them in parallel on the same question, then reports where they agree and where they conflict. It splits a question across views; it does not split one task's work.
+
 ## Bound an automated loop and its approvals
 
 Specify trigger, lease, input revision, deduplication key, allowed action, external success signal, total budget and stop switch. Store `planned → approved if required → attempted → verified` or `blocked`. Persist the intent before an effect; on restart query by operation ID rather than resending. If the destination cannot confirm whether a write landed, stop for reconciliation. Expire stale leases without treating expiry as evidence of failure.

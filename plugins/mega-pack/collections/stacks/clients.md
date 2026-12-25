@@ -12,6 +12,8 @@ Put shareable filters in the URL, remote results in a scoped query cache and unc
 
 Compare initial server markup with the first client render: isolate time, locale, randomness and browser-only APIs. Measure request count, stale updates and interaction latency before and after, not component count alone.
 
+Batch-convert design screenshots to Vue 3 with ui-to-vue-converter, choosing vant, element-plus or antd-vue to match the design. Group pages, convert the cut images first and never send private screenshots to an external API.
+
 ## Separate bundler failure from application failure
 
 Minimize to one import and one render. Fix the lockfile, runtime and case-sensitive path, then compare development server, clean build and served output. Record whether the import resolves to a component, URL or raw source. Check Vite alias and plugin ordering, base URL and emitted asset path. For Next.js identify the server/client boundary and verify the active bundler supports the configured transform; a Webpack-only loader does not prove Turbopack parity.
@@ -29,6 +31,8 @@ Prefer native controls with persistent labels. Associate help and errors program
 Give each draft a durable ID and monotonically increasing revision. Separate view state from a repository that serializes writes and atomically replaces complete snapshots. In SwiftUI bind UI mutations to the main actor, isolate file access and recheck the revision after every suspension: actor reentrancy permits newer work to finish first. Confirm actual compiler isolation settings; async alone does not guarantee background execution. Persist incrementally rather than relying on a final background callback.
 
 In Flutter cancel subscriptions and controllers on disposal, check mount and request identity after awaits and keep expensive work out of build. In React Native separate JS-thread stalls from native animation and recycle rows by stable IDs. Simulate offline edits, background, forced termination, corrupt snapshot and two saves finishing backwards. Never silently replace a newer local draft. Check large text, safe areas, contrast with transparency reduced and recognizable icon silhouettes at installed sizes; inspect real device output when available.
+
+Choose state by owner: @State for view-local values, @Binding to pass them down, @Observable for shared models and @Environment for app-wide values. Route with NavigationStack and a typed path. Keep work out of body, use lazy containers for long lists and prefer Equatable views. Avoid ObservableObject in new code.
 
 ## Keep simulation independent of rendering
 

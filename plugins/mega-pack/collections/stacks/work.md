@@ -14,6 +14,8 @@ Use one authoritative ledger for scope and one for execution if needed; record w
 
 Use ready → claimed → in review → verified. Claim only against the observed revision and one owner. A blocked story names the missing decision, resolver and recheck date; unblock only on evidence. Compare tracker changes against the last shared revision. If both sides changed, show the conflicting fields instead of blindly syncing. A merged patch is not a verified outcome. Draft public status with public IDs and user effects only; keep private context out and do not publish.
 
+Publishing happens only after the epic is re-validated and the owner approves: write the coordination block into the issue body, add a publish comment and record the final local snapshot. Public status drafts carry only public IDs and user effects.
+
 ## Capture a transferable lesson
 
 Start from a verified failure, surprising success or corrected assumption. Search existing authorized notes by mechanism, not project name. If the same cause and remedy recur, propose adding the new signal and evidence to the existing note. Split only when the action or boundary differs. Credit a useful observation without storing personal details. Use a descriptive title and four to eight sentences covering symptom, cause, portable action, exception and how to test it.
@@ -28,11 +30,17 @@ Map each claim to an owner, authoritative source, affected pages and check. Pref
 
 Promote a repeated observation only with independent examples, a counterexample, a defined scope and an observable success check. Example: “generate types after changing the public schema” should not fire for prose-only edits. Test both prompts plus a fresh setup using the documented prerequisites; check links, sample output and rollback notes. Track review date and supersession. Report stale items and proposed edits separately from applied changes.
 
+Instinct import reads instincts from a file or URL and merges by rule: a higher-confidence entry updates the local one, and an equal or lower one is skipped. --dry-run previews the merge. Each imported item records its source and scope.
+
+Instinct status shows learned instincts grouped by domain, with confidence and observation counts. When a project and a global instinct share an ID, the project version wins.
+
 ## Triage messages into a private action list
 
 Define the time zone, review window, permitted sources and audience. Group by thread or transaction ID, then compare the actual request, deadline and latest response. Do not merge two invoices just because subjects match. Separate decisions, actions, waiting items and informational copies. Resolve relative dates against message time; flag ambiguous zones. Distinguish an invitation from a confirmed meeting and leave room around hard deadlines.
 
 Example: an email requests approval by Friday at noon; chat says the attachment changed. Keep one task to review the latest version, link both references privately and reserve a proposed review block before noon. Draft the reply on the authorized channel without quoting unrelated private chat. If a source is unavailable label the list partial. Do not mark read, archive, invite, send or change a calendar as part of triage.
+
+Notification routing is separate from triage. Give each event a severity, choose interrupt, digest or log, collapse repeats by event key and name the one operator action each event needs.
 
 ## Check a document package before handoff
 

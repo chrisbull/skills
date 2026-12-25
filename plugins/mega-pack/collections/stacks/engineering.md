@@ -14,6 +14,8 @@ Capture the first causal diagnostic, target, compiler, dependency lock and last 
 
 Minimize to one failing target, then one input or dependency edge. Restore compatibility in a separate change. For cleanup inventory reflection, registration and public consumers before removing apparently dead code. Extract one seam, compare unchanged outputs and failure behavior, then run the reverse dependency set and original build. If only the warm build passes, report the missing generation or environment step; do not claim a clean fix.
 
+Feature workflow: discover the request, explore the codebase, ask clarifying questions and wait for the answers. Write an architecture blueprint and wait for approval, then build with TDD in small commits. Finish with a quality review and a short summary of what changed and why.
+
 ## Keep Go and Rust work bounded
 
 Sketch producer, queue capacity, consumer, cancellation and close owner. A Go producer should select on cancellation while sending, not just while reading input. Arrange for a single closer after the last sender exits, join workers and propagate the first meaningful error with its cause. Avoid deferring thousands of closes in an outer loop; scope each file's lifetime. Run the race detector on a representative fixture where supported.

@@ -28,6 +28,10 @@ Use a visible native meter for current context. For cost, use approved aggregate
 
 Keep a stable policy and schema prefix ahead of variable data where the provider supports it. Compare cold, warm and expired requests using reported usage, not latency alone. Scope caches by permissions. Route simple tasks to the least costly model that passes the same hidden tests; cap escalations, output and deadline. Compact at a phase boundary with objective, decisions, evidence references, failed attempts and remaining budget. Verify a resumed task can identify the next check. Label projections separately from bills and show missing counters as unknown.
 
+Before a long answer, offer a depth choice of 25, 50, 75 or 100 percent with a token estimate for each, then answer at the chosen depth. State what the shorter depths leave out.
+
+Token card renders an SVG usage card with the pinned tokenchit tool. Confirm before the first npx download, run init unless --dry-run is set, sync with the flags chosen and offer a README embed snippet at the end.
+
 ## Train and evaluate without target leakage
 
 Start with the user decision and a cheap baseline, such as time-windowed popularity. Fix eligibility, prediction timestamp, label horizon and exposure data. Split by time and, where needed, by user; fit preprocessing only on training rows. Do not treat unshown items as explicit dislikes. For Bengali text preserve raw forms, test normalization, conjuncts and mixed-script words against native-reviewed fixtures and compare token coverage by slice.
