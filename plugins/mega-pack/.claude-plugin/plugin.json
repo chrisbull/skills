@@ -62,5 +62,11 @@
     "./agents/pr-test-analyzer.md",
     "./agents/silent-failure-hunter.md",
     "./agents/type-design-analyzer.md"
-  ]
+  ],
+  "mcpServers": {
+    "pack": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/server.js"]
+    }
+  }
 }
