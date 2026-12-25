@@ -12,8 +12,8 @@
     ],
     [
       "dispatching-parallel-agents",
-      "PF",
-      "b78663423500c53289364b2eae10084cd6477dc3e3aec5c49bc7f7151b518879"
+      "FF",
+      "ad56adeb9bc2fc8850e022a50b992fdeda3f1d083471a424c99a837f83e1398b"
     ],
     [
       "executing-plans",
@@ -22,18 +22,18 @@
     ],
     [
       "finishing-a-development-branch",
-      "PP",
-      "759d4889c15ec94544b664660dd5fdb4dd5c884f95fa3012c3505a25fc929307"
+      "FF",
+      "3a389d60c022fb90873649f92c2a82139e5a126e2e4eb3e65d7076c86e3a3328"
     ],
     [
       "receiving-code-review",
       "PP",
-      "df2379bc8a01dcc5826c8c8961dc2bfc07832e031e76fe6ba9a1d081dd39d1f3"
+      "861ed8990cf58d20c52ac3241c3caac2765b1e41906cc8046a8581c44ff791d7"
     ],
     [
       "requesting-code-review",
       "PP",
-      "4aaaa05e1a961caf60dbc6e91bdd41f27b1061b7addbea2807ccd9b1d021fc4b"
+      "022b7333c952448c24263b09d7ed0066567aa71ea86478d5ff255a5551da849a"
     ],
     [
       "subagent-driven-development",
@@ -47,8 +47,8 @@
     ],
     [
       "test-driven-development",
-      "PPP",
-      "1c3e5e2f1f553f9fec38293ee79eb6702222d15029a6b6a6f665abed56db4bd9"
+      "PFP",
+      "0878aef64a60f9a36de70e850d247d3965c31053a6c836571f5aa1c45a03b3f5"
     ],
     [
       "using-git-worktrees",
@@ -58,7 +58,7 @@
     [
       "using-superpowers",
       "PP",
-      "24778dedf912c9085f2718aa0a445b78223f73eaa78838b9a3b2b31039947fdc"
+      "18f29a4c289eb5cb380791c6c47f61fa1e6d1673b261062744a4e3f94ca3bc93"
     ],
     [
       "verification-before-completion",

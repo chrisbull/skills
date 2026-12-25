@@ -40,6 +40,8 @@ Review round / open findings / next safe action
 3. Require every named case to exist and run, final task checks to pass, deviations to be explained and required reviews to hold. Record the entire range, not just the last commit. Checkpoint only as allowed. Continue ready tasks without routine permission prompts.
 4. Review the combined change from the original base against the spec and deferred findings. Obtain required independent review through the project process; label a self-check honestly. Verify corrected behavior and rerun the applicable suite. Hand off changes, evidence, decisions with consequences, blockers and next step before retiring any owned scratch. Do not equate finishing tasks with permission to merge.
 
+Only four things stop the run: an irreversible or destructive operation, a security-sensitive action, an outside side effect that needs approval first (a merge, a push to a shared branch, a publish), and a plan so broken that every path is a guess. Anything else is a ruling: record `Ruling: decision — why — cost if wrong`, then continue. After the final review, fix Critical and Important findings in one pass, each with a test that failed first. Record Minor findings as deferred, not fixed. Label a self-review as a self-review. The final message lists every ruling and every deferred item.
+
 ### Keep the record with plain shell and Git
 
 Where scratch files are allowed, these commands replace a helper script. Run them from the checkout being changed. Each block works in a new shell, because the starting commit is kept in a file. The folder name includes a checksum of the plan path, so two plans called `plan.md` don't share progress.
