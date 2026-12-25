@@ -24,6 +24,8 @@ Test the calculation without a container, the translation through the framework,
 
 In Spring compare a narrow controller slice with a full application test crossing the proxy. In Quarkus use the test profile and verify packaged behavior separately. In Laravel isolate the database per worker, assert dispatch timing with a fake, then exercise a real job handler. For clients use a deterministic scheduler: in React locate controls by role and await the user-visible result; in Swift inject an async protocol fake and assert main-actor state; in Godot advance physics frames and release the scene between runs. A fake that resolves instantly cannot expose a stale completion: reverse two response times.
 
+Before a Quarkus PR, run a phased loop and report any phase skipped: build with the Maven or Gradle wrapper; static analysis with Checkstyle, PMD and SpotBugs; tests with 80% coverage enforced; a dependency and extension security scan; native compilation and a smoke test of the binary when it is in scope; liveness, readiness and startup health checks; a container build; and a check of the production configuration profile. Finish with a checklist.
+
 ## Reproduce a broken browser or desktop journey
 
 Write the shortest path as initial state → named control → observable change → next focus. Identify the last reversible step. For a modal, verify its accessible name, initial focus, traversal within the dialog, Escape behavior and focus return. Use role/name or stable automation IDs; on Windows check the active process, window and accessibility tree before blaming a locator. For web apps separate navigation, server response, rendering and hydration waits. Avoid coordinates and fixed sleeps.

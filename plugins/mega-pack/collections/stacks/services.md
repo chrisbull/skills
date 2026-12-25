@@ -19,6 +19,8 @@ Trace one operation from entry point through side effects. Write a characterizat
 
 Move one dependency behind the port, compare both implementations on the same saved responses and cut over with a reversible binding. Require unknown provider states to fail explicitly, not become a zero quote. Check the dependency graph for inward references to framework classes. Name the owner of each public interface; keep module notes limited to local exceptions, with links back to shared policy.
 
+Project-wide rules stay in the top-level instruction file. A module's local AGENTS.md adds only its responsibilities, state owners, public-interface pointers and verification commands, and it cannot waive a project rule. Before writing module docs, reuse the existing owners for terms, decisions, contracts and navigation rather than copying them. Check each claimed owner and interface against the code, then run the docs link audit for the module and report any target it could not scan.
+
 ## Freeze a consumer contract before parallel work
 
 List consumers, owners, deployed versions and the smallest job each must perform. Capture successful and failed exchanges **before** changing either implementation. Choose one checked-in source: OpenAPI for HTTP, AsyncAPI for events, protobuf for typed RPC or JSON Schema for files. Specify required versus optional, null versus absent, units, enums, retry semantics and evolution policy. Pin generator and contract revisions together; derive client types and mocks from that revision, not a second handwritten model.

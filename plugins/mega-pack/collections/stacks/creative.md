@@ -20,11 +20,17 @@ Write the decision the interface must support and the most costly mistake. For i
 
 Sketch the narrow layout first. Preserve the primary action and row identity when columns collapse; keep comparison units visible. Specify keyboard sequence, feedback after activation and behavior on undo. Ask a reviewer to identify the next shortage and explain what happens on activation. Record annotations against a revision and viewport. Resolve contradictory notes before treating any preview as approved.
 
+Run a canvas as a review loop: open it, wait for the reviewer's JSON feedback, then end the loop. An Approve verdict gates implementation, and Request changes sends the notes back for another pass. Answer comments in the canvas with a reply and show a typing indicator while working. Use Mermaid diagrams where a flow or state is clearer than a layout.
+
 ## Design motion from state transitions
 
 List start, destination, trigger, emphasis and interruption for each transition. Derive a small style vocabulary from authorized examples: contrast, palette, texture, spatial depth and rhythm. Translate adjectives into constraints such as one accent, low parallax and short settling movement. Preserve the user's task rather than copying a reference composition.
 
 For a drawer opening over 200 ms, reverse from the current position and velocity instead of resetting to fully open. Scale remaining duration by remaining distance or use a damped spring. Tie focus and interaction availability to logical state, not an animation-end callback that may never run. Test rapid toggles, resizes, dropped frames and navigation away. With reduced motion remove spatial travel and preserve immediate state cues. Verify no hidden layer intercepts input.
+
+Make drag and swipe decisions from explicit thresholds: combine offset with velocity, never velocity alone, and test on a touch device. Run imperative sequences with useAnimate inside a mounted scope, and let a new call cancel the one in flight. Draw-on and morph need matching path command counts, or the shape snaps.
+
+Wrap every conditional render in AnimatePresence with a key and an exit on its direct child. Use mode wait for page swaps and sync for stacked notices, keep stagger intervals between 0.05 and 0.10 s, and let scroll reveals run once. Give modals a focus trap, Escape to close, scroll lock, role dialog and aria-modal. Pause infinite loops while the page is hidden, and remove every event listener in cleanup.
 
 ## Produce a timed demonstration and inspect the export
 
@@ -33,3 +39,5 @@ Write a shot ledger with purpose, licensed asset, duration, narration, caption a
 In Remotion derive each scene from frame and composition settings; in Manim budget animations and waits together. In Blender inspect active action, keyframes, constraints, parent transforms and evaluated pose at first, middle and final frames. Compare a rendered sample rather than assuming viewport playback is authoritative. For indexed media verify source timecodes against decoded frames; generated inserts need rights and continuity review.
 
 Preview the vertical crop with caption safe areas, then decode the exported file. Check duration, final frame, audio peaks, lip or beat alignment, subtitle wrapping and color on representative screens. A 29.97/30 mismatch accumulates over long footage; use actual timestamps. Deliver a master and labeled variants with a release checklist, not a live post.
+
+In Remotion drive every animation from useCurrentFrame(), since CSS and Tailwind animations do not render frame by frame. Load local media with staticFile(), premount sequences so they are ready on time, use TransitionSeries for scene changes, and set duration in metadata so the export length is known.

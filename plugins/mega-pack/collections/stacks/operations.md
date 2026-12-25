@@ -14,11 +14,17 @@ Trace ingress → service → ready instance → database → queue → finished
 
 Set a baseline, minimum sample, observation window, owner and abort thresholds before exposure. Compare matched cohorts for error rate, tail latency, worker lag, resource saturation and domain outcomes. Example: HTTP success stays at 99.9% while oldest export grows from 1 to 14 minutes against a 5-minute limit. Halt promotion. Check worker image, consumer registration and compatible schema before recommending rollback. If old code cannot read new writes, prefer containment and a tested forward repair. Verify recovery by draining backlog and completing a synthetic export, not merely counting ready pods.
 
+For a pre-launch readiness audit, check security, data, payments, operations and UX, citing evidence such as git log, CI results and migration status. Score 0–100 in bands: 0–49 blocked, 50–69 risky, 70–84 launchable with caveats, 85–100 strong. Cap at 69 when sensitive data lacks authorization, payment webhooks are not idempotent, migrations cannot run safely, secrets are exposed, or a high-impact release has no rollback. Cap at 84 when CI is red or the launch path was not tested end to end. End with ship or block and the top risks.
+
 ## Triage an owned network from supplied evidence
 
 Draw the intended path using the owner's diagram and dated snapshots. Label interface, segment, address source, gateway, intended resolver and permitted destinations. Compare deltas over the same interval: a historical error counter is not current packet loss. Separate physical link instability, address assignment, routing and name resolution. For routed networks distinguish session state, accepted routes, chosen route and actual forwarding. For remote access distinguish tunnel availability from a permitted return route.
 
 Example: leases and approved numeric destinations still work, but the newly advertised resolver belongs to a disallowed segment. Compare the old and new service bindings and the intended access matrix. Recommend restoring the known-good resolver assignment in a lab rather than loosening segmentation. For configuration automation use a fixture parser and a proposed diff, not a device session. Require an independent recovery path and evidence that permitted and prohibited flows both match policy before a change is considered.
+
+For collection scripts, use read-only show commands with connection, authentication and read timeouts set. Take credentials from environment variables or a prompt, never from source. Cap the worker count, record each failed device as its own error without stopping the batch, and keep raw output next to any parsed result so a mismatch can be checked.
+
+Before a config change, run a pre-flight on the exact snippet: flag reload, erase, format and removed routing processes; check duplicate addresses and overlapping subnets across the full candidate config; confirm VTY lines allow SSH only, with an access-class and an exec-timeout; and flag default or v1 SNMP and password-based local users. Regex checks are warnings, not a parser, so a dry run and a rollback path are still required.
 
 ## Verify access policy and dependency provenance
 
