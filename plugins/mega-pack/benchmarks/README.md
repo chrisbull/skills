@@ -16,7 +16,7 @@ The four maps account for 455 source entries. 420 IDs resolve to 157 distinct pr
 | ECC | 79/92 | 176/189 |
 | **Total** | **159/186** | **437/464** |
 
-**Since 0.6.0:** 19 new gstack sections have scenarios but no trials. The gstack scores above cover only the earlier 58, whose text has not changed.
+**Since 0.8.0:** 19 new gstack sections have scenarios but no trials. The gstack scores above cover only the earlier 58, whose text has not changed.
 
 **Paired subset.** Compare selected standalone candidates on identical prompts, first with original instructions and separately with the bundled section. Use up to 225 words, at most six cases per batch, then the same separate scoring protocol. Originals: 18/30 cases, 62/76 assertions. Bundled: 28/30 cases, 74/76 assertions. In the initial paired run the second Taste copywriting case regressed from PPP to FPP: the rate was correct but the absolute increase was omitted. After requiring the numeric difference, both copywriting cases passed in both retested batches. Keep that original available pending fresh holdouts. A different case in the short batch also changed from fail to pass without a section change, so do not attribute the entire increase to the edit. This is a targeted sample, not a randomized comparison. The ADR, commit and cache sections were revised after initial misses, then affected batches retested. Do not infer full equivalence, host discovery, installation, accessibility of assets or support for every variant from these scores.
 
