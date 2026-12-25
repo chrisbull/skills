@@ -16,7 +16,7 @@ const META = 'io.modelcontextprotocol/';
 const SERVER = { name: 'mega-pack', version };
 const CAPABILITIES = { tools: {} };
 const INSTRUCTIONS = 'Read-only Mega Pack helpers. playbook_search then playbook_read finds a bundled procedure, '
-  + 'and route picks the guides for a task.';
+  + 'route picks the guides for a task, and review_diff reads the changes on a branch without a shell.';
 
 const PARSE_ERROR = -32700;
 const INVALID_REQUEST = -32600;
