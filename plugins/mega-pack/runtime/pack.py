@@ -156,13 +156,15 @@ def normal(text):
 
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
-BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks'}
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
+         'mattpocock': 'shaping'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'e206b50e030159642b553312521c37d4e9088663174e0d4e410a483322c4293b',
     'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
+    'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 # A map reason that starts with this marks a section whose current text has no model trial.
@@ -235,6 +237,16 @@ HINTS = {
     'ecc:architecture-decision-records': 'adr adrs',
     'ecc:configure-ecc': 'install inspect configuration',
     'ecc:react-testing': 'framework integration tests',
+    'mattpocock:triage': 'issues bug backlog',
+    'mattpocock:to-tickets': 'prd issues backlog breakdown',
+    'mattpocock:wayfinder': 'decision map',
+    'mattpocock:domain-modeling': 'domain model glossary terminology',
+    'mattpocock:codebase-design': 'deep module seam',
+    'mattpocock:prototype': 'spike throwaway',
+    'mattpocock:to-questionnaire': 'survey questions',
+    'mattpocock:teach': 'lesson tutor learn',
+    'mattpocock:wizard': 'interactive script',
+    'mattpocock:writing-shape': 'outline draft',
 }
 
 

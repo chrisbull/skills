@@ -32,6 +32,7 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [gstack](collections/delivery/map.json) | Product review, QA, release gates and recovery | `gstack:qa-only` |
 | [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
 | [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
+| [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching (unverified) | `mattpocock:triage` |
 
 From this physical folder in a trusted checkout:
 
@@ -41,7 +42,7 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The four collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The five collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Commands
 

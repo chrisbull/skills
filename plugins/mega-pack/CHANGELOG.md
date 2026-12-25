@@ -10,6 +10,14 @@
 - Those six stay at `retain: true`, because none has been compared with its original. `writing-plans` is also marked "Unverified, text new", but its flag stays `retain: false`: its earlier comparison covered the text before the heading sentence was added.
 - `playbook` shows a `note` of "Unverified, text new" on each of the seven changed sections. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale. The map marks the seven changed sections "Unverified, text new", and `runtime/test_collections.py` exempts only those from needing fresh trials.
 
+## 0.6.x — mattpocock workflows (unverified)
+
+- Add a fifth collection, `mattpocock`, in `collections/shaping/`: ten sections in our own words, reached through the existing guides. The version number is set at merge.
+- Product: `triage`, `to-tickets`, `wayfinder`. Architecture: `domain-modeling`, plus one section for `codebase-design` and `improve-codebase-architecture`. Build: `prototype`. Productivity: `to-questionnaire`, `teach`. Tools: `wizard`. Writing: one section for `writing-fragments`, `writing-shape` and `writing-beats`.
+- Keep the other 27 of the 40 source skills as `excluded` in the map. Fifteen overlap a section or guide we already have: `tdd`, `diagnosing-bugs`, `code-review`, `to-spec`, `implement`, `implement-spec`, `grilling`, `grill-me`, `grill-with-docs`, `handoff`, `research`, `retro`, `pr`, `writing-for-agents` and `perfect-docs`. `loop-me` overlaps the automation guide. None was compared line by line.
+- Skip the rest: `chief-of-staff`, `claude-handoff` and `software-factory` would be a second controller; `setup-pre-commit` and `setup-ts-deep-modules` install packages per project; `git-guardrails-claude-code` is a hook; `migrate-to-shoehorn`, `scaffold-exercises`, `setup-matt-pocock-skills` and `ask-matt` serve the author's own setup; `wait-what` is a one-line prompt.
+- Unverified: no section has a model trial or a live comparison, so every row stays at `retain: true`, starts with "Unverified, text new" and Doctor reports `stale_trials` for this collection. `runtime/test_collections.py` allows only that warning. No original was turned off.
+
 ## 0.4.0 — Claude Code plugin
 
 - Make this folder an installable plugin, `mega-pack@chrisbull`. The 24 guides are unchanged and still work through Skillshare. Use one route on Claude Code.
