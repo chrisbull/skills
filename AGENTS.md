@@ -36,6 +36,8 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 3. Add the skill path to the `skills` array in that plugin's `.claude-plugin/plugin.json`, and list it in the plugin's `README.md`, with the name linked to its `SKILL.md`.
 4. For MegaPack, record where the skill came from in `CREDITS.md`: a table row for each copied file, or the "Own work" line. Add my own skills to `OWN_SKILLS` in `tests/packaging.test.js`.
 5. Run `scripts/check.sh`. It must pass before committing. After changing a script in `scripts/`, also run `node --test scripts/*.test.js`.
+6. **Make it routable.** A skill that is not in the router is invisible to `megapack-router`. Add it to the category list the router uses for its domain (the `collections` maps, or the router's own table, whichever decides routing for that domain) and add a routing check: the router must return the new skill for a sample request. If no existing category fits, create one and add it to the README. Never finish a skill with it missing from routing.
+7. Run the routing check and `scripts/check.sh` together; both must pass before the skill is merged.
 
 ## Disabling a skill
 
