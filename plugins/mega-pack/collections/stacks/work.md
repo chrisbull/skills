@@ -34,6 +34,8 @@ Define the time zone, review window, permitted sources and audience. Group by th
 
 Example: an email requests approval by Friday at noon; chat says the attachment changed. Keep one task to review the latest version, link both references privately and reserve a proposed review block before noon. Draft the reply on the authorized channel without quoting unrelated private chat. If a source is unavailable label the list partial. Do not mark read, archive, invite, send or change a calendar as part of triage.
 
+In customer, supplier or partner channels, reply only when a message explicitly asks the agent: an agent mention, a direct reply to the agent, or a one-to-one human DM with a real request. Messages addressed to another person stay silent. Keep audience separate from content: external replies carry the business answer only, never reasoning, stack traces, paths, test status or internal filing notices. Prices, contract terms, legal matters and public posts stay draft-only, and a suspected leak blocks the send and goes to an internal reviewer.
+
 ## Check a document package before handoff
 
 Inventory originals by version, page count, order, language and intended recipient. Work on an authorized copy. Keep OCR text tied to page and region, preserve names and numeric formats as shown and mark illegible text explicitly. Align translation paragraphs to the original; separate translator notes and never imply certification. Check dates, totals, defined terms, cross-references and missing exhibits against supplied terms. Route unresolved legal or certified translation questions to a qualified reviewer.

@@ -8,6 +8,8 @@ Identify audience, moment, need and action. Compare approved examples for point 
 
 Outline a real problem, a supported change, a short worked example, limitations and one next step. Trace each number or quote to approved evidence. Read aloud for rhythm and remove filler, then check whether a new reader can perform the action. Keep a canonical fact sheet so later formats preserve scope, dates and caveats. Flag claims awaiting review rather than inventing testimonials.
 
+For a brand identity built from scratch, run the interview across several sessions rather than one chat. Cover purpose, positioning, audience, personality, voice, narrative and the founder's tension, asking one question at a time and following each answer with a why until a core value appears. Save verbatim quotes and a synthesis for each module, plus a state file that records the next module so a later session resumes where it stopped. Reconcile several founders only after each has been interviewed alone, and finish with one master brandbook.
+
 ## Adapt a campaign without accidental publishing
 
 Define one audience, promise, destination and primary event. Choose a baseline, trial period, denominator and guardrail such as opt-outs. Give each variant a campaign ID and channel tag without personal data. For email lead with the job and include the caveat; for a short post show one outcome and a link; for a thread put constraints before the call to action. Validate character budgets, image descriptions, preview crops, rights and time zones against current channel limits.
@@ -19,6 +21,8 @@ Track a unique conversion separately from channel touches. One subscriber clicki
 Write the decision the interface must support and the most costly mistake. For inventory, put shortage quantity, date and proposed response before decorative trends. State the grain, unit, freshness and filter scope. Show an unknown value differently from zero. Define semantic tokens for surfaces, text, spacing and status, then exercise them in normal, focus, disabled, busy, error and success states. Avoid relying on color alone.
 
 Sketch the narrow layout first. Preserve the primary action and row identity when columns collapse; keep comparison units visible. Specify keyboard sequence, feedback after activation and behavior on undo. Ask a reviewer to identify the next shortage and explain what happens on activation. Record annotations against a revision and viewport. Resolve contradictory notes before treating any preview as approved.
+
+Build an operations dashboard from the questions an operator asks: is it healthy, where is the bottleneck, what changed, and what action should follow. Group panels into overview, performance, resources and one service-specific section. Cut any panel that does not answer one of those questions, and give every remaining panel a title, a unit and a sensible threshold. Study the target platform's existing dashboard JSON, variables and threshold styles first, and validate the JSON before shipping.
 
 ## Design motion from state transitions
 

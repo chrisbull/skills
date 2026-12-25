@@ -32,6 +32,8 @@ For an invoice, keep `totalMinor: 500` and optionally add `paidMinor: 200`. An o
 3. Deliver through one bounded worker with a deadline, jittered backoff for transient responses, retry hints and an exhaustion queue. Give the receiving system a stable event ID. Without recipient deduplication reconcile uncertain sends manually. For mail, use a sandbox inbox, check both text and HTML and verify one logical message, not just a successful API response.
 4. Page by a unique order such as `(createdAt, id)`, using a strict tuple comparison and fetching one extra row. Bind opaque cursors to tenant, filters, sort and snapshot policy. Test equal times, inserts between pages, expired cursors, concurrent retries and commit followed by disconnect.
 
+Before building a connector, read at least two existing connectors in the same repository and copy their layout, config schema, auth model, retry and pagination rules, error types, registration hooks and test naming. Add only the narrowest surface the job needs, then finish registration, tests and any docs the repo expects, not just the transport code. The result should look native to the codebase; if it reads as imported from another ecosystem, revise it.
+
 ## Wire FastAPI and Python services
 
 Follow router → dependencies → application operation → response model. Keep input, stored object and public output separate; reject unexpected writable fields and allowlist returned fields. Give each request its own database session and principal. Use a yielding dependency for cleanup, with explicit commit before returning success and rollback on failure. Do not share the session with a detached job or concurrent tasks. Pass an ID to durable work and reopen resources there.

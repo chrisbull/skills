@@ -8,6 +8,8 @@ Start with build manifests, declared entry points and boundary tests. Follow one
 
 Return a short tour: entry point, invariant, counterexample, storage, downstream reader and runnable check. Anchor steps to stable symbols and a revision, not line numbers alone. Sample adjacent implementations and tests before choosing naming, error or formatting conventions; prefer explicit rules over frequency. For a retrospective distinguish documented decisions from inferred constraints, missing tests and stale docs. Compare the final changed surface to the original impact list; unexplained drift needs review.
 
+Before judging code quality, apply a short baseline: descriptive names, verb-first function names, and immutable updates that build new objects or arrays instead of mutating. Handle errors explicitly rather than swallowing them, run independent async calls in parallel, and use typed interfaces instead of any. Prefer early returns to deep nesting, name magic numbers as constants, select only the columns needed, and write test names that state the behaviour. Framework and API-design rules belong to their narrower guides.
+
 ## Recover a broken build or isolate a refactor
 
 Capture the first causal diagnostic, target, compiler, dependency lock and last known good revision. Compare a clean isolated build with an incremental one at the same revision. Check Gradle wrapper/JDK compatibility and dependency selection, Go module/workspace selection and build tags, or generated sources before editing application code. Do not erase shared caches or replace lockfiles to silence the error.
