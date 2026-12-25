@@ -1,0 +1,52 @@
+import json
+import pathlib
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[3]
+PACK = ROOT / 'plugins/mega-pack/runtime/pack.py'
+
+# Realistic requests, each with the domain it must route to. Keep adding a line when a request is missed.
+CASES = [
+    ('infrastructure', 'set up a CI pipeline'), ('infrastructure', 'deploy a container to production'),
+    ('infrastructure', 'diagnose a failing service'), ('infrastructure', 'roll back a bad deploy'),
+    ('infrastructure', 'set up GitHub Actions'), ('infrastructure', 'incident is down'),
+    ('business', 'price my SaaS'), ('business', 'pricing strategy for my startup'),
+    ('business', 'find my target market size'), ('business', 'go-to-market plan'),
+    ('review', 'review this pull request diff'), ('review', 'check my code for regressions'),
+    ('writing', 'draft a blog post'), ('writing', 'write release notes'), ('writing', 'improve this interface copy'),
+    ('testing', 'write a test suite'), ('testing', 'why is my test flaky'), ('testing', 'browser QA of the checkout'),
+    ('design', 'define the visual direction for the homepage'), ('design', 'choose a colour palette'),
+    ('frontend', 'build a React form'), ('frontend', 'make this page accessible'),
+    ('mobile', 'build a SwiftUI screen'), ('mobile', 'fix this Expo gesture'),
+    ('data', 'design a database schema migration'), ('data', 'optimize this SQL join'),
+    ('security', 'security access controls'), ('security', 'review auth for data leaks'),
+    ('finance', 'cash runway forecast'), ('finance', 'value this company with a DCF'),
+    ('research', 'research competitors'), ('research', 'verify this claim with sources'),
+    ('media', 'plan a video storyboard'), ('media', 'add captions to my video'),
+    ('product', 'define MVP scope'), ('product', 'write acceptance criteria'),
+    ('productivity', 'organize my tasks'), ('productivity', 'summarise meeting decisions'),
+    ('ai', 'improve my prompt for RAG'), ('ai', 'reduce inference cost'),
+    ('architecture', 'decide the service boundaries'), ('architecture', 'write an ADR'),
+    ('agents', 'set up agent handoffs'), ('agents', 'design parallel agent work'),
+    ('automation', 'schedule a recurring job'), ('automation', 'set up webhooks'),
+    ('backend', 'build a REST API with pagination'), ('backend', 'add idempotency to an endpoint'),
+    ('build', 'implement this feature'), ('build', 'fix this build failure'),
+    ('tools', 'choose a CLI'), ('tools', 'check my tool exports'),
+]
+
+
+class RoutingCoverage(unittest.TestCase):
+    def test_realistic_requests_reach_their_domain(self):
+        misses = []
+        for domain, request in CASES:
+            out = subprocess.run([sys.executable, str(PACK), 'route', '--', request],
+                                 capture_output=True, text=True, check=True).stdout
+            if domain not in json.loads(out).get('domains', []):
+                misses.append((request, domain))
+        self.assertEqual(misses, [])
+
+
+if __name__ == '__main__':
+    unittest.main()

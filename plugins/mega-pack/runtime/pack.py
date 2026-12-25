@@ -121,28 +121,28 @@ def policy(include_books=False):
 
 # Phrases outrank incidental words. Ties follow the request, not dictionary order.
 SIGNALS = {
-    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build',
-    'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality',
-    'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e',
+    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build|implement this|implement feature|fix build|build breaks?',
+    'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality|review (?:this )?change|check my code|regressions?|code regressions?',
+    'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e|browser qa|qa checks?|qa the|flaky',
     'architecture': 'architecture|adr|service boundar(?:y|ies)|microservices|distributed systems?|system design|design patterns?|monolith|event sourcing|data flow diagram',
-    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility',
-    'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app',
-    'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js',
-    'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science',
-    'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel',
-    'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit',
+    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility|accessib(?:le|ility)|make (?:this )?page accessible|a11y',
+    'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app|expo app',
+    'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js|set up webhooks?|webhooks? setup',
+    'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science|optimi[sz]e (?:this )?sql|sql join',
+    'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel|ci pipelines?|set up ci|ci cd pipelines?|service (?:is )?down|is down|outage|incident|diagnose (?:a )?(?:failing|broken|unhealthy) service|failing service|service health|rollbacks?|roll back|github actions|uptime',
+    'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit|data leaks?|review auth|auth review|vulnerabilit(?:y|ies)|auth(?:entication)? review',
     'ai': 'llms?|rag|embeddings?|vector search|chatbot|prompt engineering|model evals?|machine learning|fine tuning|retrieval quality|inference|generative ai|neural network',
-    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery',
-    'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design',
+    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery|skills? stopped firing|skills? not firing|skill drift|diagnose skills?|mega ?pack skills?',
+    'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design|visual direction|colou?r palette|colou?r scheme|palette|homepage design|visual language',
     'media': 'video|podcast|audio|image generation|photo editing|illustration|storyboard|motion graphics|animation|voiceover|subtitles|ffmpeg|sound design',
-    'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email',
-    'research': 'research|citations?|sources for|literature review|competitor analysis|fact check|investigate trends|compare vendors|market analysis|evidence review',
-    'product': 'product|roadmap|prd|acceptance criteria|feature prioritization|user stories|user story|product requirements|customer discovery|experiment design|feature spec',
-    'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation',
-    'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics',
-    'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base',
-    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job',
-    'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase',
+    'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email|interface copy|ui copy|microcopy|improve (?:this )?copy|copy for',
+    'research': 'research|citations?|sources for|literature review|competitor analysis|fact check|investigate trends|compare vendors|market analysis|evidence review|verify (?:this )?claims?|verify (?:this )?with sources|claims? with sources|verify with sources',
+    'product': 'product|roadmap|prd|acceptance criteria|feature prioritization|user stories|user story|product requirements|customer discovery|experiment design|feature spec|mvp|mvp scope|define mvp|acceptance criteria|scope',
+    'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation|price my|pricing my|pricing (?:for|of) my|target market|market size|market sizing|go to market|positioning|buyers?',
+    'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics|dcf|discounted cash flow|value (?:a |this |my )?company|company valuation',
+    'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base|meeting|meetings|summari[sz]e meetings?|meeting decisions',
+    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job|schedule (?:a )?(?:recurring )?job|recurring jobs?|schedule (?:a )?job|webhooks?',
+    'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase|tool exports?|choose (?:a |the )?cli|cli tools?',
 }
 PATTERNS = {k: re.compile(r'\b(?:' + v + r')\b') for k, v in SIGNALS.items()}
 EXCLUDED = re.compile(r'\b(?:jira|kotlin|django|healthcare|health care|seo|search engine optimization)\b')
@@ -444,7 +444,7 @@ def route(text, context=None):
     negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
     clean = ' '.join(phases).strip()
-    if not clean or re.match(r'^(what (does|is)|how should i react|define)\b', clean):
+    if not clean or re.match(r'^(what (does|is)|how should i react|define (?:what|the meaning|a term|the term|this term))\b', clean):
         return result
     clean = re.sub(r'\breact (?:logo|to)\b', '', clean)
     # Distinguish an implementation target from configuring the tool itself.
