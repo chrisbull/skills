@@ -56,9 +56,9 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock', UNTRIED)
+        allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack')
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 58), ('mattpocock', 40), (UNTRIED, 12)]:
+        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
@@ -75,6 +75,18 @@ class Release(unittest.TestCase):
             with self.subTest(source=name):
                 self.assertTrue(row['retain'])
                 self.assertTrue(row['reason'].startswith('Unverified, text new.'))
+
+    def test_only_marked_gstack_sections_lack_fresh_trials(self):
+        rows = pack.decode(pack.read(pack.BASE, 'collections/delivery/map.json'))
+        cases = pack.decode(pack.read(pack.BASE, 'collections/delivery/cases.json'))
+        records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['gstack']
+        marked = {k for k, r in rows.items() if r['reason'].startswith('Unverified, text new.')}
+        self.assertEqual({c['source'] for c in cases[len(records):]}, marked)
+        for record, case in zip(records, cases):
+            row = rows[case['source']]
+            body = pack.sections('collections/delivery/' + row['file'])[row['heading']]
+            with self.subTest(source=case['source']):
+                self.assertTrue(pack.current_trial(record, body, case))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_lookup_says_which_sections_are_unverified(self, _):

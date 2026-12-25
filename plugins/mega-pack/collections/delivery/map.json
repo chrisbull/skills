@@ -404,5 +404,138 @@
     "heading": "Reconstruct a delivery retrospective",
     "retain": true,
     "reason": "Cross-repository discovery, session grouping and historical metrics need the reporting adapter."
+  },
+  "qa.exploratory": {
+    "domain": "testing",
+    "file": "probes.md",
+    "heading": "Explore a change with charters and a budget",
+    "retain": true,
+    "reason": "Unverified, text new. Charters, a budget and one probe at a time work with any runner. The original adds a deadline timer and an evidence recorder. Keep the original until the two are compared."
+  },
+  "qa.functional": {
+    "domain": "testing",
+    "file": "probes.md",
+    "heading": "Probe an API, CLI or job against its contracts",
+    "retain": true,
+    "reason": "Unverified, text new. A contract table for software without a screen, using the project's own commands. Keep the original until the two are compared."
+  },
+  "qa.worst-case": {
+    "domain": "testing",
+    "file": "probes.md",
+    "heading": "Fill one screen with worst case data",
+    "retain": true,
+    "reason": "Unverified, text new. Value classes, five states and a mock-only safety rule. The original adds a value list and a layout checker. Page checks need the host's browser tool. Keep the original until the two are compared."
+  },
+  "qa.severity": {
+    "domain": "testing",
+    "file": "probes.md",
+    "heading": "Grade QA findings by severity",
+    "retain": true,
+    "reason": "Unverified, text new. Four grades by user harm and a pass over each page. Keep the original until the two are compared."
+  },
+  "review.api-contract": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Check an API contract change against old clients",
+    "retain": true,
+    "reason": "Unverified, text new. Old-client reading of routes, fields, events and errors. Keep the original until the two are compared."
+  },
+  "review.data-migration": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Check a data migration against running code",
+    "retain": true,
+    "reason": "Unverified, text new. Release-day reading of a schema diff. The full method stays in ecc:database-migrations. Keep the original until the two are compared."
+  },
+  "review.security": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Check access, secrets and untrusted input in a diff",
+    "retain": true,
+    "reason": "Unverified, text new. Defensive reading that needs a named harm for each finding. Keep the original until the two are compared."
+  },
+  "review.targeted": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Check spending limits and release gates in a diff",
+    "retain": true,
+    "reason": "Unverified, text new. Limits before paid calls, and gates that stop on missing results. Keep the original until the two are compared."
+  },
+  "review.performance": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Find performance costs that grow with data",
+    "retain": true,
+    "reason": "Unverified, text new. Growth reading of loops, lists, indexes, waits and browser cost. Keep the original until the two are compared."
+  },
+  "review.state-machines": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Prove every state machine kind and action",
+    "retain": true,
+    "reason": "Unverified, text new. Kind and action table for records waiting on a decision. The original also checks the table with a script. Keep the original until the two are compared."
+  },
+  "review.testing": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Judge the tests in a diff",
+    "retain": true,
+    "reason": "Unverified, text new. Missing, weak and unreliable tests, including absence checks emptied by a rename. Keep the original until the two are compared."
+  },
+  "review.simplification": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Cut structure nobody asked for",
+    "retain": true,
+    "reason": "Unverified, text new. Suggestions only. Tests, checks and error handling are never cut. Keep the original until the two are compared."
+  },
+  "review.maintainability": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Find what a diff left out of date",
+    "retain": true,
+    "reason": "Unverified, text new. Search for the old name, value or rule after a change. Keep the original until the two are compared."
+  },
+  "review.cross-cutting": {
+    "domain": "review",
+    "file": "lenses.md",
+    "heading": "Look for what the other reviewers missed",
+    "retain": true,
+    "reason": "Unverified, text new. Last pass across system boundaries, with the other findings in hand. Keep the original until the two are compared."
+  },
+  "ios-qa": {
+    "domain": "mobile",
+    "file": "devices.md",
+    "heading": "Test an iOS app on a simulator or device",
+    "retain": true,
+    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Uses Xcode's own commands and the project's UI tests. The original's device bridge and Bun service are not bundled, so taps need a UI test or a device tool. Keep the original until the two are compared."
+  },
+  "ios-fix": {
+    "domain": "mobile",
+    "file": "devices.md",
+    "heading": "Fix an iOS bug from a captured failing state",
+    "retain": true,
+    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Uses a normal failing test in place of the original's state snapshot and restore. Keep the original until the two are compared."
+  },
+  "ios-design-review": {
+    "domain": "mobile",
+    "file": "devices.md",
+    "heading": "Review iOS design on the running app",
+    "retain": true,
+    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Screenshots can be supplied instead. The original captures screens through its device bridge. Keep the original until the two are compared."
+  },
+  "ios-clean": {
+    "domain": "mobile",
+    "file": "devices.md",
+    "heading": "Remove debug-only code from an iOS release",
+    "retain": true,
+    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Works for any debug tool, not only the original's bridge. Keep the original until the two are compared."
+  },
+  "runaway-stopper": {
+    "domain": "agents",
+    "file": "controls.md",
+    "heading": "Find and stop a runaway agent",
+    "retain": true,
+    "reason": "Unverified, text new. Works from the host's own task list. The original's usage scan needs Capy. Keep the original until the two are compared."
   }
 }

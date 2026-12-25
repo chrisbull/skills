@@ -10,14 +10,14 @@
 - Those six stay at `retain: true`, because none has been compared with its original. `writing-plans` is also marked "Unverified, text new", but its flag stays `retain: false`: its earlier comparison covered the text before the heading sentence was added.
 - `playbook` shows a `note` of "Unverified, text new" on each of the seven changed sections. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale. The map marks the seven changed sections "Unverified, text new", and `runtime/test_collections.py` exempts only those from needing fresh trials.
 
-## 0.6.x — mattpocock workflows (unverified)
+## 0.6.0 — mattpocock workflows (unverified)
 
 - Add a fifth collection, `mattpocock`, in `collections/shaping/`: ten sections in our own words, reached through the existing guides. The version number is set at merge.
 - Product: `triage`, `to-tickets`, `wayfinder`. Architecture: `domain-modeling`, plus one section for `codebase-design` and `improve-codebase-architecture`. Build: `prototype`. Productivity: `to-questionnaire`, `teach`. Tools: `wizard`. Writing: one section for `writing-fragments`, `writing-shape` and `writing-beats`.
 - Keep the other 27 of the 40 source skills as `excluded` in the map. Fifteen overlap a section or guide we already have: `tdd`, `diagnosing-bugs`, `code-review`, `to-spec`, `implement`, `implement-spec`, `grilling`, `grill-me`, `grill-with-docs`, `handoff`, `research`, `retro`, `pr`, `writing-for-agents` and `perfect-docs`. `loop-me` overlaps the automation guide. None was compared line by line.
 - Skip the rest: `chief-of-staff`, `claude-handoff` and `software-factory` would be a second controller; `setup-pre-commit` and `setup-ts-deep-modules` install packages per project; `git-guardrails-claude-code` is a hook; `migrate-to-shoehorn`, `scaffold-exercises`, `setup-matt-pocock-skills` and `ask-matt` serve the author's own setup; `wait-what` is a one-line prompt.
 - Unverified: no section has a model trial or a live comparison, so every row stays at `retain: true`, starts with "Unverified, text new" and Doctor reports `stale_trials` for this collection. `runtime/test_collections.py` allows only that warning. No original was turned off.
-## Unreleased — addyosmani gaps (unverified)
+## 0.7.0 — addyosmani gaps (unverified)
 
 - Add a fifth collection, `addyosmani`, with 12 sections for what those skills do and no other section covered. All text is our own, and there are no new skills, agents, commands, scripts or hooks.
 - **Infrastructure:** choosing signals, alerts and runbooks; the life of a feature flag. **Architecture:** retiring a system. **Build:** checking a library call against its own documentation; keeping or undoing a speed-up.
@@ -25,6 +25,20 @@
 - **Security:** guarding fetched addresses, deleted paths and installed packages. **Frontend:** auditing a finished page. **Writing:** finding stale documents.
 - Leave 14 of the 26 skills without a section of their own; the [README](README.md#covered-and-deferred) says why. Its 5 agents are not ported.
 - **Unverified:** no section has model trials or a comparison with its original, so every map row stays at `retain: true` and starts "Unverified, text new". Doctor reports stale trials for this collection, and `runtime/test_collections.py` exempts only that.
+
+## 0.8.0 — gstack gaps
+
+**Unverified text.** None of the new sections has been compared with its original or run in a model trial.
+
+- Add 19 sections to the gstack collection, in our own words. No new skills, scripts, agents or hooks, and the 58 earlier gstack sections are unchanged.
+- QA: `qa.exploratory`, `qa.functional`, `qa.worst-case` and `qa.severity`.
+- Review lenses: `review.api-contract`, `review.data-migration`, `review.security`, `review.targeted` (spending limits and release gates), `review.performance`, `review.state-machines`, `review.testing`, `review.simplification`, `review.maintainability` and `review.cross-cutting`.
+- iOS: `ios-qa`, `ios-fix`, `ios-design-review` and `ios-clean`, using Xcode's own commands instead of gstack's device bridge. They need Xcode, which has no entry in a tools doc yet.
+- Agents: `runaway-stopper`, without the original's usage scan.
+- An ID with a dot, such as `qa.severity`, is one procedure from inside an original skill.
+- Skipped: `ios-sync` (only updates gstack's own bridge), `ubicloud` (needs an account), `setup-gbrain` and `sync-gbrain` (need the gbrain service), and the OpenClaw, Capy and `gstack-plan` copies (already covered).
+- All 19 stay at `retain: true`, so keep gstack installed. The map marks them "Unverified, text new", Doctor reports gstack trials as stale, and `runtime/test_collections.py` still requires fresh trials for the earlier 58.
+- 0.5.0 (Superpowers gaps) is a separate change that may not be merged yet.
 
 ## 0.4.0 — Claude Code plugin
 

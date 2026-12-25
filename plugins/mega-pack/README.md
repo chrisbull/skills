@@ -98,6 +98,8 @@ Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Uns
 - **Not needed:** `using-agent-skills`, which only routes between the others.
 - **Not ported:** its 5 agents, commands, hooks and scripts.
 
+**Added in 0.6.0:** 19 gstack sections of our own text for QA, review lenses, iOS and runaway agents. None is compared with the original yet, so keep gstack. The four iOS sections need Xcode.
+
 **Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
 
 - **Commands:** the other 95, including `orch-*`, `hookify*`, the learning and instinct commands, `epic-*`, `plan-canvas` and `ui-canvas`, language-specific build, review and test commands, `update-docs` and `update-codemaps`, `issue-review`, `marketing-campaign`, `security-scan`, `token-card`, `setup-pm`, `jira`, `prp-*`, `multi-*`, long-running loops, session history and ECC's own maintenance commands.

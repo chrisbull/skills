@@ -73,3 +73,17 @@ Start with the user's explicit preference and scope. If asked to audit, classify
 For a routine choice such as filenames, pick a conventional reversible default, state it briefly and continue. For a material unresolved choice, ask one question with a recommended option and the relevant tradeoff. Do not ask again for an unchanged decision already made. If a later choice makes an earlier question irrelevant, mark it superseded.
 
 Default to session-only behavior. Do not collect histories, infer personal traits or persist preferences without explicit scope. Check the adjustment against a routine filename and a production rollout: the first can proceed; the second still needs authorization. If the default proves wrong, restore the earlier question behavior for that category, not every task.
+
+## Find and stop a runaway agent
+
+A runaway agent keeps using time or money without getting closer to done. Looking is free; stopping is not, so do them separately.
+
+1. **List running work** with the host's own task list: owner, start time, last useful result, tokens or cost, and what it waits for. If the host shows no usage, write "unknown". An agent you could not read is unknown, not healthy.
+2. **Look for signs:** the same call or error three times, wake-ups with nothing to do, two agents on one task, review rounds that repeat old findings, helpers starting helpers, or usage far above similar work. High use with steady new results is not a runaway.
+3. **Decide:** leave it, send one clear instruction, or stop it. Stop only agents you started. For others, tell the owner what you saw.
+4. **Stop at a safe point.** Do not interrupt a merge, migration, deployment or paid call halfway unless it is causing harm. First ask for its state: finished, unfinished, files changed, outside actions with unknown results, and next step.
+5. **Check it stopped,** with its helpers and background commands. Give the handoff to one new agent only if the work is still needed. It checks unknown outside actions before repeating any.
+
+**Prevent the next one.** Put these in every brief: a definition of done, a limit on attempts and cost, one wait instead of repeated checking, no "still working" messages, short results with large output in a file, and no helpers unless allowed. Two failed attempts with the same error means report, not retry.
+
+Report each agent as left, warned, stopped or unknown, with the reason and the usage figure you actually saw.
