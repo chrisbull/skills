@@ -20,6 +20,8 @@ Write the decision the interface must support and the most costly mistake. For i
 
 Sketch the narrow layout first. Preserve the primary action and row identity when columns collapse; keep comparison units visible. Specify keyboard sequence, feedback after activation and behavior on undo. Ask a reviewer to identify the next shortage and explain what happens on activation. Record annotations against a revision and viewport. Resolve contradictory notes before treating any preview as approved.
 
+Polish the details once the task works. Make nested corner radii concentric (the inner radius equals the outer radius minus the padding), align icons and text optically rather than by box edges, and build shadows from layered soft shadows with a hairline border. Balance headings with text-wrap, use tabular numerals in tables and counters, and give images a subtle outline. Animate named properties only, never transition all, and keep touch targets at least 44 px even when the visible control is smaller.
+
 ## Design motion from state transitions
 
 List start, destination, trigger, emphasis and interruption for each transition. Derive a small style vocabulary from authorized examples: contrast, palette, texture, spatial depth and rhythm. Translate adjectives into constraints such as one accent, low parallax and short settling movement. Preserve the user's task rather than copying a reference composition.
@@ -33,3 +35,5 @@ Write a shot ledger with purpose, licensed asset, duration, narration, caption a
 In Remotion derive each scene from frame and composition settings; in Manim budget animations and waits together. In Blender inspect active action, keyframes, constraints, parent transforms and evaluated pose at first, middle and final frames. Compare a rendered sample rather than assuming viewport playback is authoritative. For indexed media verify source timecodes against decoded frames; generated inserts need rights and continuity review.
 
 Preview the vertical crop with caption safe areas, then decode the exported file. Check duration, final frame, audio peaks, lip or beat alignment, subtitle wrapping and color on representative screens. A 29.97/30 mismatch accumulates over long footage; use actual timestamps. Deliver a master and labeled variants with a release checklist, not a live post.
+
+Generated media needs a cost check before any render. For the modality requested (image, video, speech, music or sound effects), search the model catalogue, estimate cost and show it before any video job starts. Record the model, inputs and seed so a result can be reproduced. Upload source files only with approval, poll job status, and cancel a job that exceeds its budget. Treat each returned file as untrusted until its rights and content have been checked.

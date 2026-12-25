@@ -56,6 +56,8 @@ Trace route binding, policy, permitted attributes, validation, transaction and j
 
 Check package registration against the pinned dependency list, provider discovery, cached configuration and worker boot separately. Test rollback, redelivery and two tenants with similar identifiers. Count queries with one and twenty orders to catch lazy relation loads. After a change verify both web and long-lived worker paths in isolation; a refreshed web process alone proves little.
 
+Before adopting a Laravel package, search for candidates by keyword and filter them by Laravel and PHP version support. Review each one's health, recent activity, release history and vendor risk, and record the chosen version so request handling is tested against that exact release. A package that supports only an older framework release should fail review, not reach the boot check.
+
 ## Bound .NET service lifetimes
 
 Draw the lifetime graph from hosted singleton to scoped repository. Create and dispose a scope for each job, resolve its context inside the scope and await save before acknowledgment. Never run concurrent operations on one context. Feed cancellation from the host through waits and database calls; distinguish intentional shutdown from a transient failure. Use a typed client with an overall timeout rather than creating a connection pool per job.

@@ -24,6 +24,10 @@ Test the calculation without a container, the translation through the framework,
 
 In Spring compare a narrow controller slice with a full application test crossing the proxy. In Quarkus use the test profile and verify packaged behavior separately. In Laravel isolate the database per worker, assert dispatch timing with a fake, then exercise a real job handler. For clients use a deterministic scheduler: in React locate controls by role and await the user-visible result; in Swift inject an async protocol fake and assert main-actor state; in Godot advance physics frames and release the scene between runs. A fake that resolves instantly cannot expose a stale completion: reverse two response times.
 
+For Godot, run the cheapest layer first: a headless boot that loads the project and fails on import errors, then unit suites in gdUnit4 or GUT, then scene-runner tests that drive a real scene for a few frames. Put the boot and import commands in CI so a broken resource fails before the suites start. Watch two pitfalls: a scene that needs an autoload the test runner does not provide, and a signal connected twice after a scene reload.
+
+For a Laravel release, run the checks in order and stop at the first failure: environment and Composer validation, then style and static analysis (Pint and PHPStan), then the test suite with coverage, then composer audit. Before deploy, preview migrations with migrate --pretend, warm the caches, and list the schedule and failed queue jobs. These form the release gate; the wiring tests above are a separate, earlier layer.
+
 ## Reproduce a broken browser or desktop journey
 
 Write the shortest path as initial state → named control → observable change → next focus. Identify the last reversible step. For a modal, verify its accessible name, initial focus, traversal within the dialog, Escape behavior and focus return. Use role/name or stable automation IDs; on Windows check the active process, window and accessibility tree before blaming a locator. For web apps separate navigation, server response, rendering and hydration waits. Avoid coordinates and fixed sleeps.

@@ -28,11 +28,15 @@ Map each claim to an owner, authoritative source, affected pages and check. Pref
 
 Promote a repeated observation only with independent examples, a counterexample, a defined scope and an observable success check. Example: “generate types after changing the public schema” should not fire for prose-only edits. Test both prompts plus a fresh setup using the documented prerequisites; check links, sample output and rollback notes. Track review date and supersession. Report stale items and proposed edits separately from applied changes.
 
+Classify a new fact before storing it. Session state stays in the working context, a reusable preference goes to memory, a structured relation goes to the knowledge graph and a durable document goes to Git. Search for a duplicate first and update the existing record rather than adding another. Sync from the source of truth, such as a tracker or repository, not from copied summaries, and check that a stored fact still matches its source before quoting it.
+
 ## Triage messages into a private action list
 
 Define the time zone, review window, permitted sources and audience. Group by thread or transaction ID, then compare the actual request, deadline and latest response. Do not merge two invoices just because subjects match. Separate decisions, actions, waiting items and informational copies. Resolve relative dates against message time; flag ambiguous zones. Distinguish an invitation from a confirmed meeting and leave room around hard deadlines.
 
 Example: an email requests approval by Friday at noon; chat says the attachment changed. Keep one task to review the latest version, link both references privately and reserve a proposed review block before noon. Draft the reply on the authorized channel without quoting unrelated private chat. If a source is unavailable label the list partial. Do not mark read, archive, invite, send or change a calendar as part of triage.
+
+Shared documents follow the same discipline. Search Drive for the existing asset and check for duplicates before creating a file. Read a Doc, Sheet or Slide's structure before editing, so each change targets the current index, the named range or the right slide. Write only to the ranges or fields the request names, and report any change that could not be verified afterwards.
 
 ## Check a document package before handoff
 

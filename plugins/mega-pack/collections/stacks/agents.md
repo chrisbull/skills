@@ -20,6 +20,8 @@ Specify trigger, lease, input revision, deduplication key, allowed action, exter
 
 Dry-run a job with one invalid record and one temporary error. Quarantine the invalid input, retry only the temporary error inside the remaining budget and halt at the agreed limit. Recheck authority if target, parameters or impact changed. Test duplicate triggers, clock drift, operator pause and a crash just after the effect. Monitor both local progress and the user outcome: a shrinking queue with increasing lost work is failure. Return counts, unresolved IDs and the next safe decision.
 
+A hook can make the agent show the facts before it edits. Deny the first Edit, Write or Bash on each target, name the facts to gather (importers, schema, the user's exact instruction) and allow the retry only after they have been presented. Cap denials per session so the gate cannot block work indefinitely. Classify the path before the check: sensitive and hard-linked files get the stricter rule, and a path that cannot be resolved is denied. Test the gate with fixture events, not the live hook.
+
 ## Reconcile independent evaluations
 
 Freeze the candidate revision and a rubric with hard gates. Separate proposal from critique. Collect independent verdicts before revealing other opinions, and label shared dependencies that may correlate mistakes. For each disagreement record claim, testable counterexample, evidence, decision owner and what would reverse the ruling. Do not count two models repeating one premise as independent verification.

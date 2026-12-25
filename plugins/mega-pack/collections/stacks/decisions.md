@@ -26,6 +26,8 @@ Match legal entity, service period, reference, unit, currency and applicable ter
 
 Example: 1,000 kWh at 0.10 plus a 20 kW peak at 4 per kW costs 180 before fixed fees and tax, not 100. Compare identical load shapes and terms, including minimums, indexation, renewal and cancellation costs. Show sensitivity to peak demand and flag assumptions the invoice cannot resolve. Return a variance table and next evidence request; do not pay, issue credits or accept an offer.
 
+Customer billing questions start from the payment processor's record, not the website copy. Trace each customer's sales, refunds and net amount with dates. Treat two charges as a duplicate only when amount, window and purchase intent match, and call a retried request a single charge. Compare the published plan with the entitlement code that grants seats and features, then classify each incident as a payment, entitlement or pricing-copy fault. Report recurring revenue from active subscriptions with refunds netted out and dated. Issue no refund and change no plan as part of the diagnosis.
+
 ## Read a forecast basket without conflating outcomes
 
 Transcribe each question's event definition, source of record, cutoff with zone, correction window, cancellation terms and observation time. Distinguish event time from settlement time. “Announced by Friday” and “effective by Friday” can disagree even for one policy. A quote is an observation under specific liquidity conditions, not a verified probability.

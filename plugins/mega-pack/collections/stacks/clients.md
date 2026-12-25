@@ -30,6 +30,10 @@ Give each draft a durable ID and monotonically increasing revision. Separate vie
 
 In Flutter cancel subscriptions and controllers on disposal, check mount and request identity after awaits and keep expensive work out of build. In React Native separate JS-thread stalls from native animation and recycle rows by stable IDs. Simulate offline edits, background, forced termination, corrupt snapshot and two saves finishing backwards. Never silently replace a newer local draft. Check large text, safe areas, contrast with transparency reduced and recognizable icon silhouettes at installed sizes; inspect real device output when available.
 
+For app icons, take the glyph from SF Symbols or an Iconify set and render it at the sizes the asset catalog needs (1x, 2x and 3x). Match the dimensions and colour of the existing icons in the project, write the result into the asset catalog as an image set, and confirm the project still builds. Do not drop loose PNGs into the bundle. Preview the glyph at installed sizes before accepting it.
+
+For Liquid Glass surfaces, apply the system glass effect to navigation and control layers only. Group nearby glass elements in one container so they blend and morph together, and use the platform's glass button styles rather than hand-drawn translucency. Let scroll edge effects handle content that passes under bars. In widgets, support accented rendering so the glass tints correctly. Avoid glass on content and stacked glass on glass, and check each screen with reduce transparency turned on.
+
 ## Keep simulation independent of rendering
 
 Identify the authoritative clock and unit. Run physics-dependent movement at fixed ticks, presentation interpolation at draw time and elapsed-time logic against the intended scaled or monotonic clock. Apply delta once. Give one node ownership of round state and emit changes to labels; do not count rendered frames as seconds. Disconnect scene-local listeners on exit and avoid mutating a shared resource for per-instance state.
