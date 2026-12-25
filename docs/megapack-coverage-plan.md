@@ -2,7 +2,7 @@
 
 **Goal:** Mega Pack becomes the one source of our own, improved versions of the skills and plugins it scanned. When it covers a source, that original is turned off and uninstalled.
 
-**This document only measures the gap and ranks the work.** Only batch 1, the Superpowers text, has been built since (Mega Pack 0.5.0), and no original is cleared for removal. [The scope doc](megapack-scope.md) lists what 0.4.0 took from ECC and three Anthropic plugins, and what it deferred.
+**This document measures the gap and ranks the work.** Batches built since then: Superpowers gaps (0.5.0), mattpocock (0.6.0), addyosmani (0.7.0), gstack (0.8.0), and the tools and vendor-CLI lists. The percentages below are the measurement made before those batches; no original is cleared for removal. [The scope doc](megapack-scope.md) lists what 0.4.0 took from ECC and three Anthropic plugins, and what it deferred.
 
 ## Summary
 
