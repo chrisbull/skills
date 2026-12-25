@@ -39,7 +39,7 @@ A session-start hook adds a one-line pointer to the skill to every session's con
 
 ### Frontend checks
 
-With Python 3 and a user-level `pixel-audit` skill (skillshare name or plain `pixel-audit` under Claude's skills directory), the first detected frontend edit adds a reminder. After the batch, invoke the skill and check the affected renders. A missed invocation can delay `Stop` or `SubagentStop` **once**. Further edits start another batch. This checks for a successful Skill event, not proof of a visual pass. No browser, second model or project command runs on save.
+With Python 3 and the `pixel-audit` skill from the Mega Pack plugin (or a user-level `pixel-audit` under Claude's skills directory), the first detected frontend edit adds a reminder. After the batch, invoke the skill and check the affected renders. A missed invocation can delay `Stop` or `SubagentStop` **once**. Further edits start another batch. This checks for a successful Skill event, not proof of a visual pass. No browser, second model or project command runs on save.
 
 The hook considers Write/Edit, patch headers and common literal shell writes. It recognizes HTML, stylesheets, JSX/TSX and React JS/TS by path or edit payload. Generated files and dependencies are excluded by convention. Ambiguous JS/TS, dynamic shell paths and unobserved tools can be missed; heuristics can also overmatch. The brief still requires a rendered check. Without the skill, use the local preview directly and report gaps.
 

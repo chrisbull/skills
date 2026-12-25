@@ -9,7 +9,7 @@ import shlex
 import sys
 import time
 
-SKILL = '_chrisbull__skills__engineering__pixel-audit'
+SKILL = 'mega-pack:pixel-audit'
 NOTICE = ('Frontend edits need a rendered check. After this batch, before finishing, call '
           f'the Skill tool with {SKILL} (or the listed pixel-audit equivalent). '
           'Inspect affected pages and states; report evidence and gaps. If unavailable, '
@@ -146,6 +146,8 @@ def handle(event):
         return
     config = Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home() / '.claude')
     installed = next((s for s in (SKILL, 'pixel-audit') if (config / 'skills' / s / 'SKILL.md').is_file()), None)
+    if not installed and any((config / 'plugins').glob('**/mega-pack*/skills/pixel-audit/SKILL.md')):
+        installed = SKILL
     dirty = False
     if kind == 'PostToolUse':
         if not installed:
@@ -157,7 +159,7 @@ def handle(event):
         if any(isinstance(d, dict) and (d.get('dryRun') or d.get('dry_run')) for d in (data, result)):
             return
         if tool == 'Skill':
-            if data.get('skill') not in (SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit'):
+            if data.get('skill') not in (SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit', '_chrisbull__skills__engineering__pixel-audit'):
                 return
         elif edited(tool, data, result, os.environ.get('CLAUDE_PROJECT_DIR') or event.get('cwd')):
             dirty = True

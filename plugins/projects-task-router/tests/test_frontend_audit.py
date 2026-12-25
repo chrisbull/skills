@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOKS = json.loads((ROOT / 'hooks/hooks.json').read_text())['hooks']
-SKILL = '_chrisbull__skills__engineering__pixel-audit'
+SKILL = 'mega-pack:pixel-audit'
 
 
 class FrontendAudit(unittest.TestCase):
@@ -156,7 +156,7 @@ class FrontendAudit(unittest.TestCase):
         self.assertFalse(self.fire(event='Stop'))
 
     def test_batch_lifecycle(self):
-        for name in [SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit']:
+        for name in [SKILL, 'pixel-audit', 'chrisbull-skills:pixel-audit', '_chrisbull__skills__engineering__pixel-audit']:
             self.assertTrue(self.edit())
             self.assertFalse(self.edit('site.css'))
             self.assertFalse(self.fire('Skill', {'skill': name}))
