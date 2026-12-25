@@ -1,3 +1,3 @@
 interface:
-  display_name: "Mega Pack: Evidence-based code review"
+  display_name: "MegaPack: Evidence-based code review"
   short_description: "Review diffs and triage reviewer feedback"

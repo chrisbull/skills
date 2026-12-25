@@ -245,7 +245,7 @@ async function reviewDiff({ base, dir, paths }, signal) {
 const TOOLS = [
   {
     name: 'playbook_search',
-    description: 'Find up to three bundled Mega Pack procedures for a topic. Returns ids for playbook_read.',
+    description: 'Find up to three bundled MegaPack procedures for a topic. Returns ids for playbook_read.',
     properties: {
       topic: { type: 'string', minLength: 1, maxLength: 8192, description: 'Plain topic words, such as "flaky tests".' },
       domain: { type: 'string', enum: DOMAINS, description: 'Only search this guide\'s procedures.' },
@@ -255,7 +255,7 @@ const TOOLS = [
   },
   {
     name: 'playbook_read',
-    description: 'Read one bundled Mega Pack procedure by its exact id.',
+    description: 'Read one bundled MegaPack procedure by its exact id.',
     properties: {
       id: { type: 'string', minLength: 1, maxLength: 200, description: 'An id from playbook_search, such as "superpowers:systematic-debugging".' },
     },
@@ -264,7 +264,7 @@ const TOOLS = [
   },
   {
     name: 'route',
-    description: 'Rank up to three Mega Pack guides for a task. Returns guide suffixes, such as "build" for megapack-build.',
+    description: 'Rank up to three MegaPack guides for a task. Returns guide suffixes, such as "build" for megapack-build.',
     properties: {
       objective: { type: 'string', minLength: 1, maxLength: 8192, description: 'The task in plain words.' },
       context: { type: 'string', minLength: 1, maxLength: 256, description: 'Short project hint, such as "ios". Nothing sensitive.' },

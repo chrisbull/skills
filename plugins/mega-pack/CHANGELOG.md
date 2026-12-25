@@ -1,14 +1,14 @@
-# Mega Pack changelog
+# MegaPack changelog
 
 ## 0.11.0 — Skill suggestions and session hints move in
 
-- Move the separate `skill-suggest` plugin into Mega Pack. Its two skills are now `skill-catalog-build` and `skill-catalog-tune`, invoked as `/mega-pack:skill-catalog-build` and `/mega-pack:skill-catalog-tune`. Its scripts moved to `skill-suggest/scripts/` and its prompt hook is registered in `hooks/hooks.json`. The hook is still on by default and behaves the same: one clear match suggests a skill, several close matches ask you to choose, and no match stays silent.
-- Move the separate `megapack-hooks` plugin into Mega Pack. Its SessionStart and Stop hooks are now in `hooks/hooks.json`, under the existing `MEGAPACK_HOOKS` switch (`start`, `stop` or `all`), so they are still off by default and print nothing when the switch is off. The script moved to `hooks/session/session.py`, and its tests run from `node --test plugins/mega-pack/tests/*.test.js`.
+- Move the separate `skill-suggest` plugin into MegaPack. Its two skills are now `skill-catalog-build` and `skill-catalog-tune`, invoked as `/mega-pack:skill-catalog-build` and `/mega-pack:skill-catalog-tune`. Its scripts moved to `skill-suggest/scripts/` and its prompt hook is registered in `hooks/hooks.json`. The hook is still on by default and behaves the same: one clear match suggests a skill, several close matches ask you to choose, and no match stays silent.
+- Move the separate `megapack-hooks` plugin into MegaPack. Its SessionStart and Stop hooks are now in `hooks/hooks.json`, under the existing `MEGAPACK_HOOKS` switch (`start`, `stop` or `all`), so they are still off by default and print nothing when the switch is off. The script moved to `hooks/session/session.py`, and its tests run from `node --test plugins/mega-pack/tests/*.test.js`.
 - Remove the `skill-suggest` and `megapack-hooks` plugins from the repo and the marketplace. If you installed them, uninstall them and install `mega-pack@chrisbull`.
-- Remove the Codex manifests and `hooks/codex-hooks.json` from `megapack-hooks`. Mega Pack has no Codex plugin, so the session hints are Claude Code only.
-- Remove the `--check` diagnostic from the session script. Mega Pack's doctor now checks its two session hook entries instead.
-- Mega Pack's guards still use only `MEGAPACK_GUARDS`. `MEGAPACK_HOOKS` never turns them on.
-- The Mega Pack README used to say it had no SessionStart hooks. That was wrong for the session hints, which are off unless you set `MEGAPACK_HOOKS`.
+- Remove the Codex manifests and `hooks/codex-hooks.json` from `megapack-hooks`. MegaPack has no Codex plugin, so the session hints are Claude Code only.
+- Remove the `--check` diagnostic from the session script. MegaPack's doctor now checks its two session hook entries instead.
+- MegaPack's guards still use only `MEGAPACK_GUARDS`. `MEGAPACK_HOOKS` never turns them on.
+- The MegaPack README used to say it had no SessionStart hooks. That was wrong for the session hints, which are off unless you set `MEGAPACK_HOOKS`.
 
 ## 0.10.0 — Chris's own skills
 

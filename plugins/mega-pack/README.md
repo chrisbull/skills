@@ -1,4 +1,4 @@
-# Mega Pack
+# MegaPack
 
 **Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints and the guards are off until you set their switches.
 
@@ -18,7 +18,7 @@ Pick the guide that owns the requested result. For example, diagnosing an incorr
 ## Who owns the work?
 
 1. Honor safety, project and required process rules, then explicit user choices and exclusions. A named workflow does not grant additional authority. Report-only means no edits, repairs, commits or new artifacts. Preserve read-only limits even if a QA or review workflow normally fixes findings.
-2. For a clear deliverable go directly to one Mega Pack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
+2. For a clear deliverable go directly to one MegaPack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
 3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `_chrisbull__plugins__projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
 4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
 
@@ -99,7 +99,7 @@ Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Uns
 - **Session hints and the Git check** run `/usr/bin/python3` with the standard library only. They read a small JSON event from the host, never save or echo it, never open transcripts or project code, and make no network calls. Output stays under 512 bytes.
 - Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. The guards need `MEGAPACK_GUARDS`.
 - Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks; ECC 2.2.3 for package-manager hints and bounded startup.
-- Mega Pack has no Codex manifest. The session hints are Claude Code only.
+- MegaPack has no Codex manifest. The session hints are Claude Code only.
 
 ## MCP server
 
@@ -152,7 +152,7 @@ The guides load without any extra tools, but some of the work they describe need
 
 ## Specialist gaps
 
-Only if the domain procedure leaves a **concrete gap**, name it and optionally consult one matching specialist router below. The Mega Pack domain remains the owner. On Claude call the Skill tool with that router's exact listed name (including any namespace); on Codex load the listed router directly. These are not required dependencies. No blanket second pass or recursive handoffs.
+Only if the domain procedure leaves a **concrete gap**, name it and optionally consult one matching specialist router below. The MegaPack domain remains the owner. On Claude call the Skill tool with that router's exact listed name (including any namespace); on Codex load the listed router directly. These are not required dependencies. No blanket second pass or recursive handoffs.
 
 | Missing detail | Optional router |
 |---|---|

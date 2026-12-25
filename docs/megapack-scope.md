@@ -1,8 +1,8 @@
-# Mega Pack as a self-contained Claude Code plugin: scope
+# MegaPack as a self-contained Claude Code plugin: scope
 
-**Status:** the [first pass](#first-pass) is built in Mega Pack 0.4.0, with two layout changes: the whole folder moved from `skills/mega-pack/` to `plugins/mega-pack/`, like every other standalone plugin, and the two new skills are in its `skills/` folder. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written, so its layout sections use the old path. Claude Code side only; Codex and the other harness folders are out of scope.
+**Status:** the [first pass](#first-pass) is built in MegaPack 0.4.0, with two layout changes: the whole folder moved from `skills/mega-pack/` to `plugins/mega-pack/`, like every other standalone plugin, and the two new skills are in its `skills/` folder. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written, so its layout sections use the old path. Claude Code side only; Codex and the other harness folders are out of scope.
 
-**Goal:** installing one plugin gives the Mega Pack guides plus the commands, agents and hooks people relied on in feature-dev, frontend-design, claude-md-management and ECC, with none of those four installed.
+**Goal:** installing one plugin gives the MegaPack guides plus the commands, agents and hooks people relied on in feature-dev, frontend-design, claude-md-management and ECC, with none of those four installed.
 
 **Sources**, pinned. Copy from Git at these commits, not from a locally synced copy (see [Risks](#risks)).
 

@@ -1,6 +1,6 @@
 [
   {
-    "query": "Which Mega Pack guides should I use to build a native client for our existing API?",
+    "query": "Which MegaPack guides should I use to build a native client for our existing API?",
     "should_trigger": true
   },
   {
@@ -20,7 +20,7 @@
     "should_trigger": true
   },
   {
-    "query": "Pick a minimal Mega Pack workflow for diagnosing slow SQL and rolling the fix out with Docker.",
+    "query": "Pick a minimal MegaPack workflow for diagnosing slow SQL and rolling the fix out with Docker.",
     "should_trigger": true
   },
   {
@@ -76,7 +76,7 @@
     "should_trigger": false
   },
   {
-    "query": "Run a read-only health check on the Mega Pack hooks.",
+    "query": "Run a read-only health check on the MegaPack hooks.",
     "should_trigger": false
   }
 ]

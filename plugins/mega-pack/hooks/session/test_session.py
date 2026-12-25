@@ -1,4 +1,4 @@
-"""Exercise the packaged SessionStart and Stop commands in Mega Pack's hooks.json with synthetic metadata."""
+"""Exercise the packaged SessionStart and Stop commands in MegaPack's hooks.json with synthetic metadata."""
 import json
 import os
 from pathlib import Path

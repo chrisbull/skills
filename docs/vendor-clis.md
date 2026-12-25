@@ -1,6 +1,6 @@
 # Vendor CLIs and services the originals use
 
-**Goal:** help decide which outside tools Mega Pack should include. "Include" means a guide may call the tool when it is already installed and says so when it is missing. It does not mean shipping the tool. Nothing here has been added to Mega Pack.
+**Goal:** help decide which outside tools MegaPack should include. "Include" means a guide may call the tool when it is already installed and says so when it is missing. It does not mean shipping the tool. Nothing here has been added to MegaPack.
 
 ## Recommendation
 
@@ -12,7 +12,7 @@
 
 **Originals** is the number of sources out of 74, then the number of skills in brackets. A source's shared files (README, hooks, commands, agents) count as one more "skill". Sorted by sources, then skills.
 
-| Tool | Install | Originals | What for | Account or key | Mega Pack guide |
+| Tool | Install | Originals | What for | Account or key | MegaPack guide |
 | --- | --- | ---: | --- | --- | --- |
 | Claude Code (`claude`) | `brew install --cask claude-code` | 24 (51) | Installing the plugin itself; headless runs, evals and worker sessions | yes | `megapack-agents`, `megapack-automation` |
 | Codex CLI (`codex`) | `brew install --cask codex` | 16 (34) | Second opinion on a diff or plan, model comparison; often only an install target | yes | `megapack-review`, `megapack-agents` |

@@ -1,6 +1,6 @@
 [
   {
-    "query": "Is my Mega Pack install healthy after the last sync? Do not modify any files.",
+    "query": "Is my MegaPack install healthy after the last sync? Do not modify any files.",
     "should_trigger": true
   },
   {
@@ -8,7 +8,7 @@
     "should_trigger": true
   },
   {
-    "query": "Preview a repair for the missing Mega Pack openai.yaml files.",
+    "query": "Preview a repair for the missing MegaPack openai.yaml files.",
     "should_trigger": true
   },
   {
@@ -16,15 +16,15 @@
     "should_trigger": true
   },
   {
-    "query": "Mega Pack suddenly sends iOS work to frontend. Check for trigger overlap and drift.",
+    "query": "MegaPack suddenly sends iOS work to frontend. Check for trigger overlap and drift.",
     "should_trigger": true
   },
   {
-    "query": "What is slowing down Mega Pack at startup? Give me evidence, not guesses.",
+    "query": "What is slowing down MegaPack at startup? Give me evidence, not guesses.",
     "should_trigger": true
   },
   {
-    "query": "Check whether the Mega Pack lifecycle adapter still has the right opt-in command.",
+    "query": "Check whether the MegaPack lifecycle adapter still has the right opt-in command.",
     "should_trigger": true
   },
   {
@@ -32,15 +32,15 @@
     "should_trigger": true
   },
   {
-    "query": "Can we disable any originals after the Mega Pack upgrade? Audit the evidence first.",
+    "query": "Can we disable any originals after the MegaPack upgrade? Audit the evidence first.",
     "should_trigger": true
   },
   {
-    "query": "Why are all the local specialist matches unavailable in Mega Pack now?",
+    "query": "Why are all the local specialist matches unavailable in MegaPack now?",
     "should_trigger": true
   },
   {
-    "query": "Which Mega Pack guides fit a backend migration and regression tests?",
+    "query": "Which MegaPack guides fit a backend migration and regression tests?",
     "should_trigger": false
   },
   {
@@ -60,7 +60,7 @@
     "should_trigger": false
   },
   {
-    "query": "Write a release announcement for Mega Pack 0.1.",
+    "query": "Write a release announcement for MegaPack 0.1.",
     "should_trigger": false
   },
   {

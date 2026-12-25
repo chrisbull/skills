@@ -14,7 +14,7 @@ spec.loader.exec_module(pack)
 UNTRIED = 'addyosmani'
 
 
-# Batch 1 of the coverage plan (Superpowers, Mega Pack 0.5.0) changed these sections without rerunning
+# Batch 1 of the coverage plan (Superpowers, MegaPack 0.5.0) changed these sections without rerunning
 # their model trials, by the owner's decision. The map marks each one "Unverified, text new".
 # After a rerun, remove the section here and its mark in the map.
 UNVERIFIED = {'brainstorming', 'diagnosing-superpowers', 'executing-plans', 'subagent-driven-development',

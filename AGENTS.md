@@ -1,20 +1,20 @@
 # Repo rules
 
-This repo holds my agent skills and ships them as Claude Code plugins under `plugins/`. My own skills are part of Mega Pack.
+This repo holds my agent skills and ships them as Claude Code plugins under `plugins/`. My own skills are part of MegaPack.
 
 ## Branches
 
 This repo has one long-lived branch, `main`. There is no `dev`.
 
 - Work on a `task/<short-name>` branch in its own git worktree, branched from `main`.
-- When checks pass (`scripts/check.sh`, plus `node --test` and the Python runtime tests for Mega Pack), merge into `main` and push `main`. Never force-push.
+- When checks pass (`scripts/check.sh`, plus `node --test` and the Python runtime tests for MegaPack), merge into `main` and push `main`. Never force-push.
 - Remove the worktree and its branch after merging.
 
 ## Standalone plugins
 
 Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be installed or enabled (for example in a Claude Project) without the others. There is no plugin at the repo root, and no root `skills/` folder.
 
-- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, `commands/<command-name>.md` for slash commands, `hooks/` (`hooks.json` and its scripts), `mcp/` for a bundled MCP server (registered inline in the manifest's `mcpServers`, not in a `.mcp.json`), and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), so its skill name matches the plugin folder and skillshare can link the whole plugin as one skill folder, which Claude Code loads as `<name>@skills-dir`. A plugin with several skills uses `skills/<skill-name>/SKILL.md`; Mega Pack's guides are the one exception (below). Each skill is a folder with a `SKILL.md` and an `agents/openai.yaml`.
+- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, `commands/<command-name>.md` for slash commands, `hooks/` (`hooks.json` and its scripts), `mcp/` for a bundled MCP server (registered inline in the manifest's `mcpServers`, not in a `.mcp.json`), and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), so its skill name matches the plugin folder and skillshare can link the whole plugin as one skill folder, which Claude Code loads as `<name>@skills-dir`. A plugin with several skills uses `skills/<skill-name>/SKILL.md`; MegaPack's guides are the one exception (below). Each skill is a folder with a `SKILL.md` and an `agents/openai.yaml`.
 - The manifest's `name` matches the folder. Its `skills` and `agents` arrays list every skill folder and agent file in the plugin.
 - Add the plugin to `.claude-plugin/marketplace.json` with `source: "./plugins/<plugin-name>"`, and list it under **Plugins** in the top-level `README.md`, linked to its `README.md`.
 - Each plugin keeps its own `version`; bump it when it changes behaviour.
@@ -31,10 +31,10 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 
 ## Adding or changing a skill
 
-1. Put a new skill in Mega Pack, at `plugins/mega-pack/skills/<skill-name>/SKILL.md`, unless it belongs to another plugin. The folder name must match the `name` in the frontmatter.
+1. Put a new skill in MegaPack, at `plugins/mega-pack/skills/<skill-name>/SKILL.md`, unless it belongs to another plugin. The folder name must match the `name` in the frontmatter.
 2. Add `agents/openai.yaml` beside it with `interface.display_name` and `interface.short_description`.
 3. Add the skill path to the `skills` array in that plugin's `.claude-plugin/plugin.json`, and list it in the plugin's `README.md`, with the name linked to its `SKILL.md`.
-4. For Mega Pack, record where the skill came from in `CREDITS.md`: a table row for each copied file, or the "Own work" line. Add my own skills to `OWN_SKILLS` in `tests/packaging.test.js`.
+4. For MegaPack, record where the skill came from in `CREDITS.md`: a table row for each copied file, or the "Own work" line. Add my own skills to `OWN_SKILLS` in `tests/packaging.test.js`.
 5. Run `scripts/check.sh`. It must pass before committing. After changing a script in `scripts/`, also run `node --test scripts/*.test.js`.
 
 ## Disabling a skill
@@ -48,7 +48,7 @@ scripts/skill-state.sh list                   # every skill with its state
 
 - The skill folder name goes in `.skillignore` at the repo root. skillshare reads that file: `skillshare sync` links the skill into no target, and `skillshare list` still shows it, marked disabled. It travels with the repo, so other machines pick it up on `skillshare pull`.
 - The script also drops the skill from the manifest that ships it, `plugins/<plugin-name>/.claude-plugin/plugin.json` (and puts it back on enable), so plugin installs don't load it either.
-- It refuses a skill in a plugin's `skills/` folder, because Claude Code loads that whole folder whatever the manifest says. That covers every Mega Pack skill in `skills/`, so only its guides can be disabled.
+- It refuses a skill in a plugin's `skills/` folder, because Claude Code loads that whole folder whatever the manifest says. That covers every MegaPack skill in `skills/`, so only its guides can be disabled.
 - Move its lines in the plugin's `README.md` under a Disabled heading by hand. `scripts/check.sh` fails until `plugin.json` and `.skillignore` agree.
 - Disabling a shipped skill changes the plugin, so bump that plugin's `version`.
 - This is for skills in this repo. Skills from other sources are turned off with `skillshare disable <name>` or a target `exclude` in skillshare's config.

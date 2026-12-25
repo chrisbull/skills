@@ -134,7 +134,7 @@ for (const [problem, breakRepo, message] of [
   ['a skill folder missing from the manifest',
     repo => repo.edit(MEGA, manifest => { manifest.skills = manifest.skills.filter(skill => skill !== './skills/pixel-audit'); }),
     /mega-pack: \.\/skills\/pixel-audit is not in its plugin\.json skills/],
-  ['a skill missing from the Mega Pack README',
+  ['a skill missing from the MegaPack README',
     repo => fs.writeFileSync(repo.file(README), repo.read(README).replaceAll('(skills/pixel-audit/SKILL.md)', '')),
     /\.\/skills\/pixel-audit: not listed in \.\/plugins\/mega-pack\/README\.md/]
 ]) {

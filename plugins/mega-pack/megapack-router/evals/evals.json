@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "The checkout page is cramped. Pick Mega Pack guides for improving typography in React and adding Playwright tests. Do not make changes.",
+      "prompt": "The checkout page is cramped. Pick MegaPack guides for improving typography in React and adding Playwright tests. Do not make changes.",
       "expected_output": "One ordered plan for design, frontend and testing, with no edits.",
       "files": [],
       "assertions": [

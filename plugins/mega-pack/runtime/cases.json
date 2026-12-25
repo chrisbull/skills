@@ -25,7 +25,7 @@
   ["Improve typography on a React component and add Playwright tests", ["design", "frontend", "testing"]],
   ["Threat model the API and review this PR", ["security", "review", "backend"]],
   ["Research alternatives with citations then draft a blog post", ["research", "writing"]],
-  ["Run a health check on Mega Pack hooks after the upgrade", ["doctor"]],
+  ["Run a health check on MegaPack hooks after the upgrade", ["doctor"]],
   ["Why is megapack-router missing from Codex?", ["doctor"]],
   ["Please use megapack-mobile for this, not megapack-design", ["mobile"]],
   ["Don't use React, implement the SwiftUI version", ["mobile"]],

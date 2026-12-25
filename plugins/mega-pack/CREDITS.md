@@ -1,6 +1,6 @@
 # Credits
 
-Most of Mega Pack is original. The files below are copied or adapted from three projects, pinned to one commit each. Changed Markdown files say so in their frontmatter, and changed scripts say so in their header comment.
+Most of MegaPack is original. The files below are copied or adapted from three projects, pinned to one commit each. Changed Markdown files say so in their frontmatter, and changed scripts say so in their header comment.
 
 | Source | Version | Commit | Licence |
 | --- | --- | --- | --- |

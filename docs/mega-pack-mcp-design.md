@@ -1,12 +1,12 @@
-# Mega Pack's own MCP server: design
+# MegaPack's own MCP server: design
 
-**Status:** built, and shipped in Mega Pack 0.9.0. The live check in step 5 is still to do. The rest of this page is the design as written before the build, corrected where the build differed. A throwaway prototype checked the claims marked **P**, then was deleted.
+**Status:** built, and shipped in MegaPack 0.9.0. The live check in step 5 is still to do. The rest of this page is the design as written before the build, corrected where the build differed. A throwaway prototype checked the claims marked **P**, then was deleted.
 
-**Goal:** Mega Pack ships its own small MCP server and never depends on one from oh-my-claudecode (OMC), ECC, gstack or Superpowers.
+**Goal:** MegaPack ships its own small MCP server and never depends on one from oh-my-claudecode (OMC), ECC, gstack or Superpowers.
 
 ## Summary
 
-- **Mega Pack already depends on none of them.** No guide, command or agent calls an MCP tool. All 24 guides run a bundled Python script, `runtime/pack.py`, through Bash.
+- **MegaPack already depends on none of them.** No guide, command or agent calls an MCP tool. All 24 guides run a bundled Python script, `runtime/pack.py`, through Bash.
 - **So this server adds convenience, not independence.** It gives agents without Bash a way to read a diff and look up procedures, and replaces a Python command with one narrow permission.
 - **Version one has four read-only tools:** `playbook_search`, `playbook_read`, `route` and `review_diff`. OMC's server has 50.
 - **No packages, no network, no writes.** Node built-ins only, over stdio.
@@ -16,7 +16,7 @@
 
 From the MCP settings, plugin manifests and server code in the installed copies (OMC 5.8.6 and 5.8.10, ECC 2.2.3). The tool lists of `t`, `team`, `context-mode` and `antislop-contrast` come from starting each server in an empty folder. "Calls it" means one of our guides, commands or agents does.
 
-| Server | From | Tools | Needs | Mega Pack calls it |
+| Server | From | Tools | Needs | MegaPack calls it |
 | --- | --- | --- | --- | --- |
 | `t` | OMC | 50, listed below | Node, plus `ast-grep`, language servers and Python for some tools; writes to `.omc/` | No |
 | `team` | OMC, retired | 4. Three only say to use the `omc` command; the fourth cleans up | Node, `omc` command | No |

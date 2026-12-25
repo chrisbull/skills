@@ -6,7 +6,7 @@ description: Use when the user explicitly asks to find, compare or recommend age
 
 # Skill Finder
 
-Discovery is read-only. An unfamiliar API, a recurring task or “how do I do X?” is not a request for skills. Use the matching domain guide instead. For Mega Pack guide selection, call the Skill tool with `megapack-router` if available.
+Discovery is read-only. An unfamiliar API, a recurring task or “how do I do X?” is not a request for skills. Use the matching domain guide instead. For MegaPack guide selection, call the Skill tool with `megapack-router` if available.
 
 ## Find a match
 

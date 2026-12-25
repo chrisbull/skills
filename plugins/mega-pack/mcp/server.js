@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-// Mega Pack's MCP server: newline-delimited JSON-RPC over stdio, with no packages.
+// MegaPack's MCP server: newline-delimited JSON-RPC over stdio, with no packages.
 // Speaks the current protocol (a version in every request) and the older `initialize` handshake.
 
 const { version } = require('../.claude-plugin/plugin.json');
@@ -15,7 +15,7 @@ const CACHE = { ttlMs: 60 * 60 * 1000, cacheScope: 'public' };
 const META = 'io.modelcontextprotocol/';
 const SERVER = { name: 'mega-pack', version };
 const CAPABILITIES = { tools: {} };
-const INSTRUCTIONS = 'Read-only Mega Pack helpers. playbook_search then playbook_read finds a bundled procedure, '
+const INSTRUCTIONS = 'Read-only MegaPack helpers. playbook_search then playbook_read finds a bundled procedure, '
   + 'route picks the guides for a task, and review_diff reads the changes on a branch without a shell.';
 
 const PARSE_ERROR = -32700;

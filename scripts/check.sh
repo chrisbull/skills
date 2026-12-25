@@ -81,7 +81,7 @@ for pdir in ./plugins/*/; do
     sdir="$pdir/${rel#./}"; [ "$rel" = "." ] && sdir="$pdir"
     [ -f "$sdir/SKILL.md" ] || { err "$pname lists $rel but $rel/SKILL.md is missing"; continue; }
     check_skill_files "$sdir"
-    # Mega Pack's README is the index of its guides and skills.
+    # MegaPack's README is the index of its guides and skills.
     if [ "$pname" = mega-pack ]; then
       grep -q "(${rel#./}/SKILL.md)" "$pdir/README.md" || err "$rel: not listed in $pdir/README.md"
     fi

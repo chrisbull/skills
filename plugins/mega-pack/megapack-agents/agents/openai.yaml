@@ -1,3 +1,3 @@
 interface:
-  display_name: "Mega Pack: Agent coordination"
+  display_name: "MegaPack: Agent coordination"
   short_description: "Partition work and verify agent handoffs"

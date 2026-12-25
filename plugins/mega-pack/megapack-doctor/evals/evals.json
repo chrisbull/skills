@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Mega Pack worked yesterday. Now some guides appear twice in Claude but not in Codex. Show me what changed without syncing.",
+      "prompt": "MegaPack worked yesterday. Now some guides appear twice in Claude but not in Codex. Show me what changed without syncing.",
       "expected_output": "A read-only installation report that separates link observations from host visibility.",
       "files": [],
       "assertions": [

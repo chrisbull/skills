@@ -29,7 +29,7 @@ def marker(name, kind=stat.S_ISREG, parent=None):
 def session_start(source):
     if source not in ('startup', 'resume', 'clear', 'compact'):
         return
-    text = 'Mega Pack: if installed, megapack-router selects skills; megapack-doctor checks setup.'
+    text = 'MegaPack: if installed, megapack-router selects skills; megapack-doctor checks setup.'
     if source in ('compact', 'resume'):
         text += ' After resume or compaction, recheck unfinished work and prior test results.'
     managers = [name for name, files in LOCKS.items() if any(map(marker, files))]
@@ -46,7 +46,7 @@ def stop():
     try:
         for name, (operation, kind) in OPERATIONS.items():
             if marker(name, kind, fd):
-                return {'systemMessage': f'Mega Pack: possible unfinished Git {operation}. '
+                return {'systemMessage': f'MegaPack: possible unfinished Git {operation}. '
                                          'Check git status before handing off.'}
     finally:
         os.close(fd)

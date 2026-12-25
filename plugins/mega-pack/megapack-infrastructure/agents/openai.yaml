@@ -1,3 +1,3 @@
 interface:
-  display_name: "Mega Pack: Release and operations"
+  display_name: "MegaPack: Release and operations"
   short_description: "Diagnose incidents and gate safe rollouts"

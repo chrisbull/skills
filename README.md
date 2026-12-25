@@ -18,7 +18,7 @@ No framework owns your process. Every skill is one folder you can read in a few 
 
 ## Install in 30 seconds
 
-Pick one route per agent. Installing two routes gives you every skill twice: on Claude Code, use the [Mega Pack](./plugins/mega-pack/README.md) plugin or its Skillshare links, not both.
+Pick one route per agent. Installing two routes gives you every skill twice: on Claude Code, use the [MegaPack](./plugins/mega-pack/README.md) plugin or its Skillshare links, not both.
 
 <details open>
 <summary><strong>Claude Code</strong></summary>
@@ -97,7 +97,7 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents, a skill catalog with a prompt hook, opt-in session hints and opt-in guards. It also holds my own ten skills, including the two skill-catalog skills; skill-suggest and the session hints used to be separate plugins. The [Mega Pack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
+[MegaPack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents, a skill catalog with a prompt hook, opt-in session hints and opt-in guards. It also holds my own ten skills, including the two skill-catalog skills; skill-suggest and the session hints used to be separate plugins. The [MegaPack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
 
 ### Plugins
 
@@ -112,4 +112,4 @@ House rules for humans and agents live in [AGENTS.md](./AGENTS.md). Run `scripts
 
 ## License
 
-[MIT](./LICENSE). Take what's useful. Mega Pack also includes files from other projects under Apache-2.0 and MIT, listed in its [credits](./plugins/mega-pack/CREDITS.md).
+[MIT](./LICENSE). Take what's useful. MegaPack also includes files from other projects under Apache-2.0 and MIT, listed in its [credits](./plugins/mega-pack/CREDITS.md).

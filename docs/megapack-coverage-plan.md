@@ -1,6 +1,6 @@
-# Mega Pack coverage plan
+# MegaPack coverage plan
 
-**Goal:** Mega Pack becomes the one source of our own, improved versions of the skills and plugins it scanned. When it covers a source, that original is turned off and uninstalled.
+**Goal:** MegaPack becomes the one source of our own, improved versions of the skills and plugins it scanned. When it covers a source, that original is turned off and uninstalled.
 
 **This document measures the gap and ranks the work.** Batches built since then: Superpowers gaps (0.5.0), mattpocock (0.6.0), addyosmani (0.7.0), gstack (0.8.0), and the tools and vendor-CLI lists. The percentages below are the measurement made before those batches; no original is cleared for removal. [The scope doc](megapack-scope.md) lists what 0.4.0 took from ECC and three Anthropic plugins, and what it deferred.
 
@@ -26,7 +26,7 @@
 
 - The snapshot matches the [reference run](../plugins/mega-pack/catalog/README.md#reference-run-aggregates-only): 2,060 rows, 19,239,387 bytes, 476 translations, 228 adapters, 137 mixed.
 - "Skills" below means different names among primary rows. The column adds up to 1,011, not 986, because some names appear in more than one source.
-- Coverage levels are about content, not proof. No live session has compared Mega Pack with any original, so even "full" means "the map says so".
+- Coverage levels are about content, not proof. No live session has compared MegaPack with any original, so even "full" means "the map says so".
 
 ## Every origin
 
@@ -151,7 +151,7 @@ Shorter is not worse by itself: in the [paired trials](../plugins/mega-pack/benc
 
 ## Top 5 in detail
 
-**P** is portable with small edits. **R** needs a rewrite. **D** cannot be done without a dependency Mega Pack does not have.
+**P** is portable with small edits. **R** needs a rewrite. **D** cannot be done without a dependency MegaPack does not have.
 
 ### 1. Superpowers
 
@@ -267,7 +267,7 @@ The [scope doc](megapack-scope.md#deferred) gives a reason for every deferred it
 
 ## Not verified
 
-- Behaviour. No original was run, and no Mega Pack part was compared with one live.
+- Behaviour. No original was run, and no MegaPack part was compared with one live.
 - Overlap counts for sources without a map. They come from names, descriptions and section titles, not a full read.
 - Usage on Codex, Cursor and Hermes, and of typed commands.
 - Licences beyond the files and notes found in each copy.

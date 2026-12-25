@@ -1,6 +1,6 @@
 ---
 name: megapack-doctor
-description: Use when diagnosing Mega Pack health, missing guides, wrong triggers, drift or hook issues.
+description: Use when diagnosing MegaPack health, missing guides, wrong triggers, drift or hook issues.
 ---
 
 # Diagnose before changing anything

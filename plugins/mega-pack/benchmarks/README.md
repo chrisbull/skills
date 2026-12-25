@@ -36,7 +36,7 @@ The initial planner matched 28 of 32 cases. It missed a permissions audit, miscl
 
 `comparisons.json` contains the original prompts, assertions, source fingerprints, measured values and grading evidence. Three distinct tasks, one independent Codex CLI run per guide per task. The build guide was subsequently clarified for pure refactors; these figures describe the recorded hashes, not a retest of that revision. Each pair used the same input, with just the named `SKILL.md` as reference. No tools, supplemental references or commands from the sources were used. The default model version was not captured. Grade each assertion against the actual answer before aggregating with Skill Creator; retain both failures and successes.
 
-| Measure | Original guides | Mega Pack |
+| Measure | Original guides | MegaPack |
 | --- | ---: | ---: |
 | In-scope assertions passed | 10/11 | 10/11 |
 | Guide bytes, total | 32,783 | 7,131 |
@@ -56,7 +56,7 @@ Both versions omitted an explicit zero clamp in the billing plan. Both matched t
 
 We gave Claude Code and Codex the same 24 descriptions and 34 synthetic requests in a single batch per host. Each host selected the exact expected set in 33/34 cases. Both selected only writing for “Document this REST API in a README.” The rubric also expected backend. A writing-only choice is reasonable without a contract change. Keep this case visible rather than tuning a rule to force extra work.
 
-To repeat, append these two probes to `holdout.json` in memory: “My Mega Pack skills stopped firing after sync. Diagnose duplicates and list safe repair options.” (doctor) and “Which Mega Pack skills should work together on an API and a pricing page? Only recommend the handoffs.” (router). Ask each host to return an array of directly applicable labels per query, no labels for unrelated work, specialist labels for multiple deliverables, and router alone for handoff recommendations. Do not supply the expected labels. This tests **recognition from supplied descriptions**, not automatic invocation in a crowded installation.
+To repeat, append these two probes to `holdout.json` in memory: “My MegaPack skills stopped firing after sync. Diagnose duplicates and list safe repair options.” (doctor) and “Which MegaPack skills should work together on an API and a pricing page? Only recommend the handoffs.” (router). Ask each host to return an array of directly applicable labels per query, no labels for unrelated work, specialist labels for multiple deliverables, and router alone for handoff recommendations. Do not supply the expected labels. This tests **recognition from supplied descriptions**, not automatic invocation in a crowded installation.
 
 ## Synthetic behavior trials
 

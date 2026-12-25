@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local Mega Pack planner and diagnostics. No installers, subprocesses or network."""
+"""Local MegaPack planner and diagnostics. No installers, subprocesses or network."""
 import argparse
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -804,7 +804,7 @@ def allowed_reference(parts):
 def create_metadata(name, manual):
     """Only create missing metadata under the exact skill. No replace, chmod, or unlink."""
     label = name[9:].title()
-    body = f'interface:\n  display_name: "Mega Pack {label}"\n  short_description: "Use the Mega Pack {label.lower()} guide"\n'
+    body = f'interface:\n  display_name: "MegaPack {label}"\n  short_description: "Use the MegaPack {label.lower()} guide"\n'
     if manual:
         body += 'policy:\n  allow_implicit_invocation: false\n'
     with directory(BASE, [name]) as parent:
