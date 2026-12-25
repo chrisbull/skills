@@ -1,5 +1,9 @@
 # Mega Pack changelog
 
+## Unreleased
+
+- `playbook` now finds a Taste section by the original skill's own name, such as `design-taste-frontend`, `taste-mascot` or `taste-style-index`. Results for other searches are unchanged.
+
 ## 0.5.0 — Superpowers gaps
 
 - Extend the six Superpowers sections that still sent readers to the original for a script or template. All text is our own, and there are no new skills, scripts or hooks.

@@ -52,6 +52,17 @@ class Release(unittest.TestCase):
                 ids = [i['id'] for i in pack.playbook(query, domain)['matches']]
                 self.assertEqual(ids[:1], [alias])
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_taste_skill_names_find_their_own_section(self, _):
+        names = {'design-taste-frontend': 'taste-skill', 'taste-illustrate': 'illustrate', 'taste-mascot': 'mascot'}
+        names.update({'taste-style-' + n: n for n in (
+            'index', 'type', 'print', 'photographic', 'space', 'objects', 'character', 'workspace',
+            'operations', 'signal')})
+        for query, name in names.items():
+            with self.subTest(query=query):
+                ids = [i['id'] for i in pack.playbook(query, 'design')['matches']]
+                self.assertEqual(ids[:1], ['taste:' + name])
+
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))

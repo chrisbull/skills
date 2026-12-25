@@ -224,15 +224,27 @@ def sections(path):
 
 
 # Common requests whose vocabulary is absent from the original folder names.
+# A hyphenated hint is a skill's own full name and matches only as a whole.
 HINTS = {
     'superpowers:systematic-debugging': 'debug bug troubleshooting isolate',
     'superpowers:test-driven-development': 'tdd red green refactor',
     'superpowers:using-git-worktrees': 'worktree checkout isolation',
     'superpowers:writing-plans': 'implementation plan',
     'taste:brand-mark': 'branding logo wordmark favicon',
-    'taste:type': 'typography lettering font',
+    'taste:type': 'typography lettering font taste-style-type',
     'taste:data-picture': 'chart graph quantitative',
-    'taste:workspace': 'dashboard editor',
+    'taste:workspace': 'dashboard editor taste-style-workspace',
+    'taste:taste-skill': 'design-taste-frontend',
+    'taste:illustrate': 'taste-illustrate',
+    'taste:mascot': 'taste-mascot',
+    'taste:index': 'taste-style-index',
+    'taste:print': 'taste-style-print',
+    'taste:photographic': 'taste-style-photographic',
+    'taste:space': 'taste-style-space',
+    'taste:objects': 'taste-style-objects',
+    'taste:character': 'taste-style-character',
+    'taste:operations': 'taste-style-operations',
+    'taste:signal': 'taste-style-signal',
     'gstack:qa-only': 'read only report audit',
     'gstack:plan-eng-review': 'engineering plan',
     'gstack:qa.severity': 'triage priority taxonomy',
@@ -307,10 +319,11 @@ def playbook(text, domain=None, show=False):
                 if domain and item['domain'] != domain:
                     continue
                 key = normal(item['id'].partition(':')[2])
-                terms = (key + ' ' + normal(item['heading']) + ' ' + HINTS.get(item['id'], ''))
+                hints = HINTS.get(item['id'], '')
+                terms = (key + ' ' + normal(item['heading']) + ' ' + hints)
                 matches = words.intersection(terms.split())
                 if named or matches:
-                    ranked.append((key == query, len(matches), item))
+                    ranked.append((key == query or ('-' in text and text in hints.split()), len(matches), item))
         seen = set()
         for _, _, item in sorted(ranked, key=lambda r: r[:2], reverse=True):
             section = (item['path'], item['heading'])
