@@ -8,12 +8,12 @@ disable-model-invocation: true
 
 skill-suggest suggests skills from a catalog of rich descriptions in `~/.config/skill-catalog/catalog/*.toml` (or `$SKILL_CATALOG_DIR`), one file per source: `skillshare.toml`, `ecc.toml`, `omc.toml`, `plugins.toml` and optionally `builtin.toml`. The generator reads the installed skills and writes those files.
 
-The scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/`. If that variable is empty, use the `scripts/` folder two levels above this `SKILL.md`.
+The scripts are in `${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/`. If that variable is empty, use the `skill-suggest/scripts/` folder two levels above this `SKILL.md`.
 
 ## Run it
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/generate.py"
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/generate.py"
 ```
 
 New skills, and skills whose file changed, get their descriptions drafted by Haiku through the Claude Code CLI (`claude -p --model haiku`), several skills per call.
@@ -36,5 +36,5 @@ Flags:
 
 1. Review the diff in the catalog repo: `git -C ~/.config/skill-catalog diff`.
 2. Commit what you want to keep: `git -C ~/.config/skill-catalog commit -am "Refresh catalog"`.
-3. Check the entries are valid: `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/build_index.py"`. It prints a warning for each bad entry. The hook also rebuilds `index.json` by itself when a catalog file changes.
-4. Try a few prompts: `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --test "<prompt>"`.
+3. Check the entries are valid: `python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/build_index.py"`. It prints a warning for each bad entry. The hook also rebuilds `index.json` by itself when a catalog file changes.
+4. Try a few prompts: `python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --test "<prompt>"`.

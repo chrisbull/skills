@@ -97,16 +97,14 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents and opt-in guards. It also holds my own eight skills, which used to be a separate plugin. The [Mega Pack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
+[Mega Pack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents, a skill catalog with a prompt hook, opt-in session hints and opt-in guards. It also holds my own ten skills, including the two skill-catalog skills; skill-suggest and the session hints used to be separate plugins. The [Mega Pack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
 
 ### Plugins
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, 2 guards that are off by default, and 8 skills of my own. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
+- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, a skill-suggest prompt hook that is on by default, 2 session hints and 2 guards that are off by default, and 10 skills of my own. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
-- **[skill-suggest](./plugins/skill-suggest/README.md)**: Make hidden skills discoverable. A prompt hook checks each request against a tunable skill catalog, tells Claude to use the one that fits, or asks you to pick when several do.
-- **[megapack-hooks](./plugins/megapack-hooks/README.md)**: Opt in to package manager hints at session start and unfinished Git operation warnings at turn end in Claude Code or Codex.
 
 ## Contributing
 

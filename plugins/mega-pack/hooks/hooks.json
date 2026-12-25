@@ -21,6 +21,39 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skill-suggest/hooks/suggest.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) ;; *) exit 0 ;; esac; case \"$MEGAPACK_HOOKS\" in all|start) /usr/bin/python3 -ISB \"$CLAUDE_PLUGIN_ROOT/hooks/session/session.py\" SessionStart 2>/dev/null || : ;; esac",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$CLAUDE_PLUGIN_ROOT\" in /*) ;; *) exit 0 ;; esac; case \"$MEGAPACK_HOOKS\" in all|stop) /usr/bin/python3 -ISB \"$CLAUDE_PLUGIN_ROOT/hooks/session/session.py\" Stop 2>/dev/null || : ;; esac",
+            "timeout": 2
+          }
+        ]
+      }
     ]
   }
 }

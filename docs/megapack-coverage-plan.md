@@ -161,7 +161,7 @@ Shorter is not worse by itself: in the [paired trials](../plugins/mega-pack/benc
 | --- | --- | --- |
 | Commands | None upstream | |
 | Agents | None packaged. Implementer, task reviewer and re-review prompts sit inside `subagent-driven-development` | P |
-| Hooks | One SessionStart hook that loads the skill rules | R: `megapack-hooks` already prints a start hint; don't add a second |
+| Hooks | One SessionStart hook that loads the skill rules | R: the session hints (`MEGAPACK_HOOKS`) already print a start hint; don't add a second |
 | Scripts | `task-start` and `task-done` (progress), `task-brief`, `review-package`, `sdd-workspace`, `sdd-repo` | P: shell and Git only |
 | Scripts | `find-polluter.sh` and a typed waiting example | P |
 | Scripts | Visual companion for `brainstorming`: local web server, page template, answer capture | P: Node built-ins only, but it opens a port and needs its own review |

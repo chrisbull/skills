@@ -1,8 +1,8 @@
 # Mega Pack
 
-**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. Session hooks are a separate plugin, and the guards here are off by default.
+**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints and the guards are off until you set their switches.
 
-[Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Optional hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
+[Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
 ## Install as a Claude Code plugin
 
@@ -11,7 +11,7 @@
 /plugin install mega-pack@chrisbull
 ```
 
-This gives you the 24 guides plus the commands, agents, skills, guards and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, guards or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
+This gives you the 24 guides plus the commands, agents, skills, hooks, guards and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, hooks, guards or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
 
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
@@ -85,7 +85,21 @@ Only in the plugin, and **off by default**. They need Node 18+.
 | `config` | Edits to an existing config or ignore file on [this list](OPERATIONS.md#protected-config-files), which covers 16 linters and formatters. Creating a new one is allowed |
 | `all` | Both |
 
-Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the hints in [megapack-hooks](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md). Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
+Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the [session hints](#hooks) and never the guards. Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
+
+## Hooks
+
+| Hook | Switch | Default | What it does |
+| --- | --- | --- | --- |
+| **skill-suggest** (every prompt) | None. `SKILL_SUGGEST=off` in the environment, or a `.skill-suggest-off` file in a project folder, turns it off | **On** | Checks each prompt against your skill catalog. One clear match: Claude is told to use that skill. Several close matches: Claude asks you which to use. No match: silent. Prints one line, `💡 skill-suggest: <names>`. |
+| **Session hints** (session start) | `MEGAPACK_HOOKS=start` or `all` | Off | Adds a short hint to run megapack-router or megapack-doctor. Reports npm, pnpm, Yarn or Bun lockfiles in the launch folder and flags several managers. On resume or compact, reminds the agent to recheck unfinished work and test results. |
+| **Unfinished Git work** (turn end) | `MEGAPACK_HOOKS=stop` or `all` | Off | Normally prints nothing. Warns when a merge, rebase, `am`, cherry-pick or revert is still in progress. Checks only Git's marker files, never your code. Never blocks a stop. |
+
+- **skill-suggest** needs Python 3.11 or newer; without it the hook stays silent. Build the catalog with `/mega-pack:skill-catalog-build`, and tune it with `/mega-pack:skill-catalog-tune`. The catalog lives in `~/.config/skill-catalog/`, not in this plugin. Its scripts are in `skill-suggest/scripts/`.
+- **Session hints and the Git check** run `/usr/bin/python3` with the standard library only. They read a small JSON event from the host, never save or echo it, never open transcripts or project code, and make no network calls. Output stays under 512 bytes.
+- Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. The guards need `MEGAPACK_GUARDS`.
+- Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks; ECC 2.2.3 for package-manager hints and bounded startup.
+- Mega Pack has no Codex manifest. The session hints are Claude Code only.
 
 ## MCP server
 
@@ -210,6 +224,8 @@ These come from Anthropic's plugins, not from the guides. See [credits](CREDITS.
 ## User-invoked
 
 - [crawl4ai-setup](skills/crawl4ai-setup/SKILL.md) — run a local Crawl4AI Docker server and connect it to Claude Code over MCP. Type `/mega-pack:crawl4ai-setup`.
+- [skill-catalog-build](skills/skill-catalog-build/SKILL.md) — generate or refresh the skill-suggest catalog from the installed skills; locked entries are kept. Type `/mega-pack:skill-catalog-build`.
+- [skill-catalog-tune](skills/skill-catalog-tune/SKILL.md) — see what skill-suggest suggests, test prompts, fix catalog entries and move the thresholds. Type `/mega-pack:skill-catalog-tune`.
 
 ## Reading and checking a guide
 

@@ -138,7 +138,7 @@ Add one entry to `.claude-plugin/marketplace.json`: `mega-pack`, source `./skill
 | `marketing-campaign` | Plans a campaign and its copy | Web tools, `marketing-agent` | Yes | Not core; the business and writing guides cover it. |
 | `security-scan` | Scans agent settings and hooks | `npx ecc-agentshield` | No | Downloads and runs an outside package. |
 | `token-card` | Commits a usage card to the repo | Session logs, its skill's script | No | Publishes private usage figures. |
-| `setup-pm` | Saves a preferred package manager | Script, `CLAUDE_PACKAGE_MANAGER` | With edits | `megapack-hooks` already gives the hint. |
+| `setup-pm` | Saves a preferred package manager | Script, `CLAUDE_PACKAGE_MANAGER` | With edits | the session hints already give it. |
 | `auto-update`, `ecc-guide`, `skill-host-compat` | Maintain ECC itself | ECC repo scripts | No | No use without ECC. |
 | `jira` | Reads and updates tickets | `JIRA_*` secrets or MCP | No | Already excluded by the map. |
 

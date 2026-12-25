@@ -68,62 +68,17 @@ def handle(event):
         return stop()
 
 
-def bundled(path):
-    # Diagnostics read only small, fixed files in this installation, never host settings.
-    root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-    folder, name = path.split('/')
-    parent = os.open(os.path.join(root, folder), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
-        with os.fdopen(fd, 'rb') as stream:
-            if not stat.S_ISREG(os.fstat(fd).st_mode):
-                raise ValueError
-            raw = stream.read(8193)
-    finally:
-        os.close(parent)
-    if len(raw) > 8192:
-        raise ValueError
-    return json.loads(raw.decode('utf-8'))
-
-
-def check(host):
-    adapters = {'claude': ('hooks/hooks.json', 'CLAUDE_PLUGIN_ROOT'),
-                'codex': ('hooks/codex-hooks.json', 'PLUGIN_ROOT')}
-    path, variable = adapters[host]
-    manifest = bundled(f'.{host}-plugin/plugin.json')
-    if manifest['name'] != 'megapack-hooks' or (host == 'codex' and manifest['hooks'] != './' + path):
-        raise ValueError
-    expected = {}
-    for event, mode in [('SessionStart', 'start'), ('Stop', 'stop')]:
-        cmd = (f'case "${variable}" in /*) ;; *) exit 0 ;; esac; case "$MEGAPACK_HOOKS" in all|{mode}) '
-               f'/usr/bin/python3 -ISB "${variable}/hooks/session.py" {event} 2>/dev/null || : ;; esac')
-        expected[event] = [{'hooks': [{'type': 'command', 'command': cmd, 'timeout': 2}]}]
-    if bundled(path) != {'hooks': expected}:
-        raise ValueError
-    if sys.platform not in ('darwin', 'linux') or sys.version_info < (3, 9) or not os.access('/usr/bin/python3', os.X_OK):
-        raise OSError
-    return {'platform': host, 'runtime': 'ok', 'adapter': 'ok',
-            'enabled_in_shell': os.environ.get('MEGAPACK_HOOKS') in ('all', 'start', 'stop')}
-
-
 def timeout(*_):
     raise TimeoutError
 
 
 if __name__ == '__main__':
-    diagnostic = sys.argv[1:2] == ['--check']
     try:
         signal.signal(signal.SIGALRM, timeout)
         signal.setitimer(signal.ITIMER_REAL, 0.5)
-        if diagnostic:
-            result = check(sys.argv[2])
-        elif sys.argv[1:] in (['SessionStart'], ['Stop']):
+        if sys.argv[1:] in (['SessionStart'], ['Stop']):
             result = handle(sys.argv[1])
-        else:
-            result = None
-        if result:
-            print(json.dumps(result))
+            if result:
+                print(json.dumps(result))
     except (AttributeError, IndexError, KeyError, OSError, RecursionError, TypeError, ValueError):
-        if diagnostic:
-            print('Check host (claude/codex), /usr/bin/python3 3.9+ and bundled adapter files.', file=sys.stderr)
-            sys.exit(1)
+        pass

@@ -52,7 +52,6 @@ function copyRepo(t) {
 
 const MEGA = 'plugins/mega-pack/.claude-plugin/plugin.json';
 const ROUTER = 'plugins/projects-task-router/.claude-plugin/plugin.json';
-const SUGGEST = 'plugins/skill-suggest/.claude-plugin/plugin.json';
 const README = 'plugins/mega-pack/README.md';
 const MARKET = '.claude-plugin/marketplace.json';
 const ignored = repo => repo.read('.skillignore').split('\n').filter(line => line && !line.startsWith('#'));
@@ -63,7 +62,7 @@ for (const [name, manifest, listed] of [
 ]) {
   test(`disable and enable ${name} edit only the manifest that lists it`, t => {
     const repo = copyRepo(t);
-    const files = ['.skillignore', MEGA, ROUTER, SUGGEST];
+    const files = ['.skillignore', MEGA, ROUTER];
     const before = files.map(repo.read);
 
     assert.strictEqual(repo.state('disable', name).status, 0);
@@ -83,7 +82,7 @@ for (const [name, manifest, listed] of [
 for (const name of ['skill-catalog-tune', 'frontend-design', 'pixel-audit']) {
   test(`disable refuses ${name}, which its plugin loads anyway`, t => {
     const repo = copyRepo(t);
-    const files = ['.skillignore', MEGA, SUGGEST];
+    const files = ['.skillignore', MEGA];
     const before = files.map(repo.read);
     const result = repo.state('disable', name);
     assert.strictEqual(result.status, 1);
@@ -118,8 +117,8 @@ for (const [problem, breakRepo, message] of [
     repo => fs.mkdirSync(repo.file('plugins/half-done')),
     /half-done: missing \.claude-plugin\/plugin\.json/],
   ['a plugin missing from the marketplace',
-    repo => repo.edit(MARKET, market => { market.plugins = market.plugins.filter(plugin => plugin.name !== 'skill-suggest'); }),
-    /skill-suggest: missing from marketplace\.json/]
+    repo => repo.edit(MARKET, market => { market.plugins = market.plugins.filter(plugin => plugin.name !== 'projects-task-router'); }),
+    /projects-task-router: missing from marketplace\.json/]
 ]) {
   test(`check.sh fails on ${problem}`, t => {
     const repo = copyRepo(t);

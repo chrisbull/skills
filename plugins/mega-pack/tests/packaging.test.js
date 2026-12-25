@@ -36,12 +36,14 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
 
 // Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
 const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'darkmatter-ui',
-  'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-finder'];
+  'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
+  'skill-finder'];
 const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md';
 
 test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
-  const own = file => file === 'hooks/hooks.json' || file.endsWith('/agents/openai.yaml') ||
+  // hooks/session/ is Chris's own session-hint code (megapack-hooks), not copied.
+  const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
     (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });
@@ -80,14 +82,22 @@ test('only revise-claude-md can be started by the model', () => {
   assert.deepStrictEqual(open, ['commands/revise-claude-md.md']);
 });
 
-test('every hook is behind MEGAPACK_GUARDS and none uses MEGAPACK_HOOKS', () => {
+test('guards use only MEGAPACK_GUARDS, session hints use only MEGAPACK_HOOKS, and skill-suggest has no switch', () => {
   const { hooks } = JSON.parse(read('hooks/hooks.json'));
-  const commands = Object.values(hooks).flat().flatMap(entry => entry.hooks.map(hook => hook.command));
-  assert.strictEqual(commands.length, 2);
-  for (const command of commands) {
+  const commands = event => (hooks[event] || []).flatMap(entry => entry.hooks.map(hook => hook.command));
+  const guards = [...commands('PreToolUse')];
+  assert.strictEqual(guards.length, 2);
+  for (const command of guards) {
     assert.match(command, /case "\$MEGAPACK_GUARDS" in (?:git|config)\|all\)/);
     assert.doesNotMatch(command, /MEGAPACK_HOOKS/);
   }
+  const session = [...commands('SessionStart'), ...commands('Stop')];
+  assert.strictEqual(session.length, 2);
+  for (const command of session) {
+    assert.match(command, /case "\$MEGAPACK_HOOKS" in all\|(?:start|stop)\)/);
+    assert.doesNotMatch(command, /MEGAPACK_GUARDS/);
+  }
+  assert.deepStrictEqual(commands('UserPromptSubmit'), ['sh "${CLAUDE_PLUGIN_ROOT}/skill-suggest/hooks/suggest.sh"']);
 });
 
 // mcp.test.js also checks the short names, such as playbook_read, wherever they appear.

@@ -848,34 +848,24 @@ def benchmark():
 
 
 def hook_checks(issue):
-    repo = BASE.parents[1]
-    root = 'plugins/megapack-hooks/'
+    # Session hints ship in this plugin: hooks/session/session.py and its two entries in hooks/hooks.json.
     try:
-        script = read(repo, root + 'hooks/session.py', 65536)
-        compile(script, 'session.py', 'exec')
-    except FileNotFoundError:
-        issue('info', 'optional_hooks_absent', 'hooks', 'Skip optional lifecycle hints or inspect the standalone plugin.')
-        return
+        compile(read(BASE, 'hooks/session/session.py', 65536), 'session.py', 'exec')
     except (*BAD, SyntaxError):
-        issue('error', 'hook_script', 'hooks', 'Restore the reviewed plugin script; do not run it.')
+        issue('error', 'hook_script', 'hooks', 'Restore hooks/session/session.py from a reviewed revision; do not run it.')
         return
-    for host, adapter, var in [('claude', 'hooks/hooks.json', 'CLAUDE_PLUGIN_ROOT'),
-                               ('codex', 'hooks/codex-hooks.json', 'PLUGIN_ROOT')]:
-        try:
-            manifest = decode(read(repo, root + f'.{host}-plugin/plugin.json'))
-            actual = decode(read(repo, root + adapter))
-            expected = {}
-            for event, mode in [('SessionStart', 'start'), ('Stop', 'stop')]:
-                command = (f'case "${var}" in /*) ;; *) exit 0 ;; esac; case "$MEGAPACK_HOOKS" in all|{mode}) '
-                           f'/usr/bin/python3 -ISB "${var}/hooks/session.py" {event} 2>/dev/null || : ;; esac')
-                expected[event] = [{'hooks': [{'type': 'command', 'command': command, 'timeout': 2}]}]
-            if (not isinstance(manifest, dict) or manifest.get('name') != 'megapack-hooks' or
-                    (host == 'codex' and manifest.get('hooks') != './' + adapter) or actual != {'hooks': expected}):
-                raise ValueError('unexpected adapter')
-        except BAD:
-            issue('error', 'hook_adapter', host, 'Review command, timeout and manifest against the standalone plugin tests.')
+    try:
+        actual = decode(read(BASE, 'hooks/hooks.json'))['hooks']
+        for event, mode in [('SessionStart', 'start'), ('Stop', 'stop')]:
+            command = ('case "$CLAUDE_PLUGIN_ROOT" in /*) ;; *) exit 0 ;; esac; case "$MEGAPACK_HOOKS" in all|' + mode + ') '
+                       '/usr/bin/python3 -ISB "$CLAUDE_PLUGIN_ROOT/hooks/session/session.py" ' + event + ' 2>/dev/null || : ;; esac')
+            expected = [{'hooks': [{'type': 'command', 'command': command, 'timeout': 2}]}]
+            if actual.get(event) != expected:
+                raise ValueError('unexpected session hook')
+    except (*BAD, KeyError, AttributeError, TypeError):
+        issue('error', 'hook_adapter', 'hooks', 'Review the SessionStart and Stop commands in hooks/hooks.json against hooks/session/test_session.py.')
     if not os.access('/usr/bin/python3', os.X_OK):
-        issue('warning', 'hook_dependency', 'hooks', 'Leave hints off until the system Python runtime is available.')
+        issue('warning', 'hook_dependency', 'hooks', 'Leave session hints off until the system Python runtime is available.')
 
 
 def inspect_guides(report, issue, mode, observed):

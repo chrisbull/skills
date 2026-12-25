@@ -19,32 +19,9 @@
       ]
     },
     {
-      "name": "skill-suggest",
-      "source": "./plugins/skill-suggest",
-      "description": "Make hidden skills discoverable: a tunable skill catalog plus a prompt hook that suggests the skills that fit each request.",
-      "category": "productivity",
-      "keywords": [
-        "skills",
-        "discovery",
-        "hooks",
-        "catalog"
-      ]
-    },
-    {
-      "name": "megapack-hooks",
-      "source": "./plugins/megapack-hooks",
-      "description": "Opt-in package manager hints at session start and unfinished Git operation warnings at turn end.",
-      "category": "engineering",
-      "keywords": [
-        "hooks",
-        "git",
-        "package-managers"
-      ]
-    },
-    {
       "name": "mega-pack",
       "source": "./plugins/mega-pack",
-      "description": "24 domain guides plus feature, review, build and CLAUDE.md commands, the agents they use, and opt-in Git and config guards.",
+      "description": "24 domain guides plus feature, review, build and CLAUDE.md commands, the agents they use, a skill catalog that suggests skills on each prompt, opt-in session hints, and opt-in Git and config guards.",
       "category": "engineering",
       "keywords": [
         "skills",

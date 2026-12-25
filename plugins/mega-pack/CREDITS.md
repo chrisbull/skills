@@ -8,7 +8,7 @@ Most of Mega Pack is original. The files below are copied or adapted from three 
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | 2.2.3 | `4adeee6` | [MIT](licenses/ECC-MIT.txt) |
 | [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
 
-Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
+Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 "No" under **Changed** means byte for byte the same as upstream. `tests/packaging.test.js` checks this against the upstream Git blob IDs in `tests/upstream-blobs.json`.
 

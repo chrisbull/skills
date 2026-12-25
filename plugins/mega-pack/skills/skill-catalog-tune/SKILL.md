@@ -8,13 +8,13 @@ disable-model-invocation: true
 
 skill-suggest's prompt hook scores each prompt against the catalog in `~/.config/skill-catalog/` (or `$SKILL_CATALOG_DIR`). This skill is the tuning loop: measure, edit, test again.
 
-The scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts/`. If that variable is empty, use the `scripts/` folder two levels above this `SKILL.md`. Run them with `python3 -I`.
+The scripts are in `${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/`. If that variable is empty, use the `skill-suggest/scripts/` folder two levels above this `SKILL.md`. Run them with `python3 -I`.
 
 ## 1. Read the report
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py"            # last 30 days
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --days 7
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py"            # last 30 days
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --days 7
 ```
 
 It reads `log.jsonl` and shows:
@@ -26,7 +26,7 @@ It reads `log.jsonl` and shows:
 ## 2. Test prompts
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --test "why does this component re-render so much" "squash my last commits"
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --test "why does this component re-render so much" "squash my last commits"
 ```
 
 For each prompt it prints the top 8 entries with their normalized score (0-1), raw BM25 score and matched terms, and then the decision: `skip`, `none`, `single` or `choice`. Nothing is logged. Add `--haiku` to also run the Haiku filter on a choice (needs `ANTHROPIC_API_KEY`).
@@ -34,8 +34,8 @@ For each prompt it prints the top 8 entries with their normalized score (0-1), r
 ## 2b. Replay your past prompts
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --history            # every prompt you typed, all sessions
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/tune.py" --history --days 14 --show all
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --history            # every prompt you typed, all sessions
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --history --days 14 --show all
 ```
 
 Reads only your own prompts from `~/.claude/projects/**/*.jsonl` (no subagents, tool output or injected text), runs each through the matcher without logging, and prints how often it would suggest, the most suggested skills, and each prompt with its suggestion. Use it after every catalog or threshold change: a good catalog suggests on a small share of prompts, and the suggestions read as obviously right.
@@ -61,14 +61,14 @@ After you hand-edit an entry, set `locked = true` on it. The generator (`skill-c
 The index rebuilds by itself the next time the hook runs. To see validation warnings (missing fields, duplicate ids, bad `invoke_type`), run:
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/build_index.py"
+python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/build_index.py"
 ```
 
 The catalog folder is its own git repo. Commit your edits there, so a bad change is easy to undo.
 
 ## 4. Move the thresholds
 
-Put overrides in `config.toml` in the catalog folder. Defaults are at the top of `scripts/suggest.py`.
+Put overrides in `config.toml` in the catalog folder. Defaults are at the top of `skill-suggest/scripts/suggest.py`.
 
 ```toml
 [suggest]

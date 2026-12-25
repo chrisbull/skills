@@ -1,7 +1,7 @@
 {
   "name": "mega-pack",
-  "version": "0.10.0",
-  "description": "24 domain guides with a router and doctor, plus feature, review, build and CLAUDE.md commands, the agents they use, and opt-in Git and config guards.",
+  "version": "0.11.0",
+  "description": "24 domain guides with a router and doctor, plus feature, review, build and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), opt-in session hints, and opt-in Git and config guards.",
   "author": {
     "name": "Chris Bull",
     "url": "https://github.com/chrisbull"
@@ -49,6 +49,8 @@
     "./skills/one-at-a-time-questions",
     "./skills/pixel-audit",
     "./skills/prompt-rewriter",
+    "./skills/skill-catalog-build",
+    "./skills/skill-catalog-tune",
     "./skills/skill-finder"
   ],
   "commands": [
