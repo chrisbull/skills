@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.11.1 — Router finds realistic requests
+
+- Widen the router's keyword lists so realistic requests reach their domain. Before this, 32 of 52 sample requests were routed correctly; now 52 of 52, and the existing holdout set still matches 32 of 32.
+- A request that starts with "define" is only treated as a definition question when it asks what a term means. "Define MVP scope" now routes to product.
+- Add `plugins/mega-pack/runtime/test_routing_coverage.py`, which fails when a listed request stops reaching its domain.
+
 ## 0.11.0 — Skill suggestions and session hints move in
 
 - Move the separate `skill-suggest` plugin into MegaPack. Its two skills are now `skill-catalog-build` and `skill-catalog-tune`, invoked as `/mega-pack:skill-catalog-build` and `/mega-pack:skill-catalog-tune`. Its scripts moved to `skill-suggest/scripts/` and its prompt hook is registered in `hooks/hooks.json`. The hook is still on by default and behaves the same: one clear match suggests a skill, several close matches ask you to choose, and no match stays silent.
