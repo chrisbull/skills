@@ -1,13 +1,17 @@
 # Mega Pack changelog
 
+## Unreleased
+
+- `playbook` now finds a Taste section by the original skill's own name, such as `design-taste-frontend`, `taste-mascot` or `taste-style-index`. Results for other searches are unchanged.
+
 ## 0.5.0 — Superpowers gaps
 
-- Extend the six Superpowers sections that still sent readers to the original for a script or template. All text is our own, and there are no new skills, scripts or hooks.
+- Extend seven Superpowers sections: six that still sent readers to the original for a script or template, plus `writing-plans`. All text is our own, and there are no new skills, scripts or hooks.
 - `systematic-debugging`: a search for the test that leaves a file behind, for any test runner, and a typed wait with a limit. `executing-plans`: commands to pull out one task and record it only when its test command succeeds. `subagent-driven-development`: a review file built from a checked commit range, and re-review verdicts.
 - `diagnosing-superpowers`: case record, reader, issue, export, scrub and audit cards. `writing-skills`: wording choice, pressure scenarios and diagram rules, with Graphviz optional. `brainstorming`: visual choices without a server.
 - `writing-plans`: ask for a `Task 3:` heading on each card, so one task can be pulled out.
 - Still missing: the live preview server for `brainstorming`, with its page template and click capture.
-- Those six stay at `retain: true`, because none has been compared with its original. `writing-plans` is also marked "Unverified, text new", but its flag stays `retain: false`: its earlier comparison covered the text before the heading sentence was added.
+- Six of the seven stay at `retain: true`, because none has been compared with its original. The seventh, `writing-plans`, is also marked "Unverified, text new", but its flag stays `retain: false`: its earlier comparison covered the text before the heading sentence was added.
 - `playbook` shows a `note` of "Unverified, text new" on each of the seven changed sections. The earlier Superpowers trial scores describe the old text, so Doctor reports them as stale. The map marks the seven changed sections "Unverified, text new", and `runtime/test_collections.py` exempts only those from needing fresh trials.
 
 ## 0.6.0 — mattpocock workflows (unverified)
@@ -19,7 +23,7 @@
 - Unverified: no section has a model trial or a live comparison, so every row stays at `retain: true`, starts with "Unverified, text new" and Doctor reports `stale_trials` for this collection. `runtime/test_collections.py` allows only that warning. No original was turned off.
 ## 0.7.0 — addyosmani gaps (unverified)
 
-- Add a fifth collection, `addyosmani`, with 12 sections for what those skills do and no other section covered. All text is our own, and there are no new skills, agents, commands, scripts or hooks.
+- Add a sixth collection, `addyosmani`, with 12 sections for what those skills do and no other section covered. All text is our own, and there are no new skills, agents, commands, scripts or hooks.
 - **Infrastructure:** choosing signals, alerts and runbooks; the life of a feature flag. **Architecture:** retiring a system. **Build:** checking a library call against its own documentation; keeping or undoing a speed-up.
 - **Review:** a written quality bar and a search for changes that lower it; trying to break a decision before building on it. **Product:** finding out what a request is for. **Tools:** splitting mixed work and choosing a version number.
 - **Security:** guarding fetched addresses, deleted paths and installed packages. **Frontend:** auditing a finished page. **Writing:** finding stale documents.
@@ -38,7 +42,7 @@
 - An ID with a dot, such as `qa.severity`, is one procedure from inside an original skill.
 - Skipped: `ios-sync` (only updates gstack's own bridge), `ubicloud` (needs an account), `setup-gbrain` and `sync-gbrain` (need the gbrain service), and the OpenClaw, Capy and `gstack-plan` copies (already covered).
 - All 19 stay at `retain: true`, so keep gstack installed. The map marks them "Unverified, text new", Doctor reports gstack trials as stale, and `runtime/test_collections.py` still requires fresh trials for the earlier 58.
-- 0.5.0 (Superpowers gaps) is a separate change that may not be merged yet.
+- The release test allows stale-trial warnings for the superpowers, mattpocock, addyosmani and gstack families. Per-section tests still check the Superpowers and gstack sections.
 
 ## 0.4.0 — Claude Code plugin
 

@@ -2,6 +2,14 @@
 
 This repo holds my agent skills and ships them as a Claude Code plugin (`chrisbull-skills`), plus standalone plugins under `plugins/`.
 
+## Branches
+
+This repo has one long-lived branch, `main`. There is no `dev`.
+
+- Work on a `task/<short-name>` branch in its own git worktree, branched from `main`.
+- When checks pass (`scripts/check.sh`, plus `node --test` and the Python runtime tests for Mega Pack), merge into `main` and push `main`. Never force-push.
+- Remove the worktree and its branch after merging.
+
 ## Layout
 
 Skills live in bucket folders under `skills/`. Each skill is a folder with a `SKILL.md` and an `agents/openai.yaml`.

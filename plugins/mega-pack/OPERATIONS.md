@@ -50,8 +50,7 @@ The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host
 }
 ```
 
-`disabled_collections` accepts `superpowers`, `gstack`, `taste`, `ecc` or `mattpocock`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
-`disabled_collections` accepts `superpowers`, `gstack`, `taste`, `ecc` or `addyosmani`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
+`disabled_collections` accepts `superpowers`, `gstack`, `taste`, `ecc`, `mattpocock` or `addyosmani`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
 
 `disabled_groups` does **not** prevent the host from invoking a skill directly. It is not a permission boundary. `router` disables planning; `doctor` affects routing to the doctor, not direct diagnostics. Remove the optional file or restore its previous values to undo local restrictions. Never enable a blocked upstream as a fallback.
 
