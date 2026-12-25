@@ -42,7 +42,7 @@ Columns: rows, skills, thousands of bytes, rows that declare hooks, rows that de
 | iart-ai (19 repos) | 57 | 56 | 611 | 0 | 0 | 1 | Partial | `megapack-media` and a few ECC sections give the method, not the techniques or templates. |
 | mattpocock/skills | 40 | 31 | 182 | 0 | 0 | 1 | Partial | About 14 overlap testing, build, review, architecture and product. Tickets, triage and domain modelling are missing. |
 | addyosmani/agent-skills | 26 | 26 | 364 | 0 | 0 | 2 | Partial | About 21 overlap a guide. Observability and deprecation lookups find nothing. |
-| Superpowers (2 copies) | 25 | 15 | 267 | 0 | 0 | 0 | Partial | `methods` collection covers all 15; the map releases 9. 0.5.0 filled the text gaps in the other 6; they stay until compared, and `brainstorming` still lacks its preview server. |
+| Superpowers (2 copies) | 25 | 15 | 267 | 0 | 0 | 0 | Partial | `methods` collection covers all 15; the map releases 9. 0.5.0 changed 7 sections: `writing-plans` and the other 6, which stay until compared, and `brainstorming` still lacks its preview server. |
 | emilkowalski/skills | 22 | 22 | 300 | 0 | 0 | 0 | None | One ECC motion section. Lookups for animation, gesture and layout shift find nothing. |
 | Taste | 17 | 17 | 41 | 1 | 0 | 0 | Partial | `studio` collection covers all 17; the map releases 11. The parent bundle has 120 MB of scripts and assets. |
 | 100x-engineer-skill | 16 | 14 | 151 | 0 | 0 | 0 | None | A second controller; `projects-task-router` has that job. |
@@ -155,7 +155,7 @@ Shorter is not worse by itself: in the [paired trials](../plugins/mega-pack/benc
 
 ### 1. Superpowers
 
-**Batch 1 (0.5.0):** the scripts and prompts below now have short equivalents of our own inside the six sections, written as text and inline commands. Not built: the visual companion, which opens a port and needs a page design and a security review. No live comparison has been run, so the counts of full (36) and partly covered (345) skills do not change.
+**Batch 1 (0.5.0):** the scripts and prompts below now have short equivalents of our own inside the seven changed sections, written as text and inline commands. Not built: the visual companion, which opens a port and needs a page design and a security review. No live comparison has been run, so the counts of full (36) and partly covered (345) skills do not change.
 
 | Kind | What to match | Mark |
 | --- | --- | --- |
