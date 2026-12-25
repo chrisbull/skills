@@ -30,7 +30,13 @@ If no PR is specified, review the current branch's PR. If no focus is specified,
    - `mega-pack:type-design-analyzer`
    - `mega-pack:code-simplifier`
 
-   Put the diff, the list of changed files and the project guidance in each prompt, because some of these agents have no Bash. Tell every agent to report only. `mega-pack:code-simplifier` can write files, so tell it plainly to propose its changes as text and not to edit, write or run anything that changes a file.
+   Put the list of changed files and the project guidance in each prompt, and give the changes in one of two ways:
+   - **The reviewed branch is checked out:** don't paste the diff. This covers the local diff, and a pull request when `HEAD` is its head commit and there are no uncommitted or untracked files. Give each agent `base` and `dir`: the base branch as this clone has it, such as `origin/main`, and the full path of the repository or worktree folder.
+     - Tell `mega-pack:code-reviewer`, `mega-pack:comment-analyzer` and `mega-pack:type-design-analyzer`, which have no Bash, to call `review_diff` with those two arguments, and to read any untracked files it names.
+     - Tell the other three to compare the files on disk in `dir` with the merge base of `base` and `HEAD`, using `git diff`, and to read untracked files too.
+   - **Any other pull request, or `review_diff` isn't listed or fails:** paste the diff into each prompt.
+
+   Tell every agent to report only. `mega-pack:code-simplifier` can write files, so tell it plainly to propose its changes as text and not to edit, write or run anything that changes a file.
 4. Aggregate results:
    - dedupe overlapping findings
    - rank by severity

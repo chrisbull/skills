@@ -10,6 +10,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const manifest = JSON.parse(read('.claude-plugin/plugin.json'));
+const TOOLS = require('../mcp/tools.js').listTools().map(tool => tool.name);
 
 function filesUnder(dir) {
   return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(entry => {
@@ -80,5 +81,26 @@ test('every hook is behind MEGAPACK_GUARDS and none uses MEGAPACK_HOOKS', () => 
   for (const command of commands) {
     assert.match(command, /case "\$MEGAPACK_GUARDS" in (?:git|config)\|all\)/);
     assert.doesNotMatch(command, /MEGAPACK_HOOKS/);
+  }
+});
+
+// mcp.test.js also checks the short names, such as playbook_read, wherever they appear.
+test('every full MCP tool name in a guide, command or agent is one the server has', () => {
+  const real = TOOLS.map(name => `mcp__plugin_${manifest.name}_${Object.keys(manifest.mcpServers)[0]}__${name}`);
+  const guides = fs.readdirSync(ROOT).filter(dir => dir.startsWith('megapack-')).flatMap(markdown);
+  const used = [...guides, ...markdown('skills'), ...markdown('commands'), ...markdown('agents')]
+    .flatMap(file => [...read(file).matchAll(/\bmcp__[\w-]+/g)].map(match => [file, match[0]]));
+  for (const [file, name] of used) assert.ok(real.includes(name), `${file} names ${name}`);
+  const withDiff = used.filter(([, name]) => name.endsWith('__review_diff')).map(([file]) => file).sort();
+  assert.deepStrictEqual(withDiff, ['agents/code-reviewer.md', 'agents/comment-analyzer.md', 'agents/type-design-analyzer.md']);
+});
+
+test('every guide but the doctor offers the lookup tools before the command, and only the router offers route', () => {
+  for (const dir of fs.readdirSync(ROOT).filter(name => name.startsWith('megapack-'))) {
+    const text = read(`${dir}/SKILL.md`);
+    const offered = TOOLS.filter(name => text.includes(`\`${name}\` tool is listed`) || text.includes(`then \`${name}\``));
+    const expected = { 'megapack-doctor': [], 'megapack-router': ['playbook_search', 'playbook_read', 'route'] }[dir];
+    assert.deepStrictEqual(offered, expected || ['playbook_search', 'playbook_read'], dir);
+    if (offered.length) assert.ok(text.indexOf('`playbook_search`') < text.indexOf('pack.py playbook'), dir);
   }
 });

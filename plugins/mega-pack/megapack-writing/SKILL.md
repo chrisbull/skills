@@ -26,7 +26,11 @@ Return usable copy first. Check every factual change against the ledger, read al
 
 ## Bundled workflows
 
-For specialist tasks check the [bundled procedures](../README.md#bundled-workflows) first. From this trusted physical directory use `python3 -IB ../runtime/pack.py playbook --domain writing -- 'topic'` with sanitized positive terms. For one relevant match use `python3 -IB ../runtime/pack.py playbook --show -- 'family:id'` with its exact ID. Keep scope and exclusions. No original skill or catalog needed.
+For specialist tasks check the [bundled procedures](../README.md#bundled-workflows) first. If the `playbook_search` tool is listed, use it with the topic, then `playbook_read` with the returned id. Otherwise run the command below.
+
+From this trusted physical directory use `python3 -IB ../runtime/pack.py playbook --domain writing -- 'topic'` with sanitized positive terms. For one relevant match use `python3 -IB ../runtime/pack.py playbook --show -- 'family:id'` with its exact ID.
+
+Keep scope and exclusions. No original skill or catalog needed.
 
 ## Optional local detail
 

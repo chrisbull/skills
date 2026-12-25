@@ -2,7 +2,7 @@
 # Changed from anthropics/claude-plugins-official@6690391 (Apache-2.0). See CREDITS.md.
 name: code-reviewer
 description: Reviews code for bugs, logic errors, security vulnerabilities, code quality issues, and adherence to project conventions, using confidence-based filtering to report only high-priority issues that truly matter
-tools: Glob, Grep, Read, WebFetch, TodoWrite, WebSearch
+tools: Glob, Grep, Read, WebFetch, TodoWrite, WebSearch, mcp__plugin_mega-pack_pack__review_diff
 model: sonnet
 color: red
 ---

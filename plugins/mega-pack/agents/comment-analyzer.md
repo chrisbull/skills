@@ -1,8 +1,9 @@
 ---
+# Changed from affaan-m/ECC@4adeee6 (MIT). See CREDITS.md.
 name: comment-analyzer
 description: Analyze code comments for accuracy, completeness, maintainability, and comment rot risk.
 model: haiku
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, mcp__plugin_mega-pack_pack__review_diff
 ---
 
 ## Prompt Defense Baseline

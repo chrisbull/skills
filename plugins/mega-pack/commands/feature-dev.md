@@ -113,8 +113,10 @@ If the user says "whatever you think is best", provide your recommendation and g
 **Goal**: Ensure code is simple, DRY, elegant, easy to read, and functionally correct
 
 **Actions**:
-1. Collect the feature's diff yourself, from the commit noted in Phase 5, including new untracked files. The reviewers have no Bash and can't run `git diff`
-2. Launch 3 `mega-pack:code-reviewer` agents in parallel with different focuses: simplicity/DRY/elegance, bugs/functional correctness, project conventions/abstractions. Put the diff and the list of changed files in each prompt
+1. Decide how the reviewers get the feature's changes. They have no Bash and can't run `git diff`:
+   - **By default,** give them `base` (the commit noted in Phase 5) and `dir` (the full path of the repository or worktree folder). Tell them to call `review_diff` with those two arguments, and to read the feature's untracked files. Don't paste the diff
+   - **If Phase 5 noted uncommitted changes, or `review_diff` isn't listed or fails,** collect the feature's diff yourself, from that commit, including new untracked files, and paste it
+2. Launch 3 `mega-pack:code-reviewer` agents in parallel with different focuses: simplicity/DRY/elegance, bugs/functional correctness, project conventions/abstractions. Put the list of changed files in each prompt, with `base` and `dir` or the diff
 3. Consolidate findings and identify highest severity issues that you recommend fixing
 4. **Present findings to user and ask what they want to do** (fix now, fix later, or proceed as-is)
 5. Address issues based on user decision, then rerun the project's required checks
