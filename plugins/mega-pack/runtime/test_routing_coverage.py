@@ -53,6 +53,31 @@ OWN_CASES = [
 ]
 
 
+# Sample requests for the five families added in 0.13.0. Each must route to its domain, and its
+# section must be the first playbook match inside that domain.
+FAMILY_CASES = [
+    ('motion:explainer-video', 'media', 'make a narrated explainer video'),
+    ('motion:manim', 'media', 'explain a formula in a manim video'),
+    ('motion:map-animation', 'media', 'map animation with routes and pins'),
+    ('motion:caption-animation', 'media', 'caption a voiceover clip for a muted video feed'),
+    ('craft:after-effects', 'media', 'after effects video export with alpha'),
+    ('craft:remotion-video', 'media', 'build a remotion react video composition'),
+    ('craft:javascript-animation', 'frontend', 'canvas animation drawn in html with no assets'),
+    ('craft:beat-sync-editing', 'media', 'beat sync editing for a music video'),
+    ('webmotion:accessible-animation', 'frontend', 'accessible animation with reduced motion for a web page'),
+    ('webmotion:gsap-web', 'frontend', 'scroll animation with GSAP in a web page'),
+    ('webmotion:threejs-animation', 'frontend', 'dispose three.js scenes in a web app'),
+    ('webmotion:motion-pricing', 'business', 'pricing for my motion project'),
+    ('webmotion:glassmorphism', 'design', 'homepage design with glassmorphism surfaces'),
+    ('hundredx:100x', 'agents', 'run a 100x agent build from a brief'),
+    ('hundredx:100x-overnight', 'agents', 'run several agent briefs overnight'),
+    ('hundredx:100x-bakeoff', 'agents', 'bake-off test whether the agent skill beats no skill'),
+    ('visual:state-machine', 'design', 'visual design of a state machine walked from the code'),
+    ('visual:diff-review', 'review', 'code review of a diff with a visual page'),
+    ('visual:generate-slides', 'media', 'make a slide deck video from a source document'),
+]
+
+
 class RoutingCoverage(unittest.TestCase):
     def test_realistic_requests_reach_their_domain(self):
         misses = []
@@ -61,6 +86,17 @@ class RoutingCoverage(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             if domain not in json.loads(out).get('domains', []):
                 misses.append((request, domain))
+        self.assertEqual(misses, [])
+
+    def test_family_sections_are_returned_in_their_domain(self):
+        misses = []
+        for alias, domain, request in FAMILY_CASES:
+            routed = json.loads(subprocess.run([sys.executable, str(PACK), 'route', '--', request],
+                                               capture_output=True, text=True, check=True).stdout)
+            found = json.loads(subprocess.run([sys.executable, str(PACK), 'playbook', '--domain', domain, '--', request],
+                                              capture_output=True, text=True, check=True).stdout)
+            if domain not in routed.get('domains', []) or [m['id'] for m in found['matches']][:1] != [alias]:
+                misses.append((request, alias))
         self.assertEqual(misses, [])
 
     def test_own_skills_are_routed(self):
