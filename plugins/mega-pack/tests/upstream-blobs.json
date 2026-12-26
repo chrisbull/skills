@@ -183,14 +183,20 @@
   "collections/hundredx/adhd.md": "880c4f63cf88989391c35232ed23da21971e0b71",
   "collections/hundredx/bakeoff.md": "eb5fc4bfaaf63cf407911851b064577491506929",
   "collections/hundredx/build-details.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
-  "collections/hundredx/build-rules.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
+  "collections/hundredx/build-rules.md": [
+    "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+    "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47"
+  ],
   "collections/hundredx/build.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
   "collections/hundredx/cook-wrapup.md": [
     "2f13b31797dd20bd0c268c16354b8d183e11ca76",
     "d300710fc823f6942b1890b3c7de869cd2d79f02"
   ],
   "collections/hundredx/grind.md": "8f6dccbce58051202472c732ebdca07906a381b4",
-  "collections/hundredx/judge-details.md": "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+  "collections/hundredx/judge-details.md": [
+    "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+    "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47"
+  ],
   "collections/hundredx/judge.md": "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
   "collections/hundredx/overnight-details.md": "bc3bfccd0e00d671ff2c5ffa7fac7111831e910c",
   "collections/hundredx/overnight.md": "bc3bfccd0e00d671ff2c5ffa7fac7111831e910c",
@@ -199,10 +205,13 @@
     "307aeec94282d05eacaaf6dbf6d320182937fa56"
   ],
   "collections/hundredx/ref-app-facts.md": [
-    "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
-    "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf"
+    "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+    "0c4ec2b9801238f368007cdb0c06f94c846b0cc3"
   ],
-  "collections/hundredx/ref-build-kinds.md": "5db25643490622477538a26df7fad4cda5dcf00c",
+  "collections/hundredx/ref-build-kinds.md": [
+    "5db25643490622477538a26df7fad4cda5dcf00c",
+    "f88ba0eb39267ed71cbf74ce25427ccb642ad5bc"
+  ],
   "collections/hundredx/ref-clock.md": [
     "4b194125b5bc175f0799d5ca4ad382e3ae40e46f",
     "157cdc63eb3bf8317fcd8ae55bb33c29e7947b6f"
@@ -243,7 +252,10 @@
     "58d1fbf24f5c604c3515bc348d6345bf9e455552"
   ],
   "collections/hundredx/ref-properties.md": "71320afeeb2197c0965662038274176802316a6f",
-  "collections/hundredx/ref-report-files.md": "977b51bc3ca947e6a81b01ae2cabdbb84db85a04",
+  "collections/hundredx/ref-report-files.md": [
+    "6db257e5ec6eefe09c4689d25a8f8fef1b37b551",
+    "977b51bc3ca947e6a81b01ae2cabdbb84db85a04"
+  ],
   "collections/hundredx/ref-screens.md": [
     "95e09903d1c45637a6dd049771661ba13fccd758",
     "6955f6253cb1b3c023688391162afeca28a3582d"
@@ -265,10 +277,7 @@
     "2af859723be52438ede9d22678e876efd3d29b97"
   ],
   "collections/hundredx/ref-voice.md": "c3d57ef133ffc5ac886e9580f1f8cf6e73a18c6f",
-  "collections/hundredx/ref-waits.md": [
-    "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
-    "b23c98e1c3d5ca76131f42ab8528e7f507215a89"
-  ],
+  "collections/hundredx/ref-waits.md": "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
   "collections/hundredx/ref-watchdog.md": "b23c98e1c3d5ca76131f42ab8528e7f507215a89",
   "collections/hundredx/ref-words.md": "4d179ff135fe528931446e14e45a4c866823c4cd",
   "collections/hundredx/resume.md": [

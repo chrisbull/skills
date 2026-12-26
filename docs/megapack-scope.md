@@ -133,7 +133,7 @@ Five collections were added after this plan, condensed from 21 MIT-licensed repo
 | `hundredx` | 48 | DeadInternetStudios/100x-engineer-skill | The 100x build loop and its reference sections |
 | `visual` | 8 | nicobailon/visual-explainer | Visual pages, figures, state machines, plans, reviews and decks |
 
-They have no model trials yet, so their scores are not evidence. Eighteen `hundredx` sections are split from sibling sections and have no provenance record, so their upstream files were matched by wording.
+They have no model trials yet, so their scores are not evidence. Thirteen `hundredx` sections are split from sibling sections and fully traced to their upstream files. Five are partly traced: the traced parts are copied, and the untraced parts are written for MegaPack, not copied (see CREDITS.md).
 
 ## Deferred
 
