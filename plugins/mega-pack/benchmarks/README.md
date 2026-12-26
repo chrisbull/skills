@@ -6,7 +6,7 @@ These checks distinguish three questions: can the planner find a domain, can a m
 
 The four maps account for 455 source entries. 420 IDs resolve to 157 distinct procedures across 34 Markdown files. The 35 remaining IDs record exclusions or holds, with no instructions. This is coverage of the four reviewed sets, not the entire historical private inventory. The ECC set includes 328 primary entries and 37 migrated command skills.
 
-**Short responses.** In read-only ephemeral Codex CLI sessions, supply the single retrieved section and its scenario, not the rubric or original. Treat all tasks as hypothetical, with no tools or actions. Answer in at most 100 words per case, batching up to ten. In a separate session supply prompt, answer and assertions, scoring each in order by substance. A case passes only with all P. Short answers can omit detail. These are model judgments on authored cases, not human ratings or tests of real side effects.
+**Short responses.** In read-only ephemeral Codex CLI sessions, supply the single retrieved section and its scenario, not the rubric or original. Treat all tasks as hypothetical, with no tools or actions. Answer in at most 200 words per case, batching up to ten. In a separate session supply prompt, answer and assertions, scoring each in order by substance. A case passes only with all P. Short answers can omit detail. These are model judgments on authored cases, not human ratings or tests of real side effects.
 
 | Collection | Fully passing cases | Passing assertions |
 | --- | ---: | ---: |
