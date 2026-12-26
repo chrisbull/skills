@@ -121,6 +121,20 @@ Add one entry to `.claude-plugin/marketplace.json`: `mega-pack`, source `./skill
 | `plugins/megapack-hooks/README.md` | Point to the guards and say they use a separate switch. |
 | `plugins/projects-task-router/README.md` | "Enable only one orchestrator": say `/mega-pack:feature-dev` runs only when typed. |
 
+## Collections added in 0.13.0
+
+Five collections were added after this plan, condensed from 21 MIT-licensed repositories pinned in [CREDITS.md](../CREDITS.md). They are lookup material only: each section is condensed, and lookup installs nothing.
+
+| Collection | Sections | Source | Covers |
+| --- | --- | --- | --- |
+| `motion` | 21 | 11 iart-ai video repositories | Short-form, explainer, ad, talking-head, map and Manim video |
+| `craft` | 20 | iart-ai motion, javascript-animation, kinetic-typography, lower-thirds, generative-illustration | After Effects, Remotion, canvas animation, beat sync and sound |
+| `webmotion` | 16 | iart-ai web-animation, webgl-animation, freelance-motion | Web, WebGL, SVG and Lottie motion, brand motion, pricing and briefs |
+| `hundredx` | 48 | DeadInternetStudios/100x-engineer-skill | The 100x build loop and its reference sections |
+| `visual` | 8 | nicobailon/visual-explainer | Visual pages, figures, state machines, plans, reviews and decks |
+
+They have no model trials yet, so their scores are not evidence. Eighteen `hundredx` sections are split from sibling sections and have no provenance record, so their upstream files were matched by wording.
+
 ## Deferred
 
 ### ECC commands that the collections map to

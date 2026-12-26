@@ -34,6 +34,11 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
 | [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching (unverified) | `mattpocock:triage` |
 | [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions. Unverified | `addyosmani:observability-and-instrumentation` |
+| [motion](collections/motion/map.json) | Short-form, explainer, ad, talking-head and map video; condensed from iart-ai (MIT). No model trials yet | `motion:explainer-video` |
+| [craft](collections/craft/map.json) | After Effects, Remotion, canvas animation, beat sync and sound for motion work; condensed from iart-ai (MIT). No model trials yet | `craft:after-effects` |
+| [webmotion](collections/webmotion/map.json) | Web, WebGL, SVG and Lottie motion, plus motion brand, pricing and brief work; condensed from iart-ai (MIT). Unverified | `webmotion:gsap-web` |
+| [hundredx](collections/hundredx/map.json) | The 100x build loop: start, judge, grind, overnight runs and their reference sections; condensed from 100x-engineer-skill (MIT). No model trials yet | `hundredx:100x-judge` |
+| [visual](collections/visual/map.json) | Visual-explainer pages, figures, state machines, plans, reviews and slide decks; condensed from visual-explainer (MIT). No model trials yet | `visual:visual-explainer` |
 
 From this physical folder in a trusted checkout:
 
@@ -43,7 +48,7 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The six collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The eleven collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Commands
 

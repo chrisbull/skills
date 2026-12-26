@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
+
+- Add five collections to the bundled workflows: `motion` (26 IDs, short-form and explainer video), `craft` (20, After Effects, Remotion, canvas animation and sound), `webmotion` (17, web motion, WebGL and brand motion), `hundredx` (77, the 100x build loop and its reference sections) and `visual` (33, visual-explainer pages, plans, diagrams and slide decks). They are `motion:`, `craft:`, `webmotion:`, `hundredx:` and `visual:` IDs.
+- Each collection has a map, a regression scenario file and section files condensed from MIT-licensed repositories pinned to one commit each. Their sources, licence texts in `licenses/` and blob IDs are in `CREDITS.md` and `tests/upstream-blobs.json`.
+- The five collections have no model trials yet, so the score record has no entries for them. The lookup warns `stale_trials` for each, and the release test allows that warning for these five only. `motion`, `craft`, `hundredx` and `visual` have no unverified mark in their maps; `webmotion` sections are marked unverified. `disabled_collections` accepts all five names.
+- Add routing checks for one or more realistic requests per family. Each must route to its domain and return its section first.
+- Visual-explainer keys with a path or colon (`references/kit.md`, `visual-explainer:deliver`) are renamed to dotted keys (`references.kit.md`, `visual-explainer.deliver`), because a playbook ID allows only lowercase letters, digits, dots, dashes and underscores.
+
 ## 0.12.1 — Audit fixes
 
 - Fix the `pixel-audit` name in the `direction.md` guide. It now says `mega-pack:pixel-audit` (the old `_chrisbull__skills__…` and `chrisbull-skills:` names no longer exist).
