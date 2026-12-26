@@ -21,7 +21,10 @@ function filesUnder(dir) {
 
 const markdown = dir => filesUnder(dir).filter(file => file.endsWith('.md'));
 const listed = key => manifest[key].map(file => file.replace(/^\.\//, '')).sort();
-const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks')];
+// The five collections added in 0.13.0 are condensed from upstream repositories, so their section files are credited too.
+const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'hundredx', 'visual'];
+const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks'),
+  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`))];
 
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());
@@ -62,7 +65,8 @@ test('files credited as unchanged match upstream, and changed ones differ', () =
   for (const [, file, changed] of rows) {
     const bytes = fs.readFileSync(path.join(ROOT, file));
     const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-    assert.strictEqual(blob === upstream[file] ? 'No' : 'Yes', changed, `${file}: wrong Changed value in CREDITS.md`);
+    // A file condensed from several upstream files lists one blob per source; "No" means identical to any of them.
+    assert.strictEqual([upstream[file]].flat().includes(blob) ? 'No' : 'Yes', changed, `${file}: wrong Changed value in CREDITS.md`);
   }
 });
 
