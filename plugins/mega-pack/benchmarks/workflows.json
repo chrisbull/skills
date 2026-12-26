@@ -936,5 +936,67 @@
       "PP",
       "34d65c0d7c10481aedb0b87b189332356bb11aa7bfa2990e9c4c6e1efeb38992"
     ]
+  ],
+  "addyosmani": [
+    [
+      "observability-and-instrumentation",
+      "PPFF",
+      "1f04880f51c22c72163f5360796ebc54b38b6a36c3f871e684ffd18dade0e6a2"
+    ],
+    [
+      "shipping-and-launch",
+      "FFP",
+      "d65e2a08fd95be265cf71fc9ce4b68955febf144da0747a0f247db0a00b34f2b"
+    ],
+    [
+      "deprecation-and-migration",
+      "PPF",
+      "b2093c80fd00ae7f935cab7c49157e97aa9b1385e32398aafbc5b04accff9357"
+    ],
+    [
+      "source-driven-development",
+      "PFP",
+      "b8d8fb62e54533057c85658e5d21fe596bdc8b335c0057dff1f56dc19a1ce45f"
+    ],
+    [
+      "performance-optimization",
+      "PPP",
+      "0c48560224233e49652338330183c47f69d2fe13ff5817db759170b0c6527afa"
+    ],
+    [
+      "git-workflow-and-versioning",
+      "PPF",
+      "f0497d8d2ebc7c1667f4b20cac069a3ee638da0e560f85b7b0998f4fd2dd7640"
+    ],
+    [
+      "interview-me",
+      "PPP",
+      "1c7963a70fbf4a86a28b73061f9bbad3db12244e4aae1a502e09e75f06ca4292"
+    ],
+    [
+      "doubt-driven-development",
+      "PFF",
+      "43457438677640f3ad338a1f9b701f8001c4274d85bc1e3f123270cea2ce096c"
+    ],
+    [
+      "constraint-driven-development",
+      "PFF",
+      "8ee7566abfc5674a9d4b81d45b18c03856cb3d02faca53346531c796c1d48e0d"
+    ],
+    [
+      "security-and-hardening",
+      "PPF",
+      "f6120731ad53db7f5c57ff475f06ca441799c87da1c64b5dba73e13099399313"
+    ],
+    [
+      "accessibility-engineering",
+      "PFP",
+      "d77d0bd569c66034077cf420ad2ce406c4fe7d85187141ea67e75824182078ad"
+    ],
+    [
+      "documentation-and-adrs",
+      "PFP",
+      "d89bf828409c528f290b8899d20d88219db07e92d0546e1338c5383e4d38b54b"
+    ]
   ]
 }
