@@ -6,7 +6,7 @@ These sections find and grade problems. Repair needs its own request and starts 
 
 Exploratory testing looks for failures nobody wrote down. Give it a limit, or it never ends.
 
-1. **Write one charter per risk:** the promise being tested, where to enter, what could go wrong, how the data stays isolated, and when to stop. Take promises from the plan, the docs and the changed code.
+1. **Write one charter per risk:** the promise being tested, where to enter, what could go wrong, how the data stays isolated, and when to stop; each charter ends with its stop condition, for example 'stop after the first confirmed redemption error'. Take promises from the plan, the docs and the changed code.
 2. **Set the budget first.** Without one from the user, use about 15 minutes for a full pass or 5 for a quick one. State it. Do not extend it because the last probe was interesting.
 3. **Prove the normal path** before attacking it. Start each charter with one successful use, such as one coupon, checking the stored redemption, before any attack probe. Check the visible answer and the stored result. A broken baseline is the first finding.
 4. **Run one probe at a time.** Before each, write what you just saw, what you now suspect and the exact next action. Change one thing, so a failure has one explanation.
@@ -39,7 +39,7 @@ For queued work, check accepted, queued, processed and final effect as four fact
 
 Before probing, confirm the test environment is isolated from production data. A quick pass checks success and the riskiest changed edge only. A regression pass first replays the failures from the previous report, then runs the table.
 
-Mark each row pass, fail, blocked, not run, or not applicable with a reason. Record the command, starting data, expected result with its source, actual result and revision. Name secrets by variable, never by value, and redact tokens and personal data from every captured output. A missing service is blocked. A refusal the docs promise is a pass.
+For the bad-input row, break one documented input rule per request and check that nothing changed after each. Mark each row pass, fail, blocked, not run, or not applicable with a reason. Record the command, starting data, expected result with its source, actual result and revision. Name secrets by variable, never by value, and redact tokens and personal data from every captured output. A missing service is blocked. A refusal the docs promise is a pass.
 
 ## Fill one screen with worst case data
 
@@ -57,7 +57,7 @@ Demo data is short, complete and English. This pass puts believable hard values 
 3. **Build five states:** normal, hard, empty, one item, and enough items to scroll or page. Spread the hard values over several rows, so one bad row does not hide the rest.
 4. **Look at each state** at 320 px, the usual width and the widest layout, at 200% zoom, and in dark mode and right-to-left if supported. Where a design lint is available, run it at 320 px, 1920×1080 and 720×480 (200% zoom of a 1440 px window).
 
-Sort results into **broken** (information lost, overlapped or wrong, such as "1 members"), **ugly** (readable but poor) and **fragile** (fits only today's values); the report has exactly these three groups. Give the value, state, width, cause and location for each. List what held up. Choices such as cut or wrap belong to the user.
+Sort results into **broken** (information lost, overlapped or wrong, such as "1 members"), **ugly** (readable but poor) and **fragile** (fits only today's values); the report has exactly these three groups. Give the value, state, width, cause and location for each. List what held up. Choices such as cut or wrap belong to the user. Give broken, ugly and fragile as three separate lists, then 'cut or wrap: user to choose'.
 
 ## Grade QA findings by severity
 
@@ -70,7 +70,7 @@ Grade by what happens to the person using it, not by how hard the fix is.
 | Medium | It works with trouble, or there is a way around it | The filter resets after each edit |
 | Low | Cosmetic | An icon sits 2 px low |
 
-Raise a grade when the failure is silent, because nobody will report it. Lower it only for reach you can show, not for "rare". Each grade's reason names the effect on the user (what they lose or cannot do), never how long the fix takes. Record how often it failed out of how many tries.
+Use the four levels as written: a feature that fails with no way around is High, not Critical or Low. Raise a grade when the failure is silent, because nobody will report it. Lower it only for reach you can show, not for "rare". Each grade's reason names the effect on the user (what they lose or cannot do), never how long the fix takes. Record how often it failed out of how many tries.
 
 **Pass over each page:** layout, every control, forms with empty and invalid input, ways in and out including Back and a direct link, the empty, loading, error and full states, console and failed requests, a narrow screen, keyboard use, and wording. Do not sign the user out or change accounts to see another role; ask.
 

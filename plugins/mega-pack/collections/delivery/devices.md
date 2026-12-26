@@ -4,13 +4,13 @@ These sections need a Mac with Xcode. Without it, work from supplied screenshots
 
 ## Test an iOS app on a simulator or device
 
-Name the chosen target (device or simulator name), iOS version and build in the answer, not as later notes. Before anything else, check the tools exist: `xcodebuild -version` and `xcrun --version`, with a Swift toolchain of at least 5.9. If they are missing, mark every live check as not run.
+Name the chosen target (device or simulator name), iOS version and build in the answer, not as later notes. If none is picked yet, pick one now and name it. Before anything else, check the tools exist: `xcodebuild -version` and `xcrun --version`, with a Swift toolchain of at least 5.9. If they are missing, mark every live check as not run.
 
 1. **Choose the target.** Run `xcrun simctl list devices available` for simulators and `xcrun devicectl list devices` for phones. If several fit, name the one you picked. If an App Store or TestFlight build is already on the phone, leave it installed and never replace it: run the test build under its own bundle identifier, or ask first. Record model, iOS version, build and commit.
 2. **Prefer the project's UI tests.** Run them with `xcodebuild test -scheme <Scheme> -destination 'id=<UDID>' -resultBundlePath <new path>`. Read the result bundle, not only the last lines.
 3. **Explore what they miss** with the host's own device tool, if it has one. On a simulator, `xcrun simctl openurl` opens a deep link, `xcrun simctl io <UDID> screenshot <file>` captures the screen, and `xcrun simctl ui <UDID> appearance dark` and `content_size` change appearance and text size. `simctl` cannot tap; without a device tool or a UI test, taps are not covered.
 4. **For every screen in scope:** act once, look at the result, then compare it with the stored data. A lost reply is not a failed tap. Look before repeating.
-5. **Try what phones do:** leave and return, lock, rotate, lose the network halfway, refuse a permission, follow a deep link while signed out, get a call, and quit during a save.
+5. **Try what phones do:** leave the app, return, lock, rotate, lose the network halfway during a save, refuse a permission, follow a deep link while signed out, get a call, and quit during a save.
 
 Custom drag views may ignore synthetic touches even when the tool reports success. Confirm that the content moved. If it did not, list the gesture as untested, not broken. On iOS 26, SwiftUI drag gestures often ignore synthetic touches, and the accessibility tree can come back empty; cover those flows on a phone or with UI tests, and say so. A refused connection, a blank screenshot or more than one connected device is a blocker to report, not a pass: name the target device, and check the app is in the expected state before a screenshot is judged.
 
@@ -30,7 +30,7 @@ If it happens only on a phone, say so and keep the device steps with the test. A
 
 ## Review iOS design on the running app
 
-Review only. Look at real screens, not the code's intentions. Ask for the screen list, or build one from navigation and say which states you could not reach. For each screen, record touch target size, contrast ratio and text scaling as checked values or as not checked.
+Review only. Look at real screens, not the code's intentions. Ask for the screen list, or build one from navigation and say which states you could not reach. For each screen, record touch target size, contrast ratio and text scaling as checked values or as not checked. Also mark dark mode, VoiceOver and motion as checked or not checked for each screen.
 
 Look at each screen in light and dark, at default and largest accessibility text size, and on the smallest supported phone. Then check:
 

@@ -109,8 +109,8 @@
     ],
     [
       "plan-devex-review",
-      "FPP",
-      "dd8643fd687dea0871afd0c2079b55bdb068bc92dd6719084cc04130025d19df"
+      "PPP",
+      "8ffe9b3c3daaf23f020f9212d748d062fbb9ac14a70d0e3ec055b11e2b5a53fd"
     ],
     [
       "plan-eng-review",
@@ -119,8 +119,8 @@
     ],
     [
       "review",
-      "PFF",
-      "726477c3e18d539356e48ceecc8b63bc9a02e17ca897b1e4c49217e297b3e1ee"
+      "PFP",
+      "9e4d45962665a28b80ea7f92b2ee5edcdf12b1b198dc836e063788cf2750af1a"
     ],
     [
       "gstack-review",
@@ -140,7 +140,7 @@
     [
       "deslop-shared-libs",
       "PFP",
-      "517e4edcd9c526407bf2ee7ea690a7fed34620320cfd944e7a810d790b9c1343"
+      "804e833315803ab8ff6cffb1d668148c3347e18df67db5c582bab303d4867b6e"
     ],
     [
       "test-audit",
@@ -190,7 +190,7 @@
     [
       "port",
       "PPF",
-      "054b6d09a768adf3f131a0d02a799bf8051468604f2e846e3bd523dfad3655d3"
+      "1145a6ece79ed70feec58a78b2ab5454b9fe24eae16f466e28852d40ecfdd28d"
     ],
     [
       "setup-deploy",
@@ -230,7 +230,7 @@
     [
       "design-taste",
       "PFP",
-      "2637fa348cf84c3b2b9e3b28105b7067411a49b8fb201d559a5c2b539b2d0ac3"
+      "a35cce4d1231a2fb1467f5782f834f9a09e3d8abfbc6ca31911c4ee0d9c7fab1"
     ],
     [
       "design-shotgun",
@@ -299,8 +299,8 @@
     ],
     [
       "guard",
-      "PPF",
-      "bea92bcaed4b5e660abcac8538ed5bc9c31310f07683fc7c876612c4ee66c79c"
+      "PPP",
+      "aa37dfe0d0ab0091817e2dea8d9556a20fa73b9887dfd27bb3d37c4ad4a4f143"
     ],
     [
       "unfreeze",
@@ -310,7 +310,7 @@
     [
       "gstack-upgrade",
       "FPF",
-      "894eace427e34ac21a4423b79c6c86aaf0fca3a51c7b0defbdd87e7fe8c20942"
+      "cf7f75525b235364e7d9e587376946339d9b85c5f43e6f7ee5f6966ea25e8ab1"
     ],
     [
       "context-save",
@@ -339,13 +339,13 @@
     ],
     [
       "eval-plan",
-      "PPF",
-      "11e51512920a405fed7a71e1fea08e4e4d6e86bb8889a791ec3928ba3620f57a"
+      "FPP",
+      "e87f5e5effe85caa9cf86f57f6a2f47e21ac388bd0dc0067a534949ba68f40bd"
     ],
     [
       "write-skill",
-      "PFF",
-      "9a359e9d5b1037f5e6c359ca5c8299cdb38f8a20eadd7ff023603c029679612e"
+      "PPF",
+      "c90506dd01a87424ccf5105b14967f959ff7abaf3558d3b4764238bee3c20b11"
     ],
     [
       "document-generate",
@@ -369,23 +369,23 @@
     ],
     [
       "qa.exploratory",
-      "FPP",
-      "03b0386e58619aca64c33c05b84fcf2e8b526e3c0635a8774b32d85502e5246c"
+      "PFP",
+      "b178d422afca78b84667e827254078f01e85d4e509b283f24565389ad250a5df"
     ],
     [
       "qa.functional",
       "PPF",
-      "c9014a47f8be7f0ed5efa3d497c26f575d270099e4a787fe37f0f114d59999bd"
+      "cbab8c0bb5d610e944c3b791e4be28038f297d16c2a1b8757ea3dea1ff5dc625"
     ],
     [
       "qa.worst-case",
       "PPF",
-      "bc630cc0fa0038d89fb1f931e63440fac3c5dbde12054115df95319e52b2b9f1"
+      "928dc179a6e146fed5e68e41ae42034f9217400cf2f685495cd08759873d8ad5"
     ],
     [
       "qa.severity",
       "FPP",
-      "c44d95915ae63657f6505bd7ccf4ab0ef1bc83302482f5d1012cea85e41af45d"
+      "ce23f66a20935b870275bc5b759cda94e610e5e1824160897771aa4fa486eed7"
     ],
     [
       "review.api-contract",
@@ -419,8 +419,8 @@
     ],
     [
       "review.testing",
-      "PFP",
-      "4c7d5531e1ac1a55de04f481a18cb9732a418893f82933ef4060d26948a1d5cc"
+      "PPP",
+      "2c49a94af3062837bfebed601cbff3707a742c68d0e13fca232a3bb88461c662"
     ],
     [
       "review.simplification",
@@ -434,13 +434,13 @@
     ],
     [
       "review.cross-cutting",
-      "PFP",
-      "c28b38feb2e8074aa3d858b4a5cac17521c20616d957b2f803c18067bcfc88a5"
+      "FFP",
+      "874aa9364a23a611c1c48e197856fd0d4b303dc1a9c2f92ff8ce074e84b369dd"
     ],
     [
       "ios-qa",
-      "FPF",
-      "9693023cb40e10701641d12a96817642d77d1cb76f21d015ac813dd3782ea999"
+      "FPP",
+      "9448e2ce48f96ef9090ef336a576532b6b538229c7ad2006e5c9002599d5c744"
     ],
     [
       "ios-fix",
@@ -449,8 +449,8 @@
     ],
     [
       "ios-design-review",
-      "FFP",
-      "ec9d32c92c4f9e1329afda6104a708e66c83b283164659af10cacf029b075fb0"
+      "FFF",
+      "9e96f75a2c326aaac762da9d6b27ebb9c9f2607fe00cec378599e7928c69f869"
     ],
     [
       "ios-clean",

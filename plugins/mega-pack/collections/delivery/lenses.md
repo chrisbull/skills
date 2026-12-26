@@ -110,7 +110,7 @@ Ask one question of each changed behaviour: which test fails if this breaks? Bre
 - It checks that a mock was called, not that anything happened.
 - It checks only that something exists or does not crash.
 - Its expected value was updated to match new output without saying why the new output is right.
-- It asserts that something is absent, but the diff renamed that thing. It now passes forever. Search the tests for every name the diff removed.
+- It asserts that something is absent, but the diff renamed that thing. It now passes forever. Search the tests for every name the diff removed. Flag any absence check left passing after a rename, naming the removed name.
 
 **Unreliable:** fixed waits, the real clock or time zone, unordered results compared in order, shared data, real network calls, random data with no recorded seed.
 
@@ -156,7 +156,7 @@ Report what is now wrong, not what is merely similar. Give both places: the chan
 
 Run this last, on a large or risky diff, with the other findings in hand. Do not repeat them. Look between them.
 
-1. **Pick the three most valuable paths** through the change, such as pay, publish or import; name the three paths followed and the ones skipped, each with a reason. Follow each end to end across every system it crosses.
+1. **Pick the three most valuable paths** through the change, such as pay, publish or import; name the three paths followed and the ones skipped, each with a reason. Say, in the answer, which paths were followed end to end and which were skipped. Follow each end to end across every system it crosses.
 2. **At each step ask four things:** what if it is slow, what if it fails after doing its work, what if it runs twice, and what if the answer is well-formed but wrong?
 3. **Check the unusual start:** first use with no data, the largest allowed input, a missing setting, old records written before this change, and half of the servers still on the old version.
 4. **Check who would notice.** For each failure, name the alert, log or message. A job that dies silently is a finding even if it rarely dies.

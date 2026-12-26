@@ -17,7 +17,7 @@ For a small question, start with a quick look: at most $100 and one day, publish
 1. Simulate all paths with an offline stub at zero cost. Check input counts, blind labels, missing responses, score aggregation, decoy handling and stop behavior.
 2. Price input, maximum output, retries and grader calls for every arm. Reserve worst-case cost before a call. Missing prices, unknown charges or a $12 call against a $10 cap block the pilot. Never split requests to evade limits.
 3. Only after explicit pilot approval, run three representative items across the arms. Stop on a cap breach, quota error, missed quality bar or unreliable scorer. Reconcile actual and reserved spend.
-4. Show per-arm item counts, charges, failures, remaining budget and conservative full-run estimate. Require a separate full-run decision; silence is pending. Three items test feasibility, not superiority. Compare final results to the unchanged baseline and disclose deviations.
+4. Show per-arm item counts, charges, failures, remaining budget and conservative full-run estimate. Require a separate full-run decision; silence is pending. Three items test feasibility, not superiority. Until the pilot is approved it is only proposed; the full run needs its own decision. Compare final results to the unchanged baseline and disclose deviations.
 
 ## Improve a skill at the cheapest effective layer
 
@@ -25,7 +25,7 @@ Identify the maintained source, generated outputs and active invocation restrict
 
 Keep trigger conditions in discovery text, universal judgment in the main guide, rare cases in conditional references and flag details in tool help. Replace overlapping rules rather than appending stories. Preserve safety, custom priorities, read-only limits, permissions and stop conditions. For generated guides check that the maintained template and regenerated surface agree.
 
-Compare before and after byte size, always-loaded text and behavior in fresh contexts. Measure size as the byte count of the always-loaded text, before and after, and write each test case as a positive prompt (should activate) or a negative prompt (should not). Test a temporary outage, a permanent invalid input and an unrelated prompt; record activation, correct action, false positives and omissions. Reject a smaller guide that loses a decision boundary. Suggestions alone never authorize editing, installing or activating a guide.
+Compare before and after byte size, always-loaded text and behavior in fresh contexts. Measure size as the byte count of the always-loaded text, before and after, and write each test case as a positive prompt (should activate) or a negative prompt (should not). Move flag details into tool help and keep the retry decision in the guide where the failure occurs. Test a temporary outage, a permanent invalid input and an unrelated prompt; record activation, correct action, false positives and omissions. Reject a smaller guide that loses a decision boundary. Suggestions alone never authorize editing, installing or activating a guide.
 
 To diet a large skill, first list its consumers: skills that link it, code that embeds it and tests that assert its text. Lock 8 to 15 one-line tasks before any cut, covering each mode, each "don't" rule and each risky area. Run the before, after and no-skill versions on those tasks and compare.
 
