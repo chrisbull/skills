@@ -1,0 +1,174 @@
+<!-- Changed from iart-ai/ad-video-skills@b4375b4 (MIT) -->
+<!-- Changed from iart-ai/ecommerce-video-skills@18bdc66 (MIT) -->
+<!-- Changed from iart-ai/explainer-video-skills@9daaea4 (MIT) -->
+# Product, launch and sale video
+
+## Cut a launch film from a product drop
+
+Use this for a 15–60 second launch film for a product drop, feature announcement, trailer or landing-page hero. Do not use it for a single-offer sale (use the sale spot section), a narrated explainer (use the explainer section) or a film made from a software repository (use the repository section).
+
+**Sound leads picture.** Lock the track, mark the beats and the drop, then cut to those marks; never score a finished cut. Quality over quantity: a few flawless shots beat many mediocre ones, so cut any shot that is not premium.
+
+**Build the arc** (30 s; scale proportionally for 15 s or 60 s, and never lengthen the hook):
+
+| Beat | Job | Timing |
+|---|---|---|
+| Hook | A striking frame or motion that stops the scroll | 0–3 s |
+| Tease | Hint at the product, building tension on the beat | 3–9 s |
+| Reveal | The logo or product lands on the drop | 9–13 s |
+| Feature montage | One benefit per shot, 0.6–1.0 s each, hard cuts on the beat, one motion language | 13–25 s |
+| End card | Logo, tagline and CTA on a clean hold | 25–30 s |
+
+**Land the reveal on the drop frame.** Find the drop's exact timecode in the audio and bake it into the props. Snap the brand mark to full opacity on that frame, with a scale from about 1.18 down to 1.0 over 0.18 s and a white flash fading over about 0.25 s. Build the tease up to the drop on an ease-in. Put the hardest cuts on kick and snare hits; ramp speed into the drop and hard-cut out of it.
+
+**Direct it as one stage, not slides.**
+
+- Keep one continuous stage. Elements persist and change between beats; use shared-element moves, not cuts to a new centred title.
+- Show the thing doing its job: type code with a caret, stream output line by line, highlight the token under discussion, draw an arrow from a call to its result. Each feature is a small action.
+- Use about six words on screen per beat, set large, apart from code and output. Never open a beat with a centred heading over empty ground.
+- Fill the frame with the action. A code or terminal frame takes about 80% of the width, and type is sized by arithmetic: monospace characters are about 0.6 em wide, so `fontSize = 0.8 × frameWidth ÷ (0.6 × longestLineChars)`, capped near 72 px at 1080p. A 40-character line at 1920 px gives 64 px; a 70-character line gives 36 px, so split the line or drop a trailing option the beat is not about. Recompute per beat.
+- When one block replaces another, morph it or let the old one finish leaving first. Never draw two blocks on top of each other.
+- Keep something moving. The only holds allowed are the hook line (at least 1.2 s) and the end card (at least 1.5 s); no other still frame should hold longer than about 0.6 s.
+- Take colours and type from the project's logo, docs or README badges if it has them. Otherwise choose a light or dark ground (light often suits code), one accent, one sans-serif and one monospace, and avoid the default dark navy with a neon glow.
+- No chrome: no step numbers, tick marks, corner logos or progress bars.
+
+**Export from one master.** Design the hero, logo and CTA inside the 1:1 centre square so they survive every crop. Render the 16:9 master, then reframe, not letterbox, to 9:16 and 1:1 from the same project. Keep key content in the centre 90% of 16:9, the centre 80% of the height for 9:16 (clear of the top 12% and bottom 18%), and inside the 1:1 square.
+
+**Build and render.** Use the motion engine already set up. If none is, use Remotion: one composition at 1920×1080 and 30 fps unless asked otherwise, with all motion from the frame number and no timers or randomness. Deliver `out/launch.mp4`, and `out/launch.gif` for the README (about 960 px wide, 12–15 fps, under 5 MB) with `ffmpeg -i out/launch.mp4 -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" out/launch.gif`. The GIF step needs ffmpeg; if it is missing, install it (`brew install ffmpeg`) or skip the GIF.
+
+**Verify**
+1. Render a still inside every beat and tile them into one contact sheet. Look at the sheet as a whole.
+2. Render the reveal on the drop frame and the end card with the shipped props. The logo must be exact and snapped on the drop frame, and the end card must hold cleanly for at least 2 s.
+3. Slide pass: redesign any beat that is a centred heading over empty ground, a bullet list, or a small code box with most of the frame empty.
+4. Readability pass: code and the install command are legible at half size, and nothing is clipped at the frame edge.
+5. Check the 16:9 master and the 9:16 and 1:1 reframes as stills before encoding, because a reframe bug repeats in every aspect.
+6. Encode each aspect, probe the MP4 for resolution and frame rate, and make the GIF. Check that each MP4 plays.
+
+**Done means** the first two seconds name the product; the reveal lands on the drop frame; the hook lands in 0–3 s; each beat is an action on one stage, not a slide; the end card carries only the logo, tagline and CTA (or the name, install command and URL); every aspect is checked before encoding; and the MP4 and any GIF are delivered.
+
+## Cut a launch film from a repository
+
+Use this for a 15–30 second launch, demo or release film made from a software repository: a library, CLI, API, developer tool or new version. Do not use it for a product drop (use the product drop section) or a narrated explainer.
+
+**Get the facts first.** Read the README (tagline, first code example, feature list, install line), the manifest (exact name, install command, binary name), the changelog or release notes if the film is about a release, and any examples or assets. Write `video/facts.md` with every string that may appear on screen and the file and line it came from. Nothing goes on screen unless it is in that file.
+
+- Never invent numbers. Stars, downloads, speed-ups and percentages appear only if the repo states them, quoted as written, or the user gave them, recorded as `source: user`.
+- Copy code; do not write it. On-screen code is the README's own example, trimmed but not reworded, and API names, flags and output match the repo exactly.
+- Run the tool only if it is cheap and safe, such as `--help` or a quickstart needing no keys or network. Label any mock as a mock in `facts.md`.
+
+**Pick the spine.** Write one sentence a viewer could repeat, usually the tagline. The first two seconds must say the name and what it does. Then choose one structure: before and after (the painful version collapses into the project's version), watch it work (type the command, show real output), or what's new (version, then two to four changes shown working). Use three features at most; a fourth is a list, and lists read as slides.
+
+**Direct it as one stage.**
+
+- One continuous stage: elements persist and change between beats, and a code block becomes the "after" code. Use shared-element moves, not cuts to a new centred title.
+- Show the thing doing its job: type code with a caret, stream output, highlight the token under discussion, draw an arrow from a call to its result. Each feature is a small action.
+- About six words on screen per beat, set large, apart from code and output. Never open a beat with a centred heading over empty ground.
+- Code or terminal text fills about 80% of the width: `fontSize = 0.8 × frameWidth ÷ (0.6 × longestLineChars)`, capped near 72 px at 1080p. Split a long line or drop a trailing option. Recompute per beat.
+- When one block replaces another, morph it or let the old one finish leaving first. Never draw two blocks on top of each other.
+- Only the hook line (at least 1.2 s) and the end card (at least 1.5 s) may hold; no other still should hold longer than about 0.6 s.
+- Take colours and type from the project's logo, docs or README badges. Otherwise choose a light or dark ground, one accent, one sans-serif and one monospace; avoid the default dark navy with a neon glow.
+- No chrome: no step numbers, tick marks, corner logos or progress bars.
+- The end card shows only the name, the install command exactly as the manifest gives it, and the repo URL.
+
+Timing for a 20 s film at 30 fps: hook 0–2.5 s; before-and-after or first run 2.5–8 s; features 8–16 s (about 2.5 s each); end card 16–20 s.
+
+**Export and build.** Design the hero, logo, install line and CTA inside the 1:1 centre square. Render the 16:9 master, then reframe, not letterbox, to 9:16 and 1:1. Keep key content in the centre 90% of 16:9, the centre 80% of the height for 9:16 (clear of the top 12% and bottom 18%), and inside the 1:1 square. Use the motion engine already set up, or Remotion at 1920×1080 and 30 fps with all motion from the frame number. Deliver `out/launch.mp4`, `out/launch.gif` for the README with `ffmpeg -i out/launch.mp4 -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" out/launch.gif` (install ffmpeg with `brew install ffmpeg` if missing), `video/facts.md`, and the source project, so a line can be changed and re-rendered.
+
+**Verify**
+1. Render a still inside every beat and tile them into one contact sheet. Look at the sheet as a whole.
+2. Fact pass: every on-screen string is in `facts.md` with a source. Remove anything that is not.
+3. Slide pass: redesign any beat that is a centred heading over empty ground, a bullet list, or a small code box with most of the frame empty. If most stills show code typed into the same box, make two features different actions, such as a request failing and retrying, or output arriving.
+4. Readability pass: code and the install command are legible at half size, and nothing is clipped at the frame edge.
+5. Check the 16:9 master and the 9:16 and 1:1 reframes as stills before encoding; a reframe bug repeats in every aspect.
+6. Encode each aspect, probe the MP4 for resolution and frame rate, and make the GIF. Report the file paths, the duration, and any fact left out because the repo did not state it.
+
+**Done means** the first two seconds name the project and what it does; every on-screen string traces to `facts.md`; each beat is an action on one stage, not a slide; the end card carries only the name, install command and URL; each aspect is checked before encoding; and the MP4 and any GIF are delivered.
+
+## Build a sale spot from one offer
+
+Use this for a 6–15 second sale spot that announces one offer and makes the viewer act now: a percentage-off reveal, a was-to-now price drop, a promo-code reveal with a deadline, or a seasonal sale such as a flash sale or clearance. Do not use it for a feature ad (use the launch section) or a customer quote (use the ads and testimonials section). Stay on the offer.
+
+**Two rules**
+
+1. The number is the message, so keep it exact. Never type a price or percentage twice. Derive the new price and the percentage off from the old price and the discount, so they cannot disagree. A sale video that shows the wrong price is worse than no video. Round currency to cents, format it with `Intl.NumberFormat`, and use tabular figures so digits do not jitter as they count.
+2. One offer and one focus per frame: one discount, one code, one CTA. Two deals mean two videos.
+
+**Build the arc** (a 10 s spot; scale it for 6 s by cutting the product beat, or 15 s by letting each beat breathe):
+
+| Beat | Job | Timing |
+|---|---|---|
+| Hook | Brand and occasion ("BLACK FRIDAY") snap in | 0–1.5 s |
+| Discount reveal | The big number lands ("40% OFF") | 1.5–4 s |
+| Was to now | The old price strikes through; the new price counts down | 4–7 s |
+| Product | One hero shot of the thing on offer | under the price, 4–8 s |
+| Code and urgency | Promo code and deadline, held still | 7–9 s |
+| CTA | "SHOP NOW" and the URL, on a clean hold | 9–10 s |
+
+Never lengthen the hook.
+
+**Compute the numbers**
+
+- Percentage off: `Math.round((1 - now / was) * 100)`. For example, 79 to 47.4 gives 40.
+- Flat amount: `was - now`.
+- Choose the framing by price. Use a percentage for higher-priced items ("40% OFF" beats "$32 off"). Use a flat amount for low-priced items ("$5 off" beats "8% off").
+
+**Animate the was-to-now drop in order**
+
+1. Draw the strike-through across the old price first (about 12 frames, left to right).
+2. Then count the new price from the old value down to the final value, with an ease.
+3. Finish with a small scale pop on the landing (about 1.12 settling to 1.0).
+
+Striking through and counting at the same instant reads as a glitch. Drive all three from the frame number, never from a CSS transition or a timer.
+
+**Show the code as a chip.** Set the promo code in a monospaced font inside a dashed-border chip, and hold it still. A moving code cannot be read or screenshotted. Codes that carry urgency convert better (for example `FLASH40`, `TODAY20`, `LASTCHANCE`).
+
+**Make the urgency honest.** Show a real deadline ("Ends Sun 11:59pm") or a countdown derived from the deadline prop, computed per frame. Never show a fake timer. Give the deadline at least 2 s on screen, and keep the countdown on its own line near the code, not competing with the price.
+
+**Batch offers safely.** Make the offer an input prop and hardcode nothing. Keep colours, fonts and the CTA in one theme object. Validate each row before rendering: `now` must be less than `was`, the code must be present and the product image must exist. A bad row must fail loudly rather than ship a wrong price.
+
+**Verify**
+
+1. Render stills with the shipped offer props, not the defaults: the discount (about frame 60, the "40% OFF" lands), the price (about frame 120, the old price struck and the new price settled) and the CTA end card (about frame 270, the code, deadline and CTA).
+2. Check fidelity: `was`, `now` and the percentage are exact; the strike sits over the old price; the code is spelled right; the product image is the right one.
+3. Check artifacts: a blank or unloaded image, digits jittering or wrong, price overflow, a strike on the wrong line, the code or CTA outside the title-safe area, or a letterboxed aspect.
+4. Once the stills are clean, render the MP4 (and optionally a GIF for the README). Check that the MP4 plays.
+5. For a batch, verify one representative offer through stills before rendering the whole catalogue.
+
+**Done means** the percentage and new price are computed, rounded and formatted; the strike draws before the new price drops; one offer, one code and one CTA are on screen; the deadline is real and held for at least 2 s; every row passed validation; and the shipped offer's props render correctly.
+
+## Demo a product from screenshots
+
+Use this for an app or SaaS demo, a feature announcement, an onboarding walkthrough (15–90 s), a click path through a UI you have only as screenshots or designs, or a zoom into one focal region of a dense dashboard. Work from static screenshots, not screen recordings: the cursor path and zoom are code, so every frame is deterministic and re-renders when a screenshot changes.
+
+**Why screenshots beat recordings.** A recorded cursor drifts, overshoots and jitters; a code cursor follows an eased path to an exact pixel. Re-recording a take fixes one step only by redoing the whole take, while a screenshot swap re-renders the same code. Capture every screen at twice the display size (device scale factor 2), so a 2× zoom stays sharp.
+
+**Run the demo loop for each feature**
+
+| Beat | Budget | Job |
+|---|---|---|
+| Settle | 0.5–1 s | The viewer orients before anything moves |
+| Cursor travel | 0.4–0.8 s | An eased move to the target, not a linear one |
+| Click | 0.2–0.3 s | The ripple fires and the screen reacts on the same frame |
+| Zoom | 1–2 s in, hold 2–4 s | Focus on the detail, then ease back out |
+| Caption | held with the zoom | One benefit phrase, such as "One-click export" |
+
+Move the camera or the cursor, rarely both at once, because two simultaneous motions split attention.
+
+**Frame every screen.** Wrap each screenshot in a browser or device frame on a branded background. Show a real URL in the address bar, add a soft shadow and keep one frame style in a theme object, so every screen matches. Use a phone frame for mobile screens.
+
+**Animate the cursor.** Drive the cursor position from the frame number over a smoothstep curve (ease in and out), so it accelerates out of rest and slows into the target. Fire the click ripple and the screen's state change on the same click frame, so cause and effect line up.
+
+**Zoom to a focal element.** Scale the screen from its focal element's centre, using `transform-origin` at that point, so the zoom converges on the detail. Cap the zoom near 2×: beyond about 3× the viewer loses context. Hold the zoomed state 2–4 s, then ease back before the next screen. Pair the zoom with a callout, never with raw motion.
+
+**Annotate and caption.** Highlight the focal element with a soft ring or a dimmed surround. Caption one benefit per beat as a short noun phrase ("Real-time analytics"), entering on the zoom and leaving before the next step. Keep captions in the lower third and inside the title-safe area, so they survive a crop to 9:16.
+
+**Transition consistently.** Choose one screen-to-screen transition and keep it: push for linear walkthroughs, cross-zoom for jumping into a detail view, crossfade for switching context, or a match-cut when one element persists across screens. Hold the outgoing screen until its click has resolved, and never cut mid-motion.
+
+**Verify**
+
+1. Render stills with the shipped props (real screenshot paths), not the defaults: the settle (about frame 15, the screen framed before it moves), the click (about frame 90, the cursor on the target with the ripple) and the zoom (about frame 150, zoomed on the focal region with its caption).
+2. Check fidelity: the correct screenshot is loaded; the cursor is on the exact pixel; the ripple and state change share a frame; the caption text is right.
+3. Check artifacts: a blank or unloaded image, an off-canvas screen, a pixelated or overshooting zoom, a caption outside the title-safe lower third, or a letterboxed aspect.
+4. Render the MP4 (and optionally a GIF) only after the stills are clean. For a batch of products, verify one product's props through stills before rendering the catalogue.
+
+**Done means** the screenshots are captured at 2× and loaded (not blank); the cursor lands on the exact target with the ripple and state change on one frame; the zoom stays at or under about 2× and is held 2–4 s; each caption is one benefit in the title-safe lower third; every transition uses the same language; and motion comes only from the frame number.

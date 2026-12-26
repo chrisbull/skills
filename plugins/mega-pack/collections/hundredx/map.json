@@ -1,0 +1,541 @@
+{
+  "100x": {
+    "domain": "agents",
+    "file": "build.md",
+    "heading": "Start and run a build",
+    "retain": false,
+    "reason": "Merges the brief rules, sizing, number phrases, owner rules, stage pipeline and Always rules; the duplicate plugins/100x/skills copy was not read, skills/ is the source."
+  },
+  "100x-judge": {
+    "domain": "review",
+    "file": "judge.md",
+    "heading": "Judge the build in rounds and triage the findings",
+    "retain": false,
+    "reason": "Merges round count, clock, the one-round steps, loop judges, judging rules and failure fallbacks."
+  },
+  "100x-grind": {
+    "domain": "review",
+    "file": "grind.md",
+    "heading": "Grind until a fresh judge says ready to ship",
+    "retain": false,
+    "reason": "Merges the grind steps, the green light and stall rules, and the shutdown of the grind; a solo run cannot grind."
+  },
+  "100x-setup": {
+    "domain": "agents",
+    "file": "setup.md",
+    "heading": "Choose models, effort and the judge",
+    "retain": false,
+    "reason": "Merges the model question, sorting into jobs, config role writes, the id check and presets; the planner question is kept as one line."
+  },
+  "100x-overnight": {
+    "domain": "agents",
+    "file": "overnight.md",
+    "heading": "Run several briefs overnight",
+    "retain": false,
+    "reason": "Merges the single-brief and several-brief runs, the children loop, the watchdog and the closing light rule."
+  },
+  "100x-report": {
+    "domain": "agents",
+    "file": "resume.md",
+    "heading": "Report, check status and resume a run",
+    "retain": false,
+    "reason": "Merges the morning ranking, reading look and why lines, and the page commands under the report job."
+  },
+  "100x-status": {
+    "domain": "agents",
+    "file": "resume.md",
+    "heading": "Report, check status and resume a run",
+    "retain": false,
+    "reason": "Merges into the status job: the six-line shape and the Handoff line meanings."
+  },
+  "100x-continue": {
+    "domain": "agents",
+    "file": "resume.md",
+    "heading": "Report, check status and resume a run",
+    "retain": false,
+    "reason": "Merges the resume steps, the mode check per run type and the stash-on-stuck rule under the resume job."
+  },
+  "100x-mockup": {
+    "domain": "agents",
+    "file": "quick.md",
+    "heading": "Quick and solo runs: mockup and solo",
+    "retain": false,
+    "reason": "Merges the fast no-judge run, MOCKUP.md, verdict words and finish checks."
+  },
+  "100x-solo": {
+    "domain": "agents",
+    "file": "quick.md",
+    "heading": "Quick and solo runs: mockup and solo",
+    "retain": false,
+    "reason": "Merges the one-model challenge procedure and the rules against any second model."
+  },
+  "100x-cook": {
+    "domain": "agents",
+    "file": "cook-wrapup.md",
+    "heading": "Cook and wrapup: finish a product or a deadline",
+    "retain": false,
+    "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
+  },
+  "100x-wrapup": {
+    "domain": "agents",
+    "file": "cook-wrapup.md",
+    "heading": "Cook and wrapup: finish a product or a deadline",
+    "retain": false,
+    "reason": "Merges deadline parsing, the one-path cut plan, the clean verify and the WRAPUP.md shape."
+  },
+  "100x-adhd": {
+    "domain": "productivity",
+    "file": "adhd.md",
+    "heading": "Shape a loose idea in small turns",
+    "retain": false,
+    "reason": "Keeps the small-turn shape and the go-word rule; productivity because it hands a loose idea from the owner to a brief."
+  },
+  "100x-bakeoff": {
+    "domain": "agents",
+    "file": "bakeoff.md",
+    "heading": "Bake-off: test whether the skill beats no skill",
+    "retain": false,
+    "reason": "Keeps the blind skill-off against skill-on test and the tool's word; it tests the skill and builds nothing."
+  },
+  "100x-ref-core": {
+    "domain": "agents",
+    "file": "ref-stages.md",
+    "heading": "Core, build and depth stages",
+    "retain": false,
+    "reason": "Stage 1 core: riskiest assumption, the look, the smallest slice, the three-test score, verdict actions, dud and the core log row."
+  },
+  "100x-ref-build": {
+    "domain": "agents",
+    "file": "ref-stages.md",
+    "heading": "Core, build and depth stages",
+    "retain": false,
+    "reason": "Stage 2 build: stack choice, build order, feature seams, while-building rules and the quick check."
+  },
+  "100x-ref-depth": {
+    "domain": "agents",
+    "file": "ref-stages.md",
+    "heading": "Core, build and depth stages",
+    "retain": false,
+    "reason": "Stage 3 depth: depth.max gate, predicted asks, building the top N behind seams with cut tests, taste forks and the nextAsks list."
+  },
+  "100x-ref-polish": {
+    "domain": "agents",
+    "file": "ref-polish.md",
+    "heading": "Polish passes",
+    "retain": false,
+    "reason": "One polish pass: before and after shots, decide, implement, log, tag and the handoff boundary; what to fix; real art; the no-screen variant."
+  },
+  "100x-ref-polish-full": {
+    "domain": "agents",
+    "file": "ref-polish.md",
+    "heading": "Polish passes",
+    "retain": false,
+    "reason": "Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
+  },
+  "100x-ref-ship": {
+    "domain": "agents",
+    "file": "ref-ship-finish.md",
+    "heading": "Ship and finish the run",
+    "retain": false,
+    "reason": "Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
+  },
+  "100x-ref-finish": {
+    "domain": "agents",
+    "file": "ref-ship-finish.md",
+    "heading": "Ship and finish the run",
+    "retain": false,
+    "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
+  },
+  "100x-ref-must-not-break": {
+    "domain": "agents",
+    "file": "ref-must-not-break.md",
+    "heading": "Must-not-break check and its kinds",
+    "retain": false,
+    "reason": "Stage 5 check: name the one thing, the five steps (write, save, break, fix, record), the eight kinds with their checks and done lines, depth budget and skip rules."
+  },
+  "100x-ref-kinds": {
+    "domain": "agents",
+    "file": "ref-must-not-break.md",
+    "heading": "Must-not-break check and its kinds",
+    "retain": false,
+    "reason": "Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
+  },
+  "100x-ref-properties": {
+    "domain": "agents",
+    "file": "ref-properties.md",
+    "heading": "Properties: prove the logic",
+    "retain": false,
+    "reason": "Six-property procedure, tool ladder, verify ledger commands, mutation testing, model rules against hidden defects, blocks, pass levels, keeping the ledger true and reporting."
+  },
+  "100x-ref-shots": {
+    "domain": "agents",
+    "file": "ref-screens.md",
+    "heading": "Screen runs and phone-first web",
+    "retain": false,
+    "reason": "100x shots labels, matrices, --steps state reaching, late-game seeding, reading broken and weak findings, and run speed."
+  },
+  "100x-ref-mobile-web": {
+    "domain": "agents",
+    "file": "ref-screens.md",
+    "heading": "Screen runs and phone-first web",
+    "retain": false,
+    "reason": "Phone-first web checklist: viewport meta, dvh and safe areas, touch targets and text sizes, canvas backing store, behavior rules, and the phone and desktop sizes to check."
+  },
+  "100x-ref-looks": {
+    "domain": "agents",
+    "file": "ref-looks.md",
+    "heading": "Named visual looks",
+    "retain": false,
+    "reason": "The thirteen named looks as one entry each (use, core, palette), plus the how-to-use steps and contrast limits; type stacks and secondary shape details dropped to fit the length cap."
+  },
+  "100x-ref-open": {
+    "domain": "agents",
+    "file": "ref-prompt.md",
+    "heading": "Write the prompt",
+    "retain": false,
+    "reason": "Stage 0 steps 5, 6 and 8: the prompt sections, modifiers (commands and length rules) and the pre-flight lines and labels."
+  },
+  "100x-ref-prompt": {
+    "domain": "agents",
+    "file": "ref-prompt.md",
+    "heading": "Write the prompt",
+    "retain": false,
+    "reason": "The prompt writing rules: read-first list, section rules, proof-ask shapes, the check criteria and the none-allowed sections."
+  },
+  "100x-ref-profile.default": {
+    "domain": "agents",
+    "file": "ref-prompt-rules.md",
+    "heading": "Prompt rules, owner profile and chat use",
+    "retain": false,
+    "reason": "Owner profile: observations, iteration axes, repeat corrections and a good morning (see the section \"Prompt rules, owner profile and chat use\")."
+  },
+  "100x-ref-prompt-example": {
+    "domain": "agents",
+    "file": "ref-prompt-examples.md",
+    "heading": "Worked prompt examples",
+    "retain": false,
+    "reason": "The lighthouse game prompt in full. The dead-exports prompt is not kept whole (1153 words alone); its rules are in 'Dead-exports example: the rules it shows'."
+  },
+  "100x-ref-prompt-rules": {
+    "domain": "agents",
+    "file": "ref-prompt-rules.md",
+    "heading": "Prompt rules, owner profile and chat use",
+    "retain": false,
+    "reason": "Overflow from open.md, prompt.md and profile.default.md that did not fit ref-prompt.md at the 1000-word cap: the rules carried by justification lines, the owner profile observations, iteration axes, repeat corrections and good-morning view, and the another-chat flags."
+  },
+  "100x-ref-prompt-dead-exports": {
+    "domain": "agents",
+    "file": "ref-prompt-dead-exports.md",
+    "heading": "Dead-exports example: the rules it shows",
+    "retain": false,
+    "reason": "The second worked prompt in prompt-example.md, condensed to its rules: brief, goal, read first, rules, riskiest unknown, asks, scope, test material, do not, assumptions, must not break, properties, moment and judge focus."
+  },
+  "100x-ref-plans": {
+    "domain": "agents",
+    "file": "ref-plans-apps.md",
+    "heading": "Plans and agent apps",
+    "retain": false,
+    "reason": "Keeps the Claude and OpenAI plan tables, the setting commands, the Fable rule, the cursor helper run rules, the waiting and context rules; the wording tails moved to the split files."
+  },
+  "100x-ref-apps": {
+    "domain": "agents",
+    "file": "ref-plans-apps.md",
+    "heading": "Plans and agent apps",
+    "retain": false,
+    "reason": "Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
+  },
+  "100x-ref-fix": {
+    "domain": "agents",
+    "file": "ref-modes.md",
+    "heading": "Fix, feature, principles and the finished product",
+    "retain": false,
+    "reason": "Keeps the fix steps, the proof and verify commands, the three-failure stop and the reply rule. Wording tails are in 100x-ref-fix-details and 100x-ref-fix-reply."
+  },
+  "100x-ref-feature": {
+    "domain": "agents",
+    "file": "ref-modes.md",
+    "heading": "Fix, feature, principles and the finished product",
+    "retain": false,
+    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
+  },
+  "100x-ref-principles": {
+    "domain": "agents",
+    "file": "ref-modes.md",
+    "heading": "Fix, feature, principles and the finished product",
+    "retain": false,
+    "reason": "Keeps principles 1 to 13 in short form. Principles 14 and 15 are in 100x-ref-principles-14-15; stage pointers and omitted sentences are in 100x-ref-principle-stages and 100x-ref-principle-tails."
+  },
+  "100x-ref-product": {
+    "domain": "agents",
+    "file": "ref-modes.md",
+    "heading": "Fix, feature, principles and the finished product",
+    "retain": false,
+    "reason": "Keeps the job, first-minute, failure, people-and-data, handover and paid-key checks. Other kinds are in 100x-ref-product-kinds; the rest of the checklist is in 100x-ref-product-checks and 100x-ref-product-keys."
+  },
+  "100x-ref-app-calls": {
+    "domain": "agents",
+    "file": "ref-app-facts.md",
+    "heading": "Agent app and model facts",
+    "retain": false,
+    "reason": "Keeps the per-app call table, the mode call forms, the install --also note, the model-list command for each app, and the Cursor helper judge, task-tool, key and review-verify notes."
+  },
+  "100x-ref-system-card": {
+    "domain": "agents",
+    "file": "ref-app-facts.md",
+    "heading": "Agent app and model facts",
+    "retain": false,
+    "reason": "Keeps the system-card statistic with its figures, the Codex note, and the flag for a judge report that looks too clean."
+  },
+  "100x-ref-principles-14-15": {
+    "domain": "agents",
+    "file": "ref-build-kinds.md",
+    "heading": "Build rules and product kinds",
+    "retain": false,
+    "reason": "Keeps principle 14 (guard the boundaries) and principle 15 (make operations idempotent) in full."
+  },
+  "100x-ref-product-kinds": {
+    "domain": "agents",
+    "file": "ref-build-kinds.md",
+    "heading": "Build rules and product kinds",
+    "retain": false,
+    "reason": "Keeps the game, command line tool or library, and website checks."
+  },
+  "100x-ref-plan-notes": {
+    "domain": "agents",
+    "file": "ref-plan-notes.md",
+    "heading": "Plan notes and limits",
+    "retain": false,
+    "reason": "Keeps the suggestions-not-limits rule, the nearest-model rule, the Fable override, the full setting notes (built-in defaults, builder record) and the one-line owner notes for Max and every row."
+  },
+  "100x-ref-openai-notes": {
+    "domain": "agents",
+    "file": "ref-plan-notes.md",
+    "heading": "Plan notes and limits",
+    "retain": false,
+    "reason": "Keeps the OpenAI plan notes: owner names the plan, the model reasons, no backup judge, no top-effort standard, ultrafast left out, and the source caveats."
+  },
+  "100x-ref-helper-limits": {
+    "domain": "agents",
+    "file": "ref-helper-limits.md",
+    "heading": "Helper limits and judge choice",
+    "retain": false,
+    "reason": "Keeps the Cursor measurements, the 1m window and MAX-mode checks, the SDK result rule, and the helper count, session-limit and helper.only rules."
+  },
+  "100x-ref-judge-choice": {
+    "domain": "agents",
+    "file": "ref-helper-limits.md",
+    "heading": "Helper limits and judge choice",
+    "retain": false,
+    "reason": "Keeps the judge choice rule, the blind-spot reason, the UNREVIEWED rule and the helper.only locked-judge rule with no substitute."
+  },
+  "100x-ref-waits": {
+    "domain": "agents",
+    "file": "ref-waits.md",
+    "heading": "Waiting and closed runs",
+    "retain": false,
+    "reason": "Keeps the wait rules for an app that wakes the thread and one that does not, the watchdog pointer, and the log rule that stops a second judge."
+  },
+  "100x-ref-closed-runs": {
+    "domain": "agents",
+    "file": "ref-waits.md",
+    "heading": "Waiting and closed runs",
+    "retain": false,
+    "reason": "Keeps the two closed-run prompts, the host cause and log lines, the Cloudflare WARP note, the HTTP compatibility setting and the unproven status."
+  },
+  "100x-ref-context-apps": {
+    "domain": "agents",
+    "file": "ref-context.md",
+    "heading": "Reading a thread's context use",
+    "retain": false,
+    "reason": "Keeps what each app shows the thread: Claude Code usage and the Token usage line, the Sonnet 4.5 retirement note, Codex, Cursor, and other apps."
+  },
+  "100x-ref-context-unknown": {
+    "domain": "agents",
+    "file": "ref-context.md",
+    "heading": "Reading a thread's context use",
+    "retain": false,
+    "reason": "Keeps the intro on token counts and handoffs, the unknown-is-not-no rule, the absolute-count command, and the note that the rows are documentation, not live readings."
+  },
+  "100x-ref-fix-details": {
+    "domain": "agents",
+    "file": "ref-fix-details.md",
+    "heading": "Fix mode details",
+    "retain": false,
+    "reason": "Keeps the fix intro, the no-pre-flight rule, the tool fallback, and the step parts the short form leaves out."
+  },
+  "100x-ref-fix-reply": {
+    "domain": "agents",
+    "file": "ref-fix-details.md",
+    "heading": "Fix mode details",
+    "retain": false,
+    "reason": "Keeps the three-fixes rule with its meaning and the receipt-first privacy check for the reply."
+  },
+  "100x-ref-feature-details": {
+    "domain": "agents",
+    "file": "ref-feature-details.md",
+    "heading": "Feature mode details",
+    "retain": false,
+    "reason": "Keeps the feature intro, the tool fallback, and the step parts the short form leaves out: owner's files, ask-first, real-use states, reuse, tests habit, browser script, second look and commit rules."
+  },
+  "100x-ref-feature-reply": {
+    "domain": "agents",
+    "file": "ref-feature-details.md",
+    "heading": "Feature mode details",
+    "retain": false,
+    "reason": "Keeps the receipt-first privacy check and the three-asks rule with build none of them."
+  },
+  "100x-ref-principle-stages": {
+    "domain": "agents",
+    "file": "ref-principle-details.md",
+    "heading": "Working principle details",
+    "retain": false,
+    "reason": "Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
+  },
+  "100x-ref-principle-tails": {
+    "domain": "agents",
+    "file": "ref-principle-details.md",
+    "heading": "Working principle details",
+    "retain": false,
+    "reason": "Keeps the sentences the short principle forms leave out, including the examples of principle 12."
+  },
+  "100x-ref-product-checks": {
+    "domain": "agents",
+    "file": "ref-product-details.md",
+    "heading": "Finished product details",
+    "retain": false,
+    "reason": "Keeps how the list is used in Stage 0, the second-visit, no-tour and no-dead-end lines, the repeated-action rule, and the two-account and short-data-page rules."
+  },
+  "100x-ref-product-keys": {
+    "domain": "agents",
+    "file": "ref-product-details.md",
+    "heading": "Finished product details",
+    "retain": false,
+    "reason": "Keeps where the product runs, the handover test-the-one-job rule, and the paid-key rules with the final-message example."
+  },
+  "100x-ref-trust": {
+    "domain": "agents",
+    "file": "ref-trust-rules.md",
+    "heading": "Trust, owner rules and unattended runs",
+    "retain": false,
+    "reason": "Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
+  },
+  "100x-ref-rules": {
+    "domain": "agents",
+    "file": "ref-trust-rules.md",
+    "heading": "Trust, owner rules and unattended runs",
+    "retain": false,
+    "reason": "Owner rules before skill defaults: minor versus major differences, asking when the owner is here, and the stricter reading with UNREVIEWED fallback when away."
+  },
+  "100x-ref-unattended": {
+    "domain": "agents",
+    "file": "ref-trust-rules.md",
+    "heading": "Trust, owner rules and unattended runs",
+    "retain": false,
+    "reason": "Unattended setup, decide-without-asking rules, the 20 and 80 percent deadline rules, what is safe while nobody watches, and the dropped-ask mark."
+  },
+  "100x-ref-watchdog": {
+    "domain": "agents",
+    "file": "ref-watchdog.md",
+    "heading": "Watchdog: the scheduled tick",
+    "retain": false,
+    "reason": "Watchdog refusals and end rules, the UTC and local end time, no-permission tick rule, arming steps, how to treat ticks, STATE.md upkeep, disarm, and re-arm after a fresh session."
+  },
+  "100x-ref-fill": {
+    "domain": "agents",
+    "file": "ref-clock.md",
+    "heading": "Clock, fill and variants",
+    "retain": false,
+    "reason": "Fill clock: use all the work time, the round procedure with judge and boundary check, the screen and no-screen lens lists, and the last stretch."
+  },
+  "100x-ref-variants": {
+    "domain": "agents",
+    "file": "ref-clock.md",
+    "heading": "Clock, fill and variants",
+    "retain": false,
+    "reason": "Variants: choosing directions, folders, core-first build order, dud handling, cost, and the opt-in parallel children with their target, role, isolation and task contents."
+  },
+  "100x-ref-handoff": {
+    "domain": "agents",
+    "file": "ref-handoff.md",
+    "heading": "Handoff at a stage boundary",
+    "retain": false,
+    "reason": "Handoff triggers, the boundary check, the handoff note, the handoff done gate, the clean-session wording, resume, re-arm after a fresh session, and unattended and night behaviour."
+  },
+  "100x-ref-decisions": {
+    "domain": "agents",
+    "file": "ref-decisions.md",
+    "heading": "The decisions log",
+    "retain": false,
+    "reason": "The decisions log: its columns and phases, the log command, when to write a row, the strong example, and the done row."
+  },
+  "100x-ref-solo": {
+    "domain": "agents",
+    "file": "ref-solo.md",
+    "heading": "Solo challenges in files",
+    "retain": false,
+    "reason": "Honest limit, the question, the nine challenge rules, seats, challenge files with the example and pass rule, and the window; first half of solo.md, split for length."
+  },
+  "100x-ref-solo-challenges": {
+    "domain": "agents",
+    "file": "ref-solo-challenges.md",
+    "heading": "Solo challenge steps and fixes",
+    "retain": false,
+    "reason": "Stage-to-challenge map, property attack, loop and round challenges, the never list and the owner report; second half of solo.md, split for length (solo.md is 2925 words)."
+  },
+  "100x-ref-voice": {
+    "domain": "agents",
+    "file": "ref-voice.md",
+    "heading": "Voice and plain words",
+    "retain": false,
+    "reason": "How to shape messages for the owner: answer first, cutting, run notes, full sentences, steering by words, the limit, the skill names to tell the owner, and asking back; also the first half of voice and words."
+  },
+  "100x-ref-words": {
+    "domain": "agents",
+    "file": "ref-words.md",
+    "heading": "Plain words: the job and setting tables",
+    "retain": false,
+    "reason": "Owner phrase for each internal job, effort value, setting key and preset, stage and internal term; split from the voice section because voice and words together are 2426 words. The owner-says and asking-back tables are in ref-voice.md."
+  },
+  "100x-build-details": {
+    "domain": "agents",
+    "file": "build-details.md",
+    "heading": "Modes, the app folder, the install fallback and loop finishes",
+    "retain": false,
+    "reason": "Overflow from build.md, which is at the 1000-word cap. Holds the full mode table (names 100x-solo), the App folder rule, the --fresh and ~/.100x/bin/100x fallbacks, and the finish refusal for a loop that owes a judge."
+  },
+  "100x-judge-details": {
+    "domain": "review",
+    "file": "judge-details.md",
+    "heading": "Loop judges, numbers and the children rule",
+    "retain": false,
+    "reason": "Overflow from judge.md (998 words). Holds the loop judge's rule to test numbers with its own inputs, its 20-minute deadline, and the children rule: only 100x-overnight or parallel versions start children, and the cap never blocks a judge."
+  },
+  "100x-setup-details": {
+    "domain": "agents",
+    "file": "setup-details.md",
+    "heading": "Options, routing and plan choices",
+    "retain": false,
+    "reason": "Overflow from setup.md (997 words, no room). Holds option repetition and pairs, the job with no model of its own, the newest-version rule, judge and backup routing, quick-job and builder-line comparison, and the small-plan lite offer."
+  },
+  "100x-overnight-details": {
+    "domain": "agents",
+    "file": "overnight-details.md",
+    "heading": "Night status, child folders and the solo alternative",
+    "retain": false,
+    "reason": "Overflow kept out of overnight.md (948 words) so each rule has one clear home. Holds the night status detail, the owner's right to open a child's folder, and the 100x-solo alternative for an owner who wants no helpers."
+  },
+  "100x-build-rules": {
+    "domain": "agents",
+    "file": "build-rules.md",
+    "heading": "Unsure asks, stage order and always checks",
+    "retain": false,
+    "reason": "Overflow from build.md (999 words, at the cap). Holds the asks that have no other home (no brief, do not re-ask, overnight intake), the stance order, the prompt-example and model-line rules, reading the references, the always checks (dev server, run facts, context, deploy, no rule in full, failure, judge in full) and the navigation list."
+  },
+  "100x-ref-report-files": {
+    "domain": "agents",
+    "file": "ref-report-files.md",
+    "heading": "Run report files: REPORT.html and REPORT.md",
+    "retain": false,
+    "reason": "REPORT.html and REPORT.md: what the files hold, the Look first and Why not ready to ship lines, empty and in-progress reports, and the mockup gallery."
+  }
+}

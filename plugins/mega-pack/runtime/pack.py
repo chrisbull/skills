@@ -157,7 +157,8 @@ def normal(text):
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
 BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
-         'mattpocock': 'shaping', 'addyosmani': 'lifecycle'}
+         'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
+         'webmotion': 'webmotion', 'hundredx': 'hundredx', 'visual': 'visual'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
@@ -166,6 +167,11 @@ RELEASE_KEYS = {
     'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
     'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
+    'motion': '4747692300cca90a18e7498faed088d2215f57439345b06019c3ce3348ccbd17',
+    'craft': 'c54b5dfb4173d5ca558b36967de67c345bb1c1b996b82000b6dd7c7f58b0676f',
+    'webmotion': '7e5591277d11693699fffbcc475d561de70149f09c33ce828dc1085637f52b59',
+    'hundredx': 'c59d0257e776a9af13b5243d9ddea4e1bd47cdf3ce43178bce63b3b7aa87be00',
+    'visual': '2ca23e83f6108bb8c839adb5874d55ca958f5001ed8e3a5b14513efdc5789657',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 # A map reason that starts with this marks a section whose current text has no model trial.
