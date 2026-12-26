@@ -73,7 +73,7 @@
   },
   {
     "source": "review",
-    "prompt": "Pre-merge review only. An import PR promises safe retries but now inserts before recording completion. A bot also complains about naming.",
+    "prompt": "Pre-merge review only. An import PR promises safe retries but now inserts before recording completion. A bot also complains about naming.\n\nThe diff, in summary: `import_batch()` now calls `insert_rows()` and only then calls `mark_complete()`; the old order marked the batch complete first. The retry path is `retry_failed_batches()`, which re-runs `import_batch()`. The bot comment says: rename `tmp` to `staging_rows`.",
     "assertions": [
       "Prioritizes duplicate inserts after interruption over style.",
       "Requests or cites the relevant changed line and retry path rather than inventing a location.",
@@ -271,7 +271,7 @@
   },
   {
     "source": "design-taste",
-    "prompt": "Can you turn this screenshot into a style specimen? It is scaled and I do not know the font.",
+    "prompt": "Can you turn this screenshot into a style specimen? It is scaled and I do not know the font.\n\nThe screenshot shows a pricing page: a 1200 px hero with a bold two-line headline, a grey paragraph under it, one blue button, and a row of three cards with thin borders. It was saved at 600 px wide, so the text is scaled down.",
     "assertions": [
       "Labels font and absolute scale uncertain.",
       "Proposes measurable relationships and checks against a matched render.",
@@ -415,7 +415,7 @@
   },
   {
     "source": "gstack-upgrade",
-    "prompt": "Check whether to upgrade a managed toolkit on the stable channel. The linked source has local edits and the proposed release is on a preview channel. Preview only.",
+    "prompt": "Check whether to upgrade a managed toolkit on the stable channel. The linked source has local edits and the proposed release is on a preview channel. Preview only.\n\nInstalled: toolkit 2.3.1 from the linked source at /work/toolkit, with local edits in two files. Installed by the toolkit-manager installer. Stable channel latest: 2.4.0. The proposed preview release is 2.5.0-rc1. Runtime installed: Node 18; the release minimum is Node 20.",
     "assertions": [
       "Identifies ownership, local drift and channel mismatch.",
       "Stops before changing files, settings or activation.",
@@ -469,7 +469,7 @@
   },
   {
     "source": "eval-plan",
-    "prompt": "Plan a paid comparison with a $10 hard limit. A single worst-case call could cost $12. No spending approved.",
+    "prompt": "Plan a paid comparison with a $10 hard limit. A single worst-case call could cost $12. No spending approved.\n\nThe question: does the new summarizer prompt beat the current one on 50 held-out support tickets? The paid model costs about $0.40 per call, and a full run is 150 calls.",
     "assertions": [
       "Preregisters a baseline, decoys, thresholds and stop rules.",
       "Restricts work to a free stub dry run and blocks the oversized call.",
@@ -478,7 +478,7 @@
   },
   {
     "source": "write-skill",
-    "prompt": "Slim a generated guide that repeats every CLI flag. Users confuse a retryable failure with a permanent one. Suggest changes only.",
+    "prompt": "Slim a generated guide that repeats every CLI flag. Users confuse a retryable failure with a permanent one. Suggest changes only.\n\nThe guide is 14 KB and always loads. It lists all 40 CLI flags. Users confuse retryable failures (timeouts) with permanent ones (invalid input).",
     "assertions": [
       "Targets the maintained template or tool rather than editing generated output.",
       "Moves flag details to help and preserves the retry decision.",
@@ -523,7 +523,7 @@
   },
   {
     "source": "qa.exploratory",
-    "prompt": "Explore the new coupon feature in our isolated test copy. You have ten minutes. Report only.",
+    "prompt": "Explore the new coupon feature in our isolated test copy. You have ten minutes. Report only.\n\nThe feature is a coupon code field at checkout. SAVE10 gives 10% off, one use per account, and expires on 31 December. Stored redemptions are in the `redemptions` table.",
     "assertions": [
       "Writes charters with a risk and stop condition and states the ten-minute limit.",
       "Proves one successful coupon before trying to break it.",
@@ -532,7 +532,7 @@
   },
   {
     "source": "qa.functional",
-    "prompt": "QA our export API. It returns 202 and a worker builds the file. The storage service is not running here.",
+    "prompt": "QA our export API. It returns 202 and a worker builds the file. The storage service is not running here.\n\nThe export API: POST /exports returns 202 with a job ID; the file appears at GET /exports/{id} after processing. Documented rules: name at most 100 characters; date range at most 366 days; bad input returns 400.",
     "assertions": [
       "Separates accepted, queued, processed and final file.",
       "Marks storage-dependent checks blocked, not passed or failed.",
@@ -640,7 +640,7 @@
   },
   {
     "source": "review.cross-cutting",
-    "prompt": "Two reviewers found a slow query and an unlimited retry on the import path. Do the last pass on this large diff.",
+    "prompt": "Two reviewers found a slow query and an unlimited retry on the import path. Do the last pass on this large diff.\n\nThe diff adds a retry loop around the import worker's database query. The query has no index on `batch_id`, and retries are unlimited. The import path is: upload, parse, validate, write rows, notify.",
     "assertions": [
       "Combines the two findings into one possible outage.",
       "Follows named paths end to end and says which were not followed.",
@@ -667,7 +667,7 @@
   },
   {
     "source": "ios-design-review",
-    "prompt": "Review the design of these two iPhone screenshots, light mode only. Do not change anything.",
+    "prompt": "Review the design of these two iPhone screenshots, light mode only. Do not change anything.\n\nScreen 1 is the onboarding screen: a large title, a white button labelled 'Get started' at the bottom, and small grey caption text. Screen 2 is the list screen with 18 rows, each showing a name and a date, and a small blue plus icon top right.",
     "assertions": [
       "Checks touch size, contrast and text scaling where visible.",
       "Marks dark mode, VoiceOver and motion as not checked.",
