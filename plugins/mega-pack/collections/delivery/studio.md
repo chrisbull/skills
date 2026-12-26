@@ -6,7 +6,7 @@ Use original or authorized assets and the approved product rules. A critique or 
 
 Identify audience, primary task, usage conditions, existing design language and accessibility constraints. Inventory reusable controls before proposing new ones. Use external references only if permitted; record transferable principles, not copied branding. Compare two genuinely different directions on the same task, then recommend one with its tradeoff.
 
-Specify semantic color pairs, contrast checks, type scale and fallback, spacing unit, layout breakpoints, icon rules, focus treatment, feedback states and reduced motion. Apply them to one dense view, an empty state and an error. For an outdoor dispatch board, try 18 px body text, a 4 px spacing unit, bold time labels and a word plus shape for urgent work. Test glare, long labels, touch targets and whether color removal changes meaning.
+Specify semantic color pairs, contrast checks, type scale and fallback, spacing unit, layout breakpoints, icon rules, focus treatment, feedback states and reduced motion. Apply them to one dense view, an empty state and an error. For an outdoor dispatch board, try 18 px body text, a 4 px spacing unit, bold time labels and a word plus shape for urgent work. Test glare, long labels, touch targets and whether color removal changes meaning. Include a glare check and a density check in the review; do no external research and render nothing for this pass.
 
 Review a representative specimen against these constraints before freezing tokens. If density harms legibility, reduce secondary information rather than shrinking everything. Mark proposed values as provisional until measured and approved. Save only on request.
 
@@ -16,7 +16,7 @@ Avoid the common AI-look patterns: purple or blue-to-purple gradients, a symmetr
 
 ## Measure a reference without inventing tokens
 
-Determine the reference type. With a permitted live page, record viewport, device scale, zoom, loaded font and computed styles of comparable elements in the same state. For an image, record dimensions and known scaling; sample flat interiors away from compression edges. Derive relative gutters, line spacing and size ratios. A scaled image cannot establish the exact font family, CSS pixel size or responsive behavior.
+Determine the reference type. With a permitted live page, record viewport, device scale, zoom, loaded font and computed styles of comparable elements in the same state. For an image, record dimensions and known scaling; sample flat interiors away from compression edges. Derive relative gutters, line spacing and size ratios, and state each as a measurable relationship (for example gutter to line height, heading to body size). Check each relationship against a matched render at the same scale and viewport. A scaled image cannot establish the exact font family, CSS pixel size or responsive behavior.
 
 Build a table of role, sample, measured or inferred value, confidence and exception. Cluster repeated measurements, checking whether variation reflects hierarchy rather than noise. If a specimen is authorized, reproduce a short heading, long paragraph, status, control and focus state with original content. Let the viewer switch widths and compare line breaks, alignments and contrast.
 
@@ -42,7 +42,7 @@ If an approved image exists, build from it. If a finished page from an earlier s
 
 Choose rules for overflow and translation explicitly. A two-line desktop title need not be a fixed-height box: allow growth at narrow widths, wrap long words and preserve the full accessible name. Check short, triple-length and unbroken labels at compact and wide widths, zoomed and after fallback fonts swap. Verify focus, disabled and error states.
 
-In implementation mode compare the loaded render with the approved frame, run the required pixel audit after each UI batch and retest adjacent components. If that audit is unavailable, inspect manually and report gaps. Undo the smallest offending change if fidelity breaks usability. Treat later feedback as surgical edits to the existing file, not a full regeneration. After ten rounds, ask whether to keep going or finish. Plan-only describes these checks without claiming execution.
+In implementation mode compare the loaded render with the approved frame, run the required pixel audit after each UI batch and retest adjacent components. If that audit is unavailable, inspect manually and report gaps. Undo the smallest offending change if fidelity breaks usability. Treat later feedback as surgical edits to the existing file, not a full regeneration. After ten rounds, ask whether to keep going or finish. Plan-only describes these checks without claiming execution. In plan-only mode, list the pixel audit as the gate to run after each future UI batch, and make no edit.
 
 ## Audit the rendered journey
 
@@ -60,7 +60,7 @@ A critique ends with findings only: no writes, screenshots on disk or repairs. W
 
 Confirm rights, approved frame, output type, duration, frame rate and audience constraints. Separate live interaction from a prerecorded loop. Reconstruct the resting state first; compare type, crop, colors and layout at delivery size. Stop if the still or asset rights are unresolved. Define what initiates each transition, what changes, easing, overlap and how interruption returns to a valid state.
 
-For a showcase, start on the empty state: the background with the static surfaces, then the contents load in. The background never moves, blurs, scales or fades, only the contents change. Give each visual one story of 3 to 8 seconds, with a clear beat every one to two seconds. Plan the cycle in phases: build, stories, dissolve back to empty, a short empty beat, then repeat, with every story at rest before the dissolve. Check the seam, the rest state and clipping at overflow edges, and compare the still with the reference numerically, not by eye.
+For a showcase, start on the empty state: the background with the static surfaces, then the contents load in. The background never moves, blurs, scales or fades, only the contents change. Give each visual one story of 3 to 8 seconds, with a clear beat every one to two seconds. Plan the cycle in phases: build, stories, dissolve back to empty, a short empty beat, then repeat, with every story at rest before the dissolve. Check the seam, the rest state and clipping at overflow edges, and compare the still with the reference numerically, not by eye. Before writing any motion, check the resting still against the reference: the first frame must match it.
 
 For live UI, skip animation on anything used 100 or more times a day or opened by a keyboard shortcut. Otherwise preserve focus and hit targets, prefer composited transforms and opacity, support immediate state changes under reduced motion and apply the required post-edit pixel audit. For a loop, sample times `i / fps` for `0 ≤ i < duration × fps` when the frame count is integral. Three seconds at 24 fps means 72 frames, not a repeated endpoint. Check the seam at normal and slow speed and provide a static alternative.
 

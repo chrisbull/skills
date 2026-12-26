@@ -26,7 +26,7 @@ Two claims on 2.4.1 must be ordered before assigning another version. A local 2.
 
 Confirm target, branch ownership, current base, intended diff and authorized actions. Keep draft-only work in the reply. Check for unrelated local changes, existing PRs and release or deployment triggers. If base integration is authorized, reconcile it in isolation; stop on a semantic conflict or changed scope. Never rewrite someone else's work.
 
-Match each promised behavior to a test and review finding. Verify required build, platform, migration, accessibility and repository gates against the exact candidate. Check version policy and queue, update authorized release notes, compatibility guidance and docs, then recheck the final diff. A new migration in B invalidates a green result on A. Include fresh-schema, upgrade and recovery checks. Missing evidence means draft or blocked, never ready.
+Match each promised behavior to a test and review finding. Migration verification and review are gates: verify a migration on a fresh schema and on an upgrade, and make the release notes match the final diff. Verify required build, platform, migration, accessibility and repository gates against the exact candidate. Check version policy and queue, update authorized release notes, compatibility guidance and docs, then recheck the final diff. A new migration in B invalidates a green result on A. Include fresh-schema, upgrade and recovery checks. Missing evidence means draft or blocked, never ready.
 
 Trace each changed code path and check its test coverage. Where a gap is clear, write the missing test, at most two generation passes, and record the test count before and after. Compare the bound plan with the diff and report any scope drift before review. Run review with a specialist pass where one applies, and an adversarial pass on larger diffs. Each finding must quote the line behind it; a finding without a quoted line is unverified and is dropped. Triage review-bot comments as valid, already fixed or false positive; a false positive is closed only with the user's decision. Choose the version bump from the diff and the queue, add the CHANGELOG entry under Unreleased, and update TODOS only when the user asked to add an item.
 
@@ -50,7 +50,7 @@ Identify release, baseline, affected journeys, check interval, observation windo
 
 Track consecutive observations per route and **failure signature**, not total error count. Under the default comparison rule, mark the first occurrence pending; confirm after two consecutive occurrences, resetting on recovery. Classify verified load failure as critical, new console error as high, load over twice baseline as medium and new missing link as low. Follow stricter incident rules immediately. Escalate confirmed high or critical failures promptly with times, affected route, revision and impact.
 
-If X persists from baseline and Y appears twice, alert on Y. One 2.3× spike remains unconfirmed. Report sample count, pending and recovered events and blind spots at the deadline. Never auto-roll back or replace a known-good baseline with an unhealthy observation.
+If X persists from baseline and Y appears twice, alert on Y alone: a signature already in the baseline is reported as persisting, not alerted. One 2.3× spike remains unconfirmed. Report sample count, pending and recovered events and blind spots at the deadline. Never auto-roll back or replace a known-good baseline with an unhealthy observation.
 
 ## Control a merge train by revision
 

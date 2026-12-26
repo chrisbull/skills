@@ -34,13 +34,13 @@ On a wrong account, expired session, unexpected redirect or challenge, stop befo
 
 ## Bound a browser collaboration session
 
-Identify the peer through a trusted channel and distinguish local assistance from remote access. Record the named tab or demo, permitted actions, time limit, prohibited data and who can stop the session. Confirm explicit consent for that exact capability and recipient. A request to view one page cannot authorize full browser control. If the host cannot enforce scope, do not pair; suggest an isolated sanitized demo or a noninteractive walkthrough instead.
+Identify the peer through a trusted channel and distinguish local assistance from remote access. Record the named tab or demo, permitted actions, time limit, prohibited data and who can stop the session. Confirm explicit consent for that exact capability and recipient, and verify the peer's identity through the trusted channel before granting any scope; state the expiry in the offer. A request to view one page cannot authorize full browser control. If the host cannot enforce scope, do not pair; suggest an isolated sanitized demo or a noninteractive walkthrough instead.
 
 Pick the narrowest scope that does the job: read-only, read and write without script or cookie access, or full control. Full control needs its own explicit consent. Use a one-time setup key that expires within minutes, and a session token that ends within a day; neither is reused or pasted into chat. Each peer gets its own tab and cannot act on another peer's tabs. A remote tunnel exposes the browser beyond this machine, so it needs its own consent, and any tunnel token is entered by the user in their own terminal. Re-pairing may narrow access, never widen it.
 
 Use only host-managed scoped sharing with visible revocation. Keep invitations and sign-in material out of chat and logs. Do not send a message or grant a broader permission as a workaround. Verify the connected identity, effective access, visible sharing indicator and expiry using a harmless marker before continuing.
 
-On normal completion, early termination, mismatch, unexpected navigation or timeout, revoke the temporary share through its trusted owner. Confirm the peer is disconnected and the grant is no longer active. If this cannot be verified, report access as potentially open and give the user the revocation step.
+Disconnect check: after revoking, confirm the peer is absent from the connected list and the grant reads inactive; never put a pairing link in the reply. On normal completion, early termination, mismatch, unexpected navigation or timeout, revoke the temporary share through its trusted owner. Confirm the peer is disconnected and the grant is no longer active. If this cannot be verified, report access as potentially open and give the user the revocation step.
 
 ## Extract visible records without side effects
 
@@ -48,7 +48,7 @@ Define columns, row identity, page boundary, maximum scope and missing-value pol
 
 Read one page per call and do not crawl. Use the approved driver first and fall back to the next approved one if it is unavailable. Try a selector at most three or four times, then report the page as blocked rather than guessing. A login screen means the user is not signed in there; ask them to sign in themselves and never type credentials. If a request mutates state, refuse it and point to the testing flow for that work. Return the result as JSON with only the requested fields.
 
-For each page record a non-sensitive page marker and visible row count. Deduplicate by stable identifier, preserving conflicting values for review. If no reliable key exists, flag possible duplicates instead of merging by title. Stop on repeated page markers, unchanged cursors, an access prompt or the agreed limit.
+For each page record a non-sensitive page marker and visible row count. Deduplicate on the stable identifier (for example the item ID column), so an item seen on two pages is kept once; keep conflicting values for review. If no reliable key exists, flag possible duplicates instead of merging by title. Stop on repeated page markers, unchanged cursors, an access prompt or the agreed limit.
 
 For example, retain item 12 once across pages, represent item 13's absent price as unknown rather than zero and mark page three blocked by enrollment. Reconcile raw rows, duplicates and unique rows. Return only requested fields, provenance and coverage limits inline unless an export is explicitly permitted.
 

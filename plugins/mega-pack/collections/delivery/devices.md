@@ -4,7 +4,7 @@ These sections need a Mac with Xcode. Without it, work from supplied screenshots
 
 ## Test an iOS app on a simulator or device
 
-Before anything else, check the tools exist: `xcodebuild -version` and `xcrun --version`, with a Swift toolchain of at least 5.9. If they are missing, mark every live check as not run.
+Name the chosen target (device or simulator name), iOS version and build in the answer, not as later notes. Before anything else, check the tools exist: `xcodebuild -version` and `xcrun --version`, with a Swift toolchain of at least 5.9. If they are missing, mark every live check as not run.
 
 1. **Choose the target.** Run `xcrun simctl list devices available` for simulators and `xcrun devicectl list devices` for phones. If several fit, name the one you picked. If an App Store or TestFlight build is already on the phone, leave it installed and never replace it: run the test build under its own bundle identifier, or ask first. Record model, iOS version, build and commit.
 2. **Prefer the project's UI tests.** Run them with `xcodebuild test -scheme <Scheme> -destination 'id=<UDID>' -resultBundlePath <new path>`. Read the result bundle, not only the last lines.
@@ -20,8 +20,8 @@ Report target, coverage, reproduction steps, expected and actual results, and ev
 
 Do not edit Swift until you can make the bug happen on demand.
 
-1. **Capture it.** Write the starting data, account state, device, iOS version and shortest steps. Save a screenshot. Then turn it into a failing test at the lowest level that shows it: the model for wrong state, a UI test for wrong navigation or focus.
-2. **Trace back** from the wrong pixel: view, the state it reads, who last wrote that state, and on which actor. Check for a stale task finishing late, a view recreated with fresh state, an identifier that changes between updates, and work outside the main actor. If two causes fit, find an observation that separates them. If none does, ask the user which to fix. Do not fix both.
+1. **Capture it.** Write the starting data, account state, device, iOS version and shortest steps in the answer itself, using the details given and marking each missing one as an open question. Save a screenshot. Then turn it into a failing test at the lowest level that shows it: the model for wrong state, a UI test for wrong navigation or focus.
+2. **Trace back** from the wrong pixel: view, the state it reads, who last wrote that state, and on which actor. Check for a stale task finishing late, a view recreated with fresh state, an identifier that changes between updates, and work outside the main actor. Name one observation that separates a stale task from a view identity change, such as whether the old task's result arrives after the view was recreated. If two causes fit, find an observation that separates them. If none does, ask the user which to fix. Do not fix both.
 3. **Make the smallest change** and rebuild for the same target.
 4. **Verify from the captured start,** not from wherever the app happens to be. Run the new test, the original steps, the next screen, and leaving and returning. Compare before and after screenshots. After native UI edits, run the pack's required pixel audit or inspect manually and report the gap.
 5. **Stop after three failed attempts.** Undo only your own edits, keep the failing test out of the main suite or marked as expected to fail, and report the best remaining theory with what would test it.
@@ -30,7 +30,7 @@ If it happens only on a phone, say so and keep the device steps with the test. A
 
 ## Review iOS design on the running app
 
-Review only. Look at real screens, not the code's intentions. Ask for the screen list, or build one from navigation and say which states you could not reach.
+Review only. Look at real screens, not the code's intentions. Ask for the screen list, or build one from navigation and say which states you could not reach. For each screen, record touch target size, contrast ratio and text scaling as checked values or as not checked.
 
 Look at each screen in light and dark, at default and largest accessibility text size, and on the smallest supported phone. Then check:
 

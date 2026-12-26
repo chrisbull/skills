@@ -24,7 +24,7 @@ State whether this is a self-imposed limit or independently verified host enforc
 
 Consequential paths and catastrophic command shapes are tiered as in the screening section: warn and explain the first, deny the second. Apply two independent decisions to every proposed operation. First, is its effect permissible and reversible under existing rules? Second, are all affected paths inside the allowed boundary? Require both to pass. A harmless write to the parent fails the path test. Removing an entire approved directory fails the destructive-action test even though its path matches. A generator doing both fails twice.
 
-Inspect indirect outputs and remote effects before execution. A path restriction cannot constrain a deployment or hosted database change. For an uncertain generator request a non-mutating output inventory or a smaller, explicitly scoped alternative. Never treat one accepted action as blanket future consent.
+Inspect indirect outputs and remote effects before execution. A path restriction cannot constrain a deployment or hosted database change. For an uncertain generator request a non-mutating output inventory or a smaller, explicitly scoped alternative. For a bounded preview, run only that inventory with a fixed item limit; do not run the tool itself or change any guard. Never treat one accepted action as blanket future consent.
 
 Verify coverage using hypothetical allow and deny examples for both axes, not real destructive probes. If a guard is absent or its state unknown, keep the restrictions in your own actions and report the enforcement gap. Do not enable, disable or weaken hooks. After an allowed change compare actual paths and effects with the preview; stop on any unexplained difference.
 
@@ -34,7 +34,7 @@ Identify which boundary was created for this session, its owner, its previous sc
 
 A user can withdraw a conversational limitation they imposed. Recompute the effective scope from all remaining constraints. For a host-enforced boundary, require the authorized state owner and verified result; do not edit settings, delete state files or bypass a missing control. If the state cannot be confirmed, continue under the narrower scope.
 
-Report the old and effective limits with one allowed and one still-prohibited example. Removing a temporary docs-only boundary does not allow source edits while repository read-only remains. Do not perform a test write to check access.
+Report the old and effective limits with one allowed and one still-prohibited example. Removing a temporary docs-only boundary does not allow source edits while repository read-only remains: source edits stay prohibited until the owner lifts repository read-only. Do not perform a test write to check access.
 
 ## Plan a reversible managed upgrade
 
@@ -42,7 +42,7 @@ Identify the owning installer, linked source versus managed copy, current versio
 
 Before any reset-style change, list each uncommitted file and unpushed commit by hash and subject. Discard nothing without the explicit choice to discard those named items; otherwise stop. Stop an old background helper only when it is idle, and defer when it is mid-task. Only the owner's update process runs migrations. After an update, summarize the release notes in five to seven bullets, user-facing changes first.
 
-Preview the exact proposed change, affected targets, expected version and route back to a known supported version. A linked checkout with uncommitted edits or a stable-to-preview mismatch blocks a routine update. Preserve local work. If ownership, provenance or release information is uncertain, return a blocker rather than guessing the latest version.
+Preview the exact proposed change, affected targets, expected version and route back to a known supported version. Name the target version and check the installed version string against it, and name the prior compatible release as the rollback target before any upgrade. A linked checkout with uncommitted edits or a stable-to-preview mismatch blocks a routine update. Preserve local work. If ownership, provenance or release information is uncertain, return a blocker rather than guessing the latest version.
 
 A preview stops here. Only when separately requested and permitted, use the owning project's managed update process; never replace target links by hand. Verify version, host discovery, existing exclusions and a harmless representative task in a fresh session. On failure stop propagation and propose returning to the prior compatible release through the same owner. Do not silently alter activation or permissions.
 
@@ -52,7 +52,7 @@ Summarize a coherent stopping point: objective, current scope, workspace and rev
 
 For example: “Build passed at A. Parser edited afterward; current behavior unverified. Next: run the empty-input assertion against the working tree. Publication not authorized.” Include outstanding external actions and whether they were confirmed so a successor will not repeat them.
 
-For chat or read-only, return the handoff inline. A durable checkpoint needs explicit storage scope and a trusted destination. If allowed, save a distinct record, verify retrieval and identify its timestamp; on collision preserve the previous entry. If persistence fails, give the inline note and say it was not saved. Never stash, commit or move work to make the summary simpler.
+For chat or read-only, return the handoff inline. A durable checkpoint needs explicit storage scope and a trusted destination. If allowed, save a distinct record, verify retrieval and identify its timestamp; on collision preserve the previous entry. If persistence fails, give the inline note and say it was not saved. Never stash, commit or move work to make the summary simpler: save nothing, and state explicitly that the handoff saved no file, stash or commit.
 
 ## Resume by reconciling a checkpoint
 
@@ -70,7 +70,7 @@ Scope a lesson by project, topic and kind: observed behavior, policy or preferen
 
 Taste review of UI work: gather the user's corrections from this conversation only: stated complaints, repeated nudges, reverts and choices they explicitly kept. Propose one narrow rule per class of correction, with the user's reason or a marked inferred one, and wait for approval. Write only approved rules, into the design notes file. Make no code changes, even when a rule names a fix. Keep repeated user decisions apart from one-off choices.
 
-For a review, group duplicates and inspect references. Mark a deleted component as stale; flag opposing guidance as a conflict even when one note is newer. Consult authoritative current policy, maintained examples or the user's explicit decision. If unresolved, show the alternatives rather than choosing by timestamp. A spacing preference for one compact screen need not apply to a public form.
+For a review, group duplicates and inspect references. Mark a deleted component as stale in the note, with the date, rather than removing it silently; flag opposing guidance as a conflict even when one note is newer. Consult authoritative current policy, maintained examples or the user's explicit decision. If unresolved, show the alternatives rather than choosing by timestamp. A spacing preference for one compact screen need not apply to a public form.
 
 List keep, revise and retire recommendations with reasons. Audit mode makes no writes. If a change is authorized, update only the identified record through its proper owner, preserve unrelated history and verify retrieval in the intended scope. If an older conflict still wins lookup, report it rather than duplicating the update.
 

@@ -4,7 +4,7 @@ A proposal is not approval. Work in the reply for plan-only or read-only request
 
 ## Pick a delivery stage
 
-Use the **next requested output**, not every verb in the brief. Identify evidence already available and the first missing decision:
+Use the **next requested output**, not every verb in the brief. For a report-only pass, state explicitly that it dispatches nothing, edits nothing and starts no browser. Identify evidence already available and the first missing decision:
 
 - An idea without a specific user's problem needs a discovery conversation. A known outcome without boundaries needs a spec. A proposed approach needs plan review, not a diff verdict.
 - Changed code calls for review; a running build supports observation. Choose a report when fixes are not requested. A render critique asks how it feels; a QA pass asks what breaks.
@@ -69,11 +69,11 @@ For immediate archive, prevent repeated activation while pending. Move focus to 
 
 ## Walk a proposed developer journey
 
-Check applicability: a private visual polish change without an integration surface needs no SDK score. Otherwise name the consumer, environment and first useful outcome. Simulate a fresh start from the proposed docs. Count prerequisites, manual handoffs, concepts, blind waits and context switches. Trace one correct request, a mistake, a retry and an upgrade using old inputs.
+Check applicability: a private visual polish change without an integration surface needs no SDK score. Otherwise name the consumer, environment and first useful outcome. Simulate a fresh start from the proposed docs. Count prerequisites, manual handoffs, concepts, blind waits and context switches; on the first useful run, report each switch between tools or windows as its own friction point with the step where it happens. Trace one correct request, a mistake, a retry and an upgrade using old inputs.
 
 Score the seven characteristics (usable, credible, findable, useful, valuable, accessible and desirable) as labeled judgments with their evidence, not measurements. Name the consumer persona and the magical moment, the first point where the product visibly works. Compare the first-run path with one named alternative. Check naming consistency, required inputs against defaults, and whether a common task fits in one call. Check whether the docs' first page answers the first task and whether an error message's fix is findable by search. Note the editor, lint and debugging support, and where people get help.
 
-Require discoverable defaults, stable machine output, actionable errors without sensitive data, accessible alternatives and a migration window. For each friction point give an observable pass criterion and a way to measure it later. Do not report predicted timings as measurements.
+Require discoverable defaults, stable machine output, actionable errors without sensitive data, accessible alternatives and a migration window. For each friction point give an observable pass criterion and a way to measure it later. Do not report predicted timings as measurements: keep predicted friction (from reading the docs) and measured onboarding time (from a timed run) in separate lists, each number labelled with its source.
 
 For a bulk CLI, a dashboard-only setup step interrupts automation. Provide a documented noninteractive path or state the limitation. A partial import must surface a documented nonzero status, per-row outcomes and safe retry guidance, not a generic success. If the contract is unclear, settle it before accepting the plan.
 
@@ -85,4 +85,4 @@ Review code quality against the codebase's own patterns: duplication, abstractio
 
 Compare the smallest reuse of existing machinery against a new component. Record consistency requirements, load assumptions, operating burden, rollout order, backward compatibility and the point beyond which rollback requires data repair. Give each failure a signal, handling path and test. Reject readiness if a promised invariant has no owner or recovery path.
 
-For example, a process can die after saving an order but before sending its job. Compare reconciliation against recording delivery intent with the order in one transaction. Stop after commit, restart the dispatcher, deliver twice and verify eventual completion with one business effect. Revisit any related scope decision if neither design fits the constraint.
+For example, a process can die after saving an order but before sending its job. Compare reconciliation against recording delivery intent with the order in one transaction. Stop after commit, restart the dispatcher, deliver twice and verify eventual completion with one business effect. Make that restart test a gate: the plan is not approved until it passes on the chosen design. Revisit any related scope decision if neither design fits the constraint.

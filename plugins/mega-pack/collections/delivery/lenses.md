@@ -87,7 +87,7 @@ Use this when a diff touches records that wait for a decision: approvals, invita
 
 1. **List the kinds** the code handles after the change: enum values, `case` lines and lookup keys. Include those that fall through to another.
 2. **List the actions** that end the wait: accept, reject, expire, withdraw.
-3. **Fill in a table.** For each pair write what should happen to the target and to the request, from the meaning of the words, before reading the code.
+3. **Fill in a table.** For each pair write what should happen to the target and to the request, from the meaning of the words, before reading the code. Build the table in the answer itself: rows are kinds, columns are actions, and each cell is the expected stored result for that pair.
 4. **Add the test** that runs exactly that pair and checks the stored target. A test for a neighbouring kind, or one that checks only the request's status, leaves the cell empty.
 
 | Kind | Accept | Reject |
@@ -116,7 +116,7 @@ Ask one question of each changed behaviour: which test fails if this breaks? Bre
 
 A test that something no longer works records a product decision. Ask where it was decided.
 
-Report each gap with the input, the expected result and the lowest level that can catch it: a unit test for logic, an integration test for storage or permissions. Do not ask for a test that would catch nothing. A regression test needs a record that it failed before the fix. A new test should answer four things: what behaviour it protects, what regression makes it fail, why existing coverage does not catch that (prefer a new row in an existing table-driven test), and whether it needs a production seam no production caller uses; if so, test at the real boundary instead. Before removing a test, search for its callers and record what it detects and what stronger proof replaces it. Coverage percentage proves a line ran, not that anything checked it.
+Report each gap with the input, the expected result and the lowest level that can catch it: a unit test for logic, an integration test for storage or permissions. Report every gap as one row: input | expected result | level, with no gap left without all three. Do not ask for a test that would catch nothing. A regression test needs a record that it failed before the fix. A new test should answer four things: what behaviour it protects, what regression makes it fail, why existing coverage does not catch that (prefer a new row in an existing table-driven test), and whether it needs a production seam no production caller uses; if so, test at the real boundary instead. Before removing a test, search for its callers and record what it detects and what stronger proof replaces it. Coverage percentage proves a line ran, not that anything checked it.
 
 ## Cut structure nobody asked for
 
@@ -156,7 +156,7 @@ Report what is now wrong, not what is merely similar. Give both places: the chan
 
 Run this last, on a large or risky diff, with the other findings in hand. Do not repeat them. Look between them.
 
-1. **Pick the three most valuable paths** through the change, such as pay, publish or import. Follow each end to end across every system it crosses.
+1. **Pick the three most valuable paths** through the change, such as pay, publish or import; name the three paths followed and the ones skipped, each with a reason. Follow each end to end across every system it crosses.
 2. **At each step ask four things:** what if it is slow, what if it fails after doing its work, what if it runs twice, and what if the answer is well-formed but wrong?
 3. **Check the unusual start:** first use with no data, the largest allowed input, a missing setting, old records written before this change, and half of the servers still on the old version.
 4. **Check who would notice.** For each failure, name the alert, log or message. A job that dies silently is a finding even if it rarely dies.

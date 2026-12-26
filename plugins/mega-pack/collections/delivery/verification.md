@@ -54,7 +54,7 @@ Example: a 120-second build followed by 100 seconds of tests overlaps independen
 
 Named offline checks cover cache hit rates under 70%, full-history checkout on PR jobs, missing `timeout-minutes`, missing PR concurrency, more than 15% of runs wasted on failure or cancel, sleeps or polls on paid runners, redundant PR runs above 1.5 times and uncached installs. Modes are offline static (no credentials), diff against a base branch, PR speed from GitHub run data and billing reconciliation. Quote the tool's summary lines verbatim.
 
-Investigate weekly spend up at least 25% against the prior four-week median, a critical unsharded median above 90 seconds, or equivalent shards over 1.5 times apart with at least a 15-second tail. Do not compare unlike platforms. Measure cache restore and save costs against actual hits. Recommend one bounded experiment, its expected signal and a revert criterion; report gaps instead of promising savings.
+Investigate weekly spend up at least 25% against the prior four-week median, a critical unsharded median above 90 seconds, or equivalent shards over 1.5 times apart with at least a 15-second tail. Do not compare unlike platforms. Measure cache restore and save costs against actual hits. Recommend one bounded experiment, its expected signal and a revert criterion; report gaps instead of promising savings. In the report, propose no workflow change: name each candidate as a hypothesis for a later, separately approved edit.
 
 ## Prove a large port one slice at a time
 
@@ -62,6 +62,6 @@ Pin original, live base and migration head. Build a dependency graph, group cycl
 
 Planning is read-only. Separate permission for running repository commands, creating refs, updating the migration branch and publishing. For an authorized trial use isolated trees and trusted base-defined tests. Compare three ways to detect lost base edits, deleted files, changed modes and overlapping work. Refresh stale ancestry and revalidate predecessors; unresolved conflicts or an advancing ref stop the update.
 
-Keep at most four slice PRs open and stop when about two slices remain unlanded. Sync base drift every four hours, sort conflicts into five tiers and refuse criss-cross merges. Check free disk space before a run and shard large parity suites in CI. Move refs only through the tool's compare-and-swap update, never by hand.
+Keep at most four slice PRs open and stop when about two slices remain unlanded. Sync base drift every four hours, sort conflicts into five tiers and refuse criss-cross merges. Check free disk space before a run and shard large parity suites in CI. Include a drift check (live base against the pinned base) and an isolated parity check that runs old and new code in separate trees, moving no ref. Move refs only through the tool's compare-and-swap update, never by hand.
 
 Compare successful outputs exactly except for named, expiring tolerances. A shared crash, refusal or compile-only run does not prove parity. In isolation, introduce controlled behavior differences; require detection of every reachable change and report unreachable cases separately. Reject new unsupported calls and weakened baselines. Recheck the verified candidate against current refs before any allowed update; on drift discard only the candidate and recompute.
