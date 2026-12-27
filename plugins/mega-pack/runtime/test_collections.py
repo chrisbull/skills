@@ -41,10 +41,7 @@ class Release(unittest.TestCase):
             ('wordmark', 'design', 'taste:brand-mark'), ('branding', 'design', 'taste:brand-mark'),
             ('debug', 'build', 'superpowers:systematic-debugging'),
             ('TDD', 'testing', 'superpowers:test-driven-development'),
-            ('ADR', 'architecture', 'ecc:architecture-decision-records'),
             ('worktree', 'tools', 'superpowers:using-git-worktrees'),
-            ('install', 'tools', 'ecc:configure-ecc'),
-            ('integration tests', 'testing', 'ecc:react-testing'),
             ('read only QA', 'testing', 'gstack:qa-only'),
             ('issue triage', 'product', 'mattpocock:triage'),
             ('PRD to issues', 'product', 'mattpocock:to-tickets'),
@@ -72,7 +69,7 @@ class Release(unittest.TestCase):
         # Only the warnings for sections changed since their last trials are allowed.
         allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack') + NO_TRIALS
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
+        for family, count in [('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
