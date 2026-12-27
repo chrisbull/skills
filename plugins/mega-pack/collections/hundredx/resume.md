@@ -16,27 +16,36 @@ Scope the report to the run folders the owner identifies. No registry scan or au
 
 ## Check status
 
-**Status is a short reply, not a restart.** At most six lines, one idea per line: goal, verified result, current step, blocker, time left if known, next action. Omit empty lines. For a pending handoff use two separate lines: “This chat keeps its filled context.” then “Waiting: Open a new session here and ask to resume this run.” That waiting line replaces the next-action line. Do not add a settings question. Check the actual committed revision and pending ID first. Do not resume, edit, schedule or launch work in response to a status request.
+**Check privately; reply briefly.** A status request is read-only. Do not resume, edit, schedule or launch anything. In the authorized run folder compare `run.py status`, `run.py report`, `control.py handoff status`, the last five decisions and `git log --oneline -5` in the matching checkout. Check the actual revision and pending ID. Reconcile truncated or conflicting `STATE.md` lines against recorded decisions and verified commits. If only a supplied snapshot is available, report its last known state, not a claim that work is still running. If no run or brief exists, say so and request the brief.
 
-Build nothing. Use `run.py status`, `run.py report` and `control.py handoff status` in the approved run directory. Check the last five decisions and `git log --oneline -5` in the corresponding repository. If `STATE.md` has truncated lines or conflicts with the journal, trust verified commits and decisions rather than completing sentences yourself. If no brief or run exists, say so and request the brief.
+Give the owner at most six lines, one idea per line, in plain words. Lead with the current step or judge round. Include the last proved result, risk or blocker, time left if known and one next action as relevant. Leave command history and IDs in the evidence. Ask only for a decision the owner must make.
 
-Reply in at most six lines, one idea per line. Use plain words from `hundredx:100x-ref-words`. Preserve the actual evidence, never fill a blank with a guess:
+A requested handoff waits for the next boundary. For a **pending** handoff, replace the next action with the following last two lines. Do not add a second request or promise an automatic reset. Example for an interrupted second review:
 
-- Stage: current step or judge round and its last known result, including whether repeated review is running.
-- Done: the last proved result and its number or screenshot.
-- Next: one work step, not instructions for reopening the chat.
-- Risks: the recorded risk, “none” if verified, or “unknown”.
-- Waiting: the single blocker. A requested handoff writes the note at the next boundary. A pending one means this chat keeps its filled context.
-- Only if a fresh session is needed, end with the single question: “Can you open a fresh chat here and ask to continue the run?” No reset or new session is automatic.
+> Stage: The second review was in progress when work paused.
+> This chat keeps its filled context.
+> Waiting: Open a new session here and ask to resume this run.
 
 ## Resume a stopped run
 
-**Recover without overwriting anyone.** Compare the real checkout, pending ID, last completed stage and interrupted change. Identify ownership before isolating changes. Never stash all edits, reset the checkout or initialize a replacement run over the first. For owned unfinished work use a scoped checkpoint in its own worktree if authorized. Record the resume choice, reason and actual evidence once, resume the matching ID and rerun the interrupted check before advancing.
+**Protect unfinished work first.** Check the branch and worktree, staged and unstaged diffs, and untracked paths. Git shows changes, not who made them. Leave the owner’s, sibling sessions’ and unattributed changes in place, including partial files and mixed edits. Do not stash, reset, clean, check out over, move, stage or delete them to make the tree look ready.
 
 Continue the same agreed work without reinitializing, extending its deadline or adding scope. A wake, queued instruction, report or note grants no permission. First read `run.py status`, `run.py report`, `control.py handoff status`, `control.py clock` and the current Git status and revision. Read the existing `STATE.md`, project brief, last ten decisions and commits, and approved handoff note. Look for the moment, asks, exclusions, mode and modifiers.
 
-1. If this session made a pending handoff, stop. Say to open a fresh session in the same folder and ask to continue. In a genuinely fresh session use `hundredx:100x-ref-handoff` to check the pending ID and actual HEAD. Reconcile a stale or missing note with the code, Git and the journal **before** `control.py handoff resume ID CURRENT_COMMIT`. A repeated resume does not consume another boundary. Missing evidence is a gap, not a guess. Never automatically execute First action.
-2. With no run, report that fact. For a finished run return the saved verdict and report without writing another finish or reopening the journal. Distinguish an ongoing series of grind reviews recorded separately in the brief and decision log. A legacy `Grind: yes` and `review.grind` are clues to check, not authority for a new run.
-3. Compare `Next:` to the files. If the export is half-written, finish it safely before moving on. If it cannot be finished, isolate only your verified changes under the repository’s policy or leave them untouched and report the blocker. Do not stash all untracked files, reset, overwrite, delete, or infer ownership from Git status. Correct the state after reconciliation and record one `run.py log NOTE` with stage, reason and next action; skip duplicates.
+1. With no run, report that fact. For a finished run return the saved verdict and report without writing another finish or reopening the journal. Never initialize a replacement or restart the log. Distinguish an ongoing series of grind reviews recorded separately in the brief and decision log. A legacy `Grind: yes` and `review.grind` are clues to check, not authority for a new run.
+2. If this session made a pending handoff, stop and request a fresh session in this folder. Only in a genuinely fresh session with a matching pending ID, follow `hundredx:100x-ref-handoff`. Reconcile the note, actual HEAD, interrupted work and journal **before** `control.py handoff resume ID CURRENT_COMMIT`: the command consumes the ID even when it reports a stale revision. Verify `resumed` matches the ID. Do not consume a different handoff on retry or automatically execute First action.
+3. Compare `Next:` to the files. If the export handler is half-written and cannot be finished safely, leave the whole file and index untouched. Set the task aside, not the changes. Continue only independent, authorized work in your own worktree if it does not rely on those edits. Otherwise stop at the blocker. For verified work of your own, resume the interrupted step when safe and rerun its check before advancing. Record only what actually happened.
 4. Keep the mode. For overnight or fill inspect the actual open end, queue and `control.py watchdog status`. Follow `hundredx:100x-ref-watchdog` only with current consent; continue without a reminder when unavailable. A retried night mockup starts its mockup again in the approved retry workspace. For a regular mockup inspect the page, captures and `MOCKUP.md`, continue the first unfinished step within the original 15 minutes without a judge. For grind resume its review loop from the last answered round; for `WRAPUP.md` or a wrapup tag return to the single working path. For solo read pending written challenges and launch no workers.
-5. Give at most three lines: stage, next step, time left if relevant. Continue only within verified authority, or name the exact blocker.
+
+### One private resume note
+
+For an authorized recovery of an unfinished run, check the existing log for this interruption first. Record the choice **once**, even when the next step is blocked. Include the stage, actual revision or handoff ID, what was unfinished and preserved, why, and the next safe action. Never claim you isolated, completed or checked something you did not. Correct authorized state only after reconciling it.
+
+Use the run’s existing log, not both. For an open structured decision log and a real choice, use `receipts.py decision resume CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE RESULT` with the real alternative, a supported evidence prefix and `open` for a blocker. Otherwise use one `run.py log NOTE` beginning with `resume` in the existing native journal. The historical `100x log resume` denotes that single entry, not another command. Do not duplicate it on retry or write into closed or unavailable logs. Report any missing record.
+
+### Owner update
+
+Give at most three plain lines: current stage, next safe step or blocker, and time left only if a clock is running. Keep the technical evidence in the note. For example, when ownership of an unfinished handler is unclear and there is no running clock:
+
+> The export is half-written. I left all edits intact.
+> I’m blocked until I can tell which changes are mine to finish.
