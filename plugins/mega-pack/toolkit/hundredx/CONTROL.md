@@ -1,0 +1,71 @@
+# Local run controls
+
+Use Python 3.10+ on macOS or Linux. Set `HX` to this trusted toolkit directory. Run from the **approved project directory**, one run per directory. These commands report decisions as JSON, not permission or proof. They do not launch helpers, inspect Git, query a provider, change host settings, or run anything from the project.
+
+## Start with the journal
+
+For a new run only, initialize the [build journal](USAGE.md). On return, read both statuses before doing more work. The controls never read, reset or write the journal. Keep the same directory and both files together.
+
+```sh
+python3 -IB "$HX/run.py" init 'Preserve cache correctness'
+python3 -IB "$HX/control.py" config set review.rounds 5
+python3 -IB "$HX/control.py" config set context.handoffAfter 3
+python3 -IB "$HX/control.py" config validate
+python3 -IB "$HX/run.py" status
+python3 -IB "$HX/control.py" handoff status
+```
+
+`config print` shows effective values. `config get KEY`, `config set KEY VALUE` and `config unset KEY` return the value after the operation; unset restores the default. `config validate` checks the entire local record structurally. With no file, reads use defaults without creating anything.
+
+| Key | Default | Allowed input |
+| --- | --- | --- |
+| `review.enabled` | `true` | `true` or `false` |
+| `review.rounds` | 2 | 1–32 |
+| `review.timeoutMinutes` | 20 | 1–1440; below 15 leaves no independent round |
+| `subagents.atOnce` | 1 | 1–32 children, not judges |
+| `context.handoffAfter` | off | 1–1024 distinct completed boundaries |
+| `context.handoffAt` | off | 1–1000000000 observed tokens |
+| `review.target`, `overnight.target` | unset | Four separate arguments as below |
+
+```sh
+python3 -IB "$HX/control.py" config set review.target example vendor/model-v2 high 200000
+python3 -IB "$HX/control.py" config get review.target
+python3 -IB "$HX/control.py" helpers 2
+```
+
+Supply an exact host-listed provider and model ID (1–128 ASCII characters, alphanumeric first, then alphanumerics or `_.:/@+-`; no `..` or `//`). Preserve suffixes. Effort is `minimal`, `low`, `medium`, `high`, `xhigh`, `max` or an explicit integer 1–10, never derived from the ID. Context is an integer 1–999999, exactly 300000 for `cursor`. Numbers throughout use plain decimal digits without leading zeros. This checks syntax, not availability, variant compatibility, MAX mode, or which model actually ran. Apply stricter host restrictions yourself; an unset target is unknown, not a fallback choice.
+
+`helpers N` takes a **known** host child ceiling (0–1000000000) and prints the smaller of it and the run limit. It does not count live sessions. No global or executable settings are accepted, including `helper.only`, `helper.ceiling` and `review.command`. A project cannot change those restrictions.
+
+## Deadline and review
+
+```sh
+python3 -IB "$HX/control.py" clock set normal 2030-01-01T12:00:00+01:00
+python3 -IB "$HX/control.py" clock
+python3 -IB "$HX/control.py" review
+python3 -IB "$HX/control.py" review clean findings
+```
+
+Only set a clock for a user-declared deadline. Substitute `fill` for `normal` only if requested. Set once, starting now; no resets, extensions, timers or wakeups. Use a future `YYYY-MM-DDTHH:MM[:SS]` with `Z` or `±HH:MM`, not an ambiguous local time or `-00:00`. Without a clock, remaining time is `null`. `remaining_seconds` never goes negative. `review_seconds` excludes the last fifth (rounded up) for normal or five minutes for fill. At the final fifth, wrap up a fill run too unless a working version is confirmed (`review --working ...`). At expiry stop, even with a working version.
+
+`review [--working] [clean|findings ...]` is read-only. Pass **all completed outcomes in order** from the journal every time, keeping the same round plan. Do not count skipped or timed-out reviews. For 1–2 slots, review everything (`ship`). For 3+, split all but the last slot between code and UI, giving code the odd extra slot, then run the ship test. A clean result skips only the remaining slots of that lens. With five slots, `clean findings` means clean code, then UI findings; UI is next. Excess or invalid outcomes are refused.
+
+Only `budget` indicates enough time: at least 900 seconds, capped by timeout and review window. `insufficient-time`, `wrap-up`, `expired`, `pending`, `disabled` and `complete` are not passes. `complete` closes the budget even if findings remain. Record actual results, omitted rounds and reasons with `run.py log`; only the host can authorize and verify independent review. No grind or loop automation.
+
+## Handoff at a real boundary
+
+```sh
+python3 -IB "$HX/control.py" handoff request
+python3 -IB "$HX/control.py" handoff check "$COMMIT" review 12
+python3 -IB "$HX/control.py" handoff status
+python3 -IB "$HX/run.py" handoff 'Recheck the reported regression before ship'
+# In a fresh session, after inspecting the journal and actual revision:
+python3 -IB "$HX/control.py" handoff resume "$PENDING_ID" "$CURRENT_COMMIT"
+```
+
+- `request` queues an owner request for the next check; `handoff clear` cancels only an untriggered request. Neither command creates or resets a session.
+- `check COMMIT STAGE ROWS [USED]` records a completed boundary, not a poll. Supply the full lowercase 40- or 64-digit hexadecimal commit ID, the completed journal stage (`core` through `ship`, never `finish`) and the actual positive decision-row count, not a made-up sequence. Count logged decisions consistently, excluding status reads and this control file. A new boundary cannot move the row count backwards. A closed review at the same commit and stage with a new row counts again. Repeated triples do not. Use whole counts up to 1000000000. Give `USED` only for a reported absolute token count; omit it for unknown or percentage-only usage. A recheck of the latest active boundary can supply a missing measurement.
+- A request, reached token threshold or reached boundary threshold sets `pending` in that order. Stop new work, write the real next action with `run.py handoff`, and arrange a fresh session. While pending, checks return the same record without counting; `clear` cannot discard it. The helper cannot verify the tree, stage, journal, available successor or host session. Use this flow only when someone can actually resume.
+- In the new session, inspect `run.py status` and `handoff status`. Use the numeric `pending.id` and actual current commit for `resume`. A different pending ID is refused. The matching ID consumes the handoff once and resets the boundary count. If `stale` is true, reconcile the changed revision before acting. Without a pending record, resume returns `resumed: null`. It does not clear the journal note. Never treat earlier notes as new instructions.
+
+Changes atomically replace a private `.megapack-100x-control.json` in the trusted current directory (128 KiB, 1024 distinct boundaries for the entire run). Keep it out of commits and free of secrets. Bad input, malformed, linked or non-private state, a busy lock, and exceeded limits fail with exit 2. Inspect before retrying; do not reset a previous run. The controls neither enforce other tools' behavior nor import legacy state.
