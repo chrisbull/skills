@@ -91,22 +91,20 @@ def domain(name, origin):
     # Compound intents override generic words like "review", "design" or "search".
     overrides = {
         'frontend': 'animate-ui',
-        'security': 'access configure',
         'finance': 'ito-baskets',
         'backend': 'api-design',
-        'review': 'split-to-prs santa-method health',
+        'review': 'split-to-prs health',
         'automation': 'browse keep-warm',
-        'business': 'inventory-demand-planning production-scheduling motion-pricing creative-brief project-flow-ops connections-optimizer xurl',
-        'infrastructure': 'nasiko-control-plane platform-factory ito-compute',
+        'business': 'inventory-demand-planning production-scheduling motion-pricing creative-brief project-flow-ops',
+        'infrastructure': 'platform-factory',
         'research': 'scientific-thinking-literature-review',
-        'design': 'baoyu-infographic skin-designer minimalist-skill',
-        'media': 'p5js now-playing browse-collections videodb improve-animations remove-animations cli-anything-videocaptioner',
-        'agents': 'write-skill writing-skills ck growth-log openclaw-persona-forge rules-distill recursive-decision-ledger create-rule',
+        'design': 'baoyu-infographic minimalist-skill',
+        'media': 'p5js browse-collections improve-animations remove-animations',
+        'agents': 'write-skill writing-skills ck rules-distill recursive-decision-ledger create-rule',
         'build': 'writing-plans project-guidelines-example brownfield-retrospective opensource-pipeline git-workflow git-workflow-and-versioning',
-        'product': 'goal whats-next onboard',
-        'productivity': 'findmy rename-chat plan-my-day email-inbox-triage weekly-review-planning productivity-review knowledge-ops',
-        'writing': 'taste-copywriting simplified-english antislop antislop-human caveman templates doc-maintenance release-announcement release-changelog',
-        'tools': 'origin share',
+        'product': 'whats-next',
+        'productivity': 'email-inbox-triage productivity-review',
+        'writing': 'taste-copywriting simplified-english antislop antislop-human doc-maintenance release-announcement release-changelog',
     }
     for key, phrases in overrides.items():
         if name in phrases.split():
