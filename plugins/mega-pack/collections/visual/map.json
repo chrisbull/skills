@@ -9,9 +9,9 @@
   "generate-web-diagram": {
     "domain": "design",
     "file": "page-figures.md",
-    "heading": "Build a visual page around one figure that states the answer",
+    "heading": "Make a figure page on any topic",
     "retain": false,
-    "reason": "Command wrapper for a figure-first page on any topic; its one-sentence rule is in this section."
+    "reason": "Command wrapper: load the visual-explainer rules for a figure-first page on any topic, find the one sentence, and run the Before delivery check."
   },
   "project-recap": {
     "domain": "design",
