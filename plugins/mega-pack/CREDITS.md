@@ -272,3 +272,13 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 | --- | --- | --- | --- |
 | `skills/minimalist-skill/SKILL.md` | chrisbull/skillshare-sync@5a49755 | minimalist-skill/SKILL.md | Yes: frontmatter name set to the folder name; licence none found |
 | `skills/keep-warm/SKILL.md` | brkomir/anja@e72b1c9 | .claude/skills/keep-warm/SKILL.md | No |
+
+## Added in 0.17.2: split-to-prs and productivity-review
+| Repository | Commit | Licence |
+| --- | --- | --- |
+| [saski/arnesto](https://github.com/saski/arnesto) | `b073e42` | [Unlicense](licenses/arnesto-Unlicense.txt) |
+| [todoist/todoist-mcp](https://github.com/todoist/todoist-mcp) | `82d761d` | [MIT](licenses/todoist-mcp-MIT.txt) |
+| File | From | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/split-to-prs/SKILL.md` | saski/arnesto@b073e42 | .cursor/skills-cursor/split-to-prs/SKILL.md | No |
+| `skills/productivity-review/SKILL.md` | todoist/todoist-mcp@82d761d | src/skills/productivity-review.ts (SKILL.md template string) | Yes: taken from a TypeScript template, not a SKILL.md file; comment added in the frontmatter |

@@ -1,6 +1,6 @@
 {
   "name": "mega-pack",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "description": "24 domain guides with a router and doctor, plus the feature-dev and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), and opt-in session hints.",
   "author": {
     "name": "Chris Bull",
@@ -62,6 +62,7 @@
     "./skills/pixel-audit",
     "./skills/platform-factory",
     "./skills/production-scheduling",
+    "./skills/productivity-review",
     "./skills/project-flow-ops",
     "./skills/project-guidelines-example",
     "./skills/prompt-rewriter",
@@ -74,6 +75,7 @@
     "./skills/skill-catalog-build",
     "./skills/skill-catalog-tune",
     "./skills/skill-finder",
+    "./skills/split-to-prs",
     "./skills/whats-next"
   ],
   "commands": [

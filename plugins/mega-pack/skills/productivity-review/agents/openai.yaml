@@ -1,0 +1,3 @@
+interface:
+  display_name: "Productivity Review"
+  short_description: "Review Todoist productivity over a period, with goals, streaks, karma and next steps"

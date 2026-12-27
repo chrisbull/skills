@@ -1,0 +1,3 @@
+interface:
+  display_name: "Split to PRs"
+  short_description: "Split current work into small reviewable PRs, with approval before any branch or push"

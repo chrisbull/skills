@@ -217,6 +217,8 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [production-scheduling](skills/production-scheduling/SKILL.md) — Job sequencing, line balancing and changeover for batch manufacturing.
 - [project-flow-ops](skills/project-flow-ops/SKILL.md) — Triage GitHub and Linear issues and link active work.
 - [recursive-decision-ledger](skills/recursive-decision-ledger/SKILL.md) — Recursive rollouts with an append-only decision ledger and promotion gates.
+- [split-to-prs](skills/split-to-prs/SKILL.md) — Split current work into small reviewable PRs, with approval before any branch or push.
+- [productivity-review](skills/productivity-review/SKILL.md) — Review Todoist productivity over a period with goals, streaks, karma and next steps. Needs the Todoist MCP.
 
 ## User-invoked
 
