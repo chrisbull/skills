@@ -10,14 +10,14 @@ Draw a state machine that lives in the user's code (a reducer, an XState config 
 1. **Gather.** Find the step (reducer, XState config or `transition()`), the shape of its state, and every event that reaches it. Cite each with `file:line`.
 2. **Model.** Import the step from the repo. Copy a step as a hand model only when it does I/O, and say which steps were copied.
 3. **Rules.** Before drawing, propose one to three rules in the user's words, each naming the state it must reject. Agree them in the chat first.
-4. **Render.** Fix every ✗. Read the Page line: states, broken rules, dead ends and events that never fire. Place up to about 12 states by hand; past that, use `auto`.
-5. **Prove.** Replay each broken rule's path against the real code. The last replay caption lists the events. Write the path as a one-line script or a test file the user can keep, then run it. The replay shows the rule that breaks soonest; for another rule's path, render with that rule alone. A path that does not reproduce is a bug in the model: fix the model, never the rule.
-6. **Hand off.** One line per broken rule (the rule, the path, the test), then the dead ends, the events that never fire, and what the model leaves out: timers, retries, a second user, the network.
+4. **Render.** Fix every ✗ before reading the Page line. The Page line lists the states, the broken rules, the dead ends and the events that never fire on the page. Place up to about 12 states by hand; past that, use `auto`.
+5. **Prove.** Prove each broken rule by replaying its path against the real code. The last replay caption lists the events. Write each replay as a one-line script or a test file, and run it. The replay shows the rule that breaks soonest. To replay another rule's path, render with a single rule. A path that does not reproduce is a bug in the model: fix the model, never the rule.
+6. **Hand off.** One line per broken rule: the rule, the path, the test. Then list the dead ends, the unfired events and the omissions: timers, retries, a second user, the network.
 
 **Source format**
 
 - Place the states as `<ve-node>` children of a `<ve-flow>`, plus a `<script type="text/plain" model>` child. The render writes the arrows and steps from the walk, so a flow with a model has no `<ve-edge>`.
-- `import … from` names files by path from the repo root, never from the page. Imports outside the root, and secrets-named files, are refused. A `.ts` file works if its relative imports carry real extensions and it uses no `enum`, `namespace`, parameter properties or path aliases. Log with `console.error`, never stdout.
+- `import … from` names files by path from the repo root, never from the page. Import paths are root-relative and carry real extensions, and they never use `enum`, `namespace` or path aliases; a `.ts` file works under those rules. Imports outside the root and secrets-named files are refused. Log with `console.error`, never stdout.
 - `init` is the first state, as plain data (objects, arrays, strings, numbers, booleans, `null`).
 - `events` maps each event, in the reader's words, to a step: `s => next state`. A step that returns the same state draws no arrow. A model that imports no code may not use plain function events, because there is nothing to cite; refuse them.
 - `rules` maps each rule to `{ holds, fails }`. `holds(s)` is true while the rule holds; `fails` is a state it must reject. A rule that holds on its own `fails` state is an error, and a rule that cannot fail is not a rule.
@@ -45,13 +45,22 @@ A stepper figure has one walked flow, and only one: its markup, figcaption and t
 
 **Errors and fixes**
 
-- A rule that cannot fail: fix its `holds` or `fails`.
-- A reached state no node draws: add the node. A drawn node no path reaches: remove it or find the missing event. A region-state mismatch: fix the `state()` return.
-- Six or more undrawn states: use `auto`. More than 2,000 states: model less. A throwing step, a bad hand-model `at` line, or a model over 10 seconds: fix the step.
+Per-error fix guidance:
+
+| Error | Fix |
+|---|---|
+| A rule that cannot fail | Fix its `holds` or `fails`. |
+| A reached state that no node draws | Add the node. |
+| A drawn node that no path reaches | Remove it, or find the missing event. |
+| A region-state mismatch | Fix the `state()` return. |
+| Six or more undrawn states | Use `auto`. |
+| More than 2,000 states | Model less. |
+| A bad hand-model `at` line | Fix the line. |
+| A throwing step, or a model over 10 seconds | Fix the step. |
 
 **Judgement**
 
 - Agree the rules with the reader first. A rule nobody asked for proves nothing they care about.
 - Keep a broken rule on the page as a finding, with its path. Never weaken the rule or the model to make it pass.
 - State what the model leaves out, in the caption or a note. A walk is complete only for the events it was given.
-- The model is your own code and runs with your permissions; the import check is not a sandbox. On MCP, models run only when the server is started with the run-models setting on.
+- Trust boundary: the model runs with the user's permissions. The import check is not a sandbox. On MCP, models run only when the server is started with run-models enabled.
