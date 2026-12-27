@@ -116,14 +116,14 @@
     "file": "canvas-techniques.md",
     "heading": "Choose a drawing technique and set its parameters",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes reusable, seeded painting and text techniques in the bundled canvas starter."
+    "reason": "Includes reusable, seeded painting and text techniques in the bundled canvas starter."
   },
   "javascript-animation-review": {
     "domain": "frontend",
     "file": "canvas-review.md",
     "heading": "Self-check and deliver a canvas film",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Audit assets, layout, overlap and action cues before final approval. Inspect the actual output."
+    "reason": "Audit assets, layout, overlap and action cues before final approval. Inspect the actual output."
   },
   "remotion-video": {
     "domain": "media",

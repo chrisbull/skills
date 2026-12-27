@@ -4,6 +4,8 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
+New in 0.28: build a [seekable portrait](collections/craft/illustration.md) offline, [time a bed under narration](collections/craft/soundtrack.md), or [preview one comparison job](toolkit/hundredx/COMPAT.md#operator-only-python-bridge) before approving its exact cost and task. These examples use the bundled tools. A live reviewer still requires a separately authorized host.
+
 ## Install as a Claude Code plugin
 
 ```text

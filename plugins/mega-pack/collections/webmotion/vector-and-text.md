@@ -59,6 +59,87 @@ function iconMorph(path, from, to, Flubber, reduce) {
 }
 ```
 
+**What a standalone interpolator actually does.** For two single closed, filled silhouettes, **Flubber's `interpolate(pathA, pathB)` is an alternative to MorphSVG and needs no GSAP**. The result is a function of progress, not a tween. Construct it once for the pair, then feed it values from 0 through 1. With an approved Flubber module already exposed as `Flubber`, use `const at = Flubber.interpolate(pathA, pathB); path.setAttribute('d', at(0.5))`. Don't treat three open hamburger strokes as a filled contour. Use the disclosure below for that case.
+
+**Run the same contract without any packages.** The following *separate*, deliberately narrow implementation accepts clockwise, strictly convex polygons in screen coordinates. Use only absolute `M x y L x y … Z` with spaces between every token, 3–32 vertices, matching starting corners and no repeated closing vertex. It subdivides each edge of the first polygon into as many parts as the second has vertices, and vice versa. This gives both rings the same sample count while preserving every original corner. It is not a parser for curves, open strokes, holes, disjoint shapes or arbitrary exports. If correspondence is poor, fix the starting vertices or choose an instant state change.
+
+```js
+function interpolatePolygon(pathA, pathB) {
+  function points(d) {
+    const tokens = d.trim().split(/\s+/);
+    if (tokens.pop() !== 'Z' || tokens.length % 3 || tokens.length < 9 || tokens.length > 96) {
+      throw Error('Expected a closed polygon with 3–32 corners');
+    }
+    const ring = [];
+    for (let i = 0; i < tokens.length; i += 3) {
+      const x = Number(tokens[i+1]), y = Number(tokens[i+2]);
+      if (tokens[i] !== (i ? 'L' : 'M') || !Number.isFinite(x) || !Number.isFinite(y)) {
+        throw Error('Unsupported polygon command or coordinate');
+      }
+      ring.push([x,y]);
+    }
+    // Every other vertex must be strictly on the same side of each directed edge.
+    ring.forEach(([x,y], i) => {
+      const j = (i+1) % ring.length, [u,v] = ring[j];
+      ring.forEach(([a,b], k) => {
+        if (k !== i && k !== j && !((u-x)*(b-y) - (v-y)*(a-x) > 0)) {
+          throw Error('Expected a clockwise convex polygon');
+        }
+      });
+    });
+    return ring;
+  }
+  function split(ring, count) {
+    return ring.flatMap(([x,y], i) => {
+      const [u,v] = ring[(i+1) % ring.length];
+      return Array.from({length:count}, (_, j) => [x+(u-x)*j/count, y+(v-y)*j/count]);
+    });
+  }
+  const a = points(pathA), b = points(pathB);
+  const start = split(a,b.length), end = split(b,a.length);
+  return t => {
+    if (!Number.isFinite(t)) throw RangeError('Expected finite progress');
+    if (t <= 0) return pathA;
+    if (t >= 1) return pathB;
+    const pairs = start.map(([x,y], i) => {
+      const [u,v] = end[i];
+      return `${x+(u-x)*t} ${y+(v-y)*t}`;
+    });
+    return `M ${pairs.join(' L ')} Z`;
+  };
+}
+```
+
+For a scrubbed preview, put the next snippet after `interpolatePolygon` and `iconMorph` above. A manual range is the clock; there is no autoplay. The authored start and end strings survive exactly. Under reduce, swap at halfway rather than tracking a continuous morph. Use the supplied module namespace instead of the local adapter for a compatible installed interpolator. For a production toggle, the current semantic state, not an arbitrary last frame, determines the static destination.
+
+```html
+<svg width="96" height="96" viewBox="0 0 24 24" aria-hidden="true">
+  <path id="badge" fill="currentColor" d="M 4 4 L 20 12 L 4 20 Z"/>
+</svg>
+<label>Shape <input id="shape" type="range" min="0" max="100" value="0"></label>
+```
+
+```js
+function wireBadge(path, input, media, adapter = {interpolate:interpolatePolygon}) {
+  const pathA = path.getAttribute('d'), pathB = 'M 4 4 L 20 4 L 20 20 L 4 20 Z';
+  const draw = iconMorph(path, pathA, pathB, adapter, false);
+  function sync() {
+    const t = input.valueAsNumber / 100;
+    draw(media.matches ? Number(t >= .5) : t);
+  }
+  input.addEventListener('input', sync);
+  media.addEventListener('change', sync);
+  sync();
+  return () => {
+    input.removeEventListener('input', sync);
+    media.removeEventListener('change', sync);
+    draw(0);
+  };
+}
+```
+
+Call `const dispose = wireBadge(document.getElementById('badge'), document.getElementById('shape'), matchMedia('(prefers-reduced-motion: reduce)'))` after mounting. Seek 0, 50 and 100, then reverse. A zero-length or missing midpoint is a failure. Call `dispose()` before removing the fixture.
+
 **No dependency: three strokes, one disclosure.** This is a navigation disclosure, not an ARIA application menu. Keep its links available without JS. A button controls the nav; the icon is decorative and the label stays stable. The three horizontal strokes have centres at y = 6, 12 and 18 in a 24-unit viewBox. Move the outer strokes to 12 and rotate about their own centres. Put **only the transition** inside the motion opt-in so a live preference change snaps to the right glyph, not back to a hamburger. Use unique IDs per instance.
 
 ```html

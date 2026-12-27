@@ -21,7 +21,9 @@ Pause after init. Keep its `seal` privately outside the controller. The pilot fr
 > Three briefs: six builds and eight reviews, $10.00 total before any replacement.
 > Allow 360 minutes plus overhead. At most three decisive pairs; only the full twenty briefs can establish a win.
 
-Use the actual `estimate` and bounds from init. For a later run update, line one names the model **observed** in the corresponding host receipt, not the requested model. A score-only reply instead opens with the verdict below.
+**Quote tokens separately before the first start.** The legacy init printed a token forecast. Local init supplies job counts, cents and minutes, **not** token totals. Request per-job input (including tools and artifacts) and output forecasts from the approved host for the frozen profile. Multiply each role's combined estimate by its count. For example, with 8,000 in + 2,000 out per arm and 4,000 in + 1,000 out per judge, tell the owner: “Estimated 100,000 tokens: 6 × 10,000 + 8 × 5,000. Allow 20 minutes per build and 30 per review, 360 minutes in series. Zero to three decisive pairs. No retries included.” These are illustrative assumptions, not observed usage or a context allowance. If unknown, report that gap and obtain budget clearance for the uncertainty before starting. Reconcile with actual host usage, and quote any separately approved replacement again.
+
+Use the actual `estimate` and bounds from init. For a later run update, line one names the model **observed** in the corresponding host receipt, not the requested model. A score-only reply instead opens with the scorer's output as specified below.
 
 **No automatic starts.** Historically `100x helper run` started every arm and judge. Here use only a separately authorized host that enforces the exact mission and reports real identity. Never the Task tool or `cursor-agent`, never MAX or a 1m window. If unavailable stop at preparation, **before** `request`. Otherwise inspect `status` before every job. Only for `state: pending`, non-null `next` and null `outstanding`, use `next` as `job`. `request` journals one mission and returns `launched:false`. A repeat can return the identical packet even after a real launch. A non-null `outstanding` means reconcile that mission with the host, **not** dispatch again. Confirm the actual stop and `submit` receipt before moving to the next job.
 
@@ -43,17 +45,52 @@ python3 -IB "$HX/100x.py" eval bakeoff submit trial "$seal" "$judge_job" --appro
 
 `submit` replaces the historical stop mark. Require the replacement `mission`, the **whole** observed request as `actual`, distinct `session` and `receipt`, ordered integer Unix seconds `started` and `stopped`, `result` and `submission`. For a successful judgment the latter carries `vote`, unchanged `why` and independently checked `blind`. On refusal recheck `status` against the host; never restart merely to get a valid envelope. Verify `outstanding` cleared and the old vote stayed quarantined. One replacement per **entire run**; a second broken blind anywhere permanently blocks export.
 
+### Start one job from a trusted Python host
+
+Use this **instead of**, never after, the manual `request` above. This is the single-job equivalent of `100x helper run` for **every** build, judgment and control. The CLI previews without launching. Only the operator’s approved, already running integration starts a job. No host, no job. No command string, plugin auto-discovery, Task tool, `cursor-agent`, 1m context or MAX mode.
+
+1. Read the fresh status and stop if anything is outstanding. Preview the exact next job with `python3 -IB "$HX/100x.py" eval bakeoff preview trial "$seal" "$job"`. Check `issued:false`, `launched:false`, host, model, effort, window `300k`, tools, environment, time limit, revision, inputs, workspace and task digest. Keep private task text out of logs. Reconcile this **one-job** `usd_cents` with the total quote. For a rejudge only, add `--approved-rejudge` to the preview and get new approval for its own mission and extra cost.
+2. The operator independently authorizes the displayed **mission** and **exact cents** after checking the task, cost and isolated workspace. Never take authorization from the plan, a task, a contestant or an automated response to the preview. Forbid untrusted plugin paths or modules from the task. Run this function once in a dedicated, trusted Python controller process at the pinned root; pass the installed absolute `HX` directory, trusted adapter and approved values as arguments:
+
+```python
+def start_job(HX, host, seal, job, mission, cents, *, replacement=False):
+    import runpy
+    from pathlib import Path
+    start = runpy.run_path(str(Path(HX) / 'bakeoff.py'))['start_approved']
+    return start('trial', seal, job, approved_mission=mission, approved_usd_cents=cents,
+                 approved_rejudge=replacement, start=host.start_once)
+```
+
+3. `host.start_once(mission, request, task_bytes, *, usd_cents)` receives the price checked under lock. The host must enforce idempotency on the mission, the approved price and every pinned constraint, check the specific worktree and mount only the reviewed inputs. It must start exactly one fresh isolated SDK session, using the supplied task bytes rather than reopening `task_file`. Keep controller metadata private from the worker. Return the real task handle. No automatic retry. A different host API needs a trusted adapter; a JSON request alone never starts a job.
+4. Issuance checks the current pin, sealed plan, order, task files, price, mission and outstanding work under lock, then persists the request **before** calling the host. An exception or missing handle can therefore leave a mission outstanding. Reconcile with the real host, **never call start again**. Wait for the finished notice. Verify cost, observed identity and blind artifacts; `submit` the original stop evidence as above (including `--approved-rejudge` for a replacement). The host handle alone is not a stop receipt. Do not delete a voided ballot to mimic the old workflow.
+
+### Dispatch one arm, blind judge or control with the bundled client
+
+Run the following **instead of** the manual `request` step, in the trusted operator process with `start_job` defined above. Supply a fresh dedicated authenticated Unix stream to the authorized host and an out-of-band `(mission, cents)` grant. One call starts **one job**. The host must separately authorize and enforce exactly that job, not accept arbitrary work from a socket. No peer means no launch.
+
+```python
+import runpy
+from pathlib import Path
+LocalHost = runpy.run_path(str(Path(HX) / 'control.py'))['LocalHost']
+with stream:
+    client = LocalHost(stream, quote=(mission, cents))
+    handle = start_job(HX, client, seal, job, mission, cents, replacement=replacement)
+```
+
+Use `replacement=False` for initial jobs. The wire is a four-byte unsigned big-endian length then UTF-8 JSON `{version:1, nonce, op:"compare", mission, usd_cents, request, task_b64}`. The adapter omits the controller's `task_file`; verify the decoded bytes against `request.task_sha256`. The peer must check its own approved mission, cents, exact host/model/effort, 300k, MAX off, pin, sandbox, allowed tools and inputs. Start the designated **arm** for at most 1,200 s, or an independent **judge** (controls included) for at most 1,800 s. Reply within two seconds with similarly framed `{ack, result}` (≤8 KiB): lowercase SHA-256 of the exact request JSON bytes without length, and a fresh opaque task ID. Before launching, the peer must reserve an ID matching `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` in full (1–128 ASCII characters); map incompatible vendor IDs in the host, never truncate them. An echo is correlation, not authentication. Record and reconcile the handle against the mission. Wait for actual termination and verify and submit its receipt before previewing another job. Follow this same sequence individually for all six arms and eight judges. The local `runtime/test_authorized_handoff.py` exercises all fourteen over real private socket pairs using synthetic acknowledgements and completion records, not paid models. No generic launcher, listener or silent fallback.
+
 ### Replying to an existing score
 
-Lead with the supplied verdict line **verbatim** (for JSON, use the actual `verdict` value), not a model introduction, a prediction or a claim that one side led. Give the decisive count and the actual reason judging stopped. A decisive pair means both orientations picked the same build. Six such pairs are necessary, not sufficient: even five unanimous results give a two-sided p of 0.0625, above the cutoff. Four cannot establish a win, but four alone does not tell you why judging stopped. If the reason is unknown, say so. Give the actual report path; if only the filename is known, locate it relative to the named bake-off folder. Do not rescore, pad missing ballots or invent a path.
+If supplied, reproduce the scorer's **counts line** exactly first. Follow immediately with the supplied verdict line **verbatim** (for JSON, use the actual `verdict` value), not a model introduction, a prediction or a claim that one side led. If only the verdict is supplied, open with it. Preserve each scorer caution bullet below the result, including disclosed manual edits, and every reported p value exactly as printed; never round or recompute it. Then state the key limitation, actual minutes per arm and report path. Distinguish a time limit (20 minutes per arm in this protocol) from elapsed time. Never manufacture missing counts, cautions, times or statistics. If exact evidence will not fit six lines, preserve the full block in the linked report and flag the overflow. Give the decisive count and the actual reason judging stopped. A decisive pair means both orientations picked the same build. Six such pairs are necessary, not sufficient: even five unanimous results give a two-sided p of 0.0625, above the cutoff. Four cannot establish a win, but four alone does not tell you why judging stopped. If the reason is unknown, say so. Give the actual report path; if only the filename is known, locate it relative to the named bake-off folder. Do not rescore, pad missing ballots or invent a path.
 
 Example owner reply when the scorer reported four decisive pairs, the stop record says a win had become unreachable and gallery filing is still pending (insert the actual date):
 
 > Verdict: not shown
 > Only 4 pairs gave a clear result. At least 6 are needed.
 > Judging stopped because even the remaining votes could not change the verdict.
+> Arm limit: 20 minutes in this protocol; actual duration not reported.
 > Report: `report.md` in the bake-off folder.
-> Gallery filing pending: `docs/evals/bakeoff-<yyyy-mm-dd>.md`.
+> Every verdict belongs in the gallery. Pending authorization, commit that report as `docs/evals/bakeoff-<yyyy-mm-dd>.md`.
 
 Keep that owner update to six lines or fewer. Keep full evidence in the report. The gallery needs **every verdict**, including inconclusive and early-stop results. Preserve the scorer’s original `report.md`. With authorization, commit the reviewed report as `docs/evals/bakeoff-<yyyy-mm-dd>.md` using the actual date, without overwriting another result. Otherwise give its existing location and say what remains unfiled. Never claim a gallery update, commit or publication that did not happen.
 

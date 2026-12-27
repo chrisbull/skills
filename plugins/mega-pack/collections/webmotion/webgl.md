@@ -178,6 +178,90 @@ function drawLinks(ctx, nodes, radius = 120) {
 
 After clearing and updating positions, set the stroke colour, call `drawLinks(ctx, nodes, 120)` and paint dots on top. Compare the link set against brute force including coincident points, diagonals and edges. Record `tested` versus 1,999,000 and time drawing separately. The grid costs O(n + candidate pairs), **not** unconditionally O(n). If all 2,000 dots occupy one cell, you still test 1,999,000 pairs. If `tested` falls but `drawn` remains high, stroke cost can dominate. Reduce density or radius; cap bucket occupancy or sample candidates only if missing links are acceptable. A line budget alone doesn't bound the search.
 
+**Find the first missed budget on your device.** Treat roughly 300 particles as a warning to measure the quadratic loop, not as a universal failure threshold. Going from 300 to 2,000 multiplies the unique distance tests by **44.6**, not 6.7. Even cutting a double scan in half leaves that growth. Determine whether the search itself exceeds your available milliseconds before blaming the renderer.
+
+Copy `seeded` and `connect` above, then this probe into a local test page. Keep the tab visible. It uses the **same frozen points** and strict radius in three passes, counting each link once without painting:
+
+- `directed` models a common slow implementation: full distance via `Math.hypot` in both directions. It suppresses the duplicate **after** doing the distance work.
+- `pairs` visits one direction and rejects by squared distance. This changes both the arithmetic and the number of tests. Don't attribute the whole speedup to the grid.
+- `grid` uses the same squared test as `pairs`, including grid construction. Compare these last two to isolate the effect of spatial lookup.
+
+```js
+function field(width, height) {
+  const rand = seeded(42);
+  return Array.from({length: 2000}, () => ({x: rand()*width, y: rand()*height}));
+}
+function directedScan(nodes, radius, link) {
+  let tested = 0;
+  for (let j = 0; j < nodes.length; j++) {
+    for (let i = 0; i < nodes.length; i++) {
+      if (i === j) continue;
+      const distance = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+      tested++;
+      if (distance < radius && i < j) link(i, j, 1 - distance/radius);
+    }
+  }
+  return tested;
+}
+function pairScan(nodes, radius, link) {
+  let tested = 0;
+  for (let j = 1; j < nodes.length; j++) {
+    for (let i = 0; i < j; i++) {
+      const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+      const d2 = dx*dx + dy*dy;
+      tested++;
+      if (d2 < radius*radius) link(i, j, 1 - Math.sqrt(d2)/radius);
+    }
+  }
+  return tested;
+}
+async function profileLinks(nodes, {samples = 20, budgetMs = 1000/60, radius = 120} = {}) {
+  if (!Number.isInteger(samples) || samples < 1 || samples > 300) throw new RangeError('samples');
+  if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new RangeError('budget');
+  if (!Number.isFinite(radius) || radius <= 0) throw new RangeError('radius');
+  const rows = [{name: 'directed', scan: directedScan, times: []},
+    {name: 'pairs', scan: pairScan, times: []}, {name: 'grid', scan: connect, times: []}];
+  for (let k = -3; k < samples; k++) {
+    await new Promise(requestAnimationFrame);
+    for (let i = 0; i < 3; i++) {
+      const row = rows[(k + 3 + i) % 3]; // rotate which method runs first
+      let links = 0;
+      const start = performance.now();
+      row.tested = row.scan(nodes, radius, () => links++);
+      const ms = performance.now() - start;
+      row.links = links;
+      if (k >= 0) row.times.push(ms);
+    }
+    if (rows.some(row => row.links !== rows[0].links)) throw new Error('link count differs');
+  }
+  return rows.map(({name, tested, links, times}) => {
+    times.sort((a,b) => a-b);
+    const percentile = p => times[Math.ceil(p*samples)-1];
+    return {name, n: nodes.length, tested, links, p50: percentile(.5), p95: percentile(.95),
+      over: times.filter(ms => ms > budgetMs).length, samples, budgetMs};
+  });
+}
+```
+
+```js
+// In a module or an async function. Replace the fixture with a copy of your live coordinates next.
+const frozen = field(innerWidth, innerHeight);
+for (const n of [300, 2000]) console.table(await profileLinks(frozen.slice(0, n)));
+```
+
+**Measured example, not a speed target.** One sandboxed, headless Chrome 159 run on macOS arm64 (Apple M6), DPR 1, seed 42, radius 120 CSS px. Each refresh rotates the three methods; discard three warmups and take 20 samples per method. Times below are median / 95th percentile milliseconds, rounded to 0.1 ms. Repeat on your target: timings vary, the counts should reproduce.
+
+| CSS size | Dots | Directed | Pairs | Grid | Grid tests | Links (all methods) |
+|---|---:|---:|---:|---:|---:|---:|
+| 320×540 | 300 | 1.9 / 3.5 | 0.2 / 0.4 | 0.3 / 0.6 | 20,438 | 9,162 |
+| 320×540 | 2,000 | 35.8 / 36.1 | 5.3 / 5.4 | 3.5 / 3.6 | 901,628 | 397,551 |
+| 1280×540 | 300 | 2.0 / 3.8 | 0.2 / 0.3 | 0.4 / 0.8 | 6,565 | 2,525 |
+| 1280×540 | 2,000 | 27.1 / 27.5 | 2.6 / 2.7 | 2.1 / 2.3 | 287,525 | 113,459 |
+
+At both sizes the directed search **alone** exceeded the full 60 Hz budget in 0/20 samples at 300 and 20/20 at 2,000. Neither optimized search exceeded it here; the grid was slower than `pairs` at 300. `over` counts slow **searches**, not dropped frames. If other work consumes 12 ms, rerun with `{budgetMs: 1000/60 - 12}`; use measured costs and target refresh rate. Sweep smaller count increments around the first miss. As a negative control, put 300 points at `(1,1)`: `pairs` and `grid` must both test and link 44,850 pairs.
+
+Finally profile the **real animation** with just one method active, first with strokes off and then on. Check frame intervals and paint in the performance trace. A fast search that still emits 397,551 lines can stall during drawing. If the grid misses too, reduce density or radius and repeat; don't present the search timing as end-to-end FPS.
+
 **Snow in one draw.** Copy `seeded` above and the block below. `position` stores initial X, fall phase and relative depth, **not** the final position. Upload once. Keep depth testing for occlusion but don't write transparent depths. Use one `u_time` for the whole field.
 
 ```js
@@ -278,6 +362,76 @@ function diagnoseDraw(renderer, draw) {
 1. **Failed compile:** read the first GLSL error and its generated line. Check the float precision declaration, duplicate `main`, shader version and missing chunks. Fix one error and recompile; later errors may be fallout. **Failed link:** compare vertex outputs with fragment inputs by name, type and precision.
 2. **Both pass:** check for lost context and a zero-size drawing buffer, then replace the fragment result with opaque magenta. Still blank? Check the draw call, framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays.
 3. **Magenta appears:** draw UV as colour, then sample a known single-pixel texture if needed. Check texture units, decoding, range and orientation. Restore uniforms and effect terms individually, freezing `u_time` at 0 and 1 s. A black frame is a symptom, not a diagnosis.
+
+**Prove which kind of black you're seeing.** A failed compile or link can leave a black cleared framebuffer because the new program never drew. A correct program can also write opaque black. To see the difference without a framework, put `checkProgram` above and this WebGL 2 probe in a local module. Give it a fresh, dedicated canvas with nonzero backing dimensions, **not** a renderer-owned context. It draws a full-screen triangle and reads one pixel synchronously, for debugging only.
+
+```js
+function probeQuad(canvas, fragmentSource) {
+  const gl = canvas.getContext('webgl2', {antialias: false});
+  if (!gl || gl.isContextLost()) throw new Error('WebGL 2 unavailable or lost');
+  const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+  if (!w || !h) throw new Error('empty drawing buffer');
+  const vs = gl.createShader(gl.VERTEX_SHADER), fs = gl.createShader(gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  try {
+    if (!vs || !fs || !program) throw new Error('WebGL allocation failed');
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.shaderSource(vs, `#version 300 es
+      out vec2 vUv;
+      void main() {
+        vUv = vec2(gl_VertexID == 1 ? 2.0 : 0.0, gl_VertexID == 2 ? 2.0 : 0.0);
+        gl_Position = vec4(2.0*vUv - 1.0, 0.0, 1.0);
+      }`);
+    gl.shaderSource(fs, fragmentSource);
+    for (const s of [vs, fs]) { gl.compileShader(s); gl.attachShader(program, s); }
+    gl.linkProgram(program);
+    const vertexOK = gl.getShaderParameter(vs, gl.COMPILE_STATUS);
+    const fragmentOK = gl.getShaderParameter(fs, gl.COMPILE_STATUS);
+    const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+    let log = '';
+    if (!linked) {
+      try { checkProgram(gl, vs, fs, program); } catch (error) { log = error.message; }
+    } else {
+      // A valid black fragment must overwrite green; discard leaves it untouched.
+      gl.clearColor(0, 1, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    const rgba = new Uint8Array(4);
+    gl.readPixels(Math.floor(w/2), Math.floor(h/2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error('invalid WebGL probe');
+    return {vertexOK, fragmentOK, linked, log, pixel: [...rgba]};
+  } finally {
+    gl.useProgram(null); gl.deleteProgram(program); gl.deleteShader(vs); gl.deleteShader(fs);
+  }
+}
+function probeSource(body, input = 'vec2') {
+  return `#version 300 es
+precision highp float;
+in ${input} vUv;
+out vec4 color;
+void main() { ${body} }`;
+}
+const quadControls = {
+  syntax: probeSource('color = vec4(1.0 + );'),
+  mismatch: probeSource('color = vec4(vUv, 1.0);', 'vec3'),
+  black: probeSource('color = vec4(0,0,0,1);'),
+  discard: probeSource('if (vUv.x >= 0.0) discard; color = vec4(1.0);'),
+  magenta: probeSource('color = vec4(1,0,1,1);')
+};
+```
+
+```js
+const probe = document.body.appendChild(document.createElement('canvas'));
+probe.width = innerWidth; probe.height = innerHeight;
+for (const [name, source] of Object.entries(quadControls)) console.log(name, probeQuad(probe, source));
+```
+
+- `syntax` → black clear, `fragmentOK:false`, `linked:false`. Read the **fragment** log first. Chrome 159 reported `ERROR: 0:5: ')' : syntax error` at the broken expression. A link complaint here is usually fallout.
+- `mismatch` → the same black, but both stages compile. The **program** log reported `Types of varying 'vUv' differ between VERTEX and FRAGMENT shaders.` Driver wording varies. Change the input back to `vec2` and write `color = vec4(vUv,0.,1.);` to see the UV gradient.
+- `black` → `[0,0,0,255]` **with** a linked program, overwriting the green control. `discard` links too but leaves green. `magenta` must replace the whole field. Use a different clear colour if your shader can produce that same green. Only the last draw remains visible; run a case alone to inspect it.
+
+To isolate your own colour math call `probeQuad(probe, probeSource('color = vec4(vUv,0.,1.);'))` then replace one term at a time. This probe supplies only `vUv`, no automatic uniforms, textures or Three.js chunks. For the actual Three.js program use `diagnoseDraw` on its first render; don't feed a Three.js template directly to raw WebGL. Neither a single readback nor a clean compiler log proves the whole scene is visible.
 
 **A complete full-screen field.** Use an approved local `three` module via the project's import map in a standalone HTML file with a `<canvas>` sized by CSS, e.g. `display:block;width:100vw;height:100vh`. Use one renderer, a plain Camera and a 2×2 PlaneGeometry. Write clip-space position directly rather than projecting a plane through a camera at the same depth. The code below uses Three's ShaderMaterial GLSL1-style inputs; the fragment outputs linear colours and applies the renderer output conversion once.
 

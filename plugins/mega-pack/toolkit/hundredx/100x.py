@@ -256,7 +256,7 @@ def main(args):
             native('check.py', 'review')
         case ['eval', 'bakeoff', 'score']:
             native('check.py', 'paired')
-        case ['eval', 'bakeoff', 'init' | 'status' | 'request' | 'submit' | 'invalidate' | 'ballots', *_]:
+        case ['eval', 'bakeoff', 'init' | 'status' | 'preview' | 'request' | 'submit' | 'invalidate' | 'ballots', *_]:
             native('bakeoff.py', *args[2:])
         case ['log', *values]:
             decision(values)
@@ -275,7 +275,10 @@ def main(args):
         case ['prompt', 'check']:
             native('check.py', 'prompt')
         case ['prompt', *flags] if '--reviewed' in flags and '--print' not in flags:
-            native('check.py', 'prompt', '--print', *flags)
+            if '--quote-only' in flags:
+                native('check.py', 'prompt', *flags)
+            else:
+                native('check.py', 'prompt', '--print', *flags)
         case ['prompt', *_]:
             refuse('use prompt check first, then prompt --reviewed for export; read Markdown on stdin')
         case _:

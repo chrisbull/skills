@@ -58,6 +58,44 @@ The starter puts figures first. Give the short paired fact table before handing 
 </main></body></html>
 ```
 
+**A queue comparison when only the alternatives are known.** Return a design decision the reader can actually answer. The two proposals below are the sources for the order of operations, not claims about a running queue. State the assumed priority first. Replace the proposals with cited project evidence when available. Do not use the starter’s `Observed` fields for a design hypothesis. Use this passive source directly with `render.py`, then return the page and ask for one code.
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><title>Notification handoff</title></head><body><main>
+<h1>When is a notification recorded?</h1>
+<p>Proposed designs only. Priority assumed: avoid losing a notification between saving an event and queuing the work.</p>
+<h2>What changes</h2>
+<p id="sqs-path"><strong>A · SQS</strong> — commit the event, then send a message. A worker handles it and records completion.</p>
+<p id="row-path"><strong>B · Postgres</strong> — commit the event and a pending job row together. A worker claims the row and records completion.</p>
+<div class="visual-pair">
+<section><h2>SQS</h2><figure><ve-flow label="After the event commits, the app sends to SQS">
+<ve-node id="saved" at="0 0">Saved event</ve-node><ve-node id="queue" at="1 0">SQS</ve-node>
+<ve-edge from="saved" to="queue" label="send"/></ve-flow>
+<figcaption>A stop before sending leaves a saved event without a message. <a href="#sqs-path">Design A</a></figcaption></figure></section>
+<section><h2>Postgres</h2><figure><ve-flow label="One commit records both the event and a pending job">
+<ve-node id="draft" at="0 0">New event</ve-node><ve-node id="job" at="1 0">Event + job</ve-node>
+<ve-edge from="draft" to="job" label="commit"/></ve-flow>
+<figcaption>The job is recorded with the event if both writes share a transaction. <a href="#row-path">Design B</a></figcaption></figure></section>
+</div>
+<div class="ve-table"><table><caption>Trade-offs for the proposed writes</caption>
+<thead><tr><th scope="col">SQS</th><th scope="col">Postgres</th></tr></thead>
+<tbody><tr><th scope="rowgroup" colspan="2">Crash after commit</th></tr><tr>
+<td><span class="chip risk">Risk</span> <a href="#sqs-path">A</a> needs recovery for the gap before send.</td>
+<td><span class="chip ok">OK</span> <a href="#row-path">B</a> retains a pending job under the shared-commit assumption.</td></tr></tbody>
+<tbody><tr><th scope="rowgroup" colspan="2">After sending, before completion</th></tr><tr>
+<td><span class="chip warn">Warn</span> <a href="#sqs-path">A</a> needs a duplicate-send check on retry.</td>
+<td><span class="chip warn">Warn</span> <a href="#row-path">B</a> needs stalled-job recovery and the same duplicate check.</td></tr></tbody>
+</table></div>
+<p>Unknown: actual transaction boundaries, replay protection, load and cost. Check the writer and replay tests before implementation.</p>
+<p>Prefer B if one commit is possible and the team can run the recovery worker. Reconsider A if a reliable relay already closes the gap.</p>
+<ve-ask id="pick" q="Which design should we investigate?">
+<ve-opt value="sqs">SQS — investigate the send gap</ve-opt><ve-opt value="row" default>Postgres — verify a shared transaction</ve-opt>
+</ve-ask></main></body></html>
+```
+
+With no renderer, use the standalone structure above with these same facts, plain text paths and `pick=sqs` or `pick=row`. Do not paste unexpanded flow tags as the diagram. Neither choice authorizes a build.
+
 **Revise a returned plan**
 
 Open the revision the reader saw, not a later draft. Match each line to its claim and question. Flag stale, duplicate or contradictory replies. **Before acting, surface new or risky changes in chat** with the proposed effect and what needs confirmation. Block those changes and any dependent steps; continue with independent, in-scope edits to the plan only.
@@ -106,7 +144,25 @@ For example, start with this illustrative proposal:
 {"title":"Hold or release?","claims":[{"id":"delay","proposal":"Hold for one day","check":"Check immediately before and after one day","evidence":{"unknown":"Measure storage cost for the shorter hold"},"revision":{"number":2,"previous":"Hold for two days","reason":"The reader requested one day"},"decision":{"id":"accept","question":"Accept this hold?","options":[{"id":"yes","label":"Yes"},{"id":"no","label":"No"}]}}]}
 ```
 
-**Return the revised plan, not just a list of edits.** For a retention edit, update the proposal, displayed deadline and check on either side of the new boundary. If only the prior duration is visible, ask “What retention period should replace it?” Keep an unopened parent-deletion policy unanswered; resolve it separately in chat before relying on it. Do not wait on those questions to record unrelated explicit changes.
+**Return the revised plan, not just a list of edits.** For a retention edit, update the proposal, displayed deadline and check on either side of the new boundary. Check the edited field and the attached reply first. If only the prior duration is visible, answer directly:
+
+> Retention: you marked an edit. I can see the old 30 days, not its replacement. Deleted parents: the section wasn’t opened, so that choice remains unanswered. Neither line approves deletion. What retention period should replace 30 days?
+
+That is a pending edit, not a new revision. Resolve the parent policy separately in chat if it changes the plan. Apply unrelated clear edits now. Raise any new destructive action in chat before acting.
+
+**When a replacement really arrives:** suppose the original choices were `long` (30 days) and `short` (14 days), and the reader explicitly returns `retention=short`. Validate that code against the original page. Only then is this `plan-r2.json` appropriate. The edited claim carries the previous answer as a suggestion; the unopened question has no answer, revision or suggestion. Substitute the actual IDs and policy from the source, never infer 14 days from the marker.
+
+```json
+{"title":"Review project recovery","claims":[
+  {"id":"window","proposal":"Allow recovery for 14 days","check":"Restore immediately before 14 days; reject recovery at the deadline.",
+   "evidence":{"unknown":"Verify the recovery clock and cutoff against the deletion handler."},
+   "revision":{"number":2,"previous":"Allow recovery for 30 days","reason":"Reader selected the shorter window","answer":"short"},
+   "decision":{"id":"retention","question":"How long should recovery remain available?","options":[{"id":"long","label":"30 days"},{"id":"short","label":"14 days"}]}},
+  {"id":"restore","proposal":"Decide where to restore a project when its parent was deleted","check":"Try restoring a child whose parent is missing.",
+   "evidence":{"unknown":"Parent policy not opened; ask before relying on either outcome."},
+   "decision":{"id":"parents","question":"Where should the child go?","options":[{"id":"root","label":"Restore at the top level"},{"id":"wait","label":"Wait until the parent is restored"}]}}
+]}
+```
 
 For each confirmed change write the next `revision.number` (2 on the first edit), `previous` and `reason` in that claim. The starter adds `rev="2"` and one visible `ve-revision` line for that edit. Keep the prior input intact. `toolkit/visual/examples/revision.json` shows an edit with a separate explicit choice. In an approved folder, build the new input and check it:
 

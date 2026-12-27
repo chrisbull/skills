@@ -1,5 +1,6 @@
-"""Local run decisions only. No execution, permission checks or live host discovery."""
+"""Local CLI decisions. Explicit Python bindings accept an operator-supplied host, never shell commands."""
 import fcntl
+import hashlib
 from datetime import datetime, timezone
 import json
 import os
@@ -558,6 +559,178 @@ def dispatch(state, args, inventory=None):
             return response
         case _:
             raise Invalid(USAGE)
+
+
+class LocalHost:
+    """Client for one authorized local host job. No listener, address lookup or CLI.
+
+    The operator owns the dedicated, already authenticated stream. The peer must
+    independently enforce grants and isolation. An acknowledgement isn't a verdict.
+    """
+    def __init__(self, stream, *, quote=None):
+        import socket
+        from threading import Lock
+        require(type(stream) is socket.socket and stream.family == socket.AF_UNIX
+                and stream.type == socket.SOCK_STREAM, 'expected a dedicated local host connection')
+        stream.getpeername()  # Reject unconnected descriptors before issuing work.
+        if quote is not None:
+            require(type(quote) is tuple and len(quote) == 2 and type(quote[0]) is str
+                    and re.fullmatch('[a-f0-9]{64}', quote[0]) and type(quote[1]) is int and quote[1] >= 0,
+                    'expected a mission and approved whole cents')
+        self._quote = quote
+        self._stream = stream
+        self._next = 'compare' if quote else 'bind'
+        self._lock = Lock()
+
+    def _send(self, op, request, task=None, **extra):
+        from base64 import b64encode
+        with self._lock:
+            require(op == self._next, 'host channel already used or wrong operation')
+            self._next = None  # Never replay, including a timeout or a malformed response.
+            packet = dict(version=1, nonce=os.urandom(16).hex(), op=op, request=request, **extra)
+            if task is not None:
+                require(request['task_sha256'] == hashlib.sha256(task).hexdigest(), 'task changed')
+                packet['task_b64'] = b64encode(task).decode('ascii')
+            raw = json.dumps(packet, allow_nan=False, separators=(',', ':')).encode()
+            require(len(raw) <= 4 << 20, 'host request too large')
+            conn = self._stream
+            deadline = time.monotonic() + 2
+
+            def read(size):
+                result = bytearray()
+                while len(result) < size:
+                    left = deadline - time.monotonic()
+                    require(left > 0, 'host acknowledgement timeout')
+                    conn.settimeout(left)
+                    part = conn.recv(size - len(result))
+                    require(part, 'incomplete host acknowledgement')
+                    result.extend(part)
+                return result
+
+            timeout = conn.gettimeout()
+            try:
+                conn.settimeout(2)
+                conn.sendall(len(raw).to_bytes(4, 'big') + raw)
+                length = int.from_bytes(read(4), 'big')
+                require(0 < length <= 8192, 'invalid acknowledgement length')
+                reply = json.loads(read(length).decode('utf-8'), object_pairs_hook=unique)
+            finally:
+                conn.settimeout(timeout)
+            require(type(reply) is dict and reply.keys() == {'ack', 'result'}
+                    and reply['ack'] == hashlib.sha256(raw).hexdigest(), 'wrong acknowledgement')
+            result = reply['result']
+            if op == 'bind':
+                require(type(result) is dict and result.keys() == {'session', 'profile', 'max_mode', 'has_command'}
+                        and result['session'] == request['session'] and result['has_command'] is False
+                        and result['max_mode'] is False and check_profile(result['profile']) == request['profile'],
+                        'unconfirmed review route')
+                self._route = result['session'], result['profile']
+                self._next = 'review'
+                return json.loads(json.dumps(result))
+            require(type(result) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', result),
+                    'missing host handle; reconcile before proceeding')
+            return result
+
+    def bind_review_once(self, **request):
+        return self._send('bind', request)
+
+    def start_review_once(self, *, task, **request):
+        require((request['session'], request['profile']) == getattr(self, '_route', None)
+                and request['max_mode'] is False, 'review channel not bound to this route')
+        return self._send('review', dict(request, task_sha256=hashlib.sha256(task).hexdigest()), task)
+
+    def start_once(self, mission, request, task, *, usd_cents):
+        require(type(usd_cents) is int and (mission, usd_cents) == self._quote, 'host quote mismatch')
+        packet = dict(request)
+        del packet['task_file']  # The host gets the frozen bytes, never a controller path to reopen.
+        return self._send('compare', packet, task, mission=mission, usd_cents=usd_cents)
+
+
+def reservation_name(session):
+    return '.megapack-issued-' + hashlib.sha256(session.encode()).hexdigest()
+
+
+def bind_review_once(adapter, *, snapshot, approval):
+    """Operator API: compare and bind one host session. Never edit a global or run a command.
+
+    The trusted host must atomically check and consume the snapshot revision, confine
+    any command replacement to this review, and report the effective route afterwards.
+    This is not authorization to launch a reviewer or approval for a second binding.
+    """
+    require(type(snapshot) is dict and snapshot.keys() == {'session', 'revision', 'has_command'}
+            and type(snapshot['has_command']) is bool, 'expected a host snapshot without command text')
+    require(type(approval) is dict and approval.keys() == {'session', 'revision', 'replace_command', 'profile'},
+            'expected independent approval of this review')
+    for key in ('session', 'revision'):
+        require(type(snapshot[key]) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', snapshot[key])
+                and approval[key] == snapshot[key], 'stale or missing review approval')
+    require(approval['replace_command'] is snapshot['has_command'], 'review command decision required')
+    proposed = check_profile(approval['profile'])
+    folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = load(required=True)
+        # Reject a closed window before consuming the binding. Start also checks the actual round history.
+        decision = dispatch(state, ['review'])['decision']
+        require(decision == 'budget', 'review blocked: ' + decision)
+        expected = target(effective(state['settings']), 'review', {'models': [proposed]})
+        try:
+            os.stat(reservation_name(snapshot['session']), dir_fd=folder, follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            raise Invalid('review already issued; reconcile with the host')
+        # Serialize the short, non-reentrant host compare-and-set and readback with issuance.
+        # The actual task start always runs outside this lock.
+        session = snapshot['session']
+        observed = adapter.bind_review_once(session=session, expected_revision=snapshot['revision'],
+                                            replace_command=snapshot['has_command'],
+                                            profile=json.loads(json.dumps(expected)), max_mode=False)
+        require(type(observed) is dict and observed.keys() == {'session', 'profile', 'has_command', 'max_mode'}
+                and observed['session'] == session and observed['has_command'] is False
+                and observed['max_mode'] is False and check_profile(observed['profile']) == expected,
+                'unconfirmed review route; reconcile with the host before proceeding')
+        return observed
+    finally:
+        os.close(folder)
+
+
+def start_review_once(adapter, *, bound, approval, task, history):
+    """Start only one separately approved task on a bound session. No CLI or automatic caller."""
+    require(type(task) is bytes and 0 < len(task) <= LIMIT and task.strip(), 'expected the reviewed task bytes')
+    require(type(approval) is dict and approval.keys() == {'session', 'profile', 'task_sha256', 'lens'}
+            and approval['task_sha256'] == hashlib.sha256(task).hexdigest(), 'review the exact task first')
+    session = approval['session']
+    require(type(session) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}', session))
+    require(type(bound) is dict and bound.keys() == {'session', 'profile', 'has_command', 'max_mode'}
+            and bound['has_command'] is False and bound['max_mode'] is False and bound['session'] == session
+            and check_profile(bound['profile']) == check_profile(approval['profile']), 'binding mismatch')
+    require(type(history) is list and all(item in ('clean', 'findings') for item in history))
+    start = adapter.start_review_once
+    require(callable(start), 'trusted review adapter required')
+    folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = load(required=True)
+        plan = dispatch(state, ['review', *history])
+        require(plan['decision'] == 'budget', 'review blocked: ' + plan['decision'])
+        require(plan['lens'] == approval['lens'], 'review lens changed')
+        profile = target(effective(state['settings']), 'review', {'models': [bound['profile']]})
+        # Persist the single-use reservation before entering adapter code. No task text or session ID on disk.
+        name = reservation_name(session)
+        try:
+            fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=folder)
+        except FileExistsError:
+            raise Invalid('review already issued; reconcile with the host') from None
+        with os.fdopen(fd, 'wb') as out:
+            out.write(approval['task_sha256'].encode('ascii') + b'\n')
+            out.flush()
+            os.fsync(out.fileno())
+        os.fsync(folder)
+    finally:
+        os.close(folder)
+    return start(session=session, task=task, profile=profile, lens=plan['lens'], max_mode=False,
+                 timeout_seconds=plan['seconds'], block_until_ms=0)
 
 
 def main(args):

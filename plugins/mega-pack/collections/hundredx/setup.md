@@ -7,6 +7,24 @@ Use this when the owner asks for setup, a model, effort or judge change, or a mi
 
 **Check for a judge override before saving.** If the authorized host shows `review.command`, say “The custom command still starts the judge whatever model is saved. Keep it for this judge or remove it?” Wait without writing. “Opus judges” chooses a model, **not** removal. Keep means leave it intact and clarify whether to record a dormant preference. For removal, wait for explicit approval and verified clearance by the host owner in the actual scope **before** saving an approved local judge. The historical global unset followed by role selection is not a bundled operation. `config print` here covers only local supported keys: absence there cannot prove an external override is gone. Never run the custom command to test it. If the host cannot verify the change, report the choice as blocked, not active.
 
+### Apply a change to one review, not the whole machine
+
+Global changes are out of scope. For an existing installation the historical owner sequence was `100x config unset review.command --global` **only after explicit removal approval**, recheck the source, then `100x config role review` with the approved profile. Do not run those commands here. “Opus judges” alone authorizes neither clearing a command nor starting a review. If the request actually requires a global change, stop for the host owner.
+
+For a **separately approved one-review switch**, leave the global command untouched. Have the owner explicitly approve retaining the global setting and replacing the effective command **only in this session**. Verify the per-review exception is permitted. With permission, stage just the local `review` profile from the verified catalog as below; it is not active yet. In a dedicated, trusted Python host process in that private run directory, use:
+
+```python
+def activate_review(HX, host, snapshot, owner_decision):
+    import runpy
+    from pathlib import Path
+    api = runpy.run_path(str(Path(HX) / 'control.py'))
+    return api['bind_review_once'](host, snapshot=snapshot, approval=owner_decision)
+```
+
+- The approved adapter supplies a new `snapshot` containing only `session`, `revision` and `has_command` (boolean). Never collect command text. The independent owner decision has `session`, `revision`, `profile` (exact reviewed provider, model, context and options) and `replace_command` (true only when present and explicitly approved for this review).
+- The bridge checks the saved target and calls the trusted adapter’s `bind_review_once(session=…, expected_revision=…, replace_command=…, profile=…, max_mode=False)`. The adapter must reject stale revisions, atomically consume the grant and restrict the binding to this one review. Require its readback to contain exactly the same `session`, approved `profile`, `has_command:false`, `max_mode:false`. Reject any unknown, substituted or missing value. No adapter or failed readback: report the route as unconfirmed, reconcile in the host and don't launch. A local `config print` does not count as host readback.
+- Binding does not start a model. Do not bind twice. Get a separate task decision before any start. Confirm the actual finished SDK identity independently via `config match review --reviewed` before counting the result. Report the one-review scope and the unchanged global route.
+
 ### Voice
 
 Say “judge” and “this chat”. Name models by family or their display names, not internal IDs. Say “high”, “extra high” or “max”. Keep the proposal to five plain lines, one per job. Show technical fields only when requested or needed to resolve a bad entry. Say where the plan was saved and which jobs are still unresolved.

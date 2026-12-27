@@ -34,7 +34,27 @@ Expect `child_limit: 1`. This is a ceiling on requests, not a reservation or a s
 
 ### Judge choice
 
-- The original setup proposed a judge. Absent a named judge, prefer the strongest authorized model from a different vendor to reduce shared blind spots. Check the actual task, review and resource limits before requesting it through the host. A local preference does not dispatch a judge.
+- Check owner choices and locks first. With no named judge or lock, list only reviewers the app or an approved local integration can actually start for this task. Exclude unapproved providers, expired entitlements and unavailable slots. Pick the strongest suitable reviewer from a different vendor than the builder using the host’s current capability evidence, not a model name or price. If no approved independent choice remains, report that gap rather than silently using the builder.
 - The reason a judge must differ from the builder is that two copies of one model share blind spots.
 - If nothing else can start, the run is UNREVIEWED and says so.
 - Where `helper.only` applies, use only the locked selection. The old `100x helper run` launch is not bundled. No substitution; if the lock conflicts with required independence or the host cannot enforce it, report UNREVIEWED.
+
+**Worked selection, not a launch.** Suppose the current chat builds and the approved inventory offers one suitable independent reviewer. This is the shape of a synthetic `inventory.json`, not IDs to request:
+
+```json
+{"models":[{"provider":"fixture-a","model":"builder","context":180000,"options":{}},{"provider":"fixture-b","model":"judge","context":200000,"options":{"reasoning_effort":"high"}}],"chat":{"provider":"fixture-a","model":"builder","context":180000,"options":{}}}
+```
+
+Substitute complete reviewed host profiles and their exact option names. From the approved private run folder, preview the role without writing it:
+
+```sh
+python3 -IB "$HX/control.py" config role review --provider fixture-b --model judge --context 200000 --option reasoning_effort=high --preview --reviewed < inventory.json
+```
+
+Compare the proposal to the owner’s policy and the actual builder. Only if authorized, repeat without `--preview` to save that one local preference. No request has been made. After a real review, add `observed` to the inventory in `result.json` using the actual returned profile, never the requested one. Cursor evidence also requires `max_mode: false` and context `300000`; if unreported the match is unconfirmed.
+
+```sh
+python3 -IB "$HX/control.py" config match review --reviewed < result.json
+```
+
+A match checks the supplied fields only. Inspect the host job ID, completion, revision and findings separately. A mismatch or unavailable reviewer means “UNREVIEWED: the approved reviewer could not be confirmed,” not a license to substitute.

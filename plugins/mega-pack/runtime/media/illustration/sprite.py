@@ -212,9 +212,18 @@ def generate(motif, seed):
     return ET.tostring(root, encoding='utf-8')
 
 
-def uri(path):
+def uri(path, *, cutout=False):
+    if cutout and path.suffix.lower() != '.svg':
+        raise ValueError('Use a reviewed SVG cutout for the bird.')
     if path.suffix.lower() == '.svg':
         root, _ = vector(path)
+        if cutout:
+            # Keep the normalized foot in the reviewed viewBox, not an arbitrary outer viewport.
+            _, _, width, height = map(float, re.split(r'[,\s]+', root.get('viewBox').strip()))
+            if not .25 <= width / height <= 4:
+                raise ValueError('Crop the isolated sprite to its subject before measuring its pivot.')
+            for attr, side in [('width', width), ('height', height)]:
+                root.set(attr, str(round(1024 * (side / max(width, height)))))
         data, mime = ET.tostring(root, encoding='utf-8'), 'svg+xml'
     elif path.suffix.lower() == '.png':
         data, mime = local(path), 'png'
@@ -226,27 +235,43 @@ def uri(path):
     return f'data:image/{mime};base64,' + base64.b64encode(data).decode('ascii')
 
 
-# Only validated integers and base64 enter this editable page. No paths or metadata in markup.
+# Only fixed templates, validated numbers and base64 enter the editable page.
 PAGE = '''<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Registration study</title>
+<title>@TITLE</title>
 <style>body{margin:0;background:#f6efdb}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
-<canvas width="@W" height="@H" aria-label="A line of illustrated cutouts settling onto a shared baseline"></canvas>
+<canvas width="@W" height="@H" aria-label="@LABEL"></canvas>
 <script>
 const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d', {willReadFrequently:true});
 const {width:w, height:h} = canvas;
 window.FRAMES = @N; window.FPS = 30; window.__T = window.FRAMES / window.FPS;
 const parts = @ASSETS.map(src => {const image = new Image(); image.src = src; return image;});
 // Normalized pivot: [0,0] is top left, [.5,1] is bottom centre. Change per part.
-const pivots = parts.map(() => [.5, 1]);
+const pivots = @PIVOTS;
 function place(image, i, x, y, angle, scale) {
   const [u,v] = pivots[i], iw = image.naturalWidth, ih = image.naturalHeight;
   pen.save(); pen.translate(x,y); pen.rotate(angle); pen.scale(scale,scale);
   pen.drawImage(image,-u*iw,-v*ih,iw,ih);
   pen.restore();
 }
-function compose(seconds) {
+@MOTION
+window.__ready = false;
+window.ready = Promise.all([document.fonts.ready, ...parts.map(image => image.decode())]).then(() => {
+  if (parts.some(p => !p.naturalWidth || !p.naturalHeight)) throw Error('No sprite dimensions.');
+  if (typeof checkCutout === 'function') checkCutout();
+  window.draw = frame => compose(frame / window.FPS);
+  window.seek = window.__seek = compose;
+  compose(Number(new URLSearchParams(location.search).get('t') || 0));
+  window.__ready = true;
+});
+</script>
+</html>
+'''
+
+
+STUDY = '''function compose(seconds) {
   if (!Number.isFinite(seconds)) throw Error('Expected seconds.');
   const phase = Math.min(1, Math.max(0, seconds / window.__T));
   const slot = w / parts.length, floor = .76*h;
@@ -259,16 +284,154 @@ function compose(seconds) {
     place(image,i,slot*(i+.5),floor-.15*h*remaining,(i%2?1:-1)*.16*remaining,scale);
   });
 }
-window.__ready = false;
-window.ready = Promise.all([document.fonts.ready, ...parts.map(image => image.decode())]).then(() => {
-  if (parts.some(p => !p.naturalWidth || !p.naturalHeight)) throw Error('No sprite dimensions.');
-  window.draw = frame => compose(frame / window.FPS);
-  window.seek = window.__seek = compose;
-  compose(Number(new URLSearchParams(location.search).get('t') || 0));
-  window.__ready = true;
-});
-</script>
 '''
+
+
+PORTRAIT = '''const paper = '#f6efdb', ink = '#152f37', rust = '#b63b24';
+const clamp = t => Math.max(0, Math.min(1, t));
+const smooth = t => t*t*(3-2*t);
+function type(text, x, y, font, color=ink) {
+  pen.font = font; pen.fillStyle = color;
+  pen.fillText(text, x, y);
+}
+function closeLine(frame, text) {
+  if (frame <= 300) return;
+  pen.save(); pen.globalAlpha = smooth(clamp((frame-300)/24));
+  type(text, 80, 1250, 'italic 66px Georgia, serif', rust);
+  pen.restore();
+}
+
+// Transport is opt-in. The image depends only on the requested frame, never on the timer.
+let current = 0, timer;
+function paint(frame) {
+  current = Math.max(0, Math.min(window.FRAMES-1, Math.floor(frame + 1e-7)));
+  pen.fillStyle = paper; pen.fillRect(0,0,w,h);
+  drawStory(current);
+  canvas.setAttribute('aria-valuenow', current);
+}
+function compose(seconds) {
+  if (!Number.isFinite(seconds)) throw Error('Expected seconds.');
+  clearTimeout(timer); timer = undefined;
+  paint(seconds * window.FPS);
+}
+function toggle() {
+  if (!window.__ready) return;
+  if (timer !== undefined) { compose(current/window.FPS); return; }
+  const start = performance.now(), from = current === window.FRAMES-1 ? 0 : current;
+  function tick() {
+    paint(from + (performance.now()-start)*window.FPS/1000);
+    timer = current === window.FRAMES-1 ? undefined : setTimeout(tick, 1000/window.FPS);
+  }
+  tick();
+}
+canvas.tabIndex = 0;
+canvas.setAttribute('role','slider');
+canvas.setAttribute('aria-valuemin',0); canvas.setAttribute('aria-valuemax',window.FRAMES-1);
+canvas.title = 'Click or Space to play or pause. Arrows step frames. Home restarts.';
+canvas.onclick = toggle;
+canvas.onkeydown = e => {
+  if (!window.__ready) return;
+  const step = e.shiftKey ? window.FPS : 1;
+  const moves = {ArrowLeft:-step, ArrowRight:step, ArrowDown:-step, ArrowUp:step, Home:-current, End:window.FRAMES};
+  if (e.key === ' ') { if (!e.repeat) toggle(); }
+  else if (Object.hasOwn(moves,e.key)) window.draw(current + moves[e.key]);
+  else return;
+  e.preventDefault();
+};
+'''
+
+
+COMPOUNDING = '''// Each split bisects the parent's cell. Positions are exact, not accumulated velocities.
+const splits = [30,72,109,141,169,193,214,232,247,260];
+const fields = [[[540,714]]];
+for (let k=0; k<splits.length; k++) {
+  const stride = (k%2 ? 880 : 960) / 2**(2+Math.floor(k/2));
+  const dx = k%2 ? 0 : stride, dy = k%2 ? stride : 0;
+  fields.push(fields[k].flatMap(([x,y]) => [[x-dx,y-dy],[x+dx,y+dy]]));
+}
+window.CUES = [...splits, 300].map(f => f/window.FPS);
+function drawStory(f) {
+  const k = splits.filter(frame => frame<=f).length;
+  const start = splits[k-1] ?? 0, end = splits[k] ?? 270;
+  const u = k ? clamp((f-start)/Math.floor((end-start)*.82)) : 1;
+  const ease = u*u, dots = fields[k];
+  const radius = 51 * .858**(k ? k-1+ease : 0);
+  dots.forEach(([x,y], i) => {
+    const [px,py] = k ? fields[k-1][i>>1] : [x,y];
+    pen.beginPath(); pen.arc(px+(x-px)*ease,py+(y-py)*ease,radius,0,Math.PI*2);
+    pen.fillStyle = i===dots.length-1 ? rust : ink; pen.fill();
+  });
+  type(dots.length.toLocaleString('en-US'), 66, 206, 'bold 190px Georgia, serif');
+  type('DOUBLINGS', 790, 118, 'bold 32px monospace', rust);
+  type(String(k).padStart(2,'0') + ' / 10', 790, 188, '44px monospace');
+  pen.fillStyle = ink; pen.fillRect(80,252,920,3);
+  closeLine(f, 'It began with one.');
+}
+'''
+
+
+BLANK_PAGE = '''function checkCutout() {
+  // Reject the wrong asset rather than guessing which pixels should be erased.
+  const proof = document.createElement('canvas'); proof.width = proof.height = 128;
+  const g = proof.getContext('2d'); g.drawImage(parts[0],0,0,128,128);
+  const pixels = g.getImageData(0,0,128,128).data;
+  let clear = 0, solid = 0;
+  for (let i=3; i<pixels.length; i+=4) {
+    if (pixels[i]===0) clear++;
+    if (pixels[i]>32) solid++;
+  }
+  if (clear<128 || solid<128) throw Error('Expected visible artwork and a transparent surround.');
+}
+const rows = [
+  'A mark pulls a thread.', 'The thread becomes a line.',
+  'The line slips under the door', 'and winds around the table.',
+  'Another finds the window.', 'Now a hundred loose ends',
+  'are lifting in the draft.', 'I put my pencil down.',
+  'All the little strokes of ink', 'have learned to beat their wings.'
+];
+const arrivals = [90,114,136,156,174,190,204,216,226,234];
+window.CUES = [60,90,138,270,300].map(f => f/window.FPS);
+function drawStory(f) {
+  const x = 80, y = 376, word = 'Begin';
+  pen.font = '224px Georgia, serif';
+  const advance = pen.measureText(word).width * smooth(clamp((f-60)/26));
+  if (f>=60) {
+    pen.save(); pen.beginPath(); pen.rect(x-4,0,advance+8,y+64); pen.clip();
+    pen.fillStyle=ink; pen.fillText(word,x,y); pen.restore();
+  }
+  if (f<87) {
+    pen.fillStyle=rust; pen.fillRect(x+advance, y-155, 8, 170);
+    return;
+  }
+  const last = pen.measureText('n');
+  const anchor = x+pen.measureText('Begi').width + .58*last.width;
+  const perch = y-last.actualBoundingBoxAscent;
+  if (f>=90) {
+    const flight = smooth(clamp((f-138)/124));
+    const angle = .075*Math.sin((Math.min(f,262)-90)/10)*(1-flight) - .12*flight;
+    const image = parts[0], scale = 162/Math.max(image.naturalWidth,image.naturalHeight);
+    pen.save(); pen.globalAlpha = smooth(clamp((f-90)/16));
+    place(image,0,anchor+(826-anchor)*flight,perch+(210-perch)*flight-20*Math.sin(Math.PI*flight),angle,scale);
+    pen.restore();
+  }
+  // The pen moves down from the original cursor, opening one line after another.
+  rows.forEach((line,i) => {
+    const u = clamp((f-arrivals[i])/36);
+    if (!u) return;
+    const baseline = 494+i*70;
+    pen.save(); pen.beginPath(); pen.rect(x-4,baseline-52,922*smooth(u),68); pen.clip();
+    type(line,x,baseline,'52px Georgia, serif'); pen.restore();
+  });
+  closeLine(f, 'The page has found its sky.');
+}
+'''
+
+
+def page(output, title, label, motion, assets, pivots, width=1080, height=1350, frames=375):
+    markup = PAGE.replace('@W', str(width)).replace('@H', str(height)).replace('@N', str(frames))
+    markup = markup.replace('@TITLE', title).replace('@LABEL', label).replace('@MOTION', motion)
+    markup = markup.replace('@PIVOTS', json.dumps(pivots)).replace('@ASSETS', json.dumps(assets))
+    save(output, '.html', markup.encode())
 
 
 def main():
@@ -288,7 +451,25 @@ def main():
     scene.add_argument('parts', type=Path, nargs='+')
     scene.add_argument('--size', default='1080x1350')
     scene.add_argument('--frames', type=int, default=90)
+    dots = commands.add_parser('compounding', help='Build a seekable 12.5 s dot-doubling portrait.')
+    dots.add_argument('output', type=Path)
+    poem = commands.add_parser('blank-page', allow_abbrev=False,
+                               help='Build a seekable 12.5 s poem from a cleared SVG cutout.')
+    poem.add_argument('output', type=Path)
+    poem.add_argument('bird', type=Path)
+    poem.add_argument('--authorized', action='store_true', required=True, help='Confirm approval to embed this bird.')
+    poem.add_argument('--pivot', type=float, nargs=2, metavar=('U', 'V'), required=True)
     args = parser.parse_args()
+    if args.action == 'compounding':
+        page(args.output, 'It began with one', 'One dot splits ten times into 1,024, with a live total.',
+             PORTRAIT + COMPOUNDING, [], [])
+        return
+    if args.action == 'blank-page':
+        if not all(0 <= coord <= 1 for coord in args.pivot):
+            parser.error('Use a normalized pivot between 0 and 1 on both axes.')
+        page(args.output, 'The page has found its sky', 'A cursor writes Begin. A bird lifts as the page fills with words.',
+             PORTRAIT + BLANK_PAGE, [uri(args.bird, cutout=True)], [args.pivot])
+        return
     if args.action == 'generate':
         if not 0 <= args.seed < 2**32:
             parser.error('Use an unsigned 32-bit seed.')
@@ -300,8 +481,8 @@ def main():
             parser.error('Use even dimensions 16–1920 and 2–3600 frames.')
         if len(args.parts) > 8:
             parser.error('Use at most eight independent sprites per study.')
-        html = PAGE.replace('@W', str(width)).replace('@H', str(height)).replace('@N', str(args.frames))
-        save(args.output, '.html', html.replace('@ASSETS', json.dumps([uri(p) for p in args.parts])).encode())
+        page(args.output, 'Registration study', 'A line of illustrated cutouts settling onto a shared baseline',
+             STUDY, [uri(p) for p in args.parts], [[.5, 1] for _ in args.parts], width, height, args.frames)
         return
     root, shapes = vector(args.input)
     candidates = {i: item.get('fill') for i, (_, item) in enumerate(shapes) if light(item.get('fill', ''))}

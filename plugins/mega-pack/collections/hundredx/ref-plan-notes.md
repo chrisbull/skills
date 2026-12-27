@@ -19,6 +19,15 @@
 - No OpenAI row requested the model’s top effort. The owner could request it in words, subject to actual availability and caps. Ultrafast was omitted because it targeted speed, not quality. Do not infer access from the profile.
 - The source pages disagreed. Confirm judge, builder and quick-job availability separately before adopting this split. Do not treat old IDs, dates or shared-limit forecasts as current facts.
 
+**Example answer to a plan owner:** “The untested Pro 200 proposal reserves Astra for review, Sol for building and Luna for short jobs. There is no backup judge. No standard needs top effort; you can request it in words, subject to the actual limits. Plan names and prices change. This is not a tested capacity estimate.” Never infer an actual model ID, allowance or effort option from those names.
+
 ### Apply locally without a setup program
 
-Use `hundredx:100x-ref-plans` to interpret the original rows. In the approved run directory, `python3 -IB "$HX/control.py" config print` shows per-run preferences (`HX` is the physical `toolkit/hundredx` directory). Compare the known host child ceiling with `control.py helpers HOST_CEILING`. That result is a cap, not a live capacity check or permission to launch. Record actual model IDs and effort from the host, compare the builder with the active session and disclose missing review. Leave deployment and account settings alone.
+Use `hundredx:100x-ref-plans` to interpret the original rows. From the approved private run folder, set `HX` to the trusted absolute `toolkit/hundredx` directory. For an already configured run, compare the saved roles with a non-sensitive inventory reviewed against the current host, in the format shown in `hundredx:100x-ref-judge-choice`:
+
+```sh
+python3 -IB "$HX/control.py" config print
+python3 -IB "$HX/control.py" config validate --reviewed < inventory.json
+```
+
+Read `targets.review`, `targets.builder`, `targets.quick` and any `targets.fallback`. An absent role is unconfirmed, even if validation says `valid: true`. Compare the builder to the active chat; check the actual effort and window for each role. Stop on an unavailable required target and report the difference. These commands neither check a subscription nor launch a job. Leave account settings alone.

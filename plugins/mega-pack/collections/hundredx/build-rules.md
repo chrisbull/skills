@@ -5,7 +5,19 @@
 
 **Start with intake, not dispatch.** A number phrase changes the intake list; apply it at step 6 after determining which mode is active. A maximum is a ceiling, not an instruction to fill every slot. Without a brief or resumable job ask only “What would you like me to build?” This holds for grind and overnight too. With multiple briefs check independence, available slots, authorization and stop conditions before reserving work.
 
-**Three briefs, “max 5 subagents”.** The overnight parent first establishes one night end and reconciles the one parent watchdog (or records why it is off). Before launching children, the parent passes **each brief once** through stage 0 intake: rules, intent, size/mode, workspace, new or existing run, then step 6 for number phrases, the scoped prompt, modifiers, start row and pre-flight. Do not rerun intake on a retry. Reuse the same end and reminder; a child must not reset either. Count three briefs, not five projects.
+**Bare invocation.** Neither “grind” nor “overnight, max 5 subagents” supplies a brief. With no run to resume, the entire response in either mode is one line:
+
+> What would you like me to build?
+
+Stop there: no settings, intake form, timer, queue or work folders. With a resumable job, verify the matching record instead of asking for the brief again.
+
+**Three briefs, “max 5 subagents”.** Before creating any queue or work areas, check every brief’s rules and authority read-only. In the approved parent use the trusted bundled `HX` to inspect the current limits without changing them:
+
+```sh
+python3 -IB "$HX/100x.py" config print
+```
+
+Only then establish one night end and reconcile the one parent watchdog (or record why it is off). Before launching children, the parent passes **each brief once** through stage 0 intake: rules, intent, size/mode, workspace, new or existing run, then step 6 for number phrases, the scoped prompt, modifiers, start row and pre-flight. Do not rerun intake on a retry. Reuse the same end and reminder; a child must not reset either. Count three briefs, not five projects.
 
 The **parent** applies the shared number phrase at intake step 6, not once per launch. Record the same ceiling on each brief; it is not five slots per child. In the approved parent directory (`HX` = trusted absolute `toolkit/hundredx`), for an authorized local change and a known positive host ceiling:
 

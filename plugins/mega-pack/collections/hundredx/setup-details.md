@@ -99,6 +99,23 @@ For the fixture this resolves to `build-r3`, effort 2, not `judge-v2`. To follow
 
 For a named OpenAI plan, **show families** (for example Sol builds, Astra judges, Luna handles quick work). For each approved family write the newest **eligible version listed by the app**, using its complete provider/model pair and actual option spelling. Use catalog version information, not string sorting, a guessed ID, or a bare family label. An exact owner pin wins. If the newest eligible variant is ambiguous or missing, stop before that write. A $20 price does not establish a plan or a model list. See `hundredx:100x-ref-plans` for the historical proposals. For Claude Max, Fable's ceiling was high in every role, never max.
 
+**Worked selection, not a model recommendation.** Suppose the approved review family has releases 9, 10 and 11 in the app’s catalog. The current account can use 9 and 10, but not 11. With no pin, propose release 10 by the catalog’s release order, **not** whichever string sorts last. With a pin to 9, leave it at 9. Keep family, release order and entitlement notes separate from the exact inventory schema. In this separate synthetic `eligible.json`, the newest eligible row is `fixture` / `judge-r10`, 200000 context, `reasoning_effort=high`:
+
+```json
+{"models":[
+  {"provider":"fixture","model":"judge-r10","context":200000,"options":{"reasoning_effort":"high"}},
+  {"provider":"fixture","model":"judge-r9","context":200000,"options":{"reasoning_effort":"high"}}
+]}
+```
+
+Preview against that reviewed file, not the earlier inventory:
+
+```sh
+python3 -IB "$HX/control.py" config role review --provider fixture --model judge-r10 --context 200000 --option reasoning_effort=high --preview --reviewed < eligible.json
+```
+
+The preview must match that complete row. A missing row or wrong effort stops the change. Repeat the selection separately for each requested role. Save only approved real rows with the process above, never these fixture IDs. A preview neither ranks versions nor proves availability. A plan price alone warrants the lite **offer**, not a preset or a role write.
+
 ### Judge and backup routing
 
 Check host overrides, locked selections and real completion first. An existing `review.command` can still select the judge regardless of a saved model: stop and ask whether to keep it or remove it in its actual scope. A fallback needs its own approved pair; consider it only when the first judge **could not start**, never for an interrupted stream, an unfavorable finding or a model mismatch. A missing fallback means none. The historical `100x review-call` described routing, not evidence of a finished review.

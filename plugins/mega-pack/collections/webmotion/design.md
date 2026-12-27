@@ -85,6 +85,41 @@ For a login or preview card use this structure instead. Keep critical fields and
 
 The mask subtracts the content box leaving a one-pixel specular rim. For older prefixed masking use two `-webkit-mask` layers and `-webkit-mask-composite:xor`, or keep the plain border. The faint, static SVG grain dithers gradient banding; remove it if the crop already has texture. For a strict CSP use a reviewed local tile instead of a data URI.
 
+**Choose a scrim from evidence.** The opaque `.copy` backing is the robust default for an unknown or moving image. If more of the photo must show through, test both directions: white text over a dark scrim, and dark text over a light one. Hide only the lettering and backing in an isolated test, keep the frost, rim and grain, and sample the rendered pixels behind the text at every crop, including bright highlights and dark shadows. Don't sample the unfiltered source image or average the whole card. Restore the controls before verification.
+
+This helper tries integer percentages from transparent to solid. It models ordinary source-over compositing of a flat scrim on opaque 8-bit sRGB samples, then linearizes the resulting colour for the contrast ratio. It assumes solid ink; mixed colour spaces, translucent text, reflections above the plate and antialiasing need a separate rendered check. It returns `null` if the proposed ink/plate cannot meet the target on all the samples.
+
+```js
+function chooseScrim(ink, plate, samples, target = 4.5) {
+  const rgb = value => Array.isArray(value) && value.length === 3 &&
+    value.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+  if (!Array.isArray(samples) || !samples.length || ![ink,plate,...samples].every(rgb)) {
+    throw TypeError('Expected RGB samples, ink and plate');
+  }
+  if (!Number.isFinite(target) || target < 1 || target > 21) throw RangeError('contrast');
+  function luminance(channels) {
+    return channels.reduce((sum, byte, i) => {
+      const c = byte / 255;
+      const linear = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+      return sum + linear * [.2126, .7152, .0722][i];
+    }, 0);
+  }
+  const text = luminance(ink);
+  for (let percent = 0; percent <= 100; percent++) {
+    const alpha = percent / 100;
+    let ratio = Infinity;
+    for (const sample of samples) {
+      const bg = luminance(sample.map((c, i) => Math.round(c*(1-alpha) + plate[i]*alpha)));
+      ratio = Math.min(ratio, (Math.max(text,bg)+.05) / (Math.min(text,bg)+.05));
+    }
+    if (ratio >= target) return {alpha, ratio};
+  }
+  return null;
+}
+```
+
+With `const white = [255,255,255], black = [0,0,0]`, `chooseScrim(white, black, [black,white])` starts passing at 54% black. Reversing ink and plate starts at 46% white. Allow headroom: for example use `color:white; background:rgb(0 0 0 / 60%)` or `color:black; background:rgb(255 255 255 / 60%)` on `.copy`, never `opacity:.6` on a text ancestor. Keep opaque equivalents under the manual solid setting, reduced transparency and unsupported filters; keep system colours in forced colours. Recheck actual text, active links and focus at 320 px and desktop, over the full scroll. Reject a rounded 4.49:1 result for ordinary text.
+
 **Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo can be the most expensive part of the frame. Keep the radius constant. Animate `transform`, and add `background-color` and `box-shadow` only if measurement allows. Tint and shadow can repaint. Even moving a filtered panel over stationary content can change the backdrop it must sample. For a sticky bar on a scrolling photo, keep the filtered shell stationary and move or fade an unfiltered inner decoration instead. Never use `transition: all` here.
 
 **Make the trade-off measurable.** Record the same hover and scroll on a target phone with (1) solid mode, (2) fixed blur, (3) fixed blur plus transform, then (4) the tint and shadow below. Compare dropped frames, paint, raster and composite time; 60 Hz leaves 16.7 ms for the *whole* page. If the last step regresses, fade a static tint and shadow layer via opacity. If fixed blur alone stalls, shrink its bounds, reduce radius or ship solid. A 390 × 80 CSS-pixel strip at DPR 3 already covers 280,800 physical pixels, before blur margins and intermediate passes. Clip only the sheen, not focus outlines. For a one-shot scroll reveal use an IntersectionObserver, unobserve after entry and keep base content visible.
@@ -105,6 +140,108 @@ The mask subtracts the content box leaving a one-pixel specular rim. For older p
   @starting-style { .glass[data-enter] { opacity:0; transform:translateY(8px); } }
 }
 ```
+
+**Measure a repeatable A/B, not a universal blur multiplier.** On an isolated copy of the gradient header above, add this test-only CSS and JS. Enable motion, leave the pointer and focus outside the nav, close unrelated busy tabs and run `console.table(await compareFrost(document.querySelector('.photo-nav')))`. The first pass forces the solid checkbox; the second restores one fixed blur. The same enlarged gradient advances by the same fractions in both. Keep the entire panel visible and leave CSS dimensions, position, viewport, DPR and target refresh rate constant. The probe checks viewport bounds, ancestor clipping and a shared geometry baseline across both passes. It rejects interruptions, unavailable filters and disabled motion. Keep overlays out of the fixture: geometric intersection alone cannot detect another window or element covering the panel.
+
+```css
+.photo-nav[data-frost-test] { background-size:150% 100%; }
+.photo-nav[data-frost-test] .glass,
+.photo-nav[data-frost-test] .sheen { transition:none; }
+```
+
+```js
+function frameSummary(times, budgetMs) {
+  if (times.length < 2 || !Number.isFinite(budgetMs) || budgetMs <= 0) throw RangeError('frame budget');
+  const gaps = times.slice(1).map((t,i) => t - times[i]);
+  if (gaps.some(n => !Number.isFinite(n) || n <= 0)) throw RangeError('frame order');
+  gaps.sort((a,b) => a-b);
+  return {intervals:gaps.length, p95ms:gaps[Math.ceil(.95*gaps.length)-1],
+    overBudget:gaps.filter(ms => ms > budgetMs).length};
+}
+async function compareFrost(root, frames = 90, budgetMs = 1000/60) {
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  if (media.matches) throw Error('motion disabled');
+  if (!Number.isInteger(frames) || frames < 2 || frames > 600) throw RangeError('frames');
+  if (root.hasAttribute('data-frost-test')) throw Error('probe already active');
+  const panel = root.querySelector('.glass'), check = root.querySelector('#solid-nav');
+  const original = check.checked;
+  let baseline;
+  function measure(solid) {
+    const style = getComputedStyle(panel);
+    const filter = style.backdropFilter || style.webkitBackdropFilter || 'none';
+    if (check.checked !== solid || (solid ? filter !== 'none' : !filter.includes('blur('))) {
+      throw Error('filter unavailable or mode changed');
+    }
+    const rect = panel.getBoundingClientRect(), scene = root.getBoundingClientRect();
+    const view = window.visualViewport;
+    const left = view?.offsetLeft ?? 0, top = view?.offsetTop ?? 0;
+    const width = view?.width ?? innerWidth, height = view?.height ?? innerHeight;
+    const pixels = Math.round(rect.width * rect.height * devicePixelRatio ** 2);
+    if (!pixels || document.hidden || !panel.isConnected || style.visibility !== 'visible' ||
+        panel.checkVisibility?.({opacityProperty:true, visibilityProperty:true, contentVisibilityAuto:true}) === false ||
+        rect.left < left || rect.top < top || rect.right > left+width || rect.bottom > top+height) {
+      throw Error('panel not fully visible');
+    }
+    const bounds = [rect.left,rect.top,rect.width,rect.height, scene.left,scene.top,scene.width,scene.height,
+      innerWidth,innerHeight,scrollX,scrollY,left,top,width,height,view?.scale,devicePixelRatio];
+    baseline ??= bounds;
+    if (bounds.some((value,i) => value !== baseline[i])) throw Error('geometry, viewport or DPR changed');
+    return {filter,pixels};
+  }
+  function sample(solid) {
+    check.checked = solid;
+    const {filter,pixels} = measure(solid);
+    return new Promise((resolve,reject) => {
+      const times = [];
+      const clipping = new IntersectionObserver(entries => {
+        if (closed) return;
+        if (entries.some(entry => !entry.isIntersecting || entry.intersectionRatio < 1)) {
+          fail(Error('panel not fully visible'));
+        } else if (frame === undefined) frame = requestAnimationFrame(tick);
+      }, {threshold:1});
+      const pan = root.animate([{backgroundPosition:'0% 50%'}, {backgroundPosition:'100% 50%'}],
+        {duration:1000, fill:'both'});
+      pan.pause(); pan.currentTime = 0;
+      let frame, closed = false, step = -3; // warm up before timing
+      function cleanup() {
+        closed = true; clipping.disconnect();
+        cancelAnimationFrame(frame); pan.cancel();
+        media.removeEventListener('change', abort);
+        document.removeEventListener('visibilitychange', abort);
+      }
+      function fail(error) { cleanup(); reject(error); }
+      function abort() { fail(Error('visibility or motion setting changed')); }
+      function tick(time) {
+        try {
+          if (measure(solid).filter !== filter || pan.playState === 'idle') throw Error('sample interrupted');
+          if (step >= 0) times.push(time);
+          if (step === frames) { cleanup(); resolve({filter,pixels,times}); return; }
+          step++;
+          pan.currentTime = Math.max(0, step) * 1000 / frames;
+          frame = requestAnimationFrame(tick);
+        } catch (error) { fail(error); }
+      }
+      media.addEventListener('change', abort);
+      document.addEventListener('visibilitychange', abort);
+      clipping.observe(panel); // Start only after the first full intersection.
+    });
+  }
+  root.setAttribute('data-frost-test','');
+  try {
+    const results = {};
+    for (const key of ['solid','frost']) {
+      const {filter,pixels,times} = await sample(key === 'solid');
+      results[key] = {filter,pixels,...frameSummary(times,budgetMs)};
+    }
+    return results;
+  } finally {
+    check.checked = original;
+    root.removeAttribute('data-frost-test');
+  }
+}
+```
+
+`pixels` estimates covered physical pixels before extra surfaces or blur padding. `p95ms` is the 95th percentile of animation-frame **callback intervals**, not GPU time. `overBudget` counts intervals above the supplied threshold, not dropped frames; even refresh jitter can cross it. Pass `1000/120` on a 120 Hz target. Repeat, swap the order in a second run to expose warm-cache bias, and pair it with a Performance trace. If solid and frost both stall, inspect paint from the moving gradient or main-thread work before blaming blur. If frost alone regresses, reduce the filtered area or use the solid treatment. Neither result establishes the cost of a different photo, GPU or nested filter stack.
 
 **Liquid lens on a single hero.** SVG `filter` normally distorts the element's own `SourceGraphic`, **not** the live scene behind it. Put an aligned copy of an approved background image in the decorative `.effects` wrapper, under the sheen; for a full-bleed original, match its rendered size and offset on resize/scroll. Apply the filter to that `.lens` image only, never body text or hit targets. If the background can't be duplicated reliably, keep plain frost. Give the image some overscan so the displacement doesn't expose seams. Start with `scale="10"` for a small ripple; enlarge only after inspecting edges. Use an inline definition next to the card:
 

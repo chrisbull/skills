@@ -6,11 +6,42 @@
 **Choose the deliverable.** For a new deck, plan the narrative before writing HTML. If asked only for a plan, return the inventory and storyboard, not a sample deck. For an existing deck, begin with the actual HTML attachment or paste the full document through `</html>`. Preserve every slide, SVG, caption and link. Never hold the HTML for an optional export. If the PPTX exporter is missing and the deck contains raw SVG, keep the drawings in HTML and report the missing export; the local text path would strip them.
 
 1. **Inventory before HTML.** Read the whole source, including tables, notes and exceptions. Assign one ID per item, not per section. Write `ID | source location | decision or fact | reason/constraint | destination slide(s)`. Keep reasons, exceptions and figures attached to the decision they qualify. Identify the question the audience needs to answer. Open with the answer, order decisions by dependency, and close with what the reader can now decide.
-2. **Budget by takeaway.** For seven sections with three or four decisions each, expect 21–28 decisions and roughly 18–25 slides. A starting allocation is slide 1 for the conclusion, slides 2–4 for section A, 5–7 for B, 8–10 for C, 11–13 for D, 14–16 for E, 17–19 for F, 20–22 for G and 23 for the implication. Map A1 → 2, A2 → 3, A3 → 4. Pair A4 with A3 only if it supports the very same takeaway; otherwise insert a slide, shift later destinations and update the inventory. Repeat for each section. Exceed the budget before dropping a decision.
+2. **Budget by takeaway.** For seven sections with three or four decisions each, expect 21–28 decisions and roughly 18–25 slides. Use the slot table below as a starting point, not a quota. Pair decisions only if they support the very same takeaway; otherwise insert a slide, shift later destinations and update the inventory. Exceed the budget before dropping a decision.
 3. **Write the storyboard.** Give each slide its number, source IDs, exact declarative heading, composition and evidence. Write one takeaway as the heading, not a question or topic. Try an opening `statement`, a `split` showing the mechanism, then a left-aligned `standard` slide explaining the constraint. Vary compositions with the argument; never centre three slides in a row. Read just the headings in order and fix missing links.
 4. **Test the story without the source.** Hide the inventory and source. From the storyboard alone, reconstruct each decision, its rationale and any exception. Compare that account with the inventory, item by item. Add missing evidence or split crowded slides; remove unsupported claims. Recheck both directions: no source ID without a slide and no factual slide without a source. Repeat on the finished deck. Distinguish a self-check from an independent reader test.
 
-**Only an outline or counts available?** Request the document. Return the known allocation, any mapped items and the specific gaps. Counts support a capacity estimate, not fabricated decisions, headings or a claim of complete coverage.
+**Only an outline or counts available?** Give the working allocation first, then request the missing source including its notes and diagrams. Counts support a capacity estimate, not fabricated decisions, headings or a claim of complete coverage. With seven sections, use this provisional index. Slide 1 states the conclusion; slide 23 states the consequence. Cite the supporting IDs on both once known.
+
+| Section | First item | Second | Third | Fourth, only if present and supporting the same takeaway |
+|---|---|---|---|---|
+| A | A1 → 2 | A2 → 3 | A3 → 4 | A4 → 4 |
+| B | B1 → 5 | B2 → 6 | B3 → 7 | B4 → 7 |
+| C | C1 → 8 | C2 → 9 | C3 → 10 | C4 → 10 |
+| D | D1 → 11 | D2 → 12 | D3 → 13 | D4 → 13 |
+| E | E1 → 14 | E2 → 15 | E3 → 16 | E4 → 16 |
+| F | F1 → 17 | F2 → 18 | F3 → 19 | F4 → 19 |
+| G | G1 → 20 | G2 → 21 | G3 → 22 | G4 → 22 |
+
+Replace each slot with the actual decision, location and rationale. If B4 needs a separate takeaway, give it slide 8 and move C1 to 9, through the closing slide to 24. Recalculate after every split. Return one row per **actual** slide, including inserted ones; a range or an empty slot is not a storyboard.
+
+**Example of a grounded narrative.** The source here is the bundled `toolkit/visual/DECK.md`, not a missing architecture document. Each row joins a source item to its actual slide. This is the handoff for a planning request; leave out the build input unless the reader asks for the deck.
+
+| Source item and evidence | Slide | Takeaway heading | Composition |
+|---|---|---|---|
+| E1: export choice, DECK.md:3 — regular export is text only | 1 | Use native shapes to keep the chart | Statement |
+| E2: flow limit, DECK.md:34 — four nodes | 2 | The two chart types have different limits | Split, first bar |
+| E3: bar limit, DECK.md:35 — five bars | 2 | The two chart types have different limits | Same chart, second bar |
+| E4: edit constraint, DECK.md:37 — changing a number leaves the width unchanged | 3 | Update the source when a value changes | Left-aligned text |
+
+For a requested build, this `slides.json` runs through `start.py deck`. Keep the citations visible. On the second slide the chart compares supported item counts, not measurements of a project.
+
+```json
+{"title":"Choosing an editable export","slides":[
+  {"layout":"statement","title":"Use native shapes to keep the chart","text":"The regular export keeps only text. DECK.md:3"},
+  {"layout":"split","title":"The two chart types have different limits","figure":{"max":5,"bars":[{"label":"Nodes","value":4},{"label":"Bars","value":5}],"caption":"Maximum items per flow or bar chart. DECK.md:34–35"}},
+  {"layout":"standard","title":"Update the source when a value changes","text":"Editing the label does not resize the bar. Export again. DECK.md:37"}
+]}
+```
 
 **Worked source:** a sketch joins a circle and a square with a line and shows no arrowhead. Keep the source inventory separate from the storyboard. Count an ID on every slide that uses it, including captions, labelled edges and exceptions in notes. Here the first caption already makes the point developed on slide 2.
 
@@ -43,6 +74,14 @@
 </main></body></html>
 ```
 
+**SVG deck, no compatible PPTX path.** Attach the actual finished HTML unchanged, including its authorized companion assets. If attachments aren't possible, paste that complete approved document. If you have only reviewed passive source and local execution, use the following command in the approved output folder (`VISUAL` is the trusted `toolkit/visual` directory) and return **the complete stdout**, not the command. Never feed a finished render back to the source parser.
+
+```sh
+python3 -IB "$VISUAL/render.py" - < slides.src.html
+```
+
+Check the delivered block through `</html>` against the input: slide order, each SVG and caption, and every link destination. Follow it with the actual outcome, for example: “Save this as `slides.html` and open it locally. The PPTX exporter is missing; no PPTX was made. HTML is the source for your diagrams, captions and navigation.” If the exporter exists but rejects the drawings, report that rejection instead. If you have neither source nor deck, request the file; the sample above cannot stand in for it.
+
 **Editable bar example.** For a supplied six in January and three in February, use this section in a passive slide document (start with `<!doctype html><html><head><title>Months</title></head><body>` and end with `</body></html>`). Set `$VISUAL` to the trusted `toolkit/visual` directory.
 
 ```html
@@ -58,6 +97,32 @@ Run `python3 -IB "$VISUAL/deck.py" --figures months.pptx < months.src.html` with
 **Build only when requested.** Set `VISUAL` to the trusted `toolkit/visual` directory. In a new approved folder, turn the storyboard into `slides.json`: a deck `title` and ordered `slides` as in `examples/slides.json`. For each slide use its takeaway as `title`, optional `text` and `layout`. A `statement` has no figure; a `split` requires one. Keep the source ID map beside the storyboard, not as extra JSON fields. Preserve visible citations in text or captions, labels and a common zero baseline for bars. Run `python3 -IB "$VISUAL/start.py" deck --source slides.src.html < slides.json`. Check the resulting headings against the storyboard, then run `python3 -IB "$VISUAL/render.py" slides.html < slides.src.html`; use `-` for complete HTML on stdout. Preserve a finished HTML deck as-is; do not feed active HTML to the passive renderer.
 
 For reviewed output run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.mjs" slides.html quick --slides 2 --playwright "$PLAYWRIGHT"` for exactly two slides. Set `PLAYWRIGHT` to the absolute directory of an approved local package. Substitute the storyboard count (1–32 per run; split longer decks into reviewed batches). Expect one phone and one desktop image per slide. Inspect every heading, caption and lower edge; fix nonzero fit excess and recapture. The ten-box ceiling is per slide, not per panel: split larger diagrams at a meaningful boundary or group related nodes and retain the details.
+
+**Worked example only: exactly two slides, twelve diagram boxes with a ten-box ceiling, and the supplied wording `NINETY-FOUR PERCENT` with a six-character hero limit.** For other briefs derive the groups, values and labels from their own sources; never insert this example’s figures. Twelve separate boxes cannot fit the ten-box limit on the one diagram slide. Keep two slides by grouping, not shrinking: put two source references in each of six boxes on slide 1. Keep a key `reference | exact original label | group | original connections` in the source inventory. Pair related items where the source supports it. If given only a count, use the numbered layout below as a draft, not a reconstruction: the pairs imply no relationship. Request the labels and connections before claiming fidelity. If every box must remain separate, explain the conflict and offer three slides (two six-box diagrams plus the dashboard) instead of silently dropping items.
+
+Slide 2 has **one hero, `94%`**. `NINETY-FOUR PERCENT` has 17 letters but 19 characters including the hyphen and space. Keep that exact string in the source and as supporting text, not a second hero. An unabridged hero and the six-character cap cannot both hold. Don't invent what the percentage measures.
+
+Save the following as `pairs.src.html` and run `python3 -IB "$VISUAL/render.py" pairs.html < pairs.src.html`. Verify six groups, all twelve IDs once, rendered labels at least 18 px, the three-character hero and the verbatim supporting line.
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Two-slide layout draft</title></head>
+<body><main>
+<section class="slide" id="pairs"><h1>Six groups hold twelve items</h1>
+<figure><svg width="220" height="156" viewBox="0 0 176 125" role="img" aria-label="Twelve numbered items grouped in consecutive pairs for layout only">
+<g fill="none" stroke="currentColor" stroke-width="2">
+<rect x="2" y="2" width="82" height="36"></rect><rect x="92" y="2" width="82" height="36"></rect>
+<rect x="2" y="44" width="82" height="36"></rect><rect x="92" y="44" width="82" height="36"></rect>
+<rect x="2" y="86" width="82" height="36"></rect><rect x="92" y="86" width="82" height="36"></rect></g>
+<g text-anchor="middle" fill="currentColor">
+<text x="43" y="26">01, 02</text><text x="133" y="26">03, 04</text>
+<text x="43" y="68">05, 06</text><text x="133" y="68">07, 08</text>
+<text x="43" y="110">09, 10</text><text x="133" y="110">11, 12</text></g>
+</svg><figcaption>Draft: each box holds two references. Source labels and connections are pending.</figcaption></figure></section>
+<section class="slide statement" id="dashboard"><h2>94%</h2>
+<p>Source wording: <q>NINETY-FOUR PERCENT</q></p></section>
+</main></body></html>
+```
 
 **Budget.** Each slide is one `100dvh` with no scrolling.
 
@@ -116,6 +181,14 @@ For reviewed output run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.m
 </main></body></html>
 ```
 
+**When the requested movie cannot be made:** put the actual approved HTML attachment or its full contents first. Use the existing finished deck unchanged, not an export adaptation. If there is only reviewed passive source, this returns a complete document on stdout for a text-only response:
+
+```sh
+python3 -IB "$VISUAL/render.py" - < story.src.html
+```
+
+Verify each scene, narration line, caption and link in the returned document. Keep authorized local assets with it. Then give the specific result, for example: “Open `story.html` locally. `visual-explainer-video` is unavailable. This deck has no seek function and no approved narration recording, so no MP4 was made.” Mention only observed blockers. A missing original command alone does not rule out the local paths above. An inaccessible deck requires the actual file; do not claim to have attached it.
+
 **Make an MP4 only on request and with a known, compatible path.** Check the HTML on a desktop and a narrow phone; verify the captions and links and distinguish actual inspection from planned checks. For video, also inspect at the exact capture size.
 
 - **New film:** start with the script and evidence, then schedule each beat from approved recordings or the silent timing below. Preserve scene order, line IDs, source, caption, frame range and voice status.
@@ -143,7 +216,18 @@ For reviewed output run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.m
 | 120–131 | Second, `data-beat="1"`, closing sentence | First scene keeps `data-was="1 2"` during its fade |
 | 132–179 | Second alone, closing sentence | First hidden, no stale `data-was` |
 
-Seek from 132 back to 59. The first caption must return without the diagram. If a reveal sticks, clear both attributes on every scene and recompute them on every seek.
+**Return the scene contract with the film.** Give the actual frame rate, cue rows and clock owner. For the example above these rows are `[start frame, first data-beat, first data-was, second data-beat, burned-in caption]`. An empty token field means remove the attribute. This is a check sheet for `examples/scene.html`, not input to `movie.py`.
+
+```json
+{"fps":30,"frames":180,"cues":[
+  [0,"1","","","Start with the source."],
+  [60,"1 2","","","Render a page from it."],
+  [120,"","1 2","1","Keep the original for revisions."],
+  [132,"","","1","Keep the original for revisions."]
+]}
+```
+
+On the local exporter’s frame grid, recover the frame with `Math.round(seconds * 30)` and apply the last row starting at or before it. Compute the outgoing fade from that frame, not a timer. A virtual-clock host can drive CSS animations and timers; here `seek` must set those effects explicitly. Neither clock synchronizes independent media or late loads. Seek from 132 back to 59. The first caption must return without the diagram. If a reveal sticks, clear both attributes on every scene and recompute them on every seek.
 
 **Look.**
 

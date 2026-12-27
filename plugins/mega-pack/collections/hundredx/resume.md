@@ -23,6 +23,23 @@ Example with a recorded `month` failure confirmed in the export fixture:
 > Why: “the judge left no big finding on record”
 > Failed: month — an April invoice appeared in the March export. Recheck the date boundary first.
 
+**Example with two failing checks.** Use this read-only view in the same run to cross-check the complete property list against the morning summary:
+
+```sh
+python3 -IB "$HX/100x.py" verify status
+```
+
+This reads the journal, not the application. If both `month` and `header` currently fail and the underlying outputs confirm it, report both, even if the judge reported no blocker:
+
+> Failed: month (2/3) — April leaked into March, making the total wrong. Fix the upper date bound first.
+> Failed: header (0/1) — the amount column has no heading, so the importer rejects the file.
+
+For each ID, use the notes and actual output to distinguish a deliberately broken control from a test of the real implementation. The journal records both as `fail` when red. Check `reported_checks` and `evidence` against the tested revision, not just the history in `observations`:
+
+- A broken control that fails as intended shows the check can catch the defect. If there is **no subsequent valid result for the current implementation**, name the ID and say the product remains unverified, not that it failed.
+- A valid current implementation pass after that control is a **pass**. A real current failure is a **failure**: give the ID, symptom and impact. If a fix then passes a valid current recheck, report restored verification, not an outstanding failure.
+- List missing, skipped or stale checks separately. A changed path can invalidate a previous pass even while the old pass remains in the history. Do not count it again until rechecked.
+
 Keep the quoted lines even when only the summary survives. Preserve every surviving check name or ID, observed symptom, count and impact exactly as reported. Attribute them to the summary, not to a rerun. Missing underlying evidence does **not** imply the check was unnamed. For example, if the summary supplies both the name and symptom:
 
 > Summary only: month — an April invoice appeared in the March export. The underlying test output is unavailable.
@@ -91,6 +108,15 @@ python3 -IB "$HX/run.py" recover
 ```
 
 Check `resumes[interruption]` for the exact commit and note **before and after** the write. If the response is lost, read back first: an existing match needs no write, and a conflict needs reconciliation, not a new ID. A structured `receipts.py decision resume` instead appears in `receipts.py report`, not `resumes`; include the interruption ID in that decision and check manually for it. Its duplicate guard compares the whole decision, not the ID. Neither log consumes a pending handoff or changes Git. Use the actual action and any verified stash reference instead of this sample where different. Never run init or start another log.
+
+**Alternative when the existing log is structured.** For the same partial handler, first inspect `python3 -IB "$HX/100x.py" log report` for that stable ID in the decision events. If the log is open and the interruption has not yet been recorded, use the following **instead** of the native resume note above. `commit` identifies the checked base, not an assertion the uncommitted edit is in it.
+
+```sh
+python3 -IB "$HX/100x.py" log resume "Build pause $interruption: preserve partial export in place" 'Ownership unclear' "measured. Inspected partial handler at base $commit" open --alternate 'Complete the handler now' --change 'No files moved; establish ownership first'
+python3 -IB "$HX/100x.py" log report
+```
+
+Verify one matching `resume` event and confirm the working tree and index still match your preflight observations. A different note with that same ID is a conflict even if the tool would accept it. Resolve it before further edits.
 
 ### Owner update
 

@@ -50,6 +50,39 @@ result;
 
 `amp` scales the displacement in proportion to the approach speed. Halve it for restraint; greater `decay` damps sooner. With `freq = 3` it returns to base after 1/6 s; lowering the frequency stretches that interval. If the approach already eases to a stop, there may be almost no velocity to carry through. Hand-key the overshoot rather than arbitrarily amplifying a nearly zero sample. Check the frame before each key, the peak and the first frame back at rest. Do not overshoot bounded quantities like opacity or exact figures.
 
+### Check the keyed and evaluated poses separately
+
+An expression overrides keyframes in the **output**, even though the keyframe diamonds remain. Keep `value` as the starting pose in both recipes. To see the difference, try `0` on a keyed Rotation: the layer ignores those keys until you replace it with `value` or disable the expression. On vectors use a matching dimension. For a cycle don't add the final keyed position to the sampled pose.
+
+**Read-only AE check.** Use a 3 s, 30 fps comp starting at zero. Select one 2D layer with the two linear Position keys above (dimensions together) and linear Scale keys `[60,60]` at 0 s and `[100,100]` at 2 s. Apply the default expressions above. Run this separately via File → Scripts → Run Script File, **not** on a stopwatch. `valueAtTime(t,true)` reads the pre-expression keys; `false` reads the result. It neither changes keys nor writes a file.
+
+```jsx
+(function () {
+  var comp = app.project && app.project.activeItem;
+  if (!(comp instanceof CompItem) || comp.frameRate !== 30 || comp.duration < 3 ||
+      comp.selectedLayers.length !== 1) throw Error("Check the test comp and selection");
+  var group = comp.selectedLayers[0].property("ADBE Transform Group");
+  var pos = group.property("ADBE Position"), scale = group.property("ADBE Scale");
+  function check(prop, frame, keyed, shown) {
+    if (!prop.expressionEnabled || prop.expressionError) throw Error("Check expression at " + frame);
+    var before = prop.valueAtTime(frame / 30, true);
+    var after = prop.valueAtTime(frame / 30, false);
+    for (var i = 0; i < 2; i++) {
+      if (!(Math.abs(before[i] - keyed[i]) < 0.01 && Math.abs(after[i] - shown[i]) < 0.01))
+        throw Error("Pose mismatch at frame " + frame + ": " + before + " -> " + after);
+    }
+  }
+  check(pos, 15, [55,80], [55,80]);
+  check(pos, 75, [100,80], [55,80]);
+  check(scale, 60, [100,100], [100,100]);
+  check(scale, 62, [100,100], [100.83,100.83]);
+  check(scale, 66, [100,100], [100,100]);
+  alert("Keyed slide, single overshoot and return match at the sampled frames");
+})();
+```
+
+At frame 62, `0.83` instead of `100.83` means the offset replaced the baseline. At frame 75, `[155,160]` means Position was added twice. If the keyed reading itself differs, fix the test keys and interpolation first.
+
 ### Repetition, procedural movement and source time
 
 - `"offset"` accumulates displacement each cycle; `"continue"` extends the end velocity. `loopIn` extends before the first key. `loopOut("cycle", 2)` repeats **two key intervals** (three keys); `loopOutDuration("cycle", 2)` repeats two seconds.

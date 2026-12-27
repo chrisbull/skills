@@ -19,6 +19,35 @@ For both deliveries, keep a single lower-third precomp. Render it alone with alp
 
 For other work, open the permitted playbook with `playbook_read`: `craft:after-effects-rigging` for expressions, Graph Editor, MOGRT and Lottie; `craft:after-effects-performance` for previews, renders or crashes; `craft:after-effects-project` for relinking, Collect Files and selection scripts. Respect disabled results. Before using bundled tools read `runtime/media.md`; inspect `batch-rename.jsx`, `sequential-offset.jsx` or `apply-effect-to-layers.jsx` in `$media/after-effects/scripts/` before running one.
 
+### Sign off the two outputs separately
+
+For the 30 fps portrait job record **AE major version / H.264 visible in Output Module / actual engine / encoding mode / target and maximum / expected frames**. Example: `22 / no / AME / VBR, 2 pass / 13 and 20 Mbps / 450`. On 22.x H.264 was absent from Render Queue, so make the MP4 in Adobe Media Encoder. On 23.0+ confirm the local Format menu before offering a direct review MP4. Still send the master to AME for this final two-pass recipe. Save the encoder summary: pass count, target bitrate and engine **cannot** be proven by decoding the file.
+
+For a local MP4, inspect `ffprobe -v error -select_streams v:0 -count_frames -show_streams -of json reel.mp4`. Pass its first `streams` entry and the operator record to this Python check. It tests this delivery contract, not all valid H.264 files. `review=True` permits a clearly labeled review encode, not final approval.
+
+```python
+from fractions import Fraction
+
+def check_reel(stream, frames, *, ae_major, native_h264, engine, two_pass, review=False):
+    if type(review) is not bool or type(two_pass) is not bool or type(native_h264) is not bool:
+        raise ValueError('Confirm the encoder settings as booleans, not text')
+    if engine == 'RQ':
+        if ae_major < 23 or native_h264 is not True or review is not True:
+            raise ValueError('Use the verified master in AME for this job')
+    elif engine != 'AME':
+        raise ValueError('Record the actual encoder')
+    if not review and two_pass is not True:
+        raise ValueError('Check VBR, 2 pass in the AME summary')
+    if (stream['codec_name'] != 'h264' or (stream['width'], stream['height']) != (1080, 1920)
+            or stream['sample_aspect_ratio'] != '1:1' or stream['field_order'] != 'progressive'
+            or Fraction(stream['avg_frame_rate']) != 30 or frames < 1
+            or int(stream['nb_read_frames']) != frames):
+        raise ValueError('Check codec, portrait framing, cadence and range')
+    return frames / 30
+```
+
+For example, `check_reel(stream, 450, ae_major=22, native_h264=False, engine='AME', two_pass=True)` should return 15 seconds. Missing fields or invalid numbers are not a pass. Play the result to check cadence, crop and captions; an average rate doesn't prove uniform frame timing. For the editor's separate ProRes 4444 file, inspect the decoded alpha as described below. An opaque MP4 passing this check says nothing about the overlay.
+
 ### One source of truth for every delivery
 
 If “lossless” means a **production master**, use Render Queue → QuickTime → **ProRes 422 HQ** for opaque editorial or **ProRes 4444** for a colorist, fine chroma detail or alpha. Select the profile, not an upload bitrate. These are high-quality mezzanines, **not** mathematically lossless picture compression.

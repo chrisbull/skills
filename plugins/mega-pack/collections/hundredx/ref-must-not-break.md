@@ -44,7 +44,7 @@ Use the agreed budget: `after-polish` by default; `quick-only` records skipped c
 ### Steps 2 to 5
 
 - **Write** the check in the project’s test folder. Move screen-code rules into input-only functions first. Exercise the actual functions, not a duplicate implementation. There is no external template requirement.
-- **Save** the exact command, output, revision and exit status for each run. Keep failures separate from passes. Use a private evidence directory; never overwrite earlier results. For each important state use the all-rotate matrix and inspect individual captures. Legacy reports call this `100x shots <url> --label must-not-break --matrix all-rotate --resize-test` with `--steps`. A layout computed only at load breaks on rotation. Use an actual live resize and check the reflow, not just the static landscape size. View `contact-sheet.png` if provided, never instead of the individual images.
+- **Save** the exact command, output, revision and exit status for each run. Keep failures separate from passes. Use a private evidence directory; never overwrite earlier results. For each important state use the all-rotate matrix and inspect individual captures. Legacy reports call this `100x shots <url> --label must-not-break --matrix all-rotate --resize-test` with `--steps`. A layout computed only at load breaks on rotation. Use an actual live resize and check the reflow, not just the static landscape size. For screen-size checks make and view `contact-sheet.png` as well as the individual images; follow `hundredx:100x-ref-kinds`.
 - **Break it** in a disposable reviewed fixture: plant one real defect, require failure naming it, then undo. Green on the broken input means the check does not test the project. Use the approved `runtime/local_checks.py mutate` adapter for in-memory single edits; examine all survivors and reject invalid runs.
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
 - **Record** the actual outcome once per rule with `run.py verify`. Put the type, reason, safe command reference and summary in the evidence. Inspect `run.py recover`: compare the original observations, latest evidence and current rule status. A previous green observation is not current if the rule went stale. Always put counts **and totals in the summary**, e.g. “2 failures of 20 examples”. For existing compatible reports the two fields correspond to `100x log must-not-break` and `100x run push mustNotBreak` with status `pass`, `fail` (exact failure) or `skipped` (reason). Never mark a skip green.
@@ -65,23 +65,31 @@ python3 -IB "$HX/100x.py" verify sync tax --note 'Checkout still calls the singl
 
 Sync leaves the result stale until a real recheck. Do not sync a new or skipped rule. If the obligation itself changed, preserve the old record and follow the approved amendment process in `hundredx:100x-ref-properties`.
 
-**Example receipts for a money check.** `100x log must-not-break` recorded the decision and `100x run push mustNotBreak` recorded its status. Use both kinds of evidence locally, not those historical commands. For the registered `tax` rule, with red and green runs on the same 20 examples, the equivalent is:
+**Prove the detector can fail.** Suppose the actual rule is 5% tax rounded half up once to whole cents. For a 249-cent subtotal, 12.45 cents rounds to 12. In a disposable copy of the real function, introduce a first rounding to tenths: 12.45 → 12.5 → 13. Repeat at 449 cents (22.45 → 22.5 → 23 instead of 22). Require the test to fail naming the subtotal and expected and actual tax. If it stays green, stop: the check missed the defect. Trace which function and cases ran, fix the check and repeat the control. Restore the fixture, confirm only the intended change was undone and rerun the same cases.
+
+**Record two different facts.** The legacy `100x run push mustNotBreak` stored status (`pass`, `fail` or `skipped`); use `verify run` for that. `100x log must-not-break` stored the decision; use `log must-not-break` for that. For the registered `tax` rule, only if these are the real results:
 
 ```sh
-python3 -IB "$HX/100x.py" verify run tax --reported fail --evidence 'Planted second rounding changed checkout totals in 2 of 20 cases' --counts 18 20
+python3 -IB "$HX/100x.py" verify run tax --reported fail --evidence 'Double rounding: 249: 13 instead of 12; 449: 23 instead of 22; 2 of 20 failed' --counts 18 20
 # Restore the fixture and retest the actual implementation first.
 python3 -IB "$HX/100x.py" verify run tax --reported pass --evidence 'All 20 of 20 checkout totals match hand-worked minor units' --counts 20 20
 python3 -IB "$HX/100x.py" log must-not-break 'Round once in the tax function' 'Two rounding sites disagreed' 'measured. Tax probe: 18/20 with defect, 20/20 restored' keep --alternate 'Round again in checkout' --change 'Removed duplicate rounding'
 python3 -IB "$HX/100x.py" verify status
 ```
 
-Substitute actual evidence. If the check cannot run, record `hx verify run tax --reported skipped --evidence "$reason"` instead, without counts. After a skip, a direct pass is refused: re-establish the failing control, then rerun the restored check. A successful write can still record a failure. In `verify status`, compare the history in `observations.tax` with the latest `evidence.tax` and `reported_checks.tax`. Require a current pass, matching totals and no uncovered paths. Check the tested revision against the saved test output separately; the journal does not inspect Git. Neither a `keep` decision nor `verify sync` makes the check green.
+**Unavailable instead?** Use only the actual reason, without invented counts:
+
+```sh
+python3 -IB "$HX/100x.py" verify run tax --reported skipped --evidence 'No approved checkout fixture; amount accuracy unverified'
+```
+
+Report “Skipped: checkout totals are unverified.” After a skip, a direct pass is refused: re-establish the failing control, then rerun the restored check. A successful write can still record a failure. In `verify status`, compare the history in `observations.tax` with the latest `evidence.tax` and `reported_checks.tax`. Require a current pass, matching totals and no uncovered paths. Check the tested revision against the saved test output separately; the journal does not inspect Git. Neither a `keep` decision nor `verify sync` makes the check green.
 
 ## Must-not-break kinds
 
-**Canvas or a report of cropping on rotation → screen-sizes.** For each important state, in a fresh private folder, review the self-contained page, interaction steps and dependencies. For the bundled **100x shots** interface (HX = absolute toolkit/hundredx; PW = approved Playwright package), capture `MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label must-not-break --matrix all-rotate --resize-test --steps steps.json --playwright "$PW"`. Keep the same session across resizes. Before counting a pass, prove the expected state was reached and content, controls and hit targets stayed visible and usable after rotation. A page screenshot can hide clipping inside a canvas: compare painted board bounds to the visible rectangle and actually play on the resized board. Inspect the contact sheet if provided and each full image; the native batch supplies individual PNGs and shots.json. Close only at zero broken and a decision on every weak line.
+**Canvas or a report of cropping on rotation → screen-sizes.** For each important state, in a fresh private folder, review the self-contained page, interaction steps and dependencies. For the bundled **100x shots** interface (HX = absolute toolkit/hundredx; PW = approved Playwright package), capture `MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label must-not-break --matrix all-rotate --resize-test --steps steps.json --playwright "$PW"`. Keep the same session across resizes. Before counting a pass, prove the expected state was reached and content, controls and hit targets stayed visible and usable after rotation. A page screenshot can hide clipping inside a canvas: compare painted board bounds to the visible rectangle and actually play on the resized board. The native batch supplies individual PNGs and `shots.json`. Use the index procedure below to make the missing sheet. Require zero broken, every weak item decided and both sheet and originals viewed.
 
-**Rotation is a transition.** A layout measured once at load can pass two independent viewport screenshots yet keep portrait offsets after rotation. For reviewed self-contained pages run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate --steps steps.json` with a checked action list. Compare the no-reload rotated capture with direct landscape and recheck the trailing assertions. For other apps rotate the real host without resetting state. Inspect a contact sheet as an index if present and every individual capture at native size. Zero broken, every weak item decided, and evidence for the actual state are all required.
+**Rotation is a transition.** A layout measured once at load can pass two independent viewport screenshots yet keep portrait offsets after rotation. For reviewed self-contained pages run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate --steps steps.json` with a checked action list. Compare the no-reload rotated capture with direct landscape and recheck the trailing assertions. For other apps rotate the real host without resetting state. View the index sheet and inspect every individual capture at native size. Zero broken, every weak item decided, and evidence for the actual state are all required.
 
 ### screen-sizes
 
@@ -112,7 +120,39 @@ Use a fresh private evidence folder per state. Pilot the actions first (`hundred
 - Big numbers (1.234e45, long currency): compact notation; test the longest value.
 - Layout computed only at load: the no-reload rotation (the old `--resize-test`) exposes stale sizes. Verify canvas pixels and pointer coordinates, not just overflow.
 
-Plant a real fixed-width defect in a disposable fixture, require a failure naming it, then undo. Require zero broken and a decision for every weak line. For legacy evidence, done also requires viewing `contact-sheet.png`; if missing, identify that gap. The bundled `shots` command does not make this file. For native evidence, arrange the PNGs side by side by state and size for the overview, then inspect every image at full size. Record missing comparisons as unchecked. Zero document overflow alone is not a pass.
+Plant a real fixed-width defect in a disposable fixture, require a failure naming it, then undo. Zero document overflow alone is not a pass.
+
+### Make and inspect the rotation index
+
+`shots` supplies individual PNGs, not a sheet. In one private `all-rotate` output directory, match all 16 final images to `shots.json` and inspect each original at full size first. Keep named checkpoints separate. Use only the reviewed, regular PNGs from this run. If a trusted local FFmpeg with `xstack` grid support is already available, set `FFMPEG` to its approved absolute executable path. This Bash example makes a new offline 4×4 index without globbing or overwriting. Run separately per state:
+
+```bash
+(
+  set -eu
+  frames=(
+    shot-390x844.png shot-rotated.png shot-844x390.png shot-280x653.png
+    shot-320x568.png shot-360x640.png shot-430x932.png shot-640x360.png
+    shot-768x1024.png shot-1024x768.png shot-1280x720.png shot-1366x768.png
+    shot-1440x900.png shot-1920x1080.png shot-2560x1440.png shot-3440x1440.png
+  )
+  [[ $FFMPEG == /* && -x $FFMPEG && ! -e contact-sheet.png && ! -L contact-sheet.png ]] || exit 1
+  inputs=(); graph=''; tiles=''
+  for i in "${!frames[@]}"; do
+    f=${frames[i]}
+    [[ -f $f && ! -L $f && -s $f ]] || exit 1
+    inputs+=(-protocol_whitelist file -threads 1 -f image2pipe -c:v png -i "$f")
+    graph+="[${i}:v]scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2,setsar=1,format=rgb24[t$i];"
+    tiles+="[t$i]"
+  done
+  "$FFMPEG" -nostdin -n -v error -filter_complex_threads 1 "${inputs[@]}" \
+    -filter_complex "${graph}${tiles}xstack=inputs=16:grid=4x4[sheet]" -map '[sheet]' \
+    -frames:v 1 -threads 1 -c:v png -f image2pipe contact-sheet.png
+)
+```
+
+If that tool is unavailable, use an already approved offline image editor: create a 1280×1280 canvas, place the same images left to right in four rows, fit each inside its 320×320 cell without stretching or cropping and export a fresh `contact-sheet.png`. Do not install tools. If neither method works, a file is missing or the sheet cannot be viewed, report the missing evidence and leave the gate open.
+
+**Done means zero broken, every weak line decided, and both `contact-sheet.png` and every original viewed.** Open the sheet and verify the order against the list. The first three cells are portrait, live rotation and fresh landscape. Reopen any suspect original at native size; a thumbnail can hide clipped pixels. Inspect named checkpoints too. A successful conversion does not prove playability. Example after checking: “Game in play: 16 originals and contact-sheet.png viewed. Zero broken. One weak score label enlarged and rechecked. Edge move and bottom row stayed playable.”
 
 ### numbers
 

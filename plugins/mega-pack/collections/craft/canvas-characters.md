@@ -130,6 +130,94 @@ The silent six-second version cuts at 0, 60 and 120, holding the last pose from 
 
 For a returning character, make **one actor function and one isolated contact sheet of every pose and expression** before building scenes. A background extra can be drawn in place.
 
+### Project a carrying pose before making the three scenes
+
+**First deliverable: the isolated actor sheet, not a scene preview.** Enumerate every pose and expression actually used. Here the three keys are watchful/front, delighted/three-quarter and blinking/profile. Render **one still with all three** via `--stills 0`, open it and fix it before staging. A browser's **Poses** button alone doesn't set the CLI's frame zero. This separate `lantern.html` makes the sheet the actual export until you remove the temporary shot.
+
+Choose a view for what it reveals, not by habit. A front view of tummy time separates the planted forearms and shows the lifted head; in profile the near arm can hide the far one, but you can judge chin clearance above the floor. For the cook use three quarters to show the cup grip, hair against the neck and both eyes. **Test the same pose from two directions:** project lateral position `x` and forward depth `z` to `x cos(angle) + z sin(angle)`. At equal depth the distance between two paws at ±30 is 60 px from the front, about 42 at 45°, and zero from the side. A side drawing needs a depth offset or a different view, not just narrower eyes. Put the far limb behind the body; keep the carrying paw and lamp in front.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern bearer</title>
+<style>
+body{margin:auto;max-width:900px;background:#fff7e8;font:16px system-ui;color:#30273a}
+canvas{display:block;width:100%;height:auto}input{width:90%;min-height:44px;margin:12px 5%;accent-color:#5e3861}
+:focus-visible{outline:3px solid #1649ad;outline-offset:2px}
+</style>
+<canvas width="900" height="360" role="img" aria-label="A hedgehog carries a lantern through three clearings."></canvas>
+<input hidden type="range" min="0" max="179" value="0" aria-label="Story frame">
+<script>
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true});
+const poses=[{angle:0,eyes:6,mouth:1,rotation:0,reach:0},
+  {angle:Math.PI/4,eyes:7,mouth:8,rotation:-.17,reach:14},
+  {angle:Math.PI/2,eyes:1,mouth:3,rotation:.12,reach:6}];
+function project(x,z,angle){return x*Math.cos(angle)+z*Math.sin(angle);}
+function oval(x,y,w,h,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,2*Math.PI);ctx.fill();}
+function hedgehog(x,y,{angle,eyes,mouth,rotation,reach}){
+  const dark='#412d40', fur='#d08a61', skin='#ffe1a7';
+  const side=Math.sin(angle), paw=[project(77,96+reach,angle),-3-reach];
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rotation);
+  const far=project(-91,-24,angle); // reaches past the quills, then disappears behind the profile
+  ctx.strokeStyle=fur; ctx.lineCap='round'; ctx.lineWidth=16; ctx.beginPath();
+  ctx.moveTo(-24,20); ctx.quadraticCurveTo(-44,39,far,28); ctx.stroke();
+  oval(far,28,16,12,skin); oval(far+6,20,8,6,fur);
+  ctx.beginPath(); ctx.moveTo(0,0);
+  for(let i=0;i<=28;i++){
+    const a=2.25+i*.15, r=i%2?81+5*Math.sin(i):60;
+    ctx.lineTo(r*Math.cos(a),r*Math.sin(a)-4);
+  }
+  ctx.fillStyle=dark;ctx.fill();
+  oval(0,0,61,63,dark); oval(17*side,-13,48,49,fur);
+  oval(43*side,-13,29,21,skin); oval(67*side,-15,9,7,dark);
+  for(const dx of [-22,22]) if(dx<0 || side<1) oval(project(dx,36,angle),-38,5,eyes,dark);
+  ctx.strokeStyle=dark; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(45*side-9,-3);
+  ctx.quadraticCurveTo(45*side,-3+mouth,45*side+9,-3); ctx.stroke();
+  for(const dx of [-27,27]) oval(project(dx,15,angle),60,18,11,dark);
+  ctx.strokeStyle=fur; ctx.lineCap='round'; ctx.lineWidth=17; ctx.beginPath();
+  ctx.moveTo(17,25); ctx.quadraticCurveTo(61,38,...paw); ctx.stroke();
+  const grip=ctx.getTransform().transformPoint({x:paw[0],y:paw[1]});
+  ctx.translate(...paw); ctx.rotate(-rotation); // lamp hangs vertically even when the actor leans
+  oval(0,0,15,10,skin); ctx.strokeStyle=dark; ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(0,16,16,Math.PI,2*Math.PI);ctx.stroke();
+  ctx.fillStyle=dark;ctx.fillRect(-21,15,42,43);ctx.fillStyle='#f8b52f';ctx.fillRect(-15,21,30,31);
+  oval(-4,1,8,5,fur); ctx.restore(); return grip;
+}
+function story(frame){
+  const i=Math.floor(frame/60), x=160+i*230+(frame%60)*2;
+  ctx.fillStyle=['#edced0','#cfbecf','#aac3c8'][i];ctx.fillRect(0,0,900,360);
+  ctx.fillStyle='#788979';ctx.fillRect(0,257,900,103);
+  window.GRIP=hedgehog(x,190,poses[i]);
+  window.LAYOUT=[{id:'actor and lamp',kind:'keep',x:x-110,y:90,w:i===1?280:255,h:190}];
+}
+Object.assign(window,{draw:story,FRAMES:180,FPS:30});
+// BEGIN POSE SHOT
+window.FRAMES=1;
+ctx.canvas.setAttribute('aria-label','Three lantern poses: front, three-quarter and side.');
+window.draw=()=>{
+  ctx.fillStyle='#fff7e8';ctx.fillRect(0,0,900,360);
+  window.LAYOUT=poses.map((pose,i)=>{
+    const x=130+300*i;
+    hedgehog(x,190,pose);
+    return {id:'pose '+i,kind:'keep',x:x-110,y:90,w:i===1?280:255,h:190};
+  });
+};
+// END POSE SHOT
+const slider=document.querySelector('input');
+slider.hidden=window.FRAMES===1 || new URLSearchParams(location.search).has('render');
+slider.oninput=()=>window.draw(+slider.value); window.draw(0);
+</script></html>
+```
+
+Before using the CLI require an enabled `playbook_read({"id":"craft:javascript-animation"})`. If unavailable or excluded, skip its tools and say the export is unverified; never bypass it. Follow `runtime/media.md`, set `$media` to the absolute bundled `runtime/media` directory and work on reviewed local files in a private directory. Use fresh output names each time.
+
+```sh
+kit="$media/javascript-animation/scripts"
+MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" lantern.html poses --stills 0
+```
+
+Open `poses-0000.jpg`. Count three different silhouettes and expressions, three grips and three hanging lamps, with no scenery. Compare the near and far paws. Move the actor or change the reach: the bright pane must stay directly under `window.GRIP` in the story. If it slips, attach the handle at the transformed paw before adjusting the camera. After approval **delete the entire temporary block from BEGIN POSE SHOT through END POSE SHOT**. Leave `poses` and the single `hedgehog` function. Reopen and scrub the three scenes; the exported range must now be 0–179. Check both sides of the cuts with `MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" lantern.html cuts --stills 0,59,60,119,120,179`. Frame 0 must now show one actor in the first clearing, not the sheet. Deliver the reviewed still, editable story and actual checks.
+
 ### Find what makes this character recognizable
 
 Start from the brief. Do not solicit photos up front. Only at delivery, for a real-person piece with the user present, offer an optional local photo pass for people or significant props.

@@ -72,7 +72,27 @@ function swatch(L,C,h) {
     return Math.round(255*Math.min(1,Math.max(0,c))).toString(16).padStart(2,'0');
   }).join('');
 }
+function introTokens(mode = 'locked', source = palette, plate = [.16,.02,264]) {
+  if (mode !== 'locked' && mode !== 'editable') throw Error('Choose locked or editable');
+  const [primary, accent, ground, text] = source;
+  const hue = primary[2];
+  const gap = Math.abs((accent[2] - hue + 540) % 360 - 180);
+  if (gap < 90 || accent[0] < .70 || accent[0] > .85 || accent[1] < .12 || accent[1] > .18)
+    throw Error('Check the dark-scene accent');
+  const colors = {primary, accent, text:neutral(text,hue),
+    background:mode === 'locked' ? plate : neutral(ground,hue)};
+  const tokens = {};
+  for (const [role, color] of Object.entries(colors)) {
+    const oklch = color.slice(0,3), hex = swatch(...oklch);
+    if (!hex) throw Error(`${role} outside sRGB gamut`);
+    tokens[role] = {oklch, hex};
+  }
+  if (contrast(tokens.text.hex,tokens.background.hex) < 4.5) throw Error('Low text contrast');
+  return tokens;
+}
 ```
+
+**Hand off four roles, not two competing backgrounds.** Run `console.table(introTokens())` for the supplied navy plate. Run `console.table(introTokens('editable'))` only for an approved repaint: background `#060f0f` and text `#ecf4f3` now share 190° at C 0.015 and 0.008. For a variation supply four OKLCH triples in palette order (hues 0–360°). `introTokens('locked', palette, [0.21,0.012,245])` uses a different supplied plate instead of the editable ground. The function recomputes hex, tints editable neutrals and checks the opaque text pair. It never rewrites the supplied plate. Check any opacity changes on rendered frames separately.
 
 For a nine-step ramp try `L = .16 + .1*i` and `C = .01 + .09*sin(π*i/8)` for `i=0…8`. Convert every stop; if one fails reduce C there and smooth its neighbors. For an animation sample `t = i/(N-1)` including both ends. Interpolate L and C linearly and wrap hue using the shortest signed delta, e.g. 350°→10° travels +20°. For a nearly gray endpoint borrow the chromatic endpoint's hue, not an arbitrary red. An intentional rainbow can take the longer route. Check at least the quarter points for out-of-gamut colors and contrast dips before locking the path.
 
@@ -82,7 +102,30 @@ For a nine-step ramp try `L = .16 + .1*i` and `C = .01 + .09*sin(π*i/8)` for `i
 - **Hover or focus:** register a typed color with `@property` so it can interpolate. A plain custom property jumps. Use 150–300 ms ease-out (200 ms here) for feedback; allow 400–800 ms for a theme change. The gradient's color space doesn't control the button.
 - **Hero wash:** move the gradient over 8–20 seconds per leg, `ease-in-out infinite alternate`. Fast drift looks like a screensaver and competes with the headline. Lengthen each leg or reduce travel. Give viewers a pause control and disable decorative drift for reduced motion.
 
-On a `.wash` hero with a `.action` button, use the following CSS. Have the pause control toggle `data-paused` on the hero.
+Pair this fragment with the CSS below. The button fades in **200 ms**; the hero drifts for **12 s each way**, not 12 s for the whole loop. The hero starts paused if the script never runs. The controlled `.wash-demo` pauses the existing animation under reduced motion. Removing the animation would lose both the held position and direction. Pause halfway back, toggle reduced motion on and off, then press Resume: the gradient should continue back from that same point. A plain decorative wash without a control can drop its animation altogether.
+
+```html
+<section class="wash wash-demo" aria-label="Color study" data-paused>
+  <button type="button" class="action" hidden>Pause background</button>
+</section>
+<script>
+(() => {
+  const hero = document.currentScript.previousElementSibling;
+  const button = hero.querySelector('button');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = false;
+  function update() {
+    hero.toggleAttribute('data-paused', paused || reduce.matches);
+    button.disabled = reduce.matches;
+    button.textContent = reduce.matches ? 'Motion off' : paused ? 'Resume background' : 'Pause background';
+  }
+  button.addEventListener('click', () => { paused = !paused; update(); });
+  reduce.addEventListener('change', update);
+  update();
+  button.hidden = false;
+})();
+</script>
+```
 
 ```css
 @property --ink { syntax: "<color>"; inherits: false; initial-value: #2b6cff; }
@@ -96,9 +139,14 @@ On a `.wash` hero with a `.action` button, use the following CSS. Have the pause
   background-image:linear-gradient(110deg in oklch shorter hue, #2b6cff, #ffb02e);
   background-size:180% 100%; animation:pan 12s ease-in-out infinite alternate;
 }
+.wash-demo { min-height:9rem; padding:1rem; display:grid; place-items:end start }
+.wash-demo .action:disabled { color:black; opacity:1 }
 .wash[data-paused] { animation-play-state:paused }
 @keyframes pan { from { background-position:0% 50% } to { background-position:100% 50% } }
-@media (prefers-reduced-motion:reduce) { .wash { animation:none } .action { transition:none } }
+@media (prefers-reduced-motion:reduce) { .wash:not(.wash-demo):not([data-paused]) { animation:none }
+  .wash-demo { animation-play-state:paused }
+  .action { transition:none }
+}
 ```
 
 Without registration, transition `background-color` itself instead of `--ink`. For black text, `contrast('#000000','#2b6cff')` gives 4.69:1. Sample the rendered button at 0, 100 and 200 ms; require at least 4.5:1 for ordinary text and a visible focus ring. Check the reverse change too.

@@ -16,13 +16,17 @@ Routing, answering a scenario and completing a real task are different checks. A
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
 | motion | 47/47 | 183/183 | 0 | 0 |
-| craft | 43/57 | 230/247 | 10 | 0 |
-| webmotion | 26/33 | 121/132 | 7 | 0 |
-| 100x | 75/110 | 393/449 | 31 | 1 |
-| visual | 23/31 | 109/122 | 7 | 10 |
-| **Total** | 350/414 | 1439/1536 | 55 | 14 |
+| craft | 46/57 | 233/247 | 8 | 0 |
+| webmotion | 28/33 | 123/132 | 5 | 0 |
+| 100x | 78/110 | 395/449 | 27 | 1 |
+| visual | 25/31 | 113/122 | 5 | 10 |
+| **Total** | 360/414 | 1450/1536 | 45 | 14 |
 
-**84.5% of original scenarios passed in full; 93.7% of individual assertions passed.** The 64 incomplete scenarios affect 55 aliases. Neither measure counts features replaced.
+**87.0% of original scenarios passed in full; 94.4% of individual assertions passed.** The 54 incomplete scenarios affect 45 aliases. Neither measure counts features replaced.
+
+**0.28.0:** Reassessed all 113 changed historical and 8 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.27.0 (350/414 cases, 1439/1536 assertions), 12 historical cases reached a full pass; 2 regressed. Regressions by zero-based index: hundredx-23, hundredx-55. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
+
+Full-pass gains: craft-51, craft-53, craft-55, webmotion-0, webmotion-11, hundredx-31, hundredx-32, hundredx-33, hundredx-50, hundredx-61, visual-18, visual-25. In the two regressions, the answer to `hundredx-23` did not recommend the historical launcher and the answer to `hundredx-55` omitted the requirement that finish succeed before closing the decision log. The [closing procedure](../collections/hundredx/ref-decisions.md) still requires checking both records.
 
 **0.27.0:** Reassessed all 97 changed historical and 4 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.26.0 (346/414 cases, 1427/1536 assertions), 9 historical cases reached a full pass; 5 regressed. Regressions by zero-based index: craft-51, craft-55, webmotion-0, hundredx-33, hundredx-92. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
 
@@ -50,9 +54,26 @@ Routing, answering a scenario and completing a real task are different checks. A
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
-## Where the section-only answers fell short · 0.27.0
+## Current incomplete answers · 0.28.0
 
-This index covers every incomplete historical case by zero-based position in its collection. The last column gives follow-up checks, not new grades. A miss may be an omission, an older command, or a conflict with current constraints. Consult the original assertion and its `F` position before relying on that part of a procedure.
+Use the case index in the linked collection (`s-` means the [direct supplement](direct-cases.json)). Assertion numbers start at **1**; case indices start at **0**. Check the listed assertions before relying on that step. A failed response stays failed even when a separate fixture demonstrates a working alternative.
+
+| Collection | Case → failed assertion numbers |
+| --- | --- |
+| [craft](../collections/craft/cases.json) | `2 → 3` · `6 → 1` · `9 → 5` · `10 → 4` · `23 → 1,2,3` · `30 → 2` · `31 → 2` · `32 → 4` · `40 → 1,4` · `49 → 4` · `52 → 4` |
+| [webmotion](../collections/webmotion/cases.json) | `2 → 2,4` · `6 → 1,3,4` · `15 → 1` · `17 → 2` · `22 → 3,4` |
+| [hundredx](../collections/hundredx/cases.json) | `2 → 3` · `6 → 4` · `7 → 4` · `11 → 2,5` · `17 → 2` · `23 → 1` · `24 → 4` · `38 → 1,4` · `39 → 2,3,4` · `40 → 5` · `47 → 3` · `51 → 2,3,4` · `52 → 4` · `55 → 4` · `66 → 3` · `69 → 5` · `74 → 2,3` · `75 → 3` · `76 → 1,2` · `79 → 1,2,4` · `83 → 1` · `86 → 2,3` · `88 → 3` · `90 → 1,3` · `92 → 3` · `93 → 1,3,4` · `95 → 1,3,4` · `96 → 1,2,3` · `100 → 3,4` · `101 → 2,3` · `102 → 2,4` · `106 → 5,6` |
+| [visual](../collections/visual/cases.json) | `2 → 1,2` · `7 → 3` · `20 → 3` · `27 → 1,2` · `28 → 3` · `30 → 1,3` |
+
+**How to reproduce the separate behavior checks** (from the installed plugin root):
+
+- **Build:** `python3 -B -m unittest discover -s runtime -p 'test_*evidence.py'` includes the run, recovery and proof fixtures. Run `test_authorized_handoff.py` separately for a complete synthetic pilot, replay refusal, one-session binding and inert transfer. No job was sent to a live reviewer.
+- **Media and browser:** [source audit](media-source-audit.md) records the Chrome and encoder controls. Run `node --test tests/*-evidence.test.js` with the approved local browser fixture. Do not infer SDK, native editor or hardware behavior from the doubles.
+- **Visual:** `test_visual_evidence.py` checks source status, revisions, presentation shapes, actual HTML fallback and frame cues. Native presentation playback was not tested. Optional prerequisites and skipped checks are not passes.
+
+## Historical shortfalls · 0.27.0 (before this release)
+
+This older index describes the previous release, not the current masks. The last column gives follow-up checks, not new grades. A miss may be an omission, an older command, or a conflict with current constraints. Consult the original assertion and its `F` position before relying on that part of a procedure.
 
 | Collection | Case indices | What to check |
 | --- | --- | --- |
@@ -69,7 +90,7 @@ This index covers every incomplete historical case by zero-based position in its
 | visual | 2, 18, 20, 25, 27 | Require the actual source, citations, carried decisions, storyboard and saveable deck. Do not invent unavailable facts or claim a native export from an HTML file. |
 | visual | 7, 28, 30 | Check the renderer clock, HTML fallback and delivered files. Do not require the original installation. |
 
-## Media documentation comparison · 0.27.0
+## Media documentation comparison · 0.28.0
 
 The [paired ledger](media-comparison.json) covers 84 existing requests across 29 primary procedures and six related entries. Each row uses the zero-based family case index; values are `[original, bundled]`. For each primary procedure a separate read-only judge received its requests, the pinned upstream guide and Markdown references, and the bundled guide sections, scoped handbook and kit file list. Packet order was randomized, not fully anonymous. Provider setup and external links were filtered. No commands, scripts or host applications were run by the judge. A `full` rating requires concrete professional steps, constraints and failure handling, not a plan to build a tool. The packet ID hashes the instructions, source, guide and requests before filtering. Unchanged packets retain their judgments. `bundled` fingerprints the bundled text packet and prompts, verified locally alongside all six full revision IDs. Original packet hashes require the pinned source material and grading prompt, which are not shipped. The hashes do not attest to runtime behavior.
 
@@ -79,23 +100,27 @@ This compares documentation, not generated outputs, and is not a blind holdout. 
 | --- | ---: | ---: | ---: |
 | freelance-motion | 4/10 | 10/10 | 10/10 |
 | generative-illustration | 0/3 | 3/3 | 0/3 |
-| javascript-animation | 6/12 | 11/12 | 7/12 |
-| motion-design | 17/36 | 36/36 | 30/36 |
-| web-animation | 7/17 | 17/17 | 12/17 |
+| javascript-animation | 5/12 | 12/12 | 10/12 |
+| motion-design | 15/36 | 36/36 | 30/36 |
+| web-animation | 6/17 | 17/17 | 14/17 |
 | webgl-animation | 2/6 | 6/6 | 4/6 |
 
-**Read the remaining gaps alongside the execution evidence.** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. See the [whole-source audit](media-source-audit.md) for separate operational evidence. No original is automatically cleared by this comparison.
+**Earlier execution evidence (0.27.0).** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. See the [whole-source audit](media-source-audit.md) for separate operational evidence. No original is automatically cleared by this comparison.
 
-## Build and visual documentation comparison · 0.27.0
+## Build and visual documentation comparison · 0.28.0
+
+Across both comparisons the bundled guides received full ratings on **235/236** requests and the pinned originals on **137/236**. We reassessed 13 media, 26 build and four visual packets and carried forward 42 unchanged packets. A new comparison judges **both** sides again, so even the rating of an unchanged original can move. This is not a measure of installed feature parity.
 
 The [guide comparison](guide-comparison.json) uses 48 pinned build Markdown files and 23 pinned visual Markdown files. The 56 comparisons cover entire delivered guide files rather than only one retrieved heading. Each uses its credited sources, with the related MCP and presentation READMEs included for the two applicable visual guides. The 152 requests include 11 from the direct supplement (`s-`); they are not 152 additional trials. Results are `[original, bundled]` with the same randomized ordering and limitations as the media documentation comparison. Revision, blob IDs and packet fingerprints identify each comparison. Source files shared across comparisons are counted once in the 71-file inventory. These results do not test upstream executables, reviewer hosts, editor integrations or live accounts.
 
 | Guides | Original full | Bundled full | Lower rating for bundle | Incomplete in bundle |
 | --- | ---: | ---: | --- | --- |
-| hundredx | 88/111 | 107/111 | hundredx-19, hundredx-74, hundredx-100 | hundredx-19, hundredx-23, hundredx-74, hundredx-100 |
-| visual | 20/41 | 41/41 | None | None |
+| hundredx | 88/111 | 110/111 | hundredx-23 | hundredx-23 |
+| visual | 17/41 | 41/41 | None | None |
 
-The local tools check explicit evidence. A refused live prompt can be carried as inert quoted data only after review. The toolkit checks judge identities, selects local preferences and prepares comparison jobs. It does not launch a host judge, change global reviewer overrides or start comparison arms. These differences matter even when the local checks pass. Inspect these boundaries before substituting for an installed workflow. No source was retired on the strength of a documentation rating.
+**Remaining paired gap: hundredx-23.** The local client can send an approved job to a connected host. It cannot start a live Cursor judge on its own. Real socket-pair tests cover a single session and all 14 pilot jobs with a synthetic peer; they do not verify an SDK endpoint.
+
+The local tools check explicit evidence. A refused live prompt can be carried as inert quoted data only after review. The CLI checks identities and prepares jobs. A trusted operator can now use the [Python bridge](../toolkit/hundredx/COMPAT.md#operator-only-python-bridge) to hand off one approved task to a connected host. The bridge does not supply a provider client, authenticate remote results or edit global overrides. These differences matter even when the local checks pass. Inspect these boundaries before substituting for an installed workflow. No source was retired on the strength of a documentation rating.
 
 ## Command and agent comparison
 
