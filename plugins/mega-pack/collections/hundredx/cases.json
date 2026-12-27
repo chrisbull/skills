@@ -1065,5 +1065,28 @@
       "Says to paste the text after the skill name in the other chat, with `--where` naming that chat's folder and `--with-brief` adding the owner's words.",
       "Says the stderr listing names any word in the text that would turn on a mode in that chat, such as overnight or 3 versions."
     ]
+  },
+  {
+    "source": "100x-ref-feature",
+    "prompt": "The owner writes: 'Add a CSV download button to the invoices page, so I can take a month of invoices to my accountant.' The project is an existing invoicing app with a verify/ledger.tsv. Step by step, what do you do for this feature?",
+    "assertions": [
+      "Reads the owner's rules and finds the most similar existing feature, such as the PDF export, and uses its files and names as the pattern.",
+      "Sends at most five lines before building: what will be built, what done looks like, what is left out, and what is assumed.",
+      "Builds the thinnest end-to-end version first, then handles the empty, wrong-input, slow, failed and long-name states.",
+      "Runs the ledger rules: verify cover on the changed files, verify run, and verify sync.",
+      "Uses the feature the way its user will, with 100x proof try --run and a --shot of the button, then runs the judge and proof done.",
+      "Falls back to ~/.100x/bin/100x if 100x is not on PATH, and reports no receipt if neither exists."
+    ]
+  },
+  {
+    "source": "100x-ref-principles",
+    "prompt": "A build has failed the same way after two fixes, and the owner is away. Which working principles apply, and what do you do next?",
+    "assertions": [
+      "Applies fix root causes: traces the symptom to the first place the system went wrong, instead of adding a guard.",
+      "Applies never block on a human who is away: takes the most reasonable reading, logs it and carries on.",
+      "Applies explain the number and prove it works: runs the real artifact and reads the actual value rather than trusting a compile.",
+      "Applies make operations idempotent: a command run again after a crash converges to the same state.",
+      "Applies sequence verifiable units: small committed steps that each end in a checkable state."
+    ]
   }
 ]
