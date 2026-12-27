@@ -60,6 +60,9 @@ OWN_CASES = [
     ('production-scheduling', 'improve job sequencing and line balancing for our plant'),
     ('project-flow-ops', 'triage the GitHub issues and link them to Linear'),
     ('recursive-decision-ledger', 'run recursive prompting with an append-only decision ledger'),
+    ('create-rule', 'create a rule for our coding standards'),
+    ('baoyu-infographic', 'make an infographic of our quarterly numbers'),
+    ('email-inbox-triage', 'triage my inbox and draft replies'),
 ]
 
 

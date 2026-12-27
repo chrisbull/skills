@@ -1,0 +1,3 @@
+interface:
+  display_name: "Create Rule"
+  short_description: "Write persistent AI rules for Cursor and AGENTS.md"

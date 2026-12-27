@@ -1,0 +1,3 @@
+interface:
+  display_name: "Email Inbox Triage"
+  short_description: "Prioritise email threads and draft replies safely"

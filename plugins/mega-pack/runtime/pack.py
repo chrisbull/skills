@@ -434,6 +434,9 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'production-scheduling': 'production scheduling|job sequencing|line balancing|changeover|bottleneck resolution|schedule (?:the |our )?production',
     'project-flow-ops': 'project flow ops?|github and linear|backlog control|triage (?:the |my |our )?(?:github )?(?:issues|pull requests)',
     'recursive-decision-ledger': 'recursive decision ledger|prime gauss|recursive prompting|decision ledger',
+    'create-rule': 'create (?:a |an |the )?(?:cursor )?rules?|cursor rules?|rule\\.md|agents\\.md rules?',
+    'baoyu-infographic': 'infographics?',
+    'email-inbox-triage': 'triage (?:my |the |an |this )?(?:email |e-mail )?inbox|inbox triage|draft (?:email )?replies|prioriti[sz]e (?:my |the )?(?:email|inbox|threads)',
 }.items()}
 
 

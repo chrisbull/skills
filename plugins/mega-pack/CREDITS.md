@@ -171,3 +171,65 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `skills/production-scheduling/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/production-scheduling/SKILL.md | No |
 | `skills/project-flow-ops/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/project-flow-ops/SKILL.md | No |
 | `skills/recursive-decision-ledger/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/recursive-decision-ledger/SKILL.md | No |
+
+## Added in 0.17.0: Cursor and Hermes skills
+
+`create-rule` has no upstream repository. It is pinned to `019ffef`, a copy in StarksJohn/CursorUserDir that is byte-identical to the installed Cursor skill, and no licence was found. The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills v1.56.1 (MIT); they keep the Hermes edits, so the pin is the Hermes commit.
+
+| Repository | Commit | Licence |
+| --- | --- | --- |
+| [StarksJohn/CursorUserDir](https://github.com/StarksJohn/CursorUserDir) | `019ffef` | none found |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | `0a208b6` | [MIT](licenses/hermes-agent-MIT.txt) |
+| [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | `5eea878` | [MIT](licenses/hermes-agent-MIT.txt) |
+
+| File | From | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/create-rule/SKILL.md` | StarksJohn/CursorUserDir@019ffef | skills-cursor/create-rule/SKILL.md | No |
+| `skills/baoyu-infographic/PORT_NOTES.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/PORT_NOTES.md | No |
+| `skills/baoyu-infographic/SKILL.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/SKILL.md | No |
+| `skills/baoyu-infographic/references/analysis-framework.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/analysis-framework.md | No |
+| `skills/baoyu-infographic/references/base-prompt.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/base-prompt.md | No |
+| `skills/baoyu-infographic/references/layouts/bento-grid.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/bento-grid.md | No |
+| `skills/baoyu-infographic/references/layouts/binary-comparison.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/binary-comparison.md | No |
+| `skills/baoyu-infographic/references/layouts/bridge.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/bridge.md | No |
+| `skills/baoyu-infographic/references/layouts/circular-flow.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/circular-flow.md | No |
+| `skills/baoyu-infographic/references/layouts/comic-strip.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/comic-strip.md | No |
+| `skills/baoyu-infographic/references/layouts/comparison-matrix.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/comparison-matrix.md | No |
+| `skills/baoyu-infographic/references/layouts/dashboard.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/dashboard.md | No |
+| `skills/baoyu-infographic/references/layouts/dense-modules.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/dense-modules.md | No |
+| `skills/baoyu-infographic/references/layouts/funnel.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/funnel.md | No |
+| `skills/baoyu-infographic/references/layouts/hierarchical-layers.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/hierarchical-layers.md | No |
+| `skills/baoyu-infographic/references/layouts/hub-spoke.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/hub-spoke.md | No |
+| `skills/baoyu-infographic/references/layouts/iceberg.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/iceberg.md | No |
+| `skills/baoyu-infographic/references/layouts/isometric-map.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/isometric-map.md | No |
+| `skills/baoyu-infographic/references/layouts/jigsaw.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/jigsaw.md | No |
+| `skills/baoyu-infographic/references/layouts/linear-progression.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/linear-progression.md | No |
+| `skills/baoyu-infographic/references/layouts/periodic-table.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/periodic-table.md | No |
+| `skills/baoyu-infographic/references/layouts/story-mountain.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/story-mountain.md | No |
+| `skills/baoyu-infographic/references/layouts/structural-breakdown.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/structural-breakdown.md | No |
+| `skills/baoyu-infographic/references/layouts/tree-branching.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/tree-branching.md | No |
+| `skills/baoyu-infographic/references/layouts/venn-diagram.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/venn-diagram.md | No |
+| `skills/baoyu-infographic/references/layouts/winding-roadmap.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/layouts/winding-roadmap.md | No |
+| `skills/baoyu-infographic/references/structured-content-template.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/structured-content-template.md | No |
+| `skills/baoyu-infographic/references/styles/aged-academia.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/aged-academia.md | No |
+| `skills/baoyu-infographic/references/styles/bold-graphic.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/bold-graphic.md | No |
+| `skills/baoyu-infographic/references/styles/chalkboard.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/chalkboard.md | No |
+| `skills/baoyu-infographic/references/styles/claymation.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/claymation.md | No |
+| `skills/baoyu-infographic/references/styles/corporate-memphis.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/corporate-memphis.md | No |
+| `skills/baoyu-infographic/references/styles/craft-handmade.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/craft-handmade.md | No |
+| `skills/baoyu-infographic/references/styles/cyberpunk-neon.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/cyberpunk-neon.md | No |
+| `skills/baoyu-infographic/references/styles/hand-drawn-edu.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/hand-drawn-edu.md | No |
+| `skills/baoyu-infographic/references/styles/ikea-manual.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/ikea-manual.md | No |
+| `skills/baoyu-infographic/references/styles/kawaii.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/kawaii.md | No |
+| `skills/baoyu-infographic/references/styles/knolling.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/knolling.md | No |
+| `skills/baoyu-infographic/references/styles/lego-brick.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/lego-brick.md | No |
+| `skills/baoyu-infographic/references/styles/morandi-journal.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/morandi-journal.md | No |
+| `skills/baoyu-infographic/references/styles/origami.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/origami.md | No |
+| `skills/baoyu-infographic/references/styles/pixel-art.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/pixel-art.md | No |
+| `skills/baoyu-infographic/references/styles/pop-laboratory.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/pop-laboratory.md | No |
+| `skills/baoyu-infographic/references/styles/retro-pop-grid.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/retro-pop-grid.md | No |
+| `skills/baoyu-infographic/references/styles/storybook-watercolor.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/storybook-watercolor.md | No |
+| `skills/baoyu-infographic/references/styles/subway-map.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/subway-map.md | No |
+| `skills/baoyu-infographic/references/styles/technical-schematic.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/technical-schematic.md | No |
+| `skills/baoyu-infographic/references/styles/ui-wireframe.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/ui-wireframe.md | No |
+| `skills/email-inbox-triage/SKILL.md` | NousResearch/hermes-agent@0a208b6 | skills/email/email-inbox-triage/SKILL.md | No |

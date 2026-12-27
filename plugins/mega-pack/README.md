@@ -194,6 +194,9 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+- [create-rule](skills/create-rule/SKILL.md) — Write persistent AI rules for Cursor and AGENTS.md.
+- [baoyu-infographic](skills/baoyu-infographic/SKILL.md) — Infographics in 21 layouts and 21 styles.
+- [email-inbox-triage](skills/email-inbox-triage/SKILL.md) — Prioritise email threads and draft replies safely.
 - [git-workflow](skills/git-workflow/SKILL.md) — Branching, commit conventions, merge vs rebase and clean history.
 - [brownfield-retrospective](skills/brownfield-retrospective/SKILL.md) — Audit an existing project slice and fix its gaps forward.
 - [rules-distill](skills/rules-distill/SKILL.md) — Distill principles that recur across skills into rule files.
