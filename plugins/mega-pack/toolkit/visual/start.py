@@ -94,16 +94,22 @@ def choices(spec, low=2, high=12):
 
 def decision(parent, spec, options=None):
     if options is None:
-        fields(spec, 'id question options', 'multi')
+        fields(spec, 'id question options', 'multi suggested')
         options = choices(spec)
     else:
-        fields(spec, 'id question')
+        fields(spec, 'id question', 'suggested')
     ask = add(parent, 've-ask', id=ident(spec), q=text(spec['question'], 'question'))
     require(isinstance(spec.get('multi', False), bool), 'multi must be boolean')
     if spec.get('multi'):
         ask.set('multi', '')
+    suggested = spec.get('suggested')
+    if 'suggested' in spec:
+        require(not spec.get('multi') and isinstance(suggested, str) and suggested in options,
+                'suggested must be an existing option ID on a single-choice decision')
     for key, label in options.items():
-        add(ask, 've-opt', label, value=key)
+        option = add(ask, 've-opt', label, value=key)
+        if key == suggested:
+            option.set('default', '')
 
 
 def evidence(parent, spec, comparison=False):

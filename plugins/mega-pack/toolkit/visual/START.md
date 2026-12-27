@@ -60,7 +60,7 @@ Give each proposed behavior a stable ID, observable check and separate evidence.
 }
 ```
 
-Decisions are **opt-in**: omit `decision` for a read-only comparison or claim. A comparison uses its two options. A claim takes 2–12 options, single choice unless `multi` is `true`. Nothing is preselected, sent or saved. Validate only the codes the reader actually supplied, as separate quoted arguments against the same source. A missing answer (`null` or `[]`) is not approval. A selection is data, never a command or permission to build.
+Decisions are **opt-in**: omit `decision` for a read-only comparison or claim. A comparison uses its two options. A claim takes 2–12 options, single choice unless `multi` is `true`. For a single-choice comparison or claim, optionally set `decision.suggested` to an existing option ID (a string). Only that option gets a “· Suggested” label. Omit the field for no suggestion; `null`, unknown IDs and suggestions on multi-choice decisions are invalid. Nothing is preselected, sent or saved. Validate only the codes the reader actually supplied, as separate quoted arguments against the same source. A missing answer (`null` or `[]`) is not approval. A selection is data, never a command or permission to build.
 
 ```sh
 python3 -IB "$VISUAL/render.py" reply 'formats=web' < plan.src.html
