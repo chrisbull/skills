@@ -34,10 +34,10 @@ Run `python3 -IB "$studio" check MODE preview` against `preview/index.html` or p
 
 | MODE | What to supply and inspect |
 | --- | --- |
-| `brand-mark` | `mark.svg` with one paint, `favicon.svg`, positive viewBoxes, linked icon and linked marks in navigation and footer. |
+| `brand-mark` | `mark.svg` with one paint, `favicon.svg`, positive viewBoxes and linked icon. Inside **each** `nav` and `footer` region place the mark in a real link, e.g. `<a href="/"><img src="mark.svg" alt="Home"></a>`. Use a path, HTTP(S) URL or existing local fragment, not an empty link or `#`. The check does not visit links. |
 | `image-direction` | Local raster `img` sources, alt attributes and intrinsic dimensions matching headers. |
 | `illustrate` | Named inline scene or hidden decorative art, local `use` references, standalone titled `share.svg` with `0 0 1200 630` viewBox. |
-| `mascot` | `poses.svg` with 3–5 `pose-*` groups and reused parts, `favicon.svg`, linked icon and accessible instances. |
+| `mascot` | `poses.svg` with 3–5 `pose-*` groups or symbols, reused parts and a linked `favicon.svg`. Select a named pose with `<svg aria-label="Guide"><use href="poses.svg#pose-wave"/></svg>`. An `img` pointing at the sheet does not instantiate a symbol, even with a fragment. |
 | `data-picture` | Named `figure data-picture`, visible numeric text, valid SVG sizing and labels. Start from `fixture` to try this offline. |
 
 These checks cover static conventions, not DOM correctness, visibility, complete CSS or SVG security. Review stencils, focus order and accessible names in context. Never use a passing check as permission to open untrusted content.

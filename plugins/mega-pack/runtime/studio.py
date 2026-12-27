@@ -99,6 +99,8 @@ class Markup(HTMLParser):
                 self.errors.append('duplicate ID: ' + a['id'])
             self.ids.add(a['id'])
         item = {'tag': tag, 'attrs': a, 'parents': tuple(n['tag'] for n in self.stack), 'text': [], 'labels': set()}
+        if tag in ('img', 'use'):
+            item['anchor'] = next((n for n in reversed(self.stack) if n['tag'] == 'a'), None)
         self.nodes.append(item)
         if tag not in 'area base br col embed hr img input link meta param source track wbr path use rect circle line polyline polygon ellipse stop image'.split():
             self.stack.append(item)
@@ -161,6 +163,7 @@ def inspect(args):
             issues.append(message)
 
     html = load(page)
+    pose_ids = set()
     for file in {'brand-mark': ['mark.svg', 'favicon.svg'], 'mascot': ['poses.svg', 'favicon.svg'],
                  'illustrate': ['share.svg']}.get(mode, []):
         svg = load(local(root, file, ('.svg',)))
@@ -179,22 +182,24 @@ def inspect(args):
             inks.update(re.findall(r'(?:fill|stroke)\s*:\s*([^;}"\']+)', svg.raw.lower()))
             expect(len(inks - {'none', 'transparent'}) <= 1, 'mark.svg needs a single paint')
         if file == 'poses.svg':
-            count = sum(n['attrs'].get('id', '').startswith('pose-') for n in svg.find('g', 'symbol'))
-            expect(3 <= count <= 5 and svg.find('use'), 'use 3–5 pose-* groups with shared parts')
+            pose_ids = {n['attrs']['id'] for n in svg.find('g', 'symbol')
+                        if re.fullmatch(r'pose-\S+', n['attrs'].get('id', ''))}
+            expect(3 <= len(pose_ids) <= 5 and svg.find('use'), 'use 3–5 pose-* groups with shared parts')
 
     if mode in ('mascot', 'brand-mark'):
         expect(any('icon' in n['attrs'].get('rel', '').lower().split() and n['attrs'].get('href') in ('favicon.svg', './favicon.svg')
                    and 'head' in n['parents'] for n in html.find('link')), 'link favicon.svg in the head')
     def instances(file):
-        svg = docs[root / file]
-        ids = svg.ids if file == 'mark.svg' else {n['attrs'].get('id') for n in svg.find('g', 'symbol')
-                                                 if n['attrs'].get('id', '').startswith('pose-')}
+        ids = docs[root / file].ids if file == 'mark.svg' else pose_ids
         for node in html.find('img', 'use'):
             parents = node['parents']
             if any(tag in parents for tag in ('defs', 'symbol', 'template')):
                 continue
             attrs = node['attrs']
             if node['tag'] == 'img':
+                # An image, even with a fragment, does not instantiate a sprite symbol.
+                if file == 'poses.svg':
+                    continue
                 src = attrs.get('src', '')
             elif 'svg' in parents:
                 src = attrs.get('href', attrs.get('xlink:href', ''))
@@ -204,12 +209,26 @@ def inspect(args):
             if target in (file, './' + file) and (ref in ids or (node['tag'] == 'img' and not fragment)):
                 yield node
 
+    def linked_in(anchor, region):
+        if not anchor or region not in anchor['parents']:
+            return False
+        href = anchor['attrs'].get('href', '').strip()
+        if not href or re.search(r'[\x00-\x20\x7f\\]', href) or href.startswith('//'):
+            return False
+        if href.startswith('#'):
+            return len(href) > 1 and unquote(href[1:]) in html.ids
+        try:
+            url = urlsplit(href)
+            return not url.scheme or (url.scheme in ('http', 'https') and bool(url.hostname))
+        except ValueError:
+            return False
+
     if mode == 'brand-mark':
         marks = list(instances('mark.svg'))
         for region in ('nav', 'footer'):
-            expect(any('a' in n['parents'] and region in n['parents'] for n in marks), 'missing linked mark in ' + region)
+            expect(any(linked_in(n['anchor'], region) for n in marks), 'missing linked mark in ' + region)
     if mode == 'mascot':
-        expect(any(instances('poses.svg')), 'missing mascot instance from poses.svg')
+        expect(any(instances('poses.svg')), 'missing mascot instance: use a named poses.svg#pose-* reference')
     if mode == 'illustrate':
         expect(any('body' in n['parents'] for n in html.find('svg', 'img', 'canvas')), 'show a scene in the body')
     if mode == 'data-picture':

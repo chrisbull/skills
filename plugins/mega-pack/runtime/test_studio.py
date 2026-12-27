@@ -125,6 +125,37 @@ class Studio(unittest.TestCase):
                                          for tag in ('nav', 'footer')))
                 self.assertIn(region, self.run_tool('check', 'brand-mark', '.', ok=False))
 
+    def test_mark_needs_a_link_inside_each_region(self):
+        for name in ('mark.svg', 'favicon.svg'):
+            (self.project / name).write_text('<svg viewBox="0 0 16 16"><path/></svg>')
+        head = '<head><link rel="icon" href="favicon.svg"></head>'
+        mark = '<img src="mark.svg" alt="Brand">'
+        home = f'<a href="index.html">{mark}</a>'
+        self.page(f'{head}<nav>{home}</nav><footer><a href="https://example.org/">{mark}</a></footer>')
+        self.run_tool('check', 'brand-mark', '.')
+        for region in ('nav', 'footer'):
+            other = 'footer' if region == 'nav' else 'nav'
+            for attrs in ('', 'href=""', 'href="  "', 'href="#"', 'href="javascript:void(0)"'):
+                with self.subTest(region=region, attrs=attrs):
+                    self.page(f'{head}<{other}>{home}</{other}><{region}><a {attrs}>{mark}</a></{region}>')
+                    self.assertIn(region, self.run_tool('check', 'brand-mark', '.', ok=False))
+        self.page(f'{head}<a href="/"><nav>{mark}</nav></a><footer>{home}</footer>')
+        self.assertIn('nav', self.run_tool('check', 'brand-mark', '.', ok=False))
+
+    def test_mascot_must_select_a_named_pose(self):
+        (self.project / 'favicon.svg').write_text('<svg viewBox="0 0 16 16"><path/></svg>')
+        poses = ''.join(f'<symbol id="pose-{i}"><use href="#face"/></symbol>' for i in range(3))
+        (self.project / 'poses.svg').write_text(f'<svg viewBox="0 0 16 16"><defs><path id="face"/><symbol id="pose-"/>{poses}</defs></svg>')
+        head = '<head><link rel="icon" href="favicon.svg"></head>'
+        self.page(head + '<svg aria-label="Guide"><use href="./poses.svg#pose-0"/></svg>')
+        self.run_tool('check', 'mascot', '.')
+        for instance in ('<img src="poses.svg" alt="Guide">', '<img src="poses.svg#pose-1" alt="Guide">',
+                         '<svg aria-label="Guide"><use href="poses.svg#pose-"/></svg>',
+                         '<svg aria-label="Guide"><use href="poses.svg#face"/></svg>'):
+            with self.subTest(instance=instance):
+                self.page(head + instance)
+                self.assertIn('mascot', self.run_tool('check', 'mascot', '.', ok=False))
+
     def test_transitive_parts_use_their_document_directory(self):
         self.page('<meta name="viewport"><h1>Page</h1><svg aria-label="Icon"><use href="art/parts.svg#icon"/></svg>')
         art = self.project / 'art'
