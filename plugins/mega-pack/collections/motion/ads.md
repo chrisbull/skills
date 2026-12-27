@@ -32,9 +32,9 @@ Keep a column of 5–10 hook strings. Render one ad per hook against the same bo
 
 **Make every tested field a prop**
 
-Hardcode nothing a marketer might test. The composition reads a single variant object (hook, benefit, proof, CTA, background, accent) and never edits its own component. Make every animated value a pure function of the current frame number. Do not use CSS transitions, library timers, `Date.now()` or `Math.random()`: they desynchronise the renderer, so each frame must come out the same on every render.
+Register `AdTemplate` as a Remotion `<Composition>` with a Zod `schema` and valid `defaultProps`. Pass every testable field in one `variant` prop (product, hook, offer, benefit, proof, CTA, background, accent); hardcode none. Reuse one theme for the brand. A separate `aspect` prop selects the layout and pixel dimensions via `calculateMetadata`. Derive every motion value from `useCurrentFrame()`; never use CSS transitions, library timers, `Date.now()` or `Math.random()`.
 
-Build the matrix from a CSV, one row per variant and one MP4 per row. Validate each row against the template's schema before rendering, so a bad row fails loudly. Build tests one variable at a time:
+Use or write a converter: `node csv-to-props.js variants.csv props`. Parse quoted CSV, reject unsafe or duplicate IDs and validate each row with the schema before exporting. Write one props file per row and aspect as `props/<id>-<aspect>.json` containing `{variant, aspect}`. Stop on invalid data and identify the row. Build tests one variable at a time:
 
 - Hook test: 5 hooks × 1 body = 5 ads.
 - CTA test: the winning hook × 3 CTAs = 3 ads.
@@ -50,14 +50,14 @@ Place the hook, product and CTA inside the 1:1 centre square so they survive eve
 | 1:1 | Feed, broad reach | 1080×1080 | the centre square survives every crop |
 | 16:9 | YouTube, in-stream | 1920×1080 | centre 90% |
 
-Keep critical content out of the bottom third of 9:16, where platforms stack captions, the CTA button and the username.
+Use H.264 MP4. Aim for 6–15 s on Meta Feed, 8–15 s on Meta Reels/Stories and 15–30 s for TikTok In-Feed or YouTube in-stream. Compress the middle beats for short cuts. Keep all critical content above the bottom third in portrait; also reserve the rightmost 140 px on TikTok for controls. Check the current placement limits and overlay preview before delivery.
 
 **Verify before you batch**
 
-1. Render stills with the real row's props, not the defaults: one near the hook (about frame 12, so the hook is readable in under 2 s), one mid-ad for the benefit or proof, and one on the CTA hold.
+1. Use `npx remotion still AdTemplate out/hook.png --frame=12 --props=props/v1-9x16.json` with a real row. Repeat with distinct filenames at the benefit or proof and the CTA hold. Tile the three frames with `scripts/contact-sheet.sh out/sheet.png out/hook.png out/mid.png out/cta.png` if the upstream helpers are present, otherwise compare them side by side.
 2. Inspect each still for fidelity: hook, offer, proof and CTA text exact; background and accent colours right. Then inspect for artifacts: text overflow, off-canvas elements, CTA inside the 9:16 bottom third, a missing font, or a row bound to the wrong field.
-3. Render one representative variant in 9:16, 4:5 and 1:1 as stills. A layout bug repeats across every row and aspect, so fix it once here.
-4. Only then batch-render every row × aspect and encode the MP4s. Check that each MP4 plays.
+3. Repeat the stills for this row in 4:5, 1:1 and any requested 16:9. Fix defects across all layouts before starting the batch.
+4. Loop over this batch's props in a clean output directory: `for f in props/*.json; do npx remotion render AdTemplate "out/$(basename "$f" .json).mp4" --props="$f" || exit 1; done`. Play each file and verify its dimensions and fps against the target, e.g. `scripts/probe-mp4.sh out/v1-9x16.mp4 1080x1920 30` if available, or use `ffprobe`.
 
 **Done means**
 
@@ -66,7 +66,7 @@ Keep critical content out of the bottom third of 9:16, where platforms stack cap
 - Every animated value is a function of the frame number. Nothing testable is hardcoded.
 - One template renders the whole CSV, and the brand is locked by one theme object.
 - Each variant exists as 9:16, 4:5 and 1:1 (and 16:9 if needed), with key content in the centre square.
-- The MP4s play, and the README demo GIF (optional) matches the shipped row.
+- Hand over the MP4s, editable project (including the converter) and CSV. Optional README preview: `npx remotion render AdTemplate out/demo.gif --codec=gif --props=props/v1-9x16.json`.
 
 ## Animate a customer quote as social proof
 

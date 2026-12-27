@@ -99,22 +99,47 @@ Sort every animation into one of three tiers:
 Gate CSS like this:
 
 1. Write motion as the default, then override it under the query.
-2. Add a safety net under the query: `animation-duration: 0.01ms`, `animation-iteration-count: 1`, `transition-duration: 0.01ms`, `scroll-behavior: auto`. Use 0.01ms, not 0s. At 0s, code waiting on `transitionend` or `animationend` never fires.
-3. Layer deliberate overrides on top so Tier 3 survives. The global reset alone removes too much.
+2. Add a safety net under the query for `*, *::before, *::after`: `animation-duration: 0.01ms`, `animation-iteration-count: 1`, `transition-duration: 0.01ms`, `scroll-behavior: auto`. Prefer a tiny nonzero duration to `0s` to avoid breaking code awaiting `transitionend` or `animationend`.
+3. Layer targeted rules above the reset: remove Tier 1 transforms, restore a short opacity transition for Tier 2 and retain Tier 3 cues. Check computed styles; an `!important` reset can defeat ordinary exceptions.
 4. For elaborate effects, prefer the opt-in query `(prefers-reduced-motion: no-preference)`.
 
 Gate JavaScript-driven motion in code. CSS cannot reach GSAP timelines, Framer Motion, Lenis, canvas or WebGL.
 
 - Read the query with `matchMedia`, and subscribe to its `change` event. Users flip the OS setting while a page is open, and a page without the listener keeps its old state.
-- In GSAP, use `gsap.matchMedia()` with separate `motionOK` and `motionReduce` conditions.
-- Do not create Lenis at all when the query matches.
-- In React, start the state as `false` on the server, then sync it in `useEffect`, so hydration does not mismatch.
+- With `const mm = gsap.matchMedia()`, register `mm.add({full: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)'}, callback)`. In the callback choose a 150 ms opacity fade instead of travel when `context.conditions.reduce` is true. Call `mm.revert()` on teardown.
+- Do not create Lenis in reduced mode. On a live change, destroy any existing instance and cancel nonessential canvas or WebGL loops; draw the settled state.
+- For React SSR, use `false` on the server and first client render, then sync after hydration. With React's `useState` and `useEffect` imported:
 
-Auto-playing motion that runs longer than five seconds needs a pause or stop control even when reduced motion is off (WCAG 2.2.2, Level A). Carousels and marquees fail this regardless of the query.
+```js
+function useReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduce(preference.matches);
+    preference.addEventListener('change', sync);
+    sync();
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+  return reduce;
+}
+```
 
-Check both paths. Screenshot each one mid-animation, emulating the preference (for example, Playwright's `--reduced-motion=reduce`). Tier 1 must be gone, Tier 2 must be a short fade, and Tier 3 must still run. This covers WCAG 2.3.3 (AAA) and technique C39.
+For Framer Motion, use `const reduce = useReducedMotion()` to choose `initial` (opacity 0 alone if reduced, otherwise opacity 0 and y 24) and `transition` (duration 0.15 or 0.45 s, ease out). Animate to opacity 1 and y 0. Keep the server view static until preference sync to avoid a first-paint slide.
 
-Done when both paths look deliberate and nothing teleports.
+**Check the controls separately.** Users must be able to disable nonessential motion triggered by interactions such as scroll or hover (WCAG 2.3.3, AAA; CSS technique C39 uses the preference query). Give autoplay lasting over five seconds a visible pause or stop control regardless of preference (WCAG 2.2.2, A), including carousels and marquees.
+
+**Prove both paths.** Deliver a demo as one directly openable HTML file with inline markup, CSS and JS for full motion and the tiered overrides. Check the console and any CDN loads. Make `?reduce=1` force the reduced JS branch in addition to the OS signal. For `?t=N`, pause the selected timeline and seek to N seconds, including zero; pause CSS animations at the same instant. Set `window.__ready = true` after drawing.
+
+Capture both paths at the same mid-animation instant, early enough to see the short fade:
+
+```sh
+npx playwright screenshot --wait-for-timeout=500 "file://$PWD/demo.html?t=0.08" normal.png
+npx playwright screenshot --reduced-motion=reduce --wait-for-timeout=500 "file://$PWD/demo.html?t=0.08&reduce=1" reduced.png
+```
+
+If the CLI lacks that flag, use Playwright `page.emulateMedia({reducedMotion: 'reduce'})` before navigation; the URL alone cannot change the CSS query. With the upstream helpers, sample additional frozen times via `scripts/seek-shot.sh demo.html 0 0.08 0.2`, then tile with `scripts/contact-sheet.sh sheet.png normal.png reduced.png frame-*.png`.
+
+Compare the frames and toggle the preference during playback without reloading. Tier 1 must disappear, Tier 2 must fade in ≤200 ms without teleporting, and Tier 3 must survive. Check easing and duration in both paths; reject unintended linear motion and test the pause control.
 
 ## Orchestrate scroll and timelines with GSAP
 

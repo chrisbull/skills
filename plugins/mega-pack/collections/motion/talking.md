@@ -42,15 +42,15 @@ Use this to generate a presenter film from a script, with the user's photos and 
 
 Use this when someone has a recording of themselves talking to camera (a talking head, a lesson, an ad read, a podcast clip) whose words and delivery are final, and the film should be more engaging. The recording is never cut, moved or scaled. Graphics go in a transparent layer over it, or cover it in full-frame scenes. For a new presenter film generated from a script, use the presenter section.
 
-**Transcribe and read first.** Get word timings from a local speech model or a transcription service, and read the whole transcript before deciding. Gaps between sentences mark where the speaker stops; times within a sentence are accurate to a few tenths of a second. A figure that does not add up stays off screen, and you say so when you deliver.
+**Transcribe and read first.** Leave the original picture uncropped and sound untouched. Work through in one pass, using the recording and sensible defaults instead of asking about routine choices. With the upstream b-roll kit, work beside the recording and set `$kit` to its directory. Use Node 18+, `playwright-core`, Chrome and ffmpeg. Run `node "$kit/scripts/transcribe.mjs" talk.mp4` with local whisper.cpp or, only if authorised, the ElevenLabs fallback. Without the kit, obtain the same outputs locally: word-timed `transcript.json`, video dimensions, fps and duration. Read it all. Sentence gaps follow real pauses but individual words can be off by tenths of a second. Omit suspect figures and flag them at handoff.
 
-**Give each line one treatment,** with a one-sentence reason:
+**Split at sentence or clause ends.** Give each line one treatment, a one-sentence reason and a description of any graphic:
 
 - A, speaker: the video alone. Use it for the opening, a personal opinion or story, an emotional beat, the call to action and the close.
 - B, overlay: the video stays visible under a transparent layer, such as a keyword, a counting number, an icon, an arrow, a logo or a list building item by item. Keep it toward the edges or the top and bottom thirds, off the face, one idea at a time.
 - C, cover: an opaque full-frame motion scene hides the speaker while the voice carries on. Use it for numbers and comparisons, a process, how something works, a product or interface, or anything with three or more parts. The motion explains the line.
 
-**Set the rhythm.** Open and close on A. Keep no stretch of A longer than about 8 s. Run each C for about 3–8 s, returning to the speaker between covers. Prefer fewer, clearer changes.
+**Set the rhythm.** Open and close on A. Keep no stretch of A longer than about 8 s. Run each C for about 3–8 s, returning to the speaker between covers. Change treatment at line boundaries, clearing the overlay as the line ends. Prefer fewer, clearer changes.
 
 **Time each element, not the whole layer.** Record each element's spoken word, timestamp, timing and reason.
 
@@ -60,35 +60,33 @@ Use this when someone has a recording of themselves talking to camera (a talking
 | Sync to the word | New key facts: amounts, percentages, ranks, final values | Show it when the audio reaches the word |
 | Wait for the reveal | Punchlines, negations, withheld answers, conclusions | Gate it at the word that reveals it |
 
-For "revenue grew 30%", bring in the chart structure early, then land the final value on the word "30%". Synchronised means readable or settled, not merely started. Keep scene boundaries and word anchors in the transcript's original seconds; move only the displayed clock. Use zero lead when the request asks for exact sync, and never shift the audio to suit the graphics.
+Use `s.now = s.audioNow + VISUAL_LEAD_FRAMES / FPS` for structure, with six lead frames by default or zero for exact sync. Gate facts and surprises on `s.audioNow >= wordStart`: the axes can arrive early, but the label and bar must **settle** at 30% when “30%” is spoken. Preparation must not give the answer away. Never offset transcript times, audio, captions or the finished layer. Listen around every anchor; if the advanced exit hides a reveal or shortens its hold, replan that scene and its neighbour without changing film length.
 
-**Build the scenes from the transcript.** Set each scene's `from` and `to` from the word timings, and handle adjacent scenes so the speaker does not flicker between them. Give each scene a kind (`overlay` or `cover`) and a `draw(t, s)` function that draws it at transcript time `t`:
+**Build the page.** Copy `$kit/templates/b-roll.html` to `page.html`, or create a transparent canvas over the untouched recording. Set `VIDEO`, `W`, `H`, `FPS` and `DURATION` from transcription. Set `FACE` in frame fractions around the head, including hair and a margin. Run `node "$kit/scripts/render.mjs" page.html face --stills 2s,20s --face` with representative times and adjust until the head stays inside the box.
+
+Use original word times for `from` and `to`. Let adjacent scenes meet exactly to prevent flicker; gaps show A. Write a custom canvas `draw(t, s)` for each B or C, using `t`, `s.in` and `s.out` for advanced scene motion, not for gating facts:
 
 ```js
 const SCENES = [
-  { from: 4.2, to: 9.8, kind: "cover", draw(t, s) { /* draw the chart structure, then the final value at t */ } },
+  { from: 4.2, to: 9.8, kind: "cover", draw(t, s) { drawAxes(s.now); if (s.audioNow >= wordStart) drawResult(); } },
   { from: 12.0, to: 15.5, kind: "overlay", draw(t, s) { /* keyword and icon in the top third */ } },
 ];
 ```
 
-Define a FACE box around the speaker's head, with margin, and verify it with face stills before drawing anything. Set the page's VIDEO, width, height, FPS and DURATION from the transcription output, and list every font the drawing uses (with its Google Fonts link) in one FONTS list.
+**Design for the argument.** Show a few spoken words or facts from the transcript or user materials. Never invent claims, quotes or figures; burn in full captions only if asked. Start light; go dark only for a user or brand requirement or an inherently dark subject such as a night sky. Preload each family and weight via Google Fonts and register every face in `FONTS`. Check for fallbacks. Draw deterministically from frame time without network calls during drawing, randomness or wall-clock animation.
 
-**Design over the face.** Keep every overlay off the face, and check early, middle and late composited frames. Follow the argument, not every noun. Use only words the speaker says, or numbers and names from the transcript or the user's materials. Prefer a light, legible surface unless the brief says otherwise. Draw deterministically: derive everything from the frame time, with no network assets, random values or wall-clock animation. Check text at the real output size.
-
-**Check before render.** Run the timing check, `render.mjs --check` in the upstream template if present, which validates:
+**Check before render.** Run `node "$kit/scripts/render.mjs" page.html --check` when available. Require these checks to pass even without the helper:
 
 1. Cover coverage: each cover hides the speaker fully once it is in.
 2. Face clearance: no overlay enters the face box.
 3. Anchor placement: each speech anchor falls between words, though a graphic may lead it.
 4. Scene bounds and text overlap: nothing is drawn outside its scene, and no text runs off the frame or onto other text.
 
-Warn about text within about 3% of the frame edge, where players crop. Warn about rhythm: a long stretch of speaker only, a cover shorter than 3 s or longer than 8 s, covers back to back, or a film that does not open and close on the speaker. A warning may stand only with a stated reason. Review a contact sheet of the film, one frame per second over the recording, for flow, and stills of each scene for legibility and spacing. A check cannot tell whether a graphic says what its line says, so judge that by eye.
+Warn about text within about 3% of the frame edge, where players crop. Warn about rhythm: a long stretch of speaker only, a cover shorter than 3 s or longer than 8 s, covers back to back, or a film that does not open and close on the speaker. A warning may stand only with a stated reason. Review a one-frame-per-second composite contact sheet for flow and full-size stills of **every** scene for meaning, spacing and readability. Fix and repeat until clean. With `node "$kit/scripts/render.mjs" page.html` as the command prefix, append `film.jpg --sheet 1` for the sheet or `shot --stills 12s,20s` for stills, adjusting times per scene.
 
-**Compare the sync.** For a request for exact sync, render a zero-lead baseline and compare it with the lead version (the upstream `compare-timing.py` does this, if present) before accepting the lead.
+**Compare the sync.** Review individual anchors with sound. Reserve `scripts/compare-timing.py` for whole-layer shift experiments starting from a zero-lead alpha render only. Never feed it an already advanced or selectively timed layer; it cannot test per-element timing.
 
-**Required tooling.** Node, `playwright-core`, ffmpeg, Chrome, and either whisper.cpp or an ElevenLabs key for the transcript. Check that each is present before the render starts.
-
-**Render and review.** Render locally; no provider calls are needed, and the render can be repeated. Keep the original sound of each source scene. Inspect every composited scene, then play the MP4 with sound to check joins and lip sync. Stills and transcripts cannot prove those, so if you cannot listen or watch, say so.
+**Render and review.** Append `film.mp4` to the same prefix to composite locally with the original audio, then `b-roll.mov` or `b-roll.webm` in a separate run for alpha alone. Inspect every scene and play the film with sound to check joins and lip sync. If you cannot, say so.
 
 **Deliver.** Give the MP4 with the original sound, the page or visuals file so the film can be scrubbed, and the plan as a table: time, what is said, treatment and what is on screen. For Premiere Pro, DaVinci Resolve or Final Cut, also give the b-roll alone with alpha, as ProRes 4444 (about 5 MB per second at 1080p), placed on the track above the recording from zero. A VP9 WebM with alpha suits browsers and OBS. Say what you chose that the user did not ask for.
 

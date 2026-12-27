@@ -83,30 +83,29 @@ Approved by / title / date.
 
 ## Hold revisions to the cap
 
-Classify every note before you open the project file:
-1. Vague ("make it pop", "feels off"): translate it into a decidable choice, and ask for a timestamp. Do not act on it yet.
-2. Concrete change to something already approved (timing, a palette colour, approved copy, a fix): a revision. It counts against the cap. Do it.
-3. Anything outside the approved brief (a new scene, added runtime, new concept, new ratio, new asset, reversing an approved decision, "let's also try"): a new request. Send a change order with the work, the cost and the timeline impact. Never absorb it silently.
+**Agree the cap before round one.** Put both the limit and the difference between revisions and new work in the statement of work (SOW) and repeat them when requesting feedback. Suggested wording:
 
-If you are unsure, ask: was this decided and approved already? Yes means revision. If it adds, replaces or reverses something, it is a new request.
+> The fee covers [N] revision rounds. Each round addresses one consolidated document of agreed stakeholder notes. Revisions include timing, pacing, agreed palette colours, approved copy edits and fixes within the brief and storyboard. New scenes, longer runtime, alternative concepts, added formats or aspect ratios, new assets and reversals of approved decisions require separate quotes and scheduling. Additional rounds are billed at [day rate] per day. Late or separately submitted notes move to the next round.
 
-Workflow:
-1. Stop before you open the project.
-2. If feedback is scattered, send the consolidated-feedback request: one document, all stakeholders, conflicts resolved by the client, problems described rather than fixes, and timestamps where possible.
-3. Classify each note.
-4. Translate the vague notes into choices. "Make it pop" becomes: more saturated colour, faster pacing, bigger scale moves, or stronger sound? "Feels off" becomes: pacing, colour, type or message, and which two seconds feel worst? "More premium" becomes: slower easing, more space, a restrained palette, or refined type?
-5. Send a change order for each new request.
-6. Log the round number, so the cap is visible to both sides.
+Lock the brief, storyboard, first animation and final delivery in writing before advancing. Reopening a locked stage is new work. When the upstream references are available, consult `references/sow-clauses.md` for round variants and sign-off wording, `references/feedback-translator.md` for more targeted questions and `references/email-templates.md` for correspondence. Follow the agreed SOW, not an unagreed stricter cap.
 
-SOW language: state the number of included rounds (for example, two). Define a round as one consolidated set of feedback, collected from all stakeholders and delivered in a single document. List the included changes: timing, pacing, colours from the agreed palette, approved copy edits, and fixes. List what is not included: new scenes, added runtime, new concepts or directions, new formats or aspect ratios, new assets, and feedback that reverses an approved decision. Price any extra round at the day rate. State that feedback split across several messages may count as separate rounds.
+**Stop before opening the project.** If feedback is scattered, request consolidation first. Do not adjudicate conflicts yourself.
 
-Change-order email: say the request sits outside the approved brief. Give the work, the cost and the timeline impact. Offer a choice: reply "approved" to add it, or keep the original scope. Keep the tone collaborative. Never refuse outright; make the trade-off visible.
+> **[Project], round [R] of [N]** — Could you combine everyone's notes in one document by [date] and resolve any disagreements? For each note, include a timestamp, describe the problem rather than prescribing a fix, and mark it must-have or nice-to-have. This round covers adjustments within the approved board; additions need a separate quote. Include notes now or save them for the next round.
 
-Lock each approval stage in writing. Reopening a locked stage counts as a new request.
+**Keep the project file closed until every note is classified** as a revision, a new request or vague feedback. Ask “Was this decided and approved already?” Distinguish tuning the agreed work from replacing it.
 
-Check: every note is classified. No new work starts without a change order. The round is logged. The SOW states the round count and the definition of a round. Every client email offers a choice.
+1. **Vague:** do not act. Ask where (timestamp), what dimension and, if useful, which reference feels right. For “make it pop”, ask whether they want richer colour, faster cuts, larger movement or stronger sound. For “feels off”, ask which two seconds and whether the issue is pace, type, colour or message. For “more premium”, offer gentler easing, more space, fewer colours or refined type. Reclassify the answer once concrete.
+2. **Revision:** adjust an approved element within scope, such as retiming the logo. Count the consolidated round against the cap, not each note. At round N+1 cite the SOW and agree the additional day-rate charge before proceeding.
+3. **New request:** an addition, replacement or reversal, even a “quick” square export. Quote each change separately; never absorb it. Await written approval before starting or rescheduling.
 
-Done when every note has a classification, and no new work has been done without a change order.
+**Email drafts.** Offer a real choice without blame. Send only with authority.
+
+- **Change order:** “Happy to add [request]. It's outside the approved board. [Work] would cost [amount] and move delivery to [date]. Reply ‘approved’ to add it or we'll keep the original plan and park this for later.”
+- **Extra round:** “We've used the [N] rounds in SOW §[section]. Round [R] takes [days] at [rate/day], [total], moving delivery to [date]. Shall we book it or sign off [version]?”
+- **Stalled approval:** “We're holding at [stage]. To keep [delivery date], please send written approval or one agreed set of notes by [deadline]. If you need more time, we can revisit the schedule.”
+
+**Final check:** confirm the SOW cap, round definition and scope split; one conflict-free document; each note classified and vague ones translated and rechecked; costed, scheduled change orders approved before work; round number logged for both sides; written gates intact; and a constructive choice in every email.
 
 ## Price a motion project
 

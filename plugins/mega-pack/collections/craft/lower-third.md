@@ -3,11 +3,11 @@
 
 ## Build a lower third that survives the edit
 
-A lower third is the name-and-role graphic in the bottom part of the frame. It sits over footage you never see, so the deliverable is a file with an alpha channel: whatever you do not draw stays see-through. Make it in one pass. Do not ask questions the brief answers or a sensible default covers; list the defaults you chose when you deliver.
+A lower third identifies a speaker over footage. For an editor or stream, deliver a transparent overlay: whatever you do not draw stays see-through. For a roster baked into vertical clips, use the Remotion path below instead; H.264 MP4 is not an alpha asset. Make it in one pass. Do not ask questions the brief answers or a sensible default covers; list the defaults you chose when you deliver.
 
 ### Read the brief
 
-1. Take the words exactly as they should read: names, roles, show name, handle, scripture reference, song title. Keep the user's spelling and punctuation. Never invent a title or a surname. If there is no second line, use the user's own words for one, or leave it out.
+1. Take the words exactly as they should read: names, roles, show name, handle, scripture reference, song title. Keep the user's spelling and punctuation. Never invent a title or a surname. Omit the second line if none is supplied.
 2. Make one entry in `CARDS` per person or item. Each renders to its own file with the same design. Add fields only when a card needs more than `title` and `sub`.
 3. Choose the output by destination:
    - OBS or a stream: WebM only.
@@ -16,14 +16,14 @@ A lower third is the name-and-role graphic in the bottom part of the frame. It s
    - An editor without alpha: MP4 on a green ground, for chroma key.
    - Both a web page and an editor are named: deliver both. Nothing said: WebM and `.mov`.
 4. Take the look from the show, its brand colours and its mood (news, podcast, gaming, documentary, church, corporate), not from the template.
-5. Defaults unless told otherwise: 1920×1080 at 30 fps; about 8 seconds (build-in under a second, still hold 5–6 seconds, build-out half a second); lower left; silent.
+5. Overlay defaults: 1920×1080 at 30 fps; about 8 seconds (build-in under a second, still hold 5–6 seconds, build-out half a second); lower left; silent.
 
 ### Design it for this show
 
-Rewrite the template's `drawGraphic` for the brief; the template shows structure, not the look. Apply these to every design:
+For overlays with the upstream kit, copy `templates/lower-third.html` into the working folder as `page.html`. Rewrite `drawGraphic` for the brief, then check and render from that folder. The kit is not bundled here; substitute its `scripts/render.mjs` path for `render.mjs` below. Without it, apply the same design and checks in a transparent canvas renderer.
 
 - **Legible over any footage.** Put text on its own backing: a panel, a bar, a band or a heavy shadow. Thin light text vanishes on a bright shot.
-- **Inside title-safe.** Keep every pixel at least 5% from each edge (`SAFE` in the template is 6%). The lower third lives in the bottom third; the middle stays empty for the speaker.
+- **Inside title-safe.** Keep every pixel at least 5% from each edge (`SAFE` in the template is 6%). Put straps in the lower band (16:9 baseline 80–85% down) and bugs in a corner. Keep the middle clear for the speaker.
 - **Small.** A name strap covers a few percent of the frame. At 1080p the name is about 50–80 px tall, the role about half that.
 - **Still while read.** Put the motion into the build-in and build-out. The hold does not move, or moves so little it does not pull the eye.
 - **Start and end empty.** The first and last frames hold nothing. Keep `LEAD` and `TAIL`.
@@ -33,9 +33,21 @@ Rewrite the template's `drawGraphic` for the brief; the template shows structure
 
 If several graphics share the screen, use one page with its own timings, or one page per graphic when the editor places them separately. Say which you chose.
 
-### Check it
+### Bake a roster into social clips instead
 
-Confirm Node 18+, ffmpeg and Chrome are present; if one is missing, say which. Run these from the working folder, in order:
+<!-- Changed from iart-ai/tiktok-video-skills@51e1a78 (MIT) -->
+
+Register `LowerThird` as a Remotion `<Composition>` with a Zod `schema` and `defaultProps`, normally 1080×1920 (9:16) at 30 fps. Pass `name`, `role` and `theme` as props. Lock the font, one accent colour, bar treatment and corner radius in that shared theme. For a sequence, map roster rows to `<Sequence>` instances, starting each after the preceding clip's full duration. For separate files, export one row at a time.
+
+- Keep two lines at most. Set the bold name at least 1.6× the size of the lighter, accent-coloured role. Use a backing bar, scrim or shadow. Pin both lines to the same safe left edge and grow rightward; never recenter for longer names. In portrait lift the band above the bottom 18% (allow 20–35% for heavier UI), avoiding the top 12% and right action rail throughout.
+- Choose one reveal across the series: slide 24–40 px while fading, sweep a bar over the text, or mask the letters. For a plugin-free CSS mask, interpolate `clip-path` from `inset(0 100% 0 0)` to `inset(0 0% 0 0)` and reverse on exit. Compute each value from `useCurrentFrame()` only, never timers, `Date.now()` or `Math.random()`.
+- At 30 fps ease out over 12–18 frames on entry. Start the bar first, the name 3–6 frames later, then the role another 3–6 frames later. Hold completely still for 90–150 frames (3–5 s), long enough to read the actual lines twice. Ease in on exit over 8–12 frames, about two-thirds of entry. Never hard-cut either end.
+- Before batching, use one real roster row, preferably the longest. Read fps and `durationInFrames` with `npx remotion compositions --props=row.json`. Run `npx remotion still LowerThird out/enter.png --frame=8 --props=row.json` and repeat for mid-hold and mid-exit with separate filenames. At 15 + 120 + 10 frames, try 8, 75 and 140. Tile with the upstream `scripts/contact-sheet.sh sheet.png out/enter.png out/hold.png out/exit.png` if present. Verify partial entry and exit, complete reveal through the hold, type hierarchy, brand consistency, legibility and safe margins. Fix and recheck before encoding.
+- Composite over the intended footage or ground. For each validated row run `npx remotion render LowerThird out/person.mp4 --props=row.json` with a distinct ID and props file. Play and check size and fps with `scripts/probe-mp4.sh out/person.mp4 1080x1920 30` if available, otherwise `ffprobe`. Deliver the branded clips and project. Optional preview: `npx remotion render LowerThird out/demo.gif --codec=gif --props=row.json`.
+
+### Check transparent overlays
+
+Confirm Node 18+, `playwright-core`, ffmpeg and Chrome are present; if one is missing, say which. Run these from the working folder, in order:
 
 ```bash
 node render.mjs page.html --check                       # fonts, transparency, empty first/last frame, title-safe, timing
@@ -64,7 +76,7 @@ node render.mjs page.html maya-chen-green.mp4 --ground '#00ff00'
 
 The script refuses an MP4 without `--ground`, because H.264 has no alpha. It also decodes a frame from the hold to confirm WebM and `.mov` carry alpha. If either check fails, fix it before you deliver.
 
-Hand over the files; the page, so the user can change a name and re-render; two or three lines on using the files in their tool (table below); and the defaults you chose.
+Hand over the files; the page, so the user can change a name and re-render; two or three lines on using the files in their tool (see the table or upstream `references/delivery.md`); and the defaults you chose.
 
 | Tool | File | Notes |
 |---|---|---|
