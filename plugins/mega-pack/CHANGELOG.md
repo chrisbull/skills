@@ -1,10 +1,22 @@
 # MegaPack changelog
 
-## 0.17.0 — 24 skills from other projects
-- Add 24 skills under `skills/`, each copied from git at a pinned commit, or own work: 10 from affaan-m/ECC, `create-rule` (a copy with no upstream found), `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-ui` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
-- Not added: `split-to-prs` (Cursor) and `productivity-review` (Codex). No upstream source with the same content could be pinned.
-- `minimalist-ui` takes its frontmatter name, not the `minimalist-skill` folder name it came from, because `check.sh` needs the two to match.
-- `project-guidelines-example` is pinned to the commit before ECC moved it into `docs/`. Only translations remained in the installed copy.
+## 0.17.0 — 24 skills from other projects; ECC returns
+- Add 24 skills under `skills/`, each copied from git at a pinned commit or own work: 10 from affaan-m/ECC, `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-skill` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
+- Reverses 0.14.0 for ECC. 0.14.0 removed ECC because the ECC plugin is installed separately. These 10 copies are kept on purpose, pinned to ECC commits: `git-workflow`, `brownfield-retrospective`, `rules-distill`, `opensource-pipeline`, `project-guidelines-example`, `platform-factory`, `inventory-demand-planning`, `production-scheduling`, `project-flow-ops`, `recursive-decision-ledger`.
+- `minimalist-skill` keeps the name Chris asked for, in the folder and frontmatter. Its change note in the file says no licence was found.
+- `project-guidelines-example` is pinned to the commit before ECC moved it into `docs/`. The installed copy had only translations.
+- Blocked, not added (no upstream source pinned): `split-to-prs` (Cursor) and `productivity-review` (Codex).
+- Dropped: `create-rule`. Its only source is a copy in another user's repo, with no licence.
+## 0.16.2 — 100x and visual-explainer sections re-scored on a clean judge
+
+- Rewrite the `hundredx` and `visual` sections so all 71 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `references.video.md` 0.81, `100x-ref-open` 0.81, `video` 0.82.
+- Earlier scores in this family came from a judge that loaded the global CLAUDE.md and could add items from outside the original. Those scores are replaced.
+- The `open` key was scored on the mean of three clean runs (0.83), not two.
+
+## 0.16.1 — Superpowers sections re-scored on one judge
+
+- Rewrite the `methods` sections from obra/superpowers so every scored skill covers its original's capabilities on one judge. Changed files: `branches`, `debug`, `design`, `guides`, `handoffs`, `plan` (writing-plans, scored 0.95 on an independent 33-item list from the original), `proof`, `review`, `session`. Their `map.json` entries are updated to match.
+- Grade records for changed sections are removed, so trials are rerun before they count as verified.
 
 ## 0.16.0 — Taste re-scored; stale-trial check restored
 

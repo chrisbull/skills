@@ -15,7 +15,7 @@ Messages to the owner follow "Voice and plain words": the answer first, one idea
 
 1. Read the message and run `100x status`. A solo run cannot grind: say so in one line and stop.
    - A brief: a normal build with the grind on. Follow "Start and run a build" from Stage 0; its number-phrase step turns the grind on once the folder exists, with the full preset unless the owner set other numbers.
-   - No brief, a run in this folder: grind it. A run before stage 6 goes through "Report, check status and resume a run" first. A finished run is ground and finished again, which replaces its report and row.
+   - No brief, a run in this folder: grind it. A run before stage 6 goes through "Report what finished" first. A finished run is ground and finished again, which replaces its report and row.
    - No brief and no run: one line asking for the brief. Create nothing.
 2. For a run that exists, turn the grind on: `100x config set review.grind true --local`, write `Grind: yes` under Modifiers in `.100x/project.md`, and log `100x log frame "grind until a judge says yes" "<why>"`. Leave its preset alone. `5 rounds of judging` sets the usual rounds, which come before the extra ones.
 3. Send the pre-flight. For a build, its time line says there is no end time: the grind ends on a green light, after three ship tests in a row that bring nothing better, or at 15 rounds. For a run that exists, send at most four lines: where it stands, the rounds held and what the last judge said (`100x status`), that same stop line, and one "call X to change Y" line.
@@ -37,4 +37,4 @@ Messages to the owner follow "Voice and plain words": the answer first, one idea
 
 ### Reply
 
-Put one line above the `100x finish` output: "Green light after N rounds." or "Stopped after N rounds, <why>. <the one decision>." Point to "Report, check status and resume a run" for the gallery. The output ends with its closing line, and nothing goes after it. No questions.
+Put one line above the `100x finish` output: "Green light after N rounds." or "Stopped after N rounds, <why>. <the one decision>." Point to "Report what finished" for the gallery. The output ends with its closing line, and nothing goes after it. No questions.

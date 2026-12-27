@@ -3,7 +3,7 @@
 
 ## Build rules and product kinds
 
-Principles 1 to 13 are in section "Fix, feature, principles and the finished product". This section has the last two principles and the other kinds of product.
+Principles 1 to 13 are in section "Working principles". This section has the last two principles and the other kinds of product.
 
 ### Principles 14 and 15
 

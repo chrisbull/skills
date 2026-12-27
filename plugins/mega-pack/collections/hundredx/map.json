@@ -37,49 +37,49 @@
   "100x-report": {
     "domain": "agents",
     "file": "resume.md",
-    "heading": "Report, check status and resume a run",
+    "heading": "Report what finished",
     "retain": false,
     "reason": "Merges the morning ranking, reading look and why lines, and the page commands under the report job."
   },
   "100x-status": {
     "domain": "agents",
     "file": "resume.md",
-    "heading": "Report, check status and resume a run",
+    "heading": "Check status",
     "retain": false,
     "reason": "Merges into the status job: the six-line shape and the Handoff line meanings."
   },
   "100x-continue": {
     "domain": "agents",
     "file": "resume.md",
-    "heading": "Report, check status and resume a run",
+    "heading": "Resume a stopped run",
     "retain": false,
     "reason": "Merges the resume steps, the mode check per run type and the stash-on-stuck rule under the resume job."
   },
   "100x-mockup": {
     "domain": "agents",
     "file": "quick.md",
-    "heading": "Quick and solo runs: mockup and solo",
+    "heading": "Mockup: the idea as running code",
     "retain": false,
     "reason": "Merges the fast no-judge run, MOCKUP.md, verdict words and finish checks."
   },
   "100x-solo": {
     "domain": "agents",
     "file": "quick.md",
-    "heading": "Quick and solo runs: mockup and solo",
+    "heading": "Solo: one model, challenges in files",
     "retain": false,
     "reason": "Merges the one-model challenge procedure and the rules against any second model."
   },
   "100x-cook": {
     "domain": "agents",
     "file": "cook-wrapup.md",
-    "heading": "Cook and wrapup: finish a product or a deadline",
+    "heading": "Cook: one sentence to a finished product",
     "retain": false,
     "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
   },
   "100x-wrapup": {
     "domain": "agents",
     "file": "cook-wrapup.md",
-    "heading": "Cook and wrapup: finish a product or a deadline",
+    "heading": "Wrapup: a path that works by the deadline",
     "retain": false,
     "reason": "Merges deadline parsing, the one-path cut plan, the clean verify and the WRAPUP.md shape."
   },
@@ -100,21 +100,21 @@
   "100x-ref-core": {
     "domain": "agents",
     "file": "ref-stages.md",
-    "heading": "Core, build and depth stages",
+    "heading": "Stage 1: core",
     "retain": false,
     "reason": "Stage 1 core: riskiest assumption, the look, the smallest slice, the three-test score, verdict actions, dud and the core log row."
   },
   "100x-ref-build": {
     "domain": "agents",
     "file": "ref-stages.md",
-    "heading": "Core, build and depth stages",
+    "heading": "Stage 2: build",
     "retain": false,
     "reason": "Stage 2 build: stack choice, build order, feature seams, while-building rules and the quick check."
   },
   "100x-ref-depth": {
     "domain": "agents",
     "file": "ref-stages.md",
-    "heading": "Core, build and depth stages",
+    "heading": "Stage 3: depth",
     "retain": false,
     "reason": "Stage 3 depth: depth.max gate, predicted asks, building the top N behind seams with cut tests, taste forks and the nextAsks list."
   },
@@ -135,28 +135,28 @@
   "100x-ref-ship": {
     "domain": "agents",
     "file": "ref-ship-finish.md",
-    "heading": "Ship and finish the run",
+    "heading": "Ship",
     "retain": false,
     "reason": "Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
   },
   "100x-ref-finish": {
     "domain": "agents",
     "file": "ref-ship-finish.md",
-    "heading": "Ship and finish the run",
+    "heading": "Finish and close the run",
     "retain": false,
     "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
   },
   "100x-ref-must-not-break": {
     "domain": "agents",
     "file": "ref-must-not-break.md",
-    "heading": "Must-not-break check and its kinds",
+    "heading": "Must-not-break check",
     "retain": false,
     "reason": "Stage 5 check: name the one thing, the five steps (write, save, break, fix, record), the eight kinds with their checks and done lines, depth budget and skip rules."
   },
   "100x-ref-kinds": {
     "domain": "agents",
     "file": "ref-must-not-break.md",
-    "heading": "Must-not-break check and its kinds",
+    "heading": "Must-not-break kinds",
     "retain": false,
     "reason": "Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
   },
@@ -214,7 +214,7 @@
     "file": "ref-prompt-examples.md",
     "heading": "Worked prompt examples",
     "retain": false,
-    "reason": "The lighthouse game prompt in full. The dead-exports prompt is not kept whole (1153 words alone); its rules are in 'Dead-exports example: the rules it shows'."
+    "reason": "The lighthouse game prompt in full, the shape of the dead-exports tool prompt (its rules and asks), and the Stage 0 structure. The full dead-exports prompt is in 100x-ref-prompt-dead-exports."
   },
   "100x-ref-prompt-rules": {
     "domain": "agents",
@@ -233,7 +233,7 @@
   "100x-ref-plans": {
     "domain": "agents",
     "file": "ref-plans-apps.md",
-    "heading": "Plans and agent apps",
+    "heading": "Plan standards for Claude and OpenAI",
     "retain": false,
     "reason": "Keeps the Claude and OpenAI plan tables, the setting commands, the Fable rule, the cursor helper run rules, the waiting and context rules; the wording tails moved to the split files."
   },
@@ -247,28 +247,28 @@
   "100x-ref-fix": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Fix a bug",
     "retain": false,
     "reason": "Keeps the fix steps, the proof and verify commands, the three-failure stop and the reply rule. Wording tails are in 100x-ref-fix-details and 100x-ref-fix-reply."
   },
   "100x-ref-feature": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Add a feature",
     "retain": false,
-    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
+    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply in short form. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
   },
   "100x-ref-principles": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Working principles",
     "retain": false,
-    "reason": "Keeps principles 1 to 13 in short form. Principles 14 and 15 are in 100x-ref-principles-14-15; stage pointers and omitted sentences are in 100x-ref-principle-stages and 100x-ref-principle-tails."
+    "reason": "Keeps all 15 principles in short form. The 'where it bites' tags and the wording tails are in 100x-ref-principle-stages and 100x-ref-principle-tails."
   },
   "100x-ref-product": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "The finished product",
     "retain": false,
     "reason": "Keeps the job, first-minute, failure, people-and-data, handover and paid-key checks. Other kinds are in 100x-ref-product-kinds; the rest of the checklist is in 100x-ref-product-checks and 100x-ref-product-keys."
   },
@@ -291,7 +291,7 @@
     "file": "ref-build-kinds.md",
     "heading": "Build rules and product kinds",
     "retain": false,
-    "reason": "Keeps principle 14 (guard the boundaries) and principle 15 (make operations idempotent) in full."
+    "reason": "Principles 14 and 15 also appear in the main 'Working principles' subsection, which holds the full list. This copy is kept with the product-kind rules."
   },
   "100x-ref-product-kinds": {
     "domain": "agents",
@@ -415,21 +415,21 @@
   "100x-ref-trust": {
     "domain": "agents",
     "file": "ref-trust-rules.md",
-    "heading": "Trust, owner rules and unattended runs",
+    "heading": "Trust: who gives orders",
     "retain": false,
     "reason": "Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
   },
   "100x-ref-rules": {
     "domain": "agents",
     "file": "ref-trust-rules.md",
-    "heading": "Trust, owner rules and unattended runs",
+    "heading": "The owner's rules",
     "retain": false,
     "reason": "Owner rules before skill defaults: minor versus major differences, asking when the owner is here, and the stricter reading with UNREVIEWED fallback when away."
   },
   "100x-ref-unattended": {
     "domain": "agents",
     "file": "ref-trust-rules.md",
-    "heading": "Trust, owner rules and unattended runs",
+    "heading": "Unattended runs",
     "retain": false,
     "reason": "Unattended setup, decide-without-asking rules, the 20 and 80 percent deadline rules, what is safe while nobody watches, and the dropped-ask mark."
   },

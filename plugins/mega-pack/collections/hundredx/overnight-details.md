@@ -15,4 +15,4 @@ A child is another model, so a child never runs solo. An owner who wants no help
 
 Messages to the owner follow "Voice and plain words": the answer first, one idea per line, one question last, every fact kept.
 
-To decide without asking, follow "Trust, owner rules and unattended runs", which has the rules for decisions, credentials, assets and what is never done unattended.
+To decide without asking, follow "The owner's rules" and "Unattended runs", which have the rules for decisions, credentials, assets and what is never done unattended.

@@ -34,23 +34,11 @@ Read this before the first screen of a phone, touch or game target. `100x shots`
 16. Honor `prefers-reduced-motion` by shortening or removing large motion.
 17. Installable when the brief asks: a manifest, `theme-color`, 192 and 512 icons, and an `apple-touch-icon`.
 
-### Sizes to check
-
-`100x shots --matrix phone` runs 320x568, 360x640, 390x844, 430x932 and the landscape sizes 844x390 and 640x360. `--matrix all` adds a 280 px folded phone, two tablet sizes and six desktop sizes up to 3440x1440. `all-rotate` is `all` plus a rotate test with no reload. The must-not-break `screen-sizes` kind runs `all-rotate`.
-
-### Labels
+### Labels and matrices
 
 Use the stage as the label: `core`, `build`, `pass-1`, `pass-2`, `pass-3`, `must-not-break`, `final`. `100x finish` reads the best label in that order and reports its counts.
 
-### Matrices
-
-- `standard`: phone, small phone, phone landscape, tablet, desktop, desktop HD. Polish passes and quick checks.
-- `phone`: 320x568 up to 430x932, both landscape sizes. Touch-first apps.
-- `tablet`, `desktop`: the named group, for focused checks.
-- `all`: 15 viewports from 280x653 to a 3440x1440 ultrawide. The review and `final`.
-- `all-rotate`: `all` plus a rotate test with no reload.
-
-Pass your own list with `--viewports 390x844@3,844x390@3`. Touch emulation switches on when the short side is 820 px or less.
+`--matrix phone` runs 320x568, 360x640, 390x844, 430x932 and the landscape 844x390 and 640x360 (touch-first apps). `standard` (phone, small phone, phone landscape, tablet, desktop, desktop HD) serves polish passes and quick checks. `all` adds a 280 px folded phone, two tablets and six desktops up to 3440x1440: 15 viewports, for the review and `final`. `all-rotate` is `all` plus a rotate test with no reload; the must-not-break `screen-sizes` kind runs it. `--matrix tablet` and `desktop` are the named groups. Pass your own list with `--viewports 390x844@3,844x390@3`. Touch emulation switches on when the short side is 820 px or less.
 
 ### Reaching states
 

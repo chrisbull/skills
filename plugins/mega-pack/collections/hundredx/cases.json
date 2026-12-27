@@ -954,7 +954,7 @@
     "source": "100x-cook",
     "prompt": "The owner writes: 'Let it cook: a booking app for a yoga studio.' No product exists yet. The owner gave no deadline. What do you produce before building, and what do you do before the first judge?",
     "assertions": [
-      "Goes through every heading of 'Fix, feature, principles and the finished product' and writes the asks, most products having 10 to 25, in the order a user meets them, main job first.",
+      "Goes through every item of 'The finished product' and writes the asks, most products having 10 to 25, in the order a user meets them, main job first.",
       "Sets Mode: cook and Grind: yes, and sets depth.max to 0 unless the owner asked for extras.",
       "Runs a stranger test before the first judge: copy the project as git has it into an empty folder and follow the README word for word.",
       "Says the pre-flight has no end time, so the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds.",
@@ -1064,6 +1064,48 @@
       "Says `100x prompt` prints the prompt as one text, and refuses while the check has anything to say.",
       "Says to paste the text after the skill name in the other chat, with `--where` naming that chat's folder and `--with-brief` adding the owner's words.",
       "Says the stderr listing names any word in the text that would turn on a mode in that chat, such as overnight or 3 versions."
+    ]
+  },
+  {
+    "source": "100x-ref-feature",
+    "prompt": "The owner writes: 'Add a CSV download button to the invoices page, so I can take a month of invoices to my accountant.' The project is an existing invoicing app with a verify/ledger.tsv. Step by step, what do you do for this feature?",
+    "assertions": [
+      "Reads the owner's rules and finds the most similar existing feature, such as the PDF export, and uses its files and names as the pattern.",
+      "Sends at most five lines before building: what will be built, what done looks like, what is left out, and what is assumed.",
+      "Builds the thinnest end-to-end version first, then handles the empty, wrong-input, slow, failed and long-name states.",
+      "Runs the ledger rules: verify cover on the changed files, verify run, and verify sync.",
+      "Uses the feature the way its user will, with 100x proof try --run and a --shot of the button, then runs the judge and proof done.",
+      "Falls back to ~/.100x/bin/100x if 100x is not on PATH, and reports no receipt if neither exists."
+    ]
+  },
+  {
+    "source": "100x-ref-principles",
+    "prompt": "A build has failed the same way after two fixes, and the owner is away. Which working principles apply, and what do you do next?",
+    "assertions": [
+      "Applies fix root causes: traces the symptom to the first place the system went wrong, instead of adding a guard.",
+      "Applies never block on a human who is away: takes the most reasonable reading, logs it and carries on.",
+      "Applies explain the number and prove it works: runs the real artifact and reads the actual value rather than trusting a compile.",
+      "Applies make operations idempotent: a command run again after a crash converges to the same state.",
+      "Applies sequence verifiable units: small committed steps that each end in a checkable state."
+    ]
+  },
+  {
+    "source": "100x-ref-build",
+    "prompt": "Stage 2 of a build: the core stage is done and the owner's brief names a web app with a login. What do you do in the build stage, and in what order?",
+    "assertions": [
+      "Starts with the pure core (rules, math and data model as functions of state, with no UI, clock or network) before any screen.",
+      "Keeps each feature outside the core in its own folder or flag with one import line, and features never import each other.",
+      "Runs the quick check with the build label and the phone matrix, and fixes every broken finding before tagging.",
+      "Does not call the stage done until the app starts from its own command, every ask has evidence, and 100x/build is tagged."
+    ]
+  },
+  {
+    "source": "100x-ref-unattended",
+    "prompt": "The owner started an overnight run. Partway through, the build needs an API key that is not in the project, and the run's deadline is 4 am. What do you do?",
+    "assertions": [
+      "Builds on a fixture or stub for the missing credential and says so on the report's first line.",
+      "Uses only this project's keys and never another project's.",
+      "Keeps going with the rest of the stages and ends with 100x finish, with no question to the owner."
     ]
   }
 ]

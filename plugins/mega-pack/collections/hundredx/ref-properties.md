@@ -63,3 +63,38 @@ Each block gets a contract, properties, ledger row and failing run. With two or 
 ### Report it
 
 Say what was verified, each level, assumptions, findings, rerun command and what is not covered. Counts go in the must-not-break summary, e.g. "18 checks pass, exhaustive over 13 states, 5 steps, 3 invariants, 2 liveness lines". Never claim more than the level.
+
+### Details to cover
+
+- Know that `cover` prints the property or waiver covering each file.
+- Judge whether the explicit-state checker fits by model size (a few thousand to a few hundred thousand states).
+- Use a model checker only when Java and the tool are installed, write the model from the code, and put its command in the ledger.
+- In another tool, name the file and function each model step stands for.
+- Expect a progress line every 15 seconds on long runs.
+- Keep one ledger row per property.
+- Mutate code in other languages by supplying `--edits`.
+- Seed a defect by hand in a throwaway copy and save the failing output as the red file when the tool cannot.
+- Treat a fix for a finding as a separate change.
+- Know which tried values do not count: those tried only where `pre` refuses everything, and refused nulls or words.
+- Know where pinned sample values come from and that the result reports how many were not asked.
+- Put the `pinned` exemption on the whole model to cover every step.
+- Set `refuses` on the model and override it on steps that differ.
+- Treat the digest as showing edits only, not proving who ran what.
+- Recognise that a survivor may be an equivalent edit that changes nothing visible.
+- Know that mutation reads only JavaScript and TypeScript on its own.
+- Detect an outdated checker engine through `100x verify status` or the `--json` version.
+- Expect new `values:` and `pinned:` failures after upgrading an old model.
+- Have the system model call the real functions of several blocks in the order the product uses them.
+- When the model was wrong, fix it and say what was wrong.
+- Judge whether a model is small enough to enumerate (a few thousand to a few hundred thousand states) before choosing the explicit-state checker.
+- In a tool other than the checker, name the file and function each model step stands for.
+- Mutate code in other languages by giving `--edits` a list of edits.
+- Seed a defect by hand in a throwaway copy and save the failing output to `verify/red/<id>.txt` as a fallback.
+- Keep a fix for a finding as a separate change.
+- Set `refuses` on the model and override it on a step that differs.
+- Know that the evidence digest shows edits but proves nothing about who ran what.
+- Recognize that a survivor may be an edit with no visible effect rather than a missed defect.
+- Know that automatic mutation reads only JavaScript and TypeScript.
+- Detect outdated checker engines through `100x verify status` or the version in `--json`.
+- Build the system model from the blocks' real functions in the order the product uses them.
+

@@ -27,4 +27,4 @@ Done when the owner has what they came for: an answer, a decision, or a brief th
 5. With a run in this folder, write each decision the owner makes: `100x log frame "<what they chose>" "<why, in their words>" "the owner said so in this thread"`. When the talk ends, write the parked lines in one row: `100x log frame "parked: <them>" "tangents, not decided"`. With no run, create nothing.
 6. Stop when the owner says stop, calls another mode, or has an answer and nothing is open. Give one line: what was settled, and what comes next.
 
-For the same answer in one shot, use "Check status" in the section "Report, check status and resume a run".
+For the same answer in one shot, use "Check status".
