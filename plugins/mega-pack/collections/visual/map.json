@@ -137,7 +137,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
+    "reason": "Plan steps: level-1 claims, research and checks, diagram, decisions, render, and status after the approved build."
   },
   "references.plans.md": {
     "domain": "design",
@@ -185,8 +185,8 @@
     "domain": "media",
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
-    "retain": false,
-    "reason": "Moved from writing to media so slide and video decks share one section. Command wrapper; the narrative and budget rules are kept."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Moved from writing to media so slide and video decks share one section. Command wrapper; the narrative and budget rules are kept."
   },
   "references.slides.md": {
     "domain": "media",

@@ -42,9 +42,9 @@ This section covers two jobs. Both end with a question the reader answers in the
 Use `visual:references.plans.md` for plan structure and the bundled `toolkit/visual/USAGE.md` for the supported local format. Then, after you build, set each claim's status and render again.
 
 
-1. **Research first.** Find the entry points, affected modules, public APIs, data model and config, tests, similar features, and the README and CHANGELOG constraints. Note each exact `file:line` and the user's own words.
-2. **Write the level-1 claims** and fix them before anything else.
-3. **Draw the hero** with `<ve-flow>`: three columns by three rows, nodes placed at their column and row, edges linked to claims, a figcaption, and an SVG fallback for any shape `ve-flow` cannot draw. Mark new and removed parts, and link each part to its claim.
+1. **Write the level-1 claims first.** Begin the answer and page with the complete numbered list of behaviours the reader will see. Fix those IDs and claims before adding checks, scope, tasks or implementation details. For example, “C1. A pinned item stays at the top after reopening the list.” Separate what happens on success, failure and expiry where relevant. Do not bury these promises under an architecture summary.
+2. **Research and check each claim.** Give every ID a concrete action and expected result. Use the requester’s words and inspect the actual entry points, data model, configuration, tests and project constraints where available. Cite each exact `file:line`; keep anything unconfirmed a guess. If evidence conflicts with a fixed claim, flag the conflict for revision instead of silently rewriting it.
+3. **Draw the hero** with a supported `<ve-flow>` and a caption. Mark new and removed parts, naming the related claim IDs in visible text. In the local format put any unsupported shape’s meaning in text instead of relying on custom SVG or scripted interactions.
 4. **Add the how and where claims, then the decisions.** Mark a claim you could not confirm in code with `evidence="guess"`. Give each level-1 claim a `check`: the test or observable result that proves it.
 5. **Render.** Hand over in one line, then wait. Do not build before the response arrives.
 6. **After you build,** set `status="built|changed|dropped"` on each claim. Add `note` for why and `ref` for the commit or test. Render again.
@@ -98,9 +98,9 @@ Conditional display: `data-if="retention=90"` (also `!=`, joined with `&&`) on a
 
 **Decisions**
 
-- Ask only about forks that change what gets built: two to five per plan, each placed on the claim it changes.
-- `default` marks the option you would build. Keep each question under 15 words and each option note near 12.
-- Put `data-if` on the hero and the mocks so they redraw when a decision changes.
+- Ask only about forks that change the plan. For the local starter bind one real decision at a time to the affected claim, then bring the next unresolved fork to the next revision. Do not invent extra choices to fill a quota.
+- `default` marks a suggestion, never approval. Label each option with its consequence.
+- Only richer sources may support `data-if` redraws. In the passive page show the alternatives and consequences side by side and regenerate the chosen variant after the reader responds.
 
 **The response**
 
