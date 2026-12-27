@@ -12,8 +12,8 @@
     ],
     [
       "dispatching-parallel-agents",
-      "PF",
-      "b78663423500c53289364b2eae10084cd6477dc3e3aec5c49bc7f7151b518879"
+      "PP",
+      "bcb758e7a7db2500f4205665e2ebe6e97423f273d4fbf99c3717acf7a31dbc54"
     ],
     [
       "executing-plans",
@@ -22,18 +22,18 @@
     ],
     [
       "finishing-a-development-branch",
-      "PP",
-      "759d4889c15ec94544b664660dd5fdb4dd5c884f95fa3012c3505a25fc929307"
+      "FF",
+      "dac5074a8d8e8231ed85ea7d06664552c549b1484307d3c93635c7e261368cb9"
     ],
     [
       "receiving-code-review",
       "PP",
-      "df2379bc8a01dcc5826c8c8961dc2bfc07832e031e76fe6ba9a1d081dd39d1f3"
+      "861ed8990cf58d20c52ac3241c3caac2765b1e41906cc8046a8581c44ff791d7"
     ],
     [
       "requesting-code-review",
       "PP",
-      "4aaaa05e1a961caf60dbc6e91bdd41f27b1061b7addbea2807ccd9b1d021fc4b"
+      "022b7333c952448c24263b09d7ed0066567aa71ea86478d5ff255a5551da849a"
     ],
     [
       "subagent-driven-development",
@@ -47,8 +47,8 @@
     ],
     [
       "test-driven-development",
-      "PPP",
-      "1c3e5e2f1f553f9fec38293ee79eb6702222d15029a6b6a6f665abed56db4bd9"
+      "PPF",
+      "eada39a0f986e9c44f7b10876152e55be57a8598f7c252b5fa69853019495025"
     ],
     [
       "using-git-worktrees",
@@ -58,7 +58,7 @@
     [
       "using-superpowers",
       "PP",
-      "24778dedf912c9085f2718aa0a445b78223f73eaa78838b9a3b2b31039947fdc"
+      "18f29a4c289eb5cb380791c6c47f61fa1e6d1673b261062744a4e3f94ca3bc93"
     ],
     [
       "verification-before-completion",
@@ -166,13 +166,13 @@
   "taste": [
     [
       "taste-skill",
-      "PPPF",
-      "84ad7d5f2fa291bf7992e6b798c0901e567d4f4e422515c4f4b914a2e2a0c5ba"
+      "FPPP",
+      "314372dc326a8287e9692d4cfcc579c86654a39f48032fb1032c58c87d530f75"
     ],
     [
       "taste-skill",
       "PPP",
-      "0d8ddaec210876d2d8f1cdc5e94398cc8d440b720acb8c5b6574a46b87a40c70"
+      "0a2190be15c192c897e23d28564e6c5cbd59f410d536e0d04ed9ff4d9b67e152"
     ],
     [
       "taste-copywriting",
@@ -191,18 +191,18 @@
     ],
     [
       "brand-mark",
-      "PPP",
-      "e99c3d78b47d214e1087fdbd4d3c32f300bc76722525df798f4a3a7d0ebdd237"
+      "PPF",
+      "1a409b201b3d057f00c230d0545221e68e6497330200bef0c99d307a1259b08d"
     ],
     [
       "type",
       "PPP",
-      "1387e90b9981e637adb83cca0e10847195e70165dbfbcd184e21a2d0930c8967"
+      "11aef510b059d5b20540f470490adc1518cf9f22d431a251d56a7b37b28764ce"
     ],
     [
       "print",
-      "PFP",
-      "da51c702c732943d9418b1a8d01c73e4780a1440898626a6f94296349feedb7a"
+      "PPP",
+      "0a40babb8211522855d7ff1be59cd7e06538a04e891d58f3090df125020b0aff"
     ],
     [
       "photographic",
@@ -211,13 +211,13 @@
     ],
     [
       "image-direction",
-      "PPP",
-      "95c1f7a8df3ff99992fd17e48346623ba0739f4ce1ee20716d9363dc7cc59802"
+      "FPP",
+      "cf868190beb27ce8bf7e6a2a0872118fb61e128a888678eac51add0436912bb6"
     ],
     [
       "space",
       "PPP",
-      "2fec6372a9b1d971898c471f167c5d80b9c005c32d0d8ec7c64c011d6e829dac"
+      "f86edc19d191df6e4bb284c17259be7013c3020f04c93f3338f07cf55c56ea1f"
     ],
     [
       "objects",
@@ -227,22 +227,22 @@
     [
       "illustrate",
       "PPF",
-      "d6fb39e35c11f12a648879b958c6ec62f2e410c147503988be35af1af581539a"
+      "a235d02f286f7aa4f0de5632fdcafaddc676c25e42d99fa326952bae744bc25d"
     ],
     [
       "illustrate",
-      "PPP",
-      "10e7dcd43950133436e567da9dbd3e4b2f4eeb3d09df119c9ebf2947a95a427e"
+      "FFF",
+      "2197b1e76b34669503639f7bbd1483615be7c1b99b640749e4d8afc0f3217d57"
     ],
     [
       "character",
-      "PPP",
-      "7a17e160cf17fc4919e25d82bb5dae21f7178f6c395c6f526da5a87e839a33f8"
+      "PFP",
+      "c05ab826be54b5bdb3cea8b45af1c17dbca93d26340565d74495d477246527f9"
     ],
     [
       "mascot",
       "PPF",
-      "86701f3089359eee6a4a6a79be7147eb72e2d7741c063711c039f2bcfe67bc1b"
+      "4a7d1a73ed781783e9711be1a9026fb5b8c9a201ee682a089803a91895e5ccb8"
     ],
     [
       "workspace",
@@ -262,474 +262,12 @@
     [
       "data-picture",
       "PPP",
-      "2cba7beca18e618ca033d0e2070c16f46e9cca4134962c05f6e46c4054d61f73"
+      "3de5bd1e30567af1cb6ce314edcc502007994bfd8f29f88084ada917755d0c1c"
     ],
     [
       "signal",
       "PPP",
-      "76ae0a32fb6744c41f9297931640401a5afb84669c53b66cc51a2b692912bfb9"
-    ]
-  ],
-  "ecc": [
-    [
-      "agent-runtime-gateway-smoke-test",
-      "PP",
-      "8746defe2a775deec8c4b4c072c3a2da1588eda69e111c787d91b1181ed89305"
-    ],
-    [
-      "blueprint",
-      "PP",
-      "973373c34c8279af5a74066676d6ceeb84945338e965de80bc4e7ac4d6db329c"
-    ],
-    [
-      "autonomous-agent-harness",
-      "PP",
-      "1b9f035c0451626d26d841751d95aaba86a860ea8bcf0ffc64e0436db2b83582"
-    ],
-    [
-      "council",
-      "PP",
-      "73d8a8709007b1873086fae37ea4bf58e0720e15ad37946adf958aa3d26635ed"
-    ],
-    [
-      "context-and-decisions",
-      "PP",
-      "40a58fc820afc584214d2108d4211518ef54f2fb79704410912d7ea5367927d9"
-    ],
-    [
-      "frontend-patterns",
-      "PP",
-      "378638edbda416c7a841efdc1f83619454fe33b535f990e4d9fefdba8eae562c"
-    ],
-    [
-      "nextjs-turbopack",
-      "PF",
-      "9d16012d84434c796beb91000168df1886cb1ee69d6e7aaed69b007eca4d98b0"
-    ],
-    [
-      "accessibility",
-      "PP",
-      "bde9bb7d37f5565bb3e665fef36f4aa8a13ed29a70fced2c920619b82a83f9b0"
-    ],
-    [
-      "swiftui-patterns",
-      "PP",
-      "de37359da7856989e5b7fe53f2abf8492d96f51df3561cf9ecbc5ac8491371dd"
-    ],
-    [
-      "godot-patterns",
-      "PP",
-      "e1f8c316bf270b5e980ad0fa608f4d1b329aa007f6e28f00bd7ff854937d34c6"
-    ],
-    [
-      "article-writing",
-      "PP",
-      "b2621cc1a39abc05043e71a2a95e3e50c92589334343efafc14afab5f3a99b1e"
-    ],
-    [
-      "marketing-campaign",
-      "PP",
-      "d28988bc85adb50d1a5fc5d14e485b3dc43041695258c37ee2bbb485b79a0c2c"
-    ],
-    [
-      "frontend-design-direction",
-      "FP",
-      "820a7e85a9e94fd0928e246451ef32f177bcfce80e8f740df2dcc43a511df534"
-    ],
-    [
-      "motion-advanced",
-      "PP",
-      "0e020725b60df964993dc3654cddd1a2700ab07838bc8bcc74a9be5649543d93"
-    ],
-    [
-      "ui-demo",
-      "PP",
-      "7eb7df64586a3f046dd08ee25b9c88b7249e440fb767dfc09d24315d69ba26b5"
-    ],
-    [
-      "database-migrations",
-      "PPP",
-      "10cc2c7b5a501a0bc7209219328b40d4d17e669fe1b19344a0e517dc88d691d4"
-    ],
-    [
-      "postgres-patterns",
-      "PP",
-      "3c92093cb3c891cc0facfaaf439dc53c53ed44611c979825d544c8c45a886b3a"
-    ],
-    [
-      "jpa-patterns",
-      "PP",
-      "b6c42516be4bfc96b9f5aa4588c7ec20701c7c6eb3f524b62e4533806d9cffa3"
-    ],
-    [
-      "content-hash-cache-pattern",
-      "PF",
-      "7889a7013d26f48449522bdb5427d8f86706ce49bbe2c9c2c90a457158769621"
-    ],
-    [
-      "redis-patterns",
-      "PP",
-      "e24127d316c13e38d49e4c74b40f146b4173f160d3db006a3f3e3ca975fbbcc0"
-    ],
-    [
-      "clickhouse-io",
-      "PP",
-      "b031d37728239ea1aae02b33166ad07db39341612ec906483ed6ebca1d620915"
-    ],
-    [
-      "deep-research",
-      "PP",
-      "fc6c36d414eef06c684e4a165d775730df60d0e3bbf3ace33352369c5cc2dc79"
-    ],
-    [
-      "market-research",
-      "PP",
-      "0d33e5e521b0ef1b6001139285b4a5506341c70199611a7352a2bdc9aacd3c6e"
-    ],
-    [
-      "investor-materials",
-      "PP",
-      "763928cd21288a722bf7ef489d483c7dcd7dcd869a34ec8344cb990fdca26176"
-    ],
-    [
-      "energy-procurement",
-      "PP",
-      "0c7b86acd6ac8036dd02043eef59f94fc71c0744c59e4a0632e68257ad84898f"
-    ],
-    [
-      "ito-baskets",
-      "PP",
-      "545bea4f8d7abb9271aed577485c02b241a25619230e3f97f89d046bcdac5d11"
-    ],
-    [
-      "inventory-demand-planning",
-      "PP",
-      "8a94554193e01f090bee912c362505acaba9c282918dcba02a069161333e8c72"
-    ],
-    [
-      "carrier-relationship-management",
-      "PF",
-      "97725d83621c2a12045cf0a39634a6d3f5815f6f4339f5d95f3220acffa1b759"
-    ],
-    [
-      "repo-scan",
-      "PP",
-      "8069e6ef66653ad2bab0462670db4458bed1a0f53f7bf1971c201e47e37bae9f"
-    ],
-    [
-      "source-command-build-fix",
-      "PP",
-      "7342942cb137a1dfbbaa21f3c9ab55054114cc49d75a0abacec6caa0825d4f0b"
-    ],
-    [
-      "golang-patterns",
-      "PP",
-      "879bdd1d4e7139810a901536a89d9ae0472506f706876ab1477a5e83724accd1"
-    ],
-    [
-      "cpp-coding-standards",
-      "PPP",
-      "ed48b11c58bb3b5a63f7de9e08d9ee0d0cfdb172746841e2347352be61b4b6b5"
-    ],
-    [
-      "python-patterns",
-      "PP",
-      "e88680a81331d1ad2ac80c5588cf9a087ce90785936ffe77f50ee7d109ebe936"
-    ],
-    [
-      "conventional-commit-review",
-      "FP",
-      "6a45931d78c8c0a6d20ff1b68494f34925ef5f589c385376c1e2d6ef02d702b5"
-    ],
-    [
-      "opensource-pipeline",
-      "PP",
-      "1e61dcc1ad43593cdb43c6eef1cbafda9cf2fb00d62b8eb3defea916a72bba32"
-    ],
-    [
-      "iterative-retrieval",
-      "PP",
-      "b48981f2bc30658db08cc198648a13d95b95dbc93f4e852e042a9835f1286d9f"
-    ],
-    [
-      "regex-vs-llm-structured-text",
-      "PPP",
-      "2f26fe221ba8621938a298143b4ea99c9dafabe5857e203c54711a8d1eeaa041"
-    ],
-    [
-      "prompt-optimizer",
-      "PF",
-      "e29c8a62c360fcad9d0e0e947fb4d2c8c243bd29c85b00c46d8df7857b388c38"
-    ],
-    [
-      "cost-aware-llm-pipeline",
-      "PF",
-      "aec7c8efa3a24f28f035e761d7af50d697d0b8d551d967b8b0fe34305a213f4b"
-    ],
-    [
-      "ml-adoption-playbook",
-      "PP",
-      "b8d49d9b61058889c5d0b331142a9dbf90e6219c7d35ae2396257757ceb1325f"
-    ],
-    [
-      "foundation-models-on-device",
-      "PP",
-      "5d30bb5835560ff36719df2813e1934e43fd5b475b8f0bb2efb04be960ee44d1"
-    ],
-    [
-      "docker-patterns",
-      "PP",
-      "a69632c1492d4c9d6f2c654e74b3c59e926bb24eabf62d79540dd638c982166b"
-    ],
-    [
-      "deployment-patterns",
-      "PP",
-      "dbdddf645a36449c4703d21d541b9c9d6428a9ecaafef63433eb68ae57fb3f38"
-    ],
-    [
-      "homelab-pihole-dns",
-      "PP",
-      "b5c9b2163563da384e8cca363624fc9b4af8542d97d19bf616c6bbe033b03706"
-    ],
-    [
-      "mcp-dependency-review",
-      "PP",
-      "42b4a4d268570d936a189d0b6710d7a1819f4b7f16f41cd8a88d08f158f8dc3e"
-    ],
-    [
-      "agent-sort",
-      "FP",
-      "f385fd0e205f719fa5cf6a99cdd7b54cf921bc0fa430c26746c2f4f95f421eb7"
-    ],
-    [
-      "hookify-rules",
-      "PP",
-      "3b6767866badf8844d968f40c2a3650d7ea7244660459be7c38a435403ac0f3d"
-    ],
-    [
-      "architecture-decision-records",
-      "PF",
-      "f7f3af13ec3fbc0276a48df24eb5ca63682efa7ddf9cfb23cfa8d25fd20fc142"
-    ],
-    [
-      "hexagonal-architecture",
-      "PP",
-      "8543b37cab77b6fb8b7e394d2c39875bc1d1e318181754e105c988e59f2224b2"
-    ],
-    [
-      "contract-first",
-      "PF",
-      "fee1ca4f2e8c85103408603683b412a4dd01202867cc372d880eefe56c836b97"
-    ],
-    [
-      "api-design",
-      "PP",
-      "cf72a778fb6ba1667e7e57c9e5ef8cfcfa8d001da64bf844d7f632258342f55a"
-    ],
-    [
-      "fastapi-patterns",
-      "PP",
-      "b6e7d2acf56300c158708819e934f1e10bc72836a83b31b2cd0d2d9acb349ca3"
-    ],
-    [
-      "nestjs-patterns",
-      "PP",
-      "99697fb669297d21ba4c27cf2caf42b02c7e1f993d906193b93f3d1ee80c8cbf"
-    ],
-    [
-      "springboot-patterns",
-      "PP",
-      "d94fb877168f03e2cdf731a3e0a64b73f3ec68d31ff4473802d898d830efdb98"
-    ],
-    [
-      "rails-patterns",
-      "PP",
-      "2cb2e5230a957d3ff2966e2680d2aa98028d4e13a6d7c2518fde5262d3bf8834"
-    ],
-    [
-      "dotnet-patterns",
-      "PP",
-      "22a53b03a601f10e1e9f6cb429aca1b760a9ef583b929fa9a4931e5d23273903"
-    ],
-    [
-      "tdd-workflow",
-      "PP",
-      "7f1ecdae869a8e2ababdd68baf1c58b51a080ba54e521b60e2696a3c4327b20d"
-    ],
-    [
-      "golang-testing",
-      "PP",
-      "18a30df48c3720439b26395a5f0e5a10ed2e5080b0f9657533f4c18e63d9195c"
-    ],
-    [
-      "springboot-tdd",
-      "PPP",
-      "5bd66086c94f3c92085c18df1beed55eb0a3ae7730ae059332a1cf8946ef7c6f"
-    ],
-    [
-      "e2e-testing",
-      "PP",
-      "7e8fb989f539c189ba7eece4bd838fe765db2947db9cada290ab7a3a82be4cfc"
-    ],
-    [
-      "benchmark",
-      "PP",
-      "a4df3bb8248c8c651bc3387e149b6d4b934a8422b007ac17d482b4cec770c643"
-    ],
-    [
-      "product-capability",
-      "PP",
-      "e74eaf30e8f5d898d2c2904f97852d14e7db296288f74f47e7201d4a2cd865ec"
-    ],
-    [
-      "story-lifecycle",
-      "FP",
-      "19e087a84b4becd080cc26b7a42871f03b39c64a61d478deeaa4f1b40ee9d22b"
-    ],
-    [
-      "growth-log",
-      "PP",
-      "8cece4da7723cd227e68be6f54f69cc7c9e14bb2acf51236f0858f994439d993"
-    ],
-    [
-      "docs-governance",
-      "PP",
-      "06bc66e109cdbc15e54c25108b5c16bffe773bc840453ba8bedb7b944441332e"
-    ],
-    [
-      "email-ops",
-      "FP",
-      "b13a77bbbc643a50e7cd1742dcb753f84cc102817f680ac4444f1aa03fa41e1f"
-    ],
-    [
-      "esign-field-placement",
-      "PP",
-      "2e84a5c382b967f9ace57cc638449010f253d8ebded7863e43362c2fa04fb99f"
-    ],
-    [
-      "flutter-dart-code-review",
-      "FP",
-      "3ea6965e91c11f15e54a4ca6e104b4e9bd44a56a644bf144baea39adcb803c78"
-    ],
-    [
-      "brownfield-retrospective",
-      "PP",
-      "7323ba09f7a057c7158920ae6c6db02d856627cb33d31731c6176bad01dfc2f8"
-    ],
-    [
-      "source-command-update-codemaps",
-      "PP",
-      "a4615caba28968ac6c0ee6ee7f79299d0a16eda917d6333a00081af80718978b"
-    ],
-    [
-      "source-command-go-review",
-      "PP",
-      "dc5df6ff371c2ccd9733ac6a99e27246fd01fae0c5900001ef96c06b15fa2157"
-    ],
-    [
-      "source-command-cpp-review",
-      "PPP",
-      "c7cab7ad5954c121e7b9e5227b5e4d57cbb3bcaac193172f257e2d73df58cc99"
-    ],
-    [
-      "issue-review",
-      "PP",
-      "2de63e44de1c668f6abb2c68d5a6a0ecbecd20570cf3db562bc4c3ba6d43a552"
-    ],
-    [
-      "source-command-fastapi-review",
-      "PP",
-      "7e257d8405e011e12d2e99fffc4d580475108862fbc548d3abde14918860d5d9"
-    ],
-    [
-      "latency-critical-systems",
-      "PP",
-      "13e6ec63b5afe809ee3b0a5203fdc85e850f9ee1a46363cbea472f6c3bf30d2d"
-    ],
-    [
-      "project-flow-ops",
-      "PP",
-      "6eead885deb61c05d5d9f60cd2329535e00dcdaec12ab85c97b00e6d94ae73ae"
-    ],
-    [
-      "continuous-learning",
-      "PP",
-      "943efd447d77313d4d0377b98f5c738102810ed028e5e8b7b994b8e9e514c430"
-    ],
-    [
-      "react-testing",
-      "PP",
-      "816e92e259cbe112963360136b04bce579b1cb487bdf0bc2d3af4c77b29bd4b3"
-    ],
-    [
-      "quarkus-verification",
-      "PP",
-      "84576724c8723c287ed2ef5f4d5ffbc6a2f7a41f7c2d9b7e45a54419e845c363"
-    ],
-    [
-      "laravel-tdd",
-      "PP",
-      "d12de6147c0bc374b0ce9c4a83e97556282158d93ef85b7f1649e84cc72e0429"
-    ],
-    [
-      "swift-protocol-di-testing",
-      "PP",
-      "f67701cdf38a40548b1cf453696f9fdfe69538e0350f4f09d43975295ab8779f"
-    ],
-    [
-      "angular-developer",
-      "PP",
-      "2168eb88236e6aeb40bacf6f54e7cf0716abd1cc8536527006b8dffef7e4cbf0"
-    ],
-    [
-      "nuxt4-patterns",
-      "PP",
-      "8c94e712015f8132cd9133d368ad65ff86fd33cac4ed4b90706f4d72f4d56be0"
-    ],
-    [
-      "mybatis-patterns",
-      "PP",
-      "86b2307d8a2a86124e7ccc97946c1659b56d25a0ac7233084fbd49d6dd8afbbd"
-    ],
-    [
-      "pytorch-patterns",
-      "PP",
-      "6d1d310920018ee1d1dc9c74f9e60f6d0121206bde5e0fd26dd3420ce4494ab3"
-    ],
-    [
-      "ito-training",
-      "PP",
-      "e6d226a1a2b3f67adb90b9737e4e267186743283ca2056660eb3c6c0b9c173ff"
-    ],
-    [
-      "customer-billing-ops",
-      "PP",
-      "912b1142be811553e10181b3b1260b121260e47153c84a702a819c2aabe32486"
-    ],
-    [
-      "blender-motion-state-inspection",
-      "PP",
-      "facf3f33598a93d22925e185aa1e13f6c29c98ddb99294ad35e70c15b5d0616e"
-    ],
-    [
-      "social-graph-ranker",
-      "PP",
-      "d2740c4b1e299caecb757accf6e6e89711c622a99615470eb59b3e99d097271f"
-    ],
-    [
-      "config-gc",
-      "PP",
-      "b42b1f8b3bca292beef161886d643c8eeb41e3092e848dd3e7969218fd604add"
-    ],
-    [
-      "source-command-gradle-build",
-      "PP",
-      "030a8b1f1d7d3fbf68719b3c60372f92f4d82b377bb7e02307beb163657bc296"
-    ],
-    [
-      "scientific-db-uspto-database",
-      "PP",
-      "34d65c0d7c10481aedb0b87b189332356bb11aa7bfa2990e9c4c6e1efeb38992"
+      "a1d407066ff4d540d9bd9b01d2479731e2d2aff0a343f1d166fa474767a0ac24"
     ]
   ]
 }

@@ -1,0 +1,233 @@
+{
+  "visual-explainer": {
+    "domain": "design",
+    "file": "page-figures.md",
+    "heading": "Build a visual page around one figure that states the answer",
+    "retain": false,
+    "reason": "Merges SKILL.md's principles, page-shape and figure tables, and the do-not list; its deliver, words, look and animate parts are separate keys. The recap now sits in its own section, \"Recap a project for someone coming back\"."
+  },
+  "generate-web-diagram": {
+    "domain": "design",
+    "file": "page-figures.md",
+    "heading": "Make a figure page on any topic",
+    "retain": false,
+    "reason": "Command wrapper: load the visual-explainer rules for a figure-first page on any topic, find the one sentence, and run the Before delivery check."
+  },
+  "project-recap": {
+    "domain": "design",
+    "file": "page-figures.md",
+    "heading": "Recap a project for someone coming back",
+    "retain": false,
+    "reason": "The recap command in full, with its time window, gather list, sections table and next question. Its own section, so the figure rules are not repeated here."
+  },
+  "visual-explainer.deliver": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Write the page source, render it and fix what it flags",
+    "retain": false,
+    "reason": "SKILL.md's Deliver and Before delivery parts: the source marker, the render loop, fixing ✗ marks, reader replies, and the package fallback."
+  },
+  "references.kit.md": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Kit markup for pages and figures",
+    "retain": false,
+    "reason": "Kit parts, data tags and the ve-flow and ve-ask markup; the kit's own code is inlined by the renderer, so only the tags are kept."
+  },
+  "kit": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Kit markup for pages and figures",
+    "retain": false,
+    "reason": "Code the model only needs to know exists: renderer, CSS, JS, fonts, SVG defs and the look checker that lists ✗ marks. Needs the visual-explainer package; the section gives the fallback."
+  },
+  "templates.page.html": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Write the page source, render it and fix what it flags",
+    "retain": false,
+    "reason": "Page template the skill says not to read or copy; the kit mirrors its look, so the section keeps the rules and drops the file."
+  },
+  "extension.ts": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Write the page source, render it and fix what it flags",
+    "retain": false,
+    "reason": "Skipped: host-specific Pi extension (host commands and editor setup). The section keeps the render steps it implements."
+  },
+  "mcp": {
+    "domain": "design",
+    "file": "page-source-render.md",
+    "heading": "Write the page source, render it and fix what it flags",
+    "retain": false,
+    "reason": "Skipped: host-specific stdio MCP server with its own path and model-run settings. The section names the render tool it exposes."
+  },
+  "references.diagrams.md": {
+    "domain": "design",
+    "file": "figures.md",
+    "heading": "Draw figures by hand",
+    "retain": false,
+    "reason": "Grid, shape, edge, dimension, callout, before/after, small-multiple and chart rules; markup kept only where a model must write it."
+  },
+  "references.extras.md": {
+    "domain": "design",
+    "file": "figures.md",
+    "heading": "Mermaid, images and older recipes",
+    "retain": false,
+    "reason": "Mermaid and image rules kept (only on request, or with an image tool). The older v0.11 recipes are fetched from a version-pinned URL and skipped."
+  },
+  "references.motion.md": {
+    "domain": "design",
+    "file": "figures.md",
+    "heading": "Animate figures: steppers, replays, live figures and 3D",
+    "retain": false,
+    "reason": "Steppers, replays, flow dots, live figures and three.js rules, condensed."
+  },
+  "visual-explainer.animate": {
+    "domain": "design",
+    "file": "figures.md",
+    "heading": "Animate figures: steppers, replays, live figures and 3D",
+    "retain": false,
+    "reason": "SKILL.md's Animate part: which motion to add unasked. Its video half is in the decks-and-video section."
+  },
+  "visual-explainer.words-look": {
+    "domain": "design",
+    "file": "look-and-words.md",
+    "heading": "Words, the never-list and known traps",
+    "retain": false,
+    "reason": "SKILL.md's Look, Words and Known traps: precedence, the never-list, sentence rules and traps."
+  },
+  "references.style-guide.md": {
+    "domain": "design",
+    "file": "look-and-words.md",
+    "heading": "Set the look, type, layout and figures",
+    "retain": false,
+    "reason": "Registers, principles, type, layout, figures and topic motif, condensed."
+  },
+  "references.themes.md": {
+    "domain": "design",
+    "file": "look-and-words.md",
+    "heading": "Themes and font pickers, only when asked",
+    "retain": false,
+    "reason": "Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
+  },
+  "state-machine": {
+    "domain": "design",
+    "file": "state-machines.md",
+    "heading": "Walk a state machine read from the code",
+    "retain": false,
+    "reason": "Command wrapper: gather, model, agree rules, render, prove each broken rule with a replayed test, and hand off."
+  },
+  "references.machines.md": {
+    "domain": "design",
+    "file": "state-machines.md",
+    "heading": "Machine source, render and errors",
+    "retain": false,
+    "reason": "Model format, hand-model steps, render marks, errors and judgement rules for state machines read from code."
+  },
+  "compare": {
+    "domain": "design",
+    "file": "compare-and-plan.md",
+    "heading": "Compare options or plan a change the reader answers in place",
+    "retain": false,
+    "reason": "Comparison shape and the pick question; the command wrapper is dropped."
+  },
+  "generate-visual-plan": {
+    "domain": "design",
+    "file": "compare-and-plan.md",
+    "heading": "Compare options or plan a change the reader answers in place",
+    "retain": false,
+    "reason": "Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
+  },
+  "references.plans.md": {
+    "domain": "design",
+    "file": "compare-and-plan.md",
+    "heading": "Compare options or plan a change the reader answers in place",
+    "retain": false,
+    "reason": "Plan page tags, the claim tree, decisions, the response format and revision rules, condensed."
+  },
+  "templates.plan.html": {
+    "domain": "design",
+    "file": "compare-and-plan.md",
+    "heading": "Compare options or plan a change the reader answers in place",
+    "retain": false,
+    "reason": "Sample plan source for a made-up app. The tag contract in plans.md is kept instead, so the file is not carried."
+  },
+  "plan": {
+    "domain": "design",
+    "file": "compare-and-plan.md",
+    "heading": "Compare options or plan a change the reader answers in place",
+    "retain": false,
+    "reason": "Code the model only needs to know exists: the plan renderer and its runtime. Needs the visual-explainer package; the section gives the response format."
+  },
+  "diff-review": {
+    "domain": "review",
+    "file": "review.md",
+    "heading": "Check a diff, plan or page against the code, with each fix to accept",
+    "retain": false,
+    "reason": "Command with the diff gathering list, the review section table, colours and the rule for applying fixes."
+  },
+  "plan-review": {
+    "domain": "review",
+    "file": "review.md",
+    "heading": "Check a diff, plan or page against the code, with each fix to accept",
+    "retain": false,
+    "reason": "Command with the plan-check list, the plan-page review shape and the accept or reject decisions."
+  },
+  "fact-check": {
+    "domain": "review",
+    "file": "review.md",
+    "heading": "Check a diff, plan or page against the code, with each fix to accept",
+    "retain": false,
+    "reason": "Moved from research to review to fit one section per domain: it checks a generated page against the code and git history. Host-specific output calls dropped."
+  },
+  "generate-slides": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a slide deck from a source",
+    "retain": false,
+    "reason": "Moved from writing to media so slide and video decks share one section. Command wrapper; the narrative and budget rules are kept."
+  },
+  "references.slides.md": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a slide deck from a source",
+    "retain": false,
+    "reason": "Slide planning, per-type budgets, figure scale, the delivery check and the PPTX rules, condensed."
+  },
+  "templates.slide-deck.html": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a slide deck from a source",
+    "retain": true,
+    "reason": "Template the deck copies: its ENGINE, CHROME and DELIVERY CHECK blocks must stay intact, and only the rest is restyled."
+  },
+  "pptx": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a slide deck from a source",
+    "retain": false,
+    "reason": "Code the model only needs to know exists: the best-effort PPTX exporter. Needs the visual-explainer package; the section says what it drops and the fallback."
+  },
+  "generate-video": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a narrated video from a source",
+    "retain": false,
+    "reason": "Command wrapper that points to the video reference and the fact-gathering rule for narration numbers."
+  },
+  "references.video.md": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a narrated video from a source",
+    "retain": false,
+    "reason": "Scene contract, timing, look, stills check, voice clips, render command and the live-app tutorial, condensed."
+  },
+  "video": {
+    "domain": "media",
+    "file": "decks-and-video.md",
+    "heading": "Make a narrated video from a source",
+    "retain": false,
+    "reason": "Code the model only needs to know exists: the video renderer, the browser driver and the media helper. Needs the visual-explainer package; the section gives the fallback."
+  }
+}

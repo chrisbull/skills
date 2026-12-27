@@ -1,0 +1,3 @@
+interface:
+  display_name: "Release Announcement"
+  short_description: "Announce a release that leads with user impact"

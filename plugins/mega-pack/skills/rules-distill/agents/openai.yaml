@@ -1,0 +1,3 @@
+interface:
+  display_name: "Rules Distill"
+  short_description: "Distill principles that recur across skills into rule files"

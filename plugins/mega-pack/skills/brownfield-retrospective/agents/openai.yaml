@@ -1,0 +1,3 @@
+interface:
+  display_name: "Brownfield Retrospective"
+  short_description: "Audit an existing project slice and fix its gaps forward"

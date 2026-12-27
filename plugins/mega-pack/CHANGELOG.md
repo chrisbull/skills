@@ -1,5 +1,51 @@
 # MegaPack changelog
 
+## 0.17.0 — 24 skills from other projects; ECC returns
+- Add 24 skills under `skills/`, each copied from git at a pinned commit or own work: 10 from affaan-m/ECC, `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-skill` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
+- Reverses 0.14.0 for ECC. 0.14.0 removed ECC because the ECC plugin is installed separately. These 10 copies are kept on purpose, pinned to ECC commits: `git-workflow`, `brownfield-retrospective`, `rules-distill`, `opensource-pipeline`, `project-guidelines-example`, `platform-factory`, `inventory-demand-planning`, `production-scheduling`, `project-flow-ops`, `recursive-decision-ledger`.
+- `minimalist-skill` keeps the name Chris asked for, in the folder and frontmatter. Its change note in the file says no licence was found.
+- `project-guidelines-example` is pinned to the commit before ECC moved it into `docs/`. The installed copy had only translations.
+- Blocked, not added (no upstream source pinned): `split-to-prs` (Cursor) and `productivity-review` (Codex).
+- Dropped: `create-rule`. Its only source is a copy in another user's repo, with no licence.
+## 0.16.2 — 100x and visual-explainer sections re-scored on a clean judge
+
+- Rewrite the `hundredx` and `visual` sections so all 71 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `references.video.md` 0.81, `100x-ref-open` 0.81, `video` 0.82.
+- Earlier scores in this family came from a judge that loaded the global CLAUDE.md and could add items from outside the original. Those scores are replaced.
+- The `open` key was scored on the mean of three clean runs (0.83), not two.
+
+## 0.16.1 — Superpowers sections re-scored on one judge
+
+- Rewrite the `methods` sections from obra/superpowers so every scored skill covers its original's capabilities on one judge. Changed files: `branches`, `debug`, `design`, `guides`, `handoffs`, `plan` (writing-plans, scored 0.95 on an independent 33-item list from the original), `proof`, `review`, `session`. Their `map.json` entries are updated to match.
+- Grade records for changed sections are removed, so trials are rerun before they count as verified.
+
+## 0.16.0 — Taste re-scored; stale-trial check restored
+
+- Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.
+- Restore the strict stale-trial check. The earlier allowance in `benchmarks/README.md` is removed. Taste trials are now 12/21 cases, 53/64 assertions, rerun on the shortened section.
+- ECC is marked as removed in the evaluation table; its row stays as history.
+
+## 0.15.0 — Mattpocock shaping sections re-scored; addyosmani and iart-family fixes
+
+- Rewrite the `shaping` sections from mattpocock/skills so every scored skill covers its original's capabilities on one judge (13 skills, all at or above 0.82). Changed: `people`, `decisions`, `drafts`, `intake`, `model`, `trials`.
+- Earlier merges without an entry, now recorded: the `lifecycle` (addyosmani) fixes and the `motion`, `craft` and `webmotion` fixes from the iart-ai pack. Their behaviour changed, so they belong in this version.
+- Stale grade records for the changed sections are removed, so trials are rerun before they count as verified.
+
+## 0.14.0 — Remove ECC
+
+- Remove ECC from MegaPack. The `stacks` collection (its runtime book, release key, three plain-language aliases, tests and benchmark scores) is deleted. So are the seven ECC agents, four ECC commands, four ECC guard hooks, the `MEGAPACK_GUARDS` switch and its documentation, the ECC licence, the ECC source in the skill catalog generator, and every ECC row in [credits](CREDITS.md).
+- Replace the `ecc:database-migrations` pointers in `lifecycle` and `delivery` with the `megapack-data` guide, which has the migration method.
+- Why: ECC stays installed as its own plugin, so MegaPack's copies only duplicated it. Their behaviour was never compared with the originals in a live session, and each copy had to be kept in step with its source.
+- Manifest: the plugin now lists 2 commands (`feature-dev`, `revise-claude-md`) and 3 agents (`code-explorer`, `code-architect`, `code-reviewer`). `hooks/hooks.json` has no `PreToolUse` entry.
+- Earlier entries that name ECC stay as the history of what was copied and why.
+
+## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
+
+- Add five collections to the bundled workflows: `motion` (26 IDs, short-form and explainer video), `craft` (20, After Effects, Remotion, canvas animation and sound), `webmotion` (17, web motion, WebGL and brand motion), `hundredx` (77, the 100x build loop and its reference sections) and `visual` (33, visual-explainer pages, plans, diagrams and slide decks). They are `motion:`, `craft:`, `webmotion:`, `hundredx:` and `visual:` IDs.
+- Each collection has a map, a regression scenario file and section files condensed from MIT-licensed repositories pinned to one commit each. Their sources, licence texts in `licenses/` and blob IDs are in `CREDITS.md` and `tests/upstream-blobs.json`.
+- The five collections have no model trials yet, so the score record has no entries for them. The lookup warns `stale_trials` for each, and the release test allows that warning for these five only. `motion`, `craft`, `hundredx` and `visual` have no unverified mark in their maps; `webmotion` sections are marked unverified. `disabled_collections` accepts all five names.
+- Add routing checks for one or more realistic requests per family. Each must route to its domain and return its section first.
+- Visual-explainer keys with a path or colon (`references/kit.md`, `visual-explainer:deliver`) are renamed to dotted keys (`references.kit.md`, `visual-explainer.deliver`), because a playbook ID allows only lowercase letters, digits, dots, dashes and underscores.
+
 ## 0.12.1 — Audit fixes
 
 - Fix the `pixel-audit` name in the `direction.md` guide. It now says `mega-pack:pixel-audit` (the old `_chrisbull__skills__…` and `chrisbull-skills:` names no longer exist).

@@ -1,5 +1,7 @@
 # MegaPack as a self-contained Claude Code plugin: scope
 
+> **ECC was removed from MegaPack in 0.14.0.** Its collection, agents, commands and guards were deleted, so the ECC rows, sections and counts below describe what MegaPack held before that release. They are kept as the record of those decisions; the ECC plugin itself stays installed. See the [changelog](../plugins/mega-pack/CHANGELOG.md#0140--remove-ecc).
+
 > **Historical design record.** This plan was written before MegaPack was built. Since 0.11.0, the `chrisbull-skills`, `megapack-hooks` and `skill-suggest` plugins are removed, and their skills and hooks live in `plugins/mega-pack/`. Rows that name those plugins are kept as history, not as current options.
 
 **Status:** the [first pass](#first-pass) is built in MegaPack 0.4.0, with two layout changes: the whole folder moved from `skills/mega-pack/` to `plugins/mega-pack/`, like every other standalone plugin, and the two new skills are in its `skills/` folder. Everything under [Deferred](#deferred) is not built, and nothing has been tried in a live session. The rest of this document is the plan as it was written, so its layout sections use the old path. Claude Code side only; Codex and the other harness folders are out of scope.
@@ -120,6 +122,20 @@ Add one entry to `.claude-plugin/marketplace.json`: `mega-pack`, source `./skill
 | `skills/mega-pack/catalog/README.md` | "No source was cleared for redistribution" needs a pointer to `CREDITS.md`. |
 | `plugins/megapack-hooks/README.md` | Point to the guards and say they use a separate switch. |
 | `plugins/projects-task-router/README.md` | "Enable only one orchestrator": say `/mega-pack:feature-dev` runs only when typed. |
+
+## Collections added in 0.13.0
+
+Five collections were added after this plan, condensed from 21 MIT-licensed repositories pinned in [CREDITS.md](../CREDITS.md). They are lookup material only: each section is condensed, and lookup installs nothing.
+
+| Collection | Sections | Source | Covers |
+| --- | --- | --- | --- |
+| `motion` | 21 | 11 iart-ai video repositories | Short-form, explainer, ad, talking-head, map and Manim video |
+| `craft` | 20 | iart-ai motion, javascript-animation, kinetic-typography, lower-thirds, generative-illustration | After Effects, Remotion, canvas animation, beat sync and sound |
+| `webmotion` | 16 | iart-ai web-animation, webgl-animation, freelance-motion | Web, WebGL, SVG and Lottie motion, brand motion, pricing and briefs |
+| `hundredx` | 48 | DeadInternetStudios/100x-engineer-skill | The 100x build loop and its reference sections |
+| `visual` | 8 | nicobailon/visual-explainer | Visual pages, figures, state machines, plans, reviews and decks |
+
+They have no model trials yet, so their scores are not evidence. Thirteen `hundredx` sections are split from sibling sections and fully traced to their upstream files. Five are partly traced: the traced parts are copied, and the untraced parts are written for MegaPack, not copied (see CREDITS.md).
 
 ## Deferred
 

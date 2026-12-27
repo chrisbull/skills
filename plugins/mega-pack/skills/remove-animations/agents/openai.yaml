@@ -1,0 +1,3 @@
+interface:
+  display_name: "Remove Animations"
+  short_description: "Remove motion an interface does not need"

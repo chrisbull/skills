@@ -1,0 +1,3 @@
+interface:
+  display_name: "Recursive Decision Ledger"
+  short_description: "Recursive rollouts with an append-only decision ledger and promotion gates"

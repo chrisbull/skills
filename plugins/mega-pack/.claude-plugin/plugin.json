@@ -1,7 +1,7 @@
 {
   "name": "mega-pack",
-  "version": "0.12.1",
-  "description": "24 domain guides with a router and doctor, plus feature, review, build and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), opt-in session hints, and opt-in Git and config guards.",
+  "version": "0.17.0",
+  "description": "24 domain guides with a router and doctor, plus the feature-dev and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), and opt-in session hints.",
   "author": {
     "name": "Chris Bull",
     "url": "https://github.com/chrisbull"
@@ -41,37 +41,49 @@
     "./megapack-tools",
     "./megapack-writing",
     "./skills/agent-harness-tuner",
+    "./skills/antislop",
+    "./skills/antislop-human",
+    "./skills/baoyu-infographic",
+    "./skills/brownfield-retrospective",
     "./skills/claude-md-improver",
     "./skills/continuous-learning",
     "./skills/crawl4ai-setup",
     "./skills/darkmatter-ui",
+    "./skills/doc-maintenance",
+    "./skills/email-inbox-triage",
     "./skills/frontend-design",
+    "./skills/git-workflow",
+    "./skills/improve-animations",
+    "./skills/inventory-demand-planning",
+    "./skills/keep-warm",
+    "./skills/minimalist-skill",
     "./skills/one-at-a-time-questions",
+    "./skills/opensource-pipeline",
     "./skills/pixel-audit",
+    "./skills/platform-factory",
+    "./skills/production-scheduling",
+    "./skills/project-flow-ops",
+    "./skills/project-guidelines-example",
     "./skills/prompt-rewriter",
+    "./skills/recursive-decision-ledger",
+    "./skills/release-announcement",
+    "./skills/release-changelog",
+    "./skills/remove-animations",
+    "./skills/rules-distill",
+    "./skills/simplified-english",
     "./skills/skill-catalog-build",
     "./skills/skill-catalog-tune",
-    "./skills/skill-finder"
+    "./skills/skill-finder",
+    "./skills/whats-next"
   ],
   "commands": [
-    "./commands/build-fix.md",
     "./commands/feature-dev.md",
-    "./commands/refactor-clean.md",
-    "./commands/review-pr.md",
-    "./commands/revise-claude-md.md",
-    "./commands/test-coverage.md"
+    "./commands/revise-claude-md.md"
   ],
   "agents": [
-    "./agents/a11y-architect.md",
     "./agents/code-architect.md",
     "./agents/code-explorer.md",
-    "./agents/code-reviewer.md",
-    "./agents/code-simplifier.md",
-    "./agents/comment-analyzer.md",
-    "./agents/planner.md",
-    "./agents/pr-test-analyzer.md",
-    "./agents/silent-failure-hunter.md",
-    "./agents/type-design-analyzer.md"
+    "./agents/code-reviewer.md"
   ],
   "mcpServers": {
     "pack": {

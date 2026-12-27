@@ -21,7 +21,10 @@ function filesUnder(dir) {
 
 const markdown = dir => filesUnder(dir).filter(file => file.endsWith('.md'));
 const listed = key => manifest[key].map(file => file.replace(/^\.\//, '')).sort();
-const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks')];
+// The five collections added in 0.13.0 are condensed from upstream repositories, so their section files are credited too.
+const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'hundredx', 'visual'];
+const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks'),
+  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`))];
 
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());
@@ -37,7 +40,7 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
 // Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
 const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'darkmatter-ui',
   'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
-  'skill-finder'];
+  'skill-finder', 'whats-next'];
 const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md';
 
 test('every copied or adapted file is credited', () => {
@@ -50,7 +53,7 @@ test('every copied or adapted file is credited', () => {
 
 test('changed files say so and unchanged files do not', () => {
   for (const [, file, changed] of read('CREDITS.md').matchAll(/^\| `([^`]+)` \|.*\| (Yes|No)\b[^|]*\|$/gm)) {
-    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0)\)/.test(read(file)), changed === 'Yes', file);
+    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0|none found)\)/.test(read(file)), changed === 'Yes', file);
   }
 });
 
@@ -62,18 +65,19 @@ test('files credited as unchanged match upstream, and changed ones differ', () =
   for (const [, file, changed] of rows) {
     const bytes = fs.readFileSync(path.join(ROOT, file));
     const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
-    assert.strictEqual(blob === upstream[file] ? 'No' : 'Yes', changed, `${file}: wrong Changed value in CREDITS.md`);
+    // A file condensed from several upstream files lists one blob per source; "No" means identical to any of them.
+    assert.strictEqual([upstream[file]].flat().includes(blob) ? 'No' : 'Yes', changed, `${file}: wrong Changed value in CREDITS.md`);
   }
 });
 
-test('nothing still points at ECC, a local plugin copy or a synced edit', () => {
-  for (const file of added) assert.doesNotMatch(read(file), /ecc:|ECC_|~\/\.claude\/plugins|hidden-by/, file);
+test('nothing points at a local plugin copy or a synced edit', () => {
+  for (const file of added) assert.doesNotMatch(read(file), /~\/\.claude\/plugins|hidden-by/, file);
 });
 
 test('every mega-pack name a command uses exists', () => {
   const names = new Set([...listed('agents'), ...listed('commands')].map(file => path.basename(file, '.md')));
   const used = markdown('commands').flatMap(file => [...read(file).matchAll(/mega-pack:([a-z0-9-]+)/g)].map(match => match[1]));
-  assert.ok(used.length >= 9);
+  assert.ok(used.length >= 3);
   for (const name of used) assert.ok(names.has(name), name);
 });
 
@@ -82,15 +86,10 @@ test('only revise-claude-md can be started by the model', () => {
   assert.deepStrictEqual(open, ['commands/revise-claude-md.md']);
 });
 
-test('guards use only MEGAPACK_GUARDS, session hints use only MEGAPACK_HOOKS, and skill-suggest has no switch', () => {
+test('no guard runs before a tool call, session hints use only MEGAPACK_HOOKS, and skill-suggest has no switch', () => {
   const { hooks } = JSON.parse(read('hooks/hooks.json'));
   const commands = event => (hooks[event] || []).flatMap(entry => entry.hooks.map(hook => hook.command));
-  const guards = [...commands('PreToolUse')];
-  assert.strictEqual(guards.length, 2);
-  for (const command of guards) {
-    assert.match(command, /case "\$MEGAPACK_GUARDS" in (?:git|config)\|all\)/);
-    assert.doesNotMatch(command, /MEGAPACK_HOOKS/);
-  }
+  assert.strictEqual(hooks.PreToolUse, undefined);
   const session = [...commands('SessionStart'), ...commands('Stop')];
   assert.strictEqual(session.length, 2);
   for (const command of session) {
@@ -110,7 +109,7 @@ test('every full MCP tool name in a guide, command or agent is one the server ha
   const other = ([file, name]) => file === 'skills/crawl4ai-setup/SKILL.md' && name === 'mcp__crawl4ai__md';
   for (const [file, name] of used.filter(use => !other(use))) assert.ok(real.includes(name), `${file} names ${name}`);
   const withDiff = used.filter(([, name]) => name.endsWith('__review_diff')).map(([file]) => file).sort();
-  assert.deepStrictEqual(withDiff, ['agents/code-reviewer.md', 'agents/comment-analyzer.md', 'agents/type-design-analyzer.md']);
+  assert.deepStrictEqual(withDiff, ['agents/code-reviewer.md']);
 });
 
 test('every guide but the doctor offers the lookup tools before the command, and only the router offers route', () => {

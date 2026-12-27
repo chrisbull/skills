@@ -1,0 +1,3 @@
+interface:
+  display_name: "Project Flow Ops"
+  short_description: "Triage GitHub and Linear issues and link active work"

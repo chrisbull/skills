@@ -156,16 +156,21 @@ def normal(text):
 
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
-BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
-         'mattpocock': 'shaping', 'addyosmani': 'lifecycle'}
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio',
+         'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
+         'webmotion': 'webmotion', 'hundredx': 'hundredx', 'visual': 'visual'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'f6dbce903f40d08e02f7f454d2fcadabb61b6c82556f1d1b8e0bcd258d615242',
-    'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
     'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
+    'motion': '4747692300cca90a18e7498faed088d2215f57439345b06019c3ce3348ccbd17',
+    'craft': 'c54b5dfb4173d5ca558b36967de67c345bb1c1b996b82000b6dd7c7f58b0676f',
+    'webmotion': '7e5591277d11693699fffbcc475d561de70149f09c33ce828dc1085637f52b59',
+    'hundredx': 'c59d0257e776a9af13b5243d9ddea4e1bd47cdf3ce43178bce63b3b7aa87be00',
+    'visual': '2ca23e83f6108bb8c839adb5874d55ca958f5001ed8e3a5b14513efdc5789657',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 # A map reason that starts with this marks a section whose current text has no model trial.
@@ -252,9 +257,6 @@ HINTS = {
     'gstack:ios-qa': 'iphone ipad xcode',
     'gstack:ios-fix': 'iphone ipad swift crash',
     'gstack:runaway-stopper': 'stuck loop tokens subagent',
-    'ecc:architecture-decision-records': 'adr adrs',
-    'ecc:configure-ecc': 'install inspect configuration',
-    'ecc:react-testing': 'framework integration tests',
     'mattpocock:triage': 'issues bug backlog',
     'mattpocock:to-tickets': 'prd issues backlog breakdown',
     'mattpocock:wayfinder': 'decision map',
@@ -408,7 +410,7 @@ def inspect_books(report, issue):
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
 
-# Chris's own skills in MegaPack. A request that matches one returns its name in `own_skills`.
+# Skills in MegaPack's skills/ folder. A request that matches one returns its name in `own_skills`.
 OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
     'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
     'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
@@ -422,6 +424,29 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'frontend-design': 'frontend design|distinctive (?:ui|design)|aesthetic direction',
     'skill-catalog-build': 'build (?:the |my )?skill catalog|skill catalog build|index my skills',
     'skill-catalog-tune': 'tune (?:the |my )?skill catalog|skill catalog tune|skill suggest(?:ions)? tuning',
+    'git-workflow': 'git workflow|branching strateg(?:y|ies)|commit conventions?|merge vs rebase|tidy (?:up )?(?:my |the )?(?:local )?commits?|clean (?:up )?(?:the |our |my )?git history',
+    'brownfield-retrospective': 'brownfield|adopt(?:ing)? ecc mid-project|gap register|inherited codebase|retrospective on (?:an? )?existing',
+    'rules-distill': 'distill (?:the |these |our )?rules?|rules? distill|distill (?:principles|skills)|cross-cutting principles?|extract rules from skills?',
+    'opensource-pipeline': 'open source (?:this|my|the)|open-source pipeline|make (?:this|it) public|prepare (?:\w+ ){0,3}for (?:open source|public release)',
+    'project-guidelines-example': 'project guidelines (?:example|template)|project-specific skill template',
+    'platform-factory': 'platform factory|deterministic oci images?|oci image|microvm|sbom and provenance|pf cli',
+    'inventory-demand-planning': 'demand planning|safety stock|reorder points?|abc ?xyz|demand forecast(?:ing)?|inventory planning',
+    'production-scheduling': 'production scheduling|job sequencing|line balancing|changeover|bottleneck resolution|schedule (?:the |our )?production',
+    'project-flow-ops': 'project flow ops?|github and linear|backlog control|triage (?:the |my |our )?(?:github )?(?:issues|pull requests)',
+    'recursive-decision-ledger': 'recursive decision ledger|prime gauss|recursive prompting|decision ledger',
+    'baoyu-infographic': 'infographics?',
+    'email-inbox-triage': 'triage (?:my |the |an |this )?(?:email |e-mail )?inbox|inbox triage|draft (?:email )?replies|prioriti[sz]e (?:my |the )?(?:email|inbox|threads)',
+    'doc-maintenance': 'doc maintenance|documentation maintenance|docs? drift|stale (?:docs?|documentation)|keep (?:the )?docs (?:current|up to date)',
+    'release-changelog': 'release changelog|write (?:the |a |our )?changelog|changelog (?:entry|for (?:the |this )?release)',
+    'release-announcement': 'release announcements?|announce (?:the |this |our )?release|release posts?|launch announcement',
+    'simplified-english': 'simplified english|ste100|asd ste100|simplified technical english|controlled english',
+    'antislop': 'antislop|anti slop|ai slop',
+    'antislop-human': 'antislop human|contrast checker|contrast check|accessibility rules for antislop',
+    'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?animations?|animation plan',
+    'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
+    'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
+    'minimalist-skill': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
+    'keep-warm': 'keep (?:this )?(?:session )?(?:prompt )?cache warm|keep[- ]warm|keep[- ]alive timer',
 }.items()}
 
 
