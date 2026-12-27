@@ -1,5 +1,5 @@
 // Changed from iart-ai/talking-head-skills@eac1f6b (MIT)
-import { localFile } from '../../local.mjs';
+import { checkWords, localFile } from '../../local.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, rename, mkdir, lstat, unlink, link } from 'node:fs/promises';
 import { dirname, resolve, extname } from 'node:path';
@@ -96,22 +96,28 @@ export function speechComparison(expected, actual) {
   const distance = row[b.length];
   return { expected, actual, distance, status: distance === 0 ? 'match' : 'review' };
 }
-export function alignmentWords(alignment) {
-  if (!alignment?.characters?.length) throw new Error('TTS response has no alignment.');
+export function alignmentWords(alignment, duration = Infinity) {
+  const {characters, character_start_times_seconds: starts, character_end_times_seconds: ends} = alignment || {};
+  if (!Array.isArray(characters) || !characters.length || ![starts, ends].every(a => Array.isArray(a) && a.length === characters.length)) {
+    throw new Error('Missing or incomplete TTS alignment.');
+  }
   const words = []; let text = '', start = 0, end = 0;
   const flush = () => { if (text) words.push({ text, start, end }); text = ''; };
-  alignment.characters.forEach((c, i) => {
+  characters.forEach((c, i) => {
+    if (typeof c !== 'string' || !c || !Number.isFinite(starts[i]) || !Number.isFinite(ends[i]) ||
+        starts[i] < 0 || ends[i] < starts[i] || (i && starts[i] < starts[i - 1])) throw new Error('Invalid TTS alignment.');
     if (/\s/.test(c)) return flush();
     if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(c)) flush();
-    if (!text) start = alignment.character_start_times_seconds[i];
-    text += c; end = alignment.character_end_times_seconds[i];
+    if (!text) start = starts[i];
+    text += c; end = ends[i];
   }); flush();
-  if (words.some(w => !Number.isFinite(w.start) || !Number.isFinite(w.end) || w.end < w.start)) throw new Error('Invalid TTS alignment.');
+  checkWords(words, duration);
   return words;
 }
 export function vtt(words, offset = 0) {
   const stamp = n => new Date(Math.round(n * 1000)).toISOString().slice(11, 23);
-  return words.map(w => `${stamp(w.start + offset)} --> ${stamp(w.end + offset)}\n${w.text.replace(/[\r\n]/g, ' ')}\n`).join('\n');
+  const literal = text => text.replace(/[\r\n]/g, ' ').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return words.map(w => `${stamp(w.start + offset)} --> ${stamp(w.end + offset)}\n${literal(w.text)}\n`).join('\n');
 }
 export async function loadPlan(file) {
   const plan = validatePlan(await readJSON(file));
