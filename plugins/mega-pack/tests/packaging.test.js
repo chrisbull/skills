@@ -24,7 +24,7 @@ const listed = key => manifest[key].map(file => file.replace(/^\.\//, '')).sort(
 // The five collections added in 0.13.0 are condensed from upstream repositories, so their section files are credited too.
 const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'hundredx', 'visual'];
 const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks'),
-  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`))];
+  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`)), ...filesUnder('runtime/media')];
 
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());
@@ -48,7 +48,8 @@ test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
   // hooks/session/ is Chris's own session-hint code (the former megapack-hooks plugin), not copied.
   const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
-    (file.startsWith('skills/') && ownSkill(file));
+    ['runtime/media/browser.mjs', 'runtime/media/seek.mjs', 'runtime/media/local.mjs',
+      'runtime/media/soundtrack/templates/score.js', 'runtime/media/soundtrack/templates/groove.js'].includes(file) || (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });
 

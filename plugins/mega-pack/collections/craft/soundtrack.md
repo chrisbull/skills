@@ -6,7 +6,7 @@
 
 ### Write the score for this film
 
-- **Write it in Web Audio, from nothing.** Set `window.SCORE = ac => { … }` in the page, built from oscillators, noise, filters, envelopes and delays. Its instruments, rhythm and harmony belong to this film; no two films should share a template or sound alike. Use the skill's two ready-made scores only when the user asks for one.
+- **Write it in Web Audio, from nothing.** Set `window.SCORE = ac => { … }` in the page, built from oscillators, noise, filters, envelopes and delays. Its instruments, rhythm and harmony belong to this film; no two films should share a template or sound alike. Only if the user asks for a ready-made template, use `templates/groove.js` for a fixed tempo or `templates/score.js` to fit whole bars between cuts. These bundled `runtime/media/soundtrack` templates provide timing and test pulses, not prewritten songs. Replace the pulses with this film’s own instruments.
 - **Don't ask for a music source up front.** At delivery, say in one line that AI-generated music or the user's own track also works.
 - **Know what renders.** The render writes `window.SCORE` offline (`OfflineAudioContext`) to a WAV and muxes it into the MP4. The page plays the same score on click.
 - **Know the limits.** Synthesized music box, piano-like plucks, pads, bells and soft percussion work. Realistic voices, orchestras and genre production do not; use AI music or a real track for those.

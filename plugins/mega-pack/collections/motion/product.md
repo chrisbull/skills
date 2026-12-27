@@ -9,7 +9,7 @@ Use this for a 15–60 second launch film for a product drop, feature announceme
 
 **Sound leads picture.** Lock the track, mark the beats and the drop, then cut to those marks; never score a finished cut. Quality over quantity: a few flawless shots beat many mediocre ones, so cut any shot that is not premium.
 
-**Build the arc** (30 s; scale proportionally for 15 s or 60 s, and never lengthen the hook):
+**Build the arc.** Scale this 30 s plan proportionally for a 15 s or 60 s cut, preserving a 2 s end hold. Put extra time into the montage, never the hook.
 
 | Beat | Job | Timing |
 |---|---|---|
@@ -21,6 +21,10 @@ Use this for a 15–60 second launch film for a product drop, feature announceme
 
 **Land the reveal on the drop frame.** Find the drop's exact timecode in the audio and bake it into the props. Snap the brand mark to full opacity on that frame, with a scale from about 1.18 down to 1.0 over 0.18 s and a white flash fading over about 0.25 s. Build the tease up to the drop on an ease-in. Put the hardest cuts on kick and snare hits; ramp speed into the drop and hard-cut out of it.
 
+**Time the shots.** Store measured beat times in a seconds array. Pair each 0.6–1.0 s montage shot with a mark: hard-cut to one bold benefit keyword and a single visual that proves it. Reuse the same entrance and exit. On the strongest remaining beat, settle the logo, tagline and one clear CTA for at least 2 s.
+
+For an interactive preview, build the tease and reveal on `const tl = gsap.timeline({paused:true})`. Place the logo and flash at the measured drop, then schedule cuts with `beats.forEach((t,i) => tl.set(shots[i], {autoAlpha:1}, t))`, hiding the previous shot at the same mark. Start with `audio.addEventListener('play', () => tl.play(audio.currentTime))`; pause and seek the timeline with the audio. Do not use this clock for offline rendering.
+
 **Direct it as one stage, not slides.**
 
 - Keep one continuous stage. Elements persist and change between beats; use shared-element moves, not cuts to a new centred title.
@@ -28,23 +32,19 @@ Use this for a 15–60 second launch film for a product drop, feature announceme
 - Use about six words on screen per beat, set large, apart from code and output. Never open a beat with a centred heading over empty ground.
 - Fill the frame with the action. A code or terminal frame takes about 80% of the width, and type is sized by arithmetic: monospace characters are about 0.6 em wide, so `fontSize = 0.8 × frameWidth ÷ (0.6 × longestLineChars)`, capped near 72 px at 1080p. A 40-character line at 1920 px gives 64 px; a 70-character line gives 36 px, so split the line or drop a trailing option the beat is not about. Recompute per beat.
 - When one block replaces another, morph it or let the old one finish leaving first. Never draw two blocks on top of each other.
-- Keep something moving. The only holds allowed are the hook line (at least 1.2 s) and the end card (at least 1.5 s); no other still frame should hold longer than about 0.6 s.
+- Give the hook line at least 1.2 s to read. Outside the hook and end card, keep still frames under about 0.6 s.
 - Take colours and type from the project's logo, docs or README badges if it has them. Otherwise choose a light or dark ground (light often suits code), one accent, one sans-serif and one monospace, and avoid the default dark navy with a neon glow.
 - No chrome: no step numbers, tick marks, corner logos or progress bars.
 
-**Export from one master.** Design the hero, logo and CTA inside the 1:1 centre square so they survive every crop. Render the 16:9 master, then reframe, not letterbox, to 9:16 and 1:1 from the same project. Keep key content in the centre 90% of 16:9, the centre 80% of the height for 9:16 (clear of the top 12% and bottom 18%), and inside the 1:1 square.
+**Reframe one project.** Place the hero, logo and CTA inside the centre square. Render the 16:9 master first (1920×1080, centre 90% safe), then reframe the same project for 9:16 (1080×1920) and 1:1 (1080×1080), never letterbox. In portrait, fit text within the middle 80% of the height, excluding the top 12% and bottom 18% for controls. Keep the CTA entirely above the bottom third.
 
-**Build and render.** Use the motion engine already set up. If none is, use Remotion: one composition at 1920×1080 and 30 fps unless asked otherwise, with all motion from the frame number and no timers or randomness. Deliver `out/launch.mp4`, and `out/launch.gif` for the README (about 960 px wide, 12–15 fps, under 5 MB) with `ffmpeg -i out/launch.mp4 -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" out/launch.gif`. The GIF step needs ffmpeg; if it is missing, install it (`brew install ffmpeg`) or skip the GIF.
+**Build and verify before encoding.** Keep the existing engine or register `Launch` as a Remotion `<Composition>` with Zod `schema`, `defaultProps` and 30 fps by default. Bake the beat array and drop into props. Derive all animation from `useCurrentFrame()` and `round(seconds × fps)` marks, not GSAP, audio callbacks, timers, `Date.now()` or `Math.random()`.
 
-**Verify**
-1. Render a still inside every beat and tile them into one contact sheet. Look at the sheet as a whole.
-2. Render the reveal on the drop frame and the end card with the shipped props. The logo must be exact and snapped on the drop frame, and the end card must hold cleanly for at least 2 s.
-3. Slide pass: redesign any beat that is a centred heading over empty ground, a bullet list, or a small code box with most of the frame empty.
-4. Readability pass: code and the install command are legible at half size, and nothing is clipped at the frame edge.
-5. Check the 16:9 master and the 9:16 and 1:1 reframes as stills before encoding, because a reframe bug repeats in every aspect.
-6. Encode each aspect, probe the MP4 for resolution and frame rate, and make the GIF. Check that each MP4 plays.
-
-**Done means** the first two seconds name the product; the reveal lands on the drop frame; the hook lands in 0–3 s; each beat is an action on one stage, not a slide; the end card carries only the logo, tagline and CTA (or the name, install command and URL); every aspect is checked before encoding; and the MP4 and any GIF are delivered.
+1. Merge `aspect` into the shipped props for each layout (`--props-merge` only if supported, otherwise write `props/16x9.json`, `props/9x16.json` and `props/1x1.json`). Set the composition dimensions from that value. Never judge defaults alone.
+2. Sample every beat in **each** aspect before encoding any: `npx remotion still Launch out/hook-16x9.png --frame=24 --props=props/16x9.json`. Include the exact drop frame, the frame after the flash clears and the final hold. Keep stills named `<beat>-<aspect>.png`. Tile each aspect separately so heights match. Use a fresh sheet directory outside the input glob: `mkdir sheets && for ar in 16x9 9x16 1x1; do "$media/scripts/contact-sheet.sh" "sheets/$ar.png" out/*-"$ar".png || exit 1; done`. Compare all three sheets.
+3. Check the first two seconds name the product, the correct logo snaps on the drop and the tagline, CTA and brand colours match exactly. Reject stuck flashes, missing fonts, overflow, off-canvas elements or a portrait CTA in the bottom third. Redesign slides and check legibility at half size. Recheck all reframes after fixes.
+4. Once clean, run `for ar in 16x9 9x16 1x1; do npx remotion render Launch "out/launch-$ar.mp4" --props="props/$ar.json" || exit 1; done`. Play every MP4 and assert each size and fps with the upstream `scripts/probe-mp4.sh out/launch-16x9.mp4 1920x1080 30` (adjust per export) or `ffprobe`.
+5. Deliver all three MP4s and the project. Optional README preview: `npx remotion render Launch out/launch.gif --codec=gif --props=props/16x9.json`; aim for 960 px wide, 12–15 fps and under 5 MB.
 
 ## Cut a launch film from a repository
 

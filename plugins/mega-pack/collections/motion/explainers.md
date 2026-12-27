@@ -148,15 +148,17 @@ npx remotion still Deck out/f-end.png --frame=899 --props='{"slides":[...]}'
 
 Use this for an architecture, flow or sequence diagram that builds one step at a time, for an animated chart (bars grow, lines draw on, numbers count up), and for data flowing along a connector. The deliverable is one standalone HTML file that opens in a browser, with no build step. For a narrated export with baked voiceover, port the same animation into a frame-driven composition and verify it with stills, as the narrated explainer section describes.
 
-**Reveal in order: nodes, then edges, then labels.** Never show everything at once. Highlight the active element at full opacity and dim the rest to about 0.35 (focus and context). Hold each step 0.5–1.5 s, long enough to read it or to finish the narration line it matches. Animate a node in by scaling from 0.8 to 1 with a back-out ease, plus opacity. Draw each edge between the nodes already visible, with `stroke-dashoffset` from its full length to 0 over 0.4–0.7 s. Set `pathLength="1"` so one value drives any edge. Keep colour meaning one thing, and never reassign it mid-piece.
+**Reveal in order: nodes, then edges, then labels.** Keep colour meanings fixed. Hold each step 0.5–1.5 s for reading or narration. Over 0.3 s bring the active element to full opacity and fade the other visible elements to about 0.35. Never expose future steps.
 
-**Show flow.** Use a marching dash (a looping dash offset equal to the dash pattern) with a dot travelling the path on `offset-path`. Turn both off under reduced motion.
+On a single GSAP timeline stagger inline SVG groups by about 0.35 s. Fade nodes in from scale 0.8 to 1 with `transform-origin: center`, `transform-box: fill-box` and `back.out(1.5)`. Once both endpoints are visible, draw each connector: set `pathLength="1"`, dash array and offset to 1; tween `stroke-dashoffset` to 0 over 0.4–0.7 s with an ease-in-out. Stagger labels last.
+
+**Show flow.** On a separate unnormalised path, loop the dash offset linearly by the pattern sum (e.g. 0 to −16 for `8 8`). Use CSS `offset-path` and animate `offset-distance` from 0 to 100% for a travelling dot without JS. Turn both loops off under reduced motion.
 
 **Animate charts.**
 
-- Bars grow with `scaleY` from 0 to 1 from the baseline (`transform-origin: bottom`), staggered about 0.06 s apart.
-- A line chart draws on by setting the dash array to the path's full length and easing `stroke-dashoffset` to 0 over 0.8–1.2 s.
-- A count-up interpolates the value with an eased `t` (easeOutCubic) and formats it with `Intl.NumberFormat`, so the last frame shows the exact number.
+- Ease bars out from `scaleY(0)` to `scaleY(1)` at the baseline (`transform-origin: bottom`), staggering starts by about 0.06 s.
+- Measure an unnormalised series path with `path.getTotalLength()`. Set its dash array and offset to that length. After layout transition `stroke-dashoffset` to 0 over 0.8–1.2 s with `ease-in-out`.
+- For a standalone counter, use `requestAnimationFrame` to sample elapsed time. Clamp `t = elapsed / duration` to [0, 1], interpolate by `1 - (1 - t) ** 3` (easeOutCubic) and format via `Intl.NumberFormat` at the data's precision. End on the exact target. In a larger piece sample the same function from the master playhead.
 - Pace the chart to its data: dwell on the long step, then speed up as the steps shorten.
 
 **Pick the build tool by job.**
@@ -165,16 +167,16 @@ Use this for an architecture, flow or sequence diagram that builds one step at a
 - Framer Motion: React reveals with `variants` and `staggerChildren`, paired with Visx or Recharts.
 - D3: data-bound charts, with transitions for grow and draw and a tween for the count-up.
 - Mermaid or Excalidraw: author the structure fast, render it to SVG, then animate the SVG.
-- Remotion: when the diagram is part of a rendered video, for repeatable exports.
+- Video instead of web: build a frame-driven Remotion composition and verify the reveal and final values with `npx remotion still Diagram out/check.png --frame=30`, varying the frame.
 
-**Build the file.** Put the inline SVG and one driver script in one file, and run all motion on one master timeline, so each reveal, edge and chart shares one playhead. Add a seek harness: `?t=N` pauses and seeks to N seconds, and sets a ready flag for the headless browser. Under reduced motion, show the finished diagram or chart with no looping motion.
+**Build the file.** Inline the SVG and one driver script; inline reviewed local builds of any required libraries; do not fetch remote code. Use one master timeline. For `?t=N` (including zero), freeze at N seconds with `tl.pause(); tl.seek(N)`. For SVG SMIL use `svg.pauseAnimations(); svg.setCurrentTime(N)`. For CSS keyframes stagger with delays and pause/seek the equivalent JS timeline, including any loops. After fonts and the selected frame are ready, set `window.__ready = true` and log the duration in seconds (`console.log(tl.duration())` for GSAP). Under `prefers-reduced-motion: reduce`, show the finished diagram without loops.
 
 **Verify**
 
 1. Open the file at `?t=0`, at half the duration and at the end (read the duration from the console).
-2. Screenshot each frozen frame in a headless browser, for example `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/diagram.html?t=1.2" frame-mid.png`.
+2. Capture the frozen start, midpoint and end. Read `runtime/media.md`; use reviewed local libraries and fonts, never a CDN or a tool download. Inspect the page and scripts first. In a fresh output folder run the offline Playwright helper `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" diagram.html 0 1.5 3` (adjust the times to the duration). It waits for `window.__ready = true` and fonts. Compare the headless screenshots with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.5.png frame-3.png`, substituting your actual filenames. If local tooling is absent, report the skipped check.
 3. Check that the reveal appears in order with each step present at its frame, that every connector lands on the right nodes, and that count-ups show the exact values.
-4. Check for console errors, missing CDN assets, a flash of unstyled content before fonts load, and clipped or off-canvas labels.
+4. Check for console errors, missing local assets, a flash before fonts load, clipped labels and off-canvas nodes. Play through joins and loop seams to catch stutters.
 5. Check that reduced motion shows the finished diagram without looping motion.
 
 **Done means** the file opens with no console errors and no missing assets; nodes reveal, then edges, then labels, with the active element highlighted and the rest dimmed; each step holds for its narration; flowing connectors and charts follow the rules above; the timeline is seekable; and reduced motion shows the finished piece.
@@ -205,7 +207,7 @@ Use this for a VideoScribe-style scribe piece, where a hand draws art and handwr
 **Verify**
 
 1. Open the file at `?t=0`, at half the duration and at the end (read `tl.duration()` from the console). Include at least one time in the middle of a stroke, where the hand-on-tip illusion is proven or broken.
-2. Screenshot each frozen frame, for example `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/scribe.html?t=1.2" frame-mid.png`. If the upstream `scripts/` folder is present, `seek-shot.sh` freezes each `?t` moment and screenshots it, and `contact-sheet.sh` tiles the frames for one-glance review.
+2. Capture the frozen start, midpoint and end. Read `runtime/media.md`; use reviewed local libraries and fonts, never a CDN or a tool download. Inspect the page and scripts first. In a fresh output folder run the offline Playwright helper `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scribe.html 0 1.5 3` (adjust the times to the duration). It waits for `window.__ready = true` and fonts. Compare the headless screenshots with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.5.png frame-3.png`, substituting your actual filenames. If local tooling is absent, report the skipped check.
 3. Inspect each still: the nib sits on the leading tip, the path stops at the tip, every stroke is complete at the end, draw order is right, fills follow their outlines, and nothing is clipped, floating or out of order.
 4. Adjust the nib offset, stroke order and durations, then re-screenshot until each frozen frame looks like a hand mid-draw.
 
@@ -220,7 +222,7 @@ Use this for a 2.5D isometric scene in an explainer, product UI or "how it works
 - True isometric: the three axes are 120° apart, and the ground axes sit at ±30° from horizontal on screen. Use this for CSS or Three.js.
 - 2:1 dimetric (pixel-art style): tiles are 2 units wide for every 1 tall, so the axes sit at about 26.57°. Use this for tile or sprite scenes.
 
-For DOM or SVG, rotate a flat plane onto the ground with `rotateX(60deg) rotateZ(45deg)` inside a container with `transform-style: preserve-3d`. Lift children toward the viewer with `translateZ`. For tiles placed by code in 2:1, map column and row to screen with `x = (col − row) × TILE/2` and `y = (col + row) × TILE/4`.
+Use CSS 3D for a few blocks or text-bearing layers, inline SVG polygons for many small blocks, and 2:1 tiles for game maps. Give the CSS scene and plane `transform-style: preserve-3d`. For a 2:1 plane use `rotateX(60deg) rotateZ(45deg)`; its projected slope is cos(60°) = 0.5. For true ±30° use `rotateX(54.7356deg) rotateZ(45deg)` instead. Lift children with `translateZ`. For 2:1 tiles placed by code, map column and row to screen with `x = (col − row) × TILE/2` and `y = (col + row) × TILE/4`.
 
 **Keep perspective off.** Iso is a parallel projection, so distant objects must not shrink. Even a small perspective reads as a tilted card. Never fake height by scaling; lift along Z instead.
 
@@ -228,25 +230,29 @@ For DOM or SVG, rotate a flat plane onto the ground with `rotateX(60deg) rotateZ
 
 **Build the structure.**
 
-- Stacked layers: place the same flat shape at several Z heights. Stagger the reveal bottom-up by physical position, not DOM order.
-- Exploded view: the resting state is pulled apart along Z. Share one gap variable, so the whole stack opens and closes together. Assembling tweens each layer to its seated height.
-- Floor grid: draw two sets of parallel lines flat, then animate them drawing on with `stroke-dashoffset`.
+- Stacked floors: set `--z` per layer (e.g. `0px`, `40px`, `80px`) and apply `translateZ(var(--z))`. Stagger the reveal bottom-up by physical height, not DOM order.
+- Exploded view: add `layerIndex × --gap` to each seated Z height. Tween the shared `--gap` to zero to assemble; reverse to pull the stack apart.
+- Floor grid: draw two sets of parallel lines in flat SVG, place it on the plane and reveal the lines with `stroke-dashoffset`.
 
 **Motion rules**
 
 - Layer reveal: fade in and lift from below, back-out ease, stagger about 0.12 s.
 - Explode or assemble: power-3 in-out over 0.7–1 s.
-- Camera drift: a slow, small sine drift of a few degrees or pixels over 6–12 s. Large moves expose that the scene is a flat plane.
-- Hover lift: one block rises about 12 px with a soft shadow.
+- Camera drift: loop a tiny back-and-forth move of a few degrees or pixels over 6–12 s with `sine.inOut`. Large moves expose the flat plane.
+- Parallax: ease pointer or scroll displacement with `power2.out`, multiplying by each layer's relative depth so the base barely moves.
+- Hover lift: add `translateZ(12px)` and a soft shadow over 0.25 s with `power2.out`.
 - Keep the light direction fixed for the whole scene.
 
 **Three.js for true 3D.** Use it when blocks must occlude correctly, cast shadows or rotate. Use an `OrthographicCamera` (a perspective camera is not iso). With equal camera position components (for example 10, 10, 10), the view is the classic 30° iso angle.
 
-**Verify the projection, not just the animation.** Open the file at the start, the middle and the end (`?t=0`, `?t=dur/2`, `?t=dur`) and screenshot each frame.
+**Deliver a seekable scene.** For video, use a frame-driven Remotion composition instead and check representative frames with `npx remotion still Stack out/mid.png --frame=45`. For web, keep markup, styles and one driver script in the HTML. Drive everything from one GSAP timeline or one Three.js progress value. Log the build duration. For `?t=N`, including zero, suspend interaction and drift, pause and seek the timeline to N seconds (Three.js: clamp N / duration and render once). Set `window.__ready = true` after drawing. Without a time parameter, play normally. For reduced motion show the assembled scene without loops or parallax.
+
+**Verify the projection, not just the animation.** Check for console errors and failed local assets. Freeze the start, midpoint and end. Read `runtime/media.md`; use reviewed local libraries and fonts, never a CDN or a tool download. Inspect the page and scripts first. In a fresh output folder run the offline Playwright helper `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" iso.html 0 1.5 3` (adjust the times to the duration). It waits for `window.__ready = true` and fonts. Compare the headless screenshots with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.5.png frame-3.png`, substituting your actual filenames. If local tooling is absent, report the skipped check.
 
 1. Axes: ground lines run at the intended angle (±30° true iso, or about 26.57° for 2:1); verticals stay vertical; nothing shrinks like perspective.
 2. Depth: layers stack in the right Z order; blocks occlude correctly; per-face shading reads as volume; no z-fighting (flickering coincident faces) and no back block punching through a front one.
 3. Build: at mid-frame the stack is partway assembled in physical order; at the end every layer sits exactly in place, with no tween left in motion.
-4. Artifacts: skewed text on faces, off-canvas blocks, text before fonts load, jagged grid seams.
+4. Artifacts: clipped or skewed text on faces, off-canvas blocks, text before fonts load, jagged grid seams.
+5. Fix projection, shading or Z-order faults and recapture the same `?t` values until the scene reads as solid throughout.
 
 **Done means** the axes are correct; every block is shaded consistently; depth and Z order are right with no flicker; the build seats every layer exactly; the camera drift is small and slow; and with reduced motion enabled the final assembled scene shows with no looping drift.

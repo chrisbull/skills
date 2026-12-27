@@ -99,22 +99,47 @@ Sort every animation into one of three tiers:
 Gate CSS like this:
 
 1. Write motion as the default, then override it under the query.
-2. Add a safety net under the query: `animation-duration: 0.01ms`, `animation-iteration-count: 1`, `transition-duration: 0.01ms`, `scroll-behavior: auto`. Use 0.01ms, not 0s. At 0s, code waiting on `transitionend` or `animationend` never fires.
-3. Layer deliberate overrides on top so Tier 3 survives. The global reset alone removes too much.
+2. Add a safety net under the query for `*, *::before, *::after`: `animation-duration: 0.01ms`, `animation-iteration-count: 1`, `transition-duration: 0.01ms`, `scroll-behavior: auto`. Prefer a tiny nonzero duration to `0s` to avoid breaking code awaiting `transitionend` or `animationend`.
+3. Layer targeted rules above the reset: remove Tier 1 transforms, restore a short opacity transition for Tier 2 and retain Tier 3 cues. Check computed styles; an `!important` reset can defeat ordinary exceptions.
 4. For elaborate effects, prefer the opt-in query `(prefers-reduced-motion: no-preference)`.
 
 Gate JavaScript-driven motion in code. CSS cannot reach GSAP timelines, Framer Motion, Lenis, canvas or WebGL.
 
 - Read the query with `matchMedia`, and subscribe to its `change` event. Users flip the OS setting while a page is open, and a page without the listener keeps its old state.
-- In GSAP, use `gsap.matchMedia()` with separate `motionOK` and `motionReduce` conditions.
-- Do not create Lenis at all when the query matches.
-- In React, start the state as `false` on the server, then sync it in `useEffect`, so hydration does not mismatch.
+- With `const mm = gsap.matchMedia()`, register `mm.add({full: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)'}, callback)`. In the callback choose a 150 ms opacity fade instead of travel when `context.conditions.reduce` is true. Call `mm.revert()` on teardown.
+- Do not create Lenis in reduced mode. On a live change, destroy any existing instance and cancel nonessential canvas or WebGL loops; draw the settled state.
+- For React SSR, use `false` on the server and first client render, then sync after hydration. With React's `useState` and `useEffect` imported:
 
-Auto-playing motion that runs longer than five seconds needs a pause or stop control even when reduced motion is off (WCAG 2.2.2, Level A). Carousels and marquees fail this regardless of the query.
+```js
+function useReducedMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduce(preference.matches);
+    preference.addEventListener('change', sync);
+    sync();
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+  return reduce;
+}
+```
 
-Check both paths. Screenshot each one mid-animation, emulating the preference (for example, Playwright's `--reduced-motion=reduce`). Tier 1 must be gone, Tier 2 must be a short fade, and Tier 3 must still run. This covers WCAG 2.3.3 (AAA) and technique C39.
+For Framer Motion, use `const reduce = useReducedMotion()` to choose `initial` (opacity 0 alone if reduced, otherwise opacity 0 and y 24) and `transition` (duration 0.15 or 0.45 s, ease out). Animate to opacity 1 and y 0. Keep the server view static until preference sync to avoid a first-paint slide.
 
-Done when both paths look deliberate and nothing teleports.
+**Check the controls separately.** Users must be able to disable nonessential motion triggered by interactions such as scroll or hover (WCAG 2.3.3, AAA; CSS technique C39 uses the preference query). Give autoplay lasting over five seconds a visible pause or stop control regardless of preference (WCAG 2.2.2, A), including carousels and marquees.
+
+**Prove both paths.** Deliver a demo as one directly openable HTML file with inline markup, CSS and JS for full motion and the tiered overrides. Check the console and any CDN loads. Make `?reduce=1` force the reduced JS branch in addition to the OS signal. For `?t=N`, pause the selected timeline and seek to N seconds, including zero; pause CSS animations at the same instant. Set `window.__ready = true` after drawing.
+
+Capture both paths at the same mid-animation instant, early enough to see the short fade:
+
+```sh
+npx playwright screenshot --wait-for-timeout=500 "file://$PWD/demo.html?t=0.08" normal.png
+npx playwright screenshot --reduced-motion=reduce --wait-for-timeout=500 "file://$PWD/demo.html?t=0.08&reduce=1" reduced.png
+```
+
+If the CLI lacks that flag, use Playwright `page.emulateMedia({reducedMotion: 'reduce'})` before navigation; the URL alone cannot change the CSS query. With the upstream helpers, sample additional frozen times via `scripts/seek-shot.sh demo.html 0 0.08 0.2`, then tile with `scripts/contact-sheet.sh sheet.png normal.png reduced.png frame-*.png`.
+
+Compare the frames and toggle the preference during playback without reloading. Tier 1 must disappear, Tier 2 must fade in ≤200 ms without teleporting, and Tier 3 must survive. Check easing and duration in both paths; reject unintended linear motion and test the pause control.
 
 ## Orchestrate scroll and timelines with GSAP
 
@@ -124,7 +149,7 @@ Use GSAP 3.12 or later for code-driven motion: sequenced timelines, scroll-drive
 
 1. Register plugins once at app entry: `gsap.registerPlugin(ScrollTrigger, SplitText, Flip)`. An unregistered plugin silently does nothing.
 2. Build one master timeline rather than many separate tweens: `const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.6 } });`. Overlap with `"-=0.3"` (relative to the end), `"<"` (start of the previous tween), `">"` (its end), `"<0.2"`, or a label from `tl.addLabel()`.
-3. Use `.from()` for entrances, `.to()` for exits and `.fromTo()` when both ends must be explicit, which is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, because it also sets `visibility: hidden` at zero. Use `gsap.quickTo()` for fast pointer follow.
+3. Use `.from()` for entrances, `.to()` for exits and `.fromTo()` when both ends must be explicit, which is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, because it also sets `visibility: hidden` at zero. Use `gsap.set()` for instant changes and `gsap.quickTo()` for fast pointer follow.
 
 **Scroll with ScrollTrigger**
 
@@ -134,7 +159,7 @@ gsap.to(".panel", { xPercent: -100, ease: "none",
 ```
 
 - `pin: true` freezes the section, and `end: "+=2000"` sets the scroll distance.
-- `scrub: true` locks progress to the scrollbar, and a number adds smoothing lag. Use `ease: "none"` on scrubbed tweens.
+- `scrub: true` locks progress to the scrollbar, and a number adds smoothing lag. Use `ease: "none"` on scrubbed tweens and remove debug markers before production.
 - For non-scrubbed triggers, `toggleActions: "play pause resume reverse"` sets what happens on enter, leave, enter-back and leave-back.
 - Batch many reveals with `ScrollTrigger.batch()`, not one trigger per element. After a layout or viewport change, call `ScrollTrigger.refresh()`.
 
@@ -172,9 +197,9 @@ Split only after the fonts load. Put `overflow: hidden` on each line wrapper for
 
 **Performance.** Animate only `transform` (`x`, `y`, `xPercent`, `scale`, `rotation`) and `opacity`. Avoid `top`, `left`, `width` and `height`. Set `will-change: transform` on heavy or pinned elements, and remove it afterwards.
 
-**Clean up.** Wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
+**Clean up.** Wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. If the page owns every trigger, use `ScrollTrigger.getAll().forEach(t => t.kill())` at teardown. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
 
-**Standalone file and seek harness.** The deliverable is one HTML file: GSAP and its plugins from a CDN, the markup, and one master timeline in an inline script. No build step is needed. The harness freezes any moment:
+**Standalone file and seek harness.** The deliverable is one HTML file: GSAP and its plugins from a CDN if authorised (or an approved inline build for offline use), the markup, and one master timeline in an inline script. No build step is needed. The harness freezes any moment:
 
 ```html
 <script>
@@ -186,7 +211,7 @@ Split only after the fonts load. Put `overflow: hidden` on each line wrapper for
 </script>
 ```
 
-Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the console). Screenshot each with `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=1.2" frame-mid.png`. Check the fidelity against the brief, then check for clipped text, elements off-canvas, a flash of unstyled text before the fonts load, and jank at the seams. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do this across moments and tile the result. Its `examples/hero-timeline.js` and `examples/standalone-template.html` are complete, runnable starting points.
+Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the console). Use the bundled `runtime/media/gsap-web/examples/standalone-template.html` with a trusted local `gsap.min.js` beside it for offline checks. Read `runtime/media.md` first. After reviewing all scripts, capture with `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" anim.html 0 1.2 2.4` (substitute the real midpoint and end), then tile with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.2.png frame-2.4.png`. Check the fidelity against the brief, then check for clipped text, elements off-canvas, a flash of unstyled text before the fonts load, and jank at the seams.
 
 **Before you finish.** The file opens with no console errors and no missing CDN. All motion is on one master timeline, and `?t=N` freezes it correctly. The start, middle and end frames match the brief. `prefers-reduced-motion` skips the timeline or simplifies it, and Lenis is not loaded. The easing is intentional.
 

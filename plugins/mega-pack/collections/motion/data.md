@@ -131,24 +131,28 @@ Without React, the FFmpeg `zoompan` filter gives the same per-photo Ken Burns mo
 
 ## Turn a data row into a recap
 
-Use this for a personalised recap rendered once per data row, such as a Wrapped-style year in fitness, reading, spending, gaming or sales. One template renders every row. If the row has no per-item numbers, use another section.
+Use this for a personalised recap rendered once per data row, such as a Wrapped-style year in fitness, reading, spending, gaming or sales. One template renders every row. Without a data table or per-record stats, choose a different workflow instead of inventing personal details.
 
 **Let the row drive everything.** Names, numbers, rankings and colours all come from the row. Nothing is hardcoded, and a scene that cannot be filled from the row does not belong. Each scene must read in under two seconds and look right frozen, because the frozen frame is what gets shared.
 
-**Validate one schema.** Define a typed schema for one row and make the whole video a pure function of it. Validate every row before rendering, and let a bad row fail. Use a 9:16 vertical frame at 1080×1920.
+**Validate one schema.** Describe a row with Zod `z.object` (unique safe ID, name, handle, year, palette, stats with units, ranked entries and share copy). Derive the TypeScript type with `z.infer`. Register `Wrapped` as a 1080×1920 (9:16) Remotion `<Composition>` with this `schema` and valid `defaultProps`. The film is a pure function of the row and frame: swap only props between renders. Validate the entire table and reject bad rows or duplicate IDs before encoding. If length varies, sum the selected scene frames minus transition overlaps in `calculateMetadata` and return `durationInFrames`.
 
 **Shape the recap as a crescendo.** Use five to seven scenes of about 2.5–4 s each: an intro with the name and year, a big-number reveal that counts up, a top-five list ranked from 1 to 5 and staggered in, a superlative or comparison such as a top percentile, an optional time or heatmap scene, then an outro share card held still for at least 2 s, with name, handle, logo and one short CTA.
 
 - Sort the stats by emotional payload and play them smallest first. Never open on the hero number, and hold the climax longest.
 - Lead with the viewer's name in the first two seconds, write every line in the second person ("You listened to 412 artists"), and reframe generic labels as personal ones. If a frame would read the same for two users, cut it.
-- Decide the share frame first, and build toward it.
+- Design the share card first: repeat the hero stat or personal superlative above the name, handle, logo and CTA. Build toward that poster.
 
-**Count from the frame.** Drive each count-up from `useCurrentFrame()`, not from state or an interval. Use a spring that settles without overshoot, format with the locale's separators and tabular figures, and stagger the top-five items with rank 1 first.
+**Count from the frame.** Derive all motion from `useCurrentFrame()`, never timers, `setState`, `setInterval`, `Date.now()` or `Math.random()`. Ease the counter with a damped `spring`, clamp to the exact target at settle, and use `toLocaleString()` with `tabular-nums` so digit widths stay steady. Give each ranked item its own spring with `delay: (rank - 1) * 6` frames, first place first.
 
-**Keep one bold idea per frame.** Use oversized type and one high-contrast accent, with the per-item accent colour making each share personal. Keep type and key numbers inside the centre 80% of the height, clear of the top 12% and the bottom 18%, where platforms overlay their UI.
+**Keep one bold idea per frame.** Use oversized type with a high-contrast per-user accent against a flat colour or gradient. Keep type and key numbers inside the centre 80% of the height, clear of the top 12% and the bottom 18%, where platforms overlay their UI.
 
-**Batch the rows.** Render each row to its own MP4, passing the row as the input props and naming the file by its ID. For very large sets, fan out across machines and de-duplicate identical prop sets.
+**Prove one real row before scaling.**
 
-**Verify with stills.** Render the start, the middle and the last frame for one representative row, with the shipped props. Check that every number and name is exact, that the big-number reveal lands on the real value at its settle frame, that the top-five ranks and values match the row, and that the key content sits inside the centre 80%. Encode one representative MP4 and check that it plays before batching the rest.
+1. Run `npx remotion compositions --props=row.json` to get `durationInFrames` and fps. Identify the counter's settle frame from the scene start and spring length. Run `npx remotion still Wrapped out/start.png --props=row.json --frame=0`; repeat for the middle, settle, ranked list and last frame (`durationInFrames - 1`) with separate filenames.
+2. Use the upstream `scripts/contact-sheet.sh sheet.png out/*.png` if present, otherwise compare side by side. Check fonts, safe zones, all names and numbers, the exact settled value and every rank, label and value against this row.
+3. Encode `npx remotion render Wrapped out/sample.mp4 --props=row.json`. Play it and check H.264, size and fps using `scripts/probe-mp4.sh out/sample.mp4 1080x1920 30` (substitute actual fps) or `ffprobe`. Fix and repeat before batching.
+
+**Batch the rows.** In `render-all.ts`, call `bundle` once for the entry point. For each validated row set `inputProps` to the row, then call `selectComposition({serveUrl, id: 'Wrapped', inputProps})` and pass that composition, URL and the same props to `renderMedia` with `codec: 'h264'` and `outputLocation` set to `out/wrapped-<id>.mp4`. Run `npx tsx render-all.ts`. For thousands of jobs, deduplicate identical render props and fan out to workers or Lambda, preserving a file per ID. Deliver the MP4s and project. Optional README GIF: `npx remotion render Wrapped out/demo.gif --codec=gif --props=row.json` with a cleared example row.
 
 **Done means** every visible string and number comes from the row; the schema validates before render; the scenes form a crescendo with the biggest stat as the climax; each count-up lands on its exact value; the outro holds still for at least 2 s; and every row passes validation.
