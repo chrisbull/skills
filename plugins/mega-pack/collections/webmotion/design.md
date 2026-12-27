@@ -111,6 +111,10 @@ Deliver a **motion specification**, not an implementation. Show the requested co
 - Product app or web product: the full seven-part document; tokens are mandatory. Record both directions, interruption and reduced motion for each pattern.
 - Product, marketing and broadcast together: also choose one named personality from the approved brief or bundled `craft:motion-art-direction`. For example, Corporate uses deliberate landings with little or no overshoot. A Premium treatment can lengthen a signature reveal without delaying input. Translate intent into a focal action, supporting response and quiet background; `craft:animation-principles` covers layering and stagger. Don't require a separate skill install.
 
+For an app plus a marketing site, deliver one full seven-part standard even if the immediate request is just a modal. Use shared tokens; list the approved marketing exceptions rather than forking the product timing. Attach this line to the modal spec:
+
+> Product handoff: [version] · [app and site owners] · [mandatory token table] · [modal open / close / reversal] · [reduced-motion and focus checks] · [exceptions with expiry] · [approver] · [date].
+
 ### Worked critique: turn a vague guideline into a menu rule
 
 **Before:** “Menus should feel polished and lively without slowing anyone down.”

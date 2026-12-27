@@ -143,6 +143,19 @@ class BusinessRecipes(unittest.TestCase):
             self.assertIn(term, paragraph.lower())
         self.assertNotRegex(body.lower(), r'(?:always|guaranteed to|will) lose(?:s)? money')
 
+    def test_client_signoff_and_change_order_can_be_completed_without_a_second_template(self):
+        quote = self.recipe('motion-pricing')
+        margin = 9600 - 9300
+        self.assertIn(f'£{margin} margin', quote)
+        self.assertIn(f'£{450 - margin} loss', quote)
+        self.assertIn('New total: £20,640', quote)
+        for source, label in [('creative-brief', 'Tone sign-off:'),
+                              ('brand-motion-guidelines', 'Product handoff:')]:
+            with self.subTest(source=source):
+                form = next((line for line in self.recipe(source).splitlines() if label in line), '')
+                self.assertIn('[approver]', form)
+                self.assertIn('[date]', form)
+
     def test_worked_quote_reconciles_labour_and_non_compounded_uplifts(self):
         body, base = self.worked_estimate('package')
         self.assertIn(f'£{base / ((30 + 3 * 6) / 60):,.0f}', body)

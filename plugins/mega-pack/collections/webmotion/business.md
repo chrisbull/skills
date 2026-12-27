@@ -50,7 +50,9 @@ Offer **two** plausible readings, not a design assignment. If neither fits, ask 
 | Human / organic | Uneven hand-drawn edges or warmer paper textures? |
 | Simple | One idea per scene or one repeated transition? |
 
-Give every tone word a **“but not” guardrail**. Ask the approver to accept a sample and reject a contrasting one before boards. For example, “direct but not pushy”: use “Choose a slot”, not “Book now or miss out”. This gives reviewers a concrete comparison, not a forecast of revision counts.
+Give every tone word a **“but not” guardrail**. Ask the approver to accept a sample and reject a contrasting one before boards. For example, “direct but not pushy”: use “Choose a slot”, not “Book now or miss out”. This gives reviewers a concrete comparison, not a forecast of revision counts. Resolve disagreements on these samples before the expensive animation pass. Ask whether each late tone note was already covered by an approved boundary; count those separately from a genuine change in direction.
+
+> Tone sign-off: [voice] but not [boundary] · accept [example] · reject [counterexample] · applies to [voiceover / on-screen copy / imagery] · [approver] · [date].
 
 ```text
 BRIEF [project / version / date] · [client] · [author] · final decision: [name / role]
@@ -245,6 +247,12 @@ One 9:16 film for organic social. The client supplies brand files, cleared produ
 > One 30-second flat 2D explainer, 9:16 H.264 MP4, including script, illustration and two consolidated revision rounds: **£9,600 fixed before tax**. Use on the client's UK organic social channels for twelve months from first publication. Paid media, broadcast and additional versions require separate written agreement.
 
 **Later paid use:** check what the signed rights and third-party licences already cover. If paid ads or broadcast fall outside the organic grant, extending it at the original fee leaves that wider use unpriced. Absorbing a new £450 talent clearance at unchanged revenue would cut the project's gross margin by £450, not necessarily turn it into a loss. Confirm media, territory, dates, exclusivity and renewal; price the extension, clearances and any new edits separately. Obtain written approval and the required permissions before authorising reuse. If the proposed use is already covered, don't charge for the same rights twice.
+
+**Break-even check (private).** Subtract all direct costs from the unchanged fee, then subtract the extra clearance. At £9,300 cost on £9,600, a £300 margin minus £450 becomes a £150 loss. In that case, pricing broadcast at the organic rate loses money even before paying for rush work. Check the real figures and decline an impossible deadline.
+
+**Draft replacement quote for the one film** (example only; subject to clearance and a feasible production schedule):
+
+> Original scope £9,600. Half-time delivery adds £3,840 (40%). Regional broadcast rights for the agreed term add £7,200 (75%), including the quoted clearance. Both amounts use the original base; no compounding. New total: £20,640 before tax. Confirm [region], [term], [air dates], [first review], [delivery] and [approver]. No additional formats, edits or perpetual usage. The previous schedule and usage terms stand until both sides sign and rights are cleared.
 
 ### Larger package, private estimate
 
