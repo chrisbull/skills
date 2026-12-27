@@ -24,16 +24,38 @@ Match canonical root, registered worktree, branch or detached commit, intended b
 
 ## Integrate or preserve a finished branch
 
-Record the topic path, checkout manager, branch or detached SHA, intended destination, comparison base and current tip before changing directories. Run the project's full test suite on this tip and stop with a failure report if it fails; offer the menu only after a green run. Verify the full change, required reviews, outstanding edits and unique commits. Identify the destination from the task and repository policy; a common ancestor alone cannot tell you which branch was intended. Detect the environment first: normal repo, linked worktree or detached HEAD. Use that to choose the menu and the cleanup path. A commit-only assignment ends at handoff.
+
+**Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
+
+Record the topic path, checkout manager, branch or detached SHA, intended destination, comparison base and current tip before changing directories. Run the project's full test suite on this tip and stop with a failure report if it fails; offer the menu only after a green run. Verify the full change, required reviews, outstanding edits and unique commits. Identify the destination from the task and repository policy; a common ancestor alone cannot tell you which branch was intended. Detect the environment first by comparing the git dir with the common dir: normal repo, linked worktree or detached HEAD. Use that to choose the menu and the cleanup path. A commit-only assignment ends at handoff.
 
 Offer only the options the state allows. In a normal repo or named-branch worktree the menu is three: merge back locally, push and create a pull request, or keep the branch as-is (local integration, remote review, hold). On a detached HEAD it is two: push as a new branch and create a pull request, or keep as-is, with no merge. Wait for the answer. If the base is unknown, confirm it before merging: "This branch split from X, correct?" Normal repo: nothing to clean up. Linked worktree on a named branch: clean up by provenance. Detached: externally managed, so leave it in place.
 
 Keep the tree, branch and untracked notes intact until cleanup is verified; never force, reset or delete to make a push or merge easier. Ownership check before cleanup: name the topic that created the worktree, and confirm the tested revision is the merged revision, not only the topic tip.
 
 - **Local integration:** verify the destination checkout is permitted, clean and at the expected revision. Use the project's merge procedure. On conflicts or divergence, preserve both sides; don't overwrite or silently rebase. Inspect and retest the actual merged revision, even if the topic passed. A failed merged test blocks further promotion, push and cleanup. Report the failing command, merged SHA and recovery options rather than resetting shared history.
-- **Remote review:** only with authority for that remote, branch and publication. Check the target and whether a request already exists. Push the intended named tip without force, verify the remote SHA and open or update the request as authorized. Include the base, behavior, test evidence and known gaps. Verify the returned reference and leave pending checks pending. Keep the branch and tree while needed.
+- **Remote review:** only with authority for that remote, branch and publication. Check the target and whether a request already exists. Push the intended named tip without force (from a detached HEAD, `git push origin HEAD:refs/heads/<new-name>`), verify the remote SHA and open or update the request as authorized. Use the repo's PR template. Include the base, behavior, test evidence and known gaps. Verify the returned reference and leave pending checks pending. Keep the branch and tree while needed.
 - **Hold:** report "Keeping branch <name>; worktree preserved at <path>", plus the exact tip, workspace and remaining steps. For detached work, preserve the reference through the host's retention mechanism or an authorized new name at that SHA; don't guess a destination or leave the only copy to automatic disposal.
 
-**Cleanup is a separate check.** For a successful integration, verify the intended target contains the topic tip (`git merge-base --is-ancestor "$topic_sha" "$target_sha"` exits zero), or establish equivalent reviewed contents after a squash. Recheck the branch hasn't moved. Inspect staged, unstaged, untracked and important ignored files by name; preserve anything not clearly yours to discard. Leave host-owned trees to their manager. Capture the worktree path and git directory before changing directory, then run removal from outside the worktree. Remove only a worktree under `.worktrees/` or `worktrees/` that you created, using normal removal, then safe branch deletion only if permitted. Never force removal. If removal is refused for uncommitted files, show the files by name and ask: commit, move or delete.
+**Cleanup is a separate check.** For a successful integration, verify the intended target contains the topic tip (`git merge-base --is-ancestor "$topic_sha" "$target_sha"` exits zero), or establish equivalent reviewed contents after a squash. Recheck the branch hasn't moved. Inspect staged, unstaged, untracked and important ignored files by name (`git -C "$worktree" status --porcelain -uall`); preserve anything not clearly yours to discard. Leave host-owned trees to their manager. Capture the worktree path and git directory before changing directory, then run removal from outside the worktree: `git worktree remove "$worktree"`, then `git worktree prune` to clear stale registrations. Remove only a worktree under `.worktrees/` or `worktrees/` that you created, using normal removal, then `git branch -d` (safe delete, never `-D`) only if permitted. Never force removal. If removal is refused for uncommitted files, show the files by name and ask: commit, move or delete.
 
-For an explicit discard request, identify the exact tree, unique commits and data at stake. List the branch, unique commits and tree, and delete only after the user types an explicit confirmation word. No implicit discard, remote deletion or cleanup of unrelated trees.
+For an explicit discard request, identify the exact tree, unique commits and data at stake. List the branch, unique commits and tree, and delete only after the user types the word `discard`. No implicit discard, remote deletion or cleanup of unrelated trees.
+
+**Quick reference:**
+
+| Option | Merge | Push | Keep worktree | Cleanup branch |
+| --- | --- | --- | --- | --- |
+| 1. Merge locally | yes | - | - | yes |
+| 2. Create PR | - | yes | yes | - |
+| 3. Keep as-is | - | - | yes | - |
+| Discard (explicit request only) | - | - | - | yes (force) |
+
+**Common rationalizations:**
+
+| Excuse | Reality |
+| --- | --- |
+| "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. |
+| "They obviously want it merged" | Integration is their decision. Present the menu and wait. |
+| "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
+| "Removal refused; `--force` just finishes the cleanup" | The refusal means files exist only in that worktree. Show them and ask. |
+| "The push was rejected; force-push will fix it" | The remote moved. Investigate; force-push only on explicit request. |
