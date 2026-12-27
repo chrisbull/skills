@@ -14,11 +14,11 @@ Check entry points and conventions before planning; name missing evidence rather
 
 **Save to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` (user preferences override).
 
-**Plan header:** Goal, Architecture, Tech Stack, Spec link, and Global Constraints copied verbatim from the spec, which every task implicitly includes. Add a note for agentic workers that names the required sub-skill (`subagent-driven-development` or `executing-plans`) and says steps use checkbox syntax.
+**Plan header:** a title, then Goal, Architecture, Tech Stack, Spec link, and Global Constraints copied verbatim from the spec, which every task implicitly includes. Add a note for agentic workers that names the required sub-skill (`subagent-driven-development` or `executing-plans`) and says steps use checkbox syntax.
 
 **Review Focus:** five uncovered input classes or failure modes the spec implies and that most likely bite a user, one line each with the expected behavior. Spec silence on an input is not permission for it to break the program. Pin each to a test in the task that owns the code.
 
-**Structure.** Before defining tasks, map each file to one clear responsibility and group files that change together; prefer small, focused files. A task is the smallest unit with its own test cycle and reviewer gate. Fold setup, configuration, scaffolding and docs into the task that needs them; split only where a reviewer could reject one task while approving its neighbour. Split by responsibility, not by technical layer. Follow existing patterns and don't restructure a large file unilaterally, but include a split when a modified file has grown unwieldy.
+**Structure.** Before defining tasks, map every file to be created or modified, with its one clear responsibility, and group files that change together; prefer small, focused files. A task is the smallest unit with its own test cycle and reviewer gate. Each task ends with an independently testable deliverable. Fold setup, configuration, scaffolding and docs into the task that needs them; split only where a reviewer could reject one task while approving its neighbour. Split by responsibility, not by technical layer. Follow existing patterns and don't restructure a large file unilaterally, but include a split when a modified file has grown unwieldy.
 
 Use this card for each independently testable result. In a plan file, head each card `### Task 3: outcome` so one task can be pulled out by number:
 
@@ -38,7 +38,7 @@ Each step is one checkable action: write the failing test, run it to see it fail
 
 For a pure move or rename, use passing characterization checks on both sides instead of new failing tests.
 
-**Before handing off:** self-review against the spec, fixing issues inline and adding a task for any uncovered requirement; no re-review round.
+**Before handing off:** run the self-review yourself as a checklist, not a subagent dispatch. Fix issues inline and add a task for any uncovered requirement, without a re-review round.
 - **Spec coverage:** point to a task for each requirement and list any gaps.
 - **Step scan:** each step must let the implementer write exactly one reasonable thing. Undecided lines ("TBD", "handle edge cases", "add validation") are defects; a body the signature and tests already determine is a transcript.
 - **Type consistency:** names, signatures and types match across tasks.
@@ -47,7 +47,7 @@ For a pure move or rename, use passing characterization checks on both sides ins
 
 Also run a producer and consumer check, including defaults and version support; mark each assumption and whether a shipped mistake would be costly; rank up to five likely failure cases (empty, retry, interrupted write, old input, permission loss) and give each a test.
 
-**Execution handoff:** give the plan's location or text, unresolved assumptions and the first ready task. If the user has already named an execution method, ask them to confirm the plan, wait for that review before implementation, then use their method. Otherwise ask them to choose, with your recommendation and a one-sentence reason (task dependency, task count, cost of a shipped mistake):
+**Execution handoff:** link the plan's location or text, unresolved assumptions and the first ready task for review, and wait for that review before implementation. If the user has already named an execution method, ask whether the plan captures what they want, then use that method. Otherwise ask them to choose, with your recommendation and a one-sentence reason (task dependency, task count, cost of a shipped mistake):
 - **Subagent-driven:** a fresh subagent per task and a fresh reviewer per task, then a whole-branch review. Most thorough; costs a fresh context per task and per review. REQUIRED SUB-SKILL: `superpowers:subagent-driven-development`.
 - **Native (inline):** you implement every task in this session, then one fresh reviewer checks the whole branch. Cheapest and fastest; no independent review until the end. REQUIRED SUB-SKILL: `superpowers:executing-plans`.
 
