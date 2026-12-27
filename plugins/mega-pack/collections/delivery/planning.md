@@ -62,6 +62,22 @@ Before any action on a third-party site, such as an API key, vendor account, web
 
 Rules for the implementer: each test states `protects=...; fails_when=...; no_claim=...`. Land real code and tests together; a stub or deferred test is not done. Report any change to a test, validator, CI step, timeout, threshold, snapshot or suppression pragma on its own line, with its justification, before other results. Report each command with its observed result, and only commands you actually ran.
 
+Scope. Define the out-of-scope items, the systems touched, the ordering constraints, the MVP cut and the failure modes.
+
+Confirmation. Draft the spec, and get explicit user confirmation before any filing.
+
+Acceptance. Write testable pass and fail acceptance criteria, and a testing plan for each layer.
+
+Implementer rules. Tell the implementing agent not to weaken any test, and to report each command it ran with its result.
+
+Files. List the files the change touches, what is out of scope, the rollback, and an effort breakdown for each component.
+
+Follow-on. After filing, offer an optional follow-on agent, with plan mode as its default. Start it only when the user says yes.
+
+Flags. Support the flags --dedupe, --no-gate, --audit, --execute, --file-only, --plan-file and --sync-archive, and echo the flag set used.
+
+Handoff. Offer a /prompt-rewriter handoff, and route the spec to /office-hours and /plan-eng-review.
+
 ## Challenge the scope without taking it over
 
 Restate the customer outcome without the proposed solution. Compare today's workaround, the smallest change using existing capabilities and the best plausible longer-term outcome. Ask what evidence would make the investment pointless. Check cost now, cost of waiting and support obligations after adoption.
