@@ -184,49 +184,49 @@
   "generate-slides": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a slide deck from a source",
     "retain": false,
     "reason": "Moved from writing to media so slide and video decks share one section. Command wrapper; the narrative and budget rules are kept."
   },
   "references.slides.md": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a slide deck from a source",
     "retain": false,
     "reason": "Slide planning, per-type budgets, figure scale, the delivery check and the PPTX rules, condensed."
   },
   "templates.slide-deck.html": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a slide deck from a source",
     "retain": true,
     "reason": "Template the deck copies: its ENGINE, CHROME and DELIVERY CHECK blocks must stay intact, and only the rest is restyled."
   },
   "pptx": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a slide deck from a source",
     "retain": false,
     "reason": "Code the model only needs to know exists: the best-effort PPTX exporter. Needs the visual-explainer package; the section says what it drops and the fallback."
   },
   "generate-video": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a narrated video from a source",
     "retain": false,
     "reason": "Command wrapper that points to the video reference and the fact-gathering rule for narration numbers."
   },
   "references.video.md": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a narrated video from a source",
     "retain": false,
     "reason": "Scene contract, timing, look, stills check, voice clips, render command and the live-app tutorial, condensed."
   },
   "video": {
     "domain": "media",
     "file": "decks-and-video.md",
-    "heading": "Make a slide deck or narrated video from a source",
+    "heading": "Make a narrated video from a source",
     "retain": false,
     "reason": "Code the model only needs to know exists: the video renderer, the browser driver and the media helper. Needs the visual-explainer package; the section gives the fallback."
   }
