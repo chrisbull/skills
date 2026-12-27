@@ -187,12 +187,21 @@ const uniforms = {
   u_progress: { value: 0 },
   u_time:     { value: 0 },
 };
-const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG });
 // VERT passes UV:
 const VERT = `
   varying vec2 vUv;
   void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
 `;
+// Self-contained baseline. Replace this body with a transition and its helpers.
+const FRAG = `
+  varying vec2 vUv;
+  uniform sampler2D u_from, u_to;
+  uniform float u_progress;
+  void main(){
+    gl_FragColor = mix(texture2D(u_from, vUv), texture2D(u_to, vUv), clamp(u_progress, 0.0, 1.0));
+  }
+`;
+const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG });
 // Animate progress with GSAP or a tween:
 // gsap.to(uniforms.u_progress, { value: 1, duration: 1.2, ease: 'power2.inOut' });
 ```

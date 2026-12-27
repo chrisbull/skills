@@ -47,7 +47,7 @@ test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
   // hooks/session/ is Chris's own session-hint code (the former megapack-hooks plugin), not copied.
   const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
-    ['runtime/media/browser.mjs', 'runtime/media/seek.mjs',
+    ['runtime/media/browser.mjs', 'runtime/media/seek.mjs', 'runtime/media/local.mjs',
       'runtime/media/soundtrack/templates/score.js', 'runtime/media/soundtrack/templates/groove.js'].includes(file) || (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });

@@ -80,8 +80,8 @@ function drawGraphic(t, c) {
   const nameW = ctx.measureText(c.title).width;
   const roleSize = Math.round(nameSize * 0.42);
   ctx.font = `500 ${roleSize}px "${LOOK.body}"`;
-  const role = c.sub.toUpperCase(), roleW = ctx.measureText(role).width + role.length * roleSize * 0.12;
-  const padX = 34, barW = 10, panelH = nameSize * 1.55, tabH = roleSize * 2;
+  const role = (c.sub ?? '').trim().toUpperCase(), roleW = ctx.measureText(role).width + role.length * roleSize * 0.12;
+  const padX = 34, barW = 10, panelH = nameSize * 1.55, tabH = role ? roleSize * 2 : 0;
   const panelW = nameW + padX * 2, tabW = roleW + padX;
   const panelY = bottom - tabH - panelH;
 
@@ -105,7 +105,7 @@ function drawGraphic(t, c) {
   ctx.fillText(c.title, x + barW + padX, panelY + panelH / 2 + (1 - rise) * panelH * .6);
   ctx.restore();
 
-  if (tab > 0) {
+  if (role && tab > 0) {
     ctx.save();
     ctx.beginPath(); ctx.rect(x + barW, panelY + panelH, tabW, tabH); ctx.clip();
     const ty = panelY + panelH - tabH * (1 - tab);

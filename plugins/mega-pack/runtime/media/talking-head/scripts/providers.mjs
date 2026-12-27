@@ -1,5 +1,4 @@
 // Changed from iart-ai/talking-head-skills@eac1f6b (MIT)
-import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { ENDPOINT, TTS_MODEL, mime } from './core.mjs';
 
@@ -21,10 +20,10 @@ export function providers() {
   };
   const falHeaders = () => ({ Authorization: `Key ${process.env.FAL_KEY || process.env.FAL_API_KEY}` });
   return {
-    async clone(name, sample) {
+    async clone(name, sample, bytes) {
       const form = new FormData();
       form.set('name', name);
-      form.append('files', new Blob([await readFile(sample)], { type: mime(sample) }), basename(sample));
+      form.append('files', new Blob([bytes], { type: mime(sample) }), basename(sample));
       return checked(await fetch('https://api.elevenlabs.io/v1/voices/add', { method: 'POST', headers: elevenHeaders(), body: form, redirect: 'error', signal: AbortSignal.timeout(120_000) }), 'Voice clone');
     },
     async tts(voiceId, text) {
@@ -33,10 +32,10 @@ export function providers() {
         body: JSON.stringify({ text, model_id: TTS_MODEL }), redirect: 'error', signal: AbortSignal.timeout(120_000),
       }), 'TTS');
     },
-    async upload(path) {
+    async upload(path, bytes) {
       const { createFalClient } = await import('@fal-ai/client');
       const fal = createFalClient({ credentials: process.env.FAL_KEY || process.env.FAL_API_KEY });
-      return fal.storage.upload(new File([await readFile(path)], basename(path), { type: mime(path) }));
+      return fal.storage.upload(new File([bytes], basename(path), { type: mime(path) }));
     },
     async submit(input) {
       return checked(await fetch(`https://queue.fal.run/${ENDPOINT}`, { method: 'POST', headers: { ...falHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(input), redirect: 'error', signal: AbortSignal.timeout(60_000) }), 'H3 submission');
@@ -55,10 +54,10 @@ export function providers() {
       if (!response.ok) throw new Error(`Download: HTTP ${response.status}`);
       return Buffer.from(await response.arrayBuffer());
     },
-    async transcribe(path) {
+    async transcribe(path, bytes) {
       const form = new FormData();
       form.set('model_id', 'scribe_v2'); form.set('timestamps_granularity', 'word'); form.set('tag_audio_events', 'false');
-      form.append('file', new Blob([await readFile(path)], { type: mime(path) }), basename(path));
+      form.append('file', new Blob([bytes], { type: mime(path) }), basename(path));
       return checked(await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: elevenHeaders(), body: form, redirect: 'error', signal: AbortSignal.timeout(180_000) }), 'Transcription');
     },
   };

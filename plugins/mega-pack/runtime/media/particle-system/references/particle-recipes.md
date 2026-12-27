@@ -307,7 +307,7 @@ const mat = new THREE.ShaderMaterial({
     void main(){
       float d = length(gl_PointCoord - 0.5);
       if (d > 0.5) discard;
-      float soft = smoothstep(0.5, 0.0, d);
+      float soft = 1.0 - smoothstep(0.0, 0.5, d);
       gl_FragColor = vec4(0.7, 0.85, 1.0, soft * vAlpha);
     }`,
 });

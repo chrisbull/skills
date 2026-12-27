@@ -18,6 +18,7 @@
 // Moments are frames (90) or seconds (1.5s).
 //
 // Needs: node >= 18, `npm i playwright-core`, ffmpeg, and Chrome installed (or `npx playwright install chromium` once).
+import { checkWords, checkClock, localFile, samples, stage } from '../../local.mjs';
 import { pathToFileURL } from 'node:url';
 import { loadChromium, pageOptions } from '../../browser.mjs';
 import { spawn, execFileSync } from 'node:child_process';
@@ -29,13 +30,13 @@ import { tmpdir } from 'node:os';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i < 0 ? undefined : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
-const pagePath = args[0], outArg = args[1] && !args[1].startsWith('--') ? args[1] : null;
+const pagePath = args[0], requested = args[1] && !args[1].startsWith('--') ? args[1] : null;
 const mode = opt('--check') ? 'check' : opt('--stills') ? 'stills' : opt('--sheet') ? 'sheet' : 'video';
-if (!pagePath || (mode !== 'check' && !outArg)) { console.error('usage: node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov|name> [--check] [--stills 5s,12s [--face]] [--sheet N [--from s --to s]]'); process.exit(1); }
+if (!pagePath || (mode !== 'check' && !requested)) { console.error('usage: node render.mjs page.html <film.mp4|b-roll.webm|b-roll.mov|name> [--check] [--stills 5s,12s [--face]] [--sheet N [--from s --to s]]'); process.exit(1); }
 
 // The recording: its real size decides the render scale.
 const probeVideo = file => {
-  const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,codec_name:stream_side_data=rotation:format=duration', '-of', 'json', file]).toString());
+  const j = JSON.parse(execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-show_entries', 'stream=codec_type,width,height,codec_name:stream_side_data=rotation:format=duration', '-of', 'json', file]).toString());
   const v = j.streams.find(s => s.codec_type === 'video'), a = j.streams.find(s => s.codec_type === 'audio');
   let w = v.width, h = v.height;
   const rot = Math.abs(Number(v.side_data_list?.find(d => d.rotation !== undefined)?.rotation || 0));
@@ -49,16 +50,17 @@ try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser 
 const page = await browser.newPage(pageOptions);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
+page.on('requestfailed', () => errors.push('Failed page resource.'));
 const fonts = [];
 page.on('console', m => { if (/^font not loaded/.test(m.text())) fonts.push(m.text()); });
 const fail = async msg => { console.error(msg); await browser.close(); process.exit(1); };
 
-const url = q => pathToFileURL(resolve(pagePath)).href + '?' + new URLSearchParams({ render: '1', ...q });
+const url = q => pathToFileURL(localFile(pagePath)).href + '?' + new URLSearchParams({ render: '1', ...q });
 await page.goto(url({}));
 await page.evaluate(() => Promise.resolve(window.ready));
 const meta = await page.evaluate(() => ({ IN: window.IN ?? .5, OUT: window.OUT ?? .4, FRAMES: window.FRAMES, FPS: window.FPS, VIDEO: window.VIDEO, FACE: window.FACE, SCENES: window.SCENES, W: window.W, H: window.H, hasDraw: typeof window.draw === 'function' }));
 if (!meta.hasDraw || !meta.FRAMES || !meta.FPS || !Array.isArray(meta.SCENES)) await fail('page must define window.draw(frame), FRAMES, FPS and SCENES (start from templates/b-roll.html) ' + errors.join('; '));
-const videoPath = resolve(dirname(resolve(pagePath)), meta.VIDEO);
+const videoPath = localFile(resolve(dirname(resolve(pagePath)), meta.VIDEO));
 if (!existsSync(videoPath)) await fail(`VIDEO = '${meta.VIDEO}' not found next to the page (${videoPath})`);
 const vid = probeVideo(videoPath);
 if (Math.abs(vid.w / vid.h - meta.W / meta.H) > 0.01) await fail(`the page is ${meta.W}x${meta.H} but the video is ${vid.w}x${vid.h}: set W and H to the video's shape`);
@@ -66,6 +68,7 @@ const scale = vid.w / meta.W;
 if (Math.abs(meta.FRAMES / meta.FPS - vid.duration) > 0.5) console.warn(`⚠ DURATION is ${(meta.FRAMES / meta.FPS).toFixed(2)} s but the video is ${vid.duration.toFixed(2)} s: set DURATION from transcribe.mjs`);
 if (scale !== 1) { await page.goto(url({ scale })); await page.evaluate(() => Promise.resolve(window.ready)); }
 const VW = Math.round(meta.W * scale), VH = Math.round(meta.H * scale);
+checkClock(meta.FRAMES, meta.FPS);
 const at = v => String(v).trim().endsWith('s') ? Math.round(parseFloat(v) * meta.FPS) : Number(v);
 const secs = f => (f / meta.FPS).toFixed(2) + 's';
 const tmp = mkdtempSync(join(tmpdir(), 'br-'));
@@ -73,8 +76,9 @@ const done = async code => { rmSync(tmp, { recursive: true, force: true }); awai
 
 // A frame of the recording, as a data URL the page can draw under the b-roll.
 const videoFrame = (f, width) => {
-  const file = join(tmp, `v${f}.jpg`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(f / meta.FPS), '-i', videoPath, '-frames:v', '1', '-vf', `scale=${width}:-2`, '-q:v', '3', file]);
+  const file = join(tmp, `v${f}-${width}.jpg`);
+  if (existsSync(file)) return 'data:image/jpeg;base64,' + readFileSync(file).toString('base64');
+  execFileSync('ffmpeg', ['-v', 'error', '-n', '-ss', String(f / meta.FPS), '-protocol_whitelist', 'file', '-i', videoPath, '-frames:v', '1', '-vf', `scale=${width}:-2`, '-q:v', '3', file]);
   return 'data:image/jpeg;base64,' + readFileSync(file).toString('base64');
 };
 await page.evaluate(() => {
@@ -99,12 +103,16 @@ await page.evaluate(() => {
 });
 const kindAt = f => meta.SCENES.find(s => f / meta.FPS >= s.from && f / meta.FPS < s.to)?.kind || 'speaker';
 const over = async (f, width, label, face) => Buffer.from(await page.evaluate(([f, bg, label, width, face]) => window.__over(f, bg, label, width, face), [f, videoFrame(f, width), label, width, face]), 'base64');
-const tile = (cols, rows, width, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(tmp, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
+const tile = (cols, rows, width, out) => execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-protocol_whitelist', 'file', '-i', join(tmp, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
 
 if (mode === 'check') {
   const problems = [], warnings = [], notes = [];
   const S = meta.SCENES.slice().sort((a, b) => a.from - b.from), dur = meta.FRAMES / meta.FPS;
   // the plan itself
+  const tp = opt('--transcript') && opt('--transcript') !== true ? opt('--transcript') : join(dirname(resolve(pagePath)), 'transcript.json');
+  let words = null, lines = null;
+  if (existsSync(tp)) ({ words, lines } = JSON.parse(readFileSync(localFile(tp), 'utf8')));
+  try { checkWords(words, dur); } catch (error) { console.error(error.message); await done(2); }
   S.forEach((s, i) => {
     if (!['overlay', 'cover'].includes(s.kind)) problems.push(`scene ${i} (${s.from}–${s.to}s) has kind '${s.kind}': use 'overlay' or 'cover'`);
     if (!(s.to > s.from)) problems.push(`scene ${i} ends before it starts (${s.from}–${s.to}s)`);
@@ -174,18 +182,18 @@ if (mode === 'check') {
   const strays = r.map((x, f) => x.any > 0 && kindAt(f) === 'speaker' ? f : -1).filter(f => f >= 0);
   if (strays.length) problems.push(`something is drawn outside every scene, first at ${t(strays[0])}`);
   // where the words are
-  const tp = opt('--transcript') && opt('--transcript') !== true ? opt('--transcript') : join(dirname(resolve(pagePath)), 'transcript.json');
-  let words = null, lines = null;
-  if (existsSync(tp)) ({ words, lines } = JSON.parse(readFileSync(tp, 'utf8')));
-  else warnings.push(`no transcript at ${tp}: changes were not checked against word timings (pass --transcript path)`);
-  if (words) for (const s of S) for (const [edge, b] of [['starts (speech anchor)', s.speechFrom ?? s.from], ['ends (speech anchor)', s.speechTo ?? s.to]]) {
+  let anchors = 0;
+  for (const s of S) for (const [edge, b] of [['starts (speech anchor)', s.speechFrom ?? s.from], ['ends (speech anchor)', s.speechTo ?? s.to]]) {
+    if (!Number.isFinite(b) || b < 0 || b > dur + .01) { problems.push('Invalid speech anchor.'); continue; }
     if (b <= 0.01 || b >= dur - 0.01) continue;
+    anchors++;
     const w = words.find(w => b > w.start + .05 && b < w.end - .05);
     if (w) {
       const k = words.indexOf(w), before = w.start, after = w.end;
       problems.push(`${s.kind} ${s.from}–${s.to}s ${edge} at ${b}s, inside the word "${w.text}" (${w.start}–${w.end}s). Move it to a gap: ${before}s (before "${w.text}") or ${after}s (after it${words[k + 1] ? `, before "${words[k + 1].text}"` : ''}).`);
     }
   }
+  if (!anchors) { console.error('Speech check inconclusive: no interior scene anchors to compare.'); await done(2); }
   // rhythm, from the plan
   const stretches = []; let c = 0;
   for (const s of S) { if (s.from > c + .01) stretches.push({ kind: 'speaker', from: c, to: s.from }); stretches.push({ ...s }); c = s.to; }
@@ -214,29 +222,36 @@ if (mode === 'check') {
   await done(problems.length ? 2 : 0);
 }
 
+const stills = mode === 'stills' ? String(opt('--stills')).split(',').map(at) : [];
+if (stills.some(f => !Number.isSafeInteger(f) || f < 0 || f >= meta.FRAMES)) throw new Error('Invalid still frame.');
+if (mode === 'sheet' && !/\.(?:jpe?g|png)$/i.test(requested)) throw new Error('Use a JPEG or PNG sheet.');
+const batch = stage(stills.length ? stills.map(f => `${requested}-${secs(f)}.jpg`) : [requested]);
+const outArg = batch.file(requested);
 if (mode === 'stills') {
-  for (const f of String(opt('--stills')).split(',').map(at)) {
-    const file = `${outArg}-${secs(f)}.jpg`;
+  for (const f of stills) {
+    const file = batch.file(`${requested}-${secs(f)}.jpg`);
     // --face: the recording alone with the FACE box, to place it; otherwise the film as it will look
-    if (opt('--face')) { writeFileSync(file, await page.evaluate(([bg]) => window.__over(-1, bg, 'FACE', 1600, true), [videoFrame(f, 1600)]).then(b => Buffer.from(b, 'base64'))); console.log(file); continue; }
+    if (opt('--face')) { writeFileSync(file, await page.evaluate(([bg]) => window.__over(-1, bg, 'FACE', 1600, true), [videoFrame(f, 1600)]).then(b => Buffer.from(b, 'base64'))); console.log(`${requested}-${secs(f)}.jpg`); continue; }
     writeFileSync(file, await over(Math.min(f, meta.FRAMES - 1), 1600, `${secs(f)} ${kindAt(f)}`, false));
-    console.log(file);
+    console.log(`${requested}-${secs(f)}.jpg`);
   }
 } else if (mode === 'sheet') {
   const every = opt('--sheet') === true ? 1 : Number(opt('--sheet'));
+  samples(meta.FRAMES, meta.FPS, every);
   const from = opt('--from') !== undefined ? parseFloat(opt('--from')) : 0;
   const to = opt('--to') !== undefined ? parseFloat(opt('--to')) : meta.FRAMES / meta.FPS;
   const frames = []; for (let s = from + (opt('--from') !== undefined ? 0 : every / 2); s < to && frames.length < 80; s += every) frames.push(Math.min(meta.FRAMES - 1, Math.round(s * meta.FPS)));
+  if (!frames.length || from < 0) await fail('No valid frames in that interval.');
   const portrait = meta.H > meta.W, cols = portrait ? 6 : 4, width = portrait ? 360 : 640;
   for (const [i, f] of frames.entries()) writeFileSync(join(tmp, `f${String(i).padStart(4, '0')}.jpg`), await over(f, width, `${secs(f)} ${kindAt(f)}`, false));
   tile(Math.min(cols, frames.length), Math.ceil(frames.length / cols), width, outArg);
-  console.log(`${frames.length} frames ${secs(frames[0])}–${secs(frames.at(-1))}, every ${every} s -> ${outArg}`);
+  console.log(`${frames.length} frames ${secs(frames[0])}–${secs(frames.at(-1))}, every ${every} s -> ${requested}`);
 } else {
   const ext = parse(outArg).ext.toLowerCase();
   if (!['.mp4', '.webm', '.mov'].includes(ext)) await fail('output must end in .mp4 (the finished film), .webm or .mov (the b-roll alone, with alpha)');
   if (ext !== '.mov' && (VW % 2 || VH % 2)) await fail(`the video is ${VW}x${VH}: H.264/VP9 need even width and height`);
-  const pipeIn = ['-f', 'image2pipe', '-framerate', String(meta.FPS), '-c:v', 'png', '-i', '-'];
-  const film = ['-i', videoPath, ...pipeIn,
+  const pipeIn = ['-f', 'image2pipe', '-framerate', String(meta.FPS), '-c:v', 'png', '-protocol_whitelist', 'pipe', '-i', '-'];
+  const film = ['-protocol_whitelist', 'file', '-i', videoPath, ...pipeIn,
     '-filter_complex', `[0:v]scale=${VW}:${VH},setsar=1,fps=${meta.FPS}[base];[base][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]`,
     '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-profile:v', 'high',
     ...(vid.audio === 'aac' ? ['-c:a', 'copy'] : ['-c:a', 'aac', '-b:a', '192k']), '-movflags', '+faststart', '-t', String(vid.duration)];
@@ -244,7 +259,7 @@ if (mode === 'stills') {
     '.webm': [...pipeIn, '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', '-crf', '24', '-b:v', '0', '-row-mt', '1', '-an'],
     '.mov': [...pipeIn, '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', '-an'],
   }[ext];
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...(ext === '.mp4' ? film : layer), outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', ...(ext === '.mp4' ? film : layer), outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
   let closedFlag = false, code = null; const closed = new Promise(r => ff.on('close', c => { closedFlag = true; code = c; r(); }));
   ff.on('error', e => { console.error('ffmpeg failed to start:', e.message); process.exit(1); });
   ff.stdin.on('error', () => {});
@@ -262,14 +277,15 @@ if (mode === 'stills') {
   const took = ((Date.now() - started) / 1000).toFixed(0);
   if (ext === '.mp4') {
     const o = probeVideo(outArg);
-    console.log(`rendered ${o.w}x${o.h}, ${o.duration.toFixed(2)} s, sound: ${o.audio || 'none'} (${took} s) -> ${outArg}`);
+    console.log(`rendered ${o.w}x${o.h}, ${o.duration.toFixed(2)} s, sound: ${o.audio || 'none'} (${took} s) -> ${requested}`);
     if (!o.audio && vid.audio) await fail('the recording has sound but the film does not');
   } else {
-    const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt:stream_tags=alpha_mode', '-of', 'default=nw=1', outArg]).toString();
+    const probe = execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt:stream_tags=alpha_mode', '-of', 'default=nw=1', outArg]).toString();
     if (!(ext === '.webm' ? /alpha_mode=1/.test(probe) : /pix_fmt=yuva/.test(probe))) await fail(`${outArg} was written without an alpha channel: your ffmpeg build may lack alpha support`);
-    console.log(`rendered the b-roll layer, ${VW}x${VH}, alpha ✓ (${took} s) -> ${outArg}: lay it on the track above the recording, starting at 0`);
+    console.log(`rendered the b-roll layer, ${VW}x${VH}, alpha ✓ (${took} s) -> ${requested}: lay it on the track above the recording, starting at 0`);
   }
 }
-if (fonts.length) console.warn('✗ ' + fonts.join('; ') + ': rendered in another weight or a fallback font');
-if (errors.length) console.warn('page errors:', errors);
+if (fonts.length || errors.length) await fail('Page or font errors; no render published.');
+batch.publish();
+console.log('Saved:', requested);
 await done(0);

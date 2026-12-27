@@ -70,8 +70,12 @@ case "$*" in *width*) echo 1080;; *height*) echo 1920;; *codec_name*) echo h264;
   put('a b.png', 'still');
   assert.equal(script('contact-sheet', 'sheet.png', 'a b.png').status, 0);
   assert.equal(fs.readFileSync(path.join(cwd, 'sheet.png'), 'utf8'), 'still');
-  put('ffmpeg', '#!/bin/sh\nprintf "%s\\n" "$@" > args');
+  assert.notEqual(script('contact-sheet', 'sheet.png', 'a b.png').status, 0);
+  fs.symlinkSync('a b.png', path.join(cwd, 'linked.png'));
+  assert.notEqual(script('contact-sheet', 'other.png', 'linked.png').status, 0);
+  put('ffmpeg', '#!/bin/sh\nprintf "%s\\n" "$@" > args\nfor last do :; done\nprintf tile > "$last"');
   assert.equal(script('contact-sheet', 'tile.png', 'a b.png', 'sheet.png').status, 0);
+  assert.equal(fs.readFileSync(path.join(cwd, 'tile.png'), 'utf8'), 'tile');
   assert.match(fs.readFileSync(path.join(cwd, 'args'), 'utf8'), /a b\.png\n[\s\S]*hstack=inputs=2/);
   put('page.html', '');
   for (const bad of ['../escape', '-1', 'NaN', '1&other=2']) {
@@ -134,7 +138,7 @@ printf '%s' '{"transcription":[{"text":"One.","offsets":{"from":100,"to":600}}]}
 
 test('offline seek encodes paths, waits for readiness, and captures only validated times', t => {
   const {put, run, cwd} = fixture(t);
-  for (const name of ['browser.mjs', 'seek.mjs', 'scripts/seek-shot.sh']) put(name, read(name));
+  for (const name of ['browser.mjs', 'local.mjs', 'seek.mjs', 'scripts/seek-shot.sh']) put(name, read(name));
   fs.symlinkSync(process.execPath, path.join(cwd, 'node'));
   put('scene #1.html', 'not executed');
   put('node_modules/playwright-core/package.json', '{"type":"module","main":"index.js"}');
@@ -191,22 +195,34 @@ test('fake presenter jobs resume without a second submission, using the bundled 
 test('asset audit cannot certify a failed page or a second file with the same path prefix', t => {
   const {put, run} = fixture(t);
   const file = 'javascript-animation/scripts/asset-audit.mjs';
-  for (const name of [file, 'browser.mjs']) put(name, read(name));
+  for (const name of [file, 'browser.mjs', 'local.mjs']) put(name, read(name));
   put('still.html', '<canvas></canvas>');
   put('node_modules/playwright-core/package.json', '{"type":"module","main":"index.js"}');
   put('node_modules/playwright-core/index.js', `
     export const chromium = {launch: async () => ({close() {}, newPage() {
       const listeners = {};
-      return {on(key, cb) { listeners[key] = cb; }, waitForTimeout() {}, goto(url) {
+      const draws = [];
+      return {on(key, cb) { listeners[key] = cb; }, waitForTimeout() {},
+        async evaluate(fn, frame) {
+          globalThis.document = {fonts: {ready: Promise.resolve()}};
+          globalThis.window = {FRAMES: 7, FPS: 30, draw(f) {
+            draws.push(f);
+            if (process.env.MODE === 'draw' && f === 3) listeners.request({url: () => 'file:///fixture.png'});
+          }};
+          const result = await fn(frame);
+          if (frame === 6 && draws.join() !== '0,3,6') throw Error('missing representative frame');
+          return result;
+        }, goto(url) {
         listeners.request({url: () => url});
         if (process.env.MODE === 'extra') listeners.request({url: () => url.split('?')[0] + '.css'});
         if (process.env.MODE === 'broken') listeners.pageerror?.(new Error('page failed'));
       }};
     }})};`);
-  for (const mode of ['ok', 'extra', 'broken']) {
+  for (const mode of ['ok', 'extra', 'broken', 'draw']) {
     const p = run(process.execPath, [file, 'still.html'], {MEGAPACK_TRUST_PAGE: '1', MODE: mode});
     assert.equal(p.status, mode === 'ok' ? 0 : 1, mode + p.stderr);
     assert.equal(p.stdout.includes('CLEAN:'), mode === 'ok');
+    if (mode === 'ok') assert.match(p.stdout, /^SAMPLE CLEAN: .*sampled start, middle and end/);
   }
 });
 
@@ -276,26 +292,47 @@ function inlineScript(file) {
 
 test('canvas fixtures draw deterministic frame states with simulated fonts and drawing calls', async () => {
   for (const [folder, template] of [['lower-thirds', 'lower-third'], ['talking-head-b-roll', 'b-roll'], ['javascript-animation', 'starter']]) {
-    const painted = [], warnings = [];
+    const painted = [], warnings = [], trace = [];
+    let surfaceId = 0;
     const canvas = () => {
-      const ctx = {globalAlpha: 1, fillText: text => painted.push(String(text)),
+      const id = surfaceId++;
+      const ctx = {globalAlpha: 1, fillText: (...args) => { painted.push(String(args[0])); trace.push([id, 'fillText', ...args]); },
         getTransform: () => ({a: 1, b: 0, c: 0, d: 1, e: 0, f: 0}),
         createRadialGradient: () => ({addColorStop() {}}), measureText: text => ({width: String(text).length * 18})};
       for (const fn of ('arc beginPath clearRect clip closePath drawImage fill fillRect lineTo moveTo quadraticCurveTo ' +
         'rect restore rotate roundRect save scale setLineDash setTransform stroke strokeRect translate').split(' ')) {
-        ctx[fn] = () => {};
+        ctx[fn] = (...args) => { trace.push([id, fn, ...args]); };
       }
-      return {getContext: () => ctx, width: 1920, height: 1080};
+      const recorder = new Proxy(ctx, {set(target, key, value) {
+        if (typeof value !== 'function') trace.push([id, 'set', key, value]);
+        target[key] = value; return true;
+      }});
+      return {getContext: () => recorder, width: 1920, height: 1080};
     };
     const surface = canvas(), window = {};
     const document = {getElementById: () => surface, querySelector: () => surface, createElement: canvas,
       documentElement: {style: {setProperty() {}}}, fonts: {load: async font => [{weight: font.split(' ')[0], style: 'normal'}]}};
-    vm.runInNewContext(inlineScript(`${folder}/templates/${template}.html`), {window, document, URLSearchParams,
-      location: {search: '?render&scale=0.5'}, console: {warn: s => warnings.push(s)}}, {timeout: 2000});
+    const context = vm.createContext({window, document, URLSearchParams,
+      location: {search: '?render&scale=0.5'}, console: {warn: s => warnings.push(s)}});
+    vm.runInContext(inlineScript(`${folder}/templates/${template}.html`), context, {timeout: 2000});
     await window.ready;
     assert.equal(warnings.length, 0);
     assert.equal(window.FPS, 30);
-    const draw = frame => { painted.length = 0; window.draw(frame); return [...painted]; };
+    const draw = frame => { painted.length = trace.length = 0; window.draw(frame); return [...painted]; };
+    const operations = frame => { draw(frame); return JSON.stringify(trace); };
+    const hold = template === 'b-roll' ? 120 : Math.floor(window.FRAMES / 2);
+    const expected = operations(hold);
+    assert.match(expected, /setTransform/);
+    assert.notEqual(operations(window.FRAMES - 1), expected);
+    assert.equal(operations(hold), expected, 'same transforms, alpha, paths, clipping and text after seek');
+    if (template === 'lower-third') {
+      const normal = trace.filter(x => x[1] === 'fillRect').length;
+      vm.runInContext('delete CARDS[0].sub', context);
+      assert.equal(draw(hold).length, 1);
+      assert.ok(trace.filter(x => x[1] === 'fillRect').length < normal, 'no empty accent tab');
+      vm.runInContext('CARDS[0].sub = "  "', context);
+      assert.equal(draw(hold).length, 1);
+    }
     if (template === 'starter') {
       assert.deepEqual(Array.from(window.CUES), [4]);
       draw(0); draw(window.FRAMES - 1);

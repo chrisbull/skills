@@ -11,7 +11,7 @@
 # Needs: ffprobe (ships with ffmpeg).
 set -euo pipefail
 mp4="${1:?usage: probe-mp4.sh <file.mp4> [WxH] [fps]}"
-[[ -f "$mp4" && "$mp4" != -* && "$mp4" != *:* ]] || exit 1
+[[ -f "$mp4" && ! -L "$mp4" && "$mp4" != -* && "$mp4" != *:* ]] || exit 1
 exp_res="${2:-}"; exp_fps="${3:-}"
 q(){ ffprobe -protocol_whitelist file -v error -select_streams v:0 -show_entries "$1" -of csv=p=0 "$mp4" | head -1; }
 w=$(q stream=width); h=$(q stream=height); codec=$(q stream=codec_name)

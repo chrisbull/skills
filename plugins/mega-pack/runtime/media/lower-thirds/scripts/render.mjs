@@ -19,20 +19,21 @@
 // Moments are frames (90) or seconds (1.5s).
 //
 // Needs: node >= 18, `npm i playwright-core`, ffmpeg, and Chrome installed (or `npx playwright install chromium` once).
+import { checkAlpha, checkHold, checkClock, localFile, samples, stage } from '../../local.mjs';
 import { pathToFileURL } from 'node:url';
 import { loadChromium, pageOptions } from '../../browser.mjs';
 import { spawn, execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { resolve, join, parse } from 'node:path';
+import { join, parse } from 'node:path';
 import { tmpdir } from 'node:os';
 
 
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i < 0 ? undefined : (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true); };
-const pagePath = args[0], outArg = args[1] && !args[1].startsWith('--') ? args[1] : null;
+const pagePath = args[0], requested = args[1] && !args[1].startsWith('--') ? args[1] : null;
 const mode = opt('--check') ? 'check' : opt('--stills') ? 'stills' : opt('--sheet') ? 'sheet' : 'video';
-if (!pagePath || (mode !== 'check' && !outArg)) { console.error('usage: node render.mjs page.html <out.webm|out.mov|out.mp4|name> [--check] [--stills 0.6s,3s] [--sheet [s] --in|--out|--from s --to s] [--card N] [--scale N] [--ground #hex|checker|dark|light]'); process.exit(1); }
+if (!pagePath || (mode !== 'check' && !requested)) { console.error('usage: node render.mjs page.html <out.webm|out.mov|out.mp4|name> [--check] [--stills 0.6s,3s] [--sheet [s] --in|--out|--from s --to s] [--card N] [--scale N] [--ground #hex|checker|dark|light]'); process.exit(1); }
 
 const chromium = await loadChromium();
 let browser;
@@ -40,12 +41,13 @@ try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser 
 const page = await browser.newPage(pageOptions);
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
+page.on('requestfailed', () => errors.push('Failed page resource.'));
 const fonts = [];
 page.on('console', m => { if (/^font not loaded/.test(m.text())) fonts.push(m.text()); });
 const q = new URLSearchParams({ render: '1' });
 if (opt('--card') !== undefined) q.set('card', opt('--card'));
 if (opt('--scale') !== undefined) q.set('scale', opt('--scale'));
-await page.goto(pathToFileURL(resolve(pagePath)).href + '?' + q);
+await page.goto(pathToFileURL(localFile(pagePath)).href + '?' + q);
 await page.evaluate(() => Promise.resolve(window.ready));
 const info = await page.evaluate(() => {
   const c = document.querySelector('canvas');
@@ -53,6 +55,7 @@ const info = await page.evaluate(() => {
 });
 const fail = async msg => { console.error(msg); await browser.close(); process.exit(1); };
 if (!info.hasDraw || !info.FRAMES || !info.FPS) await fail('page must define window.draw(frame), window.FRAMES and window.FPS ' + errors.join('; '));
+checkClock(info.FRAMES, info.FPS);
 const at = v => String(v).trim().endsWith('s') ? Math.round(parseFloat(v) * info.FPS) : Number(v);
 const secs = f => (f / info.FPS).toFixed(2) + 's';
 
@@ -99,7 +102,7 @@ const jpeg = (f, ground, label, box) => page.evaluate(([f, ground, label, box]) 
   return c.toDataURL('image/jpeg', .92).split(',')[1];
 }, [f, ground, label, box]).then(b => Buffer.from(b, 'base64'));
 const png = f => page.evaluate(f => { window.draw(f); return document.querySelector('canvas').toDataURL('image/png').split(',')[1]; }, f).then(b => Buffer.from(b, 'base64'));
-const tile = (dir, cols, rows, width, out) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(dir, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
+const tile = (dir, cols, rows, width, out) => execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-protocol_whitelist', 'file', '-i', join(dir, 'f%04d.jpg'), '-vf', `scale=${width}:-2,tile=${cols}x${rows}:padding=6:color=white`, '-frames:v', '1', out]);
 
 if (mode === 'check') {
   // Every frame, downscaled: where the graphic is, and whether anything paints the whole frame.
@@ -115,7 +118,9 @@ if (mode === 'check') {
     }
     return frames;
   });
-  const t = f => secs(f), problems = fonts.map(f => `${f}: that text renders in another weight or a fallback font. Check the family, weight and italic against the Google Fonts <link>.`), notes = [];
+  const t = f => secs(f), problems = fonts.map(f => `${f}: that text renders in another weight or a fallback font. Check the family, weight and italic against your local font faces.`), notes = [];
+  try { checkHold(r); } catch (e) { problems.push(e.message); }
+  problems.push(...errors.map(e => `Page error: ${e}`));
   const full = r.findIndex(fr => fr.cover > .97);
   if (full >= 0) problems.push(`frame ${full} (${t(full)}) covers the whole picture: something paints a ground, so the file is not see-through. Remove the background fill.`);
   if (r[0].cover > 0) problems.push('the first frame is not empty: the graphic pops on when the clip starts. Start from nothing and animate in.');
@@ -124,7 +129,7 @@ if (mode === 'check') {
   r.forEach((fr, f) => { if (fr.box && (fr.box[0] < SAFE || fr.box[1] < SAFE || fr.box[2] > 1 - SAFE || fr.box[3] > 1 - SAFE)) worst ??= f; });
   if (worst !== null) problems.push(`at ${t(worst)} the graphic reaches into the outer 5% of the frame (title-safe area): some screens and platforms crop it. Move it in.`);
   // timing from opacity-weighted coverage, so a half-faded panel doesn't count as fully in
-  const peak = Math.max(...r.map(fr => fr.cover)), inkPeak = Math.max(...r.map(fr => fr.ink)), held = r.filter(fr => fr.ink > inkPeak * .95).length / info.FPS;
+  const peak = r.reduce((v, fr) => Math.max(v, fr.cover), 0), inkPeak = r.reduce((v, fr) => Math.max(v, fr.ink), 0), held = r.filter(fr => fr.ink > inkPeak * .95).length / info.FPS;
   const on = r.findIndex(fr => fr.ink > inkPeak * .95), shown = r.filter(fr => fr.cover > 0).length / info.FPS;
   notes.push(`${info.w}x${info.h}, ${(info.FRAMES / info.FPS).toFixed(1)}s at ${info.FPS}fps; on screen ${shown.toFixed(1)}s, fully in by ${t(Math.max(0, on))}, held ~${held.toFixed(1)}s; covers at most ${(peak * 100).toFixed(1)}% of the frame`);
   const box = r.filter(fr => fr.box).reduce((a, fr) => a ? [Math.min(a[0], fr.box[0]), Math.min(a[1], fr.box[1]), Math.max(a[2], fr.box[2]), Math.max(a[3], fr.box[3])] : fr.box, null);
@@ -140,18 +145,24 @@ if (mode === 'check') {
 }
 
 const one = typeof opt('--ground') === 'string' ? opt('--ground') : null;
+const stills = mode === 'stills' ? String(opt('--stills')).split(',').map(at) : [];
+if (stills.some(f => !Number.isSafeInteger(f) || f < 0 || f >= info.FRAMES)) throw new Error('Invalid still frame.');
+if (mode === 'sheet' && !/\.(?:jpe?g|png)$/i.test(requested)) throw new Error('Use a JPEG or PNG sheet.');
+const batch = stage(stills.length ? stills.map(f => `${requested}-${secs(f)}.jpg`) : [requested]);
+const outArg = batch.file(requested);
 if (mode === 'stills') {
   // Full frame, so the position reads: over a checkerboard, dark footage and light footage (or the one --ground).
   const grounds = one ? [one] : ['checker', 'dark', 'light'];
-  for (const f of String(opt('--stills')).split(',').map(at)) {
+  for (const f of stills) {
     const dir = mkdtempSync(join(tmpdir(), 'lt-'));
     for (const [i, g] of grounds.entries()) writeFileSync(join(dir, `f${String(i).padStart(4, '0')}.jpg`), await jpeg(f, g, `${secs(f)} ${g}`));
-    const file = `${outArg}-${secs(f)}.jpg`;
-    tile(dir, 1, grounds.length, 1600, file); rmSync(dir, { recursive: true }); console.log(file);
+    const file = batch.file(`${requested}-${secs(f)}.jpg`);
+    tile(dir, 1, grounds.length, 1600, file); rmSync(dir, { recursive: true }); console.log(`${requested}-${secs(f)}.jpg`);
   }
 } else if (mode === 'sheet') {
   // The moves up close: frames every N seconds between --from and --to, cropped to the graphic and enlarged.
   const every = opt('--sheet') === true ? .5 : Number(opt('--sheet'));
+  samples(info.FRAMES, info.FPS, every);
   const phase = opt('--in') ? 'in' : opt('--out') ? 'out' : null;
   const span = phase ? await page.evaluate(p => window.PHASES?.[p], phase) : null;
   if (phase && !span) await fail(`--${phase} needs window.PHASES = { in: [start, end], out: [start, end] } (seconds) in the page`);
@@ -160,6 +171,7 @@ if (mode === 'stills') {
   const to = Math.min(info.FRAMES - 1, Math.round((span ? span[1] + .15 : opt('--to') !== undefined ? sec(opt('--to')) : info.FRAMES / info.FPS) * info.FPS));
   const lead = span || opt('--from') !== undefined ? 0 : every / 2;
   const frames = []; for (let s = from / info.FPS + lead; s * info.FPS <= to && frames.length < 64; s += every) frames.push(Math.min(info.FRAMES - 1, Math.round(s * info.FPS)));
+  if (!frames.length || from < 0) await fail('No valid frames in that interval.');
   // one crop for every tile: the union of the graphic over the sampled frames and 24 moments across the clip
   const all = await page.evaluate(fr => window.__bbox(fr), [...new Set([...frames, ...Array.from({ length: 24 }, (_, i) => Math.round(i * (info.FRAMES - 1) / 23))])]);
   const pad = Math.round(info.w * .03);
@@ -169,7 +181,7 @@ if (mode === 'stills') {
   for (let i = 0; i < frames.length; i++) writeFileSync(join(dir, `f${String(i).padStart(4, '0')}.jpg`), await jpeg(frames[i], one || 'checker', secs(frames[i]), crop));
   const cols = Math.min(frames.length, crop[2] / crop[3] > 2.5 ? 3 : 4), rows = Math.ceil(frames.length / cols);
   tile(dir, cols, rows, Math.min(900, crop[2] * 1.5 | 0), outArg); rmSync(dir, { recursive: true });
-  console.log(`contact sheet: ${frames.length} frames ${secs(frames[0])}–${secs(frames[frames.length - 1])}, cropped to ${crop[2]}x${crop[3]} at ${crop[0]},${crop[1]} -> ${outArg}`);
+  console.log(`contact sheet: ${frames.length} frames ${secs(frames[0])}–${secs(frames[frames.length - 1])}, cropped to ${crop[2]}x${crop[3]} at ${crop[0]},${crop[1]} -> ${requested}`);
 } else {
   const ext = parse(outArg).ext.toLowerCase();
   if (!['.webm', '.mov', '.mp4'].includes(ext)) await fail('output must end in .webm (VP9 alpha), .mov (ProRes 4444 alpha) or .mp4 (with --ground)');
@@ -180,7 +192,7 @@ if (mode === 'stills') {
     '.mov': ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0'],
     '.mp4': ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-movflags', '+faststart'],
   }[ext];
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', ext === '.mp4' ? 'mjpeg' : 'png', '-i', '-', ...enc, '-an', outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', ext === '.mp4' ? 'mjpeg' : 'png', '-protocol_whitelist', 'pipe', '-i', '-', ...enc, '-an', outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
   let done = false, code = null; const closed = new Promise(r => ff.on('close', c => { done = true; code = c; r(); }));
   ff.on('error', e => { console.error('ffmpeg failed to start:', e.message); process.exit(1); });
   ff.stdin.on('error', () => {});
@@ -193,19 +205,19 @@ if (mode === 'stills') {
   let alphaNote = '';
   if (ext !== '.mp4') {
     // confirm the file really carries alpha (a VP9 WebM marks it with alpha_mode=1; ProRes 4444 with a yuva pixel format)
-    const probe = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt:stream_tags=alpha_mode', '-of', 'default=nw=1', outArg]).toString();
+    const probe = execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=pix_fmt:stream_tags=alpha_mode', '-of', 'default=nw=1', outArg]).toString();
     const ok = ext === '.webm' ? /alpha_mode=1/.test(probe) : /pix_fmt=yuva/.test(probe);
     if (!ok) await fail(`${outArg} was written without an alpha channel (${probe.trim().replace(/\n/g, ', ')}): your ffmpeg build may lack alpha support`);
     // and decode a frame from the hold: most of it must actually come back see-through
     const mid = Math.floor(info.FRAMES / 2);
-    const rgba = execFileSync('ffmpeg', ['-v', 'error', ...(ext === '.webm' ? ['-c:v', 'libvpx-vp9'] : []), '-i', outArg, '-vf', `select=eq(n\\,${mid})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
-    let clear = 0; for (let i = 3; i < rgba.length; i += 4) if (rgba[i] === 0) clear++;
-    const share = clear / (rgba.length / 4);
+    const rgba = execFileSync('ffmpeg', ['-v', 'error', ...(ext === '.webm' ? ['-c:v', 'libvpx-vp9'] : []), '-protocol_whitelist', 'file', '-i', outArg, '-vf', `select=eq(n\\,${mid})`, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+    const share = checkAlpha(rgba, info.w, info.h);
     if (share < .5) await fail(`${outArg}: decoded frame ${mid} is only ${(share * 100).toFixed(0)}% see-through; the alpha did not survive encoding`);
     alphaNote = `, alpha ✓ (frame ${mid} decodes ${(share * 100).toFixed(0)}% see-through)`;
   }
-  console.log(`rendered ${info.FRAMES} frames @ ${info.FPS}fps, ${info.w}x${info.h}${alphaNote} -> ${outArg}`);
+  console.log(`rendered ${info.FRAMES} frames @ ${info.FPS}fps, ${info.w}x${info.h}${alphaNote} -> ${requested}`);
 }
-if (fonts.length) console.warn('✗ ' + fonts.join('; ') + ': rendered in another weight or a fallback font');
-if (errors.length) console.warn('page errors:', errors);
+if (fonts.length || errors.length) await fail('Page or font errors; no render published.');
+batch.publish();
+console.log('Saved:', requested);
 await browser.close();

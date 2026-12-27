@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Changed from iart-ai/javascript-animation-skills@096fc18 (MIT)
 // sync-check.mjs: does the soundtrack land on the picture, without startling?
 // Finds visual events in the MP4 (dips/cuts, hard cuts) or takes the declared CUES, finds audio
 // onsets in its soundtrack, and reports per event: offset to the nearest strong onset, and the
@@ -7,18 +8,22 @@
 // usage: node sync-check.mjs video.mp4 [--cues-file anim.cues.json] [--tol 100]
 //   --cues-file  check these times (scene cuts + in-scene hit points) instead of detecting cuts
 // exit 0 = every event lands; 1 = at least one OFF-BEAT / STARTLE
+import { localFile, checkClock } from '../../local.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const args = process.argv.slice(2), file = args[0];
+const args = process.argv.slice(2), file = args[0] && localFile(args[0]);
 const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 if (!file) { console.error('usage: node sync-check.mjs video.mp4 [--cues-file f.json] [--tol 100]'); process.exit(1); }
 const TOL = Number(opt('--tol', 100)) / 1000;
-const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'json', file]));
+if (!Number.isFinite(TOL) || TOL <= 0 || (args.includes('--cues-file') && !opt('--cues-file'))) throw new Error('Invalid tolerance or cues file.');
+const probe = JSON.parse(execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=r_frame_rate', '-of', 'json', file]));
 const [fn, fd] = probe.streams[0].r_frame_rate.split('/').map(Number), FPS = fn / fd;
 
+checkClock(1, FPS);
 // ---- video: 64x64 gray frames ----
-const S = 64, raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf', `scale=${S}:${S},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 30 });
+const S = 64, raw = execFileSync('ffmpeg', ['-v', 'error', '-protocol_whitelist', 'file', '-i', file, '-vf', `scale=${S}:${S},format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 26 });
+checkClock(raw.length / (S * S), FPS);
 const nF = raw.length / (S * S), frame = i => raw.subarray(i * S * S, (i + 1) * S * S);
 const detail = [], motion = [0];
 for (let i = 0; i < nF; i++) { // detail = local contrast; a dip-to-blank or hard cut shows up here
@@ -36,12 +41,17 @@ for (let i = 2; i < nF - 2; i++) {
 const mMean = motion.reduce((a, b) => a + b) / motion.length;
 for (let i = 1; i < nF; i++) if (motion[i] > mMean * 8 && !visual.some(v => Math.abs(v.t - i / FPS) < .5)) visual.push({ t: i / FPS, kind: 'hard-cut' });
 visual.sort((a, b) => a.t - b.t);
-if (opt('--cues-file')) { visual.length = 0; for (const t of JSON.parse(readFileSync(opt('--cues-file'), 'utf8'))) visual.push({ t, kind: 'cue' }); }
+if (opt('--cues-file')) {
+  const cues = JSON.parse(readFileSync(localFile(opt('--cues-file')), 'utf8'));
+  if (!Array.isArray(cues) || !cues.every(Number.isFinite)) throw new Error('Invalid cue times.');
+  visual.length = 0;
+  for (const t of cues) visual.push({t, kind: 'cue'});
+}
 
 // ---- audio: onset strength from 10ms energy rises ----
-const hasAudio = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', file]).toString().trim();
+const hasAudio = execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', file]).toString().trim();
 if (!hasAudio) { console.error(`${file} has no audio stream: nothing to check. (Does the page define window.SCORE, or did you mux a track?)`); process.exit(1); }
-const SR = 12000, pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
+const SR = 12000, pcm = execFileSync('ffmpeg', ['-v', 'error', '-protocol_whitelist', 'file', '-i', file, '-vn', '-ac', '1', '-ar', String(SR), '-f', 's16le', '-'], { maxBuffer: 1 << 26 });
 const hop = SR / 100, nH = Math.floor(pcm.length / 2 / hop), env = [];
 for (let h = 0; h < nH; h++) { let e = 0; for (let k = 0; k < hop; k++) { const v = pcm.readInt16LE((h * hop + k) * 2) / 32768; e += v * v; } env.push(Math.sqrt(e / hop)); }
 const flux = env.map((e, i) => Math.max(0, e - (env[i - 1] || 0)));
@@ -68,6 +78,7 @@ console.log('visual event        nearest strong onset   offset   loudness jump  
 let bad = 0;
 // skip the opening second (no 'before' to compare against) and the closing fade (not a cut)
 const dur = nF / FPS, events = visual.filter(v => v.t >= 1 && v.t <= dur - .6);
+if (!events.length || !env.length) { console.error('Inconclusive: no eligible events or audio samples.'); process.exit(2); }
 for (const v of events) {
   const near = strong.reduce((b, t) => Math.abs(t - v.t) < Math.abs(b - v.t) ? t : b, Infinity), off = near - v.t;
   // a cut should be heard, not jumped at: >6 dB louder than the music before it reads as a startle.

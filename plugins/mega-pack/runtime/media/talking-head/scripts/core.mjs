@@ -1,24 +1,33 @@
-import { createHash } from 'node:crypto';
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+// Changed from iart-ai/talking-head-skills@eac1f6b (MIT)
+import { localFile } from '../../local.mjs';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFile, writeFile, rename, mkdir, lstat, unlink, link } from 'node:fs/promises';
 import { dirname, resolve, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 export const ENDPOINT = 'minimax/h3/reference-to-video';
 export const TTS_MODEL = 'eleven_multilingual_v2';
 export const hash = value => createHash('sha256').update(value).digest('hex');
-export const readJSON = async path => JSON.parse(await readFile(path, 'utf8'));
-export async function saveJSON(path, value) {
+export const readJSON = async path => JSON.parse(await readFile(localFile(path), 'utf8'));
+export async function saveJSON(path, value, {replace = false} = {}) {
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(`${path}.tmp`, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
-  await rename(`${path}.tmp`, path);
+  const temp = `${path}.${randomUUID()}.tmp`;
+  await writeFile(temp, `${JSON.stringify(value, null, 2)}\n`, {flag: 'wx', mode: 0o600});
+  try {
+    if (replace) {
+      const existing = await lstat(path);
+      if (!existing.isFile() || existing.nlink !== 1) throw new Error('Refusing an aliased state file.');
+      await rename(temp, path);
+    } else await link(temp, path);
+  } finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
 }
 export async function optionalJSON(path) {
   try { return await readJSON(path); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 export function probe(path) {
-  const data = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', path], { encoding: 'utf8' }));
+  const data = JSON.parse(execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', localFile(path)], { encoding: 'utf8' }));
   const duration = Number(data.format.duration);
-  if (!(duration > 0)) throw new Error(`Cannot measure duration: ${path}`);
+  if (!Number.isFinite(duration) || !(duration > 0)) throw new Error(`Cannot measure duration: ${path}`);
   return { duration, video: data.streams.some(s => s.codec_type === 'video'), audio: data.streams.some(s => s.codec_type === 'audio') };
 }
 export function validatePlan(plan) {
@@ -31,7 +40,8 @@ export function validatePlan(plan) {
   if (!Array.isArray(plan.scenes) || !plan.scenes.length) throw new Error('Add scenes to the plan.');
   const ids = new Set();
   for (const scene of plan.scenes) {
-    if (!/^[a-z][a-z0-9-]{0,39}$/.test(scene.id || '') || ids.has(scene.id)) throw new Error('Scene IDs must be unique lowercase names (letters, digits, hyphens).');
+    if (typeof scene.id !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(scene.id) || ids.has(scene.id)) throw new Error('Scene IDs must be unique lowercase names (letters, digits, hyphens).');
+    if (scene.id === 'film') throw new Error('Scene ID film is reserved for the final export.');
     ids.add(scene.id);
     if (!['talking', 'motion'].includes(scene.kind)) throw new Error(`${scene.id}: kind must be talking or motion.`);
     if (typeof scene.text !== 'string' || !scene.text.trim() || scene.text.length > 1000 || /[<>]/.test(scene.text)) throw new Error(`${scene.id}: supply spoken text, at most 1000 characters, without markup.`);
@@ -106,7 +116,9 @@ export function vtt(words, offset = 0) {
 export async function loadPlan(file) {
   const plan = validatePlan(await readJSON(file));
   const images = await Promise.all(plan.images.map(async p => {
-    const path = resolve(dirname(file), p), bytes = await readFile(path);
+    const path = localFile(resolve(dirname(file), p));
+    if ((await lstat(path)).size > 20 * 1024 * 1024) throw new Error('Image exceeds 20MB.');
+    const bytes = await readFile(path);
     if (!bytes.length || bytes.length > 20 * 1024 * 1024) throw new Error(`Image must be nonempty and under 20MB: ${p}`);
     return { path, digest: hash(bytes) };
   }));

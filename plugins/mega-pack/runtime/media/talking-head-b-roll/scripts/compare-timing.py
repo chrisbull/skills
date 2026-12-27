@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Changed from iart-ai/b-roll-skills@bcd5674 (MIT)
 """Compare a checked baseline alpha layer against a six-frame visual lead.
 
 Usage: python3 compare-timing.py talk.mp4 b-roll.mov output-directory
@@ -14,20 +15,24 @@ import sys
 
 def probe(path):
     return json.loads(subprocess.check_output([
-        'ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path),
+        'ffprobe', '-protocol_whitelist', 'file', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(path),
     ]))
 
 
 def audio_hash(path):
     return hashlib.sha256(subprocess.check_output([
-        'ffmpeg', '-v', 'error', '-i', str(path), '-map', '0:a:0',
+        'ffmpeg', '-v', 'error', '-protocol_whitelist', 'file', '-i', str(path), '-map', '0:a:0',
         '-c:a', 'copy', '-f', 'data', '-',
     ])).hexdigest()
 
 
 if len(sys.argv) != 4:
     sys.exit(__doc__)
+if any(':' in p or p.startswith('//') or Path(p).is_symlink() for p in sys.argv[1:]):
+    sys.exit('Use local paths without links or protocols.')
 source, layer, out = map(lambda p: Path(p).resolve(), sys.argv[1:])
+if not source.is_file() or not layer.is_file():
+    sys.exit('Supply local media files only.')
 src, alpha = probe(source), probe(layer)
 video = next(s for s in alpha['streams'] if s['codec_type'] == 'video')
 fps = Fraction(video['r_frame_rate'])
@@ -43,7 +48,7 @@ if abs(float(alpha['format']['duration']) - duration) > 1 / float(fps):
     sys.exit('Layer and recording must have matching durations.')
 if not any(s['codec_type'] == 'audio' for s in src['streams']):
     sys.exit('A spoken recording with audio is required.')
-out.mkdir(parents=True, exist_ok=True)
+out.mkdir(parents=True, exist_ok=False)
 records = []
 original_audio = audio_hash(source)
 for name, frames in [('baseline', 0), ('lead-6f', 6)]:
@@ -53,14 +58,16 @@ for name, frames in [('baseline', 0), ('lead-6f', 6)]:
         '[0:v][g]overlay=eof_action=pass:repeatlast=0:format=auto,format=yuv420p[v]'
     )
     subprocess.run([
-        'ffmpeg', '-v', 'error', '-n', '-i', str(source), '-i', str(layer),
+        'ffmpeg', '-v', 'error', '-n', '-protocol_whitelist', 'file', '-i', str(source), '-protocol_whitelist', 'file', '-i', str(layer),
         '-filter_complex', graph, '-map', '[v]', '-map', '0:a:0',
         '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-c:a', 'copy',
         '-t', str(duration), '-movflags', '+faststart', str(dest),
     ], check=True)
     result = probe(dest)
-    assert audio_hash(dest) == original_audio, 'Audio changed'
-    assert abs(float(result['format']['duration']) - duration) <= 1 / float(fps), 'Duration changed'
+    if audio_hash(dest) != original_audio:
+        sys.exit('Audio changed')
+    if not abs(float(result['format']['duration']) - duration) <= 1 / float(fps):
+        sys.exit('Duration changed')
     records.append({'file': dest.name, 'leadFrames': frames, 'leadSeconds': frames / float(fps),
                     'audioPacketsUnchanged': True, 'duration': float(result['format']['duration'])})
     print(f'Created {dest}', flush=True)

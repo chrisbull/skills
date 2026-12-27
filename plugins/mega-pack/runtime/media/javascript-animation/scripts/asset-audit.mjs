@@ -5,8 +5,8 @@
 // then a live check: load the page and record every network request it makes.
 //
 // usage: node asset-audit.mjs page.html     exit 0 = clean, 1 = something is loaded or embedded
+import { checkClock, localFile } from '../../local.mjs';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadChromium, pageOptions } from '../../browser.mjs';
 // resolve playwright from the skill folder, else from the project you run it in (where you `npm i playwright-core`)
@@ -14,7 +14,7 @@ import { loadChromium, pageOptions } from '../../browser.mjs';
 
 const file = process.argv[2];
 if (!file) { console.error('usage: node asset-audit.mjs page.html'); process.exit(1); }
-const src = readFileSync(file, 'utf8');
+const src = readFileSync(localFile(file), 'utf8');
 
 const RULES = [
   [/<img\b/gi, '<img> tag'],
@@ -40,20 +40,30 @@ let requests = [];
 try {
   const chromium = await loadChromium();
   let browser; try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
-  const page = await browser.newPage(pageOptions), self = pathToFileURL(resolve(file)).href;
+  const page = await browser.newPage(pageOptions), self = pathToFileURL(localFile(file)).href;
   const target = self + '?render', failures = [];
   page.on('request', r => { if (r.url() !== target) requests.push(r.resourceType?.() || 'resource'); });
   page.on('pageerror', () => failures.push('script error'));
   page.on('requestfailed', () => failures.push('failed request'));
   try {
-    await page.goto(target); await page.waitForTimeout(1500);
+    await page.goto(target);
+    const clock = await page.evaluate(async () => {
+      await window.ready; await document.fonts.ready;
+      if (typeof window.draw !== 'function') throw new Error('No frame renderer.');
+      return [window.FRAMES, window.FPS];
+    });
+    checkClock(...clock);
+    for (const frame of new Set([0, Math.floor(clock[0] / 2), clock[0] - 1])) {
+      await page.evaluate(f => window.draw(f), frame);
+      await page.waitForTimeout(500);
+    }
     if (failures.length) throw new Error(failures.join(', '));
   } finally { await browser.close(); }
 } catch (e) { console.error('Live check failed:', e.message); process.exit(1); }
 
 const kb = (Buffer.byteLength(src) / 1024).toFixed(0);
 if (!hits.length && !requests.length) {
-  console.log(`CLEAN: ${file} (${kb} KB) embeds and loads nothing; every frame is computed in code.`);
+  console.log(`SAMPLE CLEAN: ${file} (${kb} KB) no flagged references in the static scan or extra requests during sampled start, middle and end frames.`);
 } else {
   for (const h of hits) console.log(`line ${h.line}: ${h.what}: ${h.text}`);
   for (const r of requests) console.log(`network request: ${r}`);

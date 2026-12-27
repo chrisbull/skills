@@ -9,7 +9,7 @@
 //   text vs text overlapping at all
 //   text vs keep overlapping partially (text fully inside a keep, e.g. a caption on a screen, is fine)
 // usage: node layout-check.mjs page.html [--every 0.1] [--min 4]      exit 1 if anything collides
-import { resolve } from 'node:path';
+import { samples, localFile } from '../../local.mjs';
 import { pathToFileURL } from 'node:url';
 import { loadChromium, pageOptions } from '../../browser.mjs';
 
@@ -18,12 +18,14 @@ const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : Number(arg
 if (!file) { console.error('usage: node layout-check.mjs page.html [--every 0.1] [--min 4]'); process.exit(1); }
 const EVERY = opt('--every', .1), MIN = opt('--min', 4);          // ignore overlaps thinner than MIN px
 
+if (!Number.isFinite(EVERY) || EVERY <= 0 || !Number.isFinite(MIN) || MIN < 0) throw new Error('Invalid sampling interval or threshold.');
 const chromium = await loadChromium();
 let browser; try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
 const page = await browser.newPage(pageOptions);
-await page.goto(pathToFileURL(resolve(file)).href + '?render');
+await page.goto(pathToFileURL(localFile(file)).href + '?render');
 const { FRAMES, FPS } = await page.evaluate(() => ({ FRAMES: window.FRAMES, FPS: window.FPS }));
-const frames = []; for (let t = 0; t * FPS < FRAMES; t += EVERY) frames.push(Math.round(t * FPS));
+const count = samples(FRAMES, FPS, EVERY);
+const frames = Array.from({length: count}, (_, i) => Math.min(FRAMES - 1, Math.round(i * EVERY * FPS)));
 const layouts = await page.evaluate(fs => fs.map(f => { window.draw(f); return window.LAYOUT || null; }), frames);
 await browser.close();
 if (layouts.every(l => l === null)) { console.error('the page exposes no window.LAYOUT: call claim(...) for text and key objects while drawing'); process.exit(1); }

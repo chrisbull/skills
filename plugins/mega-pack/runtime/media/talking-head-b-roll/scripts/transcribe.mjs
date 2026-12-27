@@ -15,8 +15,9 @@
 //               (WHISPER_MODEL=/path/to/ggml-base.en.bin, or put it in ~/.cache/whisper/)
 //
 // Needs: node >= 18, ffmpeg.
+import { localFile, checkWords } from '../../local.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, statSync, mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
+import { openSync, closeSync, fstatSync, lstatSync, readFileSync, writeFileSync, statSync, mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 
@@ -30,9 +31,20 @@ if (!input || positionals.length > 2 || !['whisper', 'elevenlabs'].includes(engi
   console.error('usage: node transcribe.mjs talk.mp4 [transcript.json] [--engine whisper|elevenlabs] [--language xx] [--allow-paid]'); process.exit(1);
 }
 if (engine === 'elevenlabs' && !values['allow-paid']) { console.error('Paid upload requires --engine elevenlabs --allow-paid'); process.exit(1); }
-if (!existsSync(input) || !statSync(input).isFile() || resolve(input) === resolve(out)) {
+if (!existsSync(input) || !statSync(localFile(input)).isFile() || resolve(input) === resolve(out)) {
   console.error('Supply a local recording and a separate output path.'); process.exit(1);
 }
+
+// Reserve only a fresh file before any probe, upload or transcription. Use the
+// descriptor, never reopen a user-supplied path (including hard and soft links).
+const output = openSync(out, 'wx', 0o600);
+const owner = fstatSync(output);
+let complete = false;
+process.once('exit', () => {
+  closeSync(output);
+  const current = lstatSync(out, {throwIfNoEntry: false});
+  if (!complete && current?.dev === owner.dev && current.ino === owner.ino) rmSync(out);
+});
 
 // ─── The video ───────────────────────────────────────────────────────────────
 const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,avg_frame_rate:stream_side_data=rotation:format=duration', '-of', 'json', '-protocol_whitelist', 'file', resolve(input)]).toString());
@@ -44,6 +56,7 @@ if (rot === 90 || rot === 270) [width, height] = [height, width];   // phone foo
 const [n, d] = String(vs?.avg_frame_rate || '30/1').split('/').map(Number);
 const fps = Math.round((n / (d || 1)) * 100) / 100;
 const duration = Number(probe.format.duration);
+if (!vs || !Number.isFinite(duration) || duration <= 0 || !(fps > 0)) throw new Error('Invalid recording metadata.');
 
 // ─── Engines ─────────────────────────────────────────────────────────────────
 const tmp = mkdtempSync(join(tmpdir(), 'tr-'));
@@ -85,7 +98,7 @@ const audioForm = (file, type) => new Blob([readFileSync(file)], { type });
 
 let words = [];
 if (engine === 'whisper') {
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-i', resolve(input), '-vn', '-ar', '16000', '-ac', '1', wav]);
+  execFileSync('ffmpeg', ['-v', 'error', '-n', '-protocol_whitelist', 'file', '-i', resolve(input), '-vn', '-ar', '16000', '-ac', '1', wav]);
   const lang = values.language || (/\.en\.bin$/.test(whisperModel()) ? 'en' : 'auto');
   // -ml 1 -sow: one segment per word, so every word gets its own start and end
   execFileSync(whisperBin, ['-m', whisperModel(), '-f', wav, '-l', lang, '-ml', '1', '-sow', '-oj', '-of', join(tmp, 'w'), '-np'], { stdio: ['ignore', 'ignore', 'pipe'] });
@@ -94,7 +107,7 @@ if (engine === 'whisper') {
     .filter(w => w.text && !/^\[.*\]$|^\(.*\)$/.test(w.text));   // drop [BLANK_AUDIO], (music) and the like
   // whisper.cpp butts every word against the next, so a pause is swallowed by the words around it.
   // Find the pauses in the audio and give them back: a word ends where a pause starts, the next starts where it ends.
-  const log = spawnSync('ffmpeg', ['-v', 'info', '-i', wav, '-af', 'silencedetect=noise=-35dB:d=0.18', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const log = spawnSync('ffmpeg', ['-v', 'info', '-protocol_whitelist', 'file', '-i', wav, '-af', 'silencedetect=noise=-35dB:d=0.18', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const quiet = [...log.matchAll(/silence_start: ([\d.]+)[\s\S]*?silence_end: ([\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
   // whisper's word times drift by up to a second, so the pauses are matched to word boundaries as a whole, in order:
   // each pause takes at most one boundary, later pauses take later boundaries, and boundaries after a sentence end or
@@ -133,7 +146,7 @@ if (engine === 'whisper') {
   words = words.map(w => ({ text: w.text, start: warp(w.start, false), end: warp(w.end, true) }));
   for (const w of words) if (w.end < w.start) w.end = w.start;
 } else if (engine === 'elevenlabs') {
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-protocol_whitelist', 'file', '-i', resolve(input), '-vn', '-ac', '1', '-b:a', '96k', mp3]);
+  execFileSync('ffmpeg', ['-v', 'error', '-n', '-protocol_whitelist', 'file', '-i', resolve(input), '-vn', '-ac', '1', '-b:a', '96k', mp3]);
   const form = new FormData();
   form.append('model_id', 'scribe_v2');
   form.append('file', audioForm(mp3, 'audio/mpeg'), 'audio.mp3');
@@ -158,7 +171,9 @@ words.forEach((w, i) => {
   }
 });
 
-writeFileSync(out, JSON.stringify({ video: { file: basename(input), width, height, fps, duration: r2(duration) }, engine, words, lines }, null, 1));
+checkWords(words, duration);
+writeFileSync(output, JSON.stringify({ video: { file: basename(input), width, height, fps, duration: r2(duration) }, engine, words, lines }, null, 1));
+complete = true;
 const t = s => s.toFixed(2).padStart(6);
 console.log(`${basename(input)}: ${width}x${height}, ${fps} fps, ${duration.toFixed(2)} s · ${words.length} words, ${lines.length} lines (${engine}) → ${resolve(out)}`);
 for (const l of lines) console.log(`${t(l.start)} → ${t(l.end)}  ${l.text}`);
