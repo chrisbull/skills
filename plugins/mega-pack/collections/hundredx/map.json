@@ -233,7 +233,7 @@
   "100x-ref-plans": {
     "domain": "agents",
     "file": "ref-plans-apps.md",
-    "heading": "Plans and agent apps",
+    "heading": "Plan standards for Claude and OpenAI",
     "retain": false,
     "reason": "Keeps the Claude and OpenAI plan tables, the setting commands, the Fable rule, the cursor helper run rules, the waiting and context rules; the wording tails moved to the split files."
   },
