@@ -11,14 +11,14 @@
     "file": "after-effects.md",
     "heading": "Work in After Effects: rig, export, speed up and organize",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the after-effects skill: a routing table, expressions and rigging, export engines and alpha codecs, performance triage and project hygiene, with ExtendScript automation."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes three JSX tools, version-specific queue options, alpha workflows and the distinction between editorial and lossless masters. Adobe execution requires the host."
   },
   "after-effects-rigging": {
     "domain": "media",
     "file": "after-effects-rigging.md",
     "heading": "Rig and ease keyframes in After Effects",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Expressions, loops, wiggle, rigging controls, Graph Editor shaping and MOGRT from the after-effects expression references and animation-principles' Graph Editor notes."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Covers controls, expressions, index or slot staggering, preservation of animated values and project handoff."
   },
   "after-effects-performance": {
     "domain": "media",
@@ -31,29 +31,29 @@
     "domain": "media",
     "file": "after-effects-project.md",
     "heading": "Organize, relink, hand off and script an After Effects project",
-    "retain": false,
-    "reason": "Folder and naming scheme, labels, pre-comp discipline, relinking, Collect Files and ExtendScript batch pattern."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Project organisation, editable exports and a permission check for scripts that actually write files."
   },
   "beat-sync-editing": {
     "domain": "media",
     "file": "beats.md",
     "heading": "Cut and build an arc to the beat",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges BPM-to-frame math, cut and transition choice, speed ramps, arc templates and the portable frame-based edit plan."
+    "reason": "Frame-accurate beats, shot planning, motivated transitions and integrated speed ramps."
   },
   "color-motion": {
     "domain": "design",
     "file": "color.md",
     "heading": "Build, animate and grade a palette, then keep the render true",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with the palette and interpolation and colour-management references; drops standalone HTML packaging, helper-script paths and trigger text; keeps the freeze check as a frame rule."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes palette, interpolation, gamut and delivery checks. Verify the intended viewing conditions."
   },
   "motion-background": {
     "domain": "design",
     "file": "background.md",
     "heading": "Put a slow, seamless motion layer behind readable text",
     "retain": true,
-    "reason": "Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Reproducible loop and density recipes, spatial grid and sample renders. Verify contrast and frame cost behind the real content."
   },
   "motion-art-direction": {
     "domain": "media",
@@ -66,15 +66,15 @@
     "domain": "media",
     "file": "shot.md",
     "heading": "Stage one focal point and one camera move per beat",
-    "retain": false,
-    "reason": "Condenses SKILL.md and camera-and-grids.md: grid math, focal hierarchy, depth layers, camera recipes, entries and exits, safe areas."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes framing, projected subject scale and clamping the full swept area of protected artwork."
   },
   "logo-animation": {
     "domain": "design",
     "file": "logo.md",
     "heading": "Animate a logo with one technique and a clean settle",
-    "retain": false,
-    "reason": "Condenses SKILL.md and logo-patterns.md: technique choice, timing, clearspace and no-distortion rules, recipes, sound settle, reduced motion and the frozen-frame verify loop."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Covers layered timing, repeated endpoints, loop boundaries and nonmoving alternatives."
   },
   "lower-thirds": {
     "domain": "media",
@@ -95,35 +95,35 @@
     "file": "illustration.md",
     "heading": "Animate generated illustration as separate, meaningful parts",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Inspect and remove individual SVG backing shapes, build seekable local SVG/PNG scenes and check rendered frames. Use supplied, cleared assets."
   },
   "javascript-animation": {
     "domain": "frontend",
     "file": "code.md",
     "heading": "Draw every frame on a canvas, with no assets",
-    "retain": false,
-    "reason": "Keeps the canvas film workflow: plan, storyboard and drawing rules; characters, techniques and review are separate sections."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Canvas starter, frame and asset checks, asynchronous drawing, timing and numbered frame export. Review local pages before execution."
   },
   "javascript-animation-characters": {
     "domain": "frontend",
     "file": "canvas-characters.md",
     "heading": "Design characters and forms that hold across scenes",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Characters, rounded forms and hair and head rules from the javascript-animation character and forms references; photo handling kept as a character rule."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Covers pose sheets, silhouette and hand construction, expressions and permission for reference material."
   },
   "javascript-animation-techniques": {
     "domain": "frontend",
     "file": "canvas-techniques.md",
     "heading": "Choose a drawing technique and set its parameters",
     "retain": true,
-    "reason": "Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes reusable, seeded painting and text techniques in the bundled canvas starter."
   },
   "javascript-animation-review": {
     "domain": "frontend",
     "file": "canvas-review.md",
     "heading": "Self-check and deliver a canvas film",
-    "retain": false,
-    "reason": "Asset audit, layout and sync checks, contact-sheet review, director view and delivery from the javascript-animation QC reference and SKILL text."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Audit assets, layout, overlap and action cues before final approval. Inspect the actual output."
   },
   "remotion-video": {
     "domain": "media",
@@ -137,6 +137,6 @@
     "file": "soundtrack.md",
     "heading": "Score the picture so every cut lands on the beat",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; includes the bundled sync checker but not ready-made score templates."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Timing templates, offline import of authorised recorded responses and cue checks. Missing audio is inconclusive. No provider generation or credential access."
   }
 }

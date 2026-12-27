@@ -42,23 +42,44 @@ const framesFor = ({name, figure}: {name: string; figure: string}) => {
 
 A 12-character display gets 105 frames; 36 characters get 135. Check both through `selectComposition` before the batch. Calibrate reading speed for the language, check actual typeset widths, and preserve exact source values, including zeroes. Reject duplicate output IDs and never use a raw display name for a path.
 
+### One approved row through the renderer
+
+Use only an already reviewed, local project and compatible installed packages. Confirm the host's offline browser and encoder are present; don't install or fetch missing tools, remote fonts or data. Validate **before** rendering, e.g. `z.object({name:z.string().trim().min(1), figure:z.string().min(1), accent:zColor()})` with `zColor` from `@remotion/zod-types`. Keep the figure as supplied, not reformatted via a float. Build once with the project's `bundle({entryPoint})`, reuse its `serveUrl`, and pass the local `@remotion/renderer` namespace as `api`. Use a new private, empty output directory as the working directory and reserve unique, non-user-derived IDs before any writes.
+
+```js
+async function renderRow(api, serveUrl, inputProps, id, approved) {
+  if (!/^[a-z][a-z0-9_-]{0,47}$/.test(id) || typeof id !== 'string') throw Error('Invalid output id');
+  const common = {serveUrl, inputProps};
+  const composition = await api.selectComposition({...common, id: 'Title'});
+  const n = composition.durationInFrames;
+  if (!Number.isSafeInteger(n) || n < 1) throw Error('Invalid duration');
+  const job = {...common, composition, overwrite: false};
+  if (approved !== true) {
+    for (const frame of new Set([0, Math.floor(n/2), n-1])) {
+      await api.renderStill({...job, frame, imageFormat:'png', output:`${id}-${frame}.png`});
+    }
+    return;
+  }
+  await api.renderMedia({...job, codec:'h264', crf:18, outputLocation:`${id}.mp4`});
+}
+```
+
+First call with `false` for the real shortest, longest and most awkward records. Inspect those stills **and** the beat sheet below. Only after that review call with `true` for the unchanged approved build and inputs. The boolean records the caller's review; it does not perform one. Never reuse an approval after changing the typeface, timing, data or composition. Abort on a rejected render and identify the row, not a partial file as delivered.
+
 ### Sync to audio
 
-- **Detect beats offline, never at render time.** Use `guess(audioBuffer)` from `web-audio-beat-detector`: `period = 60 / bpm`, beats at `offset + i × period`. Store the beat times as props.
-- **Trim and fade with `<Audio>`:** `startFrom` and `endAt` trim the clip, and a `volume` callback fades it. Audio trimming and fading never touch the picture.
-
-```tsx
-<Audio src={staticFile("voice.mp3")} startFrom={30} endAt={300}
-  volume={(f) => interpolate(f, [0, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
-```
+- Use supplied cue times or measure authorized material offline. Store times as props; for a fixed grid, compute `Math.round((offset + i * 60 / bpm) * fps)` for each marker separately. Compare against `absoluteFrame` for a one-frame trigger. For a sustained pulse derive the envelope from frames since that marker. Do not trigger side effects from a render, and don't use wall-clock audio analysis.
+- Place the audio in its own Sequence. Trim source frames using the API in the installed version (`trimBefore`/`trimAfter` or older `startFrom`/`endAt`), not a timeline offset. For a voice starting on frame 45 with one second of unwanted lead at 30 fps, mount the sequence at 45 and trim 30 source frames. Drive a fade from the sequence-local frame to avoid a mismatch between media time and timeline time. Check frame 44, 45 and the last audible frame with the intended picture.
+- For two 60-frame shots and a 12-frame dissolve, set the second `Series.Sequence` to `offset={-12}`. It begins at frame 48; total length is 108. With the first layer opaque, interpolate the incoming opacity over local `[0,11]` with both extrapolations clamped. Check frames 47, 48, 59 and 60. For a moving element, add `easing: Easing.out(Easing.cubic)` to the interpolation rather than a CSS animation.
 
 ### Render and verify
 
 - **Commands.** Preview: `./node_modules/.bin/remotion studio`. Render: `./node_modules/.bin/remotion render <Comp> out/x.mp4 --props='{...}'`, or `--props=./data/$ID.json` per record. GIF: `--codec=gif --every-nth-frame=2`. WebM: `--codec=vp8`. Quality: `--crf=18`. Speed and scale: `--concurrency=4 --scale=2`.
 - **Batch renders.** Bundle once with `@remotion/bundler`. For each record, call `selectComposition({serveUrl, id, inputProps})` (it resolves `calculateMetadata`), then `renderMedia` with `codec: 'h264'` and `crf: 18`. Reuse `serveUrl`. Verify one representative props set first.
-- **Shaders and 3D.** Use `ThreeCanvas` from `@remotion/three`, and drive meshes from the frame. Set a shader's `uTime` to `frame / fps`. On a headless server without a GPU, add `--gl=angle` or `swangle`.
+- **Shaders and 3D.** Use `ThreeCanvas` from `@remotion/three` at the actual composition width and height. For one turn in three seconds use `rotation={[0, 2*Math.PI*frame/(3*fps), 0]}` on the mesh. Bind a full-screen quad's shader `uTime` to `frame / fps`. Use the root frame if it must continue across a Sequence boundary. Never increment a persistent rotation or uniform in a render loop. Check the same frame twice with a seek between renders. If headless WebGL fails, check the installed renderer's supported backends and compare `--gl=angle` or `--gl=swangle` where available; don't assume either guarantees software support.
 - **Check stills before encoding.** Render frame 0, the middle and `durationInFrames − 1` with the props you ship (`./node_modules/.bin/remotion still`). Using the bundled media kit, tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Render a still inside every beat (at least eight across the film), tile them, and look at the whole sheet. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy or black with an unrequested neon accent, or consecutive stills differ only in text. Encode the MP4 only when the stills pass.
-- **Keep it deterministic.** Use `random('seed' + frame)` from `remotion`, never `Math.random`. Avoid `Date.now()`, `performance.now()` and real timers. Wrap asset loads in `delayRender`/`continueRender`, and load fonts with `staticFile` or `@remotion/google-fonts`, or fonts pop in mid-render.
+- **Keep it deterministic.** Use `random('dot-' + index)` from `remotion` for stable initial positions; include the frame in the seed only for intentional noise. Avoid wall clocks, timers and network requests. Load approved local font files from `staticFile`, wait for the exact faces and weights and reject failures. Pair `delayRender` with `continueRender` on success and `cancelRender` on error; don't release the gate with a fallback font.
+- **Verify the derivative.** From a fresh directory, for a square 30 fps output run `"$media/scripts/probe-mp4.sh" final.mp4 1080x1080 30` after reading `runtime/media.md`. Compare codec, decoded frame count and actual duration against metadata. The probe warns on a non-H.264 codec and checks an approximate rate, not frame-accurate sync. Confirm the delivered file plays at size and the first/last frames match the approved stills. For editable delivery include the entry point, lockfile, local asset rights, schema, real props for the example, reviewed render command and QC sheet.
 
 ### Done when
 

@@ -51,6 +51,26 @@ test('step validation rejects unknown, unbounded, unsafe or unverified plans bef
   fs.unlinkSync(file('link.json')); noOutput(cwd);
 });
 
+test('mockup plans specify pixel density and exclude slide decks', t => {
+  const {matrix, cwd} = fixture(t);
+  const plan = spawnSync(process.execPath, [script, '--plan', 'mockup'], {encoding:'utf8'});
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.deepEqual(JSON.parse(plan.stdout), {sizes:['390x844','1440x900'], rotate:false, scales:[3,1]});
+  assert.equal(matrix('mockup','--slides','2').status, 1);
+  noOutput(cwd);
+});
+
+test('mockup verifies the interaction at phone 3x and desktop 1x without changing CSS geometry', chrome, t => {
+  const {matrix,file} = fixture(t);
+  const r = matrix('mockup','--steps','steps.json','--playwright',engine);
+  assert.equal(r.status, 0, r.stderr);
+  const doc = JSON.parse(fs.readFileSync(file('shots.json')));
+  assert.deepEqual(doc.receipts.map(row => {
+    const png = fs.readFileSync(file(row.file));
+    return [row.width, row.height, row.deviceScaleFactor, png.readUInt32BE(16), png.readUInt32BE(20), row.verifiedSteps];
+  }), [[390,844,3,1170,2532,4], [1440,900,1,1440,900,4]]);
+});
+
 test('real offline clicks must reach the same verified state on each viewport', chrome, t => {
   const {capture,file} = fixture(t);
   const r = capture('--steps','steps.json');

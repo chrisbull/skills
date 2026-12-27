@@ -4,7 +4,7 @@
     "file": "build.md",
     "heading": "Start and run a build",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the brief rules, sizing, number phrases, owner rules, stage pipeline and Always rules; the duplicate plugins/100x/skills copy was not read, skills/ is the source."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Brief, stage and owner rules with a local journal, structured recovery and host review receipts. No external launcher required."
   },
   "100x-judge": {
     "domain": "review",
@@ -32,14 +32,14 @@
     "file": "overnight.md",
     "heading": "Run several briefs overnight",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the single-brief and several-brief runs, the children loop, the watchdog and the closing light rule."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Private queue with reservations, confirmed starts, receipts, deadlines and bounded retries. Launch, cancellation and scheduling require an authorised host."
   },
   "100x-report": {
     "domain": "agents",
     "file": "resume.md",
     "heading": "Report what finished",
     "retain": true,
-    "reason": "Merges the morning ranking, reading look and why lines, and the page commands under the report job."
+    "reason": "Read the local report and recovery snapshot. Reconcile host work separately; recorded evidence is not independent verification."
   },
   "100x-status": {
     "domain": "agents",
@@ -53,14 +53,14 @@
     "file": "resume.md",
     "heading": "Resume a stopped run",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the resume steps, the mode check per run type and the stash-on-stuck rule under the resume job."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Recover recorded boundaries and open requests; recheck the actual revision before resuming. No automatic host actions."
   },
   "100x-mockup": {
     "domain": "agents",
     "file": "quick.md",
     "heading": "Mockup: the idea as running code",
-    "retain": false,
-    "reason": "Merges the fast no-judge run, MOCKUP.md, verdict words and finish checks."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the fast no-judge run, MOCKUP.md, verdict words and finish checks."
   },
   "100x-solo": {
     "domain": "agents",
@@ -74,7 +74,7 @@
     "file": "cook-wrapup.md",
     "heading": "Cook: one sentence to a finished product",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
+    "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
   },
   "100x-wrapup": {
     "domain": "agents",
@@ -144,7 +144,7 @@
     "file": "ref-ship-finish.md",
     "heading": "Finish and close the run",
     "retain": true,
-    "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
   },
   "100x-ref-must-not-break": {
     "domain": "agents",
@@ -164,8 +164,8 @@
     "domain": "agents",
     "file": "ref-properties.md",
     "heading": "Properties: prove the logic",
-    "retain": false,
-    "reason": "Six-property procedure, tool ladder, verify ledger commands, mutation testing, model rules against hidden defects, blocks, pass levels, keeping the ledger true and reporting."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Six-property procedure, tool ladder, verify ledger commands, mutation testing, model rules against hidden defects, blocks, pass levels, keeping the ledger true and reporting."
   },
   "100x-ref-shots": {
     "domain": "agents",
@@ -192,15 +192,15 @@
     "domain": "agents",
     "file": "ref-prompt.md",
     "heading": "Write the prompt",
-    "retain": false,
-    "reason": "Stage 0 steps 5, 6 and 8: the prompt sections, modifiers (commands and length rules) and the pre-flight lines and labels."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 0 steps 5, 6 and 8: the prompt sections, modifiers (commands and length rules) and the pre-flight lines and labels."
   },
   "100x-ref-prompt": {
     "domain": "agents",
     "file": "ref-prompt.md",
     "heading": "Write the prompt",
-    "retain": false,
-    "reason": "The prompt writing rules: read-first list, section rules, proof-ask shapes, the check criteria and the none-allowed sections."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The prompt writing rules: read-first list, section rules, proof-ask shapes, the check criteria and the none-allowed sections."
   },
   "100x-ref-profile.default": {
     "domain": "agents",
@@ -416,8 +416,8 @@
     "domain": "agents",
     "file": "ref-trust-rules.md",
     "heading": "Trust: who gives orders",
-    "retain": false,
-    "reason": "Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
   },
   "100x-ref-rules": {
     "domain": "agents",
@@ -472,8 +472,8 @@
     "domain": "agents",
     "file": "ref-solo.md",
     "heading": "Solo challenges in files",
-    "retain": false,
-    "reason": "Honest limit, the question, the nine challenge rules, seats, challenge files with the example and pass rule, and the window; first half of solo.md, split for length."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Honest limit, the question, the nine challenge rules, seats, challenge files with the example and pass rule, and the window; first half of solo.md, split for length."
   },
   "100x-ref-solo-challenges": {
     "domain": "agents",

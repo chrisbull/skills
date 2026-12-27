@@ -170,11 +170,9 @@
 
 **Desktop app wrappers:** CLI-Anything has about 70 `cli-anything-*` skills, each driving one app or service (Audacity, GIMP, OBS Studio, Mailchimp, Zotero and so on). Only apps that matched the search above have a row.
 
-**Optional MCP servers:** ECC also ships a template listing about 35 servers, such as ClickHouse, Confluence and CodeScene. Those outside the search list have no row.
-
 ## How this was counted
 
-- **Sources:** 74. The 19 iart-ai repositories count as one, and so do duplicate copies of ECC, oh-my-claudecode, Taste and UI UX Pro Max. For Anthropic's plugin repository, only the installed plugins' own folders were read. This repo's own skills were left out.
+- **Sources:** 74. This is the historical survey population, not the number of bundled sources. The 19 iart-ai repositories count as one, and duplicate installations of the same source count once. For Anthropic's plugin repository, only the installed plugins' own folders were read. This repo's own skills were left out.
 - **Files:** 5,665 `SKILL.md`, README, `package.json`, hook, script, command, agent and reference files. Tests, translations, build output and copies for other harnesses were skipped.
 - **A CLI counts** when it appears as a command in a code sample or script, is started by a script, or is a listed package. **A service counts** when a file names its API address, SDK, MCP server or key variable. Matching was automatic, with samples checked by hand, so treat small counts as approximate.
 - **A name in prose does not count.** Slack is named in 14 sources and Notion in 12, but only 2 and 3 show a real client.

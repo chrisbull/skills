@@ -3,69 +3,68 @@
 
 ## Work in After Effects: rig, export, speed up and organize
 
-**One master, two deliverables.** Make a Render Queue master first. Use ProRes 4444 for a grading handoff or RGB + alpha, or ProRes 422 HQ for editorial without alpha. Neither is mathematically lossless; ask the colourist to confirm a true lossless codec or image sequence if bit-exact recovery is required. Feed that master to Adobe Media Encoder for H.264 MP4, not an earlier H.264 delivery file. Avoid a second lossy generation. Check frame rate, aspect, colour and the transparent file over a contrasting plate. Older After Effects versions removed Render Queue H.264; modern versions can offer it. Do not misdiagnose a working exporter as missing.
+Identify the receiving application, not just the extension. An editor may need layers or a replaceable title, a compositor may need an alpha channel, and a reviewer may only need a flattened movie. Record dimensions, pixel aspect, field order, frame rate, frame range, color space, audio layout and required transparency. Deliver instructions and settings unless you actually have access to the host and can inspect the result.
 
-Make the mezzanine master first in Render Queue, normally ProRes 4444 for a grading handoff or alpha. It is a high-quality intermediate, **not** mathematically lossless. Agree a true lossless format with the colourist if exact preservation is required. Feed the master to AME once for the upload, never re-encode a review MP4.
+For a different job, use the corresponding permitted playbook via `playbook_read` (or `pack.py playbook --show -- 'craft:after-effects-rigging'` with the appropriate ID). Respect disabled results.
 
-After Effects is GUI software, so this section gives ready-to-paste expressions, rig setups, export checklists, diagnostic flows, naming schemes and ExtendScript. Route the request first:
+- `craft:after-effects-rigging` for expressions, Graph Editor, a Controls null, editable MOGRT or Bodymovin/Lottie. On a keyed property add offsets to `value`; a constant replaces the keys. A keyed `loopOut("cycle")` already samples the keys.
+- `craft:after-effects-performance` for short previews, slow exports or crashes. Time one work area, isolate the layer or decoder, compare Multi-Frame Rendering on/off and restore final resolution and proxy settings before approval.
+- `craft:after-effects-project` for bins, versions, missing links and handoff. Replace Footage rather than deleting a source, then verify a Collect Files package. The three selection-only scripts are in `$media/after-effects/scripts/`: `batch-rename.jsx`, `sequential-offset.jsx` and `apply-effect-to-layers.jsx`. Read `runtime/media.md` and inspect the script before using it.
 
-| If the user wants to | Do this |
+### One source of truth for every delivery
+
+If “lossless” means a **production master** for an editor or colorist, offer Render Queue → QuickTime → **ProRes 422 HQ** for opaque editorial or **ProRes 4444** for grading, fine chroma detail or alpha. Label either a high-quality mezzanine, **not** mathematically lossless picture compression. Make the review or upload encode from this master, never another H.264 file. If the contract actually requires identical samples, deliver a compatible lossless sequence instead: preserve bit depth, channels and working space, use lossless compression and compare decoded values to the reference. A lossless codec cannot undo prior quantization or color conversion.
+
+Use Composition → Add to Render Queue (RQ) for the master. Set Render Settings to the intended range, full resolution, approved frame rate and proxy policy. Check **Output Module** separately for format, codec, channels, depth, color conversion and audio. Add a second output module to the same item for a parallel frame sequence if useful. Choose fresh destinations; a sequence needs an empty folder, a numbering convention and the intended import fps.
+
+| Request | Starting point | What to check |
+|---|---|---|
+| Offline / lightweight edit | ProRes 422 Proxy / LT | Replace drafts before mastering. Regular 422 or ProRes 422 HQ suits an opaque edit master; no 422 variant carries alpha. |
+| Grade, fine colored edges or transparent overlay | QuickTime ProRes 4444; ProRes 4444 XQ for a demanding high-dynamic-range pipeline | Confirm depth, transfer and channels with the colorist. ProRes picture compression is not mathematically lossless. |
+| Lossless frames / VFX | PNG or 16-bit TIFF with lossless compression, or half/float OpenEXR for a specified linear workflow | Agree precision, compression, primaries, alpha association and frame numbering. Do not bake the viewing LUT into the plates. Deliver audio separately if required. |
+| Broadcast | Follow the broadcaster's sheet, e.g. 422 HQ with PCM 48 kHz | Check field order, levels, channel assignments, loudness and duration. A web preset isn't a substitute. |
+| Review or platform upload | A single H.264 MP4 encode from the master in Adobe Media Encoder (AME) | Preserve cadence and crop, tag SDR Rec.709 where specified; for sound use the requested track, e.g. stereo AAC 48 kHz at 256 kbps. Disable audio for silent output. |
+
+If H.264 seems missing, check **the installed version** and the Output Module format list. Older releases lost native H.264 export; modern After Effects versions can offer it directly in Render Queue. There is no need to repair a functioning queue. Use AME for delivery presets, batch variants or controls your build lacks. If a direct composition link fails, queue the verified master file instead. Never make an upload from a compressed review MP4.
+
+### Black rectangle or halo? Separate missing alpha from misread alpha
+
+1. Toggle the comp transparency grid. Hide any unintended solid or baked background. Put a half-opacity, soft-edged test shape at one edge. If the comp is opaque already, no codec will fix it.
+2. Ordinary H.264 MP4 delivery discards transparency. **MP4 is a container**, not a guarantee of channel support. If the output lost alpha, switch codec and channels, not matte color. For an editor choose QuickTime → Format Options → Apple ProRes 4444, Channels **RGB + Alpha**, a depth with alpha such as **Millions of Colors+** or a supported higher depth. A PNG sequence with RGB + Alpha is an alternative.
+3. Agree the interpretation. **Straight (Unmatted)** keeps foreground RGB separate. **Premultiplied (Matted)** includes the matte contribution; report its color and match it on import. Half-transparent white over black stored against a black matte has RGB about half strength. Reading that as straight attenuates it twice. If the silhouette is present but has dark or light edges, correct footage interpretation before re-rendering.
+4. Re-import and examine the alpha channel at an empty pixel, the feather and the opaque center. Composite over both black and white in the destination app; a player showing black alone proves nothing. Compare text and transparent edges at 100%.
+
+### Transparent web loop
+
+Make a ProRes 4444 or PNG master. From a verified straight-alpha input use an alpha-capable local encoder for VP9/WebM. For example, in a fresh working folder with reviewed local media and an installed libvpx build:
+
+```sh
+ffmpeg -nostdin -n -protocol_whitelist file -i master.mov -map 0:v:0 -an -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 30 overlay.webm
+```
+
+For Safari/iOS also make an HEVC **with alpha** MOV using an encoder that explicitly exposes alpha; ordinary HEVC is not enough. Try this pair with an approved transparent poster for the static state. Start playback only when motion is allowed. On reduced motion or decode failure, show the still instead.
+
+```html
+<video muted loop playsinline poster="overlay.png">
+  <source src="overlay.mov" type='video/quicktime; codecs="hvc1"'>
+  <source src="overlay.webm" type='video/webm; codecs="vp9"'>
+</video>
+```
+
+Check the actual codec tags and served MIME types. Source order and `canPlayType` cannot prove transparency. Test the selected source on Safari/iOS and Chrome/Firefox over a moving checker, including the loop seam. If a player chooses an opaque decode, serve the tested variant explicitly or use the poster. Don't approve web output in QuickTime alone.
+
+### Size the compressed deliverable
+
+Set the frame rectangle explicitly; inspect the export summary instead of trusting Match Source. Try VBR two-pass when available for final H.264 uploads. Some encoders require software mode for two passes. These are starting target / max rates in Mbps, not platform requirements:
+
+| Output | Target / max |
 |---|---|
-| Write or debug an expression, rig sliders and nulls, build a MOGRT, export to Lottie | Expressions and rigging below |
-| Choose a codec or container, export with alpha, fix a black background, set bitrate | Export below |
-| Fix slow previews, slow renders, crashes, freezes or out-of-memory | Performance below |
-| Organize the project, relink missing footage, set naming or folders, batch-automate | Project hygiene below |
+| 720p30 | 5–8 / 10 |
+| 1080p30 / 1080p60 | 10–16 / 20 or 16–24 / 30 |
+| 3840×2160 at 30 / 60 | 35–45 / 55 or 50–68 / 80 |
+| Reels or similar portrait, 1080×1920 at 30 | 12–14 / 20; reframe, don't stretch |
+| Square 1080×1080 or 4:5 feed 1080×1350 at 30 | 10–12 / 16; recheck caption margins |
 
-**Expressions and rigging.** Expressions are JavaScript evaluated on the property they are pasted on. `value` is that property's value, `time` is comp time in seconds, and `index`, `thisLayer` and `thisComp` are in scope. An expression overrides keyframes unless it incorporates `value`.
+Lean high for grain, action or a YouTube/Vimeo transcode, low for flat graphics. For a file cap estimate `MB ≈ seconds × (video Mbps + audio Mbps) / 8`, then allow for overhead. For tiny animations compare WebM with a reduced-palette GIF; GIF cannot preserve a feathered alpha edge. Compare Maximum Render Quality on a scaled detail and Maximum Depth on gradients rather than enabling expensive options blindly.
 
-```js
-wiggle(2, 30);            // 2 wiggles a second, amplitude 30 (property units)
-loopOut("cycle");         // repeat the keyframed range forever; "pingpong", "offset" or "continue"
-seedRandom(index, true);  // stable but unique per layer, before random() or wiggle()
-thisComp.layer("Lead").transform.position.valueAtTime(time - 0.2 * index);  // staggered echo
-```
-
-Add an inertial bounce (overshoot and settle after the last keyframe) with the same pattern. Rig controllable motion by adding a null with Slider, Checkbox, Color, Angle or Point control effects, then referencing them from other layers and parenting transforms, so one null drives many layers:
-
-```js
-ctrl = thisComp.layer("Controls");
-amt  = ctrl.effect("Intensity")("Slider");   // Checkbox gives 1 or 0, Color gives [r,g,b,a]
-value * amt;
-```
-
-Expose the controls with Window → Essential Graphics, then Export Motion Graphics Template (.mogrt) for Premiere or AE editors.
-
-**Export.** Two engines, and choosing the wrong one causes most export confusion:
-
-- Render Queue (RQ): masters and intermediates, such as ProRes, image sequences, lossless and alpha.
-- Adobe Media Encoder (AME): delivery, such as H.264 MP4, H.265 and social presets. Older CC releases removed native H.264 from Render Queue; newer releases restored it. Check the installed version. Use AME here for consistent delivery settings.
-
-H.264 and MP4 cannot store alpha, so a transparent comp exported to H.264 fills with black. That is the classic "black background" complaint, and the fix is the codec, not the matte.
-
-1. Transparency for an editor: ProRes 4444 from the RQ, or a PNG or TIFF sequence for a smaller file.
-2. Transparency on the web: ship HEVC with alpha (`.mov`, for Safari and iOS) and VP9 with alpha (`.webm`, for Chrome and Firefox) in one `<video autoplay loop muted playsinline>` element.
-3. No alpha, final delivery or upload: H.264 MP4 from AME, VBR two-pass.
-4. No alpha, editorial handoff: ProRes 422 HQ from the RQ. For mastering or grading, ProRes 4444.
-
-For ProRes 4444 with alpha, set the Output Module to QuickTime, codec Apple ProRes 4444, Channels RGB + Alpha, and Depth Millions of Colors+ (the `+` is the alpha). Use Color Premultiplied (Matted) unless the next app asks for Straight (Unmatted). For a PNG or TIFF sequence, set the format and Channels RGB + Alpha into an empty folder. AME does not reliably write alpha WebM, so render ProRes 4444 or PNG from AE, then encode with `ffmpeg -i master.mov -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 30 out.webm`. Without `yuva420p`, the WebM has no transparency.
-
-For H.264 in AME, use VBR two-pass, target and maximum: 720p30 5–8 and 10 Mbps; 1080p30 10–16 and 20; 1080p60 16–24 and 30; 4K30 35–45 and 55; 4K60 50–68 and 80. Lean high for YouTube and Vimeo, which re-encode, and for high-motion or grainy footage. Lean low for flat motion graphics. Vertical social files at 1080×1920 run about 12 to 14 Mbps; set that resolution explicitly, since a 16:9 preset will not give a vertical file. For a tiny looping clip with few colours, prefer WebM over GIF, which is large, dithered and has no soft alpha.
-
-Quick targets: editor handoff, ProRes 422 HQ; master or alpha, ProRes 4444; client review, H.264 at 10 to 16 Mbps; compositing frames, PNG or 16-bit TIFF; VFX pipeline, OpenEXR 32-bit float. Master to ProRes or lossless and make one H.264 from that master, never H.264 from H.264.
-
-Before you queue: confirm VBR two-pass is set, since presets sometimes default to one pass. Confirm Match Source has not downscaled the output or the bitrate. For scaling-heavy comps, turn on Render at Maximum Depth and Use Maximum Render Quality. Do not render in AE and AME at once, because they compete for RAM and cores.
-
-**Performance.** Work top-down by symptom, cheapest fix first, and stop when it clears. Most settings are in Edit → Preferences (Windows) or After Effects → Settings (Mac).
-
-- Slow previews: half or third resolution, then Multi-Frame Rendering, then raise RAM allocation (leave about 6 GB for the OS), then adaptive fast previews, purge the cache, put the disk cache on SSD or NVMe, solo heavy layers, and proxy heavy comps.
-- Slow renders: confirm MFR is on, use the RQ for masters and AME for delivery, hardware-decode H.264, pre-render slow precomps, cheapen effects, and transcode long-GOP footage to ProRes.
-- Crashes and freezes: purge the cache and empty the disk cache, update NVIDIA Studio (not Game Ready) drivers, reset preferences on launch, remove third-party plugins, free disk space, toggle MFR if it is the cause, and roll back AE after a bad update.
-
-**Project hygiene.** Keep projects organized, portable and automatable.
-
-- Folders: numbered bins (`01_Comps`, `02_Precomps`, `03_Footage` and on to `99_Old`) for a stable sort order.
-- Naming: `PROJECT_section_descriptor_v01`; precomps start `PRE_`; rename solids and nulls to their role (`CTRL_master`). Avoid spaces and special characters, for farm and cross-OS safety.
-- Broken links: AE references footage by path, so moving files breaks links. Double-click a missing item and choose Replace Footage → File to relink a whole folder at once; list them with File → Dependencies → Find Missing Footage. Always hand off with File → Dependencies → Collect Files, never a bare `.aep`.
-- ExtendScript (`.jsx`): wrap batches in `app.beginUndoGroup()` and `app.endUndoGroup()`, and apply effects by matchName (for example `"ADBE Gaussian Blur 2"`), not the display name. Ready scripts are `scripts/batch-rename.jsx`, `scripts/sequential-offset.jsx` and `scripts/apply-effect-to-layers.jsx`.
-
-**Done when** the engine, codec, channels and alpha match the target; a test frame is checked in the destination player (Chrome for web, not QuickTime); each expression or rig reads its control from one null; and the project hands off with Collect Files.
+Play the encode at delivery size. With the bundled guide's prerequisites, `"$media/scripts/probe-mp4.sh" review.mp4 1920x1080 30` checks size and approximate rate; **read** the codec and duration too. Inspect the first and last frames, action, levels, sync and color tags separately. Report the master, derivatives, settings, actual checks and any untested device or missing encoder.

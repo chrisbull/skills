@@ -4,6 +4,7 @@ import json
 import math
 import re
 import sys
+from bisect import bisect_left
 from collections import deque
 from datetime import datetime, timezone
 
@@ -189,6 +190,96 @@ def paired(data):
                           verdict='not shown' if reasons else 'ahead', basis='supplied ballots only')))
 
 
+PROMPT = ('brief', 'read first', 'goal', 'rules', 'riskiest unknown', 'asks', 'scope', 'test material',
+          'do not', 'assumptions', 'properties', 'must not break', 'moment', 'judge focus')
+OPTIONAL = {'read first', 'test material', 'do not', 'assumptions', 'properties'}
+MODIFIER = re.compile(r'\b(?:overnight|cook|grind|mock[- ]?up|solo|wrap[- ]?up|no +verification|'
+                      r'[0-9]+ +(?:versions?|rounds?|hours?|subagents?))\b', re.I)
+
+
+def modifier_hits(lines, first_line):
+    # Fold a single soft break, even in fences. Keep blank paragraph boundaries
+    # and replace one character with one so offsets still map to source lines.
+    text = '\n'.join(line.strip() for line in lines)
+    breaks = [m.start() for m in re.finditer('\n', text)]
+    folded = re.sub(r'(?<=\S)\n(?=\S)', ' ', text)
+    for match in MODIFIER.finditer(folded):
+        start = first_line + bisect_left(breaks, match.start())
+        end = first_line + bisect_left(breaks, match.end() - 1)
+        yield start, end, match[0].casefold()
+
+
+def prompt(raw, args):
+    """Inspect a reviewed Markdown brief on stdin. No file reads or destination writes."""
+    require(not args.export or args.reviewed, 'printing requires --reviewed')
+    require(args.export or not (args.where or args.with_brief), 'destination options require --print')
+    if args.where is not None:
+        require(re.fullmatch(r'(?:~/)?[A-Za-z0-9_./ -]{1,256}', args.where) and args.where.strip()
+                and '..' not in args.where and '.env' not in args.where.lower(), 'invalid destination label')
+    sections, counted, first_lines = {}, {}, {}
+    current = fence = None
+    for n, line in enumerate(raw.decode('utf-8-sig').splitlines(), 1):
+        require(len(line) <= 4096 and (not line or line.isprintable()), 'expected printable lines up to 4096 characters')
+        body = line.strip()
+        heading = None if fence else re.fullmatch(r'## +(.+)', body)
+        if heading:
+            current = heading[1].strip().casefold()
+            require(current in (*PROMPT, 'stack and run', 'modifiers', 'pre-flight') and current not in sections,
+                    f'unknown or duplicate heading at line {n}')
+            sections[current], counted[current], first_lines[current] = [line], [], n
+            continue
+        if current is None:
+            require(not body or body.startswith('# '), f'expected a section at line {n}')
+            continue
+        sections[current].append(line)
+        if fence:
+            if len(body) >= len(fence) and not body.strip(fence[0]):
+                fence = None
+        elif marker := re.match(r'(`{3,}|~{3,})', body):
+            fence = marker[1]
+        elif body and not body.startswith('#'):
+            require('<!--' not in body and '-->' not in body, f'remove HTML comments at line {n}')
+            content = re.sub(r'^(?:[-*+]|[0-9]+[.)])(?: +|$)', '', body).strip()
+            if content and not (current == 'asks' and re.match(r'(?:\(dropped\)|dropped:|\[dropped\])', content, re.I)):
+                counted[current].append(content)
+    require(not fence, 'unclosed code fence')
+    omitted = set()
+    for key in PROMPT:
+        lines = counted.get(key, [])
+        require(lines, 'missing or empty section: ' + key)
+        if any(re.match(r'^none\b', line, re.I) for line in lines):
+            reason = re.fullmatch(r'none: +(.+)', lines[0], re.I)
+            require(key in OPTIONAL and len(lines) == 1 and reason and reason[1].casefold() not in ('n/a', 'none'),
+                    'expected an applicable section or a specific reason: ' + key)
+            omitted.add(key)
+        else:
+            minimum = {'rules': 3, 'asks': 3, 'properties': 3, 'judge focus': 2}.get(key, 1)
+            require(len(lines) >= minimum, f'{key}: need at least {minimum} content lines')
+    require(any('?' in line for line in counted['riskiest unknown']), 'riskiest unknown needs a question')
+    if not args.export:
+        flagged = {n for key, lines in sections.items()
+                   for start, end, _ in modifier_hits(lines, first_lines[key]) for n in range(start, end + 1)}
+        print(json.dumps(dict(counts={k: len(counted[k]) for k in PROMPT if k not in omitted},
+                              modifier_lines=sorted(flagged), omitted=sorted(omitted))))
+        return
+    if not args.with_brief:
+        omitted.add('brief')
+    selected = [key for key in sections if key in PROMPT and key not in omitted]
+    problems = []
+    if args.where and (words := sorted({word.casefold() for word in MODIFIER.findall(args.where)})):
+        problems.append('--where (output line 1): ' + ', '.join(words))
+    for key in selected:
+        for start, end, word in modifier_hits(sections[key], first_lines[key]):
+            span = str(start) if start == end else f'{start}-{end}'
+            problems.append(f'source line {span}: {word}')
+    if problems:
+        raise ValueError('resolve mode words before export:\n' + '\n'.join(problems))
+    output = '\n\n'.join('\n'.join(sections[key]).rstrip() for key in selected)
+    if args.where:
+        output = 'Working folder: ' + args.where + '\n\n' + output
+    print(output)
+
+
 def unique_keys(pairs):
     obj = {}
     for key, value in pairs:
@@ -207,9 +298,16 @@ def main():
     commands.add_parser('model')
     commands.add_parser('review')
     commands.add_parser('paired')
+    brief = commands.add_parser('prompt', allow_abbrev=False, help='check reviewed Markdown from stdin')
+    brief.add_argument('--print', dest='export', action='store_true')
+    brief.add_argument('--reviewed', action='store_true')
+    brief.add_argument('--with-brief', action='store_true')
+    brief.add_argument('--where')
     args = cli.parse_args()
     raw = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
+    if args.command == 'prompt':
+        return prompt(raw, args)
     data = json.loads(raw, object_pairs_hook=unique_keys)
     require(isinstance(data, dict), 'expected a JSON object')
     if args.command == 'fresh':

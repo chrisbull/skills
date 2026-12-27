@@ -18,7 +18,7 @@ Done when the frame has one focal point, every element has a depth layer and par
 
 ### 2. Set the grid
 
-Default to 12 columns for landscape web or video, with an 8 px baseline. Keep spacing on multiples of 8 (4, 8, 16, 24, 32, 48, 64, 96) and type on the scale (16, 20, 24, 32, 48, 64, 96).
+Default to 12 columns for landscape web or video, with an 8 px baseline. Keep spacing on multiples of 8 (8, 16, 24, 32, 48, 64, 96) and type on the scale (16, 20, 24, 32, 48, 64, 96). For portrait 1080×1920 try six columns, 48 px margins and 16 px gutters: `(1080 − 96 − 80)/6 = 150.67 px` per column, `650.67 px` for four. Retain fractional edges until rasterization. A grid margin is not a safe area: inset critical content further around controls.
 
 - content_width = frame_width − 2 × margin
 - column_width = (content_width − (cols − 1) × gutter) ÷ cols
@@ -44,7 +44,7 @@ Each layer takes a motion tier and a parallax speed that follow its role.
 | Midground | Secondary | 0.5–0.7× | Mid; supports the subject | Subject's environment, supporting elements |
 | Foreground | Primary | 1.0–1.5× (above 1.0 reads as very close) | Sharp on the subject; blur props as they cross | Hero subject, closest props |
 
-Never give two layers competing primary motion. For code, use CSS scroll-driven `translate` with `calc(var(--speed) × 200px)`, or pointer parallax with a shift of −x × depth × 30 px. In Three.js, place planes at z −8, −2 and 1.5 with the camera at z 5.
+Never give two layers competing primary motion. For code, use scroll-driven translation by a depth-scaled distance, or pointer parallax with a shift of −x × depth × 30 px. In Three.js, place planes at z −8, −2 and 1.5 with the camera at z 5.
 
 ### 5. Pick one camera move per beat
 
@@ -63,6 +63,17 @@ Starting values:
 - Pan: translateX 0 → −300 px over 1500 ms, ease-in-out.
 - Orbit (3D): radius 6, sweep 0 → 45° over 2000 ms, camera at (sin a × r, y, cos a × r), looking at the target.
 - Dolly-zoom: distance 8 → 4 over about 2000 ms, ease-in-out, with fov = 2 × atan(tan(35°/2) × 8 ÷ distance) so the subject keeps its size and the background warps. Use it for unsettling beats.
+
+For a perspective camera that expects vertical degrees, keep `distance × tan(fov/2)` constant for the focal plane. Ease the distance only, then compute the angle; interpolating both independently lets the subject breathe in size. Move along the view axis and update the projection matrix after changing `camera.fov`.
+
+```js
+function dollyFov(distance) {
+  if (!Number.isFinite(distance) || distance <= 0) throw new RangeError('Stay in front of the plane');
+  return 360 / Math.PI * Math.atan(8 * Math.tan(35 * Math.PI / 360) / distance);
+}
+```
+
+**Parallax implementation:** for pointer input inside a rect, `u = 2 * (clientX - rect.left) / rect.width - 1` (same for `v` and height). Limit each to ±1. Set each plane's pixel translation to `[-30*u*depth, -30*v*depth]` from the *original* transform, not accumulated deltas. For scroll use normalized section progress instead of pointer input, e.g. `y = (progress - 0.5) * 200 * depth`. Overscan by at least the maximum shift on each exposed side. Reset on pointer leave, remove listeners on teardown, and keep the static framing for reduced motion. Test both extremes, not only the center.
 
 ### 6. Direct entries and exits
 
@@ -84,6 +95,30 @@ Keep text, logos, faces and CTAs inside the title-safe margin so platform UI nev
 
 - For 9:16, platforms vary: when unsure, keep critical content inside 12–14% top and 18–20% bottom. TikTok's right-rail icons take about the right 12%, mid to lower; captions take the bottom 15–20%.
 - Centre the focal subject so it survives every crop. For 16:9 to 9:16, restack horizontal arrangements into a vertical stack, enlarge type 15–25%, and raise the focal point clear of the bottom 19%. Never only crop the sides.
+
+**Check the whole swept box, not the CTA's anchor or landing.** Include the first visible entrance frame (even at partial opacity), overshoot, rebound, hold and exit. A button rising from below the safe area already fails before it settles. Use the painted bounds including text, shadow and focus ring after camera transforms. Intersect the safe areas with actual caption and control masks. Recheck the longest label in every crop.
+
+For an axis-aligned CTA scaled about its center, supply all visible centers and the maximum scale. Include intermediate extrema, not just keyframes. Clamp a **single translation** of the path, not every frame independently; pinning individual frames to the edge creates an unintended hold.
+
+```js
+function fitCta(path, width, height, peakScale, [left,top,right,bottom]) {
+  const hx = width*peakScale/2, hy = height*peakScale/2;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x,y] of path) {
+    minX = Math.min(minX,x-hx); maxX = Math.max(maxX,x+hx);
+    minY = Math.min(minY,y-hy); maxY = Math.max(maxY,y+hy);
+  }
+  function shift(lo,hi) {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi)
+      throw new RangeError('Shorten the move or reflow the CTA');
+    return Math.max(lo, Math.min(0,hi));
+  }
+  const dx = shift(left-minX,right-maxX), dy = shift(top-minY,bottom-maxY);
+  return path.map(([x,y]) => [x+dx,y+dy]);
+}
+```
+
+Example: at 1080×1920 use a conservative `[65,250,950,1555]` rectangle with the right rail reserved. `fitCta([[540,1640],[540,1410],[540,1456]],360,96,1.125,[65,250,950,1555])` reserves 54 px below the center. The entry reaches y=1694, **139 px too low**, though the resting box fits. Shift all three centers to y=1501, 1271, 1317. If the final position is locked, shorten the entry or fade it in at a safe position instead. For rotations, off-center pivots or moving cameras, sweep the transformed corners and motion-blur extent at output times and between samples; a center-only clamp isn't sufficient.
 
 ### 8. Check a worked example
 

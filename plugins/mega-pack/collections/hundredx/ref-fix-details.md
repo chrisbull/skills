@@ -26,5 +26,5 @@ Three fixes that did not hold mean the proposed cause is in the wrong place. Tra
 
 ### Stop rule and reply
 
-- Three unsuccessful fixes: stop patching. Drop the unproved hypothesis, name what failed and why the evidence points to a different boundary, and report what you now know. Do not mark the issue fixed.
+- Record each real failure once with `receipts.py proof after TARGET fail REVISION OBSERVED`. At three failed attempts, stop patching. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. Name what failed, why the cause likely lies at a different boundary and what you now know. Dropping preserves the failed attempts; do not mark the issue fixed.
 - Review evidence for private content first, especially the last line of every command, which older receipts expose. For success, say what was wrong and that the same steps now work. For failure, name the unresolved behaviour first. Give the actual before/after evidence, untested areas and at most one line on related issues left alone.

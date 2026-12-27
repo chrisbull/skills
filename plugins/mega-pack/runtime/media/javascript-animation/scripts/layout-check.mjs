@@ -22,13 +22,30 @@ if (!Number.isFinite(EVERY) || EVERY <= 0 || !Number.isFinite(MIN) || MIN < 0) t
 const chromium = await loadChromium();
 let browser; try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
 const page = await browser.newPage(pageOptions);
+let failed = false;
+page.on('pageerror', () => { failed = true; });
+page.on('requestfailed', () => { failed = true; });
 await page.goto(pathToFileURL(localFile(file)).href + '?render');
-const { FRAMES, FPS } = await page.evaluate(() => ({ FRAMES: window.FRAMES, FPS: window.FPS }));
+const { FRAMES, FPS } = await page.evaluate(async () => {
+  await window.ready; await document.fonts.ready;
+  return { FRAMES: window.FRAMES, FPS: window.FPS };
+});
 const count = samples(FRAMES, FPS, EVERY);
-const frames = Array.from({length: count}, (_, i) => Math.min(FRAMES - 1, Math.round(i * EVERY * FPS)));
-const layouts = await page.evaluate(fs => fs.map(f => { window.draw(f); return window.LAYOUT || null; }), frames);
+const frames = [...new Set(Array.from({length: count}, (_, i) => Math.min(FRAMES - 1, Math.round(i * EVERY * FPS))))];
+if (frames.at(-1) !== FRAMES - 1) frames.push(FRAMES - 1);
+const layouts = await page.evaluate(async fs => {
+  const snapshots = [];
+  for (const frame of fs) {
+    await window.draw(frame);
+    if (!Array.isArray(window.LAYOUT)) throw Error('Expose window.LAYOUT for each frame.');
+    snapshots.push(window.LAYOUT.map(box => ({...box})));
+  }
+  return snapshots;
+}, frames);
 await browser.close();
-if (layouts.every(l => l === null)) { console.error('the page exposes no window.LAYOUT: call claim(...) for text and key objects while drawing'); process.exit(1); }
+if (failed || !layouts.some(row => row.length)) throw Error('Page error or no layout claims to check.');
+if (layouts.some(row => row.some(b => !b.id || !['keep','text'].includes(b.kind) ||
+    ![b.x,b.y,b.w,b.h].every(Number.isFinite) || b.w < 0 || b.h < 0))) throw Error('Invalid layout box.');
 
 const inter = (a, b) => [Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))];
 const inside = (a, b) => a.x >= b.x - 1 && a.y >= b.y - 1 && a.x + a.w <= b.x + b.w + 1 && a.y + a.h <= b.y + b.h + 1;
@@ -38,7 +55,7 @@ layouts.forEach((L, i) => {
   if (!L) return; const boxes = L.filter(onScreen);
   for (let p = 0; p < boxes.length; p++) for (let q = p + 1; q < boxes.length; q++) {
     const a = boxes[p], b = boxes[q]; if (a.kind !== 'text' && b.kind !== 'text') continue;
-    const [ox, oy] = inter(a, b); if (ox < MIN || oy < MIN) continue;
+    const [ox, oy] = inter(a, b); if (!ox || !oy || ox < MIN || oy < MIN) continue;
     if (a.kind === 'text' && b.kind === 'keep' && inside(a, b)) continue;
     if (b.kind === 'text' && a.kind === 'keep' && inside(b, a)) continue;
     const key = `${a.id} × ${b.id}`; if (!hits.has(key)) hits.set(key, []); hits.get(key).push(frames[i] / FPS);

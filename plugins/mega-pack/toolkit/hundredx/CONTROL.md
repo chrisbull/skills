@@ -4,7 +4,7 @@ Use Python 3.10+ on macOS or Linux. Set `HX` to this trusted toolkit directory. 
 
 ## Start with the journal
 
-For a new run only, initialize the [build journal](USAGE.md). On return, read both statuses before doing more work. The controls never read, reset or write the journal. Keep the same directory and both files together.
+For a new run only, initialize the [build journal](USAGE.md). On return, read both statuses before doing more work. The controls never read, reset or write the journal. Keep both files together. When a control file is present, `run.py finish SUMMARY` reads it under the shared directory lock. It refuses a pending handoff, unreadable control state or a live fill clock outside the final five minutes. Normal deadlines allow early completion. A verified early `clock stop` ends fill time, not any evidence requirement. The close does not set a clock or cancel a reminder.
 
 ```sh
 python3 -IB "$HX/run.py" init 'Preserve cache correctness'
@@ -58,7 +58,7 @@ Only `budget` indicates enough time: at least 900 seconds, capped by timeout and
 
 ## Reminder receipts (no scheduler)
 
-Only for a specifically approved same-session reminder, in a private run directory with the user's actual clock. An open night may use that night's exact declared deadline; verify `night.py status` independently before every action, including that it is still open. Do not manufacture an end. The control file does not read the queue or journal.
+Only for a specifically approved same-session reminder. Use the private run directory and the user's real clock, or the approved night queue directory and its declared end. Never invent a clock. Check the live host and journal separately; the controller cannot discover a finished build or a cancelled task.
 
 ```sh
 python3 -IB "$HX/control.py" watchdog status
@@ -68,6 +68,10 @@ python3 -IB "$HX/control.py" watchdog record "$task" --approved
 # Only after verifying ownership, cancelling in the host and checking cancellation:
 python3 -IB "$HX/control.py" watchdog clear "$task" --cancelled
 ```
+
+For an explicitly authorized night reminder, use `watchdog prompt --night --approved` and `watchdog record ID --night --approved` in the parent queue directory instead. These read the real queue using the installed `night.py`, can persist a cutoff, and bind the receipt to that queue header and deadline. A separate clock is unnecessary; any existing clock must agree. Do not set another clock while a night reminder is present. An ended, replaced or unreadable queue latches disarm on inspection; reconcile at the host, never assume the task stopped.
+
+`watchdog tick ID idle|busy|finished|revoked` accepts only the matching task ID and an observed state, **never** a reminder's free text. `action: ignore` means no interruption, `check-status` calls for inspection only, and `disarm` means cancel that owned task in the host and verify before clearing. A pending handoff, expiry, reported finish or revoked consent takes priority over an idle or busy tick. A tick cannot resume a job or clear a handoff.
 
 No command schedules, restarts or cancels anything. `--approved` and `--cancelled` are operator attestations, not proof. A prompt is not a reservation. One operator at a time: reconcile any existing host reminder before creating one, even when no ID is recorded. Use an opaque non-secret ID of 1–128 ASCII letters, digits, `.`, `_`, `:` or `-`, starting with a letter or digit. Record at most one ID per run. Creation requires a live end within seven days, no pending handoff and no existing ID. If recording fails, check what actually persisted and cancel only the task you just created; verify the result before clearing a matching ID. Never delete tasks based on a file alone.
 

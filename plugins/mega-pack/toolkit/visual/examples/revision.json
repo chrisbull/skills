@@ -1,0 +1,11 @@
+{
+  "title":"Example revision: keep the evidence editable",
+  "claims":[{
+    "id":"delivery",
+    "proposal":"Export native bars for the review.",
+    "check":"Change one value label in the target reader without flattening the chart.",
+    "evidence":{"fact":"Each bar has a separate value label.","source":"deck.py:144–148","date":"2026-12-27"},
+    "revision":{"number":2,"previous":"Export just the text.","reason":"The review requires editable figures.","answer":"native"},
+    "decision":{"id":"export","question":"Which export should we review?","options":[{"id":"plain","label":"Text only"},{"id":"native","label":"Native shapes"}]}
+  }]
+}

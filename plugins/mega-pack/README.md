@@ -1,6 +1,6 @@
 # MegaPack
 
-**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints are off until you set their switch.
+**Use bundled workflows first.** Keep any original with [unresolved work](#covered-and-deferred) until the full package, callers, recovery path and replacement behavior have been checked. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints are off until you set their switch.
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
@@ -51,7 +51,7 @@ Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-out
 
 ## Included tools
 
-- [Visual starters](toolkit/visual/START.md): use reviewed JSON to prepare an offline page, compare two options, propose a plan with explicit choices or start a slide deck. Check the rendered result before sharing.
+- [Visual starters](toolkit/visual/START.md): use reviewed JSON to prepare an offline page, compare two options with paired figures, revise a plan without treating a reply as consent or start a deck with split and statement layouts. Check the rendered result before sharing.
 - [Decision and proof receipts](toolkit/hundredx/RECEIPTS.md): preserve meaningful alternatives, before/after observations and untested areas. [Paired scoring](toolkit/hundredx/USAGE.md#compare-two-versions-blind) checks ballot counts and the sign test separately from gathering actual evidence.
 
 Resolve paths from the installed plugin, not a checkout of the original skill. `playbook --show` returns instructions and a `local_tools` list of bundled scripts and their guide. It never runs a tool. Use these local equivalents when a section describes upstream CLI examples:
@@ -60,8 +60,8 @@ Resolve paths from the installed plugin, not a checkout of the original skill. `
 - [Release checks](runtime/workflows.md#release-checks): Git ranges, exact-head CI, resume receipts and iOS simulator selection. Publication and live device operation still require authorized host tooling.
 - [Studio tools](docs/studio-tools.md): direction, responsive starters, type, data, local assets, five specialist validators and a browser probe. These are not upstream gate certification or copies of the original asset libraries.
 - [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and editable text PPTX. Use [native PowerPoint shapes](toolkit/visual/DECK.md) for simple flows and proportional bars. Make a 30 fps MP4 from reviewed PNGs, or use [the animation exporter](toolkit/visual/ANIMATE.md) for trusted, self-contained HTML with a seek function. Both accept optional local WAV audio. PPTX does not preserve the exact visual layout.
-- [Motion tools](runtime/media.md): capture and inspect frames, assemble overlays, check sync and extract presenter portraits and audio locally with explicit consent. Paid calls require separate approval. No credentials are needed for the offline checks.
-- [Build journal](toolkit/hundredx/USAGE.md): local checkpoints, handoffs, property coverage, invalidation, review receipts, transitions and freshness. Capture a Chrome viewport matrix on reviewed pages, [replay button steps or check each HTML slide](toolkit/hundredx/USAGE.md#replay-or-check-slides). The [overnight queue](toolkit/hundredx/NIGHT.md) records reservations and retries; the host must launch and stop workers. Use [run controls](toolkit/hundredx/CONTROL.md) for deadlines, review budgets, host reminder receipts and handoffs. [Check handoff notes](toolkit/hundredx/USAGE.md#verify-a-handoff) against the actual clean Git revision and [test fixes or seed defects](runtime/workflows.md#check-a-fix-and-challenge-its-tests) with an approved offline adapter. No unattended controller.
+- [Motion tools](runtime/media.md): prepare SVG and PNG sprites, export numbered frames, convert stills to text with FFmpeg, assemble overlays, check supplied audio and extract presenter portraits locally with explicit consent. Paid calls require separate approval. No credentials are needed for the offline checks.
+- [Build journal](toolkit/hundredx/USAGE.md): recover local checkpoints, outstanding requests, handoffs, property histories and review jobs without replaying host actions. Capture a Chrome viewport matrix on reviewed pages, [replay button steps or check each HTML slide](toolkit/hundredx/USAGE.md#replay-or-check-slides). The [overnight queue](toolkit/hundredx/NIGHT.md) records reservations and retries; the host must launch and stop workers. Use [run controls](toolkit/hundredx/CONTROL.md) for deadlines, review budgets, host reminder receipts and handoffs. [Check handoff notes](toolkit/hundredx/USAGE.md#verify-a-handoff) against the actual clean Git revision and [test fixes or seed defects](runtime/workflows.md#check-a-fix-and-challenge-its-tests) with an approved offline adapter. No unattended controller.
 
 ## Commands
 
@@ -107,7 +107,7 @@ Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `revie
 | `route` | Suggests up to three guides for a task | `megapack-router` |
 | `review_diff` | Reads the changes on a checked-out branch, for agents that have no Bash | `code-reviewer`, when `feature-dev` asks |
 
-**Turn it off** in `/mcp`. Nothing else stops working: the guides run the same lookup as a command, and the two commands paste the diff instead.
+**Turn it off** in `/mcp`. The guides can use the equivalent local lookup command. For a review without Git access, supply a checked, redacted diff.
 
 **What it does not do:**
 
@@ -117,7 +117,7 @@ Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `revie
 - Show files whose names look secret, such as `.env` or a private key. It names them instead. A secret inside an ordinary file still shows.
 - Diagnose the pack, browse the web, look up library docs or remember anything.
 
-These are limits in our own code, not a sandbox. No live session has called the server yet. [Where it fits in the lookup order](OPERATIONS.md#workflow-lookup) · [Design](https://github.com/chrisbull/skills/blob/main/docs/mega-pack-mcp-design.md)
+These are limits in our own code, not a sandbox. After an update restart Claude Code: an already running server can still return old procedures even when fresh lookups use the new files. [Where it fits in the lookup order](OPERATIONS.md#workflow-lookup) · [Design](https://github.com/chrisbull/skills/blob/main/docs/mega-pack-mcp-design.md)
 
 ## Tools
 
@@ -125,7 +125,7 @@ The guides load without any extra tools, but some of the work they describe need
 
 ## Covered and deferred
 
-**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. No live session has compared any of it with the originals, so matching behaviour is unproven.
+**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. Seven [paired exercises](benchmarks/README.md#command-and-agent-comparison) checked the two commands, three agents and two skills. This compared written responses, not native dispatch or permission prompts.
 
 **Superpowers and Taste:** All 36 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
 

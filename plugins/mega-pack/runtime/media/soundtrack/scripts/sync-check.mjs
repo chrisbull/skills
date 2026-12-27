@@ -7,7 +7,7 @@
 //
 // usage: node sync-check.mjs video.mp4 [--cues-file anim.cues.json] [--tol 100]
 //   --cues-file  check these times (scene cuts + in-scene hit points) instead of detecting cuts
-// exit 0 = every event lands; 1 = at least one OFF-BEAT / STARTLE
+// exit 0 = every checked event lands; 1 = warning or error; 2 = inconclusive
 import { localFile, checkClock } from '../../local.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -64,7 +64,6 @@ for (let i = 1; i < flux.length - 1; i++) {
     if (!last || i / 100 - last.start > .12) onsets.push({ start: i / 100, t: i / 100, s: flux[i] }); else if (flux[i] > last.s) { last.t = i / 100; last.s = flux[i]; }
   }
 }
-// "strong" = prominent among its neighbours (within ±2 s), so a quiet ending keeps its accents
 // "strong" = not a minor wobble among its neighbours within ±1 s (a loud effect a second away doesn't
 // hide a downbeat, and quiet passages keep their accents)
 const strong = onsets.filter(o => { const nb = onsets.filter(p => Math.abs(p.t - o.t) <= 1).map(p => p.s).sort((a, b) => a - b);
@@ -78,7 +77,9 @@ console.log('visual event        nearest strong onset   offset   loudness jump  
 let bad = 0;
 // skip the opening second (no 'before' to compare against) and the closing fade (not a cut)
 const dur = nF / FPS, events = visual.filter(v => v.t >= 1 && v.t <= dur - .6);
-if (!events.length || !env.length) { console.error('Inconclusive: no eligible events or audio samples.'); process.exit(2); }
+if (!events.length || events.some(v => Math.round((v.t + .45) * 100) > env.length)) {
+  console.error('Inconclusive: no eligible events or incomplete audio around a cue.'); process.exit(2);
+}
 for (const v of events) {
   const near = strong.reduce((b, t) => Math.abs(t - v.t) < Math.abs(b - v.t) ? t : b, Infinity), off = near - v.t;
   // a cut should be heard, not jumped at: >6 dB louder than the music before it reads as a startle.

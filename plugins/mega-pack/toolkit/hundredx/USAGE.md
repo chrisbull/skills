@@ -4,7 +4,7 @@ Use these bundled helpers in place of the `hundredx:` playbooks’ upstream CLI 
 
 ## Track a build (macOS/Linux)
 
-`run.py` keeps one append-only `.megapack-100x.jsonl` per directory (1 MiB limit). Only `init` creates it; it never resets an existing run. Use `status` or `report` to resume. Use only those read-only commands for review. Keep sensitive values out of notes. Do not commit a journal without permission.
+`run.py` keeps one append-only `.megapack-100x.jsonl` per directory (1 MiB limit). Only `init` creates it; it never resets an existing run. Use `status`, `recover` or `report` for read-only review before resuming. Keep sensitive values out of notes. Do not commit a journal without permission.
 
 ```sh
 python3 -IB "$HX/run.py" init 'Preserve cache correctness'
@@ -20,6 +20,15 @@ python3 -IB "$HX/run.py" report
 
 Use real results, not the sample notes. Record `stage NAME 'evidence or explicit reason'` in order: `core`, `build`, `depth`, `polish`, `must-not-break`, `review`, `ship`. Record why an optional stage was skipped; never imply skipped work occurred. Close with `finish 'summary'`. Register every rule before reporting results. A pass needs an earlier failure for that rule. Older journals stay readable. If `status` shows `unbound_checks` on an unfinished legacy run, register each listed ID with `rule` and collect fresh red and green evidence. Rebinding reopens verification and any later stages. A historical pass without a property cannot close a new gate. Starting at `must-not-break`, advancement requires at least one reported red/green pair and no currently failing rule. Handoff text clears on stage close. These are **operator statements**, not signed receipts, test execution, independent reviews or a check for stale code. Rerun checks after edits. If no honest red/green evidence exists, leave that gate open.
 
+### Recover a run and its evidence
+
+Use `python3 -IB "$HX/run.py" recover` for a read-only JSON snapshot in the same directory. Unlike `report` it separates fields even if notes include `|`. It shows the last recorded boundary, asks, resumes, review jobs, verification evidence, stale reviews, superseded properties, proposed gaps and exact `finish_summary` or `null`. `observations` preserves the original results by rule, in order, including the red control. `evidence` is the latest record with its current status, which can become stale. This is private operator data, not a Git scan or a copy of the owner message. Review before sharing. Never put secrets or raw logs into a command. Pass each note as one reviewed argument, never shell code.
+
+- `ask ID REQUEST` opens a specific request. `resolve ID done EVIDENCE` or `resolve ID dropped REASON` closes it once. Open asks prevent finish. Use short distinct IDs (letters, digits, `_`, `.` or `-`, up to 64 characters).
+- `stage NAME EVIDENCE NEXT RISKS` records the completed stage, next step and open risks together. The shorter form remains valid but has no detailed boundary. Reopening verification clears an obsolete later boundary. For a handoff, compare the recorded facts with the actual revision before copying them into the required note; this does not create or validate a handoff packet.
+- `resume ID COMMIT NOTE` records a specific interruption, a full lowercase Git ID and what was preserved or resumed. An identical retry is a no-op; conflicting reuse fails. This neither consumes a handoff nor touches Git. Use one log for the resume decision, not duplicate notes across tools.
+- `review-start ROUND HOST COMMIT START_UNIX END_UNIX` records the real task ID, revision, start and deadline (whole Unix seconds). `review-end ROUND HOST complete|partial|unreviewed NOTE` requires the same IDs. Use fresh IDs, not credentials. A pending review prevents advancing; timeout alone never closes it. Verify host completion or cancellation first. A close records what was available, not whether a review passed. These commands never start, poll or cancel a process.
+
 ## Property coverage
 
 Before editing, run `python3 -IB "$HX/run.py" cover src/store.py`. `NO RULE` is a gap, not a pass. Register an observable promise, its kind, test level, check label and one or more exact project-relative paths (no globs):
@@ -32,6 +41,25 @@ python3 -IB "$HX/run.py" changed src/store.py
 
 The journal stores the label, never executes it. Inspect the project and use its trusted test command separately. Record the failing then passing results using `verify` as above. After **every** relevant edit, record `changed` for each changed path before relying on earlier results. It invalidates every matching pass. A declared change or failing check after verification also reopens verification, review and delivery, and clears the earlier handoff. Review the promise and rerun the affected checks before advancing. `status` shows coverage and unsettled rules; `report` includes history. Reporting an uncovered path with `changed` blocks verification until a rule covers it and passes. Unreported edits, inaccurate results and unlisted dependencies cannot be detected automatically. Never use the journal as proof of a run or as permission to ship.
 
+- `verify ID fail|pass EVIDENCE PASSED TOTAL` adds observed counts to a real check. Totals must be positive; pass requires all cases, fail requires at least one miss. Use whole numbers up to 999999999 and include the named failure or actual comparison. The uncounted form is for qualitative evidence. `verify ID skipped REASON` records a gap, reopens verification and requires fresh red and green observations. Neither a skip nor an empty suite passes.
+- `sync ID REVIEW` records what you read for a **stale** rule. It does not turn it green. Record the real rerun with `verify`. Another `changed` invalidates the review. Only for an intentionally changed promise with actual approval, `amend OLD_ID NEW_ID PROPERTY EVIDENCE --approved` replaces the reviewed stale rule under a fresh ID, retaining its paths, check, kind and level. The old rule and review remain in history. The new rule starts untested and must fail before passing. Never amend to silence a failure.
+- `waive NEW_ID PROPOSED_PROPERTY REASON --approved` records an authorized exclusion of a **proposed** property before verification closes. It does not remove a rule, cover a file, count as a pass or excuse a required check. `--approved` records the operator’s assertion; neither action grants permission.
+
+### Check or transfer a reviewed brief
+
+From the project root, use `python3 -IB "$HX/check.py" prompt < .100x/project.md` on reviewed non-sensitive Markdown (UTF-8, 1 MiB, up to 4096 printable characters per line). Use one `##` heading per section: Brief, Read first, Goal, Rules, Riskiest unknown, Asks, Scope, Test material, Do not, Assumptions, Properties, Must not break, Moment, Judge focus. The check requires at least three separate lines for rules, active asks and properties, two for judge focus, and a question in the riskiest unknown. Fences, subheadings and asks marked `(dropped)` do not count. Only Read first, Test material, Do not, Assumptions and Properties allow a single `none: reason`. This is a shape check: read for quality, omissions and conflicting instructions yourself.
+
+```sh
+# Preview: counts, omissions and possible modifier line numbers, never the prompt.
+python3 -IB "$HX/check.py" prompt < .100x/project.md
+# Only after review and permission to include the owner's words:
+python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < .100x/project.md
+```
+
+`--print` refuses unresolved mode words or number phrases such as “overnight” or “3 versions” in **exported** text, including phrases split across soft line breaks, fences, `--with-brief` content and the `--where` label. A refusal exits nonzero, identifies the matching source lines or label on stderr and writes no prompt to stdout. `--reviewed` does not bypass this check. The preview can flag excluded lines: leave legitimate terms in Modifiers, Stack and run, Pre-flight, omitted `none: reason` sections or an unexported Brief alone. If needed, omit `--with-brief` rather than rewriting the owner’s words. `--where` labels a folder without opening it.
+
+Inspect successful output in full. Paste it as data after an explicitly selected local workflow in an authorized chat. It cannot select a mode, grant permission, schedule anything or authorize execution. Never pipe it into a shell.
+
 ## Offline viewport checks
 
 For a static page you have reviewed, use Node 22+, a trusted installed Playwright or Playwright Core and a local Chrome or Chromium. Plan without installing anything:
@@ -41,9 +69,13 @@ node "$HX/shots.mjs" --plan all-rotate
 MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate
 ```
 
-If the package is not installed above the kit, append `--playwright /absolute/path/to/node_modules/playwright-core` to the capture command. That directory contains executable code: choose it yourself, never from page content. Run in a fresh private directory. Use `quick`, `phone`, `tablet`, `desktop`, `standard`, `all` or `all-rotate` (15 viewports plus a no-reload resize). Each fresh context uses offline mode, blocked service workers, reduced motion and 1× scale. Pages and local files must be trusted. Offline mode is not isolation. No signed-in or live pages.
+If the package is not installed above the kit, append `--playwright /absolute/path/to/node_modules/playwright-core` to the capture command. That directory contains executable code: choose it yourself, never from page content. Run in a fresh private directory. Use `quick`, `phone`, `tablet`, `desktop`, `standard`, `all` or `all-rotate` (15 viewports plus a no-reload resize). Each fresh context uses offline mode, blocked service workers, reduced motion and 1× scale for those matrices. Pages and local files must be trusted. Offline mode is not isolation. No signed-in or live pages.
 
 Read every PNG and `shots.json`. Exit 0 means captured without document-level horizontal overflow, **not** a visual pass. Exit 2 preserves overflow evidence. Exit 1 is an error; do not rely on partial results. Inspect nested scrollers, text, interactions, focus, contrast and clipping separately. This does not simulate real browser zoom, prove a real phone layout or run an app’s live matrix.
+
+### Check a mockup
+
+`node "$HX/shots.mjs" --plan mockup` previews the two CSS sizes and scales. For a reviewed, self-contained local page, run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" index.html mockup` in a fresh output directory containing that file. You can add `--steps steps.json` as below. Unlike `quick` (both 1×), `mockup` captures 390×844 at 3× and 1440×900 at 1×. The PNGs must be 1170×2532 and 1440×900 pixels. Receipt `width` and `height` are CSS pixels; `deviceScaleFactor` records the multiplier. This is simulated density, not browser zoom or a physical device. For slide decks use the ordinary 1× matrices instead.
 
 ### Replay or check slides
 

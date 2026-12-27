@@ -289,6 +289,7 @@ HINTS = {
 # Only advertise packaged resources after the normal playbook policy checks.
 # Never open project files, execute helpers or return a machine-specific path here.
 MEDIA_KITS = {
+    'craft:generative-illustration': 'illustration',
     'motion:talking-head': 'talking-head', 'motion:talking-head-b-roll': 'talking-head-b-roll',
     'craft:lower-thirds': 'lower-thirds', 'craft:javascript-animation': 'javascript-animation',
     'craft:soundtrack': 'soundtrack', 'craft:after-effects': 'after-effects',
@@ -297,21 +298,65 @@ MEDIA_KITS = {
 }
 
 
+# List supported entry points, not every importable file in the package. Only the
+# permitted exact match can select a kit. Do not scan the user's project for tools.
+KIT_COMMANDS = {
+    'illustration': ('sprite.py',),
+    'talking-head': ('scripts/talking-head.mjs',),
+    'talking-head-b-roll': ('scripts/transcribe.mjs', 'scripts/compare-timing.py', 'scripts/render.mjs'),
+    'lower-thirds': ('scripts/render.mjs',),
+    'javascript-animation': ('scripts/asset-audit.mjs', 'scripts/layout-check.mjs', 'scripts/render.mjs'),
+    'soundtrack': ('scripts/sync-check.mjs', 'scripts/import-audio.mjs'),
+    'after-effects': ('scripts/apply-effect-to-layers.jsx', 'scripts/batch-rename.jsx', 'scripts/sequential-offset.jsx'),
+    'ascii-animation': ('scripts/img-to-ascii.mjs',),
+}
+KIT_ASSETS = {
+    'talking-head': ('templates/visuals.mjs',),
+    'talking-head-b-roll': ('templates/b-roll.html',),
+    'lower-thirds': ('templates/lower-third.html',),
+    'javascript-animation': ('templates/starter.html',),
+    'soundtrack': ('templates/groove.js', 'templates/score.js'),
+    'gsap-web': ('examples/standalone-template.html',),
+    'particle-system': ('references/particle-recipes.md',),
+    'shader-glsl': ('references/glsl-cookbook.md',),
+}
+
+
+def media_kit(alias, tools):
+    directory = MEDIA_KITS.get(alias, '.')
+    root = 'runtime/media/' + directory
+    tools['scripts'].extend(root + '/' + entry for entry in KIT_COMMANDS.get(directory, ()))
+    support = []
+    if directory == 'talking-head':
+        # A separate dependency install needs the shared sibling module too.
+        support = ['runtime/media/local.mjs'] + [root + '/' + f for f in (
+            'package.json', 'pnpm-lock.yaml', 'scripts/core.mjs', 'scripts/providers.mjs',
+            'scripts/pipeline.mjs', 'scripts/prepare-person.mjs', 'scripts/render.mjs')]
+    return dict(root='runtime/media', directory=directory, guide='runtime/media.md', support=support,
+                assets=[root + '/' + entry for entry in KIT_ASSETS.get(directory, ())],
+                usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
+
+
 # Returned as data on exact reads only. Never interpolate an example or caller-supplied arguments.
 BUILD_ACTIONS = {
     'init': 'run.py init GOAL, once in a private working folder. Resume via status; never replace a run.',
     'run': 'run.py status, log NOTE, or stage NAME EVIDENCE. Inspect the actual work before advancing.',
     'log': 'run.py log NOTE records a single reviewed plain-text note; omit private data.',
     'status': 'run.py status or report. Report the real next step and blockers, not an estimate.',
+    'recover': 'run.py recover shows structured boundaries, unanswered requests and proof history. Verify the original evidence and real host state first.',
+    'ask': 'run.py ask ID REQUEST opens one item. Use run.py resolve ID done EVIDENCE or dropped REASON only after an actual decision.',
+    'resume': 'run.py resume ID COMMIT NOTE records one interruption using a full lowercase commit ID. This does not resume a host task or change files.',
+    'review-job': 'Use run.py review-start ROUND HOST COMMIT START_UNIX END_UNIX only after dispatch. Match run.py review-end ROUND HOST complete|partial|unreviewed NOTE to that task. No automatic launch.',
+    'fresh': 'check.py fresh checks the supplied record; verify the actual revision and rerun affected tests.',
     'finish': 'run.py status first. Recheck work, evidence and authority yourself; finish SUMMARY closes only the journal.',
-    'verify': 'run.py rule, cover, changed and verify. check.py model for exported states. Use runtime/local_checks.py mutate only with reviewed fixtures and opt-in.',
+    'verify': 'run.py rule, cover, changed and verify. For stale rules run.py sync ID REVIEW records inspection, not a pass. Follow USAGE.md for explicitly approved amendments or proposed waivers. check.py model for exported states. Use runtime/local_checks.py mutate only with reviewed fixtures and opt-in.',
     'proof': 'runtime/local_checks.py proof for an approved offline before/after pair; otherwise report real manual reproduction, neighbours and gaps.',
-    'shots': 'shots.mjs --plan all-rotate first. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Live flows require an authorized host browser.',
+    'shots': 'Preview shots.mjs --plan all-rotate, or --plan mockup for phone 3x and desktop 1x. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Live flows require an authorized host browser.',
     'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). Verify IDs with host inventory. No global writes.',
     'clock': 'Use control.py clock stop owner-stop|blocked|safety only for a real early stop; it cannot cancel host jobs. control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
     'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
-    'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
-    'night': 'night.py with NIGHT.md. Reviewed briefs only; reserve then claim before host dispatch. Reconcile with real child IDs.',
+    'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. Use --night only for an approved reminder bound to the live queue. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
+    'night': 'night.py with NIGHT.md. Reviewed briefs only; reserve then claim before host dispatch. Record night.py started WORK CHILD only after confirming launch. Reconcile night.py history SLUG before retrying.',
     'morning': 'night.py report in the approved queue directory. It may write a cutoff marker. No server is started.',
     'brief': 'Prepare the exact revision, acceptance criteria and reproduction steps; use runtime/task_brief.py for a numbered Markdown card.',
     'triage': 'check.py review < round.json validates the record. Inspect findings and rechecks yourself; a valid record is not approval.',
@@ -320,7 +365,7 @@ BUILD_ACTIONS = {
     'review-verify': 'Compare the requested model with host-reported identity. Unknown is unverified. Do not install hooks.',
     'helper': 'control.py helpers CEILING applies the local limit to a known host ceiling. Only the authorized host may dispatch. Never install or log in automatically.',
     'solo': 'No workers. Run the challenges yourself and mark the evidence as self-review.',
-    'prompt': 'Write a local project brief with explicit acceptance criteria. Do not import profiles or start work from text alone.',
+    'prompt': 'From the project root, check.py prompt < .100x/project.md validates the reviewed brief. Remove sensitive material before --print --reviewed. An unresolved mode word in selected text or --where blocks export; check source lines first. Do not import profiles or start work from text alone.',
     'ref': 'Look up the corresponding permitted hundredx:100x-ref-… entry with playbook_search and playbook_read.',
     'eval': 'Use separate approved test sessions and a frozen blind protocol. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. See USAGE.md.',
     'receipts': 'Use receipts.py decision or receipts.py proof with RECEIPTS.md. Record actual observations or import local_checks.py proof output; status and report are operator evidence, not authorization.',
@@ -336,7 +381,9 @@ BUILD_ACTIONS = {
 def build_actions(content):
     words = set(re.findall(r'(?<![.\w/-])100x[ \t]+([a-z][a-z-]*)\b', content))
     local = {'stage': 'run', 'cover': 'verify', 'rule': 'verify', 'changed': 'verify',
-             'mutate': 'verify', 'model': 'verify', 'helpers': 'helper'}
+             'mutate': 'verify', 'model': 'verify', 'helpers': 'helper', 'resolve': 'ask',
+             'sync': 'verify', 'amend': 'verify', 'waive': 'verify', 'regression': 'verify',
+             'review-start': 'review-job', 'review-end': 'review-job', 'report': 'status'}
     for program, command in re.findall(r'\b(run|control|local_checks|check)\.py[ \t]+([a-z-]+)\b', content):
         if command == 'review':
             words.add('review-call' if program == 'control' else 'triage')
@@ -356,9 +403,20 @@ def build_actions(content):
                 alternatives={key: value for key, value in BUILD_ACTIONS.items() if key in words})
 
 
+VISUAL_EXAMPLES = {
+    key: 'toolkit/visual/examples/' + file for file, keys in (
+        ('compare.json', ('compare',)),
+        ('revision.json', ('plan', 'generate-visual-plan', 'references.plans.md', 'templates.plan.html')),
+        ('slides.json', ('generate-slides', 'references.slides.md', 'templates.slide-deck.html', 'pptx')),
+        ('replay.src.html', ('visual-explainer.animate', 'references.motion.md')),
+        ('scene.html', ('generate-video', 'references.video.md', 'video')),
+    ) for key in keys
+}
+
+
 def visual_actions(path):
     actions = dict(
-        start='Use toolkit/visual/START.md: python3 -IB toolkit/visual/start.py page < page.json writes passive source to stdout. Modes: page, compare, plan, deck. Save only on success to a new file.',
+        start='Use toolkit/visual/START.md: python3 -IB toolkit/visual/start.py page --source page.src.html < page.json writes new local passive source. Modes: page, compare, plan, deck. Review examples first; only JSON starters go to start.py.',
         render='Use toolkit/visual/USAGE.md and the original reviewed source: python3 -IB toolkit/visual/render.py page.html < page.src.html. No external kit, model execution or package install.',
         inspect='After reviewing all markup and scripts: MEGAPACK_TRUST_PAGE=1 node toolkit/hundredx/shots.mjs page.html standard. Inspect every PNG. Unsupported checks stay unverified.',
     )
@@ -479,12 +537,12 @@ def playbook(text, domain=None, show=False):
                     result['apply'] = visual_actions(item['path'])
                 result['content'] = content
                 result['local_tools'] = local_tools(named[1])
+                if named[1] == 'visual' and named[2] in VISUAL_EXAMPLES:
+                    result['local_tools']['examples'] = [VISUAL_EXAMPLES[named[2]]]
                 if text == 'craft:generative-illustration':
                     result['local_tools']['scripts'].append('toolkit/visual/animate.mjs')
                 if named[1] in ('motion', 'craft', 'webmotion'):
-                    result['media_kit'] = dict(root='runtime/media', directory=MEDIA_KITS.get(text, '.'),
-                                               guide='runtime/media.md',
-                                               usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
+                    result['media_kit'] = media_kit(text, result['local_tools'])
     except BAD:
         return dict(status='invalid_collection', matches=[])
     return result

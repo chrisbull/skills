@@ -5,7 +5,7 @@
 
 **Translate the whole message.** Say “this chat” to the owner, never “thread”. For an overnight batch say “working through the night, with a separate job for each idea”. For UNREVIEWED say “no independent reviewer checked it”. Call the registry or gallery “the report page”; it is not the list of project folders. Explain the actual stage as a verb and concrete outcome. Preserve exact error codes and evidence when translating the rest.
 
-Use “this chat” for the conversation in owner-facing text. Do not use the internal noun “thread” in the reply, even as an explanatory aside.
+Example: “I’ll keep working through the night, one job per idea. The results will be on the report page. No judge has checked them yet.” Use only what is true of this chat; never suggest work is running based on a plan or an old receipt.
 
 Use these tables both ways: say the phrase to the owner, and map the owner's words back to the value. Never put a setting name, a setting value or an internal stage name in a message to the owner. Keys and values stay in commands and files.
 
@@ -77,29 +77,29 @@ Say the phrase after each key and value.
 
 ### What the owner says
 
-The owner calls skills and runs no commands. Never tell them to run `100x <command>`; those are yours. Tell them the skill to call, in their app's form: `/100x-report` in Claude Code and Cursor, `$100x-report` in Codex, `/skill:100x-report` in Pi, and `/100x-engineer:100x-report` when Claude Code has it from the plugin.
+The owner asks in plain language. For example: “Show what finished” or “Resume the interrupted build.” Never give them a shell command or send them to a different launcher. For your own lookup use `playbook_read` with the permitted internal ID below. If disabled or unavailable, state the gap. A lookup neither dispatches work nor grants approval.
 
-| To | Tell them to call |
+| To | Internal playbook ID |
 |---|---|
-| see what finished, ranked (older runs: add "all") | `100x-report` |
-| pick a run back up | `100x-continue` |
-| see where a run stands | `100x-status` |
-| talk it through in short turns, one question at a time | `100x-adhd` |
-| find out whether 100x beats the same agent without it | `100x-bakeoff` |
-| have the judge look again | `100x-judge` |
-| keep judging and fixing until a judge says it is ready to ship | `100x-grind` |
-| choose which models do which job | `100x-setup` |
-| get a finished product from one sentence | `100x-cook` |
-| see an idea fast, with no judge | `100x-mockup` |
-| make a project work by a deadline | `100x-wrapup` |
-| leave and have it work while away | `100x-overnight` |
+| see what finished, ranked within the supplied evidence | `hundredx:100x-report` |
+| pick a run back up | `hundredx:100x-continue` |
+| see where a run stands | `hundredx:100x-status` |
+| talk it through in short turns, one question at a time | `hundredx:100x-adhd` |
+| find out whether 100x beats the same agent without it | `hundredx:100x-bakeoff` |
+| have the judge look again | `hundredx:100x-judge` |
+| repeat authorized review within the agreed budget | `hundredx:100x-grind` |
+| choose which models do which job | `hundredx:100x-setup` |
+| get a finished product from one sentence | `hundredx:100x-cook` |
+| see an idea fast, with no judge | `hundredx:100x-mockup` |
+| make a project work by a deadline | `hundredx:100x-wrapup` |
+| prepare an approved overnight queue | `hundredx:100x-overnight` |
 
 ### Asking back
 
 When the owner is here and you cannot tell what they want, ask once and wait. Three lines at most:
 
 - What you read, in their words. "I do not know the word `gallery`."
-- Your best guess, as an action. "Do you want the report of what finished? Call `100x-report`."
-- The other reading, and what picks it. "Or describe the prototype, and I build it."
+- Your best guess, as an action. "Do you want me to show the report of what finished?"
+- The other reading, and what picks it. "For a photo layout instead, describe the prototype."
 
-Ask one question, never a list of settings. Never ask at night or on a fill clock: the owner is away, so take the most reasonable reading and log it.
+Ask one question, never a list of settings. At night or on a fill clock, log the safest reasonable interpretation and continue only reversible, authorized work. Defer anything needing permission.

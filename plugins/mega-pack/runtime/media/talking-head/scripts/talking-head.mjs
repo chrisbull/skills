@@ -12,7 +12,7 @@ prepare-person --consent --video inputs/me.mov --out inputs/person
 clone-voice --name NAME --sample voice.wav --out voice.json --consent
 generate --plan plan.json --out runs/intro [--dry-run]
          [--max-video-seconds 30] [--wait-seconds 1200]
-         [--retry-tts SCENE] [--retry-transcription SCENE]
+         [--retry-tts SCENE | --retry-transcription SCENE]
 render --manifest runs/intro/film.json [--artwork visuals.mjs] [--out film.mp4]
 recover --out runs/intro --scene intro --request-id ID
 
@@ -41,8 +41,12 @@ try {
     'retry-tts': { type: 'string' }, 'retry-transcription': { type: 'string' },
   }, allowPositionals: true });
   const command = positionals[0];
+  const retries = tokens.filter(token => token.kind === 'option' && ['retry-tts', 'retry-transcription'].includes(token.name));
   if (v.help || !command) console.log(help);
   else if (positionals.length !== 1) throw new Error('Supply exactly one command.');
+  else if (retries.length && (retries.length !== 1 || command !== 'generate' || v['dry-run'])) {
+    throw new Error('Use one retry flag only with a non-dry generate command.');
+  }
   else if (v['dry-run'] && command !== 'generate') throw new Error('Only generate supports --dry-run.');
   else if ((command === 'clone-voice' || (command === 'generate' && !v['dry-run'])) && !v['allow-paid']) {
     throw new Error('Authorised uploads and provider charges require --allow-paid. For a local check use generate --dry-run.');

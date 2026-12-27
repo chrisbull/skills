@@ -1,0 +1,8 @@
+{
+  "title":"Choosing the right native figure",
+  "slides":[
+    {"layout":"statement","title":"The shape of the evidence matters","text":"Use arrows for a path. Use bars for a comparison."},
+    {"layout":"split","title":"Bars allow one more item than flows","text":"Split larger figures before export.","figure":{"max":5,"bars":[{"label":"Flow nodes","value":4},{"label":"Bars","value":5}],"caption":"Maximum per visual slide · deck.py:108,136"}},
+    {"title":"Keep complex drawings in HTML","text":"The native shape exporter rejects raw SVG (deck.py:90–91)."}
+  ]
+}

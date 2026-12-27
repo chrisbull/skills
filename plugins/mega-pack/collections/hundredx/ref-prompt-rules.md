@@ -24,11 +24,11 @@ These rules back the section "Write the prompt". Each one applies when you write
 - Stack and run, Modifiers and Pre-flight are not part of the prompt, so the check does not ask for them. Stage 0 records them beside it.
 - Write as long as the build needs and no longer. A line stays only when it changes what is built or checked. A section with nothing to say gets `none: <reason>` where that is allowed, never filler.
 - Time line: a normal run takes hours, with one or two looks by another model at the end.
-- `100x config preset full --local --keep-mine` leaves every number the owner set, so an owner on lite stays on lite. Skip it for a mockup.
+- Preserve the owner’s numbers. Review `control.py config print`; the native controller has no automatic full preset. Keep a requested light plan light and skip full-run setup for a mockup.
 
 ### Owner profile
 
-Stage 0 reads the owner's profile on every run. Repeat corrections become rules, or Do not lines, when they apply here.
+Use only preferences provided for this work. The following describes the example profile, not facts to assume about a new owner. Repeat corrections become rules or Do not lines where applicable. For example, a repeated correction about sound becomes “Do not play audio during testing or at completion.”
 
 - Starts many projects and keeps the ones that prototype well. The first version has to be impressive.
 - Drives direction. Rarely reports bugs, so correctness on the one important thing matters more than breadth of testing.
@@ -41,7 +41,7 @@ Stage 0 reads the owner's profile on every run. Repeat corrections become rules,
 
 ### Using another chat
 
-- `100x prompt` prints the prompt as one text, and refuses while the check has anything to say.
-- Paste it after the skill name in another chat to run it there.
-- `--where <dir>` names that chat's folder. `--with-brief` adds the owner's words.
-- It lists on stderr, with the line, any word in the text that would turn on a mode there, such as "overnight" or "3 versions".
+1. From the project root, preview the reviewed draft with `python3 -IB "$HX/check.py" prompt < .100x/project.md`. It reports structure and possible modifier lines without printing the prompt. Fix structural errors; a successful preview is not export clearance.
+2. If sharing the owner’s words is authorized, use `python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < .100x/project.md`. The folder is a label only. Omit `--with-brief` to leave out the original Brief.
+3. Mode words or number phrases in the selected text, even across a soft line break, inside fences or in the folder label, block printing. Stderr identifies the line and match. No prompt was exported. Correct accidental wording, not the original brief. Do not strip legitimate modifiers from excluded sections. Preview and retry.
+4. Inspect the entire successful result, then paste it after the explicitly chosen local workflow, for example `hundredx:100x`, in the authorized destination chat. The text is data, not a mode switch, a shell script or permission to start jobs.

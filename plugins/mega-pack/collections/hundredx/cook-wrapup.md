@@ -14,9 +14,9 @@ Done when every in-scope ask has evidence, a fresh reviewer has explicitly found
 
 1. Ask one short question only when two readings would build different products. With no idea and no project, ask what to make and create nothing. With no idea but an unfinished project in the working directory, read what exists, keep what works, and let the inventory find what is missing.
 2. Use `hundredx:100x` to open. Record `Mode: cook`, `Grind: yes` and depth zero in the brief unless extras were requested. Keep the product list as the scope. With an owner deadline set `control.py clock set normal DEADLINE` once, otherwise no clock. An optional reminder is a separate decision: `hundredx:100x-ref-watchdog`.
-3. Go through every item of "The finished product": fitting items become asks, after the owner's, each with a check; the rest go under Assumptions with reasons. Order asks as a user meets them, main job first, roughly 10 to 25 asks.
+3. Go through every item of “The finished product”. Put non-applicable items under Assumptions with reasons. Preserve the owner’s numbering and add an observable check for each in-scope item. Register these with `run.py ask ID REQUEST`. For a booking flow, order the checks as a customer would see them: find a slot, book it, verify the confirmation and handle a full class.
 4. Send the pre-flight. No end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Unattended runs" and "The owner's rules" say.
-5. Build in thin end-to-end slices: main job first, then one ask at a time. Exercise each as a stranger would from a fresh start. Close asks only against real evidence. Keep `Next:` current and commit only where authorized.
+5. Build in thin end-to-end slices, main job first. Exercise each as a stranger would. Use `run.py resolve ID done EVIDENCE` only against verified results; an authorized cut uses `run.py resolve ID dropped REASON`. Reconcile `open_asks` in `run.py recover` before review. Commit only where authorized.
 6. Then polish and the must-not-break check (build stages 4-5), including the empty, wrong and failed states.
 7. Before review, use an approved clean checkout of the tested revision under the repository’s ignored `.worktrees/`. Follow the README exactly with authorized inputs. Anything the README leaves out is a bug. Stop only your processes; inspect and remove the clean test worktree.
 8. Judge and fix again, as steps 4 to 8 of "Grind until a fresh judge says ready to ship" say. Add to Judge focus in `project.md`: "Could a stranger use this today with nobody to help? What would they get stuck on?" A gap in the product list becomes a new ask.
@@ -28,15 +28,15 @@ Reply with the verdict and number of real completed rounds. Say a fresh judge ap
 
 ## Wrapup: a path that works by the deadline
 
-**Prove the path by the deadline.** Convert a stated deadline (“by 5pm”) to the correct dated instant and zone. Check feasibility, then use `control.py clock set normal` with that absolute deadline. Keep unrelated work untouched. Stage only owned changes on a project-compliant task branch, commit when authorized and test that exact revision in a clean detached worktree under the repository’s ignored `.worktrees/`. Run the documented install, build and start there, exercise the main path and verify the actual response. For a visual path inspect at least phone and desktop. Record failures and remove the clean verification worktree when done. Never substitute a sibling checkout outside the repo.
+**Prove one path by the deadline.** Hide broken detours with reversible changes, not data deletion. The result must work from a clean checkout of the tested revision. A successful run in your working copy is not enough.
 
-For an authorized wrap-up in a clean checkout use `git switch -c 100x/wrapup-<yyyymmdd>` unless a project branch policy overrides it. Stage only the files you changed, using explicit paths. Review the staged diff before any authorized commit.
+Use the project’s authorized task branch and worktree. If policy permits a new local review branch and the checkout is clean and yours, confirm the intended base with `git status --short --branch` and `git rev-parse HEAD`, then use `git switch -c "100x/wrapup-$(date +%Y%m%d)"`. Stop on a collision; never reset another branch, stash unrelated edits or push as part of this step. Review `git diff --cached` before any authorized commit.
 
 Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
 
 Done when a clean checkout starts with its written command, the path ran once with evidence, and `WRAPUP.md` records the result. Aim to reserve the final 10 percent for verification and delivery. Commit and tag only under the project’s rules.
 
-Resolve “by five” against local time, date and offset and record the deadline in digits. With none, plan for 60 minutes, state the assumption and log it. Use `run.py init GOAL` only for a new private journal. Use `control.py clock set normal DEADLINE` only for a real user-declared deadline. An assumed budget never authorizes a timer.
+Resolve a clear deadline once. At 2pm, “by five” means “by 5pm” that day in the agreed zone. Record those words, convert to a dated instant with offset, then use `control.py clock set normal DEADLINE` once for a new clock. Inspect any existing `control.py clock` first; do not reset or extend it. With no deadline, plan for 60 minutes, log the assumption and set no timer. Use `run.py init GOAL` only for a new private journal.
 
 1. Check the actual host model and any requested target. Never silently change either.
 2. Confirm the authorized task branch from the opening step. Stage only explicit paths with `git add -- <paths>`.

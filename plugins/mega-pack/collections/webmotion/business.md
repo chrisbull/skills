@@ -4,160 +4,299 @@
 
 ## Turn a vague ask into a sign-off brief
 
-**Make sign-off falsifiable.** Write one audience, one promise, its proof and one action. Park secondary messages outside that sentence. Every tone adjective needs a “but not” guardrail, e.g. “assured but not smug”; add a sample line on each side of the boundary. Agree that pair before storyboarding to prevent subjective tone revisions. Do not describe an unverified audience number as evidence.
+Return a one-page decision brief and, only if there are gaps, **one consolidated email draft**. Do not send it without authority. If the creative direction is already agreed in writing, capture it and request confirmation of the version, not a second discovery interview.
 
-**Brief acceptance test.** Ask a viewer for the one sentence they remember. Treat a second competing promise as a separate cut or a backlog item, not an extra closing card. Tie supporting evidence to that one promise and withhold unsupported customer counts. Write a two-sided tone rule (“plainspoken, never smug”), one accepted example and one rejected example before the storyboard. Have the reviewer approve the contrast so most tone arguments can be settled before animation, not as late revisions. Do not invent a measured reduction.
+Mark each answer **known** (record its source), **missing** (ask), **vague** (offer a choice) or **conflicting** (name the trade-off for the approver). Block design until the goal, budget, hard air date, one message and exact placements are resolved. Placement determines ratio, runtime, rights and price: “social” isn't enough. Flag a reversible detail as `[ASSUMPTION — confirm]`; never use that label to guess a cost, clearance or claim.
 
-Keep two separate documents. The working notes rank all proposed claims and park the runners-up for later assets. The sign-off brief contains only the single winning message, its evidence and the action it should cause. Do not sneak runners-up back in as a supporting line. Add a tone boundary such as “confident but not boastful” before sign-off to prevent subjective revision rounds.
+**Force-rank messages in private working notes.** Put only the winner in the brief, in one sentence. Reserve the others for future assets, not a list on the endcard. Ask what would prove the winning promise and what one action follows. If a customer count is unverified, hold it back. Check recall with a viewer: can they repeat the intended point without a prompt?
 
-Agree a concrete tone guardrail at sign-off: one positive reference, one thing to avoid and why. For example, “calm and precise, no rubbery overshoot”. This prevents a revision round being spent on a different interpretation of the mood.
+### Intake questions
 
-A brief is a decision document: every decision on the project traces back to one line in it. Route here when a client's ask is vague and needs to become a sign-off brief, or when the client cannot say what they want.
+Delete answered lines, add the specific conflict or choice where needed and renumber. Ask for evidence rather than making up a budget range or comparison.
 
-**Decide how much rigour the brief needs.** If the creative intent is already agreed in writing, write a one-page lightweight brief, confirm it and proceed; do not re-interrogate. Otherwise run the full interrogation below.
-
-**Interrogate eleven dimensions.** Get a concrete, testable answer for each:
-
-1. Business goal: a measurable change, not "engagement".
-2. Audience: the one person who must act first.
-3. Core message: one sentence. If there are three, rank them, carry the first and park the rest.
-4. Tone: three to five adjectives plus a "but not" guardrail.
-5. Mandatories: logo lockup, colour and type, legal text, regulatory needs.
-6. Deliverables: counts, durations, ratios and versions.
-7. Distribution: named placements such as Reels, pre-roll or broadcast. The placement sets the ratio, length and price.
-8. References: up to four, each with a "take", plus one anti-reference.
-9. Timeline: work backwards from the air date.
-10. Budget: a number or a band. "TBD" is a red flag.
-11. Success metric: a target and a timeframe, 30 days after launch.
-
-**Classify each gap.** Mark each dimension as concrete (record it), vague ("cool", "modern"), blank, or contradictory. Force-rank contradictions and put the conflict to the decision-maker; never average them. A gap that changes price or spec (budget, air date, message, placement) blocks design. A cosmetic gap gets your best assumption, flagged `[ASSUMPTION — confirm]`.
-
-**Map each gap to one question.** Send the matching question, and never drip-feed them: put every question in one consolidated email.
-
-| Gap | The question that closes it |
-|---|---|
-| No measurable goal | "If this works, what number on a dashboard moves?" |
-| Audience is "everyone" | "Who must act first? That is the audience." |
-| Three messages | "Rank these one to three; the brief carries number one." |
-| Tone with no guardrail | "What must it NOT feel like?" |
-| No budget | "Projects like this run X to Y; which end are we?" |
-| "Social", no platform | "Which placements: Reels, TikTok, pre-roll, web hero, TV?" |
-| No date | "What is the hard air date, and who gives the final yes?" |
-
-**Translate vague adjectives into bounded choices.** Never ask "what do you want?". Offer two options: "Closer to A (calm, slow) or B (punchy, fast)?" For "clean", ask which applies: minimal layout, lots of negative space, a limited palette, or slow easing. If the viewer forgets everything but one line, which line?
-
-**Fill the one-page template**
-
-```
-PROJECT BRIEF — [name]    Version: __    Decision-maker: __
-1. Goal: we are making this so that [measurable change]
-2. Audience: [persona, context, key objection]
-3. Core message: after watching, the viewer thinks or does [one sentence]
-4. Tone: [adj, adj, adj], but NOT [adj, adj]
-5. Mandatories: [logo, colour and type, legal text, regulatory]
-6. Deliverables: [count × duration × ratio × format]
-7. Distribution: [exact placements]
-8. References: [link, take: what to steal]; anti-ref: [link, avoid: what]
-9. Timeline, back from air: [air, delivery, revisions, animation, boards, kickoff]
-10. Budget: [number or band, covers scope]
-11. Success: 30 days out, [metric and target]
-ASSUMPTIONS TO CONFIRM: [ASSUMPTION] ...
-SIGN-OFF: this is the agreed creative intent; changes after sign-off are change requests.
-Approved by / title / date.
+```text
+Subject: Decisions for [project] before we start
+Hi [name], I've captured [agreed facts]. Could you fill the gaps below by [date]?
+1. Goal: What should change for the business, and which number would show it?
+2. Audience: Who needs to act first, in what setting, and what's stopping them?
+3. Message: Which single idea wins, what verifies it and what should the viewer do next?
+4. Tone: Which three to five words fit, and what would take each one too far?
+5. Requirements: Who supplies logo files, lockup rules, fonts, colours, exact legal copy, minimum holds and regulatory clearance, and when?
+6. Outputs: How many edits, lengths, ratios, languages, clean/captioned versions, thumbnails or stills do you need?
+7. Placement: Which exact feeds, ad slots, sites or screens, paid or organic, where, for how long, with sound or muted?
+8. Examples: Can you mark one useful moment in each of two to four references and one anti-reference to avoid, with reasons?
+9. Schedule: When must it air, when are files due, which review slots are fixed and who has final say?
+10. Budget: What currency and spending band cover this job, and is it one piece or a series?
+11. Success: What baseline, target, measurement source and post-launch date should we use?
+I'll return a one-page brief for approval. Thanks, [studio]
 ```
 
-**Check before sending.** The core message is one sentence. The tone has a "but not". The goal is measurable, and the success metric has a target and a timeframe. The budget is a number or agreed band. Deliverables have counts, durations and ratios. Distribution names real placements. Every assumption is flagged, and a sign-off block names one decision-maker. It should fit on about one page.
+### Translate the mood into a decision
 
-**Worked examples**
+Offer **two** plausible readings, not a design assignment. If neither fits, ask which reference comes closest and where it goes wrong. If budget is vague, compare two costed scopes, not two invented market prices.
 
-- Good: *After watching, the viewer thinks: "Invoicing that takes 30 seconds."* One sentence, one idea, testable. Every scene and the endcard trace back to it.
-- Anti-pattern: *Goal: drive engagement and awareness. Audience: everyone. Message: we're innovative, affordable, easy and trusted. Tone: modern, cool, fun but professional. Make it pop.* Nothing here can be approved or disproven, so round one becomes a discovery session. The fix: force one goal, one audience, one message, one "but not", and turn "pop" into a bounded choice.
-
-**Common mistakes**
-
-| Symptom | Fix |
+| Client's word | Which should we try? |
 |---|---|
-| Brief reads like a wish list | Convert every line to a concrete decision |
-| Round one becomes "what do you want?" | Resolve goal, budget, date, message and platform before design |
-| Tone drifts in reviews | Add a "but not" guardrail |
-| Muddy film from three messages | Force-rank; carry number one |
-| Spec or quote keeps changing | Pin exact placements, which set ratio, length and price |
-| Client reopens an approval | Name one decision-maker and lock with the sign-off line |
-| References pull five directions | Cap at four, each with a "take", plus one anti-reference |
+| Clean | Remove labels or give existing labels more room? |
+| Modern | Flat geometric artwork or quick cuts between live screens? |
+| Punchy / pop | One high-contrast accent or a rapid scale change? |
+| Premium | Slower landings or more space around the product? |
+| Fun | A small rebound or illustrated reactions? |
+| Dynamic | Move the camera or change the cut rhythm? |
+| Smooth | Longer easing or continuous transitions instead of cuts? |
+| Bold | Heavier letters or larger blocks of colour? |
+| Cinematic | Shallow focus or a slow push towards the subject? |
+| Futuristic | A precise data grid or a cool luminous finish? |
+| Human / organic | Uneven hand-drawn edges or warmer paper textures? |
+| Simple | One idea per scene or one repeated transition? |
 
-**Hand off to sibling skills.** Once tone is locked, pick a named Motion Personality preset from `motion-art-direction` and cite it in the brief, so everyone animates to the same feel. The brief sets intent. `animation-principles` (the Three Pillars, the Primary, Secondary and Ambient layers and the 1/3 rule) belongs in execution, not in the brief.
+Give every tone word a **“but not” guardrail**. Ask the approver to accept a sample and reject a contrasting one before boards. For example, “direct but not pushy”: use “Choose a slot”, not “Book now or miss out”. This gives reviewers a concrete comparison, not a forecast of revision counts. Resolve disagreements on these samples before the expensive animation pass. Ask whether each late tone note was already covered by an approved boundary; count those separately from a genuine change in direction.
 
-**Done when** the brief fits on one page, every dimension has an answer or a flagged assumption, the decision-maker has signed it, and no design work has started before the sign-off.
+> Tone sign-off: [voice] but not [boundary] · accept [example] · reject [counterexample] · applies to [voiceover / on-screen copy / imagery] · [approver] · [date].
+
+```text
+BRIEF [project / version / date] · [client] · [author] · final decision: [name / role]
+1. Goal: [business outcome and measure]
+2. Audience: [person / viewing situation / objection]
+3. Message: [one sentence] · proof [verified evidence] · action [one CTA]
+4. Tone: [word] but not [boundary] × [3–5]; use [sample], avoid [counterexample]
+5. Required: [assets / provider / due dates / rights / legal wording and hold / clearance owner]
+6. Outputs: [ID × quantity × seconds × ratio × format × language / variant]
+7. Placement per ID: [slot / paid or owned / territory / term / audio]
+8. References: [link / time / quality to adopt] · avoid [link / reason]
+9. Air [date] ← files [date] ← reviews [dates] ← animation [dates] ← design/boards [dates] ← script/kickoff [dates]
+10. Budget: [currency / band / what's covered / review cap]
+11. Success: [metric from baseline to target / source / owner / review date, e.g. day 30]
+[ASSUMPTION — confirm]: [detail / owner / deadline]
+Approved by [name / role] on [date] for [version]. Reopening intent requires written change review.
+```
+
+**Worked intake, fictional.** “A slick social clip for our repair workshops next month. Mention the price, speed and weekend slots.” Ask which selling point matters, whether the viewer is watching with sound, and who owns the dates and budget. The organiser prioritises weekend availability; price and speed stay in the backlog. The returned brief could read:
+
+> Workshop bookings · v2 · programme lead decides. Increase completed bookings by first-time visitors who assume weekday attendance is required. **You can reserve a Saturday repair slot.** Evidence: approved booking calendar showing Saturday inventory. CTA: Choose a slot. Direct but not pushy; brisk but not frantic; practical but not clinical. Show the real date picker, not a ticking countdown. Use the supplied lockup, palette and type; hold the approved age notice for two seconds. One 15 s 9:16 H.264 MP4 plus one PNG endcard for the venue's UK organic Instagram Reels campaign, one month, readable muted. Follow the cursor pace in demo A and the type hierarchy of poster B; avoid the wipe in trailer C. Air 20 May; files 18 May; review 14 and 16 May; animation 10–13 May; boards 8 May; script and kickoff 6 May. £2,400 cap for those two files and two rounds. Lead checks tagged completed bookings at day 30 against the previous 30 days: target 30, baseline 20. [ASSUMPTION — confirm] Use the light logo variant; lead to confirm by 7 May. Approval: programme lead / v2 / date pending.
+
+This is a **draft**, not sign-off. Get written approval before design. For the next step, use only the relevant, enabled bundled playbook:
+
+- `craft:motion-art-direction` turns three agreed tone words into one named personality; `craft:animation-principles` handles timing and layers. Keep keyframes out of the brief.
+- `webmotion:brand-motion-guidelines` records reusable tokens and rules if the direction spans multiple surfaces.
+- `webmotion:motion-pricing` costs the agreed output IDs. `webmotion:client-revisions` ties review rounds to the approved version.
+- `webmotion:video-delivery-specs` supplies the output schedule and QC checklist. Keep one ID per file from the brief through delivery.
 
 ## Hold revisions to the cap
 
-**Agree the cap before round one.** Put both the limit and the difference between revisions and new work in the statement of work (SOW) and repeat them when requesting feedback. Suggested wording:
+**Read the signed statement of work (SOW) first.** If notes arrive separately or disagree, keep the project file closed. Ask the authorised approver for one consolidated document with duplicates removed and conflicts resolved. Don't choose between stakeholders, count emails retroactively or apply a stricter rule than agreed.
 
-> The fee covers [N] revision rounds. Each round addresses one consolidated document of agreed stakeholder notes. Revisions include timing, pacing, agreed palette colours, approved copy edits and fixes within the brief and storyboard. New scenes, longer runtime, alternative concepts, added formats or aspect ratios, new assets and reversals of approved decisions require separate quotes and scheduling. Additional rounds are billed at [day rate] per day. Late or separately submitted notes move to the next round.
+### Terms to settle before the first review
 
-Lock the brief, storyboard, first animation and final delivery in writing before advancing. Reopening a locked stage is new work. Ask for one consolidated, time-coded list from the agreed approver: “At which second does it lose you, and what should the viewer notice instead?” Record the version, approved scope and remaining rounds. For a change outside scope, quote impact and wait for written agreement before reopening it. Follow the agreed SOW, not an unagreed stricter cap.
+Adapt this draft to the agreement; choose a round policy and price before work starts. For example, two rounds, then £600 per day only if day billing was agreed. Otherwise set a fixed extra-round fee or quote it separately.
 
-**Stop before opening the project.** If feedback is scattered, request consolidation first. Do not adjudicate conflicts yourself.
+```text
+REVIEW TERMS · [project / scope version / approver]
+The fee covers [N] rounds across [stages / allocation]. One round is one consolidated
+list from [approver] against one version, addressed together in the next issue.
+Notes close [deadline / zone]; follow-ups use [agreed policy].
+Included: tuning existing timing, pacing, palette choices and approved wording within the board.
+Corrections of defects against the agreed spec follow [correction terms].
+Excluded: new scenes, added runtime, new or revised concepts, new aspect ratios or formats,
+new assets not in the agreed brief, replacement assets and reversals of locked decisions.
+Each requires a change order stating the additional fee and revised schedule.
+Extra rounds cost [fixed fee or separately agreed rate and billing unit]. Neither extras
+nor changes start without written approval of the amount and timing by [approver].
+Written gates: brief (intent) → board/animatic (script and sequence) → first animation
+(movement and look) → final (identified files). Each approval locks that version.
+Pause beyond [working days]: [payment for completed work / credit for sums paid];
+restart [availability / revised milestones]. Cancellation follows [agreed clause].
+```
 
-> **[Project], round [R] of [N]** — Could you combine everyone's notes in one document by [date] and resolve any disagreements? For each note, include a timestamp, describe the problem rather than prescribing a fix, and mark it must-have or nice-to-have. This round covers adjustments within the approved board; additions need a separate quote. Include notes now or save them for the next round.
+Pick **one** policy: standard — later additions wait for the next batch; strict — a separate submission can count separately only under an explicit prior agreement; grace — minor clarifications within an agreed window (e.g. 24 hours) stay in the same batch. None turns a new deliverable into a revision.
 
-**Keep the project file closed until every note is classified** as a revision, a new request or vague feedback. Ask “Was this decided and approved already?” Distinguish tuning the agreed work from replacing it.
+### Triage before editing
 
-1. **Vague:** do not act. Ask where (timestamp), what dimension and, if useful, which reference feels right. For “make it pop”, ask whether they want richer colour, faster cuts, larger movement or stronger sound. For “feels off”, ask which two seconds and whether the issue is pace, type, colour or message. For “more premium”, offer gentler easing, more space, fewer colours or refined type. Reclassify the answer once concrete.
-2. **Revision:** adjust an approved element within scope, such as retiming the logo. Count the consolidated round against the cap, not each note. At round N+1 cite the SOW and agree the additional day-rate charge before proceeding.
-3. **New request:** an addition, replacement or reversal, even a “quick” square export. Quote each change separately; never absorb it. Await written approval before starting or rescheduling.
+1. **Vague:** ask for the timecode, what isn't working and a comparison that does work. Reclassify the answer before acting. “Make it faster” may mean the viewer sees the price too late, not that every shot should speed up.
+2. **Revision:** tune an approved element within the open stage. Check the cap, log one agreed batch, not one round per note, then record what changed in the returned version. Apply the defect clause separately for a broken render or missed requirement. At N+1, cite the cap and obtain agreement first.
+3. **New request:** additions, substitutions and reopening an approved decision are separate work. Price each in writing with dependencies and a new date. Park unapproved items; after approval update the scope, fee, schedule and delivery IDs together.
 
-**Email drafts.** Offer a real choice without blame. Send only with authority.
+| Feedback | Add a timecode and ask one question |
+|---|---|
+| Pop / punch it up | Is the cue too quiet, the colour too muted, the move too small or the cuts too slow? |
+| Feels off / don't love it | Is the problem what the shot says or how it looks? Which approved frame is closer? |
+| Premium / cheap | Is it the type and spacing or the abrupt easing and palette? |
+| More dynamic | Move the viewpoint, shorten the holds or animate more objects? |
+| Bigger / stronger | Enlarge the subject, raise contrast, thicken the lettering or hold it longer? |
+| Missing something | Is a promised scene or brand cue absent, or does the existing beat need emphasis? |
+| Too busy | Fewer competing objects, fewer colours or more time to read? |
+| Off brand | Which rule or sample conflicts: mark, type, colour or voice? |
+| Doesn't flow | Is the join abrupt, the rhythm uneven or the connection between ideas unclear? |
 
-- **Change order:** “Happy to add [request]. It's outside the approved board. [Work] would cost [amount] and move delivery to [date]. Reply ‘approved’ to add it or we'll keep the original plan and park this for later.”
-- **Extra round:** “We've used the [N] rounds in SOW §[section]. Round [R] takes [days] at [rate/day], [total], moving delivery to [date]. Shall we book it or sign off [version]?”
-- **Stalled approval:** “We're holding at [stage]. To keep [delivery date], please send written approval or one agreed set of notes by [deadline]. If you need more time, we can revisit the schedule.”
+```text
+ROUND LOG [project / SOW clause / stage / version / approver / deadline]
+Round [R] of [N] · consolidated document [link / timestamp] · remaining [before → after]
+Note [ID / timecode / problem / priority / reference / classification / decision]
+Change [order ID / work / fee / date impact / written approval or parked]
+Returned [version / changes / unresolved notes / next gate / sign-off date]
+```
 
-**Final check:** confirm the SOW cap, round definition and scope split; one conflict-free document; each note classified and vague ones translated and rechecked; costed, scheduled change orders approved before work; round number logged for both sides; written gates intact; and a constructive choice in every email.
+**Mixed batch example.** On round 2 of 2, four emails still need consolidation. “Pop” waits for clarification. “The intro drags at 0:03” is timing work in this round if the timing is open. A square version and a ten-second outro are two change orders, not round three. When the agreed in-scope list is addressed, log 2/2, zero remaining. A later in-scope batch needs approval for an extra round.
+
+### Five draft messages
+
+Use only the relevant draft. Fill the amounts, decision deadline and dates from the agreement; don't send without authority.
+
+```text
+Subject: [project] — one review list for [version], round [R] of [N]
+Hi [name], could you merge everyone's notes into [document] by [deadline] and pick
+which note wins wherever they disagree? Please give timecode, problem and priority
+(required or optional). For example, “At 0:07 I can't finish reading the price.”
+This round tunes the approved board. Additions need a separate estimate; later notes
+follow [policy]. If the deadline doesn't work, what review date should we plan for?
+```
+
+```text
+Subject: [project] — change order [ID] for [request]
+Hi [name], [request] adds to [approved scope/version]. It needs [work] for [fee],
+moving delivery from [old date] to [new date]. For a vertical cut, that includes
+restacking the layout, rewrapping captions and checking the platform overlay.
+Would you reply “approved [ID]” by [date] to add it, or keep the original scope and date?
+```
+
+```text
+Subject: [project] — round [next] or approval of [version]?
+Hi [name], we've completed [N] of [N] rounds under [clause]. The next batch would
+cost [amount and agreed basis] and put delivery on [date]. Would you approve that
+extra round in writing, or sign off [version] as it stands?
+```
+
+```text
+Subject: [project] — decision needed on [stage / version]
+Hi [name], we're paused before [next stage]. Could you approve [version] in writing
+or return the agreed list by [deadline] to keep [delivery date]? If you need longer,
+let's confirm new dates and any agreed pause terms before restarting.
+```
+
+```text
+Subject: [project] — choosing which additions to include
+Hi [name], [included items] remain in the agreed fee. I've grouped the other requests:
+[ID / addition / fee / time impact per item]. Together they'd cost [total] and move
+handover to [date]. Which IDs should we put forward for written approval? We can
+also park them all and stay with [original fee / date].
+```
 
 ## Price a motion project
 
-**Separate making the film from buying usage.** Giving paid broadcast rights away at the organic social rate loses the licensing margin. Ask for territory, media, term, exclusivity and renewal conditions; quote broadcast as a separate, time-limited line. Price compressed production against actual extra staff or overtime, then calculate rights on the agreed base, not on the rush-loaded total unless the contract says so. State the assumptions and what happens after expiry. A rush fee does not purchase broader rights.
+Return **two separate documents**: a private calculation and a client quote. Never paste the private worksheet, day counts or internal rates into a fixed-fee quote, even in the rationale. Explain the work with outputs, assumptions and rights. Only show a day rate for work explicitly sold by the day.
 
-**Reconcile the quote.** Show ordinary production, rush, change in usage rights, external licences and tax separately. Example: at a £10,000 base and +30% rush, the production subtotal is £13,000. If a separately agreed broadcast fee is 40% of the original base, show another £4,000 and £17,000 before licences and tax. Never imply that 40% is a rate card or compound the rush and rights unless agreed. Quoting broadcast at the organic rate loses money when the broader licence and clearances fall on you. Confirm media, territory, exclusivity and duration in writing before booking. Rebuild the schedule: more money cannot make a dependency parallel.
+- **Open brief, discovery or retainer:** agree a day rate, spending ceiling and review point, or wait for sign-off. Contingency is not a substitute for missing scope.
+- **Locked one-off:** build a fixed fee from the work and cap revisions. State what is supplied, who clears it and when.
+- **Series:** split shared setup from repeat work, multiply only the repeats and check the price per unit and per finished minute against comparable projects. Six edits sharing three setup days plus one day each cost nine days, not six times four.
+- **Paid campaign or broadcast:** calculate the production floor first. Price the value and extent of usage separately even for a series. A faster schedule doesn't buy wider rights.
 
-**Separate internal maths from the client’s copy.** Label a private estimate and a sendable quote separately. Keep day counts, effort assumptions and day rates out of every line of a fixed-fee quote, including its rationale. A client line can read “Production, two consolidated rounds, agreed placements and term: [fixed fee]. Additional usage or revisions by written change order.” Paid broadcast at an organic-only price loses licensing revenue. Price the revised rights and rush schedule separately in your calculation before quoting a new total.
+### Private rate card and day-rate worksheet
 
-Separate production from licensing. Pricing broadcast at the organic social rate leaves the larger audience, term and territories unpaid and costs the maker money. State the permitted media and quote a separate extension before the work is reused.
+```text
+RATE CARD — internal only · [region / client tier / currency / tax basis / date / evidence]
+Target income [A] + intended profit not already included [B]
+Annual costs: software/render [ ] + equipment allocation [ ] + premises [ ] + insurance/admin [ ]
++ pension [ ] + marketing/training [ ] + tax reserve not already counted [ ] = [C]
+Billable days [D] = weekdays [ ] − leave/holidays [ ] − sick/admin/sales [ ] − unsold time [ ]
+Floor per day = (A + B + C) / D [ ] · rounded working rate [ ] · minimum booking [ ]
+Service [role / deliverable / style] · unit [day / finished minute / item / pack]
+Comparable [low / high / source date / inclusions] · chosen rate [ ] · review date [ ]
+Project line [phase or asset / reason / quantity × unit cost / owner / subtotal]
+Production [P] · contingency [basis × %] · rush [basis × %] · usage [basis × % or flat]
+Outside licences [ ] · other costs [ ] · tax [basis × %] · total [ ] · exclusions [ ]
+```
 
-Pick the pricing model from the state of the brief:
-- Brief not locked: charge a day rate, or refuse to fix a price until the brief is locked.
-- Locked and repeatable (a series of similar units): estimate in days, check per finished minute, and present a fixed price per project.
-- Locked one-off (the default): estimate in days, and present a fixed price with a revision cap.
-- Tied to large paid or broadcast spend: estimate the floor in days, then add a usage uplift on top.
+Use actual utilisation, not all 260 weekdays. Model 120–150 billable days if history is unavailable and label the assumption. Reject zero or negative capacity. Example: (£55,000 income + £20,000 costs) ÷ 130 = £576.92; round up to **£600/day**. If only 120 sell, the floor is £625. Don't round below the floor or count tax twice.
 
-Always estimate internally in days. Show the client one fixed total, unless you are billing by the day.
+**Illustrative GBP comparisons, not verified market rates.** Replace with recent comparable local work; don't convert between currencies at parity. Check what's included before comparing. A reused cutdown is not a fresh concept.
 
-Day rate: (target income + business costs) ÷ billable days. Use 120 to 150 billable days, not the 260 weekdays in a year. Dividing by 260 produces a rate that loses money. Example: £55,000 income + £20,000 costs = £75,000 ÷ 130 days = £577, rounded to £600.
+| Unit | Example range to replace | Match for |
+|---|---|---|
+| Day | Solo mid £400–750; senior/specialist £750–1,500; blended studio £1,000–2,500 | Seniority, team and overhead |
+| Finished minute | Simple 2D £1,000–3,000; detailed or character £3,000–8,000; 3D £8,000–20,000+ | Scenes, rigs, lighting, simulation and rendering |
+| Item | Six-second bumper £500–2,000; logo sting £800–4,000 | Reuse, variants and complexity |
+| Pack | Lower thirds or titles £600–3,000 | Count, editability, localisation and support |
 
-Cost drivers, each of which adds days:
-1. Duration. It is non-linear: a 60-second film takes more than twice the days of a 30-second one.
-2. Style, from cheapest to dearest: flat 2D, detailed 2D, character animation, 3D, 3D with simulation.
-3. Assets: design, modelling, rigging, sound, voice and music licences. Each is its own line, never "included".
-4. Revisions: include two rounds. Each extra round is roughly 10 to 20 percent of the animation effort.
-5. Rush: add 25 to 50 percent for a compressed timeline.
-6. Usage: organic social is cheapest. Paid, broadcast, perpetual or exclusive use multiplies the base.
+Estimate concept, script, boards, illustration, models, rigging, animation, sound design, voice talent, music, stock, versions, reviews, management and QC individually where needed. Runtime isn't linear: count scenes, unique assets and reuse. Price the review cap (e.g. two rounds); stress-test another round at 10–20% of animation effort, then replace with an actual estimate. Multiple approvers may justify another planned round, not an automatic charge.
 
-Worked example: a 30-second flat 2D explainer for organic social, with brand assets already supplied. Concept 1 day, storyboard 2, design 3, animation 5, cutdowns 1.5, sound 1, revisions 1.5, project management 1. That is 16 days × £600 = £9,600, with no rush and no usage uplift.
+**Test the schedule and licence independently.** The following are alternative planning scenarios, not contractual entitlements:
 
-Quote contents: scope (deliverables, style, revision rounds, usage and term); a line for each asset and phase; the subtotal; the rush and usage percentages; the total; payment terms (for example, half to book and half on delivery, with a kill fee); exclusions (stock and music at cost; extra rounds and cutdowns at the day rate; scope changes by change order); and a 30-day validity with an acceptance line.
+- Rebuild the critical path first. Check staff, overnight renders and client review slots. Decline an impossible date or reduce scope. For a compressed schedule model +25–50% of ordinary production; for exceptional overnight/weekend work compare +50–100% instead. Don't stack overlapping premiums or bill overtime twice. A documented uncertainty allowance might be 10–15% of affected work, not a hidden fee.
+- Record media, territory, term, exclusivity, spend, renewal and expiry. If organic owned channels are included, their incremental fee is zero. Paid or broadcast planning can span +25–200% over the organic base. For a closer comparison, test paid digital +15–50%, regional broadcast/out-of-home +50–100%, national +100–200%, or negotiate perpetual/exclusive rights separately (e.g. +100–300% or a flat buyout). Pick one supported licence for overlapping uses, not the sum of the bands. Confirm third-party extensions are obtainable before offering them.
+- State the base for each percentage. Unless explicitly agreed otherwise, apply rush and rights **separately to P**, not one to the other or to pass-through licences. Reconcile production + agreed adjustments + outside costs + applicable tax. Keep unselected options outside the accepted total.
 
-Sanity checks:
-- Divide the total by the finished minutes, and compare the figure with the range for that style.
-- Confirm that every asset has a line of its own.
-- Confirm that revisions are capped and priced.
-- Confirm that usage matches the price. Broadcast priced at the organic rate loses money.
-- Add 10 to 15 percent contingency for vague or ambitious briefs.
+### Single 30 s flat 2D explainer, private estimate
 
-Rough 2026 anchors, to localise before you quote: freelance mid day rate £400 to £750; senior £750 to £1,500; simple flat 2D explainer £1,000 to £3,000 per finished minute; detailed 2D £3,000 to £8,000; 3D £8,000 to £20,000 or more; a simple 6-second social bumper £500 to £2,000 each; rush +25 to 50 percent; broadcast or paid usage +25 to 200 percent over the organic base.
+One 9:16 film for organic social. The client supplies brand files, cleared product facts and effects; the studio writes the script and draws the scenes. Assume one language, two consolidated rounds, ordinary timing and a defined twelve-month UK owned-channel licence. No extra versions, third-party fees or contingency in this example.
 
-Anti-pattern: "A 30-second animation? Call it £3,000." At £600 a day that is five days of work for a job that takes 16, which loses £6,600. Build up from days and drivers, then sanity-check.
+| Work for this film only | Days | Cost at £600/day |
+|---|---:|---:|
+| Concept: agree the single demonstration | 1 | £600 |
+| Script: turn product facts into timed copy | 1 | £600 |
+| Boards: block the sequence and check reading time | 2 | £1,200 |
+| Design: draw original flat illustrations | 3 | £1,800 |
+| Animation: build, stage and polish the sequence | 5.5 | £3,300 |
+| Sound: place and level supplied effects | 0.5 | £300 |
+| Revisions: two consolidated rounds | 2 | £1,200 |
+| Management and delivery: approvals, final encode and QC | 1 | £600 |
 
-Check: estimated in days and reconciled to the day rate; every asset is a line; revisions are capped; usage matches the price; rush is applied if the timeline is compressed; the per-minute check passes; payment terms, exclusions, validity and acceptance are present.
+**16 days × £600 = £9,600** before tax. Standard timeline: no rush premium (£0). Agreed organic rights included: no usage uplift (£0). The half-minute cross-check is £19,200 per finished minute; investigate the original writing and artwork before comparing with a template-based rate. Don't use this example as a flat tariff.
 
-Done when the total is built from days and drivers and passes the sanity checks.
+**Client line, separate from the estimate:**
+
+> One 30-second flat 2D explainer, 9:16 H.264 MP4, including script, illustration and two consolidated revision rounds: **£9,600 fixed before tax**. Use on the client's UK organic social channels for twelve months from first publication. Paid media, broadcast and additional versions require separate written agreement.
+
+**Later paid use:** check what the signed rights and third-party licences already cover. If paid ads or broadcast fall outside the organic grant, extending it at the original fee leaves that wider use unpriced. Absorbing a new £450 talent clearance at unchanged revenue would cut the project's gross margin by £450, not necessarily turn it into a loss. Confirm media, territory, dates, exclusivity and renewal; price the extension, clearances and any new edits separately. Obtain written approval and the required permissions before authorising reuse. If the proposed use is already covered, don't charge for the same rights twice.
+
+**Break-even check (private).** Subtract all direct costs from the unchanged fee, then subtract the extra clearance. At £9,300 cost on £9,600, a £300 margin minus £450 becomes a £150 loss. In that case, pricing broadcast at the organic rate loses money even before paying for rush work. Check the real figures and decline an impossible deadline.
+
+**Draft replacement quote for the one film** (example only; subject to clearance and a feasible production schedule):
+
+> Original scope £9,600. Half-time delivery adds £3,840 (40%). Regional broadcast rights for the agreed term add £7,200 (75%), including the quoted clearance. Both amounts use the original base; no compounding. New total: £20,640 before tax. Confirm [region], [term], [air dates], [first review], [delivery] and [approver]. No additional formats, edits or perpetual usage. The previous schedule and usage terms stand until both sides sign and rights are cleared.
+
+### Larger package, private estimate
+
+A different brief supplies the script and reusable artwork for a 30 s flat 2D 16:9 hero, three 6 s vertical edits and a still. The time saved on writing and design funds the adaptations, so the illustrative totals happen to match. UK owned social only for twelve months, two consolidated reviews, ordinary schedule, no new stock, music or voice licences.
+
+| Work and reason | Days | Cost at £600/day |
+|---|---:|---:|
+| Direction: select one route from the signed brief | 0.5 | £300 |
+| Boards: time the approved script | 1.5 | £900 |
+| Illustration: build reusable layered artwork | 2.5 | £1,500 |
+| Animation: stage and time the hero | 5 | £3,000 |
+| Adaptation: restack and recut three vertical edits | 2 | £1,200 |
+| Sound: sync supplied cleared effects | 0.5 | £300 |
+| Reviews: two batches with re-exports | 2 | £1,200 |
+| Coordination: approvals and scheduling | 1 | £600 |
+| Delivery: still, captions, playback and QC | 1 | £600 |
+
+**16 days × £600 = £9,600** before tax, no rush or usage uplift. A £3,000 guess buys only five days, leaving a £6,600 shortfall. The timed edits total 30 + 3 × 6 = 48 seconds, not counting the still or duplicate encodes. £9,600 ÷ 0.8 = **£12,000 per finished minute**. That is high against a simple explainer range. Check fixed setup, short runtime and multiple layouts against similarly short jobs; investigate mistakes rather than silently cutting the fee.
+
+**Variant:** if half-time delivery is feasible and a defined paid regional broadcast extension is cleared, an illustrative 40% rush adds £3,840 and 75% rights adds £7,200 on the same £9,600 base. Total **£20,640** before tax, assuming no added production or third-party costs. Reprice any compliance edits, textless master, caption conversion or additional licences before committing. Confirm the changed dates and rights in writing.
+
+### Client copy: fixed fee
+
+Fill only agreed terms. Itemise fixed amounts by output, phase and third-party asset, not staffing. Show one total for the chosen scope. Specify payment triggers, refundability, pause and cancellation rules without assuming local enforceability. Credit payments already made and don't recover the same work twice. Example terms to negotiate: 30-day validity, half to reserve the slot and the balance after approval before release. Do not infer acceptance or release authority from silence.
+
+```text
+FIXED QUOTE [ID / issue date / valid until] · [studio / client / project / currency]
+Basis: [signed brief version / style / client inputs, clearances and due dates]
+Deliverables [output ID / count × runtime × ratio × format / caption and language variants]
+Milestones [start / boards / preview / review deadlines / approval / handover]
+Reviews [N] rounds: each is one consolidated list from [approver] against one version.
+Included [adjustments]; extra round [fixed price]; extra cut or ratio [price or estimate].
+New or reopened scope requires written approval of price and dates before work.
+Usage [media / territory / term / exclusivity / renewal terms / end-of-term action]
+Fixed items [phase or asset / what it covers / amount; repeat for each, including reviews and QC]
+Production subtotal [ ] · agreed allowance [purpose / amount or none]
+Rush [reason / basis / amount] · expanded usage [basis / amount]
+External licences [item / scope / amount] · other approved costs [item / amount]
+Before tax [ ] · tax [basis / rate / amount] · TOTAL TO APPROVE [currency / amount]
+Deposit [amount / booking trigger / refund terms] · balance [amount / due event / release condition]
+Invoices [due window / agreed late terms] · pause [threshold / rescheduling]
+Cancellation [work completed / agreed kill fee basis and cap / payment credits]
+Exclusions [unlisted versions, source files, talent, stock, travel or shoots as applicable]
+Accepted by [name / role / signature / date / quote version]
+```
+
+Reconcile fixed items to the private worksheet, deposit plus balance to the total and rights to the actual media plan. Transfer the approved review rules to `webmotion:client-revisions` and the agreed output IDs to the schedule in `webmotion:video-delivery-specs`.

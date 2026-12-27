@@ -3,34 +3,30 @@
 
 ## Choose a drawing technique and set its parameters
 
-**Separate technique history from this render.** Ink line work has been used across full films, not only still illustrations. That precedent does not verify a new sequence. In the delivery note name the technique and record the actual stroke width, wobble, seed and draw-on timing. Inspect one stroke at onset, halfway and completion; seek backward and compare the same frames to catch accumulating path jitter. Distinguish an inspected film from a proposed treatment.
+Decide what the marks represent before selecting tools: a stamped parcel can use overlapping print plates; a spotlight on brushed metal can be cut from one engraved line. Name the technique in the delivery note, even for a still. The source describes ink and illustration in full films, flat plus blueprint in one film, and spot colour, engraving, typographic shapes and broad brush fills as still studies. That is project history, not verification of the implementations below. Test the actual sequence before claiming motion quality.
 
-**Delivery record (required):** “Technique: [name]. Fixed settings: [stroke, fill, shadow and texture]. Driven by: [time variable]. Checked: [stills, short motion test or full sequence].” Include the technique name even when only one image is requested. For a mixed style keep the provenance precise: the source reports flat plus blueprint in one full film, with other uses of that combination in stills. A still establishes the look only. Test the construction line appearing, crossing the silhouette and fading away, then seek backward and verify that it is restored.
+### Try one study in the starter
 
-Naming the technique in the delivery note is required. Distinguish documented use from your own tests: the source reports full films for ink and illustration, one full film for flat plus blueprint, and stills only for the remaining techniques. This history is not proof of a new export.
+Use `runtime/media/javascript-animation/templates/starter.html`. Put the following in a copy of `world(t)` **instead** of the demo. It is in world space near the starter camera centre. Remove the demo caption and event timings when changing the world. A second impression travels into register; the seed, not elapsed time, decides the ink flecks.
 
-Choose one technique per film, or per scene where the look changes, and set its parameters before you draw. Say which technique you used in the delivery note.
+```js
+const p = ease(prog(t, .5, 2));
+const plate = circle(-90, -120, 175);
+printPlate(plate, '#258790', {seed:17, shift:3});
+printPlate(circle(340-250*p, -120, 175), '#ef8558', {seed:33, shift:2});
+claim('print', 'keep', -265, -295, 780-250*p, 350);
+```
 
-### Use the motion blocks
+`printPlate` multiplies each ink through a clipped mask with tiny unprinted holes. Put down opaque paper first. Vary seeds per ink; keep registration error small at the closest zoom. A dark overlap is intentional, not a black outline.
 
-- `drawOn(pts, p)` draws a stroke in, where `p` runs from 0 to 1.
-- `label(text, x, y, {p})` types on as paper tape that grows with its text.
-- `drawLayer(fn, filter, clip)` composites a CSS filter, for example a before-and-after.
-- `ease`, `back` and `prog(t, a, b)` shape the timing of each block.
+### Other marks, same clock
 
-### Treat techniques as ingredients
+- **Ink:** set `LOOK.wobble` above zero. Use `drawOn(pts, p, {amp:1.6, passes:2, seed:31})`, where `p` runs from 0 to 1. Resample long segments first so revealing points approximates distance. Try 1–2.5 px `amp`, two passes for pen or one for marker. `hatch(pts,{gap:9,alpha:.3})` clips parallel strokes; try gaps 6–12 px and alpha .2–.4. Check the line at onset, halfway and completion. Change the seed only on planned boil frames.
+- **Illustration:** `shape(plate,'#6f947d',{shade:true,tex:true,lw:3})` uses a tinted edge, a lower-right rim and short highlights. Use low wobble and a soft `blush` to turn a cheek. Check that the dark side stays consistent when the actor turns.
+- **Engraving:** `engrave(0,-120,180,(x,y)=>clamp((x-y+100)/480),{turns:34})` asks for brightness in local coordinates, 0 dark to 1 light. One tapered spiral ribbon stays narrower than the radial pitch `radius/turns`. Reduce the turn count if gaps disappear at viewing size or shimmer after encoding.
+- **Lettering as texture:** `typeMask(plate,'POST',{size:24,drift:60*p})` moves alternating rows through the silhouette. Use `typeRoute([[0,-140],[180,-180],[350,-100]],'RETURN',{size:30,offset:20*p})` for a baseline following a polyline. It centres grapheme clusters by measured advance, skips zero-length spans and returns how many fit. Check the tail and tight bends. For connected scripts use intact shaped words, not individually rotated letters. Keep essential captions separate from decorative lettering and claim their bounds.
+- **Marker / gouache:** `brushFill(plate,'#a75939',{width:28,angle:-.4,seed:9})` clips overlapping curved strokes with about .82 opacity and varying pressure and tint. Use six-digit hex, radians and a width of at least one pixel. Inspect the corners on a contrasting ground.
+- **Flat plus blueprint:** draw a dashed `guide(pts,1,t)` and introduce `flatMass(pts,'#617d8c')` at the same time. The dashed guide fades while an unoutlined mass and its shadow take over. Check the handoff in both seek directions. For a comparison split use `drawLayer(fn,'blur(3px) saturate(.4)',[0,0,W*p,H])` at screen level. For a growing paper tag use `label(text,x,y,{p,style:'tag'})` and measure the visible label.
+- **Projected depth:** for each of `N` evenly spaced road marks, compute `d=(i/N+t*speed)%1`, `q=d*d`, `y=lerp(horizon,H,q)`, `scale=lerp(.08,1.6,q)`. Use the same `q` for road half-width and object scale. Keep the vanishing point fixed and wrap marks only while offscreen. Reserve `back` for a small overshoot; use `easeOut` for settling and `ease` for readable travel.
 
-Ink and illustration have run in full films; flat plus blueprint has run in one; the rest have run only as stills. Use a technique in a full film only when it is on that list, and say which you used.
-
-- **Ink:** `amp` 1 to 2.5 px; two passes for pen, one for marker; hatch gaps 6 to 12 px at alpha 0.2 to 0.4.
-- **Illustration:** `amp` about 1; a darker rim toward the bottom right; outline in a darker tint of the fill, never flat black.
-- **Spot colour:** one layer per ink, slightly out of register, grained, then multiplied.
-- **Engraving:** one spiral whose line width follows brightness, capped at `R / turns × .95`.
-- **Words as shape:** a repeated phrase fills a region or follows a path.
-- **Marker:** overlapping strokes in slightly different tints, at alpha about .82.
-- **Flat plus blueprint:** a flat shadow with no outline; a dashed construction line fades as the shape arrives.
-- **Depth without 3D:** `d = (k/N + t·speed) % 1`; `y = HZ + (H − HZ)·d²`; scale `lerp(.08, 1.6, d²)`.
-
-### Done when
-
-Each film names its technique, its parameters match the list above, and each motion block is driven by a value from the frame's time, not by state.
+Revisit a frame after seeking elsewhere. Geometry, palette, texture and label placement should match. Record actual widths, seed, timing, zoom and whether the check covered a still, a motion sample or the entire film. See `craft:javascript-animation-review` for export and QA.

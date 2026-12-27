@@ -30,7 +30,10 @@ Each successful command returns one JSON object. A refusal exits 2. Run `status`
 
 1. `next` atomically reserves **one** slot. Read `work`, `folder`, `mode` (`start`, `resume` or `retry`), `attempt` and `until`. A null `work` means no dispatch; inspect `reason` and `status`, not a busy loop. Both `reserved` and `running` count against capacity.
 2. Bind the reservation once with a fresh host child ID. Use a host-assigned handle before launch where possible. Only the winning host may dispatch. A restarted host must reconcile the recorded IDs against its own records, not relaunch a possibly running child. Child IDs are 1–96 ASCII letters, digits, `.`, `_`, `:` or `-`, starting with a letter or digit.
-3. After reviewing that child's actual outcome, submit **one** receipt matching both IDs. Supply a nonempty private note on stdin (up to 2 KiB UTF-8): evidence for `done`, a checkpoint for `handoff`, or the reason for `failed`. No result is inferred from files or the child's exit alone.
+3. A claim is not proof of launch. `claimed_at` and the legacy `started_at` both record claim time. After confirming the host started the child, `started WORK CHILD` records that observation once as `start_reported_at`; use the host record for the real launch time. Missing start observations remain unknown.
+4. After reviewing that child's actual outcome, submit **one** receipt matching both IDs. Supply a nonempty private note on stdin (up to 2 KiB UTF-8): evidence for `done`, a checkpoint for `handoff`, or the reason for `failed`. No result is inferred from files or the child's exit alone.
+
+`history SLUG` shows the ordered reservation, release, claim, reported start and receipt events for one brief, including timestamps and event indexes, never private note or brief text. Reconcile IDs with the host before retrying. If an operator has confirmed **no launch and no claim**, `release WORK --unstarted` returns just that reservation to its previous state without spending an attempt. Its old work ID cannot be claimed. It cannot release a claimed job, even if host startup failed: reconcile that job and use a matching receipt once it has definitely ended. Never release on silence or use `next` to investigate an unknown result.
 
 ```sh
 python3 -IB "$HX/night.py" claim "$WORK" "$CHILD"

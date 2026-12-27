@@ -31,9 +31,9 @@ Apply one personality to the whole project; it fills the easing, base-unit and i
 
 ### 3. Fill the motion-language spec
 
-Fill every row with one choice, then reuse it. Start from the closest tuned spec and adjust.
+Choose one row as a starting point. The timing column gives typical **move lengths**, not necessarily the smallest unit. Convert to the delivery frame rate, choose a common whole-frame unit that divides the final moves and offsets, and record the adjusted values. If the closest preset lists two transitions, commit to one. Treat neutral data as a restrained variant of calm + sharp, not a fifth competing mood.
 
-| Cell | Easing | Base unit | Transition | Stagger | Intensity | Hold |
+| Cell | Easing | Typical move | Transition | Stagger | Intensity | Hold |
 |---|---|---|---|---|---|---|
 | Calm + soft | cubic-bezier(0.4, 0, 0.2, 1) | 0.6 s (micro 0.3, hero 1.2) | Slow crossfade, gentle scale; no hard cuts | 120 ms | Travel ≤ 16 px; scale 0.98→1.0; no overshoot | ≥ 0.6 s |
 | Calm + sharp | cubic-bezier(0.22, 1, 0.36, 1); exits cubic-bezier(0.4, 0, 1, 1) | 0.4 s | Match-cut and crossfade only | 60 ms cascade | Travel ≤ 24 px; scale 0.96→1.0; overshoot ≤ 2% | ≥ 0.3 s |
@@ -78,7 +78,9 @@ For each element, ask whether its motion carries meaning. If not, hold it still 
 
 For each shot, write intent, not values: PURPOSE (what the viewer should feel or learn); HERO (its entry and landing); SUPPORT (how it yields); TEXTURE; TRANSITION (locked family only); BEAT (the audio mark, if scored); NOTE (any break from the spec, and why).
 
-Example, premium tech, shot 3 at 6.0–9.5 s: the dashboard card scales 0.96→1.0 over 0.8 s on the decel ease; three chips cascade at 60 ms stagger, 0.4 s each; grid lines drift 2 px over 8 s at 8% opacity; match-cut in; the card lands on the 6.4 s downbeat. NOTE: no overshoot, because this is financial data.
+**Worked cue sheet, silent read test.** At 30 fps take a calm-sharp shot from 6.0 to 9.6 s, `[180,288)`. A 0.4 s move is 12 frames; use a two-frame scheduling unit for this shot. The hero card scales 0.96→1 over two moves, landing at frame 204 (6.8 s). To hit a fixed cue at 6.4 s instead, start the move at 5.6 s or shorten it to one move. Never claim both times. Fade three supporting labels for 12 frames each, starting at 204, 206 and 208. The last finishes at 220. Keep the grid and axes still. Match-cut out; no bounce on financial data. Inspect frames 180, 204, 220 and 287 without sound: can the viewer name the change and still read the last label?
+
+**Alternative for a neutral data story**, not a second style in the same shot: choose a 0.1 s unit at 30 fps. Hold the scale fixed, decelerate a count for 1.0 s (within 0.8–1.2 s), lock to the exact supplied string at frame 30, then fade the caption over frames 30–38. Hold both through frame 56 before a cross-dissolve. Never wipe the chart or let eased values pass the supplied figure. Mark the exact-value frame and the reading hold on the shot note.
 
 ### 8. Translate brand words into motion
 

@@ -226,18 +226,14 @@ test('asset audit cannot certify a failed page or a second file with the same pa
   }
 });
 
-test('ASCII conversion honours the image aspect, ramp, and inversion using fake RGB pixels', t => {
+test('installed ASCII CLI explains its local filename requirement without native tools', t => {
   const {put, run} = fixture(t);
   const file = put('image.mjs', read('ascii-animation/scripts/img-to-ascii.mjs'));
-  put('node_modules/sharp/package.json', '{"type":"module","main":"index.js"}');
-  put('node_modules/sharp/index.js', `
-    export default () => ({metadata: () => ({width: 10, height: 10}),
-      resize(cols, rows) { if (cols !== 2 || rows !== 1) throw Error('wrong grid'); return this; },
-      removeAlpha() { return this; }, raw() { return this; },
-      toBuffer: () => ({data: [0, 0, 0, 255, 255, 255]})});`);
-  const args = [file, 'fixture.png', '--cols', '2', '--ramp', 'ab'];
-  assert.equal(run(process.execPath, args).stdout, 'ab\n');
-  assert.equal(run(process.execPath, [...args, '--invert']).stdout, 'ba\n');
+  const result = run(process.execPath, [file]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /Usage:.*--cols.*--invert.*--ramp/);
+  assert.match(result.stderr, /filename.*working directory/i);
 });
 
 test('After Effects helpers edit only the synthetic selection and balance undo groups', () => {

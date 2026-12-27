@@ -3,53 +3,29 @@
 
 ## Mockup: the idea as running code
 
-Messages to the owner follow "Voice and plain words".
+For “mock it up” or “just show me”, test one moment, not the whole product. Work alone. No deployment, helpers, comparing versions, judging rounds or background reminders. Aim for 15 minutes, stop by 30 or an earlier agreed deadline. Do not stretch the run to fill time. State any known model or effort mismatch without switching or waiting. Only the key interaction has to work; make clear what is fake. Code quality is not the verdict on a disposable idea.
 
-Only the moment has to work; the rest can be fake, and code quality does not count (nothing is reused). No judge looks; the run ends UNREVIEWED, on its card and in the final message. Aim for 15 minutes, never past 30.
+1. Turn the request into “Does <thing> feel <way>?” This is your test, not a question for the owner. Send one line, for example: “Mockup: does the recipe swipe feel natural? Back in about 15 minutes. Dropped: three versions and five rounds of judging.” Name only extras actually dropped. For production work, invite a separate full build request in plain words.
+2. Use a new approved private folder in the project. Record the brief, the moment, start, cutoff and open requests in `MOCKUP.md`. Skip full-build intake and the production journal: a disposable experiment does not pass its release gates. Never reset an existing run or invent a review.
+3. Build a self-contained `index.html` with inline CSS and JavaScript. Use original or licensed art or clearly marked stand-ins. No installs, login, saving, external requests or sound. Stub unrelated controls, never the central interaction. Try a second look behind a switch only if both take under a minute. Check any calculation the verdict depends on.
+4. Inspect both initial and interactive states. Set `HX` to the installed `toolkit/hundredx` directory. Review the file, scripts, dependencies and action plan first. In separate fresh directories with the same reviewed input, use:
 
-Done when it runs from one command, its screenshots are looked at, `MOCKUP.md` says whether the idea holds, it is committed, and `100x finish` accepted it.
+```sh
+node "$HX/shots.mjs" --plan mockup
+MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" index.html mockup
+# In the second directory, with a reviewed, supported local control sequence:
+MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" index.html mockup --steps steps.json
+```
 
-1. Run `100x config target quick`; if it names another model, say so in one line. Never switch or wait.
-2. Build in an empty folder, `mockups/<slug>/` in a project, or `./<slug>/`. Use `python3 -IB "$HX/run.py" init "<goal>"` in a new approved folder only. Record mockup mode and the 15-minute deadline. Never reset a previous run.
-3. Ask one question: "Does <thing> feel <way>?". Run `100x log --start <slug>-<yyyymmdd-hhmm>` and `100x log start "<question>" "<why this reading>"`. Write a short `.100x/project.md`: the brief word for word, the goal, an `## Asks` ledger of `- [ ]` lines, the moment. Infer; never ask the owner. A night child keeps this clock. Send: "Mockup: does <thing> feel <way>? Back in about 15 minutes." Add "Dropped: <what they asked for>" for any time, versions, judging or helpers.
-4. One `index.html` with inline CSS and JavaScript, no install or build unless the question needs a server or framework (background it, never with `&`); `100x shots index.html` reads it.
-5. Fake the rest: hard-coded data, stub APIs, no login, no saving. Real art for the one moment that matters; no grey boxes. Pick a look from "Named visual looks" in ten seconds.
-6. Look once: `100x shots <file or url> --label mockup --viewports 390x844@3,1440x900@1`, then `--steps` for the key moment, and look at both. Fix what is blank, clipped or broken, once. No second pass or loop judge.
-7. Mark it: `100x run set review '{"status":"unreviewed","note":"mockup mode, no judges by design"}'`.
-8. Write `MOCKUP.md`: the idea, the question, the verdict (`holds`, `unclear`, `does not hold`) with one line of why, the run command, three things to check, what is fake, what to replace before building properly (borrowed art and fonts, with source), and a paragraph the owner can paste after the build name. Licences apply: use your own or reusable art, or a marked placeholder, never another product's logo.
-9. Close: stop servers, commit, close the asks with evidence, fill `run.json` as "Ship" and "Finish and close the run" say, and `100x finish`. No polish passes, must-not-break check or judge. `100x finish` turns back a mockup with polish passes, no `MOCKUP.md`, or no short clock. Verdict: `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as "Needs work") when the idea does not hold. Log it: `100x log done "<verdict>" "<why>" "<screenshot path>" done`.
+   Read `USAGE.md` for the approved Playwright path and step schema. The mockup matrix captures 390×844 at 3× and 1440×900 at 1×. Check both PNGs in each set, their paths and `shots.json`. Exit 2 means overflow; 1 is incomplete. Offline mode is not a sandbox. A click is not a swipe: use an approved host browser for real gestures and unsupported states or mark those unverified. Fix blank, clipped or broken content once, then inspect fresh captures. No polish loop.
+5. Finish `MOCKUP.md` with the question, verdict, one reason, local run instruction (e.g. `open index.html` on macOS), screenshots, three checks, fakes, assets and licences, what must be replaced and a paragraph for a real build. Record the evidence for each request or why it was dropped. Mark **UNREVIEWED** with “mockup mode, no judges by design” and zero polish passes. Stop any server you started. Commit only if authorized, never include private receipts. If blocked by the cutoff, record the blocker and stop rather than pretending success.
+6. Use `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as “Needs work”) when the idea does not hold. Ship here describes the idea; it never authorizes publishing. Record the reason and real screenshot path, for example, only if observed:
 
-Rules: no deploy, or tests beyond "it loads and the key moment works". No subagents, versions, `for N hours` or judging rounds. Add a quick check only when a wrong answer would make the idea a lie (money, scores, dates). Dead buttons are fine unless they block the moment. A mockup that cannot answer in 30 minutes: say what blocked it in `MOCKUP.md` and stop. Mute every browser.
+```sh
+python3 -IB "$HX/receipts.py" decision done 'ship' 'fine' 'Swipe landed in gesture test' 'Prototype only' 'measured. Inspected after/shot-390x844.png and desktop; gesture checked separately' done
+```
 
-Reply: six lines at most, the verdict first; the closing line does not count.
-
-### Details to cover
-
-- Trigger the mode on /100x-mockup or phrases like 'mock it up', 'just show me'.
-- Also report when the thread runs at a lower effort than the target.
-- Frame one question, 'Does <thing> feel <way>?', and use it to decide what to build and what to fake.
-- Skip the stage 0 prompt sections, `100x prompt check` and the 12 line pre-flight.
-- Point the owner to 100x for a full build in the start message.
-- Use `open index.html` as the run command for a single file, with no server.
-- Add a switch for a taste fork only when both sides take under a minute.
-- Use original placeholders when an asset licence is uncertain.
-- Set polishPasses to 0 explicitly in run.json.
-- Know the short clock must be set in the run's first minutes to be accepted.
-- Order the reply as verdict, run command, screenshot path, MOCKUP.md, then the `100x finish` closing line last.
-- Ask no questions in the final reply.
-- Make no sound in the mockup work generally.
-- Trigger on /100x-mockup or owner phrases such as 'mock it up' or 'just show me'.
-- Run 100x config target quick, report a model mismatch in one line, never switch or wait.
-- Skip the stage 0 prompt sections and 100x prompt check.
-- Skip the 12 line pre-flight and send one opening line instead.
-- Tell the owner in the opening line to call 100x for a full build.
-- Use open index.html as the run command for a single file mockup.
-- Never let a licence question stop the mockup; list other borrowed material for replacement and carry on.
-- Record polishPasses as 0 in the run data.
-- Know what makes 100x finish turn a mockup back: polish passes, no MOCKUP.md, no short clock.
-- Order the rest of the reply: run command, screenshot path, MOCKUP.md.
-- End the reply with the closing line printed by 100x finish, not counted in the six.
-- Make no sound in the mockup run.
+Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
 
 
 ## Solo: one model, challenges in files

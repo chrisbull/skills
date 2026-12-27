@@ -1,14 +1,30 @@
 # Start a visual from reviewed JSON
 
-Set `VISUAL` to this trusted physical directory. In a private, approved output folder, use Python 3.10+ and **new** local filenames. `start.py` takes one mode and one UTF-8 JSON object on stdin. It emits editable, passive source on stdout, not a finished page. It accepts no paths, fetches nothing and treats even citations and markup as literal text. On invalid input it exits nonzero with no source. Shell redirection can still create an empty file; `-C` guards against replacing a regular file.
+Set `VISUAL` to this trusted physical directory. In a private, approved output folder, use Python 3.10+ and **new** local filenames. `start.py` takes one mode and one UTF-8 JSON object on stdin. It emits editable passive source on stdout, or writes it to a new local `--source NAME.src.html` after validation. It refuses paths, links and existing destinations, fetches nothing and treats citations and markup as literal text. Check success before rendering. The original examples below cite the toolkit at revision `008a75d`; recheck references against your own version.
 
 ```sh
-(set -C; python3 -IB "$VISUAL/start.py" page < page.json > page.src.html)
+python3 -IB "$VISUAL/start.py" page --source page.src.html < page.json
 # Review the source, then render it, never a URL or another render.
 python3 -IB "$VISUAL/render.py" page.html < page.src.html
 ```
 
 Replace `page` with `compare`, `plan` or `deck` in both the mode and filenames. Keep the JSON for revisions. No template engine or install. JSON and source each have a 1 MiB limit. Use nonempty strings, unique IDs in the [renderer’s token format](USAGE.md), and only the shown fields. Any root can add `register`: `instrument` (default), `paper`, `editorial` or `blueprint`.
+
+## Working examples
+
+Use reviewed examples as demonstrations, not evidence about a project. The first three commands produce passive source. Inspect each source and render as above. The replay is already complete HTML, readable directly without any renderer. `render.py` adds styling, but its PowerPoint text path drops the SVG and caption; `deck.py --figures` refuses raw SVG.
+
+```sh
+python3 -IB "$VISUAL/start.py" compare --source options.src.html < "$VISUAL/examples/compare.json"
+python3 -IB "$VISUAL/start.py" plan --source review.src.html < "$VISUAL/examples/revision.json"
+python3 -IB "$VISUAL/start.py" deck --source slides.src.html < "$VISUAL/examples/slides.json"
+python3 -IB "$VISUAL/render.py" replay.html < "$VISUAL/examples/replay.src.html"
+```
+
+- [Comparison](examples/compare.json): supply optional `figures` keyed by **both** option IDs, using page charts with distinct node IDs. Each observed cell may have a `status` (`ok`, `warn`, `risk`); explain the rating in `impact`. Unknown cells take no rating. Optional `recommendation` needs `reason`, `reverse` (the condition that changes the choice) and a valid `decision.suggested`. Neither the rating nor the recommendation is inferred.
+- [Revision](examples/revision.json): keep the claim ID and update the proposal, evidence and check. Add `revision` with integer `number` (2 or later), `previous` (the old proposal) and `reason`. Only after validating an explicit single choice against that revision’s original question, include its option ID as `revision.answer`. It becomes the next suggestion, not approval. The starter cannot authenticate who answered or check against an older file. Never paste a raw reply into this field. With no clear edit, keep the old proposal and ask rather than writing a revision.
+- [Slides](examples/slides.json): optional `layout` is `standard`, `statement` (centred, no figure), or `split` (figure required, stacks on narrow screens). These layouts affect HTML only. Keep the heading and text meaningful outside the figure.
+- [Replay](examples/replay.src.html): a script-free illustrated transcript with a known guard and an unknown cause. [Timed scene](examples/scene.html) is **separate active code**, not passive input. Review before executing. See [animation timing](ANIMATE.md) for deterministic inspection and export.
 
 ## Page
 

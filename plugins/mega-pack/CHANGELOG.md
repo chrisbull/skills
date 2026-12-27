@@ -1,5 +1,16 @@
 # MegaPack changelog
 
+## 0.24.0 — Local media tools, visual handoffs and build recovery · 2026-12-27
+
+- Return specialist commands, templates, worked inputs and presenter support files on permitted exact reads. Looking up a recipe does not install dependencies or run it.
+- Replace the missing image dependency with local FFmpeg conversion. Prepare reviewed SVG and PNG artwork, capture asynchronous canvas frames and import authorised audio captures offline. Treat missing cue audio as inconclusive.
+- Validate presenter consent, measured timing, saved requests and retry state before resuming paid stages. Preserve the shared media helper when preparing a separate workspace.
+- Add concrete motion, browser and WebGL recipes, client approval forms, usage pricing and delivery checks. Check the actual host, device or station before promising compatibility.
+- Save fresh visual source files, compare two diagrams, record plan revisions and build responsive statement and split slides. Include HTML fallbacks for missing exporters.
+- Recover interrupted builds with open requests, verification counts, review IDs and stage boundaries. Block prompt exports with unresolved mode words, guard fill deadlines, and distinguish overnight reservations from confirmed starts. The plugin does not schedule or launch host jobs.
+- Capture a mockup at phone 3× and desktop 1×. Use native decision records and plain-language requests instead of sending owners to an unavailable launcher.
+- Keep the [workflow trials](benchmarks/README.md) separate from operational tests. Failed historical checks remain visible, including requests for the original tools or behaviour that would require additional permission.
+
 ## 0.23.2 — Countdown and presentation checks · 2026-12-27
 
 - Fix the long-audio example: use the current windowed hook signature, call hooks before the loading check and pass the window offset once.

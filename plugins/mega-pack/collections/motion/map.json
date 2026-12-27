@@ -157,8 +157,8 @@
     "domain": "media",
     "file": "talking.md",
     "heading": "Make a presenter film from a script and photos",
-    "retain": true,
-    "reason": "Condensed the talking-head skill into a runnable pipeline: install, optional extraction and voice clone, plan, dry run, paid generate, recovery and render, with tool needs and fixes for each step."
+    "retain": false,
+    "reason": "Local presenter preparation and dry run, complete workspace file list, explicit consent, measured timing, paid retry protection and verified recovery. Live generation requires separate approval and provider access."
   },
   "talking-head-b-roll": {
     "domain": "media",
