@@ -265,6 +265,8 @@ def main(args):
                     temp.write(data.encode('ascii'))
                     temp.flush()
                     os.fsync(temp.fileno())
+                if args[:2] == ['clock', 'set']:
+                    require(deadline(state['clock']) > time.time(), 'deadline expired during setup')
                 os.replace(temp.name, FILE)
             except BaseException:
                 os.unlink(temp.name)

@@ -123,6 +123,20 @@ class Control(unittest.TestCase):
         self.cli('clock', 'set', 'normal', UNTIL, ok=False)
         self.assertFalse(list(self.project.iterdir()))
 
+    def test_deadline_rechecked_before_replacement_only_when_creating_clock(self):
+        self.cli('config', 'set', 'review.rounds', '3')
+        before = self.state.read_bytes()
+        self.now = f'{END - 0.03},{END - 0.02},{END + 0.01}'
+        self.cli('clock', 'set', 'fill', UNTIL, ok=False)
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertEqual(list(self.project.iterdir()), [self.state])
+        self.now = END - 60
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.now = END + 1
+        self.cli('config', 'set', 'review.rounds', '4')
+        self.assertEqual(self.cli('config', 'get', 'review.rounds'), 4)
+        self.assertTrue(self.cli('clock')['expired'])
+
     def test_fill_budget_before_final_fifth_requires_a_working_version(self):
         self.now = END - 7200
         self.cli('clock', 'set', 'fill', UNTIL)
