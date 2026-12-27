@@ -1,47 +1,155 @@
 // Changed from iart-ai/talking-head-skills@eac1f6b (MIT)
-import { localFile } from '../../local.mjs';
-import { execFileSync } from 'node:child_process';
-import { mkdir, stat } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { saveJSON, probe } from './core.mjs';
+import { spawnSync } from 'node:child_process';
+import { closeSync, constants, fstatSync, lstatSync, mkdirSync, openSync, readSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
-// Local preparation only. Frame selection is a visual review step, not face detection.
-export async function preparePerson({ video, out, frameTimes, audioStart = 0, audioDuration }) {
-  if (!video || !out) throw new Error('Supply --video and --out.');
-  const source = localFile(video), folder = resolve(out);
-  if (!(await stat(source)).isFile()) throw new Error('Video input must be a local file.');
-  const data = JSON.parse(execFileSync('ffprobe', ['-protocol_whitelist', 'file', '-v', 'error', '-show_format', '-show_streams', '-of', 'json', source], { encoding: 'utf8' }));
-  const picture = data.streams.find(s => s.codec_type === 'video' && !s.disposition?.attached_pic);
-  if (!picture) throw new Error('The recording has no video track. Use the photo + voice path for audio-only input.');
-  if (!data.streams.some(s => s.codec_type === 'audio')) throw new Error('The recording has no audio track. Record yourself speaking, or use photos with a separate voice sample.');
-  if (['smpte2084', 'arib-std-b67'].includes(picture.color_transfer) || picture.side_data_list?.some(s => /DOVI/i.test(s.side_data_type))) throw new Error('HDR recording detected. Export an SDR copy first so the reference photos retain correct colors.');
-  const duration = Number(data.format.duration);
-  if (!(duration > 0) || !Number.isFinite(duration)) throw new Error('Cannot measure the recording duration.');
-  if (!Number.isFinite(audioStart) || audioStart < 0 || audioStart >= duration) throw new Error('--audio-start must be inside the recording (seconds).');
-  const length = audioDuration ?? Math.min(60, duration - audioStart);
-  if (!Number.isFinite(length) || length <= 0 || audioStart + length > duration + 0.01) throw new Error('--audio-duration must be positive and fit inside the recording.');
-  const times = frameTimes ?? [0.1, 0.5, 0.9].map(fraction => audioStart + length * fraction);
-  if (!Array.isArray(times) || !times.length || times.length > 9 || times.some(t => !Number.isFinite(t) || t < 0 || t >= duration)) throw new Error('--frame-times must contain 1–9 comma-separated timestamps inside the recording (seconds).');
-  await mkdir(dirname(folder), { recursive: true });
-  try { await mkdir(folder, { mode: 0o700 }); }
-  catch (e) { if (e.code === 'EEXIST') throw new Error('Output folder already exists. Choose a new --out folder; existing files are never overwritten.'); throw e; }
+const MiB = 1024 * 1024, maxPixels = 4096 * 2304, rate = 44100;
+const videoCodecs = ['h264', 'hevc', 'mpeg4', 'mjpeg', 'prores'];
+const audioCodecs = ['aac', 'alac', 'mp3', 'pcm_s16le', 'pcm_s24le', 'pcm_s32le', 'pcm_s16be', 'pcm_s24be', 'pcm_f32le'];
+const codecList = [...videoCodecs, ...audioCodecs].join(',');
+const system = { PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin' };
 
-  const frames = times.map((time, i) => ({ file: `portrait-${String(i + 1).padStart(2, '0')}.jpg`, time }));
-  for (const frame of frames) {
-    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-n', '-ss', String(frame.time), '-protocol_whitelist', 'file', '-i', source, '-map', `0:${picture.index}`, '-frames:v', '1', '-q:v', '2', resolve(folder, frame.file)]);
-    if (!(await stat(resolve(folder, frame.file))).size) throw new Error(`Could not extract frame at ${frame.time}s. Choose another time in a new output folder.`);
+// The reviewed working directory is the boundary. Never normalize away a link or '..'.
+function projectPath(name) {
+  const root = process.cwd();
+  if (typeof name !== 'string' || !name.trim() || /[:\\\x00-\x1f]/.test(name)) throw new Error('Supply local --video and --out paths.');
+  const parts = (name.startsWith(`${root}/`) ? name.slice(root.length + 1) : name.replace(/^\.\//, '')).split('/');
+  if (parts.some(p => !p || p.startsWith('.') || /(^|[ ._-])(env|secrets?|credentials?|passwords?|tokens?|private[-_]?keys?)([ ._-]|$)/i.test(p))) {
+    throw new Error('Use ordinary local project paths, not hidden, sensitive or external paths.');
   }
-  const voice = resolve(folder, 'voice.wav');
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-n', '-ss', String(audioStart), '-protocol_whitelist', 'file', '-i', source, '-t', String(length), '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', voice]);
-  const audio = probe(voice);
-  if (!audio.audio || Math.abs(audio.duration - length) > 0.2) throw new Error('Extracted audio does not cover the requested interval. Inspect the source and select another interval.');
-  const columns = Math.min(3, frames.length), rows = Math.ceil(frames.length / columns);
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-n', '-framerate', '1', '-protocol_whitelist', 'file', '-i', resolve(folder, 'portrait-%02d.jpg'), '-vf', `scale=320:-2,tile=${columns}x${rows}`, '-frames:v', '1', resolve(folder, 'frames.jpg')]);
-  const result = {
-    source, source_duration: duration, frames, images: frames.map(f => f.file), voice_sample: 'voice.wav',
-    audio_start: audioStart, audio_duration: audio.duration, contact_sheet: 'frames.jpg',
-    review: 'Candidate frames only: choose a sharp, unobstructed face with open eyes; listen for clean speech from one speaker before cloning. Paths are relative to this file. No provider calls were made.',
+  let parent = root;
+  for (const part of parts.slice(0, -1)) {
+    parent = join(parent, part);
+    if (!lstatSync(parent, {throwIfNoEntry: false})?.isDirectory()) throw new Error('Use an existing parent directory without links.');
+  }
+  return join(parent, parts.at(-1));
+}
+
+// Each decoder receives only a regular file descriptor or in-memory JPEGs. No input
+// path, inherited FFREPORT, project executables, external tracks or auto-detected playlists.
+function media(tool, input, args, maxBuffer, purpose) {
+  const pipe = Buffer.isBuffer(input);
+  const result = spawnSync(tool, ['-v', 'error', '-max_alloc', String(128 * MiB),
+    ...tool === 'ffmpeg' ? ['-nostdin', '-xerror', '-abort_on', 'empty_output', '-filter_threads', '2'] : [],
+    '-threads', '2', '-max_pixels', String(maxPixels), '-max_streams', '16',
+    '-protocol_whitelist', pipe ? 'pipe' : 'fd',
+    ...pipe ? ['-f', 'mjpeg'] : ['-f', 'mov', '-enable_drefs', '0', '-use_absolute_path', '0', '-codec_whitelist', codecList],
+    ...args], {env: system, stdio: [pipe ? 'pipe' : input, 'pipe', 'pipe'], input: pipe ? input : undefined,
+    timeout: 30000, killSignal: 'SIGKILL', maxBuffer});
+  if (result.error || result.status !== 0 || result.stderr.length || !result.stdout.length) {
+    throw new Error(`Cannot ${purpose}. Check the recording and local ${tool} with fd: support.`);
+  }
+  return result.stdout;
+}
+
+function recording(source) {
+  const file = lstatSync(source, {throwIfNoEntry: false});
+  if (!/\.(mov|mp4)$/i.test(source) || !file?.isFile() || file.nlink !== 1 || file.size < 16 || file.size > 512 * MiB) {
+    throw new Error('Use a regular, unlinked MOV or MP4 recording up to 512 MiB.');
+  }
+  return (tool, args, limit, purpose) => {
+    // Reopen for a fresh seek position, checking the identity before every pass.
+    const fd = openSync(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const current = fstatSync(fd), header = Buffer.alloc(8);
+      if (!current.isFile() || current.nlink !== 1 || current.dev !== file.dev || current.ino !== file.ino ||
+          current.size !== file.size || current.ctimeMs !== file.ctimeMs || readSync(fd, header, 0, 8, 0) !== 8 ||
+          header.toString('latin1', 4) !== 'ftyp') throw new Error('Expected the same reviewed MOV or MP4 recording.');
+      return media(tool, fd, args, limit, purpose);
+    } finally { closeSync(fd); }
   };
-  await saveJSON(resolve(folder, 'person.json'), result);
+}
+
+function inspect(read) {
+  const fields = 'format=duration:stream=index,codec_name,codec_type,width,height,duration,nb_frames,channels,sample_rate,' +
+    'color_transfer,color_space,color_primaries:stream_disposition=attached_pic:stream_side_data=side_data_type';
+  const data = JSON.parse(read('ffprobe', ['-show_entries', fields, '-of', 'json', 'fd:'], 128 * 1024, 'inspect recording'));
+  const picture = data.streams.find(s => s.codec_type === 'video' && !s.disposition?.attached_pic);
+  const sound = data.streams.find(s => s.codec_type === 'audio');
+  if (!picture) throw new Error('The recording has no video track.');
+  if (!sound) throw new Error('The recording has no audio track. Supply a recording with speech.');
+  if (['smpte2084', 'arib-std-b67'].includes(picture.color_transfer) || /^bt2020/.test(picture.color_space) ||
+      picture.color_primaries === 'bt2020' || picture.side_data_list?.some(s => /DOVI|HDR|Mastering display/i.test(s.side_data_type))) {
+    throw new Error('HDR or wide-gamut recording detected. Export an SDR copy first.');
+  }
+  const duration = Number(data.format.duration);
+  const videoEnd = Number(picture.duration ?? duration), audioEnd = Number(sound.duration ?? duration);
+  if (![duration, videoEnd, audioEnd].every(t => t > 0 && t <= 600) || !videoCodecs.includes(picture.codec_name) ||
+      !audioCodecs.includes(sound.codec_name) || ![picture.width, picture.height].every(n => n >= 16 && n <= 4096) ||
+      picture.width * picture.height > maxPixels || Number(picture.nb_frames) > 72000 ||
+      !(sound.channels >= 1 && sound.channels <= 8 && sound.sample_rate >= 8000 && sound.sample_rate <= 192000)) {
+    throw new Error('Unsupported recording. Export a standard SDR clip up to 10 minutes and 4096×2304 pixels.');
+  }
+  return {picture, sound, duration, videoEnd, audioEnd};
+}
+
+const jpegArgs = ['-map_metadata', '-1', '-frames:v', '1', '-threads', '1', '-q:v', '2', '-c:v', 'mjpeg', '-f', 'image2pipe', 'pipe:1'];
+function jpeg(bytes) {
+  if (bytes.length < 100 || bytes.readUInt16BE(0) !== 0xffd8 || bytes.readUInt16BE(bytes.length - 2) !== 0xffd9) {
+    throw new Error('Invalid JPEG frame.');
+  }
+  return bytes;
+}
+
+function contactSheet(images) {
+  // Decode the actual exported JPEGs, not a second selection of source frames.
+  const cols = Math.min(images.length, 3), rows = Math.ceil(images.length / cols);
+  const filter = `scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2,tile=${cols}x${rows}`;
+  const sheet = jpeg(media('ffmpeg', Buffer.concat(images), ['-i', 'pipe:0', '-vf', filter, ...jpegArgs], 4 * MiB, 'tile frames'));
+  const info = JSON.parse(media('ffprobe', sheet, ['-count_frames', '-show_entries', 'stream=width,height,nb_read_frames',
+    '-of', 'json', 'pipe:0'], 16384, 'verify contact sheet')).streams[0];
+  if (info?.width !== cols * 320 || info.height !== rows * 320 || Number(info.nb_read_frames) !== 1) throw new Error('Invalid contact sheet.');
+  return sheet;
+}
+
+function voiceSample(read, track, start, length) {
+  const pcm = read('ffmpeg', ['-ss', String(start), '-i', 'fd:', '-t', String(length), '-map', `0:${track}`, '-ac', '1',
+    '-ar', String(rate), '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1'], 6 * MiB, 'extract audio');
+  const duration = pcm.length / (2 * rate);
+  if (pcm.length % 2 || Math.abs(duration - length) > Math.min(0.03, length * 0.03)) throw new Error('Incomplete audio interval.');
+  // A non-seekable WAV muxer cannot finalize the sizes. Write them from the actual PCM count.
+  const header = Buffer.alloc(44);
+  header.write('RIFF'); header.writeUInt32LE(36 + pcm.length, 4); header.write('WAVEfmt ', 8);
+  header.writeUInt32LE(16, 16); header.writeUInt16LE(1, 20); header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24); header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32); header.writeUInt16LE(16, 34); header.write('data', 36); header.writeUInt32LE(pcm.length, 40);
+  return {bytes: Buffer.concat([header, pcm]), duration};
+}
+
+export async function preparePerson({ consent, video, out, frameTimes, audioStart = 0, audioDuration }) {
+  if (consent !== true) throw new Error('Confirm permission to prepare this presenter’s picture and voice locally with --consent.');
+  const source = projectPath(video), folder = projectPath(out);
+  if (lstatSync(folder, {throwIfNoEntry: false})) throw new Error('Output folder already exists. Choose a fresh --out folder.');
+  const read = recording(source);
+  const {picture, sound, duration, videoEnd, audioEnd} = inspect(read);
+  const end = Math.min(duration, audioEnd);
+  if (!Number.isFinite(audioStart) || audioStart < 0 || audioStart >= end) throw new Error('--audio-start must be inside the recording (seconds).');
+  const length = audioDuration ?? Math.min(60, end - audioStart);
+  if (!Number.isFinite(length) || length <= 0 || length > 60 || audioStart + length > end + 0.000001) {
+    throw new Error('--audio-duration must be positive, at most 60 seconds and fit the audio track.');
+  }
+  const times = frameTimes ?? [0.1, 0.5, 0.9].map(fraction => audioStart + length * fraction);
+  if (!Array.isArray(times) || !times.length || times.length > 9 || times.some(t => !Number.isFinite(t) || t < 0 || t >= Math.min(duration, videoEnd))) {
+    throw new Error('--frame-times must contain 1–9 comma-separated timestamps inside the video track (seconds).');
+  }
+  const frames = times.map((time, i) => ({file: `portrait-${String(i + 1).padStart(2, '0')}.jpg`, time}));
+  const images = frames.map(({time}) => jpeg(read('ffmpeg', ['-ss', String(time), '-i', 'fd:', '-map', `0:${picture.index}`,
+    ...jpegArgs], 16 * MiB, 'extract frame')));
+  const audio = voiceSample(read, sound.index, audioStart, length);
+  const sheet = contactSheet(images);
+  const result = {
+    source: relative(process.cwd(), source), source_duration: duration, frames, images: frames.map(f => f.file),
+    voice_sample: 'voice.wav', audio_start: audioStart, audio_duration: audio.duration, contact_sheet: 'frames.jpg',
+    review: 'Local candidates only. Discard blinking or blurred frames; listen to voice.wav for clean speech from one speaker. No uploads or provider calls.',
+  };
+
+  // Publish only validated bytes. Exclusive mkdir reserves the whole set; the manifest is last.
+  if (projectPath(out) !== folder) throw new Error('Output path changed.');
+  mkdirSync(folder, {mode: 0o700});
+  const save = (name, bytes) => writeFileSync(join(folder, name), bytes, {flag: 'wx', mode: 0o600});
+  frames.forEach(({file}, i) => save(file, images[i]));
+  save(result.voice_sample, audio.bytes);
+  save(result.contact_sheet, sheet);
+  save('person.json', `${JSON.stringify(result, null, 2)}\n`);
   return result;
 }
