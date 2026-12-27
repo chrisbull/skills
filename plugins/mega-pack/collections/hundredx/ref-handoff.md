@@ -3,6 +3,8 @@
 
 ## Handoff at a stage boundary
 
+A handoff starts with exactly the Stage, Next and Open risks lines from STATE.md, verbatim and in order. Put commentary after them. A tick finding a pending handoff must disarm its own scheduled job and stop; it must not restart the old run or create a duplicate.
+
 Hand off only at a stage boundary: tree clean, tag and log row written, `STATE.md` true. A new session then starts cheaply from the folder alone. Done when the run carries on, or a pending handoff has stopped the thread and a fresh session has resumed it with `100x-continue`.
 
 ### What a handoff can do
@@ -22,14 +24,14 @@ In most apps the thread cannot see its own usage. Before using `context.handoffA
 
 ### The owner asks for a handoff
 
-On "hand off", "fresh session" or "context is full", run `100x handoff request --note "<why>"`. Before `100x init`, run it after the last init command (`100x init --fresh` archives an earlier request). Do not stop mid-step; the next check says HANDOFF with the owner's reason. `100x handoff request --cancel` removes it.
+On "hand off", "fresh session" or "context is full", run `100x handoff request --note "<why>"`. For a new local run, initialize once, then record the owner request in the local journal. Never reset a previous journal. Do not stop mid-step; the next check says HANDOFF with the owner's reason. `100x handoff request --cancel` removes it.
 
 ### Check at every boundary
 
 A boundary is a stage end (`100x/core` through `100x/finish`), a closed judge round after `100x triage` passes, an answered polish pass, or an answered logged fill round. First finish the stage-end work: checks, commit, tag, log row, `STATE.md` true. Then run `100x handoff check`.
 
 - `NO HANDOFF`: carry on.
-- `HANDOFF`: write the note, run `100x handoff done`, disarm the watchdog, send one short message, and end the turn. Start nothing else.
+- `HANDOFF`: write the note, run `100x handoff done`, disarm the watchdog, send one short message, and end the turn. Start no next stage, judge or dev server. A dirty tree blocks `100x handoff done` in the original procedure. The local journal only records the note: inspect the working tree yourself and report any unresolved changes, never discard them.
 
 ### Write the note
 

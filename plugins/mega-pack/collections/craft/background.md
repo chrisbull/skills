@@ -3,6 +3,8 @@
 
 ## Put a slow, seamless motion layer behind readable text
 
+Where a CSS gradient suffices, deliver the CSS-only version first, without script. Separate any optional visibility adapter. Pause in hidden tabs and offscreen; explain when the host must supply that state rather than promising that CSS alone detects visibility. For a shader, freeze `uTime` at the requested time in seconds, derive the phase inside the shader and test both ends of a full period.
+
 Use this for an ambient animated background behind a hero, a section, a login page or an empty state. The text must stay readable. Deliver one background layer, with a sample of foreground text on top to check contrast. A motion background ships as one `.html` file that opens directly in a browser, with its markup, background and any Three.js or canvas code inline.
 
 **Pick the cheapest technique that gives the look**
@@ -87,7 +89,7 @@ const pts = Array.from({ length: COUNT }, () => ({
 **Verify frames**
 
 1. Open the file frozen at the start, the middle and the end of one period: `bg.html?t=0`, `?t=<period/2>` and `?t=<period>`.
-2. Screenshot each frozen frame with a headless browser: `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/bg.html?t=12" frame-mid.png`. If the upstream `scripts/` folder is present, `seek-shot.sh` does this for each moment and `contact-sheet.sh` tiles the frames. The upstream `background-recipes.md` holds fuller drop-in versions, including a multi-blob mesh and a grid-hashed constellation with mouse repulsion.
+2. Screenshot each frozen frame with a headless browser: `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/bg.html?t=12" frame-mid.png`. If the upstream `scripts/` folder is present, `seek-shot.sh` does this for each moment and `contact-sheet.sh` tiles the frames. The upstream `background-recipes.md` holds fuller drop-in versions, including a multi-blob mesh and a grid-hashed constellation with mouse repulsion.
 3. Check that the text stays readable in every frame, that gradients show no banding, that the t = 0 and t = period seam is invisible, and that the console shows no errors, including WebGL.
 
 **Before you finish**

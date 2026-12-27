@@ -3,6 +3,8 @@
 
 ## Choose a drawing technique and set its parameters
 
+Naming the technique in the delivery note is required. Distinguish documented use from your own tests: the source reports full films for ink and illustration, one full film for flat plus blueprint, and stills only for the remaining techniques. This history is not proof of a new export.
+
 Choose one technique per film, or per scene where the look changes, and set its parameters before you draw. Say which technique you used in the delivery note.
 
 ### Use the motion blocks

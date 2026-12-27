@@ -3,6 +3,8 @@
 
 ## Self-check and deliver a canvas film
 
+Do at least two rounds. In each round do both the technical pass and the director pass, fix the findings and regenerate the evidence. Two passes done only once are not two rounds.
+
 Run every check below before you call the film finished. Two review passes are required: the storyboard pass, then a director pass.
 
 ### Run the scripts

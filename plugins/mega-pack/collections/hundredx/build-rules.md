@@ -3,6 +3,8 @@
 
 ## Unsure asks, stage order and always checks
 
+With no brief and no active run, ask for the brief in one line and stop, as in step 1 of both grind and overnight. With two viable aesthetic choices, pick the better one and name the rejected alternative in the report. Do not implement both unless variants were requested.
+
 ### Asks
 
 - With no brief and no run to continue, reply with one line asking for the brief. `grind.md` step 1 and `overnight.md` step 1 hold the same rule.

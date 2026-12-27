@@ -38,6 +38,8 @@ Done when the app starts from its own command, every ask has evidence, the quick
 
 ## Stage 3: depth
 
+Run the cut test as an actual comparison: turn off the proposed addition, restart the app and rerun the quick screenshots plus the core flow. Preserve the before and after evidence. If the product stops working, the addition belongs in the core, not optional depth.
+
 Done when the top predicted asks are built behind seams, each with a cut hint in `run.json`, and tagged `100x/depth`.
 
 Build only when `depth.max` is above 0 (grind and overnight runs), and it caps the features built. Skip when `depth.predictedFollowups` is false. At 0, build nothing: predict (step 1), push the likely asks (step 4), go on to polish.

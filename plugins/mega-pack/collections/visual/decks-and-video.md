@@ -3,11 +3,13 @@
 
 ## Make a slide deck from a source
 
+Budget before markup. For a typical seven-section narrative start with 23 slides: one opening, three per section and one conclusion. Map the actual decisions, combining related items only if each remains readable. Aim for 18–25 here. The ten-box ceiling is per slide, not per panel. For twelve nodes split at a meaningful boundary across slides, or group related nodes into at most ten labelled units and preserve the details outside the drawing.
+
 A slide deck turns a source into scenes with one claim each. The picture changes as the reader moves on.
 
-**The package.** The video renderer (`visual-explainer-video`) and the PPTX exporter (`visual-explainer-pptx`) come from the visual-explainer package. If it is not installed, deliver the HTML deck, do not claim an MP4 or PPTX was made, and name the missing command. Tell the user to install visual-explainer.
+**Tools.** Follow `toolkit/visual/USAGE.md`. The bundled `render.py` converts a supported source to offline HTML and editable text-only PPTX. The optional `movie.py` assembles reviewed stills. The original package is not needed.
 
-Load and run the visual-explainer skill to build a slide deck from the user's source (`$@`). Follow `references/slides.md` for the slide design rules. Output the deck as one self-contained HTML page. Before delivery, check that each slide fits, that all source items are covered, and that the delivery check passes. When `--pptx` is requested, follow the PPTX section of `slides.md`.
+Build from the supplied source. Follow the rules below. Produce one self-contained HTML page. Before delivery check that each slide fits, all source items are covered and delivery checks pass. Unless already constrained by the design, alternate left-aligned content with centred statements; never centre consecutive slides. Use the PPTX section only on request.
 
 **Narrative.**
 
@@ -38,13 +40,15 @@ Load and run the visual-explainer skill to build a slide deck from the user's so
 
 **Delivery check.** `overflow: hidden` clips silently. With `prefers-reduced-motion: reduce` on, load the deck at its target size and again at about 1280 × 600. The template outlines failing slides (red for overflow, amber for autoFit) and logs "Slide delivery check failed". Split or cut until it logs "passed".
 
-**PPTX (only when asked; if `--pptx` is in the arguments, strip that flag before you read the source).** Build the HTML first, then export. Tell the user the HTML stays the source: the PPTX has no animation, navigation, custom fonts, live diagrams or JavaScript. The exporter reads each `section.slide`'s headings, subtitles, lists, paragraphs, tables and `pre`, and drops SVG, figures and captions. Give each figure slide its claim in a `<p class="slide__body">`. If the exporter is missing, deliver the HTML deck and say so.
+**PPTX (only when asked; if `--pptx` is in the arguments, strip that flag before you read the source).** Build the HTML first, then export. Tell the user the HTML stays the source: the PPTX has no animation, navigation, custom fonts, live diagrams or JavaScript. The exporter reads each `section.slide`'s headings, subtitles, lists, paragraphs, tables and `pre`, and drops SVG, figures and captions. Give each figure slide its claim in a `<p class="slide__body">`. If the exporter is missing, give the actual HTML file or its complete source first; name the missing exporter and report no PPTX. Don’t say a file is attached unless it is. If the deck itself is unavailable, say exactly what source is needed instead of inventing a replacement.
 
 ## Make a narrated video from a source
 
-The renderer (`visual-explainer-video`) comes from the visual-explainer package. If it is missing, claim no MP4; name the missing command and say to install visual-explainer.
+Distinguish the page clock from media playback. Embedded audio, video and late network arrivals do not follow a virtual frame clock; pre-render or exclude them. For a missing renderer return the existing HTML file itself, or its complete source in chat, not instructions to save a future deck. Name the missing tool and report no MP4. Never start a paid request because an environment variable exists.
 
-Make an MP4 only when the user asks, or for a walkthrough of a live web app. The source is a video deck whose scenes carry their narration. The renderer plays it on a virtual clock and saves every frame.
+Choose an export path based on the source, not the file extension. A normal offline `render.py` deck has no executable motion. For a static sequence use `toolkit/visual/movie.py` with approved PNGs and optional WAV clips. For an animated film use the separate `toolkit/visual/animate.mjs` path below. Do not replace requested animation with stills. If a specific exporter such as `visual-explainer-video` is missing, name it and explain what is compatible. Do not install it. If no compatible render ran, return the actual deck, not a placeholder link; if it wasn’t provided, request the file.
+
+Make an MP4 only on request. Keep the source HTML, the script and the time of each cut. When the requested encoder is unavailable but the HTML already exists, hand over that unchanged file by its verified local path or actual attachment now. Include a working playback instruction. Do not withhold it until the movie works or invent a file you cannot access. Write every line first, one spoken sentence and a corresponding visible claim per beat, from hook through conclusion. Use only approved recordings. Build the visual timeline from the actual audio lengths, never by guessing a provider’s voice speed.
 
 **Script.**
 
@@ -52,52 +56,38 @@ Make an MP4 only when the user asks, or for a walkthrough of a live web app. The
 - Sentence N starting is beat N, so the picture changes on every sentence.
 - Write for the ear: spell out numbers and symbols; no abbreviations with periods, since sentences split at `.`, `!` and `?`. Every number comes from the source.
 
-**Contract.**
+**Animated page contract.** Follow `toolkit/visual/ANIMATE.md`. Reviewed self-contained local HTML only, all assets inline. No uploads, live network, user browser profile or external script. The page executes JavaScript; offline is not a security boundary.
 
-- The renderer opens the deck at 1280 × 720 and records 1920 × 1080; it sets attributes and fires events, and the deck's CSS and JavaScript draw everything.
-- The body is 1280 × 720 with `overflow: hidden`. Each `section[data-say]` is hidden until shown. The renderer sets `data-beat="0"`, then `"0 1"`, `"0 1 2"` as sentences start, and `data-was` on the leaving scene. Reveal sentence two with `[data-beat~="2"]`.
-- Listen for `ve:beat` (its detail holds the scene and beat) and `ve:leave` (both bubble) to start or stop loops.
-- Timing: 0.5 s before the first sentence, 0.3 s between sentences, 0.9 s after the last, plus `data-hold`. A silent sentence lasts its caption's reading time (2.5 words per second, at least 1.5 s). An empty `data-say` lasts 3 s.
-- CSS animations, timers, `requestAnimationFrame`, canvas, SVG and three.js run on the renderer's clock. `<video>`, `<audio>` and late-loaded content do not. Load fonts with a `<link>` in the head. The leaving scene fades out via `data-was` (z-index, 0.5 s). Each sentence is a `p.ve-caption`.
+- Target 1280 × 720 by default. Lay out at the actual capture size. Expose `window.seek(seconds)` and optionally a `window.ready` promise. The exporter waits for the page, seeks at frame / 30 and captures the rendered pixels. Derive every element’s visibility and position from that time even after a backwards seek. Avoid real-time timers, autonomous animations and embedded media playback.
+- Define start times for each scene and sentence. Allow 0.5 s before the first sentence, 0.3 s between sentences and 0.9 s after the last. For silent captions allow 2.5 words per second, minimum 1.5 s. Hold an empty scene for 3 s. Show only the current scene and any outgoing crossfade. Render captions with the picture.
+- For each seek, find the last start time ≤ the supplied seconds. Recompute the scene and beat number, then set `data-beat` and any outgoing `data-was` in the page itself. For cumulative reveals, set `scene.dataset.beat` to the space-separated active tokens (e.g. `1 2` on sentence two), so `[data-beat~="2"] .diagram` reveals the diagram and continues to match at `1 2 3`. Clear outgoing attributes when no longer in the crossfade, including on reverse seeks. Assign `outgoing.dataset.was` from the previous scene’s final tokens only while fading. An existing deck relying on `ve:beat` or `ve:leave` must be adapted; the exporter does not emit those events. Rebuild transitions from elapsed time, not past events.
 
 **Look.**
 
 - One register, one accent, hand-drawn SVG, one colour scheme. No frame is ever still: add slow ambient motion (drifting light, a slow grid pan or faint grain).
 - For a phone held sideways: body text 24 px or more; labels 15 px or more; headings 48–88 px; diagram nodes 22; edge labels 17; strokes 2 (hot path 3.5). Keep text 64 px from the sides, 48 px from the top, and leave the bottom 112 px for captions.
 - Each beat changes one thing and settles within about 1.5 s; draw paths in with `pathLength` and `stroke-dashoffset`, count numbers up, and keep one focal point per beat. Keep diagrams under eight visible boxes.
-- A replay works as a scene. Copy the stepper CSS block the reference names from the kit CSS, and put the SVG in `.ve-steps`. On `ve:beat`, give `.on` to each `[data-s]` part whose first step is at or below the beat, and `.now` when the beat is above 0 and its step list holds it.
+- For a stepped SVG replay, set the active part from the beat index and completed parts from earlier indices on each seek. Define these styles inline. Do not rely on an external kit.
 
 **Check and render.**
 
-1. Run `visual-explainer-video deck.html --stills`. It writes one played PNG per scene. Read every one, fix clipped, crowded or empty scenes, and rerun.
-2. Voice: with a speech API key set, make one clip per line (below). With no key, the video is silent with burned-in captions. Never print a key.
-3. Render with `visual-explainer-video deck.html [out.mp4] [--voice clips/] [--captions]`.
-4. Report the MP4 path, its length, and whether it has voice or is silent.
+1. Capture each scene at its target size after fonts settle. Read every still. Fix clipped, crowded, empty or misleading frames and repeat. For motion, also seek between holds and across cuts.
+2. Burn captions into the reviewed frames. Use only approved local voice clips; otherwise keep the export silent. A saved key does not authorize uploads, cloning, generation or charges.
+3. For stills, run `python3 -IB "$VISUAL/movie.py" story.mp4 < scenes.json` with the approved scene order, frame counts and optional voice clips. For an approved active page, a three-second silent example is `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" scene.html film.mp4 --frames 90 --playwright "$PLAYWRIGHT"`. Set `PLAYWRIGHT` to the absolute trusted local package directory. Add `--audio voice.wav` for the approved mix only after verifying its length fits. Set the frame count from the script and mix at 30 fps. Check the frame, audio and runtime limits in `ANIMATE.md` before starting; split overlong work into timed segments with a separately verified join, or report the limit. Inspect the first and last scene, every transition, voice alignment and duration.
+4. Deliver the HTML beside a verified MP4 in the authorized output directory. Report its path, length and voice status. Do not claim a file or check that did not succeed.
 
-Write `<name>.html` in the output folder (Pi's prepare output, or `~/.agents/diagrams/`) and keep the MP4 beside it. The renderer needs ffmpeg, playwright-core and Google Chrome (or `npx playwright-core install chromium-headless-shell`). If the command is not on the PATH, run `npx -y -p visual-explainer -p playwright-core visual-explainer-video` with the same arguments, or in a repo checkout `npm install` and `node render.mjs`.
-
-**Voice clips.** `--lines` prints `id<TAB>text` for each sentence. Save each clip as `<clips>/<id>.mp3` (or `.wav`, `.m4a`, `.ogg`, `.flac`, `.aiff`). The id hashes the text, so only changed lines need new clips. Use the chosen provider, else the first with a key set:
-
-- ElevenLabs (`ELEVENLABS_API_KEY`): POST to the text-to-speech endpoint, `xi-api-key` header, `{"text", "model_id": "eleven_multilingual_v2"}`. Reply is MP3.
-- Seed Audio via fal (`FAL_KEY`): POST to `https://fal.run/bytedance/seed-audio-1.0`, `Authorization: Key` header, `{"prompt", "voice": "stokie_en"}`. Download the file at `.audio.url`.
-- OpenAI (`OPENAI_API_KEY`): bearer auth, model `gpt-4o-mini-tts`, voice `coral`, an `input` field. Reply is MP3.
-- xAI (`XAI_API_KEY`): bearer auth, `{"text", "voice_id": "eve", "language": "en"}`. Reply is MP3.
-
-Skip clips that exist. Write each to `<id>.tmp` and rename it only on success (`curl --fail … && mv`), so an error body never becomes a clip. Never print a key.
+**Voice clips.** Maintain a list of stable line IDs and text so only changed lines need new recordings. For a separately approved recording workflow make one clip per line. Reuse an existing clip only if its line and settings still match. Write new recordings to private temporary files, validate each result and rename only on success, without replacing approved originals. Check words and duration against the script. Match each approved local clip to its line and preserve the original files. For the still assembler use mono 16-bit PCM WAV, one sample rate throughout, and extend short scenes rather than cutting speech.
 
 **Live web app walkthrough.** Record the real app with a Playwright script, not the renderer.
 
-1. Do the task once, note the start URL and a locator per control. For a logged-in app, the user makes a storage state with `npx playwright-core codegen --save-storage=auth.json <url>`. Never ask for credentials.
+1. Use a trusted local runner and an approved session. Do not extract a profile, export authentication files or request credentials. Rehearse the authorized actions in a disposable environment, noting the start URL and a locator per control. Mask private data.
 2. One action and one sentence per step, with a title step first and a closing step.
 3. Record at 1280 × 720 with `recordVideo` and an `addInitScript` cursor. Move with `page.mouse.move(x, y, { steps: 25 })` before each click. After each action, wait for the step's clip plus about 0.8 s, and note each step's start.
-4. With ffmpeg, place each clip at its start (`adelay`, then `amix`), mux, and trim the blank lead-in. Without a voice key, show each sentence as an on-page caption.
+4. With ffmpeg, place each clip at its start (`adelay`, then `amix`), mux, and trim the blank lead-in. Without approved clips, show each sentence as an on-page caption.
 
 **Done when:** every scene is read in its stills; the MP4 path, length and voice status are reported, or the missing command is named; no key is printed.
 
 ### Details to cover
 
-- Load the visual-explainer skill before starting.
-- Follow the detailed video reference (./references/video.md) for the workflow.
-- Gather the facts from the source first, before writing the video.
-- Load the visual-explainer skill and follow its video reference (./references/video.md) as the governing procedure.
-
+- Start from verified source facts. Preserve grounding, sequence, intent and timing when adapting to a local renderer.
+- If live checks or export were unavailable, return the HTML and script and specify exactly what was not run.

@@ -12,7 +12,7 @@ No original skill, npm, browser, network or MCP service is needed. The renderer 
 
 ## Source contract
 
-Use explicitly closed tags, unique IDs, short labels, fragment links and a title. Limit: 1 MiB. For a deck use one `section.slide` per scene.
+Flows switch to a labelled list of connections when the drawing cannot fit. Check both views, especially long labels. Use explicitly closed tags, unique IDs, short labels, fragment links and a title. Limit: 1 MiB. For a deck use one `section.slide` per scene.
 
 ```html
 <!DOCTYPE html><html lang="en" data-register="paper">
@@ -50,3 +50,17 @@ python3 -IB "$VISUAL/render.py" reply 'ttl=60' < page.src.html
 ```
 
 The read-only `reply` action prints JSON; unanswered single choices are `null`, multi choices are arrays. Unknown or repeated answers fail. No code, default, guess or unconfirmed change counts as permission.
+
+## MP4 from an animated page
+
+Use the separate [animate.mjs guide](ANIMATE.md) for reviewed self-contained HTML that implements `window.seek(seconds)`. This executes page code. It requires an explicit trust flag, an approved absolute Playwright package directory, local Chrome or Chromium, FFmpeg and ffprobe. Use 2–3,600 frames at 30 fps and optionally a local authorized PCM WAV that fits. Never pass active HTML through the script-free deck path or claim a still sequence records browser animation.
+
+## MP4 from reviewed stills
+
+Use Python 3.10+ and trusted local `ffmpeg` (libx264 and AAC) and `ffprobe`. This optional assembler makes a slide video, **not** a recording of animation. Export a flattened, opaque RGB8 PNG of each settled slide at the same even dimensions (maximum 3840 per edge). Include readable captions in the stills. Inspect each PNG before encoding. Use only local files you have permission to include, in a private working directory.
+
+```sh
+printf '%s\n' '[["opening.png",90],["detail.png",150,"detail.wav"]]' | python3 -IB "$VISUAL/movie.py" story.mp4
+```
+
+Each row is `[filename, frames, optional local voice clip]` at 30 fps. With no clips the MP4 is silent. Otherwise short or omitted voice clips are padded with silence. Supply mono 16-bit PCM WAV files at one common rate (8, 16, 24, 44.1 or 48 kHz); a long clip blocks the render instead of being cut. Inputs must be local filenames, not links or paths. Limit 60 slides, 1,800 frames each, 9,000 total. PNG limit 16 MiB each and 256 MiB combined. The output must not exist. Verify the reported frame count, then check actual playback, transitions and audible speech; an audio stream does not prove the clip is correct.

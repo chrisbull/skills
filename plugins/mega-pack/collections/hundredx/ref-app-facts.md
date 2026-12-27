@@ -3,6 +3,8 @@
 
 ## Agent app and model facts
 
+For a Cursor helper, the SDK result itself is the record. Never apply the separate `100x review-verify` protocol to it. Preserve the result status and mark missing or incomplete evidence as unverified.
+
 100x is skill folders plus one command line tool, so any app that loads `SKILL.md` folders and runs shell commands can use it. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows, and never carry ids between apps.
 
 ### Calling a skill
@@ -23,7 +25,7 @@
 
 The modes are called the same way: `/100x-status` in Cursor, Claude Code, Grok, Gemini CLI, GitHub Copilot and Devin Desktop and CLI, `$100x-status` in Codex, `/skill:100x-status` in Pi, and `@100x-status` in opencode.
 
-`100x install --also claude,codex,grok,opencode,pi,cursor` links the skills into the extra folders, and `--also-dir <folder>` into any other folder an app reads, such as the Antigravity CLI's `~/.gemini/config/skills`. `--also all` takes every app whose folder is on this machine. A skill folder an app does not read is harmless. Many apps read `~/.agents/skills`, which every install writes, so their own folder is for an install that skips it; with both folders linked, Pi lists each skill twice.
+Use only the host’s supported plugin installation. Do not create extra links; duplicate discovery paths can list a skill twice.
 
 ### Where the models come from
 

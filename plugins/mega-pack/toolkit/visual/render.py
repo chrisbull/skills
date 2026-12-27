@@ -29,7 +29,14 @@ CSS = '''
 body{color:var(--ink);background:var(--paper);font:1.125rem/1.55 var(--face,system-ui,sans-serif);margin:0 auto;max-width:64rem;padding:clamp(1rem,5vw,4rem);overflow-wrap:anywhere}
 h1,h2,h3{line-height:1.2;font-family:inherit;text-wrap:balance}p,li{max-width:65ch}a,.fig-n,.eyebrow{color:var(--accent)}
 figure{margin:2rem 0}figcaption{padding:.5rem 0}pre,.frame,.ve-table{overflow:auto}table{border-collapse:collapse}td,th{border-bottom:1px solid;padding:.4rem .7rem}
-.ve-svg{width:100%;display:block}svg text{fill:var(--ink);font:16px system-ui;text-anchor:middle}.ve-el,text.sub{font-size:13px}
+.frame{container-type:inline-size}.flow-compact{display:none;margin:0;padding:0;list-style:none}
+.flow-compact li{border-left:3px solid var(--accent);padding:.45rem .75rem;margin:.5rem 0;background:var(--paper)}
+@container (width < 200px){.frame>.ve-svg{display:none}.frame>.flow-compact{display:block}}
+@container (width < 470px){.flow-2>.ve-svg{display:none}.flow-2>.flow-compact{display:block}}
+@container (width < 740px){.flow-3>.ve-svg{display:none}.flow-3>.flow-compact{display:block}}
+@container (width < 1010px){.flow-4>.ve-svg{display:none}.flow-4>.flow-compact{display:block}}
+.flow-wide>.ve-svg{display:none}.flow-wide>.flow-compact{display:block}
+.ve-svg{width:100%;display:block;margin-inline:auto}svg text{fill:var(--ink);font:16px system-ui;text-anchor:middle}.ve-el,text.sub{font-size:13px}
 .sh{stroke:var(--ink);fill:var(--paper);stroke-width:1.5}.ve-e{fill:none;stroke:var(--ink);stroke-width:2}.is-key .sh,.is-hot{stroke:var(--accent);stroke-width:3}.is-async{stroke-dasharray:6 5}
 .bar{display:grid;gap:.75rem;grid-template-columns:1fr 2fr 1fr;align-items:center}.bar meter{width:100%}.slide{min-height:85vh;break-after:page}.slide:last-child{break-after:auto}
 .walk,fieldset{margin:1rem 0;border:1px solid var(--accent);border-radius:.4rem;padding:1rem;min-width:0}
@@ -37,6 +44,8 @@ figure{margin:2rem 0}figcaption{padding:.5rem 0}pre,.frame,.ve-table{overflow:au
 @supports selector(:has(*)){@media screen{.walk article:not(:first-child):not(:target),.walk:has(:target) article:first-child:not(:target){display:none}}}
 fieldset label{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.65rem;cursor:pointer}fieldset code{user-select:all;color:var(--accent)}
 input{width:1.2rem;height:1.2rem;accent-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body>svg[width="0"][height="0"]{position:absolute}
+@media screen and (max-height:480px) and (orientation:landscape){body{padding-block:.5rem}.slide h1{margin-block:.3em;font-size:1.6rem}.slide p,.slide figure{margin-block:.65rem}}
 @media print{.slide{min-height:auto}figure,pre{break-inside:avoid}}
 '''
 
@@ -170,9 +179,11 @@ def flow(node):
                 for child in node), 'expected labelled flow with at most 128 edges and short labels')
     width = max(x for x, y in positions.values()) + 100
     height = max(y for x, y in positions.values()) + 55
-    frame = ET.Element('div', {'class': 'frame'})
+    # Use a readable text view rather than shrinking labels or cropping the far node.
+    tier = next((str(i) for i, limit in enumerate((200, 470, 740, 1010), 1) if width <= limit), 'wide')
+    frame = ET.Element('div', {'class': 'frame flow-' + tier})
     svg = ET.SubElement(frame, 'svg', {'class': 've-svg', 'role': 'img', 'aria-label': node.get('label'),
-                                      'viewBox': f'0 0 {width:g} {height:g}', 'style': f'min-width:{width:g}px'})
+                                      'viewBox': f'0 0 {width:g} {height:g}', 'style': f'min-width:{width:g}px;max-width:{width * 1.4:g}px'})
     for edge in node.findall('ve-edge'):
         a, b = edge.get('from'), edge.get('to')
         require(a in positions and b in positions and a != b, 'invalid edge endpoints')
@@ -194,6 +205,18 @@ def flow(node):
         ET.SubElement(group, 'text', {'x': str(x), 'y': str(y - 1 if box.get('sub') else y + 5)}).text = label(box)
         if box.get('sub'):
             ET.SubElement(group, 'text', {'class': 'sub', 'x': str(x), 'y': str(y + 19)}).text = box.get('sub')
+    compact = ET.SubElement(frame, 'ul', {'class': 'flow-compact', 'aria-label': node.get('label')})
+    labels = {box.get('id'): label(box) + (' (' + box.get('sub') + ')' if box.get('sub') else '')
+              for box in node.findall('ve-node')}
+    connected = set()
+    for edge in node.findall('ve-edge'):
+        a, b = edge.get('from'), edge.get('to')
+        connected.update((a, b))
+        caption = ': ' + edge.get('label') if edge.get('label') else ''
+        ET.SubElement(compact, 'li').text = f'{labels[a]} → {labels[b]}{caption}'
+    for box in node.findall('ve-node'):
+        if box.get('id') not in connected:
+            ET.SubElement(compact, 'li').text = ': '.join(filter(None, (label(box), box.get('sub'))))
     if 'start' in node.attrib:
         container = ET.Element('div')
         container.extend([frame, walk(node)])

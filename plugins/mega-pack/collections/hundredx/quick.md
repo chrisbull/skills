@@ -10,7 +10,7 @@ Only the moment has to work; the rest can be fake, and code quality does not cou
 Done when it runs from one command, its screenshots are looked at, `MOCKUP.md` says whether the idea holds, it is committed, and `100x finish` accepted it.
 
 1. Run `100x config target quick`; if it names another model, say so in one line. Never switch or wait.
-2. Build in an empty folder, `mockups/<slug>/` in a project, or `./<slug>/`. Run `100x init` (`--fresh` if one is there), `100x clock set +15m` and `100x run set mode mockup`.
+2. Build in an empty folder, `mockups/<slug>/` in a project, or `./<slug>/`. Use `python3 -IB "$HX/run.py" init "<goal>"` in a new approved folder only. Record mockup mode and the 15-minute deadline. Never reset a previous run.
 3. Ask one question: "Does <thing> feel <way>?". Run `100x log --start <slug>-<yyyymmdd-hhmm>` and `100x log start "<question>" "<why this reading>"`. Write a short `.100x/project.md`: the brief word for word, the goal, an `## Asks` ledger of `- [ ]` lines, the moment. Infer; never ask the owner. A night child keeps this clock. Send: "Mockup: does <thing> feel <way>? Back in about 15 minutes." Add "Dropped: <what they asked for>" for any time, versions, judging or helpers.
 4. One `index.html` with inline CSS and JavaScript, no install or build unless the question needs a server or framework (background it, never with `&`); `100x shots index.html` reads it.
 5. Fake the rest: hard-coded data, stub APIs, no login, no saving. Real art for the one moment that matters; no grey boxes. Pick a look from "Named visual looks" in ten seconds.
@@ -32,7 +32,7 @@ Reply: six lines at most, the verdict first; the closing line does not count.
 - Point the owner to 100x for a full build in the start message.
 - Use `open index.html` as the run command for a single file, with no server.
 - Add a switch for a taste fork only when both sides take under a minute.
-- Never let a licence question stop the mockup.
+- Use original placeholders when an asset licence is uncertain.
 - Set polishPasses to 0 explicitly in run.json.
 - Know the short clock must be set in the run's first minutes to be accepted.
 - Order the reply as verdict, run command, screenshot path, MOCKUP.md, then the `100x finish` closing line last.
@@ -54,6 +54,8 @@ Reply: six lines at most, the verdict first; the closing line does not count.
 
 ## Solo: one model, challenges in files
 
+For a local solo run initialize a separate `run.py` journal per variant, immediately log `Mode: solo` and the model, and finish or stop each variant before starting the next. No external reviewer or helper, including Task, `claude -p`, `codex exec` or `cursor-agent`. Write suspicions before investigating. Put each finding and its `Proof:` pointer into findings.md before triage. Only then triage, fix, retest and record the final dispositions. Do not label this an independent review.
+
 This model attacks its own work in writing, with proof from running it. The run says it is weaker than a second model. Done when `100x finish` accepts the run, every challenge file passes `100x solo check`, and each round and loop file holds its suspicions.
 
 - Run the open steps of "Start and run a build": stages 0 to 8 in one chat, each stage per its guide. If an unfinished run in this folder began another way, keep that way and point to `100x-continue`.
@@ -65,7 +67,7 @@ This model attacks its own work in writing, with proof from running it. The run 
 - Stage 5: the red run, then `100x solo new properties` when the ledger has rows, then the property attack. `NO RULE` from `100x verify cover` still starts verification; each property must fail before it is trusted.
 - Passes and fill rounds: each pass ends with a loop challenge: `ask.md`, `100x review-call --loop pass-N`, `judge.md`, `answers.md`. The Skeptic lens and the final stretch are round challenges. Arm the fill-clock watchdog so its ticks message this chat, as "Watchdog: the scheduled tick" says.
 - Stages 7 and 8: per their guides, with `100x solo check` before `100x finish`.
-- After round one, run `100x run set review '{"status":"reviewed","model":"<this model, as your app names it>"}'`.
+- After round one log the actual model and mark the result as self-review only. Do not submit a solo record as evidence of independent review.
 - `3 versions`: one after another, never at once; each sibling folder is its own solo run, as above; a dud ends it, as the variants guide says.
 - Honour the owner's other number phrases in solo mode, such as `5 rounds of judging` and `for 10 hours`, and "no verification". A short clock shortens the run through number phrases or wrap-up, never by skipping a challenge. The grind does not apply.
 - Use `100x brief` and `100x review-call` for rounds as usual, with no judge started.

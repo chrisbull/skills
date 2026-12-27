@@ -3,15 +3,15 @@
     "domain": "agents",
     "file": "build.md",
     "heading": "Start and run a build",
-    "retain": false,
-    "reason": "Merges the brief rules, sizing, number phrases, owner rules, stage pipeline and Always rules; the duplicate plugins/100x/skills copy was not read, skills/ is the source."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the brief rules, sizing, number phrases, owner rules, stage pipeline and Always rules; the duplicate plugins/100x/skills copy was not read, skills/ is the source."
   },
   "100x-judge": {
     "domain": "review",
     "file": "judge.md",
     "heading": "Judge the build in rounds and triage the findings",
-    "retain": false,
-    "reason": "Merges round count, clock, the one-round steps, loop judges, judging rules and failure fallbacks."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges round count, clock, the one-round steps, loop judges, judging rules and failure fallbacks."
   },
   "100x-grind": {
     "domain": "review",
@@ -31,22 +31,22 @@
     "domain": "agents",
     "file": "overnight.md",
     "heading": "Run several briefs overnight",
-    "retain": false,
-    "reason": "Merges the single-brief and several-brief runs, the children loop, the watchdog and the closing light rule."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the single-brief and several-brief runs, the children loop, the watchdog and the closing light rule."
   },
   "100x-report": {
     "domain": "agents",
     "file": "resume.md",
     "heading": "Report what finished",
-    "retain": false,
-    "reason": "Merges the morning ranking, reading look and why lines, and the page commands under the report job."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the morning ranking, reading look and why lines, and the page commands under the report job."
   },
   "100x-status": {
     "domain": "agents",
     "file": "resume.md",
     "heading": "Check status",
-    "retain": false,
-    "reason": "Merges into the status job: the six-line shape and the Handoff line meanings."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges into the status job: the six-line shape and the Handoff line meanings."
   },
   "100x-continue": {
     "domain": "agents",
@@ -80,8 +80,8 @@
     "domain": "agents",
     "file": "cook-wrapup.md",
     "heading": "Wrapup: a path that works by the deadline",
-    "retain": false,
-    "reason": "Merges deadline parsing, the one-path cut plan, the clean verify and the WRAPUP.md shape."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges deadline parsing, the one-path cut plan, the clean verify and the WRAPUP.md shape."
   },
   "100x-adhd": {
     "domain": "productivity",
@@ -94,8 +94,8 @@
     "domain": "agents",
     "file": "bakeoff.md",
     "heading": "Bake-off: test whether the skill beats no skill",
-    "retain": false,
-    "reason": "Keeps the blind skill-off against skill-on test and the tool's word; it tests the skill and builds nothing."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the blind skill-off against skill-on test and the tool's word; it tests the skill and builds nothing."
   },
   "100x-ref-core": {
     "domain": "agents",
@@ -136,8 +136,8 @@
     "domain": "agents",
     "file": "ref-ship-finish.md",
     "heading": "Ship",
-    "retain": false,
-    "reason": "Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
   },
   "100x-ref-finish": {
     "domain": "agents",
@@ -185,8 +185,8 @@
     "domain": "agents",
     "file": "ref-looks.md",
     "heading": "Named visual looks",
-    "retain": false,
-    "reason": "The thirteen named looks as one entry each (use, core, palette), plus the how-to-use steps and contrast limits; type stacks and secondary shape details dropped to fit the length cap."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The thirteen named looks as one entry each (use, core, palette), plus the how-to-use steps and contrast limits; type stacks and secondary shape details dropped to fit the length cap."
   },
   "100x-ref-open": {
     "domain": "agents",
@@ -206,8 +206,8 @@
     "domain": "agents",
     "file": "ref-prompt-rules.md",
     "heading": "Prompt rules, owner profile and chat use",
-    "retain": false,
-    "reason": "Owner profile: observations, iteration axes, repeat corrections and a good morning (see the section \"Prompt rules, owner profile and chat use\")."
+    "retain": true,
+    "reason": "Shared section only; no scenario for this alias. Owner profile: observations, iteration axes, repeat corrections and a good morning (see the section \"Prompt rules, owner profile and chat use\")."
   },
   "100x-ref-prompt-example": {
     "domain": "agents",
@@ -220,8 +220,8 @@
     "domain": "agents",
     "file": "ref-prompt-rules.md",
     "heading": "Prompt rules, owner profile and chat use",
-    "retain": false,
-    "reason": "Overflow from open.md, prompt.md and profile.default.md that did not fit ref-prompt.md at the 1000-word cap: the rules carried by justification lines, the owner profile observations, iteration axes, repeat corrections and good-morning view, and the another-chat flags."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Additional prompt and profile guidance: the rules carried by justification lines, the owner profile observations, iteration axes, repeat corrections and good-morning view, and the another-chat flags."
   },
   "100x-ref-prompt-dead-exports": {
     "domain": "agents",
@@ -241,8 +241,8 @@
     "domain": "agents",
     "file": "ref-plans-apps.md",
     "heading": "Plans and agent apps",
-    "retain": false,
-    "reason": "Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
   },
   "100x-ref-fix": {
     "domain": "agents",
@@ -255,8 +255,8 @@
     "domain": "agents",
     "file": "ref-modes.md",
     "heading": "Add a feature",
-    "retain": false,
-    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply in short form. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply in short form. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
   },
   "100x-ref-principles": {
     "domain": "agents",
@@ -276,8 +276,8 @@
     "domain": "agents",
     "file": "ref-app-facts.md",
     "heading": "Agent app and model facts",
-    "retain": false,
-    "reason": "Keeps the per-app call table, the mode call forms, the install --also note, the model-list command for each app, and the Cursor helper judge, task-tool, key and review-verify notes."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the per-app call table, the mode call forms, the install --also note, the model-list command for each app, and the Cursor helper judge, task-tool, key and review-verify notes."
   },
   "100x-ref-system-card": {
     "domain": "agents",
@@ -311,8 +311,8 @@
     "domain": "agents",
     "file": "ref-plan-notes.md",
     "heading": "Plan notes and limits",
-    "retain": false,
-    "reason": "Keeps the OpenAI plan notes: owner names the plan, the model reasons, no backup judge, no top-effort standard, ultrafast left out, and the source caveats."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the OpenAI plan notes: owner names the plan, the model reasons, no backup judge, no top-effort standard, ultrafast left out, and the source caveats."
   },
   "100x-ref-helper-limits": {
     "domain": "agents",
@@ -332,15 +332,15 @@
     "domain": "agents",
     "file": "ref-waits.md",
     "heading": "Waiting and closed runs",
-    "retain": false,
-    "reason": "Keeps the wait rules for an app that wakes the thread and one that does not, the watchdog pointer, and the log rule that stops a second judge."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the wait rules for an app that wakes the thread and one that does not, the watchdog pointer, and the log rule that stops a second judge."
   },
   "100x-ref-closed-runs": {
     "domain": "agents",
     "file": "ref-waits.md",
     "heading": "Waiting and closed runs",
-    "retain": false,
-    "reason": "Keeps the two closed-run prompts, the host cause and log lines, the Cloudflare WARP note, the HTTP compatibility setting and the unproven status."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the two closed-run prompts, the host cause and log lines, the Cloudflare WARP note, the HTTP compatibility setting and the unproven status."
   },
   "100x-ref-context-apps": {
     "domain": "agents",
@@ -353,29 +353,29 @@
     "domain": "agents",
     "file": "ref-context.md",
     "heading": "Reading a thread's context use",
-    "retain": false,
-    "reason": "Keeps the intro on token counts and handoffs, the unknown-is-not-no rule, the absolute-count command, and the note that the rows are documentation, not live readings."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the intro on token counts and handoffs, the unknown-is-not-no rule, the absolute-count command, and the note that the rows are documentation, not live readings."
   },
   "100x-ref-fix-details": {
     "domain": "agents",
     "file": "ref-fix-details.md",
     "heading": "Fix mode details",
-    "retain": false,
-    "reason": "Keeps the fix intro, the no-pre-flight rule, the tool fallback, and the step parts the short form leaves out."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the fix intro, the no-pre-flight rule, the tool fallback, and the step parts the short form leaves out."
   },
   "100x-ref-fix-reply": {
     "domain": "agents",
     "file": "ref-fix-details.md",
     "heading": "Fix mode details",
-    "retain": false,
-    "reason": "Keeps the three-fixes rule with its meaning and the receipt-first privacy check for the reply."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the three-fixes rule with its meaning and the receipt-first privacy check for the reply."
   },
   "100x-ref-feature-details": {
     "domain": "agents",
     "file": "ref-feature-details.md",
     "heading": "Feature mode details",
-    "retain": false,
-    "reason": "Keeps the feature intro, the tool fallback, and the step parts the short form leaves out: owner's files, ask-first, real-use states, reuse, tests habit, browser script, second look and commit rules."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the feature intro, the tool fallback, and the step parts the short form leaves out: owner's files, ask-first, real-use states, reuse, tests habit, browser script, second look and commit rules."
   },
   "100x-ref-feature-reply": {
     "domain": "agents",
@@ -388,8 +388,8 @@
     "domain": "agents",
     "file": "ref-principle-details.md",
     "heading": "Working principle details",
-    "retain": false,
-    "reason": "Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
   },
   "100x-ref-principle-tails": {
     "domain": "agents",
@@ -437,8 +437,8 @@
     "domain": "agents",
     "file": "ref-watchdog.md",
     "heading": "Watchdog: the scheduled tick",
-    "retain": false,
-    "reason": "Watchdog refusals and end rules, the UTC and local end time, no-permission tick rule, arming steps, how to treat ticks, STATE.md upkeep, disarm, and re-arm after a fresh session."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Watchdog refusals and end rules, the UTC and local end time, no-permission tick rule, arming steps, how to treat ticks, STATE.md upkeep, disarm, and re-arm after a fresh session."
   },
   "100x-ref-fill": {
     "domain": "agents",
@@ -458,15 +458,15 @@
     "domain": "agents",
     "file": "ref-handoff.md",
     "heading": "Handoff at a stage boundary",
-    "retain": false,
-    "reason": "Handoff triggers, the boundary check, the handoff note, the handoff done gate, the clean-session wording, resume, re-arm after a fresh session, and unattended and night behaviour."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Handoff triggers, the boundary check, the handoff note, the handoff done gate, the clean-session wording, resume, re-arm after a fresh session, and unattended and night behaviour."
   },
   "100x-ref-decisions": {
     "domain": "agents",
     "file": "ref-decisions.md",
     "heading": "The decisions log",
-    "retain": false,
-    "reason": "The decisions log: its columns and phases, the log command, when to write a row, the strong example, and the done row."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The decisions log: its columns and phases, the log command, when to write a row, the strong example, and the done row."
   },
   "100x-ref-solo": {
     "domain": "agents",
@@ -486,22 +486,22 @@
     "domain": "agents",
     "file": "ref-voice.md",
     "heading": "Voice and plain words",
-    "retain": false,
-    "reason": "How to shape messages for the owner: answer first, cutting, run notes, full sentences, steering by words, the limit, the skill names to tell the owner, and asking back; also the first half of voice and words."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. How to shape messages for the owner: answer first, cutting, run notes, full sentences, steering by words, the limit, the skill names to tell the owner, and asking back; also the first half of voice and words."
   },
   "100x-ref-words": {
     "domain": "agents",
     "file": "ref-words.md",
     "heading": "Plain words: the job and setting tables",
-    "retain": false,
-    "reason": "Owner phrase for each internal job, effort value, setting key and preset, stage and internal term; split from the voice section because voice and words together are 2426 words. The owner-says and asking-back tables are in ref-voice.md."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Owner phrase for each internal job, effort value, setting key and preset, stage and internal term; split from the voice section because voice and words together are 2426 words. The owner-says and asking-back tables are in ref-voice.md."
   },
   "100x-build-details": {
     "domain": "agents",
     "file": "build-details.md",
     "heading": "Modes, the app folder, the install fallback and loop finishes",
-    "retain": false,
-    "reason": "Overflow from build.md, which is at the 1000-word cap. Holds the full mode table (names 100x-solo), the App folder rule, the --fresh and ~/.100x/bin/100x fallbacks, and the finish refusal for a loop that owes a judge."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Mode table, folder selection, existing run handling and review gates."
   },
   "100x-judge-details": {
     "domain": "review",
@@ -521,15 +521,15 @@
     "domain": "agents",
     "file": "overnight-details.md",
     "heading": "Night status, child folders and the solo alternative",
-    "retain": false,
-    "reason": "Overflow kept out of overnight.md (948 words) so each rule has one clear home. Holds the night status detail, the owner's right to open a child's folder, and the 100x-solo alternative for an owner who wants no helpers."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Overflow kept out of overnight.md (948 words) so each rule has one clear home. Holds the night status detail, the owner's right to open a child's folder, and the 100x-solo alternative for an owner who wants no helpers."
   },
   "100x-build-rules": {
     "domain": "agents",
     "file": "build-rules.md",
     "heading": "Unsure asks, stage order and always checks",
-    "retain": false,
-    "reason": "Overflow from build.md (999 words, at the cap). Holds the asks that have no other home (no brief, do not re-ask, overnight intake), the stance order, the prompt-example and model-line rules, reading the references, the always checks (dev server, run facts, context, deploy, no rule in full, failure, judge in full) and the navigation list."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Overflow from build.md (999 words, at the cap). Holds the asks that have no other home (no brief, do not re-ask, overnight intake), the stance order, the prompt-example and model-line rules, reading the references, the always checks (dev server, run facts, context, deploy, no rule in full, failure, judge in full) and the navigation list."
   },
   "100x-ref-report-files": {
     "domain": "agents",

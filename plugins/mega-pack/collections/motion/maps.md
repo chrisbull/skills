@@ -55,11 +55,11 @@ Register the walkthrough as a Remotion `<Composition>` with a zod `schema` and `
 
 **Verify with stills before encoding**
 
-1. Render the first frame, the middle of each beat and the last frame, using the shipped beats array: `npx remotion still MapWalk out/f-mid.png --frame=N --props=beats.json`. Read the frame count with `npx remotion compositions`.
+1. Render the first frame, the middle of each beat and the last frame, using the shipped beats array: `./node_modules/.bin/remotion still MapWalk out/f-mid.png --frame=N --props=beats.json`. Read the frame count with `./node_modules/.bin/remotion compositions`.
 2. Spot-check a known city's pin against its latitude and longitude, and check that each route joins the right cities, the highlight is the intended region and the labels are spelled correctly.
 3. Render two adjacent frames inside a camera move. The overlay should be identical on both, while the base camera has advanced.
 4. Check for labels off-canvas or clipped, a pin drifting off its coordinate, a route overshooting, missing tiles or fonts, and a projection cut-off at the antimeridian.
-5. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Then render with `npx remotion render MapWalk out/map.mp4 --props=beats.json`, and add `--codec=gif` for a GIF. For a batch of datasets, verify one beats array first.
+5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Then render with `./node_modules/.bin/remotion render MapWalk out/map.mp4 --props=beats.json`, and add `--codec=gif` for a GIF. For a batch of datasets, verify one beats array first.
 
 **Imagery path (Google Earth Studio and After Effects)**
 

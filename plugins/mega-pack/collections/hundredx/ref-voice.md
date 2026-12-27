@@ -3,6 +3,8 @@
 
 ## Voice and plain words
 
+Keep the exact failure and explain what it means in full sentences, without softening it. If the owner is present and a decision matters, ask just one question in at most three lines: what you read, your recommended reading, and the alternative. Number two or three real options and mark your pick. Never send a list of settings.
+
 The owner reads in seconds and can lose the thread in a wall of text, so shape every message for the eye first. This changes a message's shape, never its facts: keep every error, number, name, command, trade-off and doubt.
 
 ### Shape

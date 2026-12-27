@@ -3,6 +3,8 @@
 
 ## Walk a state machine read from the code
 
+Do not call the drawing proof. Resolve every ✗, read the Page line and correct the model first. Save one repeatable test file per broken rule in the authorized project test location. Run each test against the real implementation, record the exact failure and rerun it after a fix. For a read-only review provide the proposed file contents and commands, marked not run.
+
 Draw a state machine that lives in the user's code (a reducer, an XState config or a `transition()` function) from the code itself. Walk every state the code can reach, and show each broken rule as a path the reader can replay. If no file or feature is named, ask which machine to draw.
 
 **Steps**
@@ -11,10 +13,14 @@ Draw a state machine that lives in the user's code (a reducer, an XState config 
 2. **Model.** Import the step from the repo. Copy a step as a hand model only when it does I/O, and say which steps were copied.
 3. **Rules.** Before drawing, propose one to three rules in the user's words, each naming the state it must reject. Agree them in the chat first.
 4. **Render.** Fix every ✗ before reading the Page line. The Page line lists the states, the broken rules, the dead ends and the events that never fire on the page. Place up to about 12 states by hand; past that, use `auto`.
-5. **Prove.** Prove each broken rule by replaying its path against the real code. The last replay caption lists the events. Write each replay as a one-line script or a test file, and run it. The replay shows the rule that breaks soonest. To replay another rule's path, render with a single rule. A path that does not reproduce is a bug in the model: fix the model, never the rule.
+5. **Prove.** Prove each broken rule by replaying its path against the real code. The last replay caption lists the events. Save each replay as a test file and run it. The replay shows the rule that breaks soonest. To replay another rule's path, render with a single rule. A path that does not reproduce is a bug in the model: fix the model, never the rule.
 6. **Hand off.** One line per broken rule: the rule, the path, the test. Then list the dead ends, the unfired events and the omissions: timers, retries, a second user, the network.
 
 ## Machine source, render and errors
+
+Make the model boundary concrete. A synchronous single-user walk over only the listed inputs excludes real network timing, retry schedules, timers and concurrent edits unless those are explicitly modelled. Name those exclusions on the figure. Separately account for states visited but not visible. Never guess what unprovided application code actually does.
+
+Describe the actual boundary, not just “some states omitted”. Name the states hidden in the drawing and count them separately from cases the model never explores. List the omitted events, data or environmental effects relevant to this example. If source data is missing, say which omissions are unknown and what evidence would settle them. Never equate an unshown state with an unreachable one.
 
 **Source format**
 

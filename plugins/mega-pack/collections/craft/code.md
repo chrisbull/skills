@@ -3,6 +3,10 @@
 
 ## Draw every frame on a canvas, with no assets
 
+**Check the shot clock in seconds.** Divide the beat count by BPM/60, including the fade. For example, at 90 BPM a 12 s story spans 18 beats. Keep the title readable on [0, 3) beats (2 s), then use [3, 8), [8, 13) and [13, 18) for three 3⅓ s shots. Hold the last pose from beat 16. A fade that hides the title at beat 2½ would cut the read short. Give each interval its own storyboard row.
+
+For an explainer, include a short source ledger inside the delivered file: map each factual claim to the supplied brief or a verified reference, distinguish illustrative timing from measured behaviour, and label unverified assumptions. Never invent citations. For example, if a brief specifies a doubling, animate the stated example rather than claiming every process always doubles. End with a one-line cause and effect recap, not just a comparison. Snap every reveal, including particle births and disappearances, to beats or half-beats. Seed variation in placement, not in those cues. For a story reserve 2–4 seconds for a title, 2–5 seconds for each shot and a final hold; reconcile all of them with the total runtime.
+
 Make a short film as one self-contained HTML file, with every pixel computed and no images, fonts or libraries. A headless browser seeks it frame by frame into an MP4. Built and tested with a strong model; if you cannot see images, say so and mark the visual check not done. If the result looks crude, say a stronger model would likely help.
 
 **Plan the film.** Run straight through with sensible defaults, and mention alternatives at delivery. Ask first only if there is no subject. Pick the form (story, explainer, poem, loop or interactive page), 15 to 20 s and 1920×1080 unless the subject needs more. Write on-screen text in the language of the brief. Charts, 3D and WebGL go to other tools.

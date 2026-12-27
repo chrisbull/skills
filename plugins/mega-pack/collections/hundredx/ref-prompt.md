@@ -3,6 +3,8 @@
 
 ## Write the prompt
 
+Make omissions auditable. Properties, Read first, Test material, Do not and Assumptions each allow `none` with a reason. Use this only after checking that the section really is inapplicable.
+
 Before you build, write the prompt the owner would write with an hour to spare, in `.100x/project.md`, one section per part, in about 15 minutes, after the "When you are not sure" question. Decide and log inside it; ask only when the brief has two readings that build different things. Done when `100x prompt check` is clean and a stranger with only that file could build it.
 
 ### 1. Read before you write
@@ -68,7 +70,7 @@ Send at most 12 lines under `## Pre-flight` in `.100x/project.md`, then keep wor
 
 ### Owner's default profile
 
-The owner's default profile is used only when `~/.100x/profile.md` is missing; edit the installer's copy of it. Voice guidance: follow the "Voice and plain words" section.
+The owner's default profile is used only when `~/.100x/profile.md` is missing; do not edit an installed copy; record agreed preferences in the project. Voice guidance: follow the "Voice and plain words" section.
 
 ### Details to cover
 

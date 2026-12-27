@@ -3,6 +3,8 @@
 
 ## Set one motion language before anything moves
 
+Write the three mood adjectives beside the one chosen tone cell. Explain how all three support that choice and contradict at least one rejected style. State the personality and duration range. Set one base unit and require every duration to be a multiple of it. In review mark the one peak: a second equal peak cancels the first instead of reinforcing it.
+
 Direction is the judgment you make before anyone animates a frame: the few rules every shot obeys. Good direction is mostly subtraction. Decide what does not move. When a piece feels busy, cheap or inconsistent, the cause is a missing decision, not weak craft.
 
 ### 1. Write the brief

@@ -3,7 +3,9 @@
 
 ## Worked prompt examples
 
-Two finished prompts that pass `100x prompt check`, and a test keeps them passing. Copy their shape, not their words: every line changes something the builder does. Each is a whole `.100x/project.md`. Before building, the builder reads the repeat corrections in `~/.100x/profile.md`, the named look in `references/looks.md` and earlier prototypes from `100x registry list --all` (their Judge focus lines only). Where the brief leaves an input out, Assumptions names the guess.
+The idle-game example needs two distinct proofs. **Accounting:** inject a fixed clock and set last seen three hours earlier. The real clock would make the planted case pass only at the right time of day. Calculate the expected total by hand: at 4 coins/hour a fresh balance gains 12 coins after three hours, 32 after thirty hours (eight-hour cap). **Progress:** from every legal save, simulate three taps per second; after each purchase assert that another becomes affordable within the specified stall limit. Include both this liveness check and the earnings invariant on the must-not-break line. Do not invent a stall time if the brief lacks one.
+
+Two worked examples from the original prompt format. Its test runner is not supplied; check the examples against the project’s actual rules. Copy their shape, not their words: every line changes something the builder does. Each is a whole `.100x/project.md`. Before building, the builder reads the repeat corrections in `~/.100x/profile.md`, the named look in `references/looks.md` and earlier prototypes from `100x registry list --all` (their Judge focus lines only). Where the brief leaves an input out, Assumptions names the guess.
 
 ### A game from one line
 

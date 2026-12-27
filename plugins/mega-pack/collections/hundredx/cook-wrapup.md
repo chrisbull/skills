@@ -26,6 +26,8 @@ Reply: one line above the `100x finish` output: "It's ready. A fresh judge said 
 
 ## Wrapup: a path that works by the deadline
 
+For an authorized wrap-up in a clean checkout use `git switch -c 100x/wrapup-<yyyymmdd>` unless a project branch policy overrides it. Stage only the files you changed, using explicit paths. Review the staged diff before any authorized commit.
+
 Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
 
 Done when a fresh checkout installs and starts with its written command, the path ran once with output kept, `WRAPUP.md` is written, and the work is committed and tagged `100x/wrapup` with 10 percent time to spare.
@@ -33,14 +35,14 @@ Done when a fresh checkout installs and starts with its written command, the pat
 Write the deadline in digits: "by five" is `by 5pm`. With none, use 60 minutes, say so, and log `100x log frame "no deadline given, 60 minutes" "<why>"`. Never ask. Run `100x init` if there is no `.100x`, then `100x clock set "<deadline>"`.
 
 1. Run `100x config target quick`. If it names another model, say so in one line.
-2. Branch `100x/wrapup-<yyyymmdd>` with `git switch -c`. Stage only your files.
+2. Confirm the authorized task branch from the opening step. Stage only explicit paths with `git add -- <paths>`.
 3. Name the one path in a sentence of verbs ("A user signs in, adds an item, sees the total"), taken from `project.md`, the README, commits and routes. Log it with the reason.
 4. Inventory by running: mark each feature works, half, broken or not started in `STATE.md`. Run the tests once; keep the output.
 5. Cut what is off the path and what is half, broken or not started. Prefer one flag or route comment, which is cheap to bring back. Remove dead buttons, empty pages and half migrations. Write each cut and how to restore it.
 6. Make the path work: fix only what blocks it; stop at the first version that runs end to end. No refactors, upgrades or polish unless they hide the path. A fix taking over a quarter of the time left becomes a labelled stub, never an unlabelled fake. Check `100x clock` at each boundary; at the 50 percent mark, still broken, stub the part and say so in `WRAPUP.md`.
-7. Verify from clean: commit first. `git worktree add --detach ../wrapup-check`, then install, build, start and run the path there. For a visual project, `100x shots <url> --label wrapup --viewports 390x844@3,1440x900@1` and copy the shots into `.100x/shots/`. Then `git worktree remove --force ../wrapup-check`. A later fix goes back to step 6 and is committed before re-verifying.
+7. Verify from clean. Use only a reviewed commit; where authorized, commit your selected changes first. At the repository root choose a new path under its ignored `.worktrees/` and run `git worktree add --detach .worktrees/wrapup-check HEAD`. Install reviewed dependencies, build, start and exercise the path there. For reviewed local HTML use the bundled `shots.mjs` quick matrix at 390×844 and 1440×900 (1×), inspecting both. For a live app or 3× phone check use an approved host driver instead. Keep private results outside the disposable worktree. Stop the test server, inspect changes, remove only your test outputs and use `git worktree remove .worktrees/wrapup-check` only when clean. Never force removal. Any later fix returns to step 6, then a new commit and a new clean verification. Do not add a new feature during wrap-up.
 8. Write `WRAPUP.md`: Works (path, run command, evidence); Cut (each, and how to turn it back on); Known problems; Left to do (in order); Time (finished at, minutes to spare).
-9. Commit `WRAPUP.md` and the shots, tag `100x/wrapup`, stop dev servers, and run `100x log done "wrapup" "<what works>" "<the path output>" done`.
+9. Stop your test servers. Commit `WRAPUP.md` and tag `100x/wrapup` only when authorized, never moving a prior tag. Keep screenshots private unless approved for inclusion. Record what worked and the path evidence in the local journal.
 
 Rules: no new features, dependency upgrades, or schema and data changes. No deploy without the owner's words, and never production. If the path cannot work in time, say so at the halfway mark in `WRAPUP.md`. Mute every browser.
 

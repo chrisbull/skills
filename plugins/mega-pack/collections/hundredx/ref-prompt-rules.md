@@ -3,6 +3,8 @@
 
 ## Prompt rules, owner profile and chat use
 
+Prefer a completed run over another round of questions. The point is less back and forth: resolve reversible choices from the project, log what you picked and escalate only missing authority or a consequential unresolved choice.
+
 These rules back the section "Write the prompt". Each one applies when you write `.100x/project.md`.
 
 ### Rules behind each section

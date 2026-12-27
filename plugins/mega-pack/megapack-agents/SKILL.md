@@ -36,7 +36,7 @@ For a numbered Markdown plan, `python3 -IB ../runtime/task_brief.py 2.1 < "$plan
 
 Use [task receipts and review ranges](../runtime/workflows.md#plan-receipts-and-review-preparation) to keep a multi-commit task intact. Independently verify every receipt.
 
-For `hundredx:` use the [local build journal and checks](../toolkit/hundredx/USAGE.md), not the original CLI, installer or controller. Its commands in playbooks are examples only. Never infer dispatch authority or independent verification from a journal entry.
+For `hundredx:` use the [local build journal and checks](../toolkit/hundredx/USAGE.md), not the original CLI, installer or controller. Its commands in playbooks are examples only. Use the [local overnight queue](../toolkit/hundredx/NIGHT.md) to reserve work and reconcile child IDs, handoffs and retries. Check round records with `check.py review`. Never infer dispatch authority or independent verification from a journal entry.
 
 ## Optional local detail
 

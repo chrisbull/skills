@@ -36,6 +36,10 @@ test('offline renderer expands flows, figure references and bars; no clobber', t
   tool('visual/render.py', ['page.html'], source);
   const result = fs.readFileSync(html, 'utf8');
   assert.match(result, /<svg[^>]+aria-label="Read path"/);
+  assert.match(result, /class="flow-compact"/);
+  assert.match(result, /App → Cache: read/);
+  assert.match(result, /@container .*470px/);
+  assert.equal((result.match(/ id="a"/g) || []).length, 1);
   assert.match(result, /marker-end="url\(#ve-ah\)"/);
   assert.match(result, /<a href="#latency">Fig\. 1<\/a>/);
   assert.match(result, /<meter[^>]*value="1"/);
@@ -135,6 +139,28 @@ with zipfile.ZipFile('nested.pptx') as z:
     assert 'hidden' not in text and all(part in text for part in ('onetwo','threefour','fivesix')), text`]);
 });
 
+test('review receipts require a complete independent report and evidence for each decision', t => {
+  const {tool} = fixture(t);
+  const check = (data, ok = false) => tool('hundredx/check.py', ['review'], JSON.stringify(data), ok);
+  const findings = [{id: 'F1'}, {id: 'F2', severity: 'minor'}];
+  const decisions = [{id: 'F1', action: 'accept', reason: 'Fixed the empty list', proof: 'src/list.js:17', recheck: 'list-empty', passed: true},
+    {id: 'F2', action: 'reject', reason: 'Hidden only on tablet', proof: 'shots/tablet.png'}];
+  const complete = {builder: 'example-a', reviewer: 'example-b', status: 'complete', findings, decisions};
+  assert.match(check(complete, true), /2 findings/);
+  const empty = {...complete, findings: [], decisions: []};
+  assert.match(check(empty), /unreviewed/i);
+  assert.match(check({...empty, no_findings: true}, true), /0 findings/);
+  for (const change of [{status: 'partial'}, {status: 'timeout'}, {reviewer: 'Example-A'}, {no_findings: true},
+    {decisions: decisions.slice(1)}, {decisions: [decisions[0], decisions[0]]}, {findings: [findings[0], findings[0]]}]) check({...complete, ...change});
+  for (const change of [{action: 'defer', cost: '2 days'}, {reason: 'ok'}, {proof: 'blah'}, {proof: 'F1'}, {proof: '`   `'},
+    {proof: ''}, {recheck: ''}, {passed: false}, {passed: 1}, {id: 'F3'}, {action: 'unknown'}]) {
+    check({...complete, decisions: [{...decisions[0], ...change}, decisions[1]]});
+  }
+  const deferred = {...decisions[1], action: 'defer'};
+  check({...complete, decisions: [decisions[0], deferred]});
+  assert.match(check({...complete, decisions: [decisions[0], {...deferred, cost: '2 days'}]}, true), /1 deferred/);
+});
+
 test('duplicate evidence keys fail even when nested in model and snapshot data', t => {
   const { tool } = fixture(t);
   const duplicate = '{"start":"a","states":{"a":{"next":[],"failure":"overdrawn"},"a":{"next":[],"terminal":true}}}';
@@ -200,6 +226,9 @@ test('local run tracks stages, handoff, reported red/green results and review wi
   assert.match(refuse('stage', 'ship', 'premature'), /core/);
   for (const stage of ['core','build','depth','polish']) log('stage', stage, 'done locally');
   assert.match(refuse('stage', 'must-not-break', 'no evidence'), /red/i);
+  assert.match(refuse('verify', 'ghost', 'fail', 'not registered'), /define.*rule/i);
+  assert.match(refuse('verify', 'ghost', 'pass', 'not registered'), /define.*rule/i);
+  log('rule', 'cache', 'state', 'Cache invalidates stale data', 'unit', 'cache-test', 'src/cache.js');
   assert.match(refuse('verify', 'cache', 'pass', 'not red'), /fail/i);
   log('verify', 'cache', 'fail', 'touch INERT');
   log('verify', 'cache', 'pass', 'test shows 1 hit');
@@ -212,10 +241,30 @@ test('local run tracks stages, handoff, reported red/green results and review wi
   log('verify', 'cache', 'fail', 'new regression');
   assert.match(refuse('finish', 'done'), /cache/);
   log('verify', 'cache', 'pass', 'rerun clean');
+  assert.match(refuse('finish', 'done'), /must-not-break/);
+  for (const stage of ['must-not-break', 'review', 'ship']) log('stage', stage, 'rechecked');
   log('finish', 'done');
   assert.match(log('report'), /test shows 1 hit/);
   assert.match(refuse('stage', 'core', 'again'), /finished/);
   assert.equal(fs.existsSync(path.join(cwd, 'INERT')), false);
+});
+
+test('legacy evidence stays readable but a new action cannot rely on an unbound check', t => {
+  const { cwd, tool } = fixture(t);
+  const rows = [['init','Legacy run'], ['verify','cache','fail','stale'], ['verify','cache','pass','fresh'],
+    ...['core','build','depth','polish','must-not-break','review','ship'].map(name => ['stage',name,'legacy evidence'])];
+  fs.writeFileSync(path.join(cwd, '.megapack-100x.jsonl'), rows.map(row => JSON.stringify(row)).join('\n') + '\n');
+  const call = (...args) => JSON.parse(tool('hundredx/run.py', args));
+  assert.equal(call('status').next, 'finish');
+  assert.match(tool('hundredx/run.py', ['finish','unchecked'], '', false), /define.*rule/i);
+  assert.match(tool('hundredx/run.py', ['verify','cache','pass','not bound'], '', false), /define.*rule/i);
+  const rebound = call('rule','cache','state','Reads fresh data','unit','reload','src/cache.js');
+  assert.equal(rebound.next, 'must-not-break');
+  assert.equal(rebound.reported_checks.cache, 'untested');
+  assert.match(tool('hundredx/run.py', ['verify','cache','pass','old evidence'], '', false), /fail/i);
+  call('verify','cache','fail','red'); call('verify','cache','pass','green');
+  for (const stage of ['must-not-break','review','ship']) call('stage',stage,'new results');
+  assert.equal(call('finish','verified').next, 'finished');
 });
 
 test('refuse a linked journal and a malformed journal', t => {
@@ -245,3 +294,166 @@ test('offline checks reject stale records and return shortest failing state path
   graph.states.c = { next:[] };
   assert.match(check(['model'], graph, false), /deadlock/);
 });
+
+test('declared properties need fresh checks after covered files change', t => {
+  const { tool } = fixture(t);
+  const run = (...args) => tool('hundredx/run.py', args);
+  const reject = (...args) => tool('hundredx/run.py', args, '', false);
+  run('init', 'Do not lose preferences');
+  run('rule', 'restore', 'state', 'Saved values survive reopening', 'unit', 'settings-test', 'src/store.py', 'src/read.py');
+  reject('rule', 'restore', 'state', 'replace the first rule', 'unit', 'test', 'src/store.py');
+  reject('rule', 'invalid', 'state', 'not local', 'unit', 'test', '../data');
+  reject('cover', 'src/other.py');
+  assert.deepEqual(JSON.parse(run('cover', 'src/store.py')).rules, ['restore']);
+  run('verify', 'restore', 'fail', 'test exposes loss');
+  run('verify', 'restore', 'pass', 'reload passes');
+  run('changed', 'src/read.py');
+  assert.equal(JSON.parse(run('status')).reported_checks.restore, 'stale');
+  for (const stage of ['core', 'build', 'depth', 'polish']) run('stage', stage, 'checked');
+  reject('stage', 'must-not-break', 'outdated');
+  run('verify', 'restore', 'pass', 'reran the test on the exact revision');
+  run('stage', 'must-not-break', 'inspected passing evidence');
+  run('stage', 'review', 'first review');
+  run('changed', 'src/store.py');
+  run('verify', 'restore', 'pass', 'fresh pass');
+  reject('stage', 'ship', 'not reviewed again');
+  run('stage', 'must-not-break', 'fresh verification');
+  run('stage', 'review', 'second review');
+  run('stage', 'ship', 'local delivery check');
+  run('changed', 'src/new.py');
+  reject('finish', 'uncovered file');
+  assert.equal(JSON.parse(run('status')).next, 'must-not-break');
+  assert.deepEqual(JSON.parse(run('status')).uncovered, ['src/new.py']);
+  reject('stage', 'must-not-break', 'uncovered');
+  run('rule', 'new', 'state', 'Keep new values', 'unit', 'reload', 'src/new.py');
+  reject('verify', 'new', 'pass', 'never failed');
+  run('verify', 'new', 'fail', 'new test initially failed');
+  run('verify', 'new', 'pass', 'new test now passes');
+  assert.deepEqual(JSON.parse(run('status')).uncovered, []);
+  for (const stage of ['must-not-break','review','ship']) run('stage', stage, 'updated files');
+  run('changed', 'src/read.py');
+  run('verify', 'restore', 'pass', 'third pass');
+  reject('finish', 'stale review and delivery');
+  assert.equal(JSON.parse(run('status')).next, 'must-not-break');
+});
+
+test('matrix plans need no browser and capture requires a trusted local page', t => {
+  const {cwd} = fixture(t);
+  const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+  const cli = (...args) => spawnSync(process.execPath, [script, ...args], {
+    cwd, encoding: 'utf8', env: { HOME: cwd, PATH: process.env.PATH }, timeout: 4000,
+  });
+  for (const [matrix, length] of [['quick', 2], ['phone', 6], ['standard', 6], ['all', 15], ['all-rotate', 15]]) {
+    const plan = cli('--plan', matrix);
+    assert.equal(plan.status, 0, plan.stderr);
+    const {sizes, rotate} = JSON.parse(plan.stdout);
+    assert.equal(new Set(sizes).size, length);
+    assert.equal(rotate, matrix === 'all-rotate');
+  }
+  assert.deepEqual(fs.readdirSync(cwd), []);
+  fs.writeFileSync(path.join(cwd, 'page.html'), source);
+  assert.match(cli('page.html', 'quick').stderr, /MEGAPACK_TRUST_PAGE/);
+  for (const args of [['--plan', 'mistake'], ['https://example.invalid', 'quick'], ['page.html', 'quick', 'bad']]) {
+    assert.equal(cli(...args).status, 1);
+  }
+  assert.deepEqual(fs.readdirSync(cwd), ['page.html']);
+});
+
+test('narrow flow edges distinguish repeated node names by subtitle', t => {
+  const {cwd, tool} = fixture(t);
+  const repeated = source.replace('>App</ve-node>', ' sub="primary">DB</ve-node>')
+    .replace('>Cache</ve-node>', ' sub="replica">DB</ve-node>');
+  tool('visual/render.py', ['repeat.html'], repeated);
+  assert.match(fs.readFileSync(path.join(cwd, 'repeat.html'), 'utf8'), /DB \(primary\) → DB \(replica\): read/);
+});
+
+test('geometry evaluation has its own deadline and closes the browser before failing', t => {
+  const {cwd} = fixture(t);
+  const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+  const fake = path.join(cwd, 'playwright-core');
+  fs.mkdirSync(fake);
+  fs.writeFileSync(path.join(cwd, 'page.html'), '<!doctype html>test');
+  fs.writeFileSync(path.join(fake, 'index.js'), `
+    const fs = require('node:fs');
+    const noop = () => {};
+    const page = {on:noop, setDefaultTimeout:noop, route:noop, goto:noop,
+      waitForFunction:noop, screenshot:noop, evaluate:() => new Promise(noop)};
+    exports.chromium = {launch: async () => ({newPage:async () => page,
+      close:async () => fs.writeFileSync('closed', 'yes')})};
+  `);
+  const result = spawnSync(process.execPath, [script, 'page.html', 'quick', '--playwright', fake], {
+    cwd, encoding:'utf8', timeout: 16000, env: {HOME: cwd, PATH: process.env.PATH, MEGAPACK_TRUST_PAGE:'1'},
+  });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /geometry timeout/i);
+  assert.equal(fs.readFileSync(path.join(cwd, 'closed'), 'utf8'), 'yes');
+  assert.ok(!fs.existsSync(path.join(cwd, 'shots.json')));
+});
+
+const localPlaywright = process.env.MEGAPACK_TEST_PLAYWRIGHT;
+test('approved offline browser: matrix rotation, input modes, geometry and output handling',
+  {skip: !localPlaywright && 'requires explicitly approved local browser tools'}, async t => {
+    const {cwd, tool} = fixture(t);
+    const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+    const env = {HOME: cwd, PATH: process.env.PATH, TMPDIR: cwd, MEGAPACK_TRUST_PAGE: '1'};
+    const capture = (dir, page, matrix) => spawnSync(process.execPath,
+      [script, page, matrix, '--playwright', localPlaywright], {cwd: dir, encoding: 'utf8', env, timeout: 90000});
+    tool('visual/render.py', ['fixture.html'], source);
+    const captured = capture(cwd, 'fixture.html', 'all-rotate');
+    assert.equal(captured.status, 0, captured.stderr);
+    const {receipts} = JSON.parse(captured.stdout);
+    assert.equal(receipts.length, 16);
+    const rotated = receipts.findIndex(row => row.file === 'shot-rotated.png');
+    assert.ok(rotated > 0);
+    assert.equal(receipts[rotated - 1].file, 'shot-390x844.png');
+    assert.deepEqual([receipts[rotated].width, receipts[rotated].height], [844, 390]);
+    for (const row of receipts) {
+      const bytes = fs.readFileSync(path.join(cwd, row.file));
+      assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [row.width, row.height]);
+      assert.equal(row.touch, ![1280,1366,1440,1920,2560,3440].includes(row.width));
+    }
+    assert.equal(capture(cwd, 'fixture.html', 'quick').status, 1);
+    for (const [id, style, code] of [['outer', '', 2], ['inner', 'width:200px;overflow:auto', 0]]) {
+      const dir = path.join(cwd, id);
+      fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'width.html'), `<!doctype html><html style="overflow:auto"><body style="${style}"><main style="width:2000px">Control</main></body></html>`);
+      const result = capture(dir, 'width.html', 'quick');
+      assert.equal(result.status, code, result.stderr);
+    }
+    // A classic scrollbar reserves 15px. At 390px the 382px content should
+    // overflow by 7px, though it's narrower than innerWidth. At 1440px it fits.
+    for (const [id, markup, code, expected] of [
+      ['quirks', '<html style="overflow:auto"><body style="overflow:auto;width:200px"><main style="width:2000px">Control</main>', 0, [0, 0]],
+      ['narrow-root', '<html style="width:200px;overflow:auto"><body style="width:500px;overflow:auto;margin:0">Control</body></html>', 2, [110, 0]],
+      ['wide-root', '<html style="width:2000px;overflow:auto"><body style="width:500px;overflow:auto;margin:0">Control</body></html>', 2, [1610, 560]],
+      ['gutter', `<!doctype html><style>html{overflow:auto;scrollbar-gutter:stable}
+        ::-webkit-scrollbar{width:15px;height:15px}body{margin:0}</style>
+        <main style="width:382px;height:999px">Control</main>`, 2, [7, 0]]
+    ]) {
+      const dir = path.join(cwd, id);
+      fs.mkdirSync(dir);
+      fs.writeFileSync(path.join(dir, 'page.html'), markup);
+      const result = capture(dir, 'page.html', 'quick');
+      assert.equal(result.status, code, `${id}: ${result.stderr}`);
+      assert.deepEqual(JSON.parse(result.stdout).receipts.map(row => row.overflow), expected);
+    }
+    const badFont = path.join(cwd, 'font-error');
+    fs.mkdirSync(badFont);
+    fs.writeFileSync(path.join(badFont, 'font.html'), `<!doctype html><style>
+      @font-face{font-family:Broken;src:url(data:font/woff2;base64,QUJDRA==)}body{font-family:Broken}</style>Fallback`);
+    const rejected = capture(badFont, 'font.html', 'quick');
+    assert.equal(rejected.status, 1, rejected.stderr);
+    assert.match(rejected.stderr, /font/i);
+    assert.deepEqual(fs.readdirSync(badFont), ['font.html']);
+    const browser = await require(localPlaywright).chromium.launch({channel: 'chrome', env});
+    try {
+      const page = await browser.newPage({offline: true, serviceWorkers: 'block'});
+      await page.goto(require('node:url').pathToFileURL(path.join(cwd, 'fixture.html')).href);
+      for (const {width, height} of receipts) {
+        await page.setViewportSize({width, height});
+        const visible = await page.locator('.flow-compact').isVisible();
+        assert.equal(visible, width <= 430);
+        assert.equal(await page.locator('.frame').evaluate(e => e.scrollWidth <= e.clientWidth), true);
+      }
+    } finally { await browser.close(); }
+  });

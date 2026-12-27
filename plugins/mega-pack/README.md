@@ -31,13 +31,13 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [Superpowers](collections/methods/map.json) | Design decisions, tests, isolated work, debugging and review | `superpowers:systematic-debugging` |
 | [gstack](collections/delivery/map.json) | Product review, QA, release gates and recovery | `gstack:qa-only` |
 | [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
-| [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching (unverified) | `mattpocock:triage` |
-| [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions. Unverified | `addyosmani:observability-and-instrumentation` |
-| [motion](collections/motion/map.json) | Short-form, explainer, ad, talking-head and map video; condensed from iart-ai (MIT). No model trials yet | `motion:explainer-video` |
-| [craft](collections/craft/map.json) | After Effects, Remotion, canvas animation, beat sync and sound for motion work; condensed from iart-ai (MIT). No model trials yet | `craft:after-effects` |
-| [webmotion](collections/webmotion/map.json) | Web, WebGL, SVG and Lottie motion, plus motion brand, pricing and brief work; condensed from iart-ai (MIT). Unverified | `webmotion:gsap-web` |
-| [hundredx](collections/hundredx/map.json) | The 100x build loop: start, judge, grind, overnight runs and their reference sections; condensed from 100x-engineer-skill (MIT). No model trials yet | `hundredx:100x-judge` |
-| [visual](collections/visual/map.json) | Visual-explainer pages, figures, state machines, plans, reviews and slide decks; condensed from visual-explainer (MIT). No model trials yet | `visual:visual-explainer` |
+| [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching | `mattpocock:triage` |
+| [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions | `addyosmani:observability-and-instrumentation` |
+| [motion](collections/motion/map.json) | Short-form, explainer, ad, talking-head and map video; condensed from iart-ai (MIT) | `motion:explainer-video` |
+| [craft](collections/craft/map.json) | After Effects, Remotion, canvas animation, beat sync and sound for motion work; condensed from iart-ai (MIT) | `craft:after-effects` |
+| [webmotion](collections/webmotion/map.json) | Web, WebGL, SVG and Lottie motion, plus motion brand, pricing and brief work; condensed from iart-ai (MIT) | `webmotion:gsap-web` |
+| [hundredx](collections/hundredx/map.json) | The 100x build loop: start, judge, grind, overnight runs and their reference sections; condensed from 100x-engineer-skill (MIT) | `hundredx:100x-judge` |
+| [visual](collections/visual/map.json) | Visual-explainer pages, figures, state machines, plans, reviews and slide decks; condensed from visual-explainer (MIT) | `visual:visual-explainer` |
 
 From this physical folder in a trusted checkout:
 
@@ -47,17 +47,18 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have [414 regression scenarios](benchmarks/README.md). The first three groups used short responses; the remaining seven used uncapped responses. A lookup flags an alias with a failed assertion or only shared-section coverage. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Included tools
 
-Resolve paths from the installed plugin, not a checkout of the original skill. `playbook` returns instructions; it never runs a tool. Use these local equivalents when a section describes upstream CLI examples:
+Resolve paths from the installed plugin, not a checkout of the original skill. `playbook --show` returns instructions and a `local_tools` list of bundled scripts and their guide. It never runs a tool. Use these local equivalents when a section describes upstream CLI examples:
 
 - [Developer workflows](runtime/workflows.md): manual reproduction and setup, idea folders, task receipts, test isolation, evidence and quality checks. An accessibility run needs an approved local adapter.
 - [Release checks](runtime/workflows.md#release-checks): Git ranges, exact-head CI, resume receipts and iOS simulator selection. Publication and live device operation still require authorized host tooling.
 - [Studio tools](docs/studio-tools.md): direction, responsive starters, type, data, local assets, five specialist validators and a browser probe. These are not upstream gate certification or copies of the original asset libraries.
-- [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and text-only PPTX. Not a video renderer or an exact slide-layout exporter.
-- [Build journal](toolkit/hundredx/USAGE.md): local checkpoints, handoffs, transitions and freshness. Not an unattended controller or a mutation runner.
+- [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and text-only PPTX. Make a 30 fps MP4 from reviewed PNGs, or use [the animation exporter](toolkit/visual/ANIMATE.md) for trusted, self-contained HTML with a seek function. Both accept optional local WAV audio. PPTX does not preserve the exact visual layout.
+- [Motion tools](runtime/media.md): capture and inspect frames, assemble overlays, check sync and plan presenter jobs. Paid calls require separate approval. No credentials are needed for the offline checks.
+- [Build journal](toolkit/hundredx/USAGE.md): local checkpoints, handoffs, property coverage, invalidation, review receipts, transitions and freshness. Capture a Chrome viewport matrix on reviewed pages. The [overnight queue](toolkit/hundredx/NIGHT.md) records reservations and retries; the host must launch and stop workers. No mutation runner or unattended controller.
 
 ## Commands
 
@@ -125,11 +126,11 @@ The guides load without any extra tools, but some of the work they describe need
 
 **Superpowers and Taste:** All 36 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
 
-**Lifecycle workflows:** 12 dedicated procedures cover the distinct addyosmani workflows. Short-response checks do not establish live scanner equivalence. The other 14 have no section under their own name:
+**Lifecycle workflows:** 12 dedicated procedures cover the distinct addyosmani workflows. All twelve uncapped guidance scenarios passed. They do not establish live scanner equivalence. The other 14 have no section under their own name:
 
 - **Already covered** by other collections, guides or agents: `api-and-interface-design`, `browser-testing-with-devtools`, `ci-cd-and-automation`, `code-review-and-quality`, `code-simplification`, `context-engineering`, `debugging-and-error-recovery`, `frontend-ui-engineering`, `idea-refine`, `incremental-implementation`, `planning-and-task-breakdown`, `spec-driven-development` and `test-driven-development`.
 - **Not needed:** `using-agent-skills`, which only routes between the others.
-- **Not ported:** its 5 agents, commands, hooks and scripts.
+- **Not ported as a set:** the five original agents, commands, hooks and scripts. Use the local evidence and project checks above where they apply; they do not run every original scanner.
 
 **Delivery checks:** All 77 gstack scenarios have [current short-response trials](benchmarks/README.md). These test guidance only. Live iOS checks still need Xcode; browser QA needs a driver and a scoped session. The pack does not import browser profiles.
 

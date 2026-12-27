@@ -3,6 +3,8 @@
 
 ## Animate a logo with one technique and a clean settle
 
+For an idle symbol, start with a 1.4 s linear infinite spin and a 2.8 s ease-in-out opacity pulse (0.85 to 1 and back). Test the shared seam at 2.8 s. With reduced motion disable the spin and keep only the gentle pulse; supply a static option too. The separate one-shot splash should settle on its last frame without playing when motion is reduced.
+
 Use this to bring a brand mark to life for a web hero, an SVG or Lottie loader, a video intro or outro, or an app splash. Build on one clear idea and on-brand geometry, end on a crisp settle, and ship a static end-frame fallback with every delivery.
 
 Done when the mark animates with one technique, the reveal runs 0.8–2.5 s, the geometry is undistorted, the final frame is the clean mark, and reduced motion shows that same mark with no motion.
@@ -88,7 +90,7 @@ Add a freeze harness. Read `t` from the query string and pause there:
 Verify loop: render, freeze, screenshot, check, fix.
 
 1. Open the file at `?t=0`, `?t=duration/2` and `?t=duration`.
-2. Screenshot each frame, for example `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/logo.html?t=1.1" frame-mid.png`.
+2. Screenshot each frame, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/logo.html?t=1.1" frame-mid.png`.
 3. Check fidelity (one clear technique, matches the mark) and artifacts: geometry undistorted, clearspace clear, no half-drawn strokes at the end frame, and the final frame is the true logo.
 4. If a check fails, fix the dashoffset, duration or easing, re-render the same `?t=N`, and re-screenshot. Repeat until every frame is clean.
 

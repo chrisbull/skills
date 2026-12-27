@@ -3,6 +3,8 @@
 
 ## Properties: prove the logic
 
+In MegaPack use `toolkit/hundredx/run.py cover PATH` before an edit. On a gap define the property and register it with `rule`, then record a real failing control and passing result with `verify`. Use the cheapest check that answers the question. When none fits, sample real inputs against the implementation, never a hand model of it. For mutations give counts, actual seed, timeout catches and a separate score excluding timeouts; omit qualitative labels even in disclaimers.
+
 For kind `properties`, before changing code no rule covers. You cannot verify a whole program, only state checkable properties of its well-defined parts.
 
 ### When to start

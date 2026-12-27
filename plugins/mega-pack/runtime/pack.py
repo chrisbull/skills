@@ -180,6 +180,8 @@ RELEASE_KEYS = {
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 # A map reason that starts with this marks a section whose current text has no model trial.
 UNVERIFIED = 'Unverified, text new'
+SHARED_ONLY = 'Shared section only; no scenario for this alias'
+PARTIAL = 'At least one incomplete scenario; verify the workflow before relying on it'
 
 
 def book_entries(family, index=None):
@@ -203,8 +205,10 @@ def book_entries(family, index=None):
             raise ValueError('invalid playbook reference')
         item = dict(id=alias, domain=row['domain'], heading=row['heading'],
                     path=f"collections/{folder}/{row['file']}")
-        if row['reason'].startswith(UNVERIFIED):
-            item['note'] = UNVERIFIED
+        for flag in (UNVERIFIED, SHARED_ONLY, PARTIAL):
+            if row['reason'].startswith(flag):
+                item['note'] = flag
+                break
         yield item
 
 
@@ -293,6 +297,33 @@ MEDIA_KITS = {
 }
 
 
+def local_tools(family):
+    """A read receipt maps upstream examples to this plugin; never run a command here."""
+    if family in ('motion', 'craft', 'webmotion'):
+        guide, scripts = 'runtime/media.md', ['runtime/media/scripts/seek-shot.sh',
+                                              'runtime/media/scripts/contact-sheet.sh',
+                                              'runtime/media/scripts/probe-mp4.sh']
+    elif family == 'taste':
+        guide, scripts = 'docs/studio-tools.md', ['runtime/studio.py']
+    elif family == 'visual':
+        guide, scripts = 'toolkit/visual/USAGE.md', ['toolkit/visual/render.py', 'toolkit/visual/movie.py',
+                                                     'toolkit/visual/animate.mjs']
+    elif family == 'hundredx':
+        guide, scripts = 'toolkit/hundredx/USAGE.md', ['toolkit/hundredx/run.py', 'toolkit/hundredx/check.py',
+                                                         'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py']
+    else:
+        guide = 'runtime/workflows.md'
+        scripts = ['runtime/' + name + '.py' for name in {
+            'superpowers': ('task_brief', 'plan_ledger', 'local_checks'),
+            'mattpocock': ('manual_steps', 'project_checks'),
+            'addyosmani': ('review_evidence', 'local_checks', 'project_checks'),
+            'gstack': ('release_check', 'review_evidence', 'plan_ledger'),
+        }[family]]
+    return dict(guide=guide, scripts=scripts,
+                usage='Read this local guide first. Use these bundled replacements, not upstream install or CLI steps. '
+                      'Do not execute examples automatically. Report unsupported operations; never infer authorization.')
+
+
 def playbook(text, domain=None, show=False):
     result = dict(status='unknown', matches=[])
     if len(text) > 8192:
@@ -361,6 +392,7 @@ def playbook(text, domain=None, show=False):
                 if not content:
                     raise ValueError('missing instructions')
                 result['content'] = content
+                result['local_tools'] = local_tools(named[1])
                 if named[1] in ('motion', 'craft', 'webmotion'):
                     result['media_kit'] = dict(root='runtime/media', directory=MEDIA_KITS.get(text, '.'),
                                                guide='runtime/media.md',

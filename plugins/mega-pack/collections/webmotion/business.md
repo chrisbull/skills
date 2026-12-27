@@ -4,6 +4,10 @@
 
 ## Turn a vague ask into a sign-off brief
 
+Keep two separate documents. The working notes rank all proposed claims and park the runners-up for later assets. The sign-off brief contains only the single winning message, its evidence and the action it should cause. Do not sneak runners-up back in as a supporting line. Add a tone boundary such as “confident but not boastful” before sign-off to prevent subjective revision rounds.
+
+Agree a concrete tone guardrail at sign-off: one positive reference, one thing to avoid and why. For example, “calm and precise, no rubbery overshoot”. This prevents a revision round being spent on a different interpretation of the mood.
+
 A brief is a decision document: every decision on the project traces back to one line in it. Route here when a client's ask is vague and needs to become a sign-off brief, or when the client cannot say what they want.
 
 **Decide how much rigour the brief needs.** If the creative intent is already agreed in writing, write a one-page lightweight brief, confirm it and proceed; do not re-interrogate. Otherwise run the full interrogation below.
@@ -108,6 +112,10 @@ Lock the brief, storyboard, first animation and final delivery in writing before
 **Final check:** confirm the SOW cap, round definition and scope split; one conflict-free document; each note classified and vague ones translated and rechecked; costed, scheduled change orders approved before work; round number logged for both sides; written gates intact; and a constructive choice in every email.
 
 ## Price a motion project
+
+**Separate internal maths from the client’s copy.** Label a private estimate and a sendable quote separately. Keep day counts, effort assumptions and day rates out of every line of a fixed-fee quote, including its rationale. A client line can read “Production, two consolidated rounds, agreed placements and term: [fixed fee]. Additional usage or revisions by written change order.” Paid broadcast at an organic-only price loses licensing revenue. Price the revised rights and rush schedule separately in your calculation before quoting a new total.
+
+Separate production from licensing. Pricing broadcast at the organic social rate leaves the larger audience, term and territories unpaid and costs the maker money. State the permitted media and quote a separate extension before the work is reused.
 
 Pick the pricing model from the state of the brief:
 - Brief not locked: charge a day rate, or refuse to fix a price until the brief is locked.

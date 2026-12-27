@@ -57,7 +57,7 @@ Choose the register from the content, then let the subject tint it. Reuse the ki
 
 **Topic motif.** Two or three touches at most: the subject's accent hue, adjusted to 4.5:1 in both schemes (keep the register accent if the hue reads as a status); a stage texture at 15% contrast or less (grid, ruled lines, isometric); line glyphs from the domain's own symbols; one typographic habit of the domain and its shape language, such as swimlanes, a ledger or a timing staff. No puns, mascots or illustration.
 
-Slide and video decks copy the register block from `kit/kit.css`.
+Choose a bundled register for a static deck, or use reviewed local styles in a custom project.
 
 ### Details to cover
 
@@ -111,6 +111,8 @@ Slide and video decks copy the register block from `kit/kit.css`.
 
 ## Words, the never-list and known traps
 
+Use one visible name for each actor from the heading through the last arrow. Read the title, caption and figure in sequence; if a reader could reasonably count two actors where there is one, rewrite the labels together. Introduce an unfamiliar acronym once, not a second label halfway through.
+
 Precedence: the user's words, then the project's design system, then the style guide. **Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
 
 **Words.**
@@ -123,6 +125,8 @@ Precedence: the user's words, then the project's design system, then the style g
 **Known traps.** Put code in a scroll container and let long paths wrap (`overflow-wrap:anywhere`). No `display:flex` on an `<li>` whose marker matters. Inside KaTeX or MathJax, write `<` as `&lt;`. Section navigation only for four or more sections.
 
 ## Themes and font pickers, only when asked
+
+Explain the opt-in: only a request for switching or a named palette warrants a picker. Give working defaults for both color and font, for example `:root { --page: #282a36; --text: #f8f8f2; --body: system-ui, sans-serif; }`. Use those variables in the base rules, outside media queries. Keep the fixed palette usable without scripts. The offline renderer ships fixed registers; a custom switcher requires a separate authorized project implementation.
 
 Use this only when the user asks for switchable themes or names a palette.
 

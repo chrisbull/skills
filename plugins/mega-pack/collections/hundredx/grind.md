@@ -3,6 +3,8 @@
 
 ## Grind until a fresh judge says ready to ship
 
+Record only the independent readiness verdict and its proof. Do not put your own opinion of readiness in the brief, even as a fallback after a timeout.
+
 Judge, fix, judge again, for as long as it takes. The usual review stops after `review.rounds` whatever the last judge said; a grind stops only when a fresh judge says the product is ready to ship. Use it only on a 100x project with judge rounds, never to carry on an ordinary code task until its tests pass.
 
 The green light is a ship test (the last lens, over everything) where the judge writes "Ready to ship: yes" and lists no blocker and no major finding. A judge that gave no answer has not said yes. `100x triage` decides this from the files.

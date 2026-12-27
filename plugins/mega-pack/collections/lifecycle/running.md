@@ -29,6 +29,8 @@ If there is a reliability target, agree beforehand what a spent error budget cha
 
 ## Give a feature flag an owner and an end date
 
+Make the first entry actionable. Give a specific proposed owner and an absolute removal date, not just a team and “after launch”. If the real assignment is unknown, label a filled example as illustrative (for example, owner: Sam, remove by: 2027-02-15). State who must confirm it before enabling. Never claim someone accepted an assignment without evidence.
+
 A flag separates putting code live from letting people use it. It also doubles the paths to test, so it needs an exit from the first day. Record it before the first use:
 
 `name | what it guards | owner | default if the flag service is down | who sees it now | next step and its evidence | remove by`

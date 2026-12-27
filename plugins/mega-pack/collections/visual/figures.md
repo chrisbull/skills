@@ -55,6 +55,8 @@ Use hand-drawn inline SVG for any figure a tag cannot draw, with exact placement
 
 ## Animate figures: steppers, replays, live figures and 3D
 
+Use a separate row for every frame: change in the drawing | one plain sentence explaining the cause | exact guard and source location. Keep the last frame to one claim too. If event history contradicts a transition, show the affected sequence as conditional. Mark each missing cause or guard as unknown; do not attribute a guessed condition to code you have not read. Animate only transform and opacity and show a complete still when motion is reduced.
+
 Read this when a figure should change on the page. Choose the kind: a stepper, a scene player, a replay, a live figure, or 3D. Never autoplay any of them. The drawing itself follows "Draw figures by hand".
 
 - **Stepper and scene player.** Each step brings its parts forward with a one-line caption. Parts take `data-s="N"` (shown from step N); a path draws in with `pathLength="1"`. A scene player adds `ol.ve-cap > li[data-n="1/5"]`, buttons `data-go="-1"`, `data-play` and `data-go="1"`, and an `input[type=range]` scrub bar. Steps equal the number of `li`; `data-s` counts from 1. It opens on the last step, the complete picture; Play replays from step 1. One claim per scene, with something visibly changing at each step. Insert the controls from JS and hide them in print, so print and no-JS show the final state.

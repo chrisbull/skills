@@ -3,6 +3,12 @@
 
 ## Check a diff, plan or page against the code, with each fix to accept
 
+The evidence rule applies to every factual statement, including the summary, unchanged behaviour and coupling: attach the actual path or file:line, not just a reference on high-risk findings. A proposed fix is not a verified observation. Decide ownership before acting: on the user’s own branch apply only explicitly selected fixes. For a contributor’s PR, return unposted draft comments instead. A displayed default is never a selection.
+
+Choose the review type before drawing. For a plan use `Review: <plan name>` and open with **Approve**, **Revise** or **Reject**, followed by the reason. Put the fact-check totals and changes at the top of the checked page. For a diff, first inspect `git diff --stat`, `git diff --name-status`, the patch and the complete changed files against the same base. No source means no invented findings or paths. For a contributor’s PR give an unposted, ready-to-send comment with a concrete request (for example, “Could you add a regression test showing that a retry leaves only one saved record?”). On the owner’s branch, apply only explicitly selected changes, run the relevant checks and show the resulting diff. An untouched default is not consent.
+
+Before drawing, collect the diff stat and name-status, then read whole files and trace callers. Attach a path and line to each distinguishing fact as you write it, including the opening verdict. Missing sources mean no verdict yet. Show context in blue, removals in red, additions in green and risk in amber. After an explicit reply, apply only selected fixes on a user-owned branch when authorized. Never edit another contributor’s branch. A default fix, a blank answer or an untouched question grants no permission.
+
 ### Diff review
 
 - **Scope.** A branch, commit, range, PR or `HEAD`. If empty, compare the working tree with `main` or `master`.

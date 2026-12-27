@@ -3,6 +3,8 @@
 
 ## Design characters and forms that hold across scenes
 
+For a portrait use descriptions for development and defer any offer of local photo comparison to delivery with the user present. Include a side and front pose check: for example, tummy time can look caterpillar-like in profile but clearly human from the front. Pick the view that communicates the action.
+
 Apply this section only when a character appears in more than one scene. For a single shot, draw the figure as part of the scene and skip the character steps.
 
 ### Design the character alone first
@@ -15,7 +17,7 @@ Write the character as one function with options, for example `hero(cx, cy, r, {
 
 ### Work from photos, only if given
 
-- Exaggerate the three to five features that make a person who they are, and simplify the rest.
+- Select three to five distinctive features. For each, write an observed detail, how to exaggerate it in silhouette and what to simplify. For instance, enlarge the arc of an observed bun rather than tracing every strand. Never invent details from unseen photos.
 - Use real colours and objects from the photos.
 - Stay stylized. Near-realism of someone the viewer knows reads as uncanny.
 - Tell adults apart by hair, glasses, clothing or what they hold.
@@ -23,7 +25,7 @@ Write the character as one function with options, for example `hero(cx, cy, r, {
 
 ### Use rounded forms
 
-Draw with ellipses and rounded rectangles. Hands are a rounded mitt with a thumb. Few-point polygons read as signs. A baby in tummy time looks like a caterpillar from the side and like a baby from the front, so choose the view that carries the pose.
+Draw with ellipses and rounded rectangles. Build a hand from one rounded rectangle for the mitt and an overlapping, rotated ellipse for the thumb. For a grip, draw the palm first, the handle next and the thumb crossing the handle last. Few-point polygons read as signs. A baby in tummy time looks like a caterpillar from the side and like a baby from the front, so choose the view that carries the pose.
 
 ### Draw hair and heads properly
 

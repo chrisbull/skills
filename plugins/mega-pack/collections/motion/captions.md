@@ -7,7 +7,7 @@
 
 Use this for a captioned clip of a voiceover, podcast soundbite or quote for Reels, TikTok, Shorts or a feed. Choose word-by-word or karaoke captions on a 9:16 short, open captions burned onto audio from a transcript, or an audiogram: a moving waveform or equaliser with captions, cover art, a title and a progress bar. Most feed video plays muted, so the captions must carry the message.
 
-Name lower thirds (the speaker name and role band) are not covered here; use the lower-thirds guidance in the craft collection.
+Name lower thirds (speaker name and role) are not covered here. The deprecated duplicate was skipped; use `craft:lower-thirds` and its maintained template instead.
 
 **Two rules for captions.** First, use word-level timing, never line-level. Transcribe to word timestamps, and transcribe again if only sentence cues exist, because an even split drifts at once. Second, readability beats style: bold sans, a heavy stroke or shadow, and high contrast first.
 
@@ -23,7 +23,7 @@ const { fps } = useVideoConfig();
 const bars = visualizeAudio({ audioData, frame: useCurrentFrame(), fps, numberOfSamples: 32 }); // power of two
 ```
 
-**Pick the wave by content.** Equaliser bars (`visualizeAudio`, a frequency spectrum, values 0–1) suit music and energy. A smooth oscilloscope wave (`visualizeAudioWaveform`, amplitude −1 to 1) suits voice. Use 16–32 samples (a power of two) for a chunky look, and 64 or more for detail. Mirror centred bars around the middle, so the bass sits in the centre.
+**Pick the wave by content.** Equaliser bars (`visualizeAudio`, a frequency spectrum, values 0–1) suit music and energy. For a spoken audiogram, sample the decoded waveform (`visualizeAudioWaveform`, amplitude −1 to 1) at each frame. Divide the window into 64 bins and draw the peak absolute amplitude of each bin as a bar extending equally above and below the centre line. A continuous oscilloscope trace is an alternative only when requested. Use 16–32 samples (a power of two) for a chunky look, and 64 or more for detail. Mirror centred bars around the middle, so the bass sits in the centre.
 
 **Long files: window, don't load.** `useAudioData()` reads the whole file, which is slow for an episode. For a long source, use `useWindowedAudioData(src, fps, windowInSeconds)`, which fetches only the audio around the current frame, or trim to the soundbite.
 
@@ -57,10 +57,10 @@ const bars = visualizeAudio({ audioData, frame: useCurrentFrame(), fps, numberOf
 
 **Output contract.** A Remotion project with the audiogram registered (`<Composition>` with a zod `schema` and `defaultProps`), frame-driven with no `Date.now()`, `Math.random()` or timers and no realtime analyser. Bake the amplitude samples offline, so no audio is analysed at render time. Deliver the `out/*.mp4` plus the project, so the audio and captions can be re-rendered.
 
-- `npx remotion still Audiogram out/f-mid.png --frame=N --props=./props.json` renders a frame with the shipped props; use `npx remotion compositions` to read `durationInFrames` and `fps`, and pick the last frame as `durationInFrames - 1`.
-- `npx remotion render Audiogram out/audiogram.mp4 --props=./props.json` encodes once the stills check out.
-- For a README demo, `npx remotion render Audiogram out/demo.gif --codec=gif`.
-- If the upstream scripts are present, `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode's dimensions and fps.
+- `./node_modules/.bin/remotion still Audiogram out/f-mid.png --frame=N --props=./props.json` renders a frame with the shipped props; use `./node_modules/.bin/remotion compositions` to read `durationInFrames` and `fps`, and pick the last frame as `durationInFrames - 1`.
+- `./node_modules/.bin/remotion render Audiogram out/audiogram.mp4 --props=./props.json` encodes once the stills check out.
+- For a README demo, `./node_modules/.bin/remotion render Audiogram out/demo.gif --codec=gif`.
+- The bundled `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode's dimensions and fps.
 
 **Before you finish**
 
@@ -108,15 +108,15 @@ Use this for a chat or text-story video for TikTok, Reels or Shorts: an iMessage
 1. Render with the shipped thread (not only the defaults) at a typing frame, a mid-thread pop and the last frame:
 
 ```bash
-npx remotion still TextThread out/f-typing.png --frame=24 --props='{"threadSrc":"thread.json"}'
-npx remotion still TextThread out/f-mid.png --frame=90 --props='{"threadSrc":"thread.json"}'
-npx remotion still TextThread out/f-end.png --frame=N --props='{"threadSrc":"thread.json"}'   # N = durationInFrames - 1
+./node_modules/.bin/remotion still TextThread out/f-typing.png --frame=24 --props='{"threadSrc":"thread.json"}'
+./node_modules/.bin/remotion still TextThread out/f-mid.png --frame=90 --props='{"threadSrc":"thread.json"}'
+./node_modules/.bin/remotion still TextThread out/f-end.png --frame=N --props='{"threadSrc":"thread.json"}'   # N = durationInFrames - 1
 ```
 
 2. At a typing frame, check that the indicator shows on the received side and the real bubble has not yet appeared.
 3. Check that each bubble has the right side, colour and tail, and that receipts, timestamps and tapbacks sit where expected.
 4. Check that the newest bubble is in the lower third and inside the safe band, and that the header is pinned under the status bar.
-5. If the upstream scripts are present, `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode. Then run `npx remotion render TextThread out/thread.mp4 --props='{"threadSrc":"thread.json"}'`, and for a README proof clip, `--codec=gif`.
+5. The bundled `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode. Then run `./node_modules/.bin/remotion render TextThread out/thread.mp4 --props='{"threadSrc":"thread.json"}'`, and for a README proof clip, `--codec=gif`.
 6. For a batch, verify one representative thread before rendering all of them with `@remotion/renderer` from the same template.
 
 **Done means** one array drives the whole film; timestamps are derived, not placed by hand; each message runs read-gap, then typing (received only), then pop; the chrome matches one app; the thread stays in the safe band with the newest bubble in view; each message has one sound on the timeline; the duration comes from the script; and nothing renders from timers or `Math.random()`.
@@ -138,7 +138,7 @@ Use this to build the two pieces that bracket every video on a channel: a brande
 | Impact | About 0.8 s | The logo snaps to full size on the audio hit, with a short white flash |
 | Settle and hold | 0.8–3.5 s | The overshoot relaxes to rest, the tagline fades in, then the cut to content |
 
-Set the impact frame as a constant, `Math.round(0.8 × fps)`, not something detected at run time. To find it for a new sting, open the audio in an editor, read the time of its loudest transient, and set `IMPACT = Math.round(seconds × fps)`. The logo springs from 1.18 to 1, so the overshoot is the snap, and a white flash decays over about six frames:
+Set the impact frame as a constant, `Math.round(0.8 × fps)`, not something detected at run time. For each new sting, measure the loudest transient offline. Move the audio by `IMPACT / fps - transientSeconds`, padding or trimming the lead-in, not moving the logo cue. At 30 fps that is frame 24 for every channel. At 1920×1080 inset branding at least 192 px horizontally and 108 px vertically, avoiding the bottom player controls as well. The logo springs from 1.18 to 1, so the overshoot is the snap, and a white flash decays over about six frames:
 
 ```jsx
 const IMPACT = Math.round(0.8 * fps);
@@ -183,8 +183,8 @@ Show the guides only in a preview build. The final plate keeps the right side in
 ```bash
 for f in brands/*.json; do
   name=$(basename "$f" .json)
-  npx remotion render Intro "out/${name}-intro.mp4" --props="$f"
-  npx remotion render Outro "out/${name}-outro.mp4" --props="$f"
+  ./node_modules/.bin/remotion render Intro "out/${name}-intro.mp4" --props="$f"
+  ./node_modules/.bin/remotion render Outro "out/${name}-outro.mp4" --props="$f"
 done
 ```
 
@@ -192,15 +192,15 @@ done
 
 **Verify with stills before encoding**
 
-1. Render the intro at the windup, the impact frame and the settle, plus the outro's held plate, using the real brand file. Read the frame count with `npx remotion compositions`.
+1. Render the intro at the windup, the impact frame and the settle, plus the outro's held plate, using the real brand file. Read the frame count with `./node_modules/.bin/remotion compositions`.
 
 ```bash
-npx remotion still Intro out/i-impact.png --frame=24 --props=./brand.json   # round(0.8 × fps)
-npx remotion still Outro out/o-end.png --frame=N --props=./brand.json       # N = durationInFrames - 1
+./node_modules/.bin/remotion still Intro out/i-impact.png --frame=24 --props=./brand.json   # round(0.8 × fps)
+./node_modules/.bin/remotion still Outro out/o-end.png --frame=N --props=./brand.json       # N = durationInFrames - 1
 ```
 
 2. On the impact frame, check that the logo is full size and legible and the flash fires. The sting must land on that frame, not near it.
 3. In the outro, check that the branding sits in the left third only, the right two thirds are empty, and nothing sits in the bottom band or within about 10% of an edge.
-4. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 1920x1080 30`. Encode both plates with the sting muxed in, `npx remotion render Intro out/intro.mp4 --props=./brand.json`, and add `--codec=gif` for a README demo.
+4. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 1920x1080 30`. Encode both plates with the sting muxed in, `./node_modules/.bin/remotion render Intro out/intro.mp4 --props=./brand.json`, and add `--codec=gif` for a README demo.
 
 **Done means** the intro runs 3–5 seconds, with the logo hit on its impact frame; the outro holds at least 20 seconds, and the whole video runs at least 25 seconds; branding sits in the left third, the right two thirds stay quiet, and no more than four end-screen elements are planned; every text, colour, logo and sound comes from the brand object; and both MP4s play.

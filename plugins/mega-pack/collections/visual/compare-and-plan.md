@@ -3,6 +3,10 @@
 
 ## Compare options or plan a change the reader answers in place
 
+For each distinguishing claim use an evidence row: **option → observed difference → exact source → decision impact**. Cite each row beside the claim, not merely in a shared bibliography. A proposal is not an observation. Mark missing local facts unknown; never manufacture a path. For example, a service’s published delivery semantics need its named documentation; a claim that the project already deduplicates needs the actual implementation location and test.
+
+For a plan, write and freeze the level-1 claims before choosing a design, proposing tasks or writing markup. Pair each observable behaviour with its proof. A later scope change requires an explicit revision of that claim and its check, not an unannounced change to the diagram.
+
 This section covers two jobs. Both end with a question the reader answers in the page, and the reader's answer decides what happens next. A plan page is the right tool when the reader's task is to read a change, answer its decisions, and send one response. Frame it as that conversation.
 
 **Compare options**
@@ -23,7 +27,7 @@ This section covers two jobs. Both end with a question the reader answers in the
 
 **Plan a change**
 
-Build the plan in the visual-explainer format: load that skill, and follow `references/plans.md` for the plan structure. Then, after you build, set each claim's status and render again.
+Use `visual:references.plans.md` for plan structure and the bundled `toolkit/visual/USAGE.md` for the supported local format. Then, after you build, set each claim's status and render again.
 
 
 1. **Research first.** Find the entry points, affected modules, public APIs, data model and config, tests, similar features, and the README and CHANGELOG constraints. Note each exact `file:line` and the user's own words.

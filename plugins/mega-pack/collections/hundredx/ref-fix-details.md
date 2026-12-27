@@ -3,11 +3,13 @@
 
 ## Fix mode details
 
+Three fixes that did not hold mean the proposed cause is in the wrong place. Trace the next boundary before another change. After a successful reproduction test, open with what was wrong and that it now works. If the test still fails, lead with the remaining failure instead.
+
 ### What a fix is
 
 - Something in a project that exists is wrong. Show it going wrong, change as little as fixes the cause, and show the same steps working.
 - No pre-flight. There is no `project.md` and no decisions log here: follow the rules you find, and what you decided on your own goes in the reply.
-- If the shell cannot find `100x`, call `~/.100x/bin/100x`. If that is missing too, do the work by these steps all the same, show what you ran and what it printed, and say there is no receipt because the tool is not installed.
+- Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
 
 ### Steps, the parts the short form leaves out
 

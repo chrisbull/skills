@@ -3,6 +3,8 @@
 
 ## Report what finished
 
+Name every failing must-not-break check exactly as recorded and give its effect. If the name is absent, quote the available failure and identify the missing record rather than inventing a check name.
+
 These jobs read or resume a run and plan nothing new. Only a 100x run is in scope; git, build or other tool status is not this job.
 Messages to the owner follow `100x ref voice`: answer first, one idea per line, one question last, every fact kept. Name stages and settings with `100x ref words`.
 
@@ -26,13 +28,15 @@ Done when the reply has the ranking, each run's entry and held-back reason, the 
 
 ## Check status
 
+Write one idea per line, at most six lines. If a handoff needs the owner, explain that this chat keeps its filled context and ask just whether to continue in a fresh chat. Do not present unrelated choices or silently start another session.
+
 At most six lines, one idea per line. Build nothing; ask only about the one decision the owner must make. "Where are we at" starts this job.
 
-1. Run `100x status`. Read `.100x/STATE.md`, the last five `decisions.tsv` rows and `git log --oneline -5`. Where STATE.md is behind the log (a State line, or cut-short Stage, Next or Risks lines), trust the log and commits.
+1. In a local journal read `python3 -IB "$HX/run.py" status` and `report` without writing. For a compatibility record read `.100x/STATE.md`, the last five `decisions.tsv` rows and `git log --oneline -5`. Where STATE.md is behind the log (a State line, or cut-short Stage, Next or Risks lines), trust the log and commits.
 2. Reply with these lines:
    - **Stage**: plain words from `100x ref words`. In judge rounds, add the round and the last judge's word from `Rounds`. Say when a grind is on and how it stands.
    - **Done**: what is finished and proven, with its number or screenshot.
-   - **Next**: the one next step.
+   - **Next**: the one next work step, not the instructions for reopening a session. Put those on **Waiting**.
    - **Risks**: open risks from STATE.md, or "none".
    - **Waiting**: the one thing waiting on the owner, or "nothing". Handoff PENDING: tell the owner to open a new session in this chat and run `100x-continue`; this chat keeps its filled context. Handoff requested: it writes its note at the next closed boundary, then wants a new session.
 3. No brief and no run here: say so in one line and ask what they want built.
@@ -44,7 +48,7 @@ Pick up the unfinished run from its last true state. A watchdog message or retri
 1. Run `100x status`. If Handoff is PENDING in a new clean session, run `100x handoff resume` first. Then read the note, STATE.md, `.100x/project.md`, the last ten `decisions.tsv` rows and `git log --oneline -10`. If PENDING and this chat wrote the handoff or holds the work, stop: tell the owner in one line to open a new clean session here and ask to resume. If the note is gone, say so.
 2. Decide:
    - No `.100x` folder or run: say so in one line and ask for the brief.
-   - FINISHED, no handoff resumed, no grind (no `Grind: yes` in `project.md`, `review.grind` off): give the verdict, point to the report, start no work. An ask the owner added is a new brief: run `100x init --fresh` first.
+   - FINISHED, no handoff resumed, no grind (no `Grind: yes` in `project.md`, `review.grind` off): give the verdict, point to the report, start no work. Treat a new request as a separate brief in a new approved folder; preserve the finished run and all stage tags.
    - NOT FINISHED, FINISHED after a handoff, or a grind still going: go on.
 3. Never run `100x init` or `100x log --start`. Log one row: `100x log resume "continuing at <stage>" "<why it stopped, or that the owner said continue>" "<the Stage line of STATE.md, as written>"`. Skip it if `handoff resume` logged it.
 4. Keep the run's mode:

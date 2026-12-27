@@ -65,6 +65,56 @@ def model(data):
     print(f'pass: {len(parent)} reachable states, no marked failures or deadlocks')
 
 
+def review(data):
+    """Check the structure of a reported round, never infer that a review took place."""
+    def text(row, key):
+        value = row.get(key)
+        require(isinstance(value, str) and 0 < len(value) <= 1024 and value.isprintable()
+                and value.strip().casefold() not in ('', 'ok', 'blah', 'unknown', 'none', 'n/a'),
+                f'missing or invalid {key}')
+        return value.strip()
+
+    def indexed(key):
+        rows = data.get(key)
+        require(isinstance(rows, list) and len(rows) <= 500, f'invalid {key}')
+        items = {}
+        for row in rows:
+            require(isinstance(row, dict), f'invalid {key} entry')
+            name = text(row, 'id')
+            require(re.fullmatch(r'F[1-9][0-9]{0,5}', name) and name not in items,
+                    f'invalid or duplicate {key} ID')
+            items[name] = row
+        return items
+
+    require(data.get('status') == 'complete', 'partial or unreviewed round')
+    require(text(data, 'builder').casefold() != text(data, 'reviewer').casefold(),
+            'self-review does not count as independent review')
+    findings, decisions = indexed('findings'), indexed('decisions')
+    require(data.get('no_findings', False) is (not findings),
+            'unreviewed or contradictory report: require explicit no_findings for an empty round')
+    require(findings.keys() == decisions.keys(), 'need exactly one decision per finding')
+    deferred = 0
+    for name, finding in findings.items():
+        severity = finding.get('severity', 'blocker')
+        require(severity in ('blocker', 'major', 'minor'), f'{name}: invalid severity')
+        row = decisions[name]
+        action = row.get('action')
+        require(action in ('accept', 'reject', 'defer'), f'{name}: invalid action')
+        text(row, 'reason')
+        proof = text(row, 'proof')
+        require(re.fullmatch(r'[0-9a-fA-F]{7,64}|`[^`\s][^`]*`|[\w./-]+\.[A-Za-z0-9_-]+(?::[1-9]\d*)?|'
+                             r'-?\d+(?:\.\d+)?\s*(?:px|ms|s|%|fps|MB)', proof),
+                f'{name}: expected commit, command in backticks, file or measurement')
+        if action == 'accept':
+            require(row.get('passed') is True, f'{name}: fix has not passed a recheck')
+            text(row, 'recheck')
+        elif action == 'defer':
+            require(severity != 'blocker', f'{name}: cannot defer a blocker')
+            text(row, 'cost')
+            deferred += 1
+    print(f'complete record: {len(findings)} findings, {deferred} deferred; verify the supplied evidence separately')
+
+
 def unique_keys(pairs):
     obj = {}
     for key, value in pairs:
@@ -81,6 +131,7 @@ def main():
     age.add_argument('--field', default='updated_at')
     age.add_argument('--max-age-hours', type=float, default=24)
     commands.add_parser('model')
+    commands.add_parser('review')
     args = cli.parse_args()
     raw = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
@@ -88,6 +139,8 @@ def main():
     require(isinstance(data, dict), 'expected a JSON object')
     if args.command == 'fresh':
         fresh(data, args)
+    elif args.command == 'review':
+        review(data)
     else:
         model(data)
 

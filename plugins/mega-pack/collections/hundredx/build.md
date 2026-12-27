@@ -3,7 +3,9 @@
 
 ## Start and run a build
 
-For a brief: a fix, a feature or an app. A message starting "100x" is a brief, even with a mode name in it. If `100x` is not on PATH (Node 22+, and git), tell the owner to install the pinned release (version and checksum in `docs/install.md`), then run `100x install`. Install nothing yourself. Messages: answer on line 1, one idea per line, three points at most, one question last. Cut words, never facts or checks.
+Before project.md, resolve each material rule conflict with one question at a time when the owner is available; otherwise follow the stricter rule and log it. End every stage with Stage, Next and Open risks in the run state, close satisfied asks with evidence and log the result. For an existing controller that state is `.100x/STATE.md`; in MegaPack use `run.py stage`, `log` and `handoff` from `toolkit/hundredx/USAGE.md`.
+
+For a brief: a fix, a feature or an app. A message starting "100x" is a brief, even with a mode name in it. Use the bundled journal; upstream command names below describe operations, not required executables. Messages: answer on line 1, one idea per line, three points at most, one question last. Cut words, never facts or checks.
 
 ### Modes
 
@@ -63,7 +65,7 @@ Done when the pre-flight is sent and the start row is logged.
    - **App** (new, several features at once, or a rewrite): continue here.
    - Between a feature and an app, take the feature.
 4. App folder and branch: use the current folder if it is empty or holds only the brief, otherwise `./<slug>/`. Commit locally. In a repo with history, use branch `100x/<slug>`, stage only the files you changed, and leave the owner's uncommitted files alone. Never push or force-push. The slug is the goal in at most four lowercase hyphenated words, reused for the folder, branch and log id.
-5. Run `100x init` in the chosen folder, with `--fresh` when it says an earlier run is here; that moves the old files and stage tags aside. If the shell cannot find `100x`, use `~/.100x/bin/100x`. If that is missing, install nothing: tell the owner to install the pinned release, then run `100x install`. Run no other install command.
+5. In the authorized working folder use `python3 -IB "$HX/run.py" init "GOAL"`. If a previous journal exists, inspect `status` first and resume only the matching run. Use a separate approved working folder for another run. Do not move, replace or reset an old journal.
 6. Read `~/.100x/profile.md` (or `references/profile.default.md` when it is missing) and the config from `100x config print`.
 7. Write the prompt into `.100x/project.md`: the brief word for word, then the longer prompt the owner would have written. Run `100x prompt check` until it passes, and fix what it names. Decide and log inside the prompt; never ask. Open `references/prompt-example.md` only after a second prompt-check refusal.
 8. Record the modifiers from the table above. A length of work also arms the clock and the watchdog.

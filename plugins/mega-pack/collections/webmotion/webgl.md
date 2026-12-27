@@ -4,6 +4,10 @@
 
 ## Simulate particles
 
+**Budget the neighbour search.** At 300 particles even a deduplicated all-pairs pass checks 44,850 pairs per frame, about 2.69 million per second at 60 fps. Treat this as a profiling threshold, not a universal device limit. Test both evenly distributed and tightly clustered positions; a grid with everything in one cell can still be quadratic.
+
+A naive neighbourhood scan discovers the same pair from both ends. Within a cell compare only increasing indices. Between cells check just the forward half of the neighbourhood: east, southwest, south and southeast for a row-major 2D grid. This roughly halves pair work without dropping diagonals.
+
 Use simple per-particle rules to get emergent, organic motion: confetti, sparks, snow, smoke, flow fields, connected-dot backgrounds and point clouds. Route here when the request names particles, confetti, snow, smoke, sparks, a constellation, a flow field or curl noise, or thousands of GPU points. Use a 2D canvas for hundreds of particles and GPU points for thousands.
 
 **Simulate each particle once per frame**
@@ -18,7 +22,7 @@ Use simple per-particle rules to get emergent, organic motion: confetti, sparks,
 
 - For organic flow, use a noise value as an angle, and add time to the noise input so the field evolves.
 - For curl noise, which has no sources or sinks and so looks like fluid, take the finite-difference gradient of the noise (eps about 0.01) and return `(dN/dy, −dN/dx)`.
-- For a constellation, do not compare every pair, which is O(n²) and fails past about 300 particles. Bin the particles into a uniform grid whose cell size equals the link radius, and compare only the 3 by 3 neighbouring cells. Fade each line by `1 − d / radius`.
+- For a constellation, do not compare every pair, which is O(n²) and can miss the frame budget around 300 particles. Bin the particles into a uniform grid whose cell size equals the link radius, and compare only the 3 by 3 neighbouring cells. Fade each line by `1 − d / radius`.
 
 **Thousands of GPU points.** Put positions in a `BufferGeometry` (`new THREE.BufferAttribute(pos, 3)`) and render them as `Points`. Move them in the vertex shader. Use `AdditiveBlending` with `depthWrite: false` for a glowing look, and size points with `gl_PointSize = size × (10 / −mv.z)`. Make square points round by discarding fragments outside the point radius. For per-particle data such as `life` and `seed`, add custom attributes and read them in the shader.
 
@@ -37,7 +41,7 @@ Use simple per-particle rules to get emergent, organic motion: confetti, sparks,
 
 **Deliver one HTML file.** A particle effect is one HTML file that opens in a browser. A canvas effect keeps its simulation and 2D draw loop in one inline script. A GPU effect pins `three` in an importmap and sets up `Points` inline. No build step is needed.
 
-**Verify the frames.** Open the file at three instants: start, middle and settle. For a burst, use about 0, 0.5 and 1.5 seconds. Screenshot each with a headless browser, for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/particles.html?t=1.0" frame-mid.png`. The upstream skill ships `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` for freezing and tiling frames; use them when that folder is available.
+**Verify the frames.** Open the file at three instants: start, middle and settle. For a burst, use about 0, 0.5 and 1.5 seconds. Screenshot each with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/particles.html?t=1.0" frame-mid.png`. The upstream skill ships `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` for freezing and tiling frames; use them when that folder is available.
 
 Check these artifacts:
 
@@ -55,13 +59,17 @@ Check these artifacts:
 
 ## Write fragment shaders
 
+**Diagnose bright or corrupt pixels.** A NaN can spread from a single invalid `pow`, `log` or division through the colour pipeline. Explain the failure chain when checking frozen frames: a negative input to `log` or a negative base to `pow` can produce NaN and then white blow-outs, black flecks or garbage colours; output is implementation dependent. In a WebGL 2 diagnostic pass flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Fix the source operation, then remove the marker and compare the same frames.
+
+Guard the domain as well as the divisor. Negative bases to `pow` and negative arguments to `log` can yield NaN or undefined results; clamp the base when nonnegative values are intended and keep logarithm arguments strictly positive. Test zero and negative inputs explicitly.
+
 A fragment shader computes one pixel's colour, and every pixel runs in parallel. Use it for generative backgrounds, image transitions, distortion and post-processing. Route here when the request names a fragment shader, a GLSL gradient, noise or plasma, an image transition, an SDF shape or a `ShaderMaterial`.
 
 **Build the shader**
 
 1. Normalise the coordinates: `uv = gl_FragCoord.xy / u_resolution`, `p = uv * 2 − 1`, then correct the aspect with `p.x *= u_resolution.x / u_resolution.y`.
 2. For an animated gradient, use an IQ cosine palette: `a + b * cos(2π * (c * t + d))`, with `a`, `b`, `c` and `d` as tunable vectors.
-3. Use `smoothstep` and `mix` for the basic blocks. Antialias an SDF edge by one pixel: `px = fwidth(d)`, `mask = smoothstep(px, -px, d)`. An SDF is negative inside its shape and positive outside. Combine shapes with `min` (union), `max` (intersection) and `max(a, -b)` (subtraction). Round a shape by subtracting a radius: `sdBox(p, b) - r`.
+3. Use `smoothstep` and `mix` for the basic blocks. Antialias an SDF edge by one pixel: `px = fwidth(d)`, `mask = 1.0 - smoothstep(-px, px, d)`. An SDF is negative inside its shape and positive outside. Combine shapes with `min` (union), `max` (intersection) and `max(a, -b)` (subtraction). Round a shape by subtracting a radius: `sdBox(p, b) - r`.
 4. Build organic texture with hash-based value noise and fractal noise (fbm). Keep fbm to five or six octaves. Domain warping, which feeds noise into noise, gives marbled, fluid looks.
 5. For an image transition, sample both textures and blend them by the `u_progress` uniform from 0 to 1:
    - Dissolve: threshold noise against the progress value, and use the result as the mask.
@@ -101,7 +109,7 @@ if (t !== null) { frame(parseFloat(t)); window.__ready = true; }
 else renderer.setAnimationLoop(() => frame(clock.getElapsedTime()));
 ```
 
-**Verify the frames.** Freeze at the start, the middle and the end (for a transition, progress 0, 0.5 and 1). Screenshot each frozen frame with a headless browser, for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/shader.html?t=2.0" frame-mid.png`. Check the fidelity against the brief and these artifacts:
+**Verify the frames.** Freeze at the start, the middle and the end (for a transition, progress 0, 0.5 and 1). Screenshot each frozen frame with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/shader.html?t=2.0" frame-mid.png`. Check the fidelity against the brief and these artifacts:
 
 - A black or blank canvas is a shader compile or parse error. Read the GLSL log in the console.
 - Banding in gradients.
@@ -145,7 +153,7 @@ Use these rules for a scene that runs in a page: a hero, a WebGL background or a
 
 **Seek harness.** `?t=N` sets the elapsed time to N seconds, advances the scene to that instant, renders once, sets `window.__ready = true` and stops the loop. For a clip, call `mixer.setTime(t)`. Seed any randomness, such as instance placement, from a fixed seed so frames reproduce. The upstream skill ships `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` for freezing and tiling frames; use them when that folder is available.
 
-**Verify the frames.** Screenshot at start, middle and end with a headless browser, for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/scene.html?t=1.5" frame-mid.png`. Check the fidelity against the brief, then check for these artifacts:
+**Verify the frames.** Screenshot at start, middle and end with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/scene.html?t=1.5" frame-mid.png`. Check the fidelity against the brief, then check for these artifacts:
 
 - A black canvas is an init or parse error. Read the console.
 - Clipped or off-frame geometry.

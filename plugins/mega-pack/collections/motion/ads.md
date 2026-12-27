@@ -28,7 +28,7 @@ Judgment forms in about 1.7 seconds, so land the hook's emotional trigger before
 - Immediate benefit ("Cut your X in half in 7 days"): a clear, quantifiable outcome.
 - Direct callout ("If you do X every morning, stop."): a sharp audience segment.
 
-Keep a column of 5–10 hook strings. Render one ad per hook against the same body; that is the cleanest hook test.
+Keep a column of 5–10 hook strings. For each row record a matched CTA. Run the hook test first with a single truthful CTA that fulfils every hook, and the same body, layout, motion, audience and duration. Save tailored CTAs for a second test with the winning hook fixed. If no single CTA can honour every promise, group by promise and test alternative phrasings within each group with a fixed matched CTA. Ask for additional phrasings if needed. Do not present five different hook/CTA pairs as an isolated hook test.
 
 **Make every tested field a prop**
 
@@ -54,10 +54,10 @@ Use H.264 MP4. Aim for 6–15 s on Meta Feed, 8–15 s on Meta Reels/Stories and
 
 **Verify before you batch**
 
-1. Use `npx remotion still AdTemplate out/hook.png --frame=12 --props=props/v1-9x16.json` with a real row. Repeat with distinct filenames at the benefit or proof and the CTA hold. Tile the three frames with `scripts/contact-sheet.sh out/sheet.png out/hook.png out/mid.png out/cta.png` if the upstream helpers are present, otherwise compare them side by side.
+1. Use `./node_modules/.bin/remotion still AdTemplate out/hook.png --frame=12 --props=props/v1-9x16.json` with a real row. Repeat with distinct filenames at the benefit or proof and the CTA hold. Tile the three frames with `scripts/contact-sheet.sh out/sheet.png out/hook.png out/mid.png out/cta.png` if the upstream helpers are present, otherwise compare them side by side.
 2. Inspect each still for fidelity: hook, offer, proof and CTA text exact; background and accent colours right. Then inspect for artifacts: text overflow, off-canvas elements, CTA inside the 9:16 bottom third, a missing font, or a row bound to the wrong field.
-3. Repeat the stills for this row in 4:5, 1:1 and any requested 16:9. Fix defects across all layouts before starting the batch.
-4. Loop over this batch's props in a clean output directory: `for f in props/*.json; do npx remotion render AdTemplate "out/$(basename "$f" .json).mp4" --props="$f" || exit 1; done`. Play each file and verify its dimensions and fps against the target, e.g. `scripts/probe-mp4.sh out/v1-9x16.mp4 1080x1920 30` if available, or use `ffprobe`.
+3. Use this same stress-test row for all three still layouts (9:16, 4:5 and 1:1), plus any requested 16:9. Include 4:5 as a template check even when delivery is only tall and square; batch only the ordered outputs. Fix defects across all layouts before starting the batch.
+4. Loop over this batch's props in a clean output directory: `for f in props/*.json; do ./node_modules/.bin/remotion render AdTemplate "out/$(basename "$f" .json).mp4" --props="$f" || exit 1; done`. Play each file and verify its dimensions and fps against the target, e.g. `scripts/probe-mp4.sh out/v1-9x16.mp4 1080x1920 30` if available, or use `ffprobe`.
 
 **Done means**
 
@@ -66,7 +66,7 @@ Use H.264 MP4. Aim for 6–15 s on Meta Feed, 8–15 s on Meta Reels/Stories and
 - Every animated value is a function of the frame number. Nothing testable is hardcoded.
 - One template renders the whole CSV, and the brand is locked by one theme object.
 - Each variant exists as 9:16, 4:5 and 1:1 (and 16:9 if needed), with key content in the centre square.
-- Hand over the MP4s, editable project (including the converter) and CSV. Optional README preview: `npx remotion render AdTemplate out/demo.gif --codec=gif --props=props/v1-9x16.json`.
+- Hand over the MP4s, editable project (including the converter) and CSV. Optional README preview: `./node_modules/.bin/remotion render AdTemplate out/demo.gif --codec=gif --props=props/v1-9x16.json`.
 
 ## Animate a customer quote as social proof
 
@@ -116,15 +116,15 @@ Fill left to right after the quote has been read. Never animate the stars before
 
 **Verify**
 
-1. Read the frame count with `npx remotion compositions`. Render stills with a real review's props, not the defaults, across the reveal order: quote (about frame 30), stars (about frame 48, filled to the real score such as 4.5) and author (about frame 215, signed off and still).
+1. Read the frame count with `./node_modules/.bin/remotion compositions`. Render stills with a real review's props, not the defaults, across the reveal order: quote (about frame 30), stars (about frame 48, filled to the real score such as 4.5) and author (about frame 215, signed off and still).
 
 ```bash
-npx remotion still Testimonial out/f-quote.png --frame=30 --props=review.json
-npx remotion still Testimonial out/f-author.png --frame=215 --props=review.json
+./node_modules/.bin/remotion still Testimonial out/f-quote.png --frame=30 --props=review.json
+./node_modules/.bin/remotion still Testimonial out/f-author.png --frame=215 --props=review.json
 ```
 
 2. Check fidelity: the quote is verbatim with exactly one emphasised span; the star fill matches the rating; name, role and company are exact.
 3. Check artifacts: text overflow, orphan words on the last line, off-canvas elements, the author block inside the 9:16 bottom third, a missing font, or a broken avatar.
-4. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Render each review with `npx remotion render Testimonial out/<id>.mp4 --props=<id>.json`. Check that the MP4s play, and that the `aria-label` carries the real rating. For a README demo, add `--codec=gif`.
+4. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Render each review with `./node_modules/.bin/remotion render Testimonial out/<id>.mp4 --props=<id>.json`. Check that the MP4s play, and that the `aria-label` carries the real rating. For a README demo, add `--codec=gif`.
 
 **Done means** the reveal runs in reading order with one consistent motion; the quote is verbatim with one emphasis and no orphan; the stars fill to the real score after the quote; the author block signs off last and holds still; every animated value comes from the frame number; every review parses to the schema; and every field is a prop, so one template renders every review.

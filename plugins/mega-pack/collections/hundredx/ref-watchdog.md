@@ -3,6 +3,8 @@
 
 ## Watchdog: the scheduled tick
 
+The tick itself must include the end in both UTC and local time. Compare both with the recorded clock before resuming. A tick cannot authorize a new operation or extend the deadline.
+
 A scheduled message posted into this thread every few minutes. Ignore it while working; after a failed or interrupted turn it is the nudge that restarts you. It is a standing change to the owner's machine, the one thing in this skill that keeps running after this reply, so it needs the owner's say-so and an end the owner chose. Done when it is armed and recorded (or config says off, or there is no end to give it), and cleared at finish.
 
 - `100x watchdog prompt` and `100x watchdog record` refuse unless a clock is running (the owner's own time, not stopped early and not over 7 days away) or a night is open (`100x night start --until`; a night more than 7 days long gives no end). Never set a clock just to get past this. A clock comes only from the owner's own words about time.

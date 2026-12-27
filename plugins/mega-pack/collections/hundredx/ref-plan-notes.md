@@ -3,6 +3,8 @@
 
 ## Plan notes and limits
 
+Treat the comparison as an unrun plan, not a benchmark. Neither the plan names nor prices are stable. Confirm both with current approved documentation and distinguish availability from demonstrated performance.
+
 ### Standards are suggestions
 
 - These are suggestions to confirm, not limits 100x enforces. Nothing detects the plan: the owner says which one. The standard is for `100x-setup`.

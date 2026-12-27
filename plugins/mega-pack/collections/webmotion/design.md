@@ -5,6 +5,10 @@
 
 ## Build glass surfaces that stay legible
 
+**Cost check.** A direct two-dimensional blur samples roughly `(2r + 1)²` neighbours per pixel: doubling the radius approaches four times the samples. Separable passes and browser caching can change the measured cost, so profile rather than promising a fixed multiplier. Keep blur static and avoid nesting glass; test scrolling on the slowest target device.
+
+Treat animating the backdrop blur radius as the most expensive part of this effect: surrounding pixels must be sampled and filtered repeatedly. Hold blur constant and move a composited layer instead. Compare frame timings on the slow target device.
+
 Glass needs four ingredients together, or it reads as a flat translucent box. Route here when the request names glassmorphism, frosted glass, a translucent panel, a glass modal or nav bar, a liquid-glass hero, or glass motion on hover or enter.
 
 **Build the four ingredients**
@@ -71,7 +75,7 @@ Animating the blur radius is the most expensive part, because the backdrop is re
 <div class="glass liquid">…</div>   <!-- .liquid { filter: url(#liquid); } -->
 ```
 
-**Performance.** Limit the glass elements on screen, because a dozen will tank the scroll frame rate. Never stack `backdrop-filter` elements, since a nested blur re-blurs the blur at quadratic cost. Cap the radius and the panel size above 40 px over a large area. Add `will-change` only while the element animates.
+**Performance.** Limit visible glass panels. Avoid stacking `backdrop-filter` elements: each nested surface can re-filter pixels that were already blurred. Above a 40 px radius on a large panel, reduce the radius or the filtered area and measure again. Add `will-change` only while the element animates.
 
 **Accessibility (required)**
 
@@ -100,8 +104,8 @@ Over photos, put a scrim under the text. Body text needs 4.5 to 1 contrast and l
 **Verify.** Screenshot the rest and hover states, and one frozen frame of the loop:
 
 ```bash
-npx playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?state=hover" hover.png
-npx playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?t=2" loop.png
+./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?state=hover" hover.png
+./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?t=2" loop.png
 ```
 
 The upstream `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same across several moments. Check that the blur and edge highlight are visible, that the grain stops banding, and that text contrast holds. Watch for these artifacts: a flat box because the backdrop is not busy, banding, and text lost against bright areas. To check the fallback, emulate `prefers-reduced-transparency` in Playwright and confirm the panel is solid and readable.
@@ -120,6 +124,8 @@ The upstream `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same a
 **Done when** the panel reads as glass in its default state, the hover and frozen frames are correct, and the solid fallback is legible.
 
 ## Write the brand motion system
+
+For a product, deliver the full seven-part motion document even if the immediate request covers only tokens and a component. Put the requested entries first, then show how they fit the other parts. Tokens are mandatory; define both directions and the reduced-motion result for each component.
 
 The output is a fill-in motion guidelines document, not code. Scope it first:
 - One site or campaign: a light version, with principles, tokens and a short library.

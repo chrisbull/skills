@@ -4,6 +4,8 @@ Adapt to what the person shows they can do. Do not collect personal details beyo
 
 ## Teach a topic across sessions from evidence of recall
 
+Start with a small lesson and one worked observation, then ask the learner to transfer it. Explain how to infer a change from two adjacent readings before asking about a new pair. Separate a trend from a limit of the evidence (for instance, a change in water level does not establish local current speed). Do not spend the opening turn on a quiz alone.
+
 Use when someone wants to learn, not when they only need an answer. Ask what they want to be able to do, why, and by when, one question at a time. "Read a balance sheet before the June board meeting" guides choices; "understand finance" does not. Note available time and what they do not want to cover. Keep a MISSION file with the goal, the date and the limits. Ground all teaching in it. When it changes, confirm with them first, update MISSION and add a learning record.
 
 1. **Find the edge.** Give one short task near the goal before explaining anything. What they claim to know is a starting guess. What they can do is evidence.

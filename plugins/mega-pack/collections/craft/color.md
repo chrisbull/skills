@@ -3,6 +3,8 @@
 
 ## Build, animate and grade a palette, then keep the render true
 
+Separate a fixed backdrop from your neutral ramp. For each new neutral keep the hue of the primary (not the backdrop), and lower chroma to 0.005–0.02. For a control that changes colour, register the actual colour token with `@property --fill { syntax: "<color>"; inherits: false; initial-value: #234; }`. Apply `background: var(--fill); transition: --fill 200ms ease` on the button and change `--fill` on focus and hover. Keep hero drift slow; fast drift looks like a screensaver.
+
 Use this for a palette, gradient, color transition, grade, or a render whose color looks wrong. Deliver exact OKLCH and hex values, gradient CSS and transition timings.
 
 ### Build a restrained palette

@@ -3,6 +3,8 @@
 
 ## Fix slow previews, slow renders and crashes in After Effects
 
+Separate throughput from stability. A slowdown calls for checking available memory per active core; a crash that occurs only with MFR calls for disabling MFR on that project and isolating incompatible plugins before trying again.
+
 Diagnose by symptom, cheapest fix first, and stop when it clears. Most settings live in Edit → Preferences (Windows) or After Effects → Settings (Mac). Choose the flow by symptom: slow RAM preview is Flow A, slow final output is Flow B, crashes, freezes and hangs are Flow C.
 
 ### Flow A: slow previews, in order

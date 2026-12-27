@@ -3,6 +3,8 @@
 
 ## Cut and build an arc to the beat
 
+Start with a hard cut. Depart from it only for a named change in time, location, attention or emotion. Specify the reason next to each transition, not just the preset name.
+
 Editing is temporal design: when a cut lands matters as much as what is on screen. Turn the music and the story into cut points, transitions and retimes, then express them as frame numbers so the plan works in an NLE, Remotion or After Effects.
 
 ### 1. Find the grid
@@ -75,7 +77,7 @@ Map it by tool: a clip is `from` plus `durationInFrames` in Remotion, or in and 
 - Frame-rounding per step: drift over a long edit. Round cumulative beats.
 - Cuts placed at rest: they feel jarring. Cut on action at mid-motion.
 - Slow motion without interpolation: strobing. Enable optical flow or frame blending.
-- Uniform pacing: flat. Shape Establish, Develop, Climax and Resolve.
+- Uniform pacing makes a piece feel flat because every cut has the same weight: nothing accelerates towards the reveal or holds to let it register. Compare the cut intervals before and after the peak. Shape Establish, Develop, Climax and Resolve.
 - Dissolves as a crutch: fix the cut timing first.
 
 ### Done when

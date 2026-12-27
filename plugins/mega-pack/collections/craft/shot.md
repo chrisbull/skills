@@ -3,6 +3,8 @@
 
 ## Stage one focal point and one camera move per beat
 
+Lay out all gaps on an 8 px rhythm, without half steps. Reserve negative space around the focal point. When content arrives, bring it from the right or below and specify which edge in the shot plan.
+
 Use this to lay out a frame, place its focal point, split depth into layers and plan one camera move. Settle the motion personality and the three pillars (emotional intent, visual narrative, motion craft) before you number any move. Premium wants slow pushes; energetic wants whip-pans.
 
 Done when the frame has one focal point, every element has a depth layer and parallax speed, one camera move is numbered, and every critical element sits inside its safe area for every target aspect.

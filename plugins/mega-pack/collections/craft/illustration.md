@@ -3,6 +3,8 @@
 
 ## Animate generated illustration as separate, meaningful parts
 
+Do not replace the mechanism with a stock growth metaphor such as a sprout or tree. A generic symbol cannot show the rule changing one object into many. Read the complete contact sheet without playback: can a reader follow the concept, not just spot blank frames and collisions?
+
 Use this for an animated illustration, a motion poem, a visual metaphor, or a brand piece where an illustrated scene moves with intent. Use it when AI-made visuals meet code-driven motion. Do not use it for data charts, pure headline text, or 3D and heavy particle work.
 
 ### Make many small elements, not one scene

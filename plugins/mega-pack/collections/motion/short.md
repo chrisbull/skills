@@ -46,11 +46,11 @@ Per-platform safe zones differ, so check the zone for the target platform before
 
 **Verify with stills**
 
-1. Read the frame count and fps with `npx remotion compositions`, so the last frame is `durationInFrames - 1`. Render stills at the hook (about frame 10, where the first three seconds should read at once), at a mid-body frame and at the last frame, with the real topic's props: `npx remotion still Short out/f-hook.png --frame=10 --props=topic.json`.
+1. Read the frame count and fps with `./node_modules/.bin/remotion compositions`, so the last frame is `durationInFrames - 1`. Render stills at the hook (about frame 10, where the first three seconds should read at once), at a mid-body frame and at the last frame, with the real topic's props: `./node_modules/.bin/remotion still Short out/f-hook.png --frame=10 --props=topic.json`.
 2. Check the hook: the line is on screen as text, the strongest visual is already up, and there is no fade-up.
 3. Compare the first and last frames for the loop seam: the same composition, position and colour.
 4. Check that the hook, the subject and the captions sit inside the centre 900×1400 box, and that nothing falls in the top, bottom or right zones.
-5. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only after the stills pass with `npx remotion render Short out/short.mp4 --props=topic.json`, and add `--codec=gif` for an optional README proof clip. Verify one topic before rendering the batch.
+5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only after the stills pass with `./node_modules/.bin/remotion render Short out/short.mp4 --props=topic.json`, and add `--codec=gif` for an optional README proof clip. Verify one topic before rendering the batch.
 
 **Retention debugging.** When the analytics show the second where viewers drop, render the still at that frame, find the beat that stalls, and cut or tighten it before re-rendering.
 
@@ -96,10 +96,10 @@ Use tabular figures or a monospace digit face, so the digits keep equal width an
 
 **Verify the digits, not just the look**
 
-1. Read the frame count and fps with `npx remotion compositions`, then render stills at the start, a middle frame and the last frame, using the real duration you will ship: `npx remotion still Countdown out/f-mid.png --frame=4500 --props=timer.json`.
+1. Read the frame count and fps with `./node_modules/.bin/remotion compositions`, then render stills at the start, a middle frame and the last frame, using the real duration you will ship: `./node_modules/.bin/remotion still Countdown out/f-mid.png --frame=4500 --props=timer.json`.
 2. At frame N, the displayed value must equal the ceiling of the duration minus N ÷ fps. For example, a 300-second timer at 30 fps shows 02:30 at frame 4500. Check this at several frames.
 3. The last frame must read 00:00, or the end-state hold, with no drift and no off-by-one second.
 4. Check that the layout does not shift as the digits change, and that the timer and brand block sit clear of the top, bottom and right platform UI.
-5. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only once the digits are verified: `npx remotion render Countdown out/countdown.mp4 --props=timer.json`. For a proof clip, add `--codec=gif`. Confirm the shipped duration renders, not only the defaults.
+5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only once the digits are verified: `./node_modules/.bin/remotion render Countdown out/countdown.mp4 --props=timer.json`. For a proof clip, add `--codec=gif`. Confirm the shipped duration renders, not only the defaults.
 
 **Done means** the remaining time is recomputed from the clock each frame, with no interval; the timer reads 00:00 on the intended frame; the duration is a prop; the digits use tabular figures and the format fits the span; the loop period divides the timeline evenly with no seam; and the composition length is exactly duration × fps.

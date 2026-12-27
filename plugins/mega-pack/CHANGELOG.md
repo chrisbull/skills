@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.20.0 — Local media tools and build checks
+
+- Show bundled helpers and usage notes on permitted playbook reads. Add motion templates, frame and sync checks, offline browser capture and a presenter dry run. Require approval for paid work and stop on ambiguous job history.
+- Make a 30 fps MP4 from reviewed PNGs or a trusted, self-contained HTML animation with a seek function. Both support optional local WAV audio and refuse overwrites. Ordinary HTML exports remain script-free.
+- Check local pages in Chrome across 15 viewport sizes and a live resize. Keep diagrams readable on narrow screens and measure overflow against available width.
+- Map build promises to files and reopen checks after a reported change. Validate review records and track overnight reservations, handoffs and retries across restarts. These tools do not run submitted commands or launch workers.
+- Record the seven remaining collections’ uncapped trials. Flag aliases with incomplete scenarios or no direct scenario in playbook results; these scores do not establish full replacement.
+
 ## 0.19.0 — Run the tools from the installed plugin
 
 - Add task extraction, review receipts, test isolation, an offline accessibility adapter and quality checks. Validate Git ranges, CI results, stage order and simulator selection without publishing or changing a device.

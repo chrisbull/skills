@@ -4,6 +4,8 @@ Read the project's own rules first. Nothing here authorizes a removal, a release
 
 ## Retire a system after its last user has moved
 
+Zero traffic is not permission to shut anything down. Require recorded owner approval for the reversible shutdown itself, separate from any discovery drill. Set a period to keep the rollback ready and a second decision point for deletion. Keep the service recoverable if a consumer, an owner or the observation window is unknown.
+
 First decide whether to retire it at all. Write down its unique value (what it still does that nothing else does), who uses it, what keeping it costs a year, and what moving costs each user. If no replacement covers the needed cases, building one is the first project. Keeping it, with a named owner, is a valid answer. Leaving it unowned is not, and an unowned system with active consumers is zombie code: assign an owner or deprecate it with a plan.
 
 Choose advisory or compulsory deprecation by risk and maintenance cost. Default to advisory.
@@ -72,7 +74,7 @@ Rate each Core Web Vital as good, needs improvement or poor. Good is at most 2.5
 
 Expect the usual rationalizations and answer them with data: "fast on my machine", "add an index", "just cache it", "raise the pool size", "defer the optimization".
 
-**Guard the win.** Record each attempt, also the ones undone, where the next person will look: `idea | before | after | spread | kept? | why`. In CI, set budgets for the JS bundle (under 200 KB gzipped), CSS (under 50 KB), images (under 200 KB each), fonts (under 100 KB), API p95 (under 200 ms), time to interactive (under 3.5 s) and the Lighthouse score (at least 90), enforced with `npx bundlesize` and `npx --package=@lhci/cli lhci autorun`. Use a median so normal variation does not fail the build. Add field alerts on the 75th percentile of real visits, using attributed web-vitals (`onLCP`, `onINP`, `onCLS`) to locate the cause. When a guard fires, return to step one with a fresh baseline.
+**Guard the win.** Record each attempt, also the ones undone, where the next person will look: `idea | before | after | spread | kept? | why`. In CI, set budgets for the JS bundle (under 200 KB gzipped), CSS (under 50 KB), images (under 200 KB each), fonts (under 100 KB), API p95 (under 200 ms), time to interactive (under 3.5 s) and the Lighthouse score (at least 90), enforced with the existing local `./node_modules/.bin/bundlesize` and `./node_modules/.bin/lhci autorun`. Use a median so normal variation does not fail the build. Add field alerts on the 75th percentile of real visits, using attributed web-vitals (`onLCP`, `onINP`, `onCLS`) to locate the cause. When a guard fires, return to step one with a fresh baseline.
 
 **Red flags:** optimization without data, N+1 queries, an index or cache with no justification, a pool raised without a root cause, a list with no pagination, images without dimensions.
 

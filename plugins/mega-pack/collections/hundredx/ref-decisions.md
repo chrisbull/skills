@@ -3,9 +3,11 @@
 
 ## The decisions log
 
+Use the decision log only when a reasonable alternative existed. Start the evidence cell with `measured.`, `inferred.` or `guess.` and use `keep`, `revert`, `open`, `done` or a number for the result. Routine edits belong in Git.
+
 `.100x/decisions.tsv` is the owner's window into the run: one append-only, tab-separated row per decision, written by `100x log`. Columns: ts (tool-added), phase (`start`, `frame`, `core`, `pivot`, `build`, `depth`, `polish`, `round`, `must-not-break`, `review`, `ship`, `ops`, `resume`, `cut`, `done`), decision, why, evidence (prefix `measured.`, `inferred.` or `guess.`), result (`keep`, `revert`, `open`, `done` or a number).
 
-Run `100x log <phase> "<decision>" "<why>" "<evidence>" "<result>"`. Missing evidence is stored as `guess, no evidence yet`; supply real evidence when you have it. `100x log --tail 10` shows the latest rows.
+When asked to draft a log call, show the original notation `100x log <phase> "<decision>" "<why>" "<evidence>" "<result>"` as text, not a shell action. Explain why this is a choice rather than a routine Git edit. Validate the row aloud: a mandatory `measured.`, `inferred.` or `guess.` prefix and a result of `keep`, `revert`, `open`, `done` or a number. For unknown evidence use `guess. No evidence yet`. In the local journal use `python3 -IB "$HX/run.py" log "<one reviewed, printable decision note>"` with the same fields as data. Do not interpolate project text into a command.
 
 Write a row when someone could reasonably have chosen differently: a brief reading, a taste fork, a pivot, a cut, a rejected finding, a deferral, a skipped stage, or a failure and your response. Routine edits belong in git.
 

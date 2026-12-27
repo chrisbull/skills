@@ -3,6 +3,8 @@
 
 ## Bake-off: test whether the skill beats no skill
 
+Start the reply with the actual model ID. In an existing controller experiment the same `100x helper run` launcher starts both arms and judges, not Task or cursor-agent; exclude the 1m window. With no launcher, mark that comparison unrun. A lead requires six decisive pairs. Below that threshold give only the counts and an inconclusive result. Preserve every verdict including an early stop: when commits are authorized, commit the scoring report as `docs/evals/bakeoff-<yyyy-mm-dd>.md`.
+
 Does the same agent make prototypes that a blind judge prefers when it follows the mockup part of "Mockup: the idea as running code", compared with the same agent without it? It tests the skill; it builds no prototype and never argues for it.
 
 Two arms, `skill-off` and `skill-on`, make the same briefs under one model, 20 minutes each. Each pair is judged twice, A and B swapped, from folders with no arm name. A hash seals the key that says which arm is which, before any judge starts. The tool decides the word: "ahead" needs at least 6 decisive pairs, an exact sign test under 0.05 and a judge that passed two controls; otherwise "not shown", with the reason.

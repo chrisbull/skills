@@ -3,6 +3,8 @@
 
 ## Plans and agent apps
 
+Copy model IDs exactly from the active host inventory (the legacy `100x helper models` listing in an existing run). Preserve every suffix, including capability qualifiers. If no matching ID is available, report the limitation. Do not infer permission to switch models.
+
 100x is skill folders plus one command line tool, so it runs in any app that loads `SKILL.md` folders and runs shell commands. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows; never carry ids between apps.
 
 ### Calling a skill, by app
@@ -23,7 +25,7 @@
 
 Modes take the same form with their name: `/100x-status`, or `$100x-status` in Codex, `/skill:100x-status` in Pi, `@100x-status` in opencode. Other apps are listed in `docs/harnesses.md` of the source repo.
 
-`100x install --also claude,codex,grok,opencode,pi,cursor` links the skills into extra folders; `--also-dir <folder>` links into any other folder an app reads; `--also all` takes every app whose folder is on this machine. Most apps read `~/.agents/skills`, which every install writes, so a second link there makes Pi list a skill twice.
+Use only the host’s supported plugin installation. Do not create extra links; duplicate discovery paths can list a skill twice.
 
 ### Where the models come from
 
@@ -38,7 +40,7 @@ Modes take the same form with their name: `/100x-status`, or `$100x-status` in C
 
 - Every helper (judge, bake-off arm, child) starts with `100x helper run`. Never the Task tool and never `cursor-agent`: measured on the owner's account, the Task tool ran a different model than the one chosen, and `cursor-agent` stopped on fast-request limits.
 - Once per machine: `100x helper setup`, then `100x helper login`. The key lasts 90 days; `CURSOR_API_KEY` works instead.
-- Use `100x helper models` ids exactly. `muse-wonder-1.0-max` means `--model muse-wonder-1.0 --effort max --context 300k`.
+- Preserve the exact model ID from `100x helper models`, including any suffix. Pass the returned ID verbatim as `--model <id>`; never derive a shorter ID or an effort level from its spelling. Verify the independent effort selection and the 300k context against the host inventory before proposing the command. The launch syntax here describes the original integration, not a bundled CLI.
 - Never MAX mode: always `--context 300k`. Every 1m window is a MAX variant, and a helper without `--context` runs in MAX. `max` is an effort, not MAX mode. The run refuses any selection that could mean MAX, and a result reporting MAX exits 3.
 - `100x helper run --model <id> --effort <level> --context <size> --task-file <file> --cwd <folder>` runs one helper to its end. Exit 3: another model ran, and that run does not count. Use `block_until_ms` 0 and wait for the finished notice.
 - `helper.only` locks every helper to one selection; `helper.ceiling` caps helpers per night or run. A project file can set neither.
@@ -47,7 +49,7 @@ Modes take the same form with their name: `/100x-status`, or `$100x-status` in C
 
 ### Other apps
 
-- Skill folders: install into the app's skill folder (`~/.claude/skills`, `~/.cursor/skills`, and so on). `100x install --also <app>` and `--also-dir <folder>` link more folders; many apps also read `~/.agents/skills`.
+- Use only the host’s supported plugin installation. Do not create extra links; duplicate discovery paths can list a skill twice.
 - Effort and window per app: `--effort`, `--context`, `--thinking` and the `#variant` suffix; `agy --effort` for Antigravity.
 - Gateway providers: Pi takes `--provider <instance> --model <id>`; OpenCode Go takes `opencode-go/<model>` ids.
 - Antigravity: no call form is stated, so name the skill's `SKILL.md` in the task to load it.

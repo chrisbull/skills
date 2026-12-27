@@ -3,9 +3,11 @@
 
 ## Modes, the app folder, the install fallback and loop finishes
 
+For a new standalone job in a folder containing only the brief, stay there. The upstream default branch is main; existing worktree and branch rules take precedence. Reuse one slug of up to four lowercase hyphen-separated words for folder, branch suffix and log ID. Never overwrite an earlier run to implement this convention.
+
 ### Modes
 
-Each mode is its own skill, and the owner picks it by calling it. A word inside a brief never picks a mode.
+For a mode-selection question, name the invocation, explain what it does, and state the boundary: only explicit invocation selects a mode, never a word inside a brief. The names below are original skill names. In this pack use the corresponding `hundredx:` playbook, not an uninstalled slash command.
 
 - `100x`: a fix, a feature or an app, sized by Stage 0.
 - `100x-cook`: one sentence in, a finished product out. It builds and goes on until a fresh judge says it is ready to ship.
@@ -26,11 +28,11 @@ For an app (something new, several features at once, or a rewrite), work in the 
 
 ### Starting the run
 
-Run `100x init` in the folder you settled on. It makes `.100x/`, keeps it out of git and prints the stack, run command and deploy hints.
+Start with `python3 -IB "$HX/run.py" init "GOAL"` from the bundled guide. Read the local project for its actual stack and test commands. The helper does not discover deploy targets.
 
-When it says an earlier run is here, this brief is a new run. Run `100x init --fresh`, which moves the old files and stage tags aside and starts clean.
+An earlier journal is not permission to reset it. Check its goal and resume the matching run or choose a fresh approved folder.
 
-If the shell cannot find `100x`, call `~/.100x/bin/100x`. If that is missing too, install nothing yourself. As the Claude plugin there is no checkout, so tell the owner to install the pinned release (version and checksum are on the repository's install page), then run `100x install`. Where the skill sits in a checkout, tell the owner to run `scripts/install.sh` from that checkout instead. Run no other install command in its place.
+If the bundled helper cannot run, report the missing prerequisite. Work from these steps with an explicit record of checks; do not claim an automated receipt or install anything.
 
 ### Loop finishes
 

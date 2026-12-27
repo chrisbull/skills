@@ -10,15 +10,15 @@
     "domain": "media",
     "file": "after-effects.md",
     "heading": "Work in After Effects: rig, export, speed up and organize",
-    "retain": false,
-    "reason": "Condensed the after-effects skill: a routing table, expressions and rigging, export engines and alpha codecs, performance triage and project hygiene, with ExtendScript automation."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the after-effects skill: a routing table, expressions and rigging, export engines and alpha codecs, performance triage and project hygiene, with ExtendScript automation."
   },
   "after-effects-rigging": {
     "domain": "media",
     "file": "after-effects-rigging.md",
     "heading": "Rig and ease keyframes in After Effects",
-    "retain": false,
-    "reason": "Expressions, loops, wiggle, rigging controls, Graph Editor shaping and MOGRT from the after-effects expression references and animation-principles' Graph Editor notes."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Expressions, loops, wiggle, rigging controls, Graph Editor shaping and MOGRT from the after-effects expression references and animation-principles' Graph Editor notes."
   },
   "after-effects-performance": {
     "domain": "media",
@@ -38,22 +38,22 @@
     "domain": "media",
     "file": "beats.md",
     "heading": "Cut and build an arc to the beat",
-    "retain": false,
-    "reason": "Merges BPM-to-frame math, cut and transition choice, speed ramps, arc templates and the portable frame-based edit plan."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges BPM-to-frame math, cut and transition choice, speed ramps, arc templates and the portable frame-based edit plan."
   },
   "color-motion": {
     "domain": "design",
     "file": "color.md",
     "heading": "Build, animate and grade a palette, then keep the render true",
-    "retain": false,
-    "reason": "Merges SKILL.md with the palette and interpolation and colour-management references; drops standalone HTML packaging, helper-script paths and trigger text; keeps the freeze check as a frame rule."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with the palette and interpolation and colour-management references; drops standalone HTML packaging, helper-script paths and trigger text; keeps the freeze check as a frame rule."
   },
   "motion-background": {
     "domain": "design",
     "file": "background.md",
     "heading": "Put a slow, seamless motion layer behind readable text",
-    "retain": false,
-    "reason": "Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
   },
   "motion-art-direction": {
     "domain": "media",
@@ -94,8 +94,8 @@
     "domain": "design",
     "file": "illustration.md",
     "heading": "Animate generated illustration as separate, meaningful parts",
-    "retain": false,
-    "reason": "Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
   },
   "javascript-animation": {
     "domain": "frontend",
@@ -108,15 +108,15 @@
     "domain": "frontend",
     "file": "canvas-characters.md",
     "heading": "Design characters and forms that hold across scenes",
-    "retain": false,
-    "reason": "Characters, rounded forms and hair and head rules from the javascript-animation character and forms references; photo handling kept as a character rule."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Characters, rounded forms and hair and head rules from the javascript-animation character and forms references; photo handling kept as a character rule."
   },
   "javascript-animation-techniques": {
     "domain": "frontend",
     "file": "canvas-techniques.md",
     "heading": "Choose a drawing technique and set its parameters",
-    "retain": false,
-    "reason": "Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
   },
   "javascript-animation-review": {
     "domain": "frontend",

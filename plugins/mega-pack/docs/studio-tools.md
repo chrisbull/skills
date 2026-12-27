@@ -17,6 +17,13 @@ python3 -IB "$studio" style software 'Query editor' --light dfe2cb,afdbe3 --star
 - `--start` emits a responsive opening; `--story` adds seven evidence prompts except on a dashboard. `--sheet` compares candidates. `--type` fits live system type without downloading fonts. `--words labels.json` replaces `--title`, e.g. `{"lang":"en","title":"Repair study","brand":"Sample","context":"A close view","menu":["Need","Process"],"action":"Draft email"}`. In a story, the native disclosure menu links to sequential sections. Actions start disabled: wire and verify the real effect. Replace prompts and study notes; never publish them as proof. `--embed` inlines a local raster up to 4 MiB: the resulting HTML contains the photo, so keep it private. Without it save the preview alongside the relative image path.
 - `button 'Save changes'` gives a command fragment; `button 'Read the terms' --href '#terms'` gives a link. `sign 'Harbour' --cut arch --id harbour` gives an editable SVG type study (`block` for straight type). Supply unique IDs, keep existing logos and proof the actual font. These are not bespoke glyph outlines.
 
+## Check the direction against the source
+
+- Reuse existing type and spacing roles. With no design system, start with readable navigation and one accent drawn from the work. Keep the wordmark still and legible without scripts. Use material effects such as lacquer or wool on lettering studies, not on the only copy of the title.
+- For a photo-led layout, try a lead crop occupying about three fifths of the composition, running off two edges, and a detail three to four times closer. Mark the focal point on each crop. Move text into negative space; if the subject disappears on phones, supply a portrait crop (try 3:4 or 4:5) instead of shrinking the wide shot.
+- Illustrate only what the supplied material cannot show. Never invent documentary details or measurements. A mascot can demonstrate an action, not decorate every row or distract from a security alert.
+- Label demo values as samples. Check causal words such as “so”, “as” and “wegen” against the evidence. Never invent urgency, timing or a causal link. If saving a draft fails, keep it available for correction and retry; do not report success.
+
 ## Data and evidence
 
 ```sh

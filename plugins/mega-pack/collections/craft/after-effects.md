@@ -3,6 +3,8 @@
 
 ## Work in After Effects: rig, export, speed up and organize
 
+Make the mezzanine master first in Render Queue, normally ProRes 4444 for a grading handoff or alpha. It is a high-quality intermediate, **not** mathematically lossless. Agree a true lossless format with the colourist if exact preservation is required. Feed the master to AME once for the upload, never re-encode a review MP4.
+
 After Effects is GUI software, so this section gives ready-to-paste expressions, rig setups, export checklists, diagnostic flows, naming schemes and ExtendScript. Route the request first:
 
 | If the user wants to | Do this |
@@ -34,7 +36,7 @@ Expose the controls with Window → Essential Graphics, then Export Motion Graph
 **Export.** Two engines, and choosing the wrong one causes most export confusion:
 
 - Render Queue (RQ): masters and intermediates, such as ProRes, image sequences, lossless and alpha.
-- Adobe Media Encoder (AME): delivery, such as H.264 MP4, H.265 and social presets. Since the AE CC 2014 and 2015 releases, the native H.264 output module has been removed from the RQ, so make MP4s in AME.
+- Adobe Media Encoder (AME): delivery, such as H.264 MP4, H.265 and social presets. Older CC releases removed native H.264 from Render Queue; newer releases restored it. Check the installed version. Use AME here for consistent delivery settings.
 
 H.264 and MP4 cannot store alpha, so a transparent comp exported to H.264 fills with black. That is the classic "black background" complaint, and the fix is the codec, not the matte.
 

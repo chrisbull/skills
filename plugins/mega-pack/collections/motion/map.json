@@ -38,15 +38,15 @@
     "domain": "media",
     "file": "product.md",
     "heading": "Demo a product from screenshots",
-    "retain": false,
-    "reason": "Condensed the product-demo skill: framed screenshots, an eased synthetic cursor, zoom and captions, with a verify loop at settle, click and zoom frames."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the product-demo skill: framed screenshots, an eased synthetic cursor, zoom and captions, with a verify loop at settle, click and zoom frames."
   },
   "explainer-video": {
     "domain": "media",
     "file": "explainers.md",
     "heading": "Make a narrated explainer video",
-    "retain": false,
-    "reason": "Condensed the explainer-video skill: story and script first, narration-owned timing, one stage, captions and frame-driven builds."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the explainer-video skill: story and script first, narration-owned timing, one stage, captions and frame-driven builds."
   },
   "presentation-video": {
     "domain": "media",
@@ -122,8 +122,8 @@
     "domain": "media",
     "file": "captions.md",
     "heading": "Caption or wave a voiceover clip for a muted feed",
-    "retain": false,
-    "reason": "Skipped: deprecated copy of lower-thirds, which points to the maintained lower-thirds guidance in MegaPack's craft collection. This section does not cover name bands."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Skipped: deprecated copy of lower-thirds, which points to the maintained lower-thirds guidance in MegaPack's craft collection. This section does not cover name bands."
   },
   "text-message-animation": {
     "domain": "media",
@@ -157,8 +157,8 @@
     "domain": "media",
     "file": "talking.md",
     "heading": "Make a presenter film from a script and photos",
-    "retain": false,
-    "reason": "Condensed the talking-head skill into a runnable pipeline: install, optional extraction and voice clone, plan, dry run, paid generate, recovery and render, with tool needs and fixes for each step."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the talking-head skill into a runnable pipeline: install, optional extraction and voice clone, plan, dry run, paid generate, recovery and render, with tool needs and fixes for each step."
   },
   "talking-head-b-roll": {
     "domain": "media",

@@ -9,12 +9,12 @@ spec = importlib.util.spec_from_file_location('pack', HERE / 'pack.py')
 pack = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pack)
 
-# The addyosmani collection has no model trials yet. Its map marks every section
-# "Unverified, text new". After trials are recorded, remove this and the marks in the map.
-UNTRIED = 'addyosmani'
-# The five families added in 0.13.0 have no model trials yet, so the score record has no entry for them
-# and their maps only warn. After trials are recorded, remove them from this list.
-NO_TRIALS = ('motion', 'craft', 'webmotion', 'hundredx', 'visual')
+# A change to a case count needs a deliberate update in the release inventory.
+INVENTORY = {
+    'superpowers': (15, 15), 'gstack': (77, 77), 'taste': (17, 21),
+    'mattpocock': (40, 11), 'addyosmani': (12, 12), 'motion': (26, 47),
+    'craft': (20, 57), 'webmotion': (17, 33), 'hundredx': (77, 110), 'visual': (33, 31),
+}
 
 
 class Release(unittest.TestCase):
@@ -59,35 +59,34 @@ class Release(unittest.TestCase):
     def test_release_inventory_and_fixtures(self):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
-        # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('mattpocock', UNTRIED) + NO_TRIALS
-        self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
-        for family, count in [('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
+        self.assertEqual(issues, [])
+        self.assertEqual(set(INVENTORY), set(pack.BOOKS))
+        for family, (count, case_count) in INVENTORY.items():
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
             self.assertEqual(len(rows), count)
+            self.assertEqual(len(cases), case_count)
             self.assertEqual(report['playbooks'][family]['cases'], len(cases))
-            proposals = {name for name, r in rows.items() if not r['retain']}
-            self.assertFalse(proposals - {c['source'] for c in cases})
-            self.assertEqual(len(set(c['prompt'] for c in cases)), len(cases))
-
-    def test_untried_collection_is_marked_and_keeps_every_original(self):
-        rows = pack.decode(pack.read(pack.BASE, f'collections/{pack.BOOKS[UNTRIED]}/map.json'))
-        self.assertNotIn(UNTRIED, pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json')))
-        for name, row in rows.items():
-            with self.subTest(source=name):
-                self.assertTrue(row['retain'])
-                self.assertTrue(row['reason'].startswith('Unverified, text new.'))
+            self.assertEqual(len(set(c['prompt'] for c in cases)), case_count)
+            # Some aliases intentionally share a section. Never count exclusions as tested.
+            aliases = {k: (v['file'], v['heading']) for k, v in rows.items() if v['reason'] != 'excluded'}
+            proposals = {k for k, row in rows.items() if not row['retain']}
+            self.assertFalse(proposals - {case['source'] for case in cases})
+            self.assertEqual({aliases[c['source']] for c in cases}, set(aliases.values()))
+            if family in ('superpowers', 'taste', 'gstack'):
+                self.assertEqual({c['source'] for c in cases}, set(rows))
+            self.assertTrue(all(row['retain'] for row in rows.values() if row['reason'] == 'excluded'))
+            self.assertFalse(any(row['reason'].startswith(pack.UNVERIFIED) for row in rows.values()))
 
     def test_all_scored_workflows_have_fresh_trials(self):
         scores = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))
-        for key in ('superpowers', 'taste', 'gstack'):
+        self.assertEqual(set(scores), set(pack.BOOKS))
+        for key in pack.BOOKS:
             prefix = 'collections/' + pack.BOOKS[key] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
             records = scores[key]
-            self.assertEqual({c['source'] for c in cases}, set(rows))
             self.assertEqual(len(records), len(cases))
             for record, case in zip(records, cases):
                 row = rows[case['source']]
@@ -95,6 +94,43 @@ class Release(unittest.TestCase):
                 with self.subTest(family=key, source=case['source']):
                     self.assertFalse(row['reason'].startswith(pack.UNVERIFIED))
                     self.assertTrue(pack.current_trial(record, body, case))
+                    if 'F' in record[1]:
+                        self.assertTrue(row['retain'], 'Do not propose retiring a source with a failing scenario')
+                        self.assertTrue(row['reason'].startswith(pack.PARTIAL))
+                    elif row['reason'].startswith(pack.PARTIAL):
+                        self.assertTrue(any(r[0] == case['source'] and 'F' in r[1] for r in records))
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_shared_sections_warn_about_untried_aliases(self, _):
+        for family, folder in pack.BOOKS.items():
+            prefix = 'collections/' + folder + '/'
+            cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
+            tested = {c['source'] for c in cases}
+            for item in pack.book_entries(family):
+                if item['id'].split(':', 1)[1] not in tested:
+                    with self.subTest(key=item['id']):
+                        match = pack.playbook(item['id'], show=True)['matches'][0]
+                        self.assertIn('no scenario for this alias', match.get('note', ''))
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_lookup_discloses_partial_trials(self, _):
+        scores = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))
+        for family, trials in scores.items():
+            for name in {source for source, mask, _ in trials if 'F' in mask}:
+                alias = f'{family}:{name}'
+                with self.subTest(alias=alias):
+                    item = pack.playbook(alias, show=True)['matches'][0]
+                    self.assertIn('incomplete scenario', item.get('note', ''))
+
+    def test_local_guides_do_not_send_readers_to_missing_installers(self):
+        for family in ('visual', 'hundredx'):
+            for guide in (pack.BASE / 'collections' / family).glob('*.md'):
+                with self.subTest(guide=guide.name):
+                    body = guide.read_text(encoding='utf-8')
+                    self.assertNotRegex(body, r'(?i)~/.100x/bin|install the pinned release|100x install|scripts/install[.]sh|npx -y|--save-storage|load (?:and run )?the visual-explainer skill|git worktree remove --force|100x init --fresh|consent for children|copy the stepper CSS block')
+        source = (pack.BASE / 'collections/visual/page-source-render.md').read_text(encoding='utf-8')
+        self.assertIn('deliver the `.src.html`', source)
+        self.assertIn('neither rendering nor visual checking ran', source)
 
     def test_studio_sections_use_packaged_tools(self):
         for name in ('direction', 'identity', 'tasks', 'material', 'drawing'):
@@ -104,12 +140,37 @@ class Release(unittest.TestCase):
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_lookup_reports_fresh_and_unverified_guides(self, _):
-        for family in ('superpowers', UNTRIED):
-            rows = pack.decode(pack.read(pack.BASE, f'collections/{pack.BOOKS[family]}/map.json'))
-            for name in rows:
-                with self.subTest(family=family, source=name):
-                    item = pack.playbook(f'{family}:{name}', show=True)['matches'][0]
-                    self.assertEqual(item.get('note'), pack.UNVERIFIED if family == UNTRIED else None)
+        family = 'addyosmani'
+        rows = pack.decode(pack.read(pack.BASE, 'collections/lifecycle/map.json'))
+        for name, row in rows.items():
+            with self.subTest(source=name):
+                self.assertTrue(row['retain'])
+                item = pack.playbook(f'{family}:{name}', show=True)['matches'][0]
+                self.assertNotIn('note', item)
+                pending = dict(row, reason=pack.UNVERIFIED + '. Pending review.')
+                flagged, = pack.book_entries(family, {name: pending})
+                self.assertEqual(flagged.get('note'), pack.UNVERIFIED)
+                with patch.object(pack, 'book_entries', return_value=[flagged]):
+                    lookup = pack.playbook(f'{family}:{name}', show=True)
+                    self.assertEqual(lookup['matches'][0].get('note'), pack.UNVERIFIED)
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_standalone_tools_only_follow_a_permitted_exact_read(self, _):
+        for family, folder in pack.BOOKS.items():
+            key = next(pack.book_entries(family))['id']
+            with self.subTest(family=family):
+                self.assertNotIn('local_tools', pack.playbook(key))
+                tools = pack.playbook(key, show=True)['local_tools']
+                self.assertTrue(tools['usage'])
+                if family == 'visual':
+                    self.assertIn('toolkit/visual/animate.mjs', tools['scripts'])
+                if family == 'hundredx':
+                    self.assertIn('toolkit/hundredx/night.py', tools['scripts'])
+                for name in [tools['guide'], *tools['scripts']]:
+                    self.assertFalse(Path(name).is_absolute() or '..' in Path(name).parts)
+                    self.assertTrue((pack.BASE / name).is_file(), name)
+                with patch.object(pack, 'policy', return_value=(set(), set(), {family}, set())):
+                    self.assertNotIn('local_tools', pack.playbook(key, show=True))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_every_exact_alias_returns_its_own_section(self, _):

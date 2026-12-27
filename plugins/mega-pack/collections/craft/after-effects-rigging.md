@@ -3,6 +3,8 @@
 
 ## Rig and ease keyframes in After Effects
 
+An expression replaces the underlying keyframed result unless it reads or incorporates it. Add offsets to `value` rather than a hard-coded position. A timing loop samples the underlying keys itself; do not add a second copy of the base motion.
+
 Expressions are JavaScript on the property they sit on. `value` is the property's current value, `time` is comp time in seconds, and `index`, `thisLayer` and `thisComp` are in scope. An expression overrides keyframes unless it uses `value`, so start from `value`.
 
 ### Inertial bounce

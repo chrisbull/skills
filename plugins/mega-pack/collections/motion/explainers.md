@@ -33,7 +33,7 @@ Use this for a 30–90 second narrated product, how-it-works, onboarding or conc
 
 **Reveal builds quietly.** Fade labels in with a 12–24 px rise over 0.25–0.5 s, staggered 0.15–0.4 s apart. Keep titles and logos static; avoid fly-ins, bounces and typewriter effects, which compete with the voice.
 
-**Caption for muted viewers.** With narration, drive captions from the same timing array as the scene cuts, and write them as an SRT or VTT cue list with timecodes. Keep them to two lines of at most 42 characters, on screen for at least 1.0 s. Without narration, show no caption bar.
+**Caption for muted viewers.** With narration, drive captions from the same timing array as the scene cuts, and write them as an SRT or VTT cue list with timecodes. Keep them to two lines of at most 42 characters, on screen for at least 1.0 s. Check each cue against its neighbour: `start + 1.0 <= end < nextSpokenStart`. If this cannot fit, recut the line or adjust the read and recheck rather than overlapping or flashing text. Without narration, omit the cues and the entire caption bar.
 
 **Keep text legible.** Body text at least 28–32 px at 1080p, titles 56–80 px, contrast at least 4.5:1, and all content inside the centre 90%. Split a scene rather than shrink its type. Keep colours, fonts and spacing in one theme object.
 
@@ -125,16 +125,16 @@ export const theme = {
 
 **Verify**
 
-1. Render stills with the shipped props (not only `defaultProps`): one inside each slide's settled hold, not on a transition frame, and the last frame (duration in frames minus 1). Use `npx remotion compositions` to read the duration and fps.
+1. Render stills with the shipped props (not only `defaultProps`): one inside each slide's settled hold, not on a transition frame, and the last frame (duration in frames minus 1). Use `./node_modules/.bin/remotion compositions` to read the duration and fps.
 
 ```bash
-npx remotion still Deck out/f-mid.png --frame=240 --props='{"slides":[...]}'
-npx remotion still Deck out/f-end.png --frame=899 --props='{"slides":[...]}'
+./node_modules/.bin/remotion still Deck out/f-mid.png --frame=240 --props='{"slides":[...]}'
+./node_modules/.bin/remotion still Deck out/f-end.png --frame=899 --props='{"slides":[...]}'
 ```
 
-2. Tile the stills into one sheet with `scripts/contact-sheet.sh`, if the upstream scripts are present. Check at each frame that the slide text is exact, the narration line matches the visual, and nothing is clipped or outside the centre 90%.
+2. Tile the stills into one sheet with `scripts/contact-sheet.sh` from the bundled kit. Check at each frame that the slide text is exact, the narration line matches the visual, and nothing is clipped or outside the centre 90%.
 3. For a batch of decks, verify one representative deck via stills before rendering every variant.
-4. Encode only after the stills are right: `npx remotion render Deck out/deck.mp4 --props=...`, then assert the encode with `scripts/probe-mp4.sh` and check that it plays with sound. For a README demo, `npx remotion render Deck out/demo.gif --codec=gif`.
+4. Encode only after the stills are right: `./node_modules/.bin/remotion render Deck out/deck.mp4 --props=...`, then assert the encode with `scripts/probe-mp4.sh` and check that it plays with sound. For a README demo, `./node_modules/.bin/remotion render Deck out/demo.gif --codec=gif`.
 
 **Before you finish**
 
@@ -167,7 +167,7 @@ On a single GSAP timeline stagger inline SVG groups by about 0.35 s. Fade nodes 
 - Framer Motion: React reveals with `variants` and `staggerChildren`, paired with Visx or Recharts.
 - D3: data-bound charts, with transitions for grow and draw and a tween for the count-up.
 - Mermaid or Excalidraw: author the structure fast, render it to SVG, then animate the SVG.
-- Video instead of web: build a frame-driven Remotion composition and verify the reveal and final values with `npx remotion still Diagram out/check.png --frame=30`, varying the frame.
+- Video instead of web: build a frame-driven Remotion composition and verify the reveal and final values with `./node_modules/.bin/remotion still Diagram out/check.png --frame=30`, varying the frame.
 
 **Build the file.** Inline the SVG and one driver script; inline reviewed local builds of any required libraries; do not fetch remote code. Use one master timeline. For `?t=N` (including zero), freeze at N seconds with `tl.pause(); tl.seek(N)`. For SVG SMIL use `svg.pauseAnimations(); svg.setCurrentTime(N)`. For CSS keyframes stagger with delays and pause/seek the equivalent JS timeline, including any loops. After fonts and the selected frame are ready, set `window.__ready = true` and log the duration in seconds (`console.log(tl.duration())` for GSAP). Under `prefers-reduced-motion: reduce`, show the finished diagram without loops.
 
@@ -245,7 +245,7 @@ Use CSS 3D for a few blocks or text-bearing layers, inline SVG polygons for many
 
 **Three.js for true 3D.** Use it when blocks must occlude correctly, cast shadows or rotate. Use an `OrthographicCamera` (a perspective camera is not iso). With equal camera position components (for example 10, 10, 10), the view is the classic 30° iso angle.
 
-**Deliver a seekable scene.** For video, use a frame-driven Remotion composition instead and check representative frames with `npx remotion still Stack out/mid.png --frame=45`. For web, keep markup, styles and one driver script in the HTML. Drive everything from one GSAP timeline or one Three.js progress value. Log the build duration. For `?t=N`, including zero, suspend interaction and drift, pause and seek the timeline to N seconds (Three.js: clamp N / duration and render once). Set `window.__ready = true` after drawing. Without a time parameter, play normally. For reduced motion show the assembled scene without loops or parallax.
+**Deliver a seekable scene.** For video, use a frame-driven Remotion composition instead and check representative frames with `./node_modules/.bin/remotion still Stack out/mid.png --frame=45`. For web, keep markup, styles and one driver script in the HTML. Drive everything from one GSAP timeline or one Three.js progress value. Log the build duration. For `?t=N`, including zero, suspend interaction and drift, pause and seek the timeline to N seconds (Three.js: clamp N / duration and render once). Set `window.__ready = true` after drawing. Without a time parameter, play normally. For reduced motion show the assembled scene without loops or parallax.
 
 **Verify the projection, not just the animation.** Check for console errors and failed local assets. Freeze the start, midpoint and end. Read `runtime/media.md`; use reviewed local libraries and fonts, never a CDN or a tool download. Inspect the page and scripts first. In a fresh output folder run the offline Playwright helper `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" iso.html 0 1.5 3` (adjust the times to the duration). It waits for `window.__ready = true` and fonts. Compare the headless screenshots with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.5.png frame-3.png`, substituting your actual filenames. If local tooling is absent, report the skipped check.
 

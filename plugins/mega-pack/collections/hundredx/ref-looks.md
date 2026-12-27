@@ -3,6 +3,8 @@
 
 ## Named visual looks
 
+Check small accent text against its actual backdrop at 4.5:1 or better. On a pale background darken the accent and retest if it fails. Keep the look recognizable but deliberately break one nonessential style rule for a product-specific detail. Never break a readability rule.
+
 Pick one of these thirteen looks before the first screen exists. A generic, vibe-coded prototype is the owner's most repeated correction.
 
 ### How to use a look

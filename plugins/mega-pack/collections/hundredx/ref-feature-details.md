@@ -3,10 +3,12 @@
 
 ## Feature mode details
 
+Use the nearest existing feature as a template for the new files, naming, states, tests and error messages. An independent fresh session of the same model can check the work; a different model family may catch different errors only if authorized. Begin the reply with what the owner can now do and exactly where to click or what to run.
+
 ### What a feature is
 
 - One thing to add or change in a project that exists. It should look as if the people who wrote the project had added it, and it should work when someone uses it.
-- If the shell cannot find `100x`, call `~/.100x/bin/100x`. If that is missing too, do the work by these steps all the same, show what you ran and what it printed, and say there is no receipt because the tool is not installed.
+- Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
 
 ### Steps, the parts the short form leaves out
 

@@ -3,6 +3,21 @@
 
 ## Animate a text reveal that keeps the words intact
 
+**Remotion word hits.** For a lyric, split into whole words, not letters. Use a spring rather than the CSS easing below. For five words at 60 fps, start at frames 0, 3, 6, 9, 12 (50 ms apart). Allow 36 frames per spring so the last settles by frame 48. Shorten the gap for longer lines, then regroup if necessary. Inside the word map, with `frame` from `useCurrentFrame()` and `fps` from `useVideoConfig()`:
+
+```js
+const local = frame - i * Math.round(0.05 * fps);
+const progress = local <= 0 ? 0 : local >= Math.round(0.6 * fps) ? 1 : spring({
+  frame: local, fps, durationInFrames: Math.round(0.6 * fps),
+  config: {damping: 200, stiffness: 200, mass: 0.5}
+});
+const transform = `translateY(${interpolate(progress, [0, 1], [110, 0])}%)`;
+```
+
+Give each word a clipped wrapper and an inline-block child with that transform. Put the complete line in the parent’s `aria-label`, mark the fragments `aria-hidden`, preserve spaces and wait for the actual font before measuring.
+
+For a travelling line animate the `textPath` startOffset from 0% through 100%. Extend the guide path or repeat the line to avoid losing the last glyphs. Inspect the beginning, middle and end for wrong line breaks as well as clipping and changed letter spacing.
+
 Use this when a headline, tagline, lyric, caption or title card must enter, stagger, wipe, blur, change weight or run along a path. Produce runnable code: CSS, GSAP, Framer Motion, or Remotion for video. Motion cannot rescue weak type, so start with the static type.
 
 ### Set the type and the split first
@@ -39,7 +54,7 @@ Timing rules:
 - **GSAP SplitText** (GSAP 3.13 or later; SplitText is free now). Split with `type: "lines,words,chars"`, or `mask: "lines"` for a line mask. Animate `chars` with `yPercent: 110`, `opacity: 0`, 0.6 s, `expo.out`, stagger 0.03. Eases: `expo.out`, `power4.out`, `back.out(1.7)` for overshoot, `elastic.out(1, 0.3)` for bounce. Call `split.revert()` when done.
 - **Framer Motion.** A container with `staggerChildren: 0.04` and `delayChildren: 0.1`. Each word wrapper has `overflow: hidden`; each child goes from `y: 110%` to `0%` over 0.6 s with ease `[0.16, 1, 0.3, 1]`. Put `aria-label` on the `h1` and `aria-hidden` on the spans.
 - **Remotion per character.** Give each character its own `spring` (`damping: 200, stiffness: 200, mass: 0.5`), starting 2 frames after the previous one (about 33 ms at 60 fps). Interpolate `translateY` from 110 to 0 and opacity from the spring progress. Set `whiteSpace: "pre"` so spaces survive.
-- **Variable weight and width.** Keyframes from `"wght" 200, "wdth" 75` to `"wght" 800, "wdth" 125`, on a variable font such as Roboto Flex. For a per-character weight wave, set `fontVariationSettings` per character from a sine of time.
+- **Variable weight and width.** Keyframes from `"wght" 200, "wdth" 75` to `"wght" 800, "wdth" 125`, on a variable font such as Roboto Flex. For a per-character weight wave, set `fontVariationSettings` per character from a sine of time. Do not start the scroll listener or playback until the exact loaded face has passed both gates: inspect its actual variable axes and min/max values from its font metadata, then measure the path with the loaded face at both extremes. `document.fonts.ready` alone does not prove axis support. If no verified range exists, show static type instead.
 - **Stroke draw-on.** Convert the text to outlines first. Set `stroke-dasharray` and `stroke-dashoffset` to 1000 and animate the offset to 0 over 2 s.
 - **Text on a path.** An SVG `<textPath href="#curve">`. Animate its `startOffset` from `0%` to `100%` to scroll along the curve, or animate the path `d` for a morphing curve.
 - **After Effects.** For character stagger, use the Range Selector with an offset animator. Use an expression only for data-driven or non-linear order: a delay slider, then `ease(time, start, start + 0.4, 0, 100)` on opacity, with `start = inPoint + textIndex × delay`.
@@ -52,7 +67,7 @@ Timing rules:
 4. Screenshot the frozen frame at `?t=0`, `?t=<duration/2>` and `?t=<duration>`:
 
 ```bash
-npx playwright screenshot --wait-for-timeout=500 "file://$PWD/type.html?t=0.4" frame-mid.png
+./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/type.html?t=0.4" frame-mid.png
 ```
 
 5. Check each frame for fidelity to the brief and for artifacts: clipped glyphs or descenders; masks that do not fully hide the baseline; a flash of unstyled text or wrong line breaks before fonts load; blur fringing.

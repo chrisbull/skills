@@ -3,7 +3,7 @@
 
 ## Fix a bug
 
-Done when `100x proof done` prints the receipt, or you say what you could not show and why. No `100x init`, pipeline or judge. If `100x` is missing, use `~/.100x/bin/100x`; if that is missing too, say there is no receipt.
+Done when `100x proof done` prints the receipt, or you say what you could not show and why. No `100x init`, pipeline or judge. Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
 
 1. Read the owner's rules (section "The owner's rules") and only the code the bug runs through. Run `git status` and leave alone any file the owner has open.
 2. `100x proof start fix "<the bug, in the owner's words>"`.
@@ -28,7 +28,7 @@ Reply: line 1, what was wrong and that it works now. Check the receipt for priva
 
 One thing added to or changed in a project that already exists. It must look as if the people who wrote the project had added it, and it must work when someone uses it. Done when `100x proof done` prints the receipt, or you say plainly in the reply what you could not show and why.
 
-No `100x init`, no pipeline and no report page here. When the ask turns out to be several features or a rewrite, say so and take the full run in "Start and run a build". If the shell cannot find `100x`, call `~/.100x/bin/100x`. If that is missing too, do the steps anyway, show what you ran and what it printed, and say there is no receipt because the tool is not installed.
+No `100x init`, no pipeline and no report page here. When the ask turns out to be several features or a rewrite, say so and take the full run in "Start and run a build". Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
 
 1. Read the owner's rules, as "The owner's rules" says. There is no `project.md` and no decisions log for this run: follow the rules you find, and put what you decided on your own in the reply. Find the feature in this project most like the one asked for. Its files, names, states, tests and error messages are your pattern. Run `git status` and leave alone any file the owner has open.
 2. Start the proof record: `100x proof start feature "<the ask, in the owner's words>"`.
@@ -77,6 +77,8 @@ The stance in this collection rests on these. Each says what it means in a 100x 
 15. **Make operations idempotent.** A command run again after a crash converges to the same state. `100x init`, `100x finish` and the watchdog work this way, and build steps should too.
 
 ## The finished product
+
+Include accounts only if the job requires them. If it does, test sign-up, sign-in, sign-out, forgotten-password recovery and deletion. A mock or a product waiting for a key is not live; explain what the owner can actually use now.
 
 A product works when a stranger uses it with nobody there to help. Once, while writing the prompt (section "Write the prompt"), check every line below against the product. A line that fits becomes an ask in `.100x/project.md` with how to check it; a line that does not fit goes under Assumptions with a reason. Refuse unlisted features: anything not on the list and not in the brief becomes a next ask.
 

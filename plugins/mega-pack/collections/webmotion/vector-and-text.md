@@ -4,6 +4,10 @@
 
 ## Draw, morph and move SVG
 
+**Motion budget.** Gate large movements and continuous loops behind `prefers-reduced-motion: no-preference`. When explaining the reduced view, specify both limits: disable continuous loops and large travel. For an icon change, swap directly to the final path on each state change; update the accessible expanded state too. If the preference changes while playing, cancel the running timeline and restore the appropriate state.
+
+For unequal command counts use MorphSVG in an existing GSAP project, or use `interpolate(pathA, pathB)` from standalone Flubber. Flubber returns a path function for a progress value and needs no GSAP. With reduced motion, set the final icon state immediately.
+
 Use this for SVG you animate in code: a draw-on, an erase, a morph, motion along a path, or a scroll-tied vector. Route here when the request names an SVG icon, a stroke draw-on, a path morph or an SVG scroll animation. A designer's After Effects export goes to the Lottie section.
 
 **Choose the driver**
@@ -82,7 +86,7 @@ Inline the SVG with one animation driver. The file needs no build step. The seek
 
 **Verify the frames**
 
-Screenshot the start, the middle and the end with a headless browser, for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/icon.html?t=0.6" frame-mid.png`. Check the fidelity against the brief, then check these artifacts:
+Screenshot the start, the middle and the end with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/icon.html?t=0.6" frame-mid.png`. Check the fidelity against the brief, then check these artifacts:
 
 - The path is clipped by the `viewBox`.
 - A stale dashoffset hides a stroke.
@@ -130,13 +134,15 @@ const [dl, setDl] = useState(null);
 
 **Deliver one HTML file.** The file loads the dotLottie runtime from a CDN, with one `<canvas>`, `autoplay: false`, and the `.lottie` (a relative file or a data URL). No build step is needed. The seek harness holds a frame for a still: `dl.setFrame(t)` (in lottie-web, `anim.goToAndStop(N, true)`). Read `totalFrames` from the console for the last frame.
 
-**Verify the frames.** Screenshot the first, the middle and the last frame (`?t=0`, `?t=<total/2>`, `?t=<total-1>`), for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/lottie.html?t=42" frame-mid.png`. Check the fidelity (theme and segment) and these artifacts: a blurry canvas from a missing `autoResize` or device-pixel-ratio setting, a clipped composition, a flash of unstyled content before the file loads, and jank. Check the console for errors, and confirm the CDN runtime and the file both load.
+**Verify the frames.** Screenshot the first, the middle and the last frame (`?t=0`, `?t=<total/2>`, `?t=<total-1>`), for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/lottie.html?t=42" frame-mid.png`. Check the fidelity (theme and segment) and these artifacts: a blurry canvas from a missing `autoResize` or device-pixel-ratio setting, a clipped composition, a flash of unstyled content before the file loads, and jank. Check the console for errors, and confirm the CDN runtime and the file both load.
 
 **Done when** the motion plays as designed, is sharp at the device pixel ratio, shows the right theme and segment, has no clipping or console errors, and ships in its smallest format.
 
 **Reduced motion:** do not autoplay a loop. Show a static final frame or offer a play control.
 
 ## Render motion as characters
+
+Set a performance budget before choosing a surface. Up to roughly 120 columns by 60 rows at 30 fps, start with one monospace `pre` and one `textContent` update per frame. Measure frame time on the target device before increasing resolution.
 
 Build ASCII motion from a brightness ramp. It works in the browser, in a terminal, or over a 3D scene. Route here when the request names ASCII art, text art, a character field, an ASCII render of a photo or 3D scene, or a terminal animation. The deliverable is one HTML file with no build step.
 
@@ -194,7 +200,7 @@ else (function live(now) { pre.textContent = field(now / 1000); requestAnimation
 
 **Make frames reproducible.** Drive frames from an injected time rather than `Date.now()`, and seed any randomness. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` freeze and tile the frames; use them when that folder is available.
 
-**Verify the frames.** Screenshot three simulated times with a headless browser, for example `npx playwright screenshot --wait-for-timeout=600 "file://$PWD/ascii.html?t=3" frame-mid.png`. Before measuring, wait for the monospace font, for example with `await document.fonts.ready`, because the font sets the cell size. Check that the ramp reads dark to light, that the motion changes between frames, that there is no vertical stretch and no inverted colour, and that the console shows no errors and the CDN scripts load.
+**Verify the frames.** Screenshot three simulated times with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/ascii.html?t=3" frame-mid.png`. Before measuring, wait for the monospace font, for example with `await document.fonts.ready`, because the font sets the cell size. Check that the ramp reads dark to light, that the motion changes between frames, that there is no vertical stretch and no inverted colour, and that the console shows no errors and the CDN scripts load.
 
 | Need | Approach |
 |---|---|

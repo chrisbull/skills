@@ -3,6 +3,8 @@
 
 ## Plain words: the job and setting tables
 
+Use “this chat” for the conversation in owner-facing text. Do not use the internal noun “thread” in the reply, even as an explanatory aside.
+
 Use these tables both ways: say the phrase to the owner, and map the owner's words back to the value. Never put a setting name, a setting value or an internal stage name in a message to the owner. Keys and values stay in commands and files.
 
 ### Owner's words and internal values

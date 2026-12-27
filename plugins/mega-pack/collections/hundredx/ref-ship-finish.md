@@ -3,6 +3,8 @@
 
 ## Ship
 
+The original preview policy defaults to `deploy.preview=auto`: a deploy file makes an authorized preview eligible. Configuration is not consent. Check the project target and permission first, never infer production approval and record a skip if authorization is missing.
+
 Done when `100x finish` succeeds. It refuses unproven runs: fix the cause it names, never the check.
 
 Done when a preview URL is tested quickly, or a reason for none is recorded. Production only if the brief says "deploy to production" in words.

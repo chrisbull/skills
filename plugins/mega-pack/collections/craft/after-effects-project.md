@@ -3,6 +3,8 @@
 
 ## Organize, relink, hand off and script an After Effects project
 
+Never hand off default layer or composition names such as `Black Solid 1` or `Pre-comp 1`. Run one final list check after collecting the project and before delivery.
+
 Keep the project organized, portable and automatable. Organization matters most before the first import.
 
 ### Folders
