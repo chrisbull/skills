@@ -95,8 +95,9 @@ list from [approver] against one version, addressed together in the next issue.
 Notes close [deadline / zone]; follow-ups use [agreed policy].
 Included: tuning existing timing, pacing, palette choices and approved wording within the board.
 Corrections of defects against the agreed spec follow [correction terms].
-New scenes, added runtime, replacement concepts or assets, new aspect ratios or formats,
-and reversals of locked decisions require a change order with a fee and revised schedule.
+Excluded: new scenes, added runtime, new or revised concepts, new aspect ratios or formats,
+new assets not in the agreed brief, replacement assets and reversals of locked decisions.
+Each requires a change order stating the additional fee and revised schedule.
 Extra rounds cost [fixed fee or separately agreed rate and billing unit]. Neither extras
 nor changes start without written approval of the amount and timing by [approver].
 Written gates: brief (intent) → board/animatic (script and sequence) → first animation
@@ -219,12 +220,35 @@ Estimate concept, script, boards, illustration, models, rigging, animation, soun
 **Test the schedule and licence independently.** The following are alternative planning scenarios, not contractual entitlements:
 
 - Rebuild the critical path first. Check staff, overnight renders and client review slots. Decline an impossible date or reduce scope. For a compressed schedule model +25–50% of ordinary production; for exceptional overnight/weekend work compare +50–100% instead. Don't stack overlapping premiums or bill overtime twice. A documented uncertainty allowance might be 10–15% of affected work, not a hidden fee.
-- Record media, territory, term, exclusivity, spend, renewal and expiry. If organic owned channels are included, their incremental fee is zero. Paid or broadcast planning can span +25–200% over the organic base. For a closer comparison, test paid digital +15–50%, regional broadcast/out-of-home +50–100%, national +100–200%, or negotiate perpetual/exclusive rights separately (e.g. +100–300% or a flat buyout). Pick one supported licence for overlapping uses, not the sum of the bands. Confirm third-party extensions are obtainable. Charging the organic rate for broadcast leaves expanded rights unpaid and can lose money on clearances.
+- Record media, territory, term, exclusivity, spend, renewal and expiry. If organic owned channels are included, their incremental fee is zero. Paid or broadcast planning can span +25–200% over the organic base. For a closer comparison, test paid digital +15–50%, regional broadcast/out-of-home +50–100%, national +100–200%, or negotiate perpetual/exclusive rights separately (e.g. +100–300% or a flat buyout). Pick one supported licence for overlapping uses, not the sum of the bands. Confirm third-party extensions are obtainable before offering them.
 - State the base for each percentage. Unless explicitly agreed otherwise, apply rush and rights **separately to P**, not one to the other or to pass-through licences. Reconcile production + agreed adjustments + outside costs + applicable tax. Keep unselected options outside the accepted total.
 
-### Worked estimate, private
+### Single 30 s flat 2D explainer, private estimate
 
-Example: a supplied script and identity for a 30 s flat 2D 16:9 hero, three 6 s vertical edits and a still. UK owned social only for twelve months, two consolidated reviews, ordinary schedule, no new stock, music or voice licences. The estimates below are illustrative.
+One 9:16 film for organic social. The client supplies brand files, cleared product facts and effects; the studio writes the script and draws the scenes. Assume one language, two consolidated rounds, ordinary timing and a defined twelve-month UK owned-channel licence. No extra versions, third-party fees or contingency in this example.
+
+| Work for this film only | Days | Cost at £600/day |
+|---|---:|---:|
+| Concept: agree the single demonstration | 1 | £600 |
+| Script: turn product facts into timed copy | 1 | £600 |
+| Boards: block the sequence and check reading time | 2 | £1,200 |
+| Design: draw original flat illustrations | 3 | £1,800 |
+| Animation: build, stage and polish the sequence | 5.5 | £3,300 |
+| Sound: place and level supplied effects | 0.5 | £300 |
+| Revisions: two consolidated rounds | 2 | £1,200 |
+| Management and delivery: approvals, final encode and QC | 1 | £600 |
+
+**16 days × £600 = £9,600** before tax. Standard timeline: no rush premium (£0). Agreed organic rights included: no usage uplift (£0). The half-minute cross-check is £19,200 per finished minute; investigate the original writing and artwork before comparing with a template-based rate. Don't use this example as a flat tariff.
+
+**Client line, separate from the estimate:**
+
+> One 30-second flat 2D explainer, 9:16 H.264 MP4, including script, illustration and two consolidated revision rounds: **£9,600 fixed before tax**. Use on the client's UK organic social channels for twelve months from first publication. Paid media, broadcast and additional versions require separate written agreement.
+
+**Later paid use:** check what the signed rights and third-party licences already cover. If paid ads or broadcast fall outside the organic grant, extending it at the original fee leaves that wider use unpriced. Absorbing a new £450 talent clearance at unchanged revenue would cut the project's gross margin by £450, not necessarily turn it into a loss. Confirm media, territory, dates, exclusivity and renewal; price the extension, clearances and any new edits separately. Obtain written approval and the required permissions before authorising reuse. If the proposed use is already covered, don't charge for the same rights twice.
+
+### Larger package, private estimate
+
+A different brief supplies the script and reusable artwork for a 30 s flat 2D 16:9 hero, three 6 s vertical edits and a still. The time saved on writing and design funds the adaptations, so the illustrative totals happen to match. UK owned social only for twelve months, two consolidated reviews, ordinary schedule, no new stock, music or voice licences.
 
 | Work and reason | Days | Cost at £600/day |
 |---|---:|---:|

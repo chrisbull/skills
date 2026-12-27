@@ -129,11 +129,19 @@ For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` afte
 
 ## Write the brand motion system
 
-Deliver a **motion specification**, not an implementation. “Smooth but snappy” gives an engineer no duration, curve, entrance or exit rule. Replace each adjective with a named principle and a measurable decision. Show the requested component first if useful, then its place in the system.
+Deliver a **motion specification**, not an implementation. Show the requested component first if useful, then its place in the system.
 
 - One campaign or site: principles, tokens and a short library with accessible alternatives. Add mark and state rules where relevant.
 - Product app or web product: the full seven-part document; tokens are mandatory. Record both directions, interruption and reduced motion for each pattern.
 - Product, marketing and broadcast together: also choose one named personality from the approved brief or bundled `craft:motion-art-direction`. For example, Corporate uses deliberate landings with little or no overshoot. A Premium treatment can lengthen a signature reveal without delaying input. Translate intent into a focal action, supporting response and quiet background; `craft:animation-principles` covers layering and stagger. Don't require a separate skill install.
+
+### Worked critique: turn a vague guideline into a menu rule
+
+**Before:** “Menus should feel polished and lively without slowing anyone down.”
+
+**Problem:** there are no named tokens, no duration values or easing curves, and no directional rules for entrance or exit. Two engineers could build a 600 ms bounce and a 100 ms fade and both claim compliance. There is no reproducible acceptance test.
+
+**Rewrite:** replace the adjectives with a token table and **one numeric rule per principle**. For example, responsiveness limits a menu entrance to 250 ms. Open with `duration-base` (250 ms) and `ease-decelerate`; close faster with `duration-fast` (150 ms) and `ease-accelerate`. Use the curves below. Verify both timings, reverse the action mid-open and check that reduced motion shows the final state without travel.
 
 ### Reusable specification
 
@@ -142,7 +150,7 @@ Fill the brackets and insert the actual token and pattern rows, not links to an 
 ```text
 MOTION STANDARD [brand / surfaces] · owner [team] · version [ID] · reviewed [date]
 Purpose [what the user should understand] · personality [name / evidence / excluded trait]
-1. Principles [three to five names, each with one measurable rule and its reason]
+1. Principles [three to five names, each with one numeric rule and its reason]
 2. Tokens [semantic name / value or curve / units / use / exceptions]
 3. Library [pattern / trigger / start and end / in and out tokens / interruption / reduced motion]
 4. Logo [approved artwork / permitted occasion / reveal and maximum ms / never do / static mark]
@@ -154,11 +162,11 @@ Acceptance [reviewer / full and reduced checks / interrupted action / exceptions
 
 ### 1. Make principles testable
 
-- **Orient:** one focal change at a time. Remove a flourish if the reviewer can't say what it explains.
+- **Orient:** allow at most 1 focal change at a time. Remove a flourish if the reviewer can't say what it explains.
 - **Respond:** start feedback on input; keep routine transitions at or below 250 ms. Never lock the control until a timer completes.
 - **Settle:** a surface arriving in 400 ms leaves in 250 ms. Let it slow as it lands and accelerate away.
-- **Repeat:** one pattern per action across all screens. Reuse the same menu tokens, not a new curve for each menu.
-- **Respect choice:** zero nonessential travel under reduced motion; keep the task, status and keyboard path intact.
+- **Repeat:** use 1 shared pattern per action across screens. Reuse the same menu tokens, not a new curve for each menu.
+- **Respect choice:** limit nonessential travel to 0 px under reduced motion; keep the task, status and keyboard path intact.
 
 ### 2. Define once, tune by purpose
 
