@@ -4,7 +4,7 @@
     "file": "page-figures.md",
     "heading": "Build a visual page around one figure that states the answer",
     "retain": false,
-    "reason": "Merges SKILL.md's principles, page-shape and figure tables, and the do-not list; its deliver, words, look and animate parts are separate keys."
+    "reason": "Merges SKILL.md's principles, page-shape and figure tables, and the do-not list; its deliver, words, look and animate parts are separate keys. The recap now sits in its own section, \"Recap a project for someone coming back\"."
   },
   "generate-web-diagram": {
     "domain": "design",
@@ -16,9 +16,9 @@
   "project-recap": {
     "domain": "design",
     "file": "page-figures.md",
-    "heading": "Build a visual page around one figure that states the answer",
+    "heading": "Recap a project for someone coming back",
     "retain": false,
-    "reason": "Recap page for someone returning to a project: gather list, section table and Next question, as a subsection of the visual-page section."
+    "reason": "The recap command in full, with its time window, gather list, sections table and next question. Its own section, so the figure rules are not repeated here."
   },
   "visual-explainer.deliver": {
     "domain": "design",

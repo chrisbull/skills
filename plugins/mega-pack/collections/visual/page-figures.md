@@ -51,23 +51,44 @@ Make a visual page whose spine is figures; the text is caption, not content. Bef
 
 **Before delivery check.** No render errors. Every figure has a caption. The first screen answers the question. The page would not pass as a generic template. Only then deliver.
 
-### Recap a project for someone coming back
+### Deliver through the kit and the render
 
-Load the visual-explainer skill and build a visual project recap for someone returning to the project. Honour the time window the user gives (for example `2w`). With none, cover the current state and recent history.
+- Write `<name>.src.html` in the output directory: Pi's reported `outputDir`, the tool's directory, the user's path, or `~/.agents/diagrams/`.
+- Pick a register with `<html data-register="…">`, and put `<link rel="stylesheet" href="kit.css" data-ve-kit>` in the head. The kit (`references/kit.md`) brings tokens, fonts, figure CSS and script. Add only this page's CSS. Load a CDN only for libraries.
+- Render with the host's command: Pi `prepare`, then `render` on the source; the MCP render tool; or `node` with the skill's `render.mjs`. Ask before running Pi `prepare` unless a visual was requested. A source error writes nothing until it is fixed.
+- The render looks at the page in a browser and lists each `✗`. Fix every one with small edits to the source and render again. Never write the whole page again. Never write browser scripts or take screenshots to check a page.
+- Keep the source free of comments. Never read the kit's CSS, JS or render source for a page. Copy one `kit.css` block only for a standalone slide or video deck.
+- Route implementation plans to `references/plans.md`. Add `<ve-ask>` where only the reader can choose.
+- Flow tag `<ve-flow>` for a plain flow, stepped or replayed; hand-drawn SVG for flow dots, a sequence, a schema, a before-and-after and exact geometry. Use `<ve-bars>`, `<ve-waffle>` and `<ve-stack>` for charts; Chart.js only for many interactive series.
+- Words follow ASD-STE100: one term per concept, under 20 words a sentence, active present voice, 1 to 3 sentences a paragraph, and each abbreviation spelled out once.
+- Switchable themes or a named palette: `references/themes.md`. Avoid the never-list: banned fonts, violet or fuchsia accents, neon, glassmorphism, gradients, blobs, clip-art, emoji, centred layouts, accent bars, and `01/02/03` numbering. Never use `display:flex` on an `<li>` whose marker matters.
+- Hero or concept images only when an image tool exists. Slides only when asked; PPTX only on request. MP4 only when asked.
+- Do not read or copy `templates/page.html`.
 
-- **Gather before drawing.** Read the README, changelog, package and build files, the top-level tree and the main entry points. Run `git status` for uncommitted work. Inspect recent commits and open branches. Scan the TODOs in recently changed files and read any progress or todo notes. Cite command output or `file:line`. Do not invent momentum.
-- **Sections.** Merge, reorder, drop or add as the content needs.
+## Recap a project for someone coming back
+
+Load the visual-explainer skill and make a visual project recap for someone who is coming back to the project. `$@` can set the time window (for example `2w`). Honour a user-given time window. With none, default to the current state plus recent history.
+
+**Gather before drawing.** Cite command output or `file:line` for every claim. Do not invent momentum.
+
+- Read the README, the changelog, and the package and build files.
+- Read the top-level tree and the main entry points.
+- Run `git status` to find uncommitted work.
+- Inspect recent commits and open branches.
+- Scan the TODOs in recently changed files, and read any progress or todo notes.
+
+**Sections.** Typical sections; merge, reorder, drop or add as the content needs. Build the fixed set: what this is, architecture, recent activity, current state, hot spots, commands and files, and next.
 
 | Section | Figure |
 |---|---|
 | What this is | one sentence, stack chips and entry points |
 | Architecture | SVG of the main modules and the data flow between them |
-| Recent activity | a timeline grouped by theme, not a raw log |
+| Recent activity | timeline grouped by theme, not a raw log |
 | Current state | uncommitted work, branches and blockers as status chips |
-| Hot spots | bars of commits or lines changed per module; the riskiest marked `hot` |
-| Commands and files | a compact reference table |
-| Next | `<ve-ask id="next" q="Where do we start?">`, one option per evidence-based next step; the best one carries `default` |
+| Hot spots | `<ve-bars>` bar chart of commits or lines changed per module, the riskiest marked `hot` |
+| Commands and files | compact reference table |
+| Next | `<ve-ask id="next" q="Where do we start?">` with one `<ve-opt>` per evidence-based next step; the best one carries `default` |
 
-- Deliver by the page rules and the Before delivery check above. Hand over in one line. When the reply arrives, start on the step the reader picked.
+- Deliver with the skill's rules and the Before delivery check in "Build a visual page around one figure that states the answer", and hand over in one line. When the reply arrives, start on the step the reader picked.
 
 **Done when:** the first screen answers the question; every figure has a claim caption; every recap claim cites a source; and the Next question offers only steps the evidence supports.
