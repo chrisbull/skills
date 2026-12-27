@@ -45,6 +45,29 @@ class WebRecipes(unittest.TestCase):
           assert.deepEqual(events, ['change']);
         ''')
 
+    def test_layer_hint_restores_the_previous_value_on_finish_cancel_or_unmount(self):
+        self.exercise('60fps-animation', 'hintedMove', '''
+          const style = {willChange:'opacity'};
+          const node = {style, animate(){return {cancel(){this.oncancel?.()}}}};
+          const first = hintedMove(node,8);
+          assert.equal(style.willChange,'transform'); first.onfinish();
+          assert.equal(style.willChange,'opacity');
+          hintedMove(node,4).cancel(); assert.equal(style.willChange,'opacity');
+          node.animate = () => {throw new Error('unavailable')};
+          assert.throws(() => hintedMove(node,2), /unavailable/);
+          assert.equal(style.willChange,'opacity');
+        ''')
+
+    def test_loading_status_does_not_depend_on_motion_end_events(self):
+        self.exercise('accessible-animation', 'showActivity', '''
+          const region = {setAttribute(k,v){this[k]=v}}, label = {}, spinner = {};
+          showActivity(region,label,spinner,true,true);
+          assert.equal(region['aria-busy'],'true'); assert.equal(label.textContent,'Loading');
+          assert.equal(spinner.hidden,true);
+          showActivity(region,label,spinner,false,true);
+          assert.equal(region['aria-busy'],'false'); assert.equal(label.textContent,'Loaded');
+        ''')
+
     def test_reduced_motion_changes_live_without_leaving_a_second_loop(self):
         self.exercise('accessible-animation', 'watchMotion', '''
           const calls = [], listeners = new Set();
@@ -103,6 +126,49 @@ class WebRecipes(unittest.TestCase):
           assert.equal(swapView({}, false, commit), done);
           assert.deepEqual(commits, ['snapshot', 1, 1, 1]);
         ''')
+
+    def test_context_is_scoped_and_reverted_on_unmount(self):
+        self.exercise('gsap-web', 'mountCards', '''
+          const calls = [], root = {};
+          const gsap = {context(fn,scope){ assert.equal(scope,root); fn();
+            return {revert(){calls.push('revert')}}; }, from(selector){calls.push(selector)}};
+          const stop = mountCards(root, false); stop();
+          assert.deepEqual(calls,['.card','revert']);
+        ''')
+
+    def test_superseded_exit_never_navigates_even_when_its_completion_arrives_late(self):
+        self.exercise('page-transition-animation', 'exitNavigator', '''
+          let finish; const paths=[];
+          const nav=exitNavigator({push:path => paths.push(path)});
+          const pending=nav.go('/old', () => ({cancel(){},finished:new Promise(r => {finish=r})}));
+          nav.go('/new'); finish();
+          pending.then(async () => {
+            assert.deepEqual(paths,['/new']);
+            await nav.go('/plain', () => {throw new Error('no animation')});
+            assert.deepEqual(paths,['/new','/plain']);
+          }).catch(error => { console.error(error); process.exitCode=1; });
+        ''')
+
+    def test_interpolation_is_optional_and_endpoints_are_exact(self):
+        self.exercise('svg-animation', 'morphPath', '''
+          const at=morphPath('A','B',(a,b) => p => `${a}${p}${b}`);
+          assert.deepEqual([at(0),at(.5),at(1)],['A','A0.5B','B']);
+          assert.equal(morphPath('A','B',null)(1),'B');
+        ''')
+
+    def test_explicit_budget_examples_and_safe_shader_inputs(self):
+        expected = {
+          'micro-interaction': ('input latency', '400 ms'),
+          'lottie-animation': ('Brotli', 'cold load'),
+          'ascii-animation': ('textContent', '33.3 ms'),
+          'particle-system': ('3,998,000', 'THREE.AdditiveBlending'),
+          'shader-glsl': ('pow(max(', 'log(max(', 'white pixels'),
+        }
+        for name,terms in expected.items():
+            with self.subTest(name=name):
+                text = self.recipe(name)
+                for term in terms:
+                    self.assertTrue(term in text, f'{name} missing {term}')
 
     def test_keyboard_reorder_preserves_ids_and_bounds(self):
         self.exercise('micro-interaction', 'moveRow', '''
