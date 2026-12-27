@@ -7,7 +7,7 @@
 
 Copy model IDs exactly from the active host inventory (the legacy `100x helper models` listing in an existing run). Preserve every suffix, including capability qualifiers. If no matching ID is available, report the limitation. Do not infer permission to switch models.
 
-100x is skill folders plus one command line tool, so it runs in any app that loads `SKILL.md` folders and runs shell commands. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows; never carry ids between apps.
+The following inventory describes historical integrations, not installed capabilities. For a live run, use the actual host listing. `control.py config print` shows preferences only. The native tools never start helpers, authorize a model, read a key or change the host’s settings.
 
 ### Calling a skill, by app
 
@@ -40,14 +40,13 @@ Use only the host’s supported plugin installation. Do not create extra links; 
 
 ### Cursor helpers
 
-- Every helper (judge, bake-off arm, child) starts with `100x helper run`. Never the Task tool and never `cursor-agent`: measured on the owner's account, the Task tool ran a different model than the one chosen, and `cursor-agent` stopped on fast-request limits.
-- Once per machine: `100x helper setup`, then `100x helper login`. The key lasts 90 days; `CURSOR_API_KEY` works instead.
+- The legacy Cursor integration used `100x helper run`, not a generic task tool or `cursor-agent`. Do not improvise a substitute or launch from these notes. For a live job require an approved, identity-reporting host integration.
 - Preserve the exact model ID from `100x helper models`, including any suffix. Pass the returned ID verbatim as `--model <id>`; never derive a shorter ID or an effort level from its spelling. Verify the independent effort selection and the 300k context against the host inventory before proposing the command. The launch syntax here describes the original integration, not a bundled CLI.
-- Never MAX mode: always `--context 300k`. Every 1m window is a MAX variant, and a helper without `--context` runs in MAX. `max` is an effort, not MAX mode. The run refuses any selection that could mean MAX, and a result reporting MAX exits 3.
-- `100x helper run --model <id> --effort <level> --context <size> --task-file <file> --cwd <folder>` runs one helper to its end. Exit 3: another model ran, and that run does not count. Use `block_until_ms` 0 and wait for the finished notice.
+- The older policy required an explicit 300k context and prohibited MAX or 1m windows. A `max` effort label was not a context size. Check the actual approved context before each job; stop rather than guessing a default.
+- For a recorded historical helper, exit 3 voids the result: the requested model or window was not honored. This is not a universal exit-code convention. Preserve the original receipt, report the mismatch, and never count it as a clean review or blindly launch a replacement.
 - `helper.only` locks every helper to one selection; `helper.ceiling` caps helpers per night or run. A project file can set neither.
 - Do not call `100x review-verify` for SDK helpers; the SDK result is the record.
-- A dropped stream: Cursor HTTP Compatibility Mode, or Cloudflare WARP or a VPN turned off, may help. Neither is proven to fix it.
+- For a dropped stream, reconcile the existing host ID through `hundredx:100x-ref-waits` before considering any retry.
 
 ### Other apps
 
@@ -60,35 +59,33 @@ Use only the host’s supported plugin installation. Do not create extra links; 
 
 ### How many helpers
 
-- At most `subagents.atOnce` children at once (1 by default, or the owner's "max N subagents"). The cap counts children only and never blocks a judge.
+- `control.py helpers HOST_CEILING` reports the smaller of a known host ceiling and `subagents.atOnce` (local default 1). Separately check live capacity, including any shared quota. A child cap grants no review capacity or permission.
 - Apart from judges, children start only for the overnight run or parallel versions, up to the cap. The rest queue.
-- Start with the app's subagent tool, passing `target` from `100x config target overnight`. Empty means this thread's model, or the locked selection under `helper.only`. No subagent tool: no helpers.
+- Check the actual host selection against `control.py config get overnight.target`. A missing target is not a verified model. Without a permitted child mechanism, start no child; report what is still queued.
 
 ### Waiting for a judge or child
 
-A judge or child takes 10 to 60 minutes.
+Use the actual deadline and the supported host completion mechanism.
 - If the app wakes the thread when the helper ends: do not sleep or poll. Do work that needs no result, end the turn, and read the result once.
-- Otherwise: run `sleep 240`, check the findings file, and repeat. Never wait inside a tool call; those give up after about a minute.
+- Otherwise use a supported bounded wait and verify the existing handle and findings. Never hold a long review inside a short-lived tool call. Use `run.py recover` or `night.py history SLUG` to identify the recorded job.
 - Either way, never start a second judge for the same loop.
 
 ### After the run is closed
 
 Cursor adds two kinds of turn. Answer each in one line:
-- "Your previous response was interrupted. Continue from where you left off." This follows a dropped stream. The owner may try Cursor's HTTP Compatibility Mode, or Cloudflare WARP or a VPN off; nobody has shown either helps.
+- “Your previous response was interrupted. Continue from where you left off.” Check actual delivery first; this can follow a dropped stream.
 - "Briefly inform the user about the task result and perform any follow-up actions." A background job ended and woke the thread.
 
-Use `100x finish --show` for the one resend.
+Recover the original safe message for a single resend only when delivery is uncertain. `run.py recover` preserves the journal summary, not a chat transcript. Do not close again or treat a wake as owner approval.
 
 ### Context use and handoffs
 
-- A token count triggers a handoff only if the thread can see one. Otherwise use `context.handoffAfter` (a count of boundaries) or `100x handoff request`.
-- Claude Code: `/context` shows usage to the owner. A status line may pass `context_window.used_percentage`, a percentage, not tokens. Through the Claude API, Haiku 4.5 and Sonnet 4.5 get `Token usage: X/Y` after each tool call; pass X to `100x handoff check X`. Never turn a percentage into tokens; with no real count, run `100x handoff check` alone.
-- Codex: `/status` shows remaining capacity to the owner; the model sees no count.
-- Cursor and other apps: unknown, and unknown is not no. Pass a real absolute count to `100x handoff check <used>`; otherwise run it alone.
+- Use `control.py handoff check COMMIT STAGE ROWS [USED]` on a real boundary. If absolute usage is unavailable, omit `USED`. Use the configured boundary threshold or an explicit `control.py handoff request` instead.
+- A host may show the owner usage or percentage remaining without exposing a number to the agent. Do not convert a percentage or estimate into an absolute count.
 
 ### Choosing a judge on your own
 
-Nobody must name a judge. A run with none picks the strongest model from another vendor than the builder that the app or a local command can start. The judge must differ from the builder because two copies of one model share blind spots. If `helper.only` is set, the judge is the locked selection. If none can start, the run is UNREVIEWED and says so.
+Use the owner’s approved review policy. A fresh same-model session can give another look but is not a different model. Do not assume another vendor is available, better or free. Without a supported authorized reviewer state that no independent review ran.
 
 ## Plan standards for Claude and OpenAI
 
@@ -176,4 +173,3 @@ For an owner on ChatGPT with Codex. Run the same steps as above: preset, helpers
 - Add a backup judge from another vendor, such as Claude, when the owner has one.
 - Keep Astra as judge despite that finding, because the judge's ask already tells it to report everything it saw.
 - Know which plans and models offer Ultrafast (Pro 200 with Sol, Pro 500 with either model).
-

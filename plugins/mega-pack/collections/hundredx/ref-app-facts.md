@@ -5,9 +5,7 @@
 
 **Use the host’s real evidence.** For a Cursor SDK job the native SDK result and its run/model identifiers are the record. Do not call the old review-verify helper on it, fabricate a receipt, or read secrets to diagnose access. Resolve the active host’s registered invocation from its listing. In this plugin use the read-only `playbook_read` lookup for the exact permitted ID and the advertised local paths, not an assumed global skill folder. An unavailable SDK leaves the run unverified.
 
-For a Cursor helper, the SDK result itself is the record. Never apply the separate `100x review-verify` protocol to it. Preserve the result status and mark missing or incomplete evidence as unverified.
-
-100x is skill folders plus one command line tool, so any app that loads `SKILL.md` folders and runs shell commands can use it. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows, and never carry ids between apps.
+The tables below record the original integrations, not a current installation check. In particular, the Claude Code notes describe aliases or full model names rather than a model-list command. Verify actual availability in the active host. Never use another app’s list as evidence.
 
 ### Calling a skill
 
@@ -40,11 +38,10 @@ Use only the host’s supported plugin installation. Do not create extra links; 
 
 ### Cursor notes
 
-- A judge started by you follows the same rule as a helper: the app's own subagent tool, not a shell command.
-- A helper runs with the task tool off, so it cannot start a subagent of its own.
-- No command prints a key. The SDK keeps it for 90 days, and `CURSOR_API_KEY` works instead.
+- Use only an expressly approved host integration. No bundled command starts a judge, child or login. A generic task launcher is not a substitute for a required SDK receipt.
+- Check that the host can prevent nested delegation; otherwise do not dispatch a job requiring that restriction.
+- The legacy notes describe 90-day SDK retention and an optional `CURSOR_API_KEY`. That is not evidence of a current login or expiration. Do not read or print a key; use the host’s non-secret account status.
 - A project file can set neither `helper.only` nor `helper.ceiling`, and a helper command that hard-codes `--context 1m` is refused.
-- Do not call `100x review-verify` for these helpers. It reads the hooks log of the Task tool, and the SDK result is the record.
 
 ### System card note
 

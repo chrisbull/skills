@@ -129,6 +129,7 @@ class Queue:
         self.deadline = datetime.fromtimestamp(self.until, timezone.utc).isoformat()
         self.ended = None
         self.works, self.children = set(), set()
+        self.reservations = {}  # Pre-reservation state, reconstructed on replay.
         self.jobs = {}
         for slug in self.briefs:
             require(re.fullmatch('[a-z0-9][a-z0-9-]{0,47}', slug), 'invalid brief slug')
@@ -176,22 +177,36 @@ class Queue:
             require(re.fullmatch('[0-9a-f]{32}', work) and work not in self.works)
             require(len(self.works) < 1024, 'reservation limit reached')
             self.works.add(work)
+            self.reservations[work] = job.copy()
             mode = 'start' if job['state'] == 'waiting' else job['state']
             job.update(state='reserved', work=work, mode=mode, child=None, started_at=None,
-                       attempt=job['attempt'] + (mode != 'resume'))
+                       claimed_at=None, start_reported_at=None, attempt=job['attempt'] + (mode != 'resume'))
             return dict(job, until=self.deadline)
         job = next((j for j in self.jobs.values() if j.get('work') == event['work']), None)
         require(job is not None, 'unknown or stale work')
+        if op == 'release':
+            require(job['state'] == 'reserved' and event['unstarted'] is True,
+                    'only a confirmed unclaimed reservation may be released')
+            previous = self.reservations.pop(event['work'])
+            job.clear()
+            job.update(previous)
+            return dict(job)
         child = event['child']
         if op == 'claim':
             require(job['state'] == 'reserved' and not self.expired(job, now), 'no eligible reservation')
             require(re.fullmatch('[A-Za-z0-9][A-Za-z0-9._:-]{0,95}', child)
                     and child not in self.children, 'expected a fresh child ID')
             self.children.add(child)
-            job.update(state='running', child=child, started_at=now)
+            del self.reservations[event['work']]
+            # Keep started_at for older readers: it has always been the claim time.
+            job.update(state='running', child=child, started_at=now, claimed_at=now)
         else:
-            require(op == 'receipt' and job['state'] == 'running' and child == job['child'],
-                    'receipt must match running work and child')
+            require(op in ('started', 'receipt') and job['state'] == 'running' and child == job['child'],
+                    'expected matching running work and child')
+            if op == 'started':
+                require(job['start_reported_at'] is None, 'start already reported')
+                job['start_reported_at'] = now
+                return dict(job)
             outcome, note = event['outcome'], event['note']
             text(note, MAX_NOTE)
             require(outcome in ('done', 'handoff', 'failed'))
@@ -230,7 +245,8 @@ def dispatch(args):
         event['work'] = secrets.token_hex(16)
     with private(ROOT, directory=True) as root:
         # The directory, unlike state.json, is stable across atomic replacements.
-        fcntl.flock(root, fcntl.LOCK_EX)
+        # A reminder must not hang behind another operator. Normal queue calls serialize.
+        fcntl.flock(root, fcntl.LOCK_EX | (fcntl.LOCK_NB if args.op == '_window' else 0))
         events = json.loads(load(root, STATE, MAX_STATE), object_pairs_hook=unique)
         require(isinstance(events, list) and events)
         queue = Queue(events[0])
@@ -246,6 +262,22 @@ def dispatch(args):
             queue.apply(marker, len(events))
             events.append(marker)
             save(root, events)
+        if args.op == '_window':
+            require(not queue.closed(now) and time.time() >= queue.at, 'night closed or clock moved back')
+            return dict(identity=digest(json.dumps(events[0], sort_keys=True)), until=queue.until)
+        if args.op == 'history':
+            require(args.slug in queue.jobs, 'unknown brief')
+            history = []
+            for index, item in enumerate(events[1:], 1):
+                if item['op'] in ('cutoff', 'end') or item['slug'] != args.slug:
+                    continue
+                entry = dict(index=index, op=item['op'], at=item['at'], work=item['work'])
+                if item['op'] in ('claim', 'started', 'receipt'):
+                    entry['child'] = item['child']
+                if item['op'] == 'receipt':
+                    entry['outcome'] = item['outcome']
+                history.append(entry)
+            return dict(slug=args.slug, history=history)
         if args.op in ('status', 'report') or (args.op == 'end' and queue.ended is not None):
             return queue.report(now)
         if args.op == 'next' and queue.ended is not None:
@@ -264,6 +296,14 @@ def dispatch(args):
         return result
 
 
+def reminder_window():
+    """Share the actual queue identity and end with the adjacent controller only."""
+    try:
+        return dispatch(argparse.Namespace(op='_window'))
+    except (Invalid, OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+        raise ValueError('unavailable night window') from None
+
+
 class Parser(argparse.ArgumentParser):
     def error(self, message):
         raise Invalid('invalid arguments; see --help')  # Never reflect caller data.
@@ -278,7 +318,11 @@ def main():
     init.add_argument('--parallel', type=int, default=2)
     for op in ('next', 'status', 'report', 'end'):
         commands.add_parser(op)
-    for op in ('claim', 'receipt'):
+    commands.add_parser('history').add_argument('slug')
+    release = commands.add_parser('release', allow_abbrev=False)
+    release.add_argument('work')
+    release.add_argument('--unstarted', action='store_true', required=True)
+    for op in ('claim', 'started', 'receipt'):
         child = commands.add_parser(op)
         child.add_argument('work')
         child.add_argument('child')
