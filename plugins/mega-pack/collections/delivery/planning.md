@@ -30,6 +30,8 @@ Write the premise and its strongest counterexample. Compare doing nothing, a man
 
 For a startup or memo, close with one mandatory dated assignment: one date and one number. Then state a Kill/Success line, either KILL/CONTINUE or SUCCESS, carrying a date and a falsifiable test. Offer a cross-model second opinion before you choose. Present two or three approaches through the selector, and wait for explicit approval before any visual design, design doc or handoff. The closing output is a design doc or a one-page decision memo. Report `DESIGN_DOC: ok` before logging any outcome, and log `OUTCOME=success` only after that. End with one status word: DONE, DONE_WITH_CONCERNS or NEEDS_CONTEXT.
 
+For an early idea without usage evidence, ask one concrete question directly: “What did someone do the last time this happened, and what did it cost them?” Pair it with a reversible test using the current workflow, a time box and a predeclared repeat-use threshold. Do not count compliments as adoption.
+
 ## Turn intent into a testable work order
 
 Interrogate in rounds of three to five numbered questions, most ambiguous first, until who is affected, the current behavior, the desired behavior, why now and how completion is observed are all answered; never proceed on ambiguity. Before a technical question, read a related file and cite its repo-relative path and symbol.

@@ -54,31 +54,15 @@ Demo. Once the user confirms the side panel works, run `$B goto https://news.yco
 
 Back to headless. To return to headless mode, disconnect the headed Chrome.
 
+Open a disposable blank tab or a local harmless page, and check that the browser panel opens and shows the session.
+
 ## Establish a scoped signed-in test session
 
-Import from the profile the user names, by directory name (Default, Profile 2); never copy a real browser profile. Choose it by directory name, not display name, and treat an unreadable profile as unknown, not empty. Import cookies only for the named domains. Importing every cookie in a profile needs its own explicit consent, and is never combined with a domain or storage clearing. Never copy a real browser profile.
+Start with the test owner, exact site, approved test identity and a harmless signed-in page. Prefer an isolated test context where the user signs in directly, or an existing session already scoped to that site and identity. Never inspect unrelated accounts, import a full profile, or extract, copy, display or log credentials, cookies or session tokens. A browser connection alone does not grant permission to use an account.
 
-Report from the import receipt as three lines: Imported (imported, partial, empty or failed), Storage reset, and Sign-in (verified, not verified or not checked). When an import ran, add its count and status, the storage reset status and the sign-in status. Never print session contents, cookie values, passwords, identity, profile text, session details or raw errors.
-
-Open the target URL and leave that tab alone until the import finishes. Keep the verification selector and expected identity private, supplied through environment variables read at daemon start, and never printed. If the import is rejected because a verification variable is missing, tell the user which one, and return to setup. If the browser status shows an attached real browser (Mode cdp), tell the user no import is needed and stop. Locate or build the browser tool when setup is needed. Use a single-use picker link that expires after five minutes, and rerun on expiry. Bound database retries; after a permission denial, require user action instead of repeated prompts. Leave Keychain approval to the user's choice. Respect platform cookie-protection limits, such as Windows App-Bound Encryption and Chrome 136+ default-directory protection, and do not work around them. Offer headed manual sign-in only when a display is available. Imported cookies apply to the whole browser context, not one tab, so the rest of that context is affected too.
-
-On a wrong account, expired session, unexpected redirect or challenge, stop before operating and return control for sign-in. Keep unrelated sessions untouched. Release only the temporary context created for this task when agreed; do not sign out other windows.
-
-Check Aside first. Run the Aside readiness probe from the browse skill's browser setup. If it reports `READY`, no import is needed, because Aside already holds the user's signed-in sessions: tell the user to use Aside or sign in there, and stop. On any other result, continue with gstack's own headless browser (`$B`).
-
-Collect every decision first. Before any `$B` command, get these answers from the user in one go, and never guess them or treat a default browser as consent: (1) the source browser and profile directory (`Default`, `Profile 2`), not the display name; (2) the domains to import, and one target URL on one of them; (3) whether to verify sign-in (default no); (4) whether to clear stale storage (default no, and it needs explicit approval); (5) whether to import every cookie in the profile (default no, and it needs explicit consent; it cannot be combined with a domain or with clearing storage). A profile that cannot be read is unknown, not empty. Choose the browser and profile by directory name.
-
-Verify sign-in only when asked. The user sets `GSTACK_COOKIE_AUTH_SELECTOR` and `GSTACK_COOKIE_AUTH_EXPECTED_IDENTITY` privately in the shell that runs `$B`. Never invent or print either value. The daemon reads them only at start, so stop a running gstack daemon with `$B stop` first. Verification reloads the target, then reports `verified` only when a same-origin response shows exactly one visible element, found by that selector, whose text matches the expected identity after whitespace is normalized. Otherwise it reports `not verified`. If the user did not ask for verification, report `not checked`.
-
-Clear storage only when approved. Storage reset clears localStorage for the target's origin and sessionStorage for the target tab, and nothing else. It works only on Chromium; other engines reject the reset but still import. A failed reset may already have cleared some storage and is not rolled back. Report its status as `done`, `failed` or `not requested`.
-
-Check the sign-in result, not the counts. Cookie counts, zero imports and HTTP 200 never prove sign-in. Report `verified` only after the identity match.
-
-Stop on a bad session. On a wrong account, an expired session, an unexpected redirect or a challenge, stop before operating and return control to the user for sign-in. Leave unrelated sessions untouched. Release only the temporary context this task created, and only when the user agrees; never sign out other windows.
-
-Platform limits. Respect platform cookie protection, such as Windows App-Bound Encryption and Chrome 136+ default-directory protection, including numbered profiles. Do not work around it, and do not use a TCP fallback or copy a real profile. Offer headed manual sign-in only when a display is available. Imported cookies apply to the whole browser context, not one tab, so tell the user the rest of that context is affected too.
-
-Never publish cookie values, passwords, identity or profile text, session details or raw errors in logs. Keychain approval is the user's choice.
+1. Confirm the site and test account before opening anything. In a shared profile, leave the profile untouched and ask the user to open a dedicated test context instead. If manual sign-in needs a visible browser and none is available, stop. Respect browser and operating-system protections.
+2. Before any QA action, check a non-sensitive account indicator on the approved origin, such as a test workspace badge. Compare it privately to the agreed expectation. A successful HTTP response or a cookie count does not prove identity. On a missing, ambiguous or wrong indicator, expired login, unexpected redirect or challenge, stop and hand control back to the user. Do not try other accounts.
+3. Report only scope, verification status and whether QA can proceed. If a reset is needed, obtain separate approval for its exact scope; never clear a shared profile. Release only a temporary context created for this task, with agreement. Leave other windows signed in.
 
 ## Bound a browser collaboration session
 
@@ -91,6 +75,8 @@ Pick the narrowest scope that does the job: read-only, read and write without sc
 Use only host-managed scoped sharing with visible revocation. Keep invitations and sign-in material out of chat and logs; the complete pairing instruction block goes to the user through the host's own channel. For an agent on this machine, write its credentials straight into its own config directory; if that fails, use the remote pairing flow. Do not send a message or grant a broader permission as a workaround. Verify the connected identity, effective access, visible sharing indicator and expiry using a harmless marker before continuing.
 
 On a tab-ownership, domain-denied, rate-limit or token-expiry error, fix the named cause and retry; never widen scope to get past a denial. List paired agents and pending setup keys by name, without their values.
+
+Specify how to revoke the session and check that the disconnect took effect, without sending a pairing link in the answer.
 
 ## Extract visible records without side effects
 
@@ -129,3 +115,5 @@ Save. On approval, move the staged folder into the chosen tier path in one step.
 Verify. After saving, list the skills and confirm the new one appears. Run it once and compare the output with the prototype's JSON. If they differ, report the difference and leave the skill in place; do not roll back silently. The user may remove it and retry.
 
 Reporting. End with one line naming the skill, its tier and the triggers that will now match it.
+
+Plan fixture checks with sanitized sample pages: one with a missing field and one with pagination, each replayed before registration.

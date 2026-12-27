@@ -6,6 +6,11 @@
 - Make `keep-warm` user-invoked only. Replace the missing fleet scripts with a bundled, read-only Python planner and Claude Code's native session tools. `status` never repairs jobs. `on` requires a confirmed one-hour cache and consent for one potentially billable turn, not an ongoing timer; `off` checks the original receipt. Cache-warming requests route to automation without authorizing execution. No hooks, configuration changes, automatic startup, recovery or renewal.
 - Exercise the shipped planner against isolated session snapshots and test Cursor routing and near misses. No real timer or model call is needed for those tests.
 
+## 0.17.3 — Refresh delivery checks
+
+- Complete all 77 delivery trials and require a current fingerprint for every scenario. The original prompts and assertions are unchanged.
+- Clarify review evidence, QA targets, reversible releases and evaluation costs. Use isolated sign-in rather than copying authentication data.
+
 ## 0.17.2 — Two blocked skills added: split-to-prs and productivity-review
 - Add `split-to-prs` (from saski/arnesto at `b073e42`, Unlicense, copied unchanged) and `productivity-review` (from todoist/todoist-mcp at `82d761d`, MIT). Its SKILL.md is the template string in `src/skills/productivity-review.ts`, taken from git, not from the installed copy; the file says so in a changed-from comment. `productivity-review` needs the Todoist MCP.
 - Both are listed in the README, `CREDITS.md`, `tests/upstream-blobs.json` and the router (`own_skills`), with a routing check each. The catalog already files `split-to-prs` under review and `productivity-review` under productivity.

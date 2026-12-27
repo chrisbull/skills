@@ -69,7 +69,7 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack') + NO_TRIALS
+        allowed = ('superpowers', 'mattpocock', UNTRIED) + NO_TRIALS
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
         for family, count in [('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
@@ -89,12 +89,13 @@ class Release(unittest.TestCase):
                 self.assertTrue(row['retain'])
                 self.assertTrue(row['reason'].startswith('Unverified, text new.'))
 
-    def test_only_marked_gstack_sections_lack_fresh_trials(self):
+    def test_every_gstack_section_has_a_fresh_trial(self):
         rows = pack.decode(pack.read(pack.BASE, 'collections/delivery/map.json'))
         cases = pack.decode(pack.read(pack.BASE, 'collections/delivery/cases.json'))
         records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['gstack']
-        marked = {k for k, r in rows.items() if r['reason'].startswith('Unverified, text new.')}
-        self.assertEqual({c['source'] for c in cases[len(records):]}, marked)
+        self.assertEqual({c['source'] for c in cases}, set(rows))
+        self.assertEqual(len(records), len(cases))
+        self.assertFalse(any(r['reason'].startswith(pack.UNVERIFIED) for r in rows.values()))
         for record, case in zip(records, cases):
             row = rows[case['source']]
             body = pack.sections('collections/delivery/' + row['file'])[row['heading']]

@@ -66,6 +66,8 @@ Two kinds of code fail quietly and expensively: code that spends money, and code
 
 Example: `if (report.failures > 0) stop()` passes when `report.failures` is undefined. Require a completed report for this revision, then compare.
 
+Treat a missing report or missing failures value as a failed gate, never a pass. Compute the worst-case paid-call count from the diff's loop bounds and multipliers, and state it. A missing limit is a blocker, not a warning.
+
 ## Find performance costs that grow with data
 
 Ask of each changed path: what happens at a hundred times today's rows, users or files? Give the expected scale or mark it unknown. Never invent a timing.
@@ -152,11 +154,13 @@ A change is often right where it was made and wrong next door. Take each name, v
 
 Report what is now wrong, not what is merely similar. Give both places: the changed line and the stale one. Example: the upload limit rose from 10 to 25 MB in the server, while the form still refuses 11 MB. Users see no improvement at all.
 
+For a changed limit, search both literal values and converted units, including constants, forms, help pages and tests. Pair the changed file and line with each confirmed stale location. Without access, show a reproducible search and identify which comparisons remain unverified; never invent matches or line numbers.
+
 ## Look for what the other reviewers missed
 
-Run this last, on a large or risky diff, with the other findings in hand. Do not repeat them. Look between them.
+Start the review with a trace, not a list of concerns. For every named step in order, write what it receives, what could fail or repeat, and the effect on the next step. Finish at the user-visible outcome. Include steps that produce no new finding. Report skipped paths and why. Without source, still walk the supplied flow as a hypothesis and label the unverified parts; do not claim code inspection.
 
-1. **Pick the three most valuable paths** through the change, such as pay, publish or import; name the three paths followed and the ones skipped, each with a reason. Say, in the answer, which paths were followed end to end and which were skipped. Follow each end to end across every system it crosses.
+1. **Trace the named paths first.** If none are named, pick up to three high-impact flows. Walk each from entry to final effect, including retries, asynchronous boundaries and cleanup. Distinguish a trace through the supplied description from one verified in code.
 2. **At each step ask four things:** what if it is slow, what if it fails after doing its work, what if it runs twice, and what if the answer is well-formed but wrong?
 3. **Check the unusual start:** first use with no data, the largest allowed input, a missing setting, old records written before this change, and half of the servers still on the old version.
 4. **Check who would notice.** For each failure, name the alert, log or message. A job that dies silently is a finding even if it rarely dies.

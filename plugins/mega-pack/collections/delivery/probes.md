@@ -8,7 +8,7 @@ Exploratory testing looks for failures nobody wrote down. Give it a limit, or it
 
 1. **Write one charter per risk:** the promise being tested, where to enter, what could go wrong, how the data stays isolated, and when to stop; each charter ends with its stop condition, for example 'stop after the first confirmed redemption error'. Take promises from the plan, the docs and the changed code.
 2. **Set the budget first.** Without one from the user, use about 15 minutes for a full pass or 5 for a quick one. State it. Do not extend it because the last probe was interesting.
-3. **Prove the normal path** before attacking it. Start each charter with one successful use, such as one coupon, checking the stored redemption, before any attack probe. Check the visible answer and the stored result. A broken baseline is the first finding.
+3. **Prove the normal path first.** Make one successful transaction on isolated data. Record the request, visible outcome and persistent change together (for a coupon: the discount and a single stored redemption). If that evidence is missing, stop and report the gap rather than testing misuse. Reset fixtures between independent probes, not between a use and its attempted reuse.
 4. **Run one probe at a time.** Before each, write what you just saw, what you now suspect and the exact next action. Change one thing, so a failure has one explanation.
 5. **Repeat a failure from the same starting state**, then remove steps until it stops failing. The shortest version that still fails is the reproduction.
 
@@ -40,6 +40,8 @@ For queued work, check accepted, queued, processed and final effect as four fact
 Before probing, confirm the test environment is isolated from production data. A quick pass checks success and the riskiest changed edge only. A regression pass first replays the failures from the previous report, then runs the table.
 
 For the bad-input row, break one documented input rule per request and check that nothing changed after each. Mark each row pass, fail, blocked, not run, or not applicable with a reason. Record the command, starting data, expected result with its source, actual result and revision. Name secrets by variable, never by value, and redact tokens and personal data from every captured output. A missing service is blocked. A refusal the docs promise is a pass.
+
+Break one documented input rule per request (a wrong type or an out-of-range value), then check that the system rejected it and that no state changed: no new records, files or side effects.
 
 ## Fill one screen with worst case data
 
@@ -77,3 +79,5 @@ Use the four levels as written: a feature that fails with no way around is High,
 Look for these too: wrong stacking (z-index), janky animation or unfinished transitions, missing loading and empty states, deletes with no confirmation, placeholder or lorem ipsum text, CORS and mixed-content errors, low contrast, focus traps, missing ARIA labels and missing alt text. A page that takes over 3 seconds to load, or makes over 50 requests, is a speed finding with the numbers shown.
 
 Tag each finding with one kind: function, layout, flow, content, speed, console or accessibility. Merge findings with one cause and list every place it shows. Do not turn the grades into a score unless asked: ten low findings do not equal one critical.
+
+Grade each finding on its evidence, not its position. Critical means data loss, a security breach or a blocked release. High means a broken core flow with no workaround. Low means cosmetic or minor. Report the grades in the order the findings were supplied.

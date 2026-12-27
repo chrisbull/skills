@@ -82,6 +82,8 @@ What's new. Read the CHANGELOG between the old and new versions and summarize 5 
 
 Standalone. When run directly as /gstack-upgrade, force a fresh update check that bypasses the cache. If the check fails (`CHECK_FAILED`), say the check failed; never say the install is up to date. Compare the primary install's version with the local vendored copy's version, and report both. Say the install is on the latest version only when the version check has verified it.
 
+In a preview, write the post-change checks and recovery steps without running them. Name the exact eligible version, installer and runtime to verify, then the previous version and source linkage to restore. Treat local edits as protected; no reset, activation or channel change to make a preview pass.
+
 ## Checkpoint unfinished work without moving it
 
 Summarize a coherent stopping point: objective, current scope, workspace and revision, state of tracked and untracked work, decisions with rationale, checks with their exact revision, unresolved blockers and the next safe action. Keep it lean, about 20 to 30 lines. Keep a reversals list: each dropped approach with its reason, so a later session does not reopen it. Mark each open item by how it was checked: `(path assumed)` when not read this turn, `(path read)`, `(path run)` with its outcome, or `(target state checked)`. Distinguish user-owned work from your changes. Strip private content and unnecessary identifiers. Do not copy transcripts, credentials or raw logs. Include open promises. Capture state only: implement no code change while saving. Save in one fast pass: skip diffs, logs and directory listings, and run `git status` only if the state is unclear. Infer the title from the session, and ask only if none can be inferred.

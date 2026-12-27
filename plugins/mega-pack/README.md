@@ -47,7 +47,7 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The eleven collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Commands
 
@@ -120,7 +120,7 @@ The guides load without any extra tools, but some of the work they describe need
 - **Not needed:** `using-agent-skills`, which only routes between the others.
 - **Not ported:** its 5 agents, commands, hooks and scripts.
 
-**Added in 0.6.0:** 19 gstack sections of our own text for QA, review lenses, iOS and runaway agents. None is compared with the original yet, so keep gstack. The four iOS sections need Xcode.
+**Delivery checks:** All 77 gstack scenarios have [current short-response trials](benchmarks/README.md). These test guidance only. Live iOS checks still need Xcode; browser QA needs a driver and a scoped session. The pack does not import browser profiles.
 
 **Added in 0.10.0:** Chris's own eight skills, moved from the removed `chrisbull-skills` plugin: `agent-harness-tuner`, `continuous-learning`, `crawl4ai-setup`, `darkmatter-ui`, `one-at-a-time-questions`, `pixel-audit`, `prompt-rewriter` and `skill-finder`.
 

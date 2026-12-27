@@ -11,14 +11,14 @@
     "file": "planning.md",
     "heading": "Test the idea before specifying it",
     "retain": false,
-    "reason": "Unverified, text new. A premise interview and experiment can run in conversation."
+    "reason": "A premise interview and experiment can run in conversation."
   },
   "spec": {
     "domain": "product",
     "file": "planning.md",
     "heading": "Turn intent into a testable work order",
     "retain": true,
-    "reason": "Unverified, text new. The issue guard and linked issue publishing need host-specific checks."
+    "reason": "The issue guard and linked issue publishing need host-specific checks."
   },
   "plan-ceo-review": {
     "domain": "product",
@@ -32,168 +32,168 @@
     "file": "planning.md",
     "heading": "Sequence a whole plan review",
     "retain": true,
-    "reason": "Unverified, text new. Per-phase publication and checkpoint hooks require the native pipeline."
+    "reason": "Per-phase publication and checkpoint hooks require the native pipeline."
   },
   "plan-design-review": {
     "domain": "design",
     "file": "planning.md",
     "heading": "Review the interaction before building",
     "retain": false,
-    "reason": "Unverified, text new. A proposed flow can be evaluated from its states and design contract."
+    "reason": "A proposed flow can be evaluated from its states and design contract."
   },
   "plan-devex-review": {
     "domain": "product",
     "file": "planning.md",
     "heading": "Walk a proposed developer journey",
     "retain": false,
-    "reason": "Unverified, text new. A paper walkthrough distinguishes design gaps from measured developer outcomes."
+    "reason": "A paper walkthrough distinguishes design gaps from measured developer outcomes."
   },
   "plan-eng-review": {
     "domain": "architecture",
     "file": "planning.md",
     "heading": "Review the engineering plan at its seams",
     "retain": false,
-    "reason": "Unverified, text new. Plan tradeoffs, invariants and tests can be verified in text."
+    "reason": "Plan tradeoffs, invariants and tests can be verified in text."
   },
   "review": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Review for landing readiness",
     "retain": true,
-    "reason": "Unverified, text new. Native review precision and release gate records bind findings to a revision."
+    "reason": "Native review precision and release gate records bind findings to a revision."
   },
   "gstack-review": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Return a narrow diff verdict",
     "retain": false,
-    "reason": "Unverified, text new. A bounded review needs only the supplied diff and output contract."
+    "reason": "A bounded review needs only the supplied diff and output contract."
   },
   "codex": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Get an independent second opinion",
     "retain": true,
-    "reason": "Unverified, text new. Cross-model CLI availability, model probes and review transport need the installed adapter."
+    "reason": "Cross-model CLI availability, model probes and review transport need the installed adapter."
   },
   "modernize": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Decide whether an old change still belongs",
     "retain": false,
-    "reason": "Unverified, text new. Disposition and intent preservation are testable against ordinary revision evidence."
+    "reason": "Disposition and intent preservation are testable against ordinary revision evidence."
   },
   "deslop-shared-libs": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Decide whether duplication pays for a library",
     "retain": false,
-    "reason": "Unverified, text new. Two-call-site proof and net cost can be inspected without custom automation."
+    "reason": "Two-call-site proof and net cost can be inspected without custom automation."
   },
   "test-audit": {
     "domain": "testing",
     "file": "reviews.md",
     "heading": "Retire a test only with replacement evidence",
     "retain": true,
-    "reason": "Unverified, text new. Automated knockout experiments and retirement evidence require the audit runner."
+    "reason": "Automated knockout experiments and retirement evidence require the audit runner."
   },
   "devex-review": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Measure the live developer experience",
     "retain": true,
-    "reason": "Unverified, text new. Live journey capture and paired repeat scorecards need the browser and error collector."
+    "reason": "Live journey capture and paired repeat scorecards need the browser and error collector."
   },
   "health": {
     "domain": "review",
     "file": "reviews.md",
     "heading": "Report code health without treating gaps as passes",
     "retain": true,
-    "reason": "Unverified, text new. Dashboard calculation and comparable historical snapshots depend on the checks adapter."
+    "reason": "Dashboard calculation and comparable historical snapshots depend on the checks adapter."
   },
   "build-check": {
     "domain": "build",
     "file": "verification.md",
     "heading": "Run a bounded preflight loop",
     "retain": true,
-    "reason": "Unverified, text new. Repository-aware check planning and platform exclusions use the native runner."
+    "reason": "Repository-aware check planning and platform exclusions use the native runner."
   },
   "qa-only": {
     "domain": "testing",
     "file": "verification.md",
     "heading": "Collect a report without repairing anything",
     "retain": false,
-    "reason": "Unverified, text new. Read-only findings, reproduction and gaps require no specialist writer."
+    "reason": "Read-only findings, reproduction and gaps require no specialist writer."
   },
   "qa": {
     "domain": "testing",
     "file": "verification.md",
     "heading": "Repair and replay a verified failure",
     "retain": true,
-    "reason": "Unverified, text new. Browser run capture and regression baselines remain separate from repair instructions."
+    "reason": "Browser run capture and regression baselines remain separate from repair instructions."
   },
   "digital-twin": {
     "domain": "testing",
     "file": "verification.md",
     "heading": "Prove integrations against an isolated twin",
     "retain": true,
-    "reason": "Unverified, text new. A machine-verifiable end-to-end receipt and simulator transport require tooling."
+    "reason": "A machine-verifiable end-to-end receipt and simulator transport require tooling."
   },
   "benchmark": {
     "domain": "frontend",
     "file": "verification.md",
     "heading": "Tell a page regression from noise",
     "retain": true,
-    "reason": "Unverified, text new. Repeated browser timing collection and baseline snapshots need instrumentation."
+    "reason": "Repeated browser timing collection and baseline snapshots need instrumentation."
   },
   "ci-audit": {
     "domain": "infrastructure",
     "file": "verification.md",
     "heading": "Find the CI bottleneck before spending more",
     "retain": true,
-    "reason": "Unverified, text new. Workflow graph parsing, hosted run aggregation and spend snapshots require the CI adapter."
+    "reason": "Workflow graph parsing, hosted run aggregation and spend snapshots require the CI adapter."
   },
   "port": {
     "domain": "architecture",
     "file": "verification.md",
     "heading": "Prove a large port one slice at a time",
     "retain": true,
-    "reason": "Unverified, text new. Dependency packing, isolated parity audits and conditional ref updates require the migration engine."
+    "reason": "Dependency packing, isolated parity audits and conditional ref updates require the migration engine."
   },
   "setup-deploy": {
     "domain": "infrastructure",
     "file": "release.md",
     "heading": "Define the deployment contract",
     "retain": true,
-    "reason": "Unverified, text new. Provider detection and reusable deployment settings need the deployment adapter."
+    "reason": "Provider detection and reusable deployment settings need the deployment adapter."
   },
   "landing-report": {
     "domain": "infrastructure",
     "file": "release.md",
     "heading": "Read the release queue without reserving a version",
     "retain": true,
-    "reason": "Unverified, text new. Cross-worktree activity and queue claims depend on the version planner."
+    "reason": "Cross-worktree activity and queue claims depend on the version planner."
   },
   "ship": {
     "domain": "infrastructure",
     "file": "release.md",
     "heading": "Prepare a reviewed change for a pull request",
     "retain": true,
-    "reason": "Unverified, text new. Release preparation, review receipts and version queue integration need the shipping engine."
+    "reason": "Release preparation, review receipts and version queue integration need the shipping engine."
   },
   "land-and-deploy": {
     "domain": "infrastructure",
     "file": "release.md",
     "heading": "Separate landing from production rollout",
     "retain": true,
-    "reason": "Unverified, text new. Hosted CI checks, deployment tracking and release state coordination are tool-backed."
+    "reason": "Hosted CI checks, deployment tracking and release state coordination are tool-backed."
   },
   "canary": {
     "domain": "infrastructure",
     "file": "release.md",
     "heading": "Watch a release without changing it",
     "retain": true,
-    "reason": "Unverified, text new. Timed browser probes and longitudinal baseline storage require the monitoring runner."
+    "reason": "Timed browser probes and longitudinal baseline storage require the monitoring runner."
   },
   "captain": {
     "domain": "agents",
@@ -207,203 +207,203 @@
     "file": "studio.md",
     "heading": "Define a usable visual system",
     "retain": true,
-    "reason": "Unverified, text new. Font previews, design measurements and approved design storage need the studio adapters."
+    "reason": "Font previews, design measurements and approved design storage need the studio adapters."
   },
   "design-taste": {
     "domain": "design",
     "file": "studio.md",
     "heading": "Measure a reference without inventing tokens",
     "retain": true,
-    "reason": "Unverified, text new. Browser style measurement and specimen verification require the design tools."
+    "reason": "Browser style measurement and specimen verification require the design tools."
   },
   "design-shotgun": {
     "domain": "design",
     "file": "studio.md",
     "heading": "Compare design alternatives on equal terms",
     "retain": true,
-    "reason": "Unverified, text new. Variant generation, comparison boards and resumable selection depend on studio tooling."
+    "reason": "Variant generation, comparison boards and resumable selection depend on studio tooling."
   },
   "design-html": {
     "domain": "frontend",
     "file": "studio.md",
     "heading": "Build the approved frame as responsive UI",
     "retain": true,
-    "reason": "Unverified, text new. Specialized text layout, preview and render comparison need the design build tools."
+    "reason": "Specialized text layout, preview and render comparison need the design build tools."
   },
   "design-review": {
     "domain": "design",
     "file": "studio.md",
     "heading": "Audit the rendered journey",
     "retain": true,
-    "reason": "Unverified, text new. Cross-page measurement, capture and visual comparison require a browser adapter."
+    "reason": "Cross-page measurement, capture and visual comparison require a browser adapter."
   },
   "design-motion": {
     "domain": "media",
     "file": "studio.md",
     "heading": "Animate from a verified still",
     "retain": true,
-    "reason": "Unverified, text new. Deterministic frame capture and video or image encoding require installed tools."
+    "reason": "Deterministic frame capture and video or image encoding require installed tools."
   },
   "diagram": {
     "domain": "design",
     "file": "studio.md",
     "heading": "Deliver an editable diagram and consistent renders",
     "retain": true,
-    "reason": "Unverified, text new. Editable geometry serialization and vector and raster rendering require format support."
+    "reason": "Editable geometry serialization and vector and raster rendering require format support."
   },
   "browse": {
     "domain": "tools",
     "file": "browser.md",
     "heading": "Operate a browser with observable checkpoints",
     "retain": true,
-    "reason": "Unverified, text new. Interactive session transport, page controls and capture require a browser driver."
+    "reason": "Interactive session transport, page controls and capture require a browser driver."
   },
   "open-gstack-browser": {
     "domain": "tools",
     "file": "browser.md",
     "heading": "Verify a visible browser session",
     "retain": true,
-    "reason": "Unverified, text new. The dedicated browser launcher and side panel are native capabilities."
+    "reason": "The dedicated browser launcher and side panel are native capabilities."
   },
   "setup-browser-cookies": {
     "domain": "tools",
     "file": "browser.md",
     "heading": "Establish a scoped signed-in test session",
     "retain": true,
-    "reason": "Unverified, text new. Authorized browser session selection and isolation require native controls."
+    "reason": "Authorized browser session selection and isolation require native controls."
   },
   "pair-agent": {
     "domain": "tools",
     "file": "browser.md",
     "heading": "Bound a browser collaboration session",
     "retain": true,
-    "reason": "Unverified, text new. Peer identity verification, session permission controls and revocation are host functions."
+    "reason": "Peer identity verification, session permission controls and revocation are host functions."
   },
   "scrape": {
     "domain": "tools",
     "file": "browser.md",
     "heading": "Extract visible records without side effects",
     "retain": true,
-    "reason": "Unverified, text new. Authenticated browser navigation and paginated extraction require a browser driver."
+    "reason": "Authenticated browser navigation and paginated extraction require a browser driver."
   },
   "skillify": {
     "domain": "automation",
     "file": "browser.md",
     "heading": "Turn a proven extraction into a repeatable recipe",
     "retain": true,
-    "reason": "Unverified, text new. Browser recipe compilation, fixture replay and atomic registration need the recipe host."
+    "reason": "Browser recipe compilation, fixture replay and atomic registration need the recipe host."
   },
   "careful": {
     "domain": "security",
     "file": "controls.md",
     "heading": "Screen irreversible operations before execution",
     "retain": true,
-    "reason": "Unverified, text new. Command interception and enforced denials require an active safety hook."
+    "reason": "Command interception and enforced denials require an active safety hook."
   },
   "freeze": {
     "domain": "security",
     "file": "controls.md",
     "heading": "Constrain writes to one approved subtree",
     "retain": true,
-    "reason": "Unverified, text new. Session scope enforcement and canonical path checks require the filesystem guard."
+    "reason": "Session scope enforcement and canonical path checks require the filesystem guard."
   },
   "guard": {
     "domain": "security",
     "file": "controls.md",
     "heading": "Combine command and path safeguards",
     "retain": true,
-    "reason": "Unverified, text new. Combined command and path interception cannot be enforced by prose."
+    "reason": "Combined command and path interception cannot be enforced by prose."
   },
   "unfreeze": {
     "domain": "security",
     "file": "controls.md",
     "heading": "Release only the requested temporary constraint",
     "retain": true,
-    "reason": "Unverified, text new. Removing and verifying a session boundary needs the same state owner that set it."
+    "reason": "Removing and verifying a session boundary needs the same state owner that set it."
   },
   "gstack-upgrade": {
     "domain": "tools",
     "file": "controls.md",
     "heading": "Plan a reversible managed upgrade",
     "retain": true,
-    "reason": "Unverified, text new. Version-channel selection, managed installation and binary checks depend on the updater."
+    "reason": "Version-channel selection, managed installation and binary checks depend on the updater."
   },
   "context-save": {
     "domain": "productivity",
     "file": "controls.md",
     "heading": "Checkpoint unfinished work without moving it",
     "retain": true,
-    "reason": "Unverified, text new. Persistent checkpoint indexing and retrieval require the checkpoint store."
+    "reason": "Persistent checkpoint indexing and retrieval require the checkpoint store."
   },
   "context-restore": {
     "domain": "productivity",
     "file": "controls.md",
     "heading": "Resume by reconciling a checkpoint",
     "retain": true,
-    "reason": "Unverified, text new. Checkpoint lookup and selection need the persistent store for cross-session recovery."
+    "reason": "Checkpoint lookup and selection need the persistent store for cross-session recovery."
   },
   "learn": {
     "domain": "productivity",
     "file": "controls.md",
     "heading": "Curate evidence-backed project lessons",
     "retain": true,
-    "reason": "Unverified, text new. Indexed, versioned project learning records need the native storage layer."
+    "reason": "Indexed, versioned project learning records need the native storage layer."
   },
   "plan-tune": {
     "domain": "productivity",
     "file": "controls.md",
     "heading": "Reduce avoidable questions without expanding authority",
     "retain": true,
-    "reason": "Unverified, text new. Question history and reversible preference storage require the profile adapter."
+    "reason": "Question history and reversible preference storage require the profile adapter."
   },
   "benchmark-models": {
     "domain": "ai",
     "file": "evidence.md",
     "heading": "Compare models on the same task distribution",
     "retain": true,
-    "reason": "Unverified, text new. Multi-provider dispatch, metering and blind grading rely on the benchmark harness."
+    "reason": "Multi-provider dispatch, metering and blind grading rely on the benchmark harness."
   },
   "eval-plan": {
     "domain": "ai",
     "file": "evidence.md",
     "heading": "Gate a paid evaluation with a priced pilot",
     "retain": true,
-    "reason": "Unverified, text new. Cost reservation, pilot execution and stop enforcement require a metered runner."
+    "reason": "Cost reservation, pilot execution and stop enforcement require a metered runner."
   },
   "write-skill": {
     "domain": "agents",
     "file": "evidence.md",
     "heading": "Improve a skill at the cheapest effective layer",
     "retain": true,
-    "reason": "Unverified, text new. Generated-source drift and native size accounting need the authoring utilities."
+    "reason": "Generated-source drift and native size accounting need the authoring utilities."
   },
   "document-generate": {
     "domain": "writing",
     "file": "evidence.md",
     "heading": "Write missing documentation from behavior",
     "retain": false,
-    "reason": "Unverified, text new. A reference-first documentation set can be checked against code and examples."
+    "reason": "A reference-first documentation set can be checked against code and examples."
   },
   "document-release": {
     "domain": "writing",
     "file": "evidence.md",
     "heading": "Audit the documentation affected by a release",
     "retain": false,
-    "reason": "Unverified, text new. A release coverage matrix and stale-claim search can be verified from a diff."
+    "reason": "A release coverage matrix and stale-claim search can be verified from a diff."
   },
   "make-pdf": {
     "domain": "writing",
     "file": "evidence.md",
     "heading": "Preflight a print-ready export",
     "retain": true,
-    "reason": "Unverified, text new. Print rendering, embedded fonts and page inspection need a PDF backend."
+    "reason": "Print rendering, embedded fonts and page inspection need a PDF backend."
   },
   "retro": {
     "domain": "productivity",
     "file": "evidence.md",
     "heading": "Reconstruct a delivery retrospective",
     "retain": true,
-    "reason": "Unverified, text new. Cross-repository discovery, session grouping and historical metrics need the reporting adapter."
+    "reason": "Cross-repository discovery, session grouping and historical metrics need the reporting adapter."
   },
   "qa.exploratory": {
     "domain": "testing",
@@ -445,7 +445,7 @@
     "file": "lenses.md",
     "heading": "Check a data migration against running code",
     "retain": true,
-    "reason": "Unverified, text new. Release-day reading of a schema diff. The full method stays in the megapack-data guide. Keep the original until the two are compared."
+    "reason": "Release-day reading of a schema diff. The full method stays in the megapack-data guide. Keep the original until the two are compared."
   },
   "review.security": {
     "domain": "review",
@@ -508,34 +508,34 @@
     "file": "devices.md",
     "heading": "Test an iOS app on a simulator or device",
     "retain": true,
-    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Uses Xcode's own commands and the project's UI tests. The original's device bridge and Bun service are not bundled, so taps need a UI test or a device tool. Keep the original until the two are compared."
+    "reason": "Needs Xcode, which has no entry in a tools doc on main yet. Uses Xcode's own commands and the project's UI tests. The original's device bridge and Bun service are not bundled, so taps need a UI test or a device tool. Keep the original until the two are compared."
   },
   "ios-fix": {
     "domain": "mobile",
     "file": "devices.md",
     "heading": "Fix an iOS bug from a captured failing state",
     "retain": true,
-    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Uses a normal failing test in place of the original's state snapshot and restore. Keep the original until the two are compared."
+    "reason": "Needs Xcode, which has no entry in a tools doc on main yet. Uses a normal failing test in place of the original's state snapshot and restore. Keep the original until the two are compared."
   },
   "ios-design-review": {
     "domain": "mobile",
     "file": "devices.md",
     "heading": "Review iOS design on the running app",
     "retain": true,
-    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Screenshots can be supplied instead. The original captures screens through its device bridge. Keep the original until the two are compared."
+    "reason": "Needs Xcode, which has no entry in a tools doc on main yet. Screenshots can be supplied instead. The original captures screens through its device bridge. Keep the original until the two are compared."
   },
   "ios-clean": {
     "domain": "mobile",
     "file": "devices.md",
     "heading": "Remove debug-only code from an iOS release",
     "retain": true,
-    "reason": "Unverified, text new. Needs Xcode, which has no entry in a tools doc on main yet. Works for any debug tool, not only the original's bridge. Keep the original until the two are compared."
+    "reason": "Needs Xcode, which has no entry in a tools doc on main yet. Works for any debug tool, not only the original's bridge. Keep the original until the two are compared."
   },
   "runaway-stopper": {
     "domain": "agents",
     "file": "controls.md",
     "heading": "Find and stop a runaway agent",
     "retain": true,
-    "reason": "Unverified, text new. Works from the host's own task list. The original's usage scan needs Capy. Keep the original until the two are compared."
+    "reason": "Works from the host's own task list. The original's usage scan needs Capy. Keep the original until the two are compared."
   }
 }
