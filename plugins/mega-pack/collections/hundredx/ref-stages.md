@@ -1,9 +1,8 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Stages 1 to 3
 
-## Core, build and depth stages
 
-### Stage 1: core
+## Stage 1: core
 
 Done when a `core` row holds a verdict (ship, fine or needs work) and evidence. Skip when `core.enabled` is false or the brief has a clear big-change spec; log why.
 
@@ -27,7 +26,7 @@ Total 5 or 6 is ship. 3 or 4 is fine. 0 to 2 is needs work.
    Write `dud` in the log row and `100x run set verdict`; the report and gallery show "Needs work".
 6. **Log it:** `100x log core "<verdict> <score> of 6 on <assumption>" "<why this slice>" "<tests, screenshots>" "<ship|fine|dud>"`.
 
-### Stage 2: build
+## Stage 2: build
 
 Done when the app starts from its own command, every ask has evidence, the quick check is clean, and `100x/build` is tagged.
 
@@ -37,7 +36,7 @@ Done when the app starts from its own command, every ask has evidence, the quick
 4. **While building.** Use real copy and art from the start (section "Polish passes"). Be responsive from the first screen: viewport meta, fluid units, targets of 44 px or more. For phone, touch and game targets, read "Screen runs and phone-first web" before the first screen. Keep the console clean and commit each working step with a plain message.
 5. **Quick check.** Start the dev server, run `100x shots <url> --label build --matrix phone`, and run the project's own test command once, if any. Fix every broken finding before you tag. Full suites wait for the must-not-break stage.
 
-### Stage 3: depth
+## Stage 3: depth
 
 Done when the top predicted asks are built behind seams, each with a cut hint in `run.json`, and tagged `100x/depth`.
 

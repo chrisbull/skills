@@ -1,13 +1,10 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Cook and wrap up 100x runs
 
-## Cook and wrapup: finish a product or a deadline
+## Cook: one sentence to a finished product
 
 Messages to the owner follow "Voice and plain words".
-
 Route first. A full cook takes an idea in and gives a finished product out. A one-bug or one-feature request is a plain run ("Fix" or "Feature" in the build section). A grind works on built work that already exists. Route accordingly. A solo run cannot cook: say so in one line and stop.
-
-### Cook: one sentence to a finished product
 
 Build all a finished product needs; stop only when a fresh judge says ready to ship.
 
@@ -16,7 +13,7 @@ Done when every ask in `.100x/project.md` has evidence, `100x triage` said Green
 1. Ask one short question only when two readings would build different products. With no idea and no project, ask what to make and create nothing. With no idea but an unfinished project in the working directory, read what exists, keep what works, and let the inventory find what is missing.
 2. Follow the build's open steps, changed: Modifiers `Mode: cook` and `Grind: yes`; `100x config set review.grind true --local`, `100x config preset full --local --keep-mine`, `100x config set depth.max 0 --local` unless extras were asked. The product list is the scope; build nothing past it. An owner's time is a limit: `100x clock set <when>` (no `--fill`), watchdog as "Watchdog: the scheduled tick" says. No time, no clock.
 3. Go through every item of "The finished product": fitting items become asks, after the owner's, each with a check; the rest go under Assumptions with reasons. Order asks as a user meets them, main job first, roughly 10 to 25 asks.
-4. Send the pre-flight. No end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Trust, owner rules and unattended runs" says.
+4. Send the pre-flight. No end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Unattended runs" and "The owner's rules" say.
 5. Build in thin end-to-end slices: main job first, then one ask at a time. After each, use the product as a stranger would from a fresh start, close an ask only with evidence from the running product, and commit. Keep `STATE.md`'s `Next:` line current so a cook survives a context reset.
 6. Then polish and the must-not-break check (build stages 4-5), including the empty, wrong and failed states.
 7. Stranger test before the first judge: copy the project as git has it into an empty folder, follow the README word for word, and do the main job. Anything the README leaves out is a bug.
@@ -27,7 +24,7 @@ If the owner must supply something (a paid key, a domain, a store account), buil
 
 Reply: one line above the `100x finish` output: "It's ready. A fresh judge said ship after N rounds." If stopped: "Not ready yet. Stopped after N rounds, <why>. Missing: <what>." Never call a stopped cook finished; its closing line ends the reply.
 
-### Wrapup: a path that works by the deadline
+## Wrapup: a path that works by the deadline
 
 Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
 

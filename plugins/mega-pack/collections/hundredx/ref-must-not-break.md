@@ -1,7 +1,7 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Must-not-break check
 
-## Must-not-break check and its kinds
+## Must-not-break check
 
 Run in Stage 5 of every normal build, or when the owner asks to test the one thing hard. Done when `.100x/must-not-break/` holds a check shown to fail, then pass, its `<kind>.txt` output, and the `mustNotBreak` record in `run.json`.
 
@@ -25,6 +25,8 @@ Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wro
 - **Break it** on a throwaway copy of `git archive HEAD` (copy any `.100x/` check in by hand). Plant one real defect, check it fails naming it, then undo. Still green means it does not test the project: log it. Add a test that bad input exits 1.
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
 - **Record** with `100x log must-not-break "<kind>. <result in numbers>" "<why>" "<command and counts>"` and `100x run push mustNotBreak '{"kind":"screen-sizes","status":"pass","summary":"0 broken of 212 elements"}'`, two checks at most. Status is `pass`, `fail` (exact failure) or `skipped` (reason). Counts need totals.
+
+## Must-not-break kinds
 
 ### screen-sizes
 

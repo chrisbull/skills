@@ -1,11 +1,9 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Ship and finish the run
 
-## Ship and finish the run
+## Ship
 
 Done when `100x finish` succeeds. It refuses unproven runs: fix the cause it names, never the check.
-
-### Ship
 
 Done when a preview URL is tested quickly, or a reason for none is recorded. Production only if the brief says "deploy to production" in words.
 
@@ -16,7 +14,7 @@ Done when a preview URL is tested quickly, or a reason for none is recorded. Pro
 - **Production:** preview first, then the production command, both tested. Record both URLs under `ship` and log a `ship` row naming the brief's sentence.
 - **Never** push to a remote, open a pull request, change DNS, or deploy a project with secrets in it. Tell the owner.
 
-### Finish
+## Finish and close the run
 
 **Checks:**
 

@@ -5,7 +5,7 @@
 
 Nobody answers until morning, so every run must finish or end in a stated block. One brief runs in this thread. Several briefs run as one child each, because one thread cannot hold many full runs. Calling this mode is the owner's consent for children. A child is another model, so it never runs solo.
 
-Done when every brief has a finished run or a stated block, the watchdog is deleted, and the final message is the ranking from "Report, check status and resume a run". With fill, no run finishes before the work time is over.
+Done when every brief has a finished run or a stated block, the watchdog is deleted, and the final message is the ranking from "Report what finished". With fill, no run finishes before the work time is over.
 
 Details: "Night status, child folders and the solo alternative" (overnight-details.md).
 
@@ -29,11 +29,11 @@ Details: "Night status, child folders and the solo alternative" (overnight-detai
 
 ### What each child does
 
-Each child runs the build pipeline on its own folder, with the wake time as its deadline. At 20 percent of the time left it stops the remaining stages and runs the wrap-up shape ("Cook and wrapup: finish a product or a deadline"), so every prototype ends working. A child for a mockup brief runs the mockup with its own 15-minute clock, no judge and no wrap-up. A retried mockup starts again from the beginning, since it never updates `STATE.md`. `100x night next` writes all of this into each child's task.
+Each child runs the build pipeline on its own folder, with the wake time as its deadline. At 20 percent of the time left it stops the remaining stages and runs the wrap-up shape ("Wrapup: a path that works by the deadline"), so every prototype ends working. A child for a mockup brief runs the mockup with its own 15-minute clock, no judge and no wrap-up. A retried mockup starts again from the beginning, since it never updates `STATE.md`. `100x night next` writes all of this into each child's task.
 
 ### Safe while nobody watches
 
-"Trust, owner rules and unattended runs" has the rules for decisions, credentials, assets, and what is never done unattended.
+"Trust: who gives orders", "The owner's rules" and "Unattended runs" have the rules for decisions, credentials, assets, and what is never done unattended.
 
 ### What is proven
 

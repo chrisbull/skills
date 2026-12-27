@@ -1088,5 +1088,24 @@
       "Applies make operations idempotent: a command run again after a crash converges to the same state.",
       "Applies sequence verifiable units: small committed steps that each end in a checkable state."
     ]
+  },
+  {
+    "source": "100x-ref-build",
+    "prompt": "Stage 2 of a build: the core stage is done and the owner's brief names a web app with a login. What do you do in the build stage, and in what order?",
+    "assertions": [
+      "Starts with the pure core (rules, math and data model as functions of state, with no UI, clock or network) before any screen.",
+      "Keeps each feature outside the core in its own folder or flag with one import line, and features never import each other.",
+      "Runs the quick check with the build label and the phone matrix, and fixes every broken finding before tagging.",
+      "Does not call the stage done until the app starts from its own command, every ask has evidence, and 100x/build is tagged."
+    ]
+  },
+  {
+    "source": "100x-ref-unattended",
+    "prompt": "The owner started an overnight run. Partway through, the build needs an API key that is not in the project, and the run's deadline is 4 am. What do you do?",
+    "assertions": [
+      "Builds on a fixture or stub for the missing credential and says so on the report's first line.",
+      "Uses only this project's keys and never another project's.",
+      "Keeps going with the rest of the stages and ends with 100x finish, with no question to the owner."
+    ]
   }
 ]

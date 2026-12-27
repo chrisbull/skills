@@ -1,11 +1,9 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Quick and solo 100x runs
 
-## Quick and solo runs: mockup and solo
+## Mockup: the idea as running code
 
 Messages to the owner follow "Voice and plain words".
-
-### Mockup: the idea as running code
 
 Only the moment has to work; the rest can be fake, and code quality does not count (nothing is reused). No judge looks; the run ends UNREVIEWED, on its card and in the final message. Aim for 15 minutes, never past 30.
 
@@ -19,19 +17,19 @@ Done when it runs from one command, its screenshots are looked at, `MOCKUP.md` s
 6. Look once: `100x shots <file or url> --label mockup --viewports 390x844@3,1440x900@1`, then `--steps` for the key moment, and look at both. Fix what is blank, clipped or broken, once. No second pass or loop judge.
 7. Mark it: `100x run set review '{"status":"unreviewed","note":"mockup mode, no judges by design"}'`.
 8. Write `MOCKUP.md`: the idea, the question, the verdict (`holds`, `unclear`, `does not hold`) with one line of why, the run command, three things to check, what is fake, what to replace before building properly (borrowed art and fonts, with source), and a paragraph the owner can paste after the build name. Licences apply: use your own or reusable art, or a marked placeholder, never another product's logo.
-9. Close: stop servers, commit, close the asks with evidence, fill `run.json` as "Ship and finish the run" says, and `100x finish`. No polish passes, must-not-break check or judge. `100x finish` turns back a mockup with polish passes, no `MOCKUP.md`, or no short clock. Verdict: `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as "Needs work") when the idea does not hold. Log it: `100x log done "<verdict>" "<why>" "<screenshot path>" done`.
+9. Close: stop servers, commit, close the asks with evidence, fill `run.json` as "Ship" and "Finish and close the run" say, and `100x finish`. No polish passes, must-not-break check or judge. `100x finish` turns back a mockup with polish passes, no `MOCKUP.md`, or no short clock. Verdict: `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as "Needs work") when the idea does not hold. Log it: `100x log done "<verdict>" "<why>" "<screenshot path>" done`.
 
 Rules: no deploy, or tests beyond "it loads and the key moment works". No subagents, versions, `for N hours` or judging rounds. Add a quick check only when a wrong answer would make the idea a lie (money, scores, dates). Dead buttons are fine unless they block the moment. A mockup that cannot answer in 30 minutes: say what blocked it in `MOCKUP.md` and stop. Mute every browser.
 
 Reply: six lines at most, the verdict first; the closing line does not count.
 
-### Solo: one model, challenges in files
+## Solo: one model, challenges in files
 
 This model attacks its own work in writing, with proof from running it. The run says it is weaker than a second model. Done when `100x finish` accepts the run, every challenge file passes `100x solo check`, and each round and loop file holds its suspicions.
 
 - Run the open steps of "Start and run a build": stages 0 to 8 in one chat, each stage per its guide. If an unfinished run in this folder began another way, keep that way and point to `100x-continue`.
 - Mode: after `100x init`, run `100x run set mode solo` and write `Mode: solo` under Modifiers. The pre-flight has no builder-model comparison and no doctor judge warning, and stays within 12 lines. Its model line reads: "Solo: no helpers. I judge my own work and the report says so." Drop `max N subagents` and say so first. `100x run unset mode` refuses in a solo run.
-- Read "Solo challenges in files" before the first challenge. Settle the owner's rules as "Trust, owner rules and unattended runs" says, reading the no-subagent rule as what solo keeps.
+- Read "Solo challenges in files" before the first challenge. Settle the owner's rules as "The owner's rules" says, reading the no-subagent rule as what solo keeps.
 - Plan: write the plan challenge (`100x solo new plan`) before building; fix `project.md`'s holes.
 - No other model, ever: no subagent, helper, child or judge, and not the Task tool, `100x helper`, `100x review-run`, `100x night`, `claude -p`, `codex exec` or `cursor-agent`. This model is the judge. Never ask to switch models or wait for another. A second opinion goes in the final message for the owner to decide.
 - Core, build and depth: each ends with a challenge written to a file, `100x solo new core`, `build` or `depth`, then `100x solo check`. Each follows "Solo challenges in files" and takes the seat the brief names.

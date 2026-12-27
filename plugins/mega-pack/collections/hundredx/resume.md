@@ -1,13 +1,10 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Report, status and resume 100x runs
 
-## Report, check status and resume a run
+## Report what finished
 
 These jobs read or resume a run and plan nothing new. Only a 100x run is in scope; git, build or other tool status is not this job.
-
 Messages to the owner follow `100x ref voice`: answer first, one idea per line, one question last, every fact kept. Name stages and settings with `100x ref words`.
-
-### Report what finished
 
 Done when the reply has the ranking, each run's entry and held-back reason, the runs in progress and the page path, all matching the registry. Owner words such as "what got built" start this job.
 
@@ -27,7 +24,7 @@ Done when the reply has the ranking, each run's entry and held-back reason, the 
 7. When the owner asks why, open `REPORT.html` (the full trail as a page) or `REPORT.md` (plain text) in the run's `.100x` folder. Repeat their `Look first.` line, shown in red on the page when something would stop a stranger, and the `Why not ready to ship.` line after a judge's no.
 8. Housekeeping: `100x registry remove <id>` drops a run from the gallery; the project folder stays. Cards are runs that passed `100x finish`, which refuses open asks, a missing review reason or an untriaged finding. A run joins In progress at its first logged decision and leaves when it finishes.
 
-### Check status
+## Check status
 
 At most six lines, one idea per line. Build nothing; ask only about the one decision the owner must make. "Where are we at" starts this job.
 
@@ -40,7 +37,7 @@ At most six lines, one idea per line. Build nothing; ask only about the one deci
    - **Waiting**: the one thing waiting on the owner, or "nothing". Handoff PENDING: tell the owner to open a new session in this chat and run `100x-continue`; this chat keeps its filled context. Handoff requested: it writes its note at the next closed boundary, then wants a new session.
 3. No brief and no run here: say so in one line and ask what they want built.
 
-### Resume a stopped run
+## Resume a stopped run
 
 Pick up the unfinished run from its last true state. A watchdog message or retried night child asks for this too, except a retried night mockup, which starts its mockup again. Done when the run is back at work, or the owner has one line saying why nothing is there.
 
@@ -52,9 +49,9 @@ Pick up the unfinished run from its last true state. A watchdog message or retri
 3. Never run `100x init` or `100x log --start`. Log one row: `100x log resume "continuing at <stage>" "<why it stopped, or that the owner said continue>" "<the Stage line of STATE.md, as written>"`. Skip it if `handoff resume` logged it.
 4. Keep the run's mode:
    - Overnight or fill clock: follow "Run several briefs overnight"; re-arm the watchdog if `.100x/watchdog.json` is missing and the clock or night is open.
-   - Mockup: follow "Quick and solo runs: mockup and solo"; skip step 5, keep its 15-minute clock, start no judge.
+   - Mockup: follow "Mockup: the idea as running code"; skip step 5, keep its 15-minute clock, start no judge.
    - Grind (`Grind: yes`, NOT FINISHED, `review.grind` off): turn it on and follow "Grind until a fresh judge says ready to ship".
-   - Wrap-up (`WRAPUP.md`): follow "Cook and wrapup: finish a product or a deadline".
+   - Wrap-up (`WRAPUP.md`): follow "Wrapup: a path that works by the deadline".
    - Solo: start no helper; go on at `Next:`. `100x solo check` lists the challenge files still owed.
 5. Go on at `Next:` in STATE.md; after a handoff, use the note's `Next:` and First action unless it printed STALE or is gone. If the code disagrees, finish that step first. If it cannot be finished, set it aside with `git stash push -u -m "100x continue"` (keeps every change) and say so; if that fails, change nothing and report `git status` and `git stash list`. Never reset, check out over or delete changes. Then make STATE.md true again.
 6. Reply in at most three lines: the stage in plain words, what you do now, and the time left when a clock runs. Then keep working.

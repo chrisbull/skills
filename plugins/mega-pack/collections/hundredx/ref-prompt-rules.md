@@ -14,7 +14,7 @@ These rules back the section "Write the prompt". Each one applies when you write
 - No visible end is not an ask. A feature you think the owner would want is a `(stretch)` ask or an assumption, never a plain ask.
 - Scope says whether ignored and generated files count, and where each part lives so the folder can be copied whole.
 - Test material says where raw output stays. Write into no other project.
-- Proof asks follow the same idea as "show the check can fail". See the section "Must-not-break check and its kinds".
+- Proof asks follow the same idea as "show the check can fail". See the section "Must-not-break check".
 - Standing rules stay out of Do not, because the skill already has them.
 - Properties needs three lines, one per property it states. For how to find them and what checks them, see the section "Properties: prove the logic".
 - Stack and run, Modifiers and Pre-flight are not part of the prompt, so the check does not ask for them. Stage 0 records them beside it.

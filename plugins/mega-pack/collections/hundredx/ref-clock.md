@@ -22,7 +22,7 @@ A lens that finds nothing is still logged. Finding nothing is never a reason to 
 
 #### Lenses
 
-With a screen: fresh eyes (`100x shots`); break it (empty, huge, rapid taps, offline, keyboard only, large text); must not break (five new cases in "Must-not-break check and its kinds"); skeptic (`100x config set review.rounds <one more> --local`; the last round is the ship test); the moment; weight and speed (a 20-minute memory soak); everyone (contrast, focus, reduced motion, screen-reader names, touch size); words (`100x text lint <file> --profile ui`); cut; first five minutes from a clean checkout.
+With a screen: fresh eyes (`100x shots`); break it (empty, huge, rapid taps, offline, keyboard only, large text); must not break (five new cases in "Must-not-break kinds"); skeptic (`100x config set review.rounds <one more> --local`; the last round is the ship test); the moment; weight and speed (a 20-minute memory soak); everyone (contrast, focus, reduced motion, screen-reader names, touch size); words (`100x text lint <file> --profile ui`); cut; first five minutes from a clean checkout.
 
 With no screen, the same ten apply, each ending in a measurement. After lens ten, lap two has a harder bar.
 

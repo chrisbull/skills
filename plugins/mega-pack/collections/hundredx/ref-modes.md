@@ -5,7 +5,7 @@
 
 Done when `100x proof done` prints the receipt, or you say what you could not show and why. No `100x init`, pipeline or judge. If `100x` is missing, use `~/.100x/bin/100x`; if that is missing too, say there is no receipt.
 
-1. Read the owner's rules (section "Trust, owner rules and unattended runs") and only the code the bug runs through. Run `git status` and leave alone any file the owner has open.
+1. Read the owner's rules (section "The owner's rules") and only the code the bug runs through. Run `git status` and leave alone any file the owner has open.
 2. `100x proof start fix "<the bug, in the owner's words>"`.
 3. Reproduce the bug the way the owner met it: in a browser, a terminal or a request, with whatever they used. It must fail on the old code.
    - A command: `100x proof try "<steps>" --before --run "<command>"`. If exit 0 shows the wrong thing, add `--expect "<right text>"`. Check that it fails because of this bug, not a typo in your command.
@@ -30,7 +30,7 @@ One thing added to or changed in a project that already exists. It must look as 
 
 No `100x init`, no pipeline and no report page here. When the ask turns out to be several features or a rewrite, say so and take the full run in "Start and run a build". If the shell cannot find `100x`, call `~/.100x/bin/100x`. If that is missing too, do the steps anyway, show what you ran and what it printed, and say there is no receipt because the tool is not installed.
 
-1. Read the owner's rules, as "Trust, owner rules and unattended runs" says. There is no `project.md` and no decisions log for this run: follow the rules you find, and put what you decided on your own in the reply. Find the feature in this project most like the one asked for. Its files, names, states, tests and error messages are your pattern. Run `git status` and leave alone any file the owner has open.
+1. Read the owner's rules, as "The owner's rules" says. There is no `project.md` and no decisions log for this run: follow the rules you find, and put what you decided on your own in the reply. Find the feature in this project most like the one asked for. Its files, names, states, tests and error messages are your pattern. Run `git status` and leave alone any file the owner has open.
 2. Start the proof record: `100x proof start feature "<the ask, in the owner's words>"`.
 3. Send at most five lines, then keep working: what you will build, what done looks like (two to four things someone can do once it is there), what you leave out, and what you assumed. If the request has two readings that would build different things, ask that one question first.
 4. Build the thinnest version that works end to end. Then the states real use brings: nothing there yet, wrong input, slow, failed, a long name, and a phone when the feature has a screen.

@@ -28,7 +28,7 @@
 ### Always checks
 
 - **Dev server.** One per stage, on a free port from `100x port`, started from the project's own command as a background job of your shell tool: a foreground server blocks your shell, and a trailing `&` job can die on return. `PORT=$(100x port) npm run dev` is the usual form, or the framework's port flag. Poll until the port answers. Stop it before the review and at finish; none is running when you finish.
-- **Run facts.** Write them with `100x run set <key> <value>` and `100x run push <key> <value>` as each stage earns them. Never edit `run.json` by hand. Each stage names its keys, and "Ship and finish the run" lists all of them.
+- **Run facts.** Write them with `100x run set <key> <value>` and `100x run push <key> <value>` as each stage earns them. Never edit `run.json` by hand. Each stage names its keys, and "Ship" and "Finish and close the run" list all of them.
 - **Context.** Open `contact-sheet.png` before single screenshots.
 - **Deploy.** Preview when configured. Production only when the brief says so in words.
 - **No rule, no guess, in full.** On by default in a full run, and the planner always does it. A fix and a feature follow their own guide. The prompt has a `Properties` section. Only the owner's words `no verification`, `verify.enabled false` and `100x-mockup` turn it off. A `NO RULE` answer starts the six-property procedure in "Properties: prove the logic": state, transitions, preconditions, postconditions, invariants and liveness, each checked and each shown to fail, recorded with `100x verify add`. Code with nothing to state gets `100x verify waive` and a reason; two or more blocks get a system model that calls their real functions, one more row. The ledger is `verify/ledger.tsv`, kept in git with the code.
