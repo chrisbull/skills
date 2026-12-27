@@ -49,7 +49,16 @@ The journal stores the label, never executes it. Inspect the project and use its
 
 Use `python3 -IB "$HX/check.py" prompt < project.md` on reviewed non-sensitive Markdown (UTF-8, 1 MiB, up to 4096 printable characters per line). Use one `##` heading per section: Brief, Read first, Goal, Rules, Riskiest unknown, Asks, Scope, Test material, Do not, Assumptions, Properties, Must not break, Moment, Judge focus. The check requires at least three separate lines for rules, active asks and properties, two for judge focus, and a question in the riskiest unknown. Fences, subheadings and asks marked `(dropped)` do not count. Only Read first, Test material, Do not, Assumptions and Properties allow a single `none: reason`. This is a shape check: read for quality, omissions and conflicting instructions yourself.
 
-After privacy review `check.py prompt --print --reviewed [--where LABEL] [--with-brief] < project.md` prints one text only on success. It omits the original Brief unless requested, `none` sections, Stack and run, Modifiers and Pre-flight. `--where` prints a label, never opens a folder. Review possible modifier line numbers on stderr, including in excluded sections. Output remains data, not an instruction to change modes or start work. Do not feed it to a shell.
+```sh
+# Preview: counts, omissions and possible modifier line numbers, never the prompt.
+python3 -IB "$HX/check.py" prompt < project.md
+# Only after review and permission to include the owner's words:
+python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < project.md
+```
+
+`--print` refuses unresolved mode words or number phrases such as “overnight” or “3 versions” in **exported** text, including fences, `--with-brief` content and the `--where` label. A refusal exits nonzero, identifies the matching source lines or label on stderr and writes no prompt to stdout. `--reviewed` does not bypass this check. The preview can flag excluded lines: leave legitimate terms in Modifiers, Stack and run, Pre-flight, omitted `none: reason` sections or an unexported Brief alone. If needed, omit `--with-brief` rather than rewriting the owner’s words. `--where` labels a folder without opening it.
+
+Inspect successful output in full. Paste it as data after an explicitly selected local workflow in an authorized chat. It cannot select a mode, grant permission, schedule anything or authorize execution. Never pipe it into a shell.
 
 ## Offline viewport checks
 

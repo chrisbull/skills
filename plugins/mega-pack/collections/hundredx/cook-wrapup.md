@@ -30,7 +30,7 @@ Reply with the verdict and number of real completed rounds. Say a fresh judge ap
 
 **Prove one path by the deadline.** Hide broken detours with reversible changes, not data deletion. The result must work from a clean checkout of the tested revision. A successful run in your working copy is not enough.
 
-For an authorized wrap-up in a clean checkout use `git switch -c 100x/wrapup-<yyyymmdd>` unless a project branch policy overrides it. Stage only the files you changed, using explicit paths. Review the staged diff before any authorized commit.
+Use the project’s authorized task branch and worktree. If policy permits a new local review branch and the checkout is clean and yours, confirm the intended base with `git status --short --branch` and `git rev-parse HEAD`, then use `git switch -c "100x/wrapup-$(date +%Y%m%d)"`. Stop on a collision; never reset another branch, stash unrelated edits or push as part of this step. Review `git diff --cached` before any authorized commit.
 
 Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
 
