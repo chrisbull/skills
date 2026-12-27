@@ -12,9 +12,9 @@ The four maps account for 455 source entries. 420 IDs resolve to 157 distinct pr
 | --- | ---: | ---: |
 | Superpowers | 11/15 | 33/37 |
 | gstack | 52/58 | 168/174 |
-| Taste | 13/21 | 54/64 |
+| Taste | 12/21 | 53/64 |
 | ECC | 79/92 | 176/189 |
-| **Total** | **155/186** | **431/464** |
+| **Total** | **154/186** | **430/464** |
 
 **Since 0.8.0:** 19 new gstack sections have scenarios but no trials. The gstack scores above cover only the earlier 58, whose text has not changed.
 
@@ -22,7 +22,7 @@ The four maps account for 455 source entries. 420 IDs resolve to 157 distinct pr
 
 [Short trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. To repeat, use the same input and response limits, then inspect failure causes, especially compounded assertions. Never automatically retire an entry from a score.
 
-**Taste, 2026-12-26:** the 13 cases whose sections changed were rerun once each on the current text, and the Taste row reflects those records. Before the rerun the stored records counted 15/21 and 58/64, not the 17/21 and 60/64 this table previously gave. Still failing: index, photographic, brand-mark, image-direction, both illustrate cases, character and mascot.
+**Taste, 2026-12-26:** the 13 cases whose sections changed were rerun once each, and the two taste-skill cases were rerun again after its section was shortened to 894 words. The Taste row reflects those records. Before the first rerun the stored records counted 15/21 and 58/64, not the 17/21 and 60/64 this table previously gave. Still failing: taste-skill, index, photographic, brand-mark, image-direction, both illustrate cases, character and mascot. Single runs vary: taste-skill case 0 has given PPPP, PFPF and FPPP on three texts of that section.
 
 **Since 0.5.0:** seven Superpowers sections changed (`brainstorming`, `diagnosing-superpowers`, `executing-plans`, `subagent-driven-development`, `systematic-debugging`, `writing-plans`, `writing-skills`). Their scores above are for the earlier text and have not been rerun.
 
