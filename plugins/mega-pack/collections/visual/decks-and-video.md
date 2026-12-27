@@ -42,7 +42,7 @@ Load and run the visual-explainer skill to build a slide deck from the user's so
 
 ## Make a narrated video from a source
 
-The renderer (`visual-explainer-video`) comes from the visual-explainer package. If it is missing, do not claim an MP4 was made; name the missing command and tell the user to install visual-explainer.
+The renderer (`visual-explainer-video`) comes from the visual-explainer package. If it is missing, claim no MP4; name the missing command and say to install visual-explainer.
 
 Make an MP4 only when the user asks, or for a walkthrough of a live web app. The source is a video deck whose scenes carry their narration. The renderer plays it on a virtual clock and saves every frame.
 
@@ -54,36 +54,36 @@ Make an MP4 only when the user asks, or for a walkthrough of a live web app. The
 
 **Contract.**
 
-- The renderer opens the deck at 1280 × 720 and records 1920 × 1080; it only sets attributes and fires events, and the deck's CSS and JavaScript draw everything.
+- The renderer opens the deck at 1280 × 720 and records 1920 × 1080; it sets attributes and fires events, and the deck's CSS and JavaScript draw everything.
 - The body is 1280 × 720 with `overflow: hidden`. Each `section[data-say]` is hidden until shown. The renderer sets `data-beat="0"`, then `"0 1"`, `"0 1 2"` as sentences start, and `data-was` on the leaving scene. Reveal sentence two with `[data-beat~="2"]`.
 - Listen for `ve:beat` (its detail holds the scene and beat) and `ve:leave` (both bubble) to start or stop loops.
 - Timing: 0.5 s before the first sentence, 0.3 s between sentences, 0.9 s after the last, plus `data-hold`. A silent sentence lasts its caption's reading time (2.5 words per second, at least 1.5 s). An empty `data-say` lasts 3 s.
-- CSS animations, timers, `requestAnimationFrame`, canvas, SVG and three.js run on the renderer's clock. `<video>`, `<audio>` and late-loaded content do not. Load fonts with a `<link>` in the head. The leaving scene fades out via `data-was` (z-index, 0.5 s). Each sentence is a `p.ve-caption`, restyled through `.ve-caption`.
+- CSS animations, timers, `requestAnimationFrame`, canvas, SVG and three.js run on the renderer's clock. `<video>`, `<audio>` and late-loaded content do not. Load fonts with a `<link>` in the head. The leaving scene fades out via `data-was` (z-index, 0.5 s). Each sentence is a `p.ve-caption`.
 
 **Look.**
 
 - One register, one accent, hand-drawn SVG, one colour scheme. No frame is ever still: add slow ambient motion (drifting light, a slow grid pan or faint grain).
-- For a phone held sideways: body text 24 px or more; labels 15 px or more; headings 48–88 px; diagram nodes 22; edge labels 17; strokes 2 (hot path 3.5). Keep text 64 px from the sides and 48 px from the top, and leave the bottom 112 px for captions.
+- For a phone held sideways: body text 24 px or more; labels 15 px or more; headings 48–88 px; diagram nodes 22; edge labels 17; strokes 2 (hot path 3.5). Keep text 64 px from the sides, 48 px from the top, and leave the bottom 112 px for captions.
 - Each beat changes one thing and settles within about 1.5 s; draw paths in with `pathLength` and `stroke-dashoffset`, count numbers up, and keep one focal point per beat. Keep diagrams under eight visible boxes.
 - A replay works as a scene. Copy the stepper CSS block the reference names from the kit CSS, and put the SVG in `.ve-steps`. On `ve:beat`, give `.on` to each `[data-s]` part whose first step is at or below the beat, and `.now` when the beat is above 0 and its step list holds it.
 
 **Check and render.**
 
-1. Run `visual-explainer-video deck.html --stills`. It writes one played PNG per scene. Read every one, fix clipped, crowded or empty scenes, and run it again.
+1. Run `visual-explainer-video deck.html --stills`. It writes one played PNG per scene. Read every one, fix clipped, crowded or empty scenes, and rerun.
 2. Voice: with a speech API key set, make one clip per line (below). With no key, the video is silent with burned-in captions. Never print a key.
 3. Render with `visual-explainer-video deck.html [out.mp4] [--voice clips/] [--captions]`.
 4. Report the MP4 path, its length, and whether it has voice or is silent.
 
 Write `<name>.html` in the output folder (Pi's prepare output, or `~/.agents/diagrams/`) and keep the MP4 beside it. The renderer needs ffmpeg, playwright-core and Google Chrome (or `npx playwright-core install chromium-headless-shell`). If the command is not on the PATH, run `npx -y -p visual-explainer -p playwright-core visual-explainer-video` with the same arguments, or in a repo checkout `npm install` and `node render.mjs`.
 
-**Voice clips.** `--lines` prints `id<TAB>text` for each sentence. Save each clip as `<clips>/<id>.mp3` (or `.wav`, `.m4a`, `.ogg`, `.flac`, `.aiff`). The id hashes the text, so only changed lines need new clips. Use the provider and voice the user chose, else the first provider with a key set:
+**Voice clips.** `--lines` prints `id<TAB>text` for each sentence. Save each clip as `<clips>/<id>.mp3` (or `.wav`, `.m4a`, `.ogg`, `.flac`, `.aiff`). The id hashes the text, so only changed lines need new clips. Use the chosen provider, else the first with a key set:
 
 - ElevenLabs (`ELEVENLABS_API_KEY`): POST to the text-to-speech endpoint, `xi-api-key` header, `{"text", "model_id": "eleven_multilingual_v2"}`. Reply is MP3.
 - Seed Audio via fal (`FAL_KEY`): POST to `https://fal.run/bytedance/seed-audio-1.0`, `Authorization: Key` header, `{"prompt", "voice": "stokie_en"}`. Download the file at `.audio.url`.
 - OpenAI (`OPENAI_API_KEY`): bearer auth, model `gpt-4o-mini-tts`, voice `coral`, an `input` field. Reply is MP3.
 - xAI (`XAI_API_KEY`): bearer auth, `{"text", "voice_id": "eve", "language": "en"}`. Reply is MP3.
 
-Skip clips that exist. Write each to `<id>.tmp` and rename it only on success (`curl --fail … && mv`), so an error body never becomes a clip.
+Skip clips that exist. Write each to `<id>.tmp` and rename it only on success (`curl --fail … && mv`), so an error body never becomes a clip. Never print a key.
 
 **Live web app walkthrough.** Record the real app with a Playwright script, not the renderer.
 
