@@ -250,7 +250,7 @@ if (mode === 'stills') {
   const ext = parse(outArg).ext.toLowerCase();
   if (!['.mp4', '.webm', '.mov'].includes(ext)) await fail('output must end in .mp4 (the finished film), .webm or .mov (the b-roll alone, with alpha)');
   if (ext !== '.mov' && (VW % 2 || VH % 2)) await fail(`the video is ${VW}x${VH}: H.264/VP9 need even width and height`);
-  const pipeIn = ['-f', 'image2pipe', '-framerate', String(meta.FPS), '-c:v', 'png', '-protocol_whitelist', 'pipe', '-i', '-'];
+  const pipeIn = ['-f', 'image2pipe', '-framerate', String(meta.FPS), '-c:v', 'png', '-protocol_whitelist', 'pipe', '-i', 'pipe:0'];
   const film = ['-protocol_whitelist', 'file', '-i', videoPath, ...pipeIn,
     '-filter_complex', `[0:v]scale=${VW}:${VH},setsar=1,fps=${meta.FPS}[base];[base][1:v]overlay=0:0:format=auto:eof_action=pass,format=yuv420p[v]`,
     '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-profile:v', 'high',

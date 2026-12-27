@@ -192,7 +192,7 @@ if (mode === 'stills') {
     '.mov': ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0'],
     '.mp4': ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-movflags', '+faststart'],
   }[ext];
-  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', ext === '.mp4' ? 'mjpeg' : 'png', '-protocol_whitelist', 'pipe', '-i', '-', ...enc, '-an', outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', ext === '.mp4' ? 'mjpeg' : 'png', '-protocol_whitelist', 'pipe', '-i', 'pipe:0', ...enc, '-an', outArg], { stdio: ['pipe', 'inherit', 'inherit'] });
   let done = false, code = null; const closed = new Promise(r => ff.on('close', c => { done = true; code = c; r(); }));
   ff.on('error', e => { console.error('ffmpeg failed to start:', e.message); process.exit(1); });
   ff.stdin.on('error', () => {});

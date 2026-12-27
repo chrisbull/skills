@@ -100,7 +100,7 @@ if (opt('--stills')) {
   rmSync(dir, { recursive: true });
   console.log(`contact sheet: ${frames.length} frames (every ${every}s) -> ${requested}`);
 } else {
-  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', 'mjpeg', '-protocol_whitelist', 'pipe', '-i', '-',
+  const ff = spawn('ffmpeg', ['-n', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(info.FPS), '-c:v', 'mjpeg', '-protocol_whitelist', 'pipe', '-i', 'pipe:0',
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   let ffDone = false, ffCode = null; const closed = new Promise(r => ff.on('close', c => { ffDone = true; ffCode = c; r(); }));
   ff.on('error', e => { console.error('ffmpeg failed to start:', e.message); process.exit(1); });
