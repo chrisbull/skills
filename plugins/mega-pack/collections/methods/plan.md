@@ -2,31 +2,43 @@
 
 ## Write a plan another contributor can execute
 
-Start from the approved outcome, not a list of files to touch. Check the repository's actual entry points, related tests, conventions and commands. Name missing evidence instead of inventing a path. Plan-only means no implementation; provide the plan inline unless a file is authorized. Separate independent projects that can ship on their own.
+Start from the approved outcome, not a file list. Check the actual entry points, related tests, conventions and commands before planning. Name missing evidence instead of inventing paths or files. Plan-only work produces no implementation; provide the plan inline unless a file is authorized. Separate independent projects that can ship on their own.
 
-**Plan header:** `Outcome and exclusions | spec revision | approach and existing stack | exact global limits | acceptance examples | verification and review gates | rollback boundary`. Map each file to its responsibility and group files that change together. Put setup and docs with the behavior that needs them. Split when a reviewer could accept one result while rejecting another.
+**Where it goes:** in a repo, save the plan as `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`; for plan-only work, provide it inline. Name the execution method the handoff uses (subagent-driven or inline).
+
+**Plan header:** `Goal | Architecture | Tech Stack | Spec link | Global Constraints copied verbatim from the spec | outcome and exclusions | acceptance examples | verification and review gates | rollback boundary`. Add a **Review Focus** section: five uncovered input classes or failure modes the spec implies that most likely bite a user, one line each, with the expected behavior. Pin each to a test in the task that owns the code.
+
+**Structure.** Map each file to one responsibility, and group files that change together. Split by responsibility, not by technical layer. Prefer smaller, focused files that follow the patterns already in the codebase. Fold setup and docs into the task that owns the behavior. Split when a reviewer could accept one result while rejecting another.
 
 Use this card for each independently testable result. In a plan file, head each card `### Task 3: outcome` so one task can be pulled out by number:
 
 ```text
-ID / outcome / prerequisite IDs / create, edit and test paths
-Consumes → produces: exact names, parameters, units, return types and errors
+ID / outcome / prerequisite IDs
+**Files:** Create, Modify (with line ranges where known), Test paths
+**Interfaces:** Consumes and Produces, with exact names, parameters, units, return types and errors
 [ ] Name a failing example and write its assertions with literal expected values.
 [ ] Give the focused command and the specific failure expected on the old behavior.
 [ ] State the smallest change, including any algorithm or wording fixed by the spec.
 [ ] Repeat the command; specify passing assertions, then wider checks and expected results.
 [ ] Inspect scope, update affected docs and identify the permitted checkpoint.
+[ ] Commit: the exact git add paths and the commit message.
 ```
 
-For a pure move or rename use passing characterization checks on both sides instead. For example, if a parser feeds a view, specify `read_count(raw: str) -> int` raising `ValueError` outside 1–8. Pin `assert read_count('8') == 8` and rejection of `'9'`; `pytest -q tests/test_count.py -k ceiling` should expose the missing rejection, then pass with the named case selected. Give the view task the same error type and a visible message assertion. Use real project commands in the final plan.
+Each step is one checkable action: write the failing test, run it to see it fail, implement the minimal code, run it to see it pass, then commit.
 
-Before handing off, trace each requirement to a task and assertion. Compare each producer to all consumers, including defaults and version support. Rank up to five likely missing failure cases (empty, retry, interrupted write, old input, permission loss); assign a test to the owner of each relevant case. Remove placeholders, duplicated implementation and unneeded features. Give the plan location or text, unresolved assumptions and first ready task. Honor chosen execution mode and required review. Where genuinely open, explain the cost of independent per-task review versus inline work with a final review. A plan is not dispatch authority.
+For a pure move or rename, use passing characterization checks on both sides instead of new failing tests. For example, if a parser feeds a view, specify `read_count(raw: str) -> int` raising `ValueError` outside 1–8. Pin `assert read_count('8') == 8` and rejection of `'9'`; `pytest -q tests/test_count.py -k ceiling` should expose the missing rejection, then pass with the named case selected. Give the view task the same error type and a visible message assertion. Use real project commands in the final plan.
+
+**Before handing off:** trace each requirement to a task and an assertion. Run a producer and consumer consistency check: compare each producer with all its consumers, including defaults and version support. Rank up to five likely missing failure cases (empty, retry, interrupted write, old input, permission loss) and assign a test to the owner of each relevant case. Remove placeholders, duplicated implementation and unneeded features.
+
+**Self-review:** check type and name consistency across tasks, that each step lets the implementer write exactly one reasonable thing, and that the plan's length is not a transcript of the code. Mark each assumption, and whether a shipped mistake would be costly, so the execution choice can be made from it.
+
+**Execution handoff:** give the plan's location or text, unresolved assumptions and the first ready task. Ask the user to review it and choose subagent-driven or inline execution, with your recommendation and its rationale. Where the choice is genuinely open, explain the cost of independent per-task review versus inline work with a final review. Name the required sub-skill for the chosen mode: `subagent-driven-development` or `executing-plans`. Honor the chosen mode and its required review. A plan is not dispatch authority.
 
 ## Carry out a plan inline and recover progress
 
-Use when the existing process assigns implementation here. No worker dispatch. Reconfirm permitted scope, isolated checkout, starting revision, current spec and plan version. Inventory the named checks before edits. Compare tasks sharing files or interfaces in a row per dependency: `producer and promise | consumer and expectation | mismatch | resolution`. Check each task's test against its own promised result. A plan that disagrees with the approved spec needs a correction, not code that violates the spec. If the spec is unavailable, mark assumptions provisional; stop on material uncertainty.
+Use when the existing process assigns implementation here. No worker dispatch. Read the plan and spec once, note the global constraints, and load the test-driven-development method before Task 1. Reconfirm permitted scope, isolated checkout, starting revision, current spec and plan version. Use the using-git-worktrees method to create or verify the isolated checkout. Inventory the named checks before edits. Compare tasks sharing files or interfaces in a row per dependency: `producer and promise | consumer and expectation | mismatch | resolution`. Check each task's test against its own promised result. A plan that disagrees with the approved spec needs a correction, not code that violates the spec. If the spec is unavailable, mark assumptions provisional; stop on material uncertainty.
 
-Keep one progress record for this plan in an authorized tracker or private project scratch, not a shared basename. Include plan identity and revision, worktree, branch and original base. Where persistence is disallowed use an inline checkpoint and disclose that recovery requires the handoff.
+Keep one progress record for this plan in an authorized tracker or private project scratch, not a shared basename. Include plan identity and revision, worktree, branch and original base. Where persistence is disallowed, use an inline checkpoint and disclose that recovery requires the handoff.
 
 ```text
 Task / state / starting commit or snapshot / current head and outstanding edits
@@ -35,16 +47,18 @@ Decision / reason and authority / consequence if wrong / affected later tasks
 Review round / open findings / next safe action
 ```
 
-1. On resume match the record to plan and checkout, then reconcile with history, diff including uncommitted work, prior test evidence and any current owner. Leave foreign records alone. Skip confirmed completions. A commit without a result is not completion: inspect what exists and resume at the first unverified step. If the record is missing, reconstruct from history and recheck doubtful results, not external actions. Never clear ignored files to reset progress.
-2. Read the exact task and relevant decisions. Capture its base **before** editing. For changed behavior observe the intended failing test, correct the cause, then compare every expected result with a fresh run. On mismatch distinguish a broken fixture, implementation defect and incorrect plan; isolate before patching. Record small reversible corrections and notify affected consumers. Pause for unresolved authority, sensitive side effects, unsafe changes or a blocker that invalidates the plan.
-3. Require every named case to exist and run, final task checks to pass, deviations to be explained and required reviews to hold. Record the entire range, not just the last commit. Checkpoint only as allowed. Continue ready tasks without routine permission prompts.
-4. Review the combined change from the original base against the spec and deferred findings. Obtain required independent review through the project process; label a self-check honestly. Verify corrected behavior and rerun the applicable suite. Hand off changes, evidence, decisions with consequences, blockers and next step before retiring any owned scratch. Do not equate finishing tasks with permission to merge.
+1. On resume, match the record to plan and checkout, then reconcile with history, the diff including uncommitted work, prior test evidence and any current owner. Leave foreign records alone. Skip confirmed completions. A commit without a result is not completion: resume at the first unverified step. If the record is missing, reconstruct from history and recheck doubtful results. Never clear ignored files to reset progress.
+2. Read the exact task and relevant decisions. Capture its base **before** editing. Follow each step red then green: watch the intended test fail, correct the cause, then compare every Expected line with a fresh run. On mismatch, distinguish a broken fixture, an implementation defect and an incorrect plan. Route a code-wrong outcome to the systematic-debugging method and isolate it before patching. Record small reversible corrections and notify affected consumers. Pause for unresolved authority, sensitive side effects, unsafe changes or a blocker that invalidates the plan.
+3. Require every named case to exist and run, final task checks to pass, deviations to be explained and required reviews to hold. Record the entire range, not just the last commit. Checkpoint only as allowed. Continue ready tasks without routine permission prompts. Redirect long output to a log and read its tail, not the whole output.
+4. Review the combined change from the original base against the spec and deferred findings. Give the final reviewer the plan's Review Focus section and the ruling list, on the most capable model available. Obtain required independent review through the project process, or label a self-check as a self-review. Treat the reviewer's severity labels as advice; handle the Declined-to-judge list as rulings. Govern every completion claim with the verification-before-completion method: rerun the exact command on the current result. Then hand off to finishing-a-development-branch with changes, evidence, decisions with consequences, blockers and next step. Do not equate finishing tasks with permission to merge.
 
-Only four things stop the run: an irreversible or destructive operation, a security-sensitive action, an outside side effect that needs approval first (a merge, a push to a shared branch, a publish), and a plan so broken that every path is a guess. Anything else is a ruling: record `Ruling: decision — why — cost if wrong`, then continue. After the final review, fix Critical and Important findings in one pass, each with a test that failed first. Record Minor findings as deferred, not fixed. Label a self-review as a self-review. The final message lists every ruling and every deferred item.
+Only four things stop the run: an irreversible or destructive operation, a security-sensitive action, an outside side effect that needs approval first (a merge, a push to a shared branch, a publish), and a plan so broken that every path is a guess. Anything else is a ruling: record `Ruling: decision — why — cost if wrong`, then continue. After the final review, fix Critical and Important findings in one pass, each with a test that failed first. Record Minor findings as deferred. Label a self-review as a self-review. The final message lists every ruling and every deferred item. Never skip watching a test fail, never work from memory of the brief rather than the brief itself, and keep the final review.
+
+If the project provides the shared `sdd-workspace`, `task-start`, `task-done` or `review-package` helpers (from subagent-driven-development), use them in place of the recipe below.
 
 ### Keep the record with plain shell and Git
 
-Where scratch files are allowed, these commands replace a helper script. Run them from the checkout being changed. Each block works in a new shell, because the starting commit is kept in a file. The folder name includes a checksum of the plan path, so two plans called `plan.md` don't share progress.
+Run these from the checkout being changed. Each block starts a new shell, so the saved starting commit lives in a file. The folder checksum keeps two plans named `plan.md` apart.
 
 ```sh
 plan=docs/plan.md n=3
@@ -59,7 +73,7 @@ awk -v n="$n" '/^(```|~~~)/ { code = !code }
 cat "$work/task-$n.base"
 ```
 
-Always spell the plan path the same way, relative to the root. Read the extracted task even if you remember it. After the work, let the test result decide whether a line is written:
+Spell the plan path the same way each time. After the work, let the test result decide whether a line is written:
 
 ```sh
 plan=docs/plan.md n=3

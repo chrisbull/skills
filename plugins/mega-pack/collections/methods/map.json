@@ -32,7 +32,7 @@
     "file": "branches.md",
     "heading": "Integrate or preserve a finished branch",
     "retain": false,
-    "reason": "Check destination and merged revision, distinguish managed and detached trees, and block unsafe cleanup using Git alone."
+    "reason": "Unverified, text new. Check destination and merged revision, distinguish managed and detached trees, and block unsafe cleanup using Git alone."
   },
   "receiving-code-review": {
     "domain": "review",
@@ -67,21 +67,21 @@
     "file": "proof.md",
     "heading": "Drive a behavior change with a discriminating test",
     "retain": false,
-    "reason": "Real-boundary examples, failure proof and mutation checks replace the prose-only test design reference."
+    "reason": "Unverified, text new. Real-boundary examples, failure proof and mutation checks replace the prose-only test design reference."
   },
   "using-git-worktrees": {
     "domain": "tools",
     "file": "branches.md",
     "heading": "Establish a safe working tree",
     "retain": false,
-    "reason": "Native or Git inspection, reuse, ignore checks and baseline checks require no collection-specific code."
+    "reason": "Unverified, text new. Native or Git inspection, reuse, ignore checks and baseline checks require no collection-specific code."
   },
   "using-superpowers": {
     "domain": "agents",
     "file": "guides.md",
     "heading": "Fit a method to the active host and assignment",
     "retain": false,
-    "reason": "Claude and Codex selection, restricted-guide handling and fallbacks use the existing host and process gates, not a new controller."
+    "reason": "Unverified, text new. Claude and Codex selection, restricted-guide handling and fallbacks use the existing host and process gates, not a new controller."
   },
   "verification-before-completion": {
     "domain": "testing",
