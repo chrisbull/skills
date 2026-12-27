@@ -82,6 +82,8 @@ python3 -IB "$VISUAL/render.py" - < slides.src.html
 
 Check the delivered block through `</html>` against the input: slide order, each SVG and caption, and every link destination. Follow it with the actual outcome, for example: “Save this as `slides.html` and open it locally. The PPTX exporter is missing; no PPTX was made. HTML is the source for your diagrams, captions and navigation.” If the exporter exists but rejects the drawings, report that rejection instead. If you have neither source nor deck, request the file; the sample above cannot stand in for it.
 
+**Already have the finished deck?** Send that file directly. Where the outgoing attachment can be read back, compare it with the approved original, e.g. `cmp -s slides.html outgoing/slides.html` (0 identical, 1 different, other error). A closing tag alone won't catch a missing caption or SVG. For text only, fence the entire self-contained document with more backticks than any run inside it. If it won't fit or depends on files you can't provide, say what's missing and request a file channel; don't call a partial copy a delivered deck.
+
 **Editable bar example.** For a supplied six in January and three in February, use this section in a passive slide document (start with `<!doctype html><html><head><title>Months</title></head><body>` and end with `</body></html>`). Set `$VISUAL` to the trusted `toolkit/visual` directory.
 
 ```html
@@ -188,6 +190,8 @@ python3 -IB "$VISUAL/render.py" - < story.src.html
 ```
 
 Verify each scene, narration line, caption and link in the returned document. Keep authorized local assets with it. Then give the specific result, for example: “Open `story.html` locally. `visual-explainer-video` is unavailable. This deck has no seek function and no approved narration recording, so no MP4 was made.” Mention only observed blockers. A missing original command alone does not rule out the local paths above. An inaccessible deck requires the actual file; do not claim to have attached it.
+
+For a finished deck, compare the outgoing attachment with the approved original when both are accessible, e.g. `cmp -s story.html outgoing/story.html`. Only exit 0 confirms identical bytes. Check the companion files separately. In text, use a fence longer than any backtick run in the document. If a scene, narration, or required asset won't fit, request a file channel instead of claiming delivery. Written narration is not a voice recording.
 
 **Make an MP4 only on request and with a known, compatible path.** Check the HTML on a desktop and a narrow phone; verify the captions and links and distinguish actual inspection from planned checks. For video, also inspect at the exact capture size.
 

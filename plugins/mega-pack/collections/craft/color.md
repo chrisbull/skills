@@ -74,7 +74,17 @@ function swatch(L,C,h) {
 }
 function introTokens(mode = 'locked', source = palette, plate = [.16,.02,264]) {
   if (mode !== 'locked' && mode !== 'editable') throw Error('Choose locked or editable');
+  if (!Array.isArray(source) || source.length !== 4) throw RangeError('Expected four palette roles');
   const [primary, accent, ground, text] = source;
+  // Validate before neutral() replaces a hue or clamps chroma. A bad swatch is not an approval.
+  const selected = {primary, accent, background:mode === 'locked' ? plate : ground, text};
+  for (const [role, entry] of Object.entries(selected)) {
+    if (!Array.isArray(entry)) throw RangeError('Expected OKLCH components');
+    const [L,C,H] = entry;
+    if (![L,C,H].every(Number.isFinite) || L < 0 || L > 1 || C < 0 || H < 0 || H > 360)
+      throw RangeError('Use numeric OKLCH: L 0–1, C nonnegative, H 0–360 degrees');
+    if (!swatch(L,C,H)) throw RangeError(`Original ${role} outside sRGB gamut`);
+  }
   const hue = primary[2];
   const gap = Math.abs((accent[2] - hue + 540) % 360 - 180);
   if (gap < 90 || accent[0] < .70 || accent[0] > .85 || accent[1] < .12 || accent[1] > .18)
@@ -92,7 +102,7 @@ function introTokens(mode = 'locked', source = palette, plate = [.16,.02,264]) {
 }
 ```
 
-**Hand off four roles, not two competing backgrounds.** Run `console.table(introTokens())` for the supplied navy plate. Run `console.table(introTokens('editable'))` only for an approved repaint: background `#060f0f` and text `#ecf4f3` now share 190° at C 0.015 and 0.008. For a variation supply four OKLCH triples in palette order (hues 0–360°). `introTokens('locked', palette, [0.21,0.012,245])` uses a different supplied plate instead of the editable ground. The function recomputes hex, tints editable neutrals and checks the opaque text pair. It never rewrites the supplied plate. Check any opacity changes on rendered frames separately.
+**Hand off four roles, not two competing backgrounds.** Run `console.table(introTokens())` for the supplied navy plate. Run `console.table(introTokens('editable'))` only for an approved repaint: background `#060f0f` and text `#ecf4f3` now share 190° at C 0.015 and 0.008. For a variation supply four OKLCH triples in palette order (hues 0–360°). `introTokens('locked', palette, [0.21,0.012,245])` uses a different supplied plate instead of the editable ground. The function checks all four original colors against sRGB **before** tinting editable neutrals, then checks the adjusted colors again. Clamping chroma must not disguise an out-of-gamut input. It recomputes hex and checks the opaque text pair without rewriting the supplied plate. If a swatch is incomplete or out of gamut, resolve it with the owner rather than guessing a component or changing a locked color. Check any opacity changes on rendered frames separately.
 
 For a nine-step ramp try `L = .16 + .1*i` and `C = .01 + .09*sin(π*i/8)` for `i=0…8`. Convert every stop; if one fails reduce C there and smooth its neighbors. For an animation sample `t = i/(N-1)` including both ends. Interpolate L and C linearly and wrap hue using the shortest signed delta, e.g. 350°→10° travels +20°. For a nearly gray endpoint borrow the chromatic endpoint's hue, not an arbitrary red. An intentional rainbow can take the longer route. Check at least the quarter points for out-of-gamut colors and contrast dips before locking the path.
 

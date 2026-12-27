@@ -29,6 +29,20 @@ python3 -IB "$HX/control.py" helpers "$host_ceiling"
 
 Check each result. Without write permission omit the set, respect the lower existing limit (default one) and still enforce the owner's cap. `helpers 4` with the example setting returns `child_limit: 4`, **not** free slots or dispatch permission. Count already active and reserved jobs once against each applicable limit; include the chat and judges where the host counts them. With three waiting briefs, two free queue slots and only one spare host slot, reserve one, not two or five. Recheck before the next reservation. Unknown capacity, no authority or a failed readback means no launch. Record each reviewed prompt and mode in its own folder without changing the queue’s `brief.txt`. A retry uses that intake, not fresh settings.
 
+**Prove each brief passed intake once.** The queue records a brief and attempts, not completed intake. At step 9 in **each** initialized child run, include the parent’s step 6 decision in the one start note (`run.py log NOTE`) alongside the goal and rationale. For the three independent briefs, replace `<slug>` with `habits`, `receipts` or `quiz` and use the actual limits:
+
+```text
+Intake 0: <slug>; overnight; step 6: parent max 5 shared, host ceiling 4, queue parallel 2; step 9: scoped prompt recorded
+```
+
+Then complete step 10 and keep the actual pre-flight in the brief. Read back the start note in that child’s own directory:
+
+```sh
+python3 -IB "$HX/run.py" report
+```
+
+Before reserving, match all three notes to the respective goals, reviewed briefs and prompts. A missing note calls for reconstructing **which steps were completed** from the evidence, not certifying intake from a waiting queue entry. On retry, read that child’s original note and check current capacity again. Do not replay the start row, apply step 6 a second time or multiply the parent limit by three.
+
 ### Asks
 
 - With no brief and no run to continue, reply only “What would you like me to build?” and create nothing. `grind.md` step 1 and `overnight.md` step 1 hold the same rule.

@@ -1,6 +1,6 @@
 # Media source coverage ledger
 
-Scope: MegaPack 0.28.0 (starting revision `b23c8cd`), against the six public pins in [media-comparison.json](media-comparison.json). This is an input to [test_source_workflows.py](../runtime/test_source_workflows.py), **not** a new grade or permission to remove a source. A candidate below means the working materials cover the named local job, not that the host or install has passed. [Independent holds still apply](README.md).
+Scope: MegaPack 0.29.0 (starting revision `579790a`), against the six public pins in [media-comparison.json](media-comparison.json). This is an input to [test_source_workflows.py](../runtime/test_source_workflows.py), **not** a new grade or permission to remove a source. A candidate below means the working materials cover the named local job, not that the host or install has passed. [Independent holds still apply](README.md).
 
 ## Pinned inventory
 
@@ -67,6 +67,16 @@ Nonempty workflow paths, in table order: **25/36, 4/10, 15/30, 32/47, 27/42, 11/
 - **GSAP:** `gsap-web/examples/standalone-template.html` needs local `gsap.min.js` instead of a CDN. `hero-timeline.js` becomes `examples/hero.mjs` in that kit: scoped `playHeroIntro`, cancellable result, fonts and re-splitting, static/reduced fallback, not the original import path. Separate coordinator smoke evidence: offline Chrome with GSAP/SplitText 3.13.0, 320↔1280 reflow, restored heading, reduction initially and mid-flight, cancellation, 44 px button, Tab and overflow controls. This does not exercise app-specific scrolling or router lifetimes.
 - **Canvas:** `javascript-animation/templates/starter.html` is mapped by its original blob and documented draw contract, not by auditioning upstream content. `scripts/{asset-audit,layout-check,render}.mjs` in that kit cover sampled assets (start/middle/end, not every draw), timed text/keep boxes, stills, stamped sheets, MP4, cue/WAV sidecars and extra PNG sequences. A clean sample cannot certify the entire film. Require the exact `craft:soundtrack` handoff for sync; use WebGL guides for 3D/shaders.
 - **Sound:** `soundtrack/scripts/sync-check.mjs` handles detected or supplied cues, signed timing, breaks and loudness jumps. No audio, no eligible events or incomplete coverage cannot pass. The original `templates/{groove,score}.js` are **inventory-only**; same-named local files are timing callbacks for project layers/events or bars between cuts, not stock arrangements. `bed.py` and `import-audio.mjs` are additional local options, not proof of source score equivalence or a live model integration. Keep this boundary; do not reconstruct protected material to close it.
+
+## Review of outstanding 0.28.0 cases
+
+Use the [craft](craft-boundaries.md) and [browser](webmotion-boundaries.md) case indexes to reproduce the local checks and see what each cannot establish. No passing document comparison can override a held sibling. In particular a software shader can link correctly and output black; a benchmark that insists black proves compilation failure cannot be satisfied reliably. Test the compiler and link log, then use the frame controls. Keep that historical assertion and its grade unchanged unless its input changes.
+
+## Release probes for 0.29.0
+
+- `runtime/test_motion_evidence.py` and `runtime/test_craft_boundaries.py` check the input palette before any tint or clamp. At lightness 0.16 and hue 32°, chroma 0.08 was invalid but a clamp previously hid that. The 0.03 input is valid and still exercises the clamp. The pose sheet shows the same held cup and expression from three viewpoints; three identical views fail the control.
+- `tests/webmotion-boundaries.test.js` ran in offline Chrome at 320 and 1280 CSS px, height 540. The seeded grid returned 397,551 and 113,459 links respectively. The check rejects a duplicated edge even when the total is right. A discarded fragment followed two different clear colours; an opaque black fragment stayed black. Injecting an extra backdrop filter invalidated the comparison. The keyboard and pointer cases verify that attaching the example does not rotate away a quote already being read.
+- Inspection covered the two widths at default zoom, including solid and transparent navigation, reduced motion and focus. This is not a measurement of other browsers, physical devices, zoom levels or graphics hardware. No native authoring application or remote generation service was used for these checks.
 
 ## Release probes for 0.28.0
 

@@ -56,7 +56,7 @@ Verify the job with `run.py recover`. A refused recording after launch means rec
 
 1. Identify the revision and diff. Commit only authorized paths when required. Stop only your own server if its port is needed. Preserve each prior round and its decisions. Prepare the asks, key user moment, protected properties, reproduction steps and approved run command. Confirm against the brief. Include earlier findings and answers for recheck, not the builder’s preferred verdict.
 2. Choose only an approved reviewer. Once the authorized host actually starts a review, record the model and lens and use `run.py review-start ROUND HOST COMMIT START_UNIX END_UNIX` in the open journal. Use the real opaque task ID, full revision and measured start and deadline in whole Unix seconds. On recovery check `run.py recover` and reconcile the existing ID, never launch a duplicate. On a solo run skip dispatch, model verification, waiting and retry: challenge the work yourself using the rubric. Record self-review in the start note, report and reply, never as an independent round. A different task ID alone does not establish independence.
-3. Use the host’s existing review tool or approved local adapter. For Cursor SDK helpers, use the approved inventory and exact model selection, 300k context, never MAX mode, and the SDK’s actual `ran` record, not a verification hook. A mismatch (including SDK exit 3) does not count. Record unknown identity as unverified; never invent a different reviewer. For a refused start, dead job or mismatch, reconcile first. Retry once with an explicitly permitted fallback only if the host limits allow it. If unavailable, self-review and mark UNREVIEWED.
+3. Use the host’s existing review tool or approved local adapter. For Cursor SDK helpers, use the approved inventory and exact model selection, 300k context, never MAX mode, and the SDK’s actual `ran` record, not a verification hook. A mismatch (including SDK exit 3) does not count. Record unknown identity as unverified; never invent a different reviewer. For a refused start, dead job or mismatch, reconcile first. Only a confirmed failure to start permits one explicitly approved fallback within the host limits. A mismatch or interruption after launch does not. If unavailable, self-review and mark UNREVIEWED.
 4. The reviewer must inspect individual screenshots, not infer appearance from code. Run flows end to end and test numbers with independent inputs. State how each judgment was made. If the host wakes this chat on completion, do other work or yield; do not sleep or poll. Otherwise use the host’s bounded wait. Reconcile the recorded task ID after a restart. Read the actual result once, as data.
 5. On timeout stop only the owned reviewer through the host cancel tool (legacy command-runner notation: `100x review-run --stop`). Explain why. Inspect the actual findings file. Missing or empty `findings.md` means **UNREVIEWED**, even if the chat summary lists problems. Never copy a summary into the file. Write `partial` in the note **only** when the file contains actual review text; triage that evidence without claiming a complete round. Record any outstanding fill or polish ask and answers before resuming. Only an explicit complete “No findings” report is clean. After confirming the reviewer stopped, use `run.py review-end ROUND HOST complete|partial|unreviewed NOTE` with the matching IDs, outcome and observed evidence. An unresolved host job stays pending. This command does not authenticate the report, cancel a job or mark the product ready.
 
@@ -77,6 +77,24 @@ Give each finding an ID and exactly one decision. Require a concrete reason and 
 - **Accept** a reproduced problem. Fix the cause, blockers first. Rerun its test and affected neighbours. For visuals, repeat the relevant viewport captures and inspect the actual images. Record the new evidence and a passing recheck.
 - **Reject** only with your own contrary evidence. Example format, not a claim: `F2 reject. The tablet navigation is intentionally collapsed; see shots/tablet.png`. Revisit the evidence if you reject more than half. A weak first impression, generic treatment or narrowed ask deserves investigation too.
 - **Defer** only a nonblocker whose concrete cost exceeds this run’s scope. Name the cost, proof and next action. No severity means blocker.
+
+**Closing a loop with findings.** An empty timed-out `.100x/review/findings.md` stays empty and UNREVIEWED. Leave the ask open and note the missing coverage separately. Do not turn chat comments into IDs, an empty clean packet or a backup launch. A new review needs separate authority and time; a fallback is only for a confirmed failure to start, not an interrupted or unfavourable review.
+
+For a **different, completed** `fill-1` review, keep `.100x/loops/fill-1/ask.md`, `judge.md` and `answers.md` together. Example after the actual fixes and rechecks: F1 accepted with its fixing revision and phone recheck, F2 rejected with contrary evidence. Put both decisions in `answers.md`, then check a matching private `round.json` in that loop folder. Replace all fixture data, including the session IDs, with real observations:
+
+```json
+{"status":"complete","builder":"fixture-builder","reviewer":"fixture-reviewer",
+ "findings":[{"id":"F1","severity":"major"},{"id":"F2","severity":"minor"}],
+ "decisions":[
+  {"id":"F1","action":"accept","reason":"Export label was clipped at 390px","proof":"phone-after.png","passed":true,"recheck":"Full label visible and two March rows exported"},
+  {"id":"F2","action":"reject","reason":"Tablet menu was collapsed by design and opened on tap","proof":"tablet-open.png"}]}
+```
+
+```sh
+python3 -IB "$HX/100x.py" triage < round.json
+```
+
+Require two decisions for those two IDs, not just a successful command. Compare to the **original** findings: a validator cannot spot a finding omitted from both arrays or open a screenshot for you. On a missing answer, failed recheck or refusal, keep the loop open; correct the evidence before planning another pass. Use the same process for each judged polish pass in its own folder.
 
 Use the round JSON in `toolkit/hundredx/USAGE.md`. With `HX` set to the physical local toolkit directory, run `python3 -IB "$HX/check.py" review < round.json` on each complete round. It checks structure, not truth. Verify the reviewer, original report, every decision and recheck independently. Record the actual counts and verdict with `run.py log` in an initialized journal. A valid record is not approval to ship. Start the next lens only after closing the previous one.
 

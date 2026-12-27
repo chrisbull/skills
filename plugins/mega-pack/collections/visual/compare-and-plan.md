@@ -65,6 +65,9 @@ The starter puts figures first. Give the short paired fact table before handing 
 <html lang="en"><head><title>Notification handoff</title></head><body><main>
 <h1>When is a notification recorded?</h1>
 <p>Proposed designs only. Priority assumed: avoid losing a notification between saving an event and queuing the work.</p>
+<h2>What the services guarantee</h2>
+<p id="sqs-guarantee">A standard SQS queue can deliver a message more than once. A received message is temporarily hidden, not removed. <cite>Amazon SQS Developer Guide: Standard queues and at-least-once delivery; Visibility timeout.</cite></p>
+<p id="pg-guarantee">A worker using <code>FOR UPDATE SKIP LOCKED</code> can skip busy rows. Row locks normally end with the transaction. A lock alone cannot recover an abandoned job after a claim commits. <cite>PostgreSQL: SELECT, The Locking Clause; Explicit Locking, Row-Level Locks.</cite></p>
 <h2>What changes</h2>
 <p id="sqs-path"><strong>A · SQS</strong> — commit the event, then send a message. A worker handles it and records completion.</p>
 <p id="row-path"><strong>B · Postgres</strong> — commit the event and a pending job row together. A worker claims the row and records completion.</p>
@@ -84,8 +87,8 @@ The starter puts figures first. Give the short paired fact table before handing 
 <td><span class="chip risk">Risk</span> <a href="#sqs-path">A</a> needs recovery for the gap before send.</td>
 <td><span class="chip ok">OK</span> <a href="#row-path">B</a> retains a pending job under the shared-commit assumption.</td></tr></tbody>
 <tbody><tr><th scope="rowgroup" colspan="2">After sending, before completion</th></tr><tr>
-<td><span class="chip warn">Warn</span> <a href="#sqs-path">A</a> needs a duplicate-send check on retry.</td>
-<td><span class="chip warn">Warn</span> <a href="#row-path">B</a> needs stalled-job recovery and the same duplicate check.</td></tr></tbody>
+<td><span class="chip warn">Warn</span> <a href="#sqs-path">A</a> needs a duplicate-send check on <a href="#sqs-guarantee">redelivery</a>.</td>
+<td><span class="chip warn">Warn</span> <a href="#row-path">B</a> needs recovery after <a href="#pg-guarantee">lock release</a> and the same duplicate check.</td></tr></tbody>
 </table></div>
 <p>Unknown: actual transaction boundaries, replay protection, load and cost. Check the writer and replay tests before implementation.</p>
 <p>Prefer B if one commit is possible and the team can run the recovery worker. Reconsider A if a reliable relay already closes the gap.</p>
@@ -156,7 +159,7 @@ That is a pending edit, not a new revision. Resolve the parent policy separately
 {"title":"Review project recovery","claims":[
   {"id":"window","proposal":"Allow recovery for 14 days","check":"Restore immediately before 14 days; reject recovery at the deadline.",
    "evidence":{"unknown":"Verify the recovery clock and cutoff against the deletion handler."},
-   "revision":{"number":2,"previous":"Allow recovery for 30 days","reason":"Reader selected the shorter window","answer":"short"},
+   "revision":{"number":2,"previous":"Allow recovery for 30 days","reason":"Revision 1 reply: retention=short (14 days)","answer":"short"},
    "decision":{"id":"retention","question":"How long should recovery remain available?","options":[{"id":"long","label":"30 days"},{"id":"short","label":"14 days"}]}},
   {"id":"restore","proposal":"Decide where to restore a project when its parent was deleted","check":"Try restoring a child whose parent is missing.",
    "evidence":{"unknown":"Parent policy not opened; ask before relying on either outcome."},
@@ -172,6 +175,23 @@ python3 -IB "$VISUAL/render.py" plan-r2.html < plan-r2.src.html
 ```
 
 Compare old and new by claim ID. Check the `rev` marker and one visible old → new revision line per changed claim, the intended suggestion and no preselection. For a plan with questions, run `python3 -IB "$VISUAL/render.py" reply < plan-r2.src.html` and confirm all fresh answers are `null` or `[]`. Return the page with the pending decisions identified. No revision executes the plan.
+
+**An unanswered follow-up doesn’t erase an earlier answer.** Keep receipts by question and revision. Never overwrite the last explicit selection with `null` or `[]` from an unopened question. An explicit retraction is different: record it and remove the old suggestion. The starter prints only the option ID as the prior answer, so include the revision seen and full code in the reason when it explains the edit. Don't invent a revision just to keep history.
+
+For example, suppose the reader later explicitly returned `parents=wait` on the page above. A subsequent unopened section adds no new vote. If the choice still means the same thing, keep this history and suggestion on the unchanged claim while any other edit is pending. Without that separate receipt, use the unanswered version above instead. This standalone excerpt goes in the full plan alongside the other claims:
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project recovery: parent policy</title></head>
+<body><main><h1>Project recovery</h1>
+<ve-claim id="restore"><h2>Decide where to restore a project when its parent was deleted</h2>
+<p>Check: try restoring a child whose parent is missing.</p>
+<p>Earlier reply on plan 2: <code>parents=wait</code>. Last review: not opened. No new answer or permission to restore.</p>
+<ve-ask id="parents" q="Where should the child go?">
+<ve-opt value="root">Restore at the top level</ve-opt>
+<ve-opt value="wait" default>Wait until the parent is restored</ve-opt>
+</ve-ask></ve-claim></main></body></html>
+```
 
 **Plan a change**
 

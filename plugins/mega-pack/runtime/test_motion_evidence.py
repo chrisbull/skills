@@ -139,7 +139,11 @@ for stream, record in json.load(sys.stdin):
           assert.deepEqual(introTokens('locked',palette,plate).background.oklch,plate);
           assert.deepEqual(Object.keys(locked).sort(),['accent','background','primary','text']);
           for(const key of ['primary','accent','text']) assert.deepEqual(locked[key],editable[key]);
-          const custom=introTokens('editable',[[.62,.08,170],[.8,.14,70],[.16,.08,32],[.96,0,82]]);
+          // The original .08 swatch is already out of gamut. Retinting must not hide this.
+          assert.equal(swatch(.16,.08,32),null);
+          assert.throws(()=>introTokens('editable',[[.62,.08,170],[.8,.14,70],[.16,.08,32],[.96,0,82]]),/gamut/);
+          assert.equal(swatch(.16,.03,32),'#180806');
+          const custom=introTokens('editable',[[.62,.08,170],[.8,.14,70],[.16,.03,32],[.96,0,82]]);
           assert.deepEqual(custom.background.oklch,[.16,.02,170]);
           assert.deepEqual(custom.text.oklch,[.96,.005,170]);
           assert(contrast(custom.text.hex,custom.background.hex)>4.5);

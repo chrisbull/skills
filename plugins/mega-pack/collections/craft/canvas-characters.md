@@ -13,7 +13,7 @@ Run a separate local release review. Inspect the pose sheet, HTML and network lo
 
 ### A stand-alone picture-book scene
 
-Save this as `tea.html`. Open **Poses** before staging: compare front, three-quarter and profile at thumbnail size, not just flipped copies. Watch the brim over the eyes, the bun beyond it, the curved hair tips on the neck and the cup outside the chin. View is part of the action: the front shows the smile, three-quarter separates wrist and face, profile puts the gaze on the cat. Change the angle or move the grip if two features merge. Keep the four signatures (bun, swept brim, teal apron and red cup) across the cuts.
+Save this as `tea.html`. Open **Poses** before staging. Compare the same raised cup at the same height, with head tilt and expression held fixed. Only the view changes. Check the brim over the eyes, bun beyond it, curved hair tips on the neck and cup clear of the chin. Front shows the smile, three-quarter separates wrist and face, profile directs the gaze toward the cat. Choose three-quarter for the lift, then return to **Film** and watch the turn. If two features merge at thumbnail size, change the angle or move the grip. Keep the bun, swept brim, teal apron and red cup across cuts.
 
 ```html
 <!doctype html>
@@ -96,8 +96,16 @@ function draw(frame){
                  {id:'cat',kind:'keep',x:580,y:213,w:176,h:159}];
 }
 function sheet(){
+  ctx.save();
   ctx.fillStyle='#fff4da'; ctx.fillRect(0,0,900,450);
-  poses.forEach((pose,i)=>cook(120+300*i,354,.93,pose));
+  // Compare the same raised cup, expression and tilt from all three views.
+  const held={reach:1,tilt:0,smile:6};
+  ctx.fillStyle=ink; ctx.font='600 34px system-ui'; ctx.textAlign='center';
+  poses.forEach(({view},i)=>{
+    cook(120+300*i,354,.93,{...held,view});
+    ctx.fillText(['Front','Three-quarter','Profile'][i],150+300*i,423);
+  });
+  ctx.restore();
 }
 const play=document.querySelector('#play'), toggle=document.querySelector('#sheet'), slider=document.querySelector('input');
 const description=ctx.canvas.getAttribute('aria-label');

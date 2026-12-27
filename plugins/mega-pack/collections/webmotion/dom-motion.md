@@ -383,14 +383,16 @@ function mountQuotes(root, media, delay = 6000) {
   const play = root.querySelector('[data-play]'), controls = play.parentElement;
   const listeners = new AbortController();
   const on = (node, event, fn) => node.addEventListener(event, fn, {signal:listeners.signal});
-  let timer, index = 0;
+  const focused = slides.findIndex(slide => slide.contains(document.activeElement));
+  const hovered = slides.findIndex(slide => slide.matches('blockquote:hover'));
+  let timer, index = focused >= 0 ? focused : Math.max(0, hovered);
   function show(step) {
     index = (index + step + slides.length) % slides.length;
     slides.forEach((slide, i) => { slide.hidden = i !== index; });
   }
   function stop() { clearInterval(timer); timer = undefined; }
   function start() {
-    if (!media.matches && timer === undefined) timer = setInterval(() => show(1), delay);
+    if (!document.hidden && !media.matches && timer === undefined) timer = setInterval(() => show(1), delay);
   }
   function preference() {
     if (media.matches) stop();
@@ -403,9 +405,13 @@ function mountQuotes(root, media, delay = 6000) {
   on(root.querySelector('[data-next]'), 'click', () => { stop(); show(1); });
   on(root, 'pointerenter', stop);
   on(root, 'focusin', stop);
+  on(document, 'visibilitychange', () => { if (document.hidden) stop(); });
   on(media, 'change', preference);
+  // A user may already be reading the static section when hydration runs.
+  const reading = root.matches('[data-quotes]:hover, :focus-within');
   controls.hidden = false;
-  show(0); preference(); start();
+  show(0); preference();
+  if (!reading) start();
   return () => {
     stop(); listeners.abort(); controls.hidden = true;
     slides.forEach(slide => { slide.hidden = false; });
@@ -553,8 +559,11 @@ For a **controlled same-document swap**, `commit` must synchronously change the 
 function swapView(doc, reduce, commit) {
   if (reduce || typeof doc.startViewTransition !== 'function') return commit();
   const transition = doc.startViewTransition(commit);
-  // A skipped animation need not mean a failed update. Report update errors once.
-  transition.finished.catch(() => {});
+  // ready rejects independently when capture fails, e.g. two elements share a snapshot name.
+  transition.ready?.catch(error => {
+    if (error?.name === 'InvalidStateError') console.warn('Snapshot skipped: check transition names');
+  });
+  transition.finished.catch(() => {}); // The caller still receives failures of the update itself.
   return transition.updateCallbackDone;
 }
 ```

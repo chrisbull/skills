@@ -493,7 +493,8 @@ def local_tools(family):
         guide, scripts = 'toolkit/hundredx/USAGE.md', ['toolkit/hundredx/100x.py', 'toolkit/hundredx/run.py', 'toolkit/hundredx/check.py',
                                                          'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py',
                                                          'toolkit/hundredx/control.py', 'toolkit/hundredx/receipts.py',
-                                                         'toolkit/hundredx/bakeoff.py', 'runtime/local_checks.py',
+                                                         'toolkit/hundredx/bakeoff.py', 'toolkit/hundredx/cursor-review.mjs',
+                                                         'runtime/local_checks.py',
                                                          'runtime/task_brief.py', 'runtime/studio.py',
                                                          'runtime/release_check.py']
     else:

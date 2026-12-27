@@ -33,7 +33,15 @@ python3 -IB "$HX/receipts.py" decision core 'ship' 'fine' 'Swipe landed in gestu
 python3 -IB "$HX/receipts.py" decision core 'fine' 'dud' 'Swipe worked but needed a hint' 'Keep as a prototype' 'measured. Gesture completed; after/shot-390x844.png showed no confirmation' keep
 ```
 
-Use one actual verdict, not both examples. Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
+Use one actual verdict, not both examples. Keep the final line in the existing private mockup log, or a new `mockup.log` in this run’s own approved folder if there is none. Read back the last entry before retrying; preserve earlier evidence and do not append a duplicate. If you kept a structured receipt too, verify it in that same folder:
+
+```sh
+python3 -IB "$HX/receipts.py" report
+```
+
+Match the `core` event’s `choice`, `rationale` and `evidence` to the verdict word, why and inspected screenshot path on the mockup log’s final line. The event’s `result: keep` is **not** the verdict. The screenshot must still open and the recorded look must match it. `decisions_closed` stays false: do not issue a production seal to imitate a disposable mockup’s `done` line. A receipt cannot prove a gesture.
+
+Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
 
 
 ## Solo: one model, challenges in files
@@ -90,6 +98,14 @@ python3 -IB "$HX/100x.py" verify status
 ```
 
 For example, `next: review`, `totals: pass` and no export rule means preserve the finding, record its blocking disposition and stop short of a clean round. Another file’s pass cannot cover it. Verification of the missing property starts now, but adding the rule this late is refused. Only return to the registration step if verification really reopens as described above. No fake rewind, second reviewer or finish output.
+
+**Round 1 example, one sibling only.** Start `.100x/review/findings.md` with the seat and eight suspicions. Suppose suspicion 3 is “A month boundary edit could escape every check.” Before triage add `Proof: verify cover export.py returned NO RULE`, `Result: broken` and `F1 blocker: export coverage missing`. Finish investigating the other seven, then freeze the file. In `triage.md`, accept F1 as unresolved and name the missing red control and real recheck. Don’t call this a fixed finding or run independent triage on yourself. If the real decision is to hold rather than propose cutting the export, record it once:
+
+```sh
+python3 -IB "$HX/receipts.py" decision review 'Hold solo round 1 on F1' 'Propose cutting the export' 'No check guards the month boundary' 'Kept the round open; no waiver' 'measured. verify cover export.py returned NO RULE; see .100x/review/findings.md' open
+```
+
+Match the open decision to that sibling’s frozen F1. It neither registers a rule nor enforces a hold in the journal. If verification later reopens legitimately, record the red control, fix, recheck and final F1 disposition in order. Reconcile every ID and proof manually before claiming self-review. A retry reads existing notes; it does not start the other two versions in parallel or repeat completed intake.
 
 **If verification is still open**, write the uncovered obligation in that sibling’s properties challenge. Example: an isolated broken export includes April, while the repaired export must return exactly the two March rows. Register the rule, run the approved fixture independently on the broken control and then the real build, and record **each observation only after seeing it**. These commands record results; they do not execute `month fixture`.
 
