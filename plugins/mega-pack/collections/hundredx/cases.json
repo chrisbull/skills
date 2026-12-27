@@ -954,7 +954,7 @@
     "source": "100x-cook",
     "prompt": "The owner writes: 'Let it cook: a booking app for a yoga studio.' No product exists yet. The owner gave no deadline. What do you produce before building, and what do you do before the first judge?",
     "assertions": [
-      "Goes through every heading of 'Fix, feature, principles and the finished product' and writes the asks, most products having 10 to 25, in the order a user meets them, main job first.",
+      "Goes through every item of 'The finished product' and writes the asks, most products having 10 to 25, in the order a user meets them, main job first.",
       "Sets Mode: cook and Grind: yes, and sets depth.max to 0 unless the owner asked for extras.",
       "Runs a stranger test before the first judge: copy the project as git has it into an empty folder and follow the README word for word.",
       "Says the pre-flight has no end time, so the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds.",

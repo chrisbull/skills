@@ -1,27 +1,30 @@
 <!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
 # Fix, feature, principles and the finished product
 
-## Fix, feature, principles and the finished product
-
-### Fix a bug
+## Fix a bug
 
 Done when `100x proof done` prints the receipt, or you say what you could not show and why. No `100x init`, pipeline or judge. If `100x` is missing, use `~/.100x/bin/100x`; if that is missing too, say there is no receipt.
 
-1. Read the owner's rules (section "Trust, owner rules and unattended runs") and the buggy code. Leave open files alone.
+1. Read the owner's rules (section "Trust, owner rules and unattended runs") and only the code the bug runs through. Run `git status` and leave alone any file the owner has open.
 2. `100x proof start fix "<the bug, in the owner's words>"`.
-3. Show the bug on old code: `100x proof try "<steps>" --before --run "<command>"`. It must fail; if exit 0 shows the wrong thing, add `--expect "<right text>"`. Visual: `--shot <file> --before`. Project tests: write the test now. If it will not fail, try the owner's inputs and data, then ask the one question that would show it.
-4. Name the cause in one sentence.
+3. Reproduce the bug the way the owner met it: in a browser, a terminal or a request, with whatever they used. It must fail on the old code.
+   - A command: `100x proof try "<steps>" --before --run "<command>"`. If exit 0 shows the wrong thing, add `--expect "<right text>"`. Check that it fails because of this bug, not a typo in your command.
+   - A server bug: one command that starts it on a free port, waits, makes the request and stops it, identical on old and new code.
+   - A visual bug: `--shot <file> --before`. Keep the picture outside the project or under `.100x/`.
+   - Project tests: write the test for this bug now.
+   - It will not fail: do not guess a fix. Try the owner's inputs, data and version, then ask the one question that would show it.
+4. Name the root cause in one sentence, saying why it happened, not what happened. Look for the same mistake beside it.
 5. Fix the cause with the smallest change that follows the project's habits. No clean-up, new library or renames.
 6. Only if `verify/ledger.tsv` exists: `100x verify cover <file>`, `100x verify run`, `100x verify sync`. `NO RULE` asks nothing.
 7. Rerun without `--before`, then the neighbour your change could break, then `--check`.
-8. Commit only your changed files. Never push.
+8. Commit only your changed files, on the branch you are on. Never push.
 9. `100x proof done --not-checked "<what you did not try>"`. If refused, do what it names. After file-only changes, `100x proof again`.
 
 Three fixes that did not hold: stop, say what you know, and `100x proof drop "<why>"`.
 
-Reply: line 1, what was wrong and that it works now; the receipt as printed; at most one line on what you left alone.
+Reply: line 1, what was wrong and that it works now. Check the receipt for private content first: it shows the last line of each command. Then the receipt as `100x proof done` printed it, and at most one line on the same mistake or anything else you left alone.
 
-### Add a feature
+## Add a feature
 
 One thing added to or changed in a project that already exists. It must look as if the people who wrote the project had added it, and it must work when someone uses it. Done when `100x proof done` prints the receipt, or you say plainly in the reply what you could not show and why.
 
@@ -53,7 +56,7 @@ Check the result against "The finished product" below.
 
 Reply: line 1 says what they can do now and where to click or what to run. Then the receipt exactly as `100x proof done` printed it. Read it first: it shows the last line of each command, so nothing private may be in it. Then at most three likely next asks, one line each. Refuse to build an unlisted feature: add it as a next ask instead.
 
-### Working principles
+## Working principles
 
 The stance in this collection rests on these. Each says what it means in a 100x run. Where each one bites is in "Working principle details".
 
@@ -73,7 +76,7 @@ The stance in this collection rests on these. Each says what it means in a 100x 
 14. **Guard the boundaries.** Validate at the edges, such as input, network and storage, and trust internal types.
 15. **Make operations idempotent.** A command run again after a crash converges to the same state. `100x init`, `100x finish` and the watchdog work this way, and build steps should too.
 
-### The finished product
+## The finished product
 
 A product works when a stranger uses it with nobody there to help. Once, while writing the prompt (section "Write the prompt"), check every line below against the product. A line that fits becomes an ask in `.100x/project.md` with how to check it; a line that does not fit goes under Assumptions with a reason. Refuse unlisted features: anything not on the list and not in the brief becomes a next ask.
 

@@ -247,28 +247,28 @@
   "100x-ref-fix": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Fix a bug",
     "retain": false,
     "reason": "Keeps the fix steps, the proof and verify commands, the three-failure stop and the reply rule. Wording tails are in 100x-ref-fix-details and 100x-ref-fix-reply."
   },
   "100x-ref-feature": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Add a feature",
     "retain": false,
     "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply in short form. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
   },
   "100x-ref-principles": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "Working principles",
     "retain": false,
     "reason": "Keeps all 15 principles in short form. The 'where it bites' tags and the wording tails are in 100x-ref-principle-stages and 100x-ref-principle-tails."
   },
   "100x-ref-product": {
     "domain": "agents",
     "file": "ref-modes.md",
-    "heading": "Fix, feature, principles and the finished product",
+    "heading": "The finished product",
     "retain": false,
     "reason": "Keeps the job, first-minute, failure, people-and-data, handover and paid-key checks. Other kinds are in 100x-ref-product-kinds; the rest of the checklist is in 100x-ref-product-checks and 100x-ref-product-keys."
   },
