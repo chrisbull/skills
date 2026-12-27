@@ -371,13 +371,13 @@
   "taste": [
     [
       "taste-skill",
-      "PPPF",
-      "84ad7d5f2fa291bf7992e6b798c0901e567d4f4e422515c4f4b914a2e2a0c5ba"
+      "PPPP",
+      "32d87bf3755da9571c26e2d204ecb6658c248dafe346e5a865f81bf6763982c2"
     ],
     [
       "taste-skill",
       "PPP",
-      "0d8ddaec210876d2d8f1cdc5e94398cc8d440b720acb8c5b6574a46b87a40c70"
+      "19e9932d7c5350cf99e7a4ab3574905d2f84391854768e4b0c21c92a469e2a00"
     ],
     [
       "taste-copywriting",
@@ -396,18 +396,18 @@
     ],
     [
       "brand-mark",
-      "PPP",
-      "e99c3d78b47d214e1087fdbd4d3c32f300bc76722525df798f4a3a7d0ebdd237"
+      "PPF",
+      "1a409b201b3d057f00c230d0545221e68e6497330200bef0c99d307a1259b08d"
     ],
     [
       "type",
       "PPP",
-      "1387e90b9981e637adb83cca0e10847195e70165dbfbcd184e21a2d0930c8967"
+      "11aef510b059d5b20540f470490adc1518cf9f22d431a251d56a7b37b28764ce"
     ],
     [
       "print",
-      "PFP",
-      "da51c702c732943d9418b1a8d01c73e4780a1440898626a6f94296349feedb7a"
+      "PPP",
+      "0a40babb8211522855d7ff1be59cd7e06538a04e891d58f3090df125020b0aff"
     ],
     [
       "photographic",
@@ -416,13 +416,13 @@
     ],
     [
       "image-direction",
-      "PPP",
-      "95c1f7a8df3ff99992fd17e48346623ba0739f4ce1ee20716d9363dc7cc59802"
+      "FPP",
+      "cf868190beb27ce8bf7e6a2a0872118fb61e128a888678eac51add0436912bb6"
     ],
     [
       "space",
       "PPP",
-      "2fec6372a9b1d971898c471f167c5d80b9c005c32d0d8ec7c64c011d6e829dac"
+      "f86edc19d191df6e4bb284c17259be7013c3020f04c93f3338f07cf55c56ea1f"
     ],
     [
       "objects",
@@ -432,22 +432,22 @@
     [
       "illustrate",
       "PPF",
-      "d6fb39e35c11f12a648879b958c6ec62f2e410c147503988be35af1af581539a"
+      "a235d02f286f7aa4f0de5632fdcafaddc676c25e42d99fa326952bae744bc25d"
     ],
     [
       "illustrate",
-      "PPP",
-      "10e7dcd43950133436e567da9dbd3e4b2f4eeb3d09df119c9ebf2947a95a427e"
+      "FFF",
+      "2197b1e76b34669503639f7bbd1483615be7c1b99b640749e4d8afc0f3217d57"
     ],
     [
       "character",
-      "PPP",
-      "7a17e160cf17fc4919e25d82bb5dae21f7178f6c395c6f526da5a87e839a33f8"
+      "PFP",
+      "c05ab826be54b5bdb3cea8b45af1c17dbca93d26340565d74495d477246527f9"
     ],
     [
       "mascot",
       "PPF",
-      "86701f3089359eee6a4a6a79be7147eb72e2d7741c063711c039f2bcfe67bc1b"
+      "4a7d1a73ed781783e9711be1a9026fb5b8c9a201ee682a089803a91895e5ccb8"
     ],
     [
       "workspace",
@@ -467,12 +467,12 @@
     [
       "data-picture",
       "PPP",
-      "2cba7beca18e618ca033d0e2070c16f46e9cca4134962c05f6e46c4054d61f73"
+      "3de5bd1e30567af1cb6ce314edcc502007994bfd8f29f88084ada917755d0c1c"
     ],
     [
       "signal",
       "PPP",
-      "76ae0a32fb6744c41f9297931640401a5afb84669c53b66cc51a2b692912bfb9"
+      "a1d407066ff4d540d9bd9b01d2479731e2d2aff0a343f1d166fa474767a0ac24"
     ]
   ],
   "ecc": [
