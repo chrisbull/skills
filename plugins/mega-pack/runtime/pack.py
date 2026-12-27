@@ -447,6 +447,8 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
     'minimalist-skill': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
     'keep-warm': 'keep (?:this )?(?:session )?(?:prompt )?cache warm|keep[- ]warm|keep[- ]alive timer',
+    'split-to-prs': 'split (?:to|into) (?:(?:small|several|reviewable) )*prs?|split (?:this |my |the |our )?(?:work|changes|branch|pr|pull request|chat)s? (?:up )?into (?:(?:small|several|a few|reviewable) )*prs?',
+    'productivity-review': 'productivity review|review my (?:todoist )?productivity|how productive (?:have i|was i|am i)|todoist (?:productivity|karma|streaks?)|karma (?:score|trend)|goal streaks?',
 }.items()}
 
 
