@@ -35,7 +35,7 @@ try {
     'allow-paid': { type: 'boolean' }, 'trust-artwork': { type: 'boolean' },
     help: { type: 'boolean' }, consent: { type: 'boolean' }, 'dry-run': { type: 'boolean' },
     name: { type: 'string' }, sample: { type: 'string' }, out: { type: 'string' }, plan: { type: 'string' },
-    video: { type: 'string' }, 'frame-times': { type: 'string' }, 'audio-start': { type: 'string', default: '0' }, 'audio-duration': { type: 'string' },
+    video: { type: 'string' }, 'frame-times': { type: 'string' }, 'audio-start': { type: 'string' }, 'audio-duration': { type: 'string' },
     manifest: { type: 'string' }, artwork: { type: 'string' }, scene: { type: 'string' }, 'request-id': { type: 'string' },
     'max-video-seconds': { type: 'string', default: '30' }, 'wait-seconds': { type: 'string', default: '1200' },
     'retry-tts': { type: 'string' }, 'retry-transcription': { type: 'string' },
@@ -57,7 +57,8 @@ try {
     const seconds = text => /^(?:\d+\.?\d*|\.\d+)$/.test(text.trim()) ? Number(text) : NaN;
     const result = await preparePerson({
       consent: v.consent, video: v.video, out: v.out,
-      frameTimes: v['frame-times']?.split(',').map(seconds), audioStart: seconds(v['audio-start']),
+      frameTimes: v['frame-times']?.split(',').map(seconds),
+      audioStart: v['audio-start'] === undefined ? undefined : seconds(v['audio-start']),
       audioDuration: v['audio-duration'] === undefined ? undefined : seconds(v['audio-duration']),
     });
     console.log(JSON.stringify(result, null, 2));

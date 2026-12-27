@@ -61,7 +61,7 @@ function recording(source) {
 }
 
 function inspect(read) {
-  const fields = 'format=duration:stream=index,codec_name,codec_type,width,height,duration,nb_frames,channels,sample_rate,' +
+  const fields = 'format=start_time,duration:stream=index,codec_name,codec_type,width,height,start_time,duration,nb_frames,channels,sample_rate,' +
     'color_transfer,color_space,color_primaries:stream_disposition=attached_pic:stream_side_data=side_data_type';
   const data = JSON.parse(read('ffprobe', ['-show_entries', fields, '-of', 'json', 'fd:'], 128 * 1024, 'inspect recording'));
   const picture = data.streams.find(s => s.codec_type === 'video' && !s.disposition?.attached_pic);
@@ -72,15 +72,24 @@ function inspect(read) {
       picture.color_primaries === 'bt2020' || picture.side_data_list?.some(s => /DOVI|HDR|Mastering display/i.test(s.side_data_type))) {
     throw new Error('HDR or wide-gamut recording detected. Export an SDR copy first.');
   }
-  const duration = Number(data.format.duration);
-  const videoEnd = Number(picture.duration ?? duration), audioEnd = Number(sound.duration ?? duration);
-  if (![duration, videoEnd, audioEnd].every(t => t > 0 && t <= 600) || !videoCodecs.includes(picture.codec_name) ||
+  const duration = Number(data.format.duration), origin = Number(data.format.start_time ?? 0);
+  if (!(duration > 0 && duration <= 600) || !videoCodecs.includes(picture.codec_name) ||
       !audioCodecs.includes(sound.codec_name) || ![picture.width, picture.height].every(n => n >= 16 && n <= 4096) ||
       picture.width * picture.height > maxPixels || Number(picture.nb_frames) > 72000 ||
       !(sound.channels >= 1 && sound.channels <= 8 && sound.sample_rate >= 8000 && sound.sample_rate <= 192000)) {
     throw new Error('Unsupported recording. Export a standard SDR clip up to 10 minutes and 4096×2304 pixels.');
   }
-  return {picture, sound, duration, videoEnd, audioEnd};
+  // Input -ss is relative to the container origin, not to each stream's first packet.
+  // Keep ffprobe's microsecond precision when comparing decimal boundary times.
+  function track(stream) {
+    const offset = Number(stream.start_time ?? origin) - origin;
+    const length = Number(stream.duration ?? duration);
+    const start = Math.max(0, Math.round(offset * 1e6) / 1e6);
+    const end = Math.min(duration, Math.round((offset + length) * 1e6) / 1e6);
+    if (!(length > 0 && length <= 600 && start < end)) throw new Error('Invalid recording track interval.');
+    return {index: stream.index, start, end};
+  }
+  return {picture: track(picture), sound: track(sound), duration};
 }
 
 const jpegArgs = ['-map_metadata', '-1', '-frames:v', '1', '-threads', '1', '-q:v', '2', '-c:v', 'mjpeg', '-f', 'image2pipe', 'pipe:1'];
@@ -103,7 +112,8 @@ function contactSheet(images) {
 }
 
 function voiceSample(read, track, start, length) {
-  const pcm = read('ffmpeg', ['-ss', String(start), '-i', 'fd:', '-t', String(length), '-map', `0:${track}`, '-ac', '1',
+  // Seek after opening: a MOV input seek can skip early audio before the first video keyframe.
+  const pcm = read('ffmpeg', ['-i', 'fd:', '-ss', String(start), '-t', String(length), '-map', `0:${track}`, '-ac', '1',
     '-ar', String(rate), '-c:a', 'pcm_s16le', '-f', 's16le', 'pipe:1'], 6 * MiB, 'extract audio');
   const duration = pcm.length / (2 * rate);
   if (pcm.length % 2 || Math.abs(duration - length) > Math.min(0.03, length * 0.03)) throw new Error('Incomplete audio interval.');
@@ -116,20 +126,22 @@ function voiceSample(read, track, start, length) {
   return {bytes: Buffer.concat([header, pcm]), duration};
 }
 
-export async function preparePerson({ consent, video, out, frameTimes, audioStart = 0, audioDuration }) {
+export async function preparePerson({ consent, video, out, frameTimes, audioStart, audioDuration }) {
   if (consent !== true) throw new Error('Confirm permission to prepare this presenter’s picture and voice locally with --consent.');
   const source = projectPath(video), folder = projectPath(out);
   if (lstatSync(folder, {throwIfNoEntry: false})) throw new Error('Output folder already exists. Choose a fresh --out folder.');
   const read = recording(source);
-  const {picture, sound, duration, videoEnd, audioEnd} = inspect(read);
-  const end = Math.min(duration, audioEnd);
-  if (!Number.isFinite(audioStart) || audioStart < 0 || audioStart >= end) throw new Error('--audio-start must be inside the recording (seconds).');
-  const length = audioDuration ?? Math.min(60, end - audioStart);
-  if (!Number.isFinite(length) || length <= 0 || length > 60 || audioStart + length > end + 0.000001) {
+  const {picture, sound, duration} = inspect(read);
+  if (audioStart === undefined) audioStart = sound.start;
+  if (!Number.isFinite(audioStart) || audioStart < sound.start || audioStart >= sound.end) throw new Error('--audio-start must be inside the audio track (seconds).');
+  const length = audioDuration ?? Math.min(60, sound.end - audioStart);
+  if (!Number.isFinite(length) || length <= 0 || length > 60 || audioStart + length > sound.end + 0.000001) {
     throw new Error('--audio-duration must be positive, at most 60 seconds and fit the audio track.');
   }
-  const times = frameTimes ?? [0.1, 0.5, 0.9].map(fraction => audioStart + length * fraction);
-  if (!Array.isArray(times) || !times.length || times.length > 9 || times.some(t => !Number.isFinite(t) || t < 0 || t >= Math.min(duration, videoEnd))) {
+  const from = Math.max(picture.start, audioStart), to = Math.min(picture.end, audioStart + length);
+  if (!frameTimes && from >= to) throw new Error('Audio selection does not overlap the video. Specify --frame-times.');
+  const times = frameTimes ?? [0.1, 0.5, 0.9].map(fraction => from + (to - from) * fraction);
+  if (!Array.isArray(times) || !times.length || times.length > 9 || times.some(t => !Number.isFinite(t) || t < picture.start || t >= picture.end)) {
     throw new Error('--frame-times must contain 1–9 comma-separated timestamps inside the video track (seconds).');
   }
   const frames = times.map((time, i) => ({file: `portrait-${String(i + 1).padStart(2, '0')}.jpg`, time}));
@@ -138,7 +150,7 @@ export async function preparePerson({ consent, video, out, frameTimes, audioStar
   const audio = voiceSample(read, sound.index, audioStart, length);
   const sheet = contactSheet(images);
   const result = {
-    source: relative(process.cwd(), source), source_duration: duration, frames, images: frames.map(f => f.file),
+    source: relative(folder, source), source_duration: duration, frames, images: frames.map(f => f.file),
     voice_sample: 'voice.wav', audio_start: audioStart, audio_duration: audio.duration, contact_sheet: 'frames.jpg',
     review: 'Local candidates only. Discard blinking or blurred frames; listen to voice.wav for clean speech from one speaker. No uploads or provider calls.',
   };
