@@ -34,6 +34,50 @@ function fixture(t) {
 
 const page = { title: 'Budget', figure: { max: 5, bars: [{ label: 'Bars', value: 5 }], caption: 'deck.py:136' } };
 
+// Exercise the excerpt returned for a single guide, without adjacent sections or external exporters.
+function guide(run, alias) {
+  return run('-c', [`import sys
+sys.path.insert(0, sys.argv[1])
+import pack
+print(pack.playbook('visual:' + sys.argv[2], show=True)['content'])`, path.resolve(visual, '../../runtime'), alias]);
+}
+
+function fallback(run, alias) {
+  const block = guide(run, alias).match(/```html\n(<!DOCTYPE html>[\s\S]*?<\/html>)\n```/i);
+  assert.ok(block, `${alias} must include a complete saveable HTML deck`);
+  return block[1];
+}
+
+for (const alias of ['references.slides.md', 'references.video.md']) {
+  test(`${alias} delivers usable passive HTML even without an exporter`, t => {
+    const { run, render } = fixture(t);
+    const source = fallback(run, alias);
+    assert.doesNotMatch(source, /<(?:script|style|link|iframe|audio|video)\b|\s(?:src|on\w+)=|href="(?!#)/i);
+    const html = render(source);
+    assert.equal(html.match(/<section class="slide"/g).length, 2);
+    if (alias === 'references.slides.md') {
+      assert.match(html, /<svg[^>]+aria-label=/);
+      assert.match(html, /<figcaption>[^<]+<\/figcaption>/);
+    } else {
+      assert.equal(html.match(/<p>Caption: [^<]+<\/p>/g).length, 2);
+    }
+  });
+}
+
+test('worked revision in the plan guide renders the replacement without assuming an answer', t => {
+  const { run, start, render } = fixture(t);
+  const examples = [...guide(run, 'references.plans.md').matchAll(/```json\n([^`]+)\n```/g)].map(m => JSON.parse(m[1]));
+  const edited = examples.find(e => e.claims?.[0]?.revision);
+  assert.ok(edited, 'include a complete worked edit');
+  const original = examples[0].claims[0], claim = edited.claims[0];
+  assert.equal(claim.id, original.id);
+  assert.equal(claim.revision.previous, original.proposal);
+  assert.notEqual(claim.proposal, original.proposal);
+  const source = start('plan', edited);
+  assert.match(render(source), /Revision 2:/);
+  assert.deepEqual(JSON.parse(run('render.py', ['reply'], source)), { [original.decision.id]: null });
+});
+
 test('optional source output is complete, exclusive, local and validated before creation', t => {
   const { run, start, cwd, read } = fixture(t);
   const save = (dest, spec, error) => run('start.py', ['page', '--source', dest], JSON.stringify(spec), error);
