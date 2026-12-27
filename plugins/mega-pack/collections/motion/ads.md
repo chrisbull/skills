@@ -3,13 +3,28 @@
 
 ## Build one ad template and render every variant
 
-**Count creative variants separately from exports.** For a Reels and Feed package without a narrower delivery list, deliver all three reframes per row: 9:16, 4:5 and 1:1. Keep the message inside the centre square, then check the platform overlays on each. A hook and CTA that must match form one test cell, not two independent variables. Five such pairs make five creative cells and fifteen files, not a five-by-five experiment. Compare results within placements.
+**Delivery matrix, not a hook test.** Put each promised hook and its message-matched CTA in the same CSV row. For Reels and Meta Feed, unless the brief narrows delivery, export three files per row. Keep all key content inside the 1:1 centre square and check each placement’s overlays. Example for a fitness app, assuming the app actually offers each option:
+
+| ID | Hook | Matched CTA | 9:16 | 4:5 | 1:1 |
+|---|---|---|---|---|---|
+| v1 | Only ten minutes? | Start a ten-minute workout | v1-9x16.mp4 | v1-4x5.mp4 | v1-1x1.mp4 |
+| v2 | No equipment? | Try a bodyweight session | v2-9x16.mp4 | v2-4x5.mp4 | v2-1x1.mp4 |
+| v3 | Training for a 5K? | See the 5K plan | v3-9x16.mp4 | v3-4x5.mp4 | v3-1x1.mp4 |
+| v4 | Need a gentler pace? | Choose a low-impact class | v4-9x16.mp4 | v4-4x5.mp4 | v4-1x1.mp4 |
+| v5 | Stiff after sitting? | Start a desk stretch | v5-9x16.mp4 | v5-4x5.mp4 | v5-1x1.mp4 |
+
+Five matched pairs × three aspects = 15 files, not 25 pairings. Comparing those pairs cannot isolate the hook: the CTA changed too. Count any additional exports for controlled tests separately; reuse a delivered file only if it matches the test exactly.
+
+**Controlled tests, in order**
+
+1. **Test hooks first.** Within each promise group keep one truthful CTA fixed. Vary only the hook wording; hold the body, offer, audience, placement, layout, motion and timing constant. With one line per promise, ask for an alternative phrasing of each or draft one for approval. For example, compare “Only ten minutes?” with “Can you spare ten minutes?” using “Start a ten-minute workout” for both. Five distinct promises alone give no within-group comparison.
+2. **Test CTAs second.** Keep each group’s winning hook fixed and change only the CTA wording, still delivering the same promise. Compare results within the same group and placement, not across crops.
 
 Use this for performance video ads: 15–30 second spots that stop the scroll and are tested in batches. Do not use it for sale or discount countdowns (use the sale spot section) or for review-led ads (use the testimonial section). Your goal is one template that a performance marketer can re-render across dozens of variants without the brand drifting.
 
 **Two rules make variants worth running**
 
-1. Isolate one variable per variant. Hold layout, motion, colours and timing constant, and swap only the field under test: the hook, the offer or the CTA. If two things change, the winner cannot be explained.
+1. Isolate one variable per controlled test. Hold layout, motion, colours and timing constant, and swap only the field under test: the hook, the offer or the CTA. If two things change, the winner cannot be explained.
 2. Message-match the hook to the CTA. The promise made in the first three seconds must be the one the button pays off. A hook of "stop wasting 2 hours a day" ends on "Save 2 hours — try free", not "Shop now". Every row of your data table carries a matched hook and CTA pair.
 
 **Ad anatomy (15–30 s)**
@@ -30,16 +45,16 @@ Judgment forms in about 1.7 seconds, so land the hook's emotional trigger before
 - Immediate benefit ("Cut your X in half in 7 days"): a clear, quantifiable outcome.
 - Direct callout ("If you do X every morning, stop."): a sharp audience segment.
 
-Keep a column of 5–10 hook strings. For each row record a matched CTA. Run the hook test first with a single truthful CTA that fulfils every hook, and the same body, layout, motion, audience and duration. Save tailored CTAs for a second test with the winning hook fixed. If no single CTA can honour every promise, group by promise and test alternative phrasings within each group with a fixed matched CTA. Ask for additional phrasings if needed. Do not present five different hook/CTA pairs as an isolated hook test.
+Keep a column of 5–10 hook strings. Record the promise group, matched CTA and test phase beside each one so delivery rows cannot be mistaken for controlled comparisons.
 
 **Make every tested field a prop**
 
 Register `AdTemplate` as a Remotion `<Composition>` with a Zod `schema` and valid `defaultProps`. Pass every testable field in one `variant` prop (product, hook, offer, benefit, proof, CTA, background, accent); hardcode none. Reuse one theme for the brand. A separate `aspect` prop selects the layout and pixel dimensions via `calculateMetadata`. Derive every motion value from `useCurrentFrame()`; never use CSS transitions, library timers, `Date.now()` or `Math.random()`.
 
-Use or write a converter: `node csv-to-props.js variants.csv props`. Parse quoted CSV, reject unsafe or duplicate IDs and validate each row with the schema before exporting. Write one props file per row and aspect as `props/<id>-<aspect>.json` containing `{variant, aspect}`. Stop on invalid data and identify the row. Build tests one variable at a time:
+Use or write a converter: `node csv-to-props.js variants.csv props`. Parse quoted CSV, reject unsafe or duplicate IDs and validate each row with the schema before exporting. Write one props file per row and aspect as `props/<id>-<aspect>.json` containing `{variant, aspect}`. Stop on invalid data and identify the row. For example, in one promise group, count creative rows before multiplying by the requested aspects:
 
-- Hook test: 5 hooks × 1 body = 5 ads.
-- CTA test: the winning hook × 3 CTAs = 3 ads.
+- Hook test: 5 phrasings × 1 body × 1 fixed CTA = 5 ads.
+- CTA test: the winning hook × 3 matched CTA phrasings = 3 ads.
 
 **Export every aspect from one master**
 
@@ -63,7 +78,7 @@ Use H.264 MP4. Aim for 6–15 s on Meta Feed, 8–15 s on Meta Reels/Stories and
 
 **Done means**
 
-- One variable differs per variant; layout, motion and timing are identical within a test.
+- Only one variable differs within a controlled comparison; layout, motion and timing are identical.
 - The hook lands its trigger before 2 s, and hook and CTA are matched in every row.
 - Every animated value is a function of the frame number. Nothing testable is hardcoded.
 - One template renders the whole CSV, and the brand is locked by one theme object.

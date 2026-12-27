@@ -121,7 +121,7 @@
   "lower-thirds": {
     "domain": "media",
     "file": "captions.md",
-    "heading": "Caption or wave a voiceover clip for a muted feed",
+    "heading": "Hand off speaker names and roles to the maintained lower thirds",
     "retain": true,
     "reason": "At least one incomplete scenario; verify the workflow before relying on it. Skipped: deprecated copy of lower-thirds, which points to the maintained lower-thirds guidance in MegaPack's craft collection. This section does not cover name bands."
   },
