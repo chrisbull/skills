@@ -2,7 +2,7 @@
 
 These checks distinguish three questions: can the planner find a domain, can a model use its guide, and can the guide replace the source? The new paired sample informs the third question but cannot establish parity on its own.
 
-## Bundled workflow trials (0.3)
+## Bundled workflow trials
 
 The score file covers three of the ten collections. Rows describe stored short-response trials, not tool execution, and must be checked against the current section and scenario before reuse. A capability comparison against source text is a separate measurement.
 
@@ -10,9 +10,9 @@ The score file covers three of the ten collections. Rows describe stored short-r
 
 | Collection | Fully passing cases | Passing assertions |
 | --- | ---: | ---: |
-| Superpowers (historical; 13 stale) | 10/15 | 31/37 |
+| Superpowers | 15/15 | 37/37 |
 | gstack | 77/77 | 231/231 |
-| Taste | 12/21 | 53/64 |
+| Taste | 21/21 | 64/64 |
 
 **gstack, 2026-12-27:** All 77 sections have matching records. We reran the 61 missing trials. The first complete set passed 53/77 scenarios. After revising the 24 misses, we made a further pass on 13 inconsistent cases plus the merge-train and PR readiness scenarios. For those 15 final texts, each of three independent samples passed all three assertions. The file stores the third sample, not a best-of-three mask. Oversized or empty responses were invalid, not graded. These are regression cases used during editing, not unseen tests. The iOS scenario tests choosing a target for the plan, not discovery of an installed build. The signed-in QA workflow uses an isolated session or direct user sign-in, not profile import.
 
@@ -20,7 +20,7 @@ The score file covers three of the ten collections. Rows describe stored short-r
 
 [Short trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. To repeat, use the same input and response limits, then inspect failure causes, especially compounded assertions. Never automatically retire an entry from a score.
 
-**Taste, 2026-12-26:** the 13 cases whose sections changed were rerun once each, and the two taste-skill cases were rerun again after its section was shortened to 894 words. The Taste row reflects those records. Before the first rerun the stored records counted 15/21 and 58/64, not the 17/21 and 60/64 this table previously gave. Still failing: taste-skill, index, photographic, brand-mark, image-direction, both illustrate cases, character and mascot. Single runs vary: taste-skill case 0 has given PPPP, PFPF and FPPP on three texts of that section.
+**Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
 ## Earlier guide benchmarks
 

@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.19.0 — Run the tools from the installed plugin
+
+- Add task extraction, review receipts, test isolation, an offline accessibility adapter and quality checks. Validate Git ranges, CI results, stage order and simulator selection without publishing or changing a device.
+- Provide the studio CLI, responsive starters, asset and SVG checks, plus offline HTML, state navigation, explicit replies, text-only PPTX and a local build journal.
+- Refresh all 15 Superpowers and 21 Taste short-response trials. Require current evidence for those two collections and all 77 delivery cases. The tests check responses, not production automation.
+
 ## 0.18.1 — Standalone skill fixes
 
 - Ship a no-overwrite planning initializer with `whats-next`, use the packaged rule scanners and replace references to unavailable agents, animation guides and installer paths.

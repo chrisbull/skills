@@ -49,6 +49,16 @@ python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 
 Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
+## Included tools
+
+Resolve paths from the installed plugin, not a checkout of the original skill. `playbook` returns instructions; it never runs a tool. Use these local equivalents when a section describes upstream CLI examples:
+
+- [Developer workflows](runtime/workflows.md): manual reproduction and setup, idea folders, task receipts, test isolation, evidence and quality checks. An accessibility run needs an approved local adapter.
+- [Release checks](runtime/workflows.md#release-checks): Git ranges, exact-head CI, resume receipts and iOS simulator selection. Publication and live device operation still require authorized host tooling.
+- [Studio tools](docs/studio-tools.md): direction, responsive starters, type, data, local assets, five specialist validators and a browser probe. These are not upstream gate certification or copies of the original asset libraries.
+- [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and text-only PPTX. Not a video renderer or an exact slide-layout exporter.
+- [Build journal](toolkit/hundredx/USAGE.md): local checkpoints, handoffs, transitions and freshness. Not an unattended controller or a mutation runner.
+
 ## Commands
 
 Only in the plugin. You type `feature-dev`; Claude can also start `revise-claude-md` itself.
@@ -113,8 +123,9 @@ The guides load without any extra tools, but some of the work they describe need
 
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. No live session has compared any of it with the originals, so matching behaviour is unproven.
 
-**Added in 0.5.0:** our own text in seven Superpowers sections for scripts and templates they lacked, except the `brainstorming` preview server. None of the new text is compared with the original yet, so keep Superpowers.
-**Added since 0.4.0, unverified:** 12 sections of our own for what the addyosmani skills do and no other section covered. None is compared with its original, so keep all 26 skills. The other 14 have no section under their own name:
+**Superpowers and Taste:** All 36 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
+
+**Lifecycle workflows:** 12 dedicated procedures cover the distinct addyosmani workflows. Short-response checks do not establish live scanner equivalence. The other 14 have no section under their own name:
 
 - **Already covered** by other collections, guides or agents: `api-and-interface-design`, `browser-testing-with-devtools`, `ci-cd-and-automation`, `code-review-and-quality`, `code-simplification`, `context-engineering`, `debugging-and-error-recovery`, `frontend-ui-engineering`, `idea-refine`, `incremental-implementation`, `planning-and-task-breakdown`, `spec-driven-development` and `test-driven-development`.
 - **Not needed:** `using-agent-skills`, which only routes between the others.
