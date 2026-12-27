@@ -30,6 +30,20 @@ Convert beats with `b(n) = n * 60 / BPM`. Place cuts and named action hits on be
 
 For a story or explainer keep all props, light and character tracks in one world on global time. Let `withCamera` select framing; use local time only for a shot-specific reveal. Watch the direction of travel, shadows and contact points at each cut. Change scale or push through a detail rather than dropping to a blank frame between every scene. For a title reel, a shape or rhythm can link different worlds. Let the key subject occupy roughly two thirds of the frame height or a wordmark 60–70% of its width; fit with `measureText` and inspect the actual lettering. Keep debug counters, placeholder names and invented credits out of the picture.
 
+### Test the onsets, not just the final pose
+
+A 12 s doubling study at 90 BPM and 30 fps has 360 frames. One beat is 20 frames, a half-beat is 10. On beats 4, 7, 9, 10½, 11½ and 12, each dot splits exactly once. Drive the counter, drawing and event list from the same integer schedule. This is a separate study, not an extra track on the paper-fold example.
+
+```js
+const splits = [4, 7, 9, 10.5, 11.5, 12].map(beat => beat * 20);
+const splitEvents = splits.map(f => [f / 30, 'split']);
+function countAt(frame) {
+  return 2 ** splits.filter(f => f <= frame).length;
+}
+```
+
+At frames 79/80 expect 1/2 dots, at 209/210 expect 8/16, at 239/240 expect 32/64. Hold 64 through frame 359. Inspect the frame before, at and after each onset in both seek directions. Apply the same rule to every cut, birth, disappearance and visible action: derive its onset from an integer half-beat index. At other rates round the **absolute** grid time to a frame once; never add rounded durations. Seed variations in position, scale or orientation only. Random offsets, even seeded ones, must not move an onset off its declared beat. To stagger a crowd, assign explicit finite batches to successive half-beats and verify the last fits before the hold.
+
 ### Build, check and deliver
 
 1. Recompute `draw(frame)` completely from the requested index. Use `rng(seed)` or `hash2()` at stable object indices; never carry random state, physics or wall time between seeks. A live clock may request frames but must not animate their contents. `LOOK.boil:4` changes ink 7.5 times per second at 30 fps. For simulation, reset and replay fixed steps or restore a verified checkpoint.

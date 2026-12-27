@@ -9,6 +9,8 @@ Work in a fresh private directory with the reviewed HTML, never in the installed
 
 ### Technical gate before visual review
 
+Require all three applicable checks — `asset-audit`, `layout-check` and `sync-check` — to pass before reviewing contact sheets for visual approval. Record the results against the same revision. A failed, disabled, skipped or inconclusive required check blocks sign-off, not a reason to call the film clean. For a deliberately silent film, confirm the absence of an audio stream and mark only sync N/A; do not add sound just to satisfy a test. The zero-asset gate applies to code-only films, not declared sprite assemblies.
+
 These examples use the six-second starter (180 frames). Substitute your own names and valid frame indices. Use a new prefix for each revision. Await fonts, decoded images and other startup work in `window.ready`; `window.draw(frame)` may return a Promise. The renderer captures the first canvas, not DOM overlays.
 
 ```sh
@@ -23,7 +25,11 @@ MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html proof.mp4
 - Require a clean layout check. Its default step is .1 s; the example requests each frame at 30 fps. The checker uses the supplied screen rectangles and can miss unclaimed text, clipped edges and text entirely inside a keep box. Check fonts, symbols and growing type-on boxes by eye. Add adjacent-frame stills for fast motion.
 - For an authorized mix, check the **final mux** with `node "$media/soundtrack/scripts/sync-check.mjs" final.mp4 --cues-file proof.cues.json`. Include action hits and cuts. Resolve every OFF-BEAT and unintended STARTLE. Exit 2 means inconclusive, not clean; inspect skipped times manually. For intentional silence verify there is no audio stream and mark sync not applicable. Don't imply that a separately mixed MP4 gives the HTML audio.
 
+**Audit coverage, not just the exit code.** For an authorized mix, match every visible action and cut to its storyboard row, named `EVENTS` entry for a hit, and time in `window.CUES`. Compare the exported JSON against that list; a cuts-only file misses an in-shot impact. Listen at each frame for the intended supplied effect or explicitly marked silence. An ordinary downbeat can push the jump above +6 dB when the previous bar is decaying. Remove added accents, measure again, and recheck the final mux before approval.
+
 ### Two visual passes, at least two rounds
+
+**Measure hero occupancy.** In the key still, divide the visible subject's height by frame height: aim for about two thirds of the frame height (720 px at 1080), or 60–70% of frame width for a wordmark. Measure actual ink after camera transforms, not the source sprite's transparent padding. Reframe a tiny centred subject unless the surrounding space tells a specific part of the story. Verify the crop still preserves the action and text.
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html sweep.jpg --sheet 1
