@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.16.0 — Taste re-scored; stale-trial check restored
+
+- Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.
+- Restore the strict stale-trial check. The earlier allowance in `benchmarks/README.md` is removed. Taste trials are now 12/21 cases, 53/64 assertions, rerun on the shortened section.
+- ECC is marked as removed in the evaluation table; its row stays as history.
+
 ## 0.15.0 — Mattpocock shaping sections re-scored; addyosmani and iart-family fixes
 
 - Rewrite the `shaping` sections from mattpocock/skills so every scored skill covers its original's capabilities on one judge (13 skills, all at or above 0.82). Changed: `people`, `decisions`, `drafts`, `intake`, `model`, `trials`.
