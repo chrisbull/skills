@@ -5,36 +5,119 @@
 
 ## Build glass surfaces that stay legible
 
-Glass needs four ingredients together, or it reads as a flat translucent box:
+Glass needs four ingredients together, or it reads as a flat translucent box. Route here when the request names glassmorphism, frosted glass, a translucent panel, a glass modal or nav bar, a liquid-glass hero, or glass motion on hover or enter.
 
-1. Frost: `backdrop-filter: blur(16px) saturate(160%)`, with `-webkit-backdrop-filter` for Safari. For light chrome use a blur of 8 to 12 px and a fill alpha of 0.08 to 0.14. For a heavy modal use 24 to 40 px and an alpha of 0.10 to 0.18.
-2. Translucency: a background with an alpha of about 0.08 to 0.18. Never fully opaque, never fully clear.
-3. An edge: a 1 px border brighter than the fill, lit from the top left, for example `rgba(255,255,255,0.25)`.
-4. Depth: layered `box-shadow`. Use an ambient drop shadow to float the panel, an inset top highlight, and an inset bottom shade.
+**Build the four ingredients**
 
-`backdrop-filter` blurs only what sits behind the element. Over a flat colour it does nothing, so the glass must overlap a real, busy backdrop: a photo, a gradient or a video. Otherwise the demo lies.
+1. Frost: `backdrop-filter: blur(16px) saturate(160%)`, with `-webkit-backdrop-filter` for Safari. For light chrome, use 8 to 12 px blur and a fill alpha of 0.08 to 0.14. For a heavy modal, use 24 to 40 px and an alpha of 0.10 to 0.18.
+2. Translucency: a background alpha of about 0.08 to 0.18. Never fully opaque, never fully clear.
+3. An edge (below).
+4. Depth: layered `box-shadow`, with an ambient drop shadow, an inset top highlight and an inset bottom shade.
 
-To stop banding under heavy blur, add a faint `feTurbulence` noise overlay on `::after`, at an opacity of 0.06 or less.
+`backdrop-filter` blurs only what sits behind the element. Over a flat colour it does nothing, so the glass must overlap a real, busy backdrop such as a photo, a gradient or a video.
 
-Motion: animate the qualities of the glass, such as frost, highlight and lift, rather than its geometry. On hover, raise the panel by about 4 px and change its shadow and background. For an entrance, start from `@starting-style { backdrop-filter: blur(0); opacity: 0; }`. Animating the blur radius is the most expensive part. If hover janks, keep the blur change small or snap it, and animate `transform`, `box-shadow` and `background` instead.
+**Specular edge and anti-banding grain**
 
-Liquid glass (refraction): feed an `feTurbulence` into an `feDisplacementMap`, and apply the filter to the element. Use a base frequency of about 0.008 to 0.012, animated over 12 to 20 seconds. Set the displacement scale to 8 to 14 for subtle, 20 to 30 for pronounced, and above 40 for molten. Use it on one hero element only.
+```css
+.glass { position: relative; }
+.glass::before {                 /* a masked 1px ring, lit from the top left */
+  content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.05) 40%, rgba(255,255,255,.15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.glass::after {                  /* a faint feTurbulence noise overlay against banding, opacity 0.06 or less */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,…<svg><filter><feTurbulence …/></filter></svg>…");
+}
+```
 
-Performance:
-- Limit the number of glass elements on screen. A dozen will tank scroll frame rate.
-- Never stack `backdrop-filter` elements. Nested blur re-blurs the blur, at quadratic cost.
-- Cap the radius and the panel size, especially above 40 px over a large area.
-- Promote the element with `will-change` only while it animates, then remove it.
+**Motion.** Animate the qualities of the glass, such as frost, highlight and lift, not its geometry. On hover, raise the panel about 4 px, and change its shadow and background:
 
-Accessibility (required):
-- `prefers-reduced-transparency: reduce`: use a solid opaque background, such as `#1a1a2e`, set `backdrop-filter: none`, and hide the grain.
-- `prefers-reduced-motion: reduce`: set `transition: none`, and stop the refraction with `filter: none`.
-- `@supports not (backdrop-filter: blur(1px))`: use an opaque-enough background, such as `rgba(30,30,50,.85)`.
-- Contrast: over photos, put a scrim under the text. Body text must reach 4.5 to 1 and large text 3 to 1 against the brightest part of the backdrop. A text shadow can help.
+```css
+.glass { transition: transform 300ms, box-shadow 300ms, background-color 300ms; }
+.glass:hover { transform: translateY(-4px); background: rgba(255,255,255,.14); }
+```
 
-Check: screenshot the rest and hover states. The blur and edge highlight must be visible, the grain must stop banding, and the contrast must hold. Load the reduced-transparency path and confirm the panel is solid and readable.
+For an entrance, the frost resolves from clear. Pair a `[data-enter]` transition with `@starting-style`:
 
-Done when the panel reads as glass in its default state, and the solid fallback is legible.
+```css
+.glass[data-enter] { transition: backdrop-filter 600ms, opacity 600ms, transform 600ms; }
+@starting-style { .glass[data-enter] { backdrop-filter: blur(0); opacity: 0; transform: translateY(16px); } }
+```
+
+For a specular sweep, a skewed white gradient crosses the surface on hover. Use a child element, so the grain overlay stays free:
+
+```css
+.sheen { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%);
+  transform: translateX(-120%) skewX(-20deg); transition: transform 900ms; }
+.glass:hover .sheen { transform: translateX(120%) skewX(-20deg); }
+```
+
+Animating the blur radius is the most expensive part, because the backdrop is re-blurred every frame. If hover janks, keep the blur change small or snap it, and animate `transform`, `box-shadow` and `background` instead.
+
+**Liquid glass: refraction.** Feed an `feTurbulence` into an `feDisplacementMap`, and apply the filter to one element over a `backdrop-filter` frost. Use a base frequency of about 0.008 to 0.012, animated over 12 to 20 seconds. A displacement scale of 8 to 14 is subtle, 20 to 30 pronounced, and above 40 molten. Use it on one hero element only:
+
+```html
+<svg width="0" height="0" style="position:absolute">
+  <filter id="liquid">
+    <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="2" seed="3" result="n">
+      <animate attributeName="baseFrequency" dur="16s" values="0.008 0.012;0.012 0.008;0.008 0.012" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div class="glass liquid">…</div>   <!-- .liquid { filter: url(#liquid); } -->
+```
+
+**Performance.** Limit the glass elements on screen, because a dozen will tank the scroll frame rate. Never stack `backdrop-filter` elements, since a nested blur re-blurs the blur at quadratic cost. Cap the radius and the panel size above 40 px over a large area. Add `will-change` only while the element animates.
+
+**Accessibility (required)**
+
+```css
+@media (prefers-reduced-transparency: reduce) { .glass { background: #1a1a2e; backdrop-filter: none; } .glass::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .glass, .sheen { transition: none; animation: none; } .liquid { filter: none; } }
+@supports not (backdrop-filter: blur(1px)) { .glass { background: rgba(30,30,50,.85); } }
+```
+
+Over photos, put a scrim under the text. Body text needs 4.5 to 1 contrast and large text 3 to 1, measured against the brightest part of the backdrop. A text shadow can help.
+
+**Standalone file and seek harness.** The deliverable is one `.html` file: a busy backdrop, the glass markup, the CSS, and the inline SVG filter. No build step is needed. The harness pins a state and a frame:
+
+```html
+<script>
+  const p = new URLSearchParams(location.search), state = p.get("state"), t = p.get("t");
+  if (state) document.documentElement.dataset.state = state;          // CSS keys off :root[data-state="hover"]
+  if (t !== null) {
+    document.getAnimations().forEach(a => { a.currentTime = parseFloat(t) * 1000; a.pause(); }); // freeze the CSS sweep
+    document.querySelector("svg")?.setCurrentTime?.(parseFloat(t));  // freeze the SMIL refraction
+    window.__ready = true;
+  }
+</script>
+```
+
+**Verify.** Screenshot the rest and hover states, and one frozen frame of the loop:
+
+```bash
+npx playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?state=hover" hover.png
+npx playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?t=2" loop.png
+```
+
+The upstream `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same across several moments. Check that the blur and edge highlight are visible, that the grain stops banding, and that text contrast holds. Watch for these artifacts: a flat box because the backdrop is not busy, banding, and text lost against bright areas. To check the fallback, emulate `prefers-reduced-transparency` in Playwright and confirm the panel is solid and readable.
+
+| Need | Approach |
+|---|---|
+| Frost | `backdrop-filter` blur with saturate |
+| Edge | masked `::before` ring with a lit corner |
+| Hover | `transform`, `box-shadow` and `background` |
+| Entrance | `@starting-style` with `[data-enter]` |
+| Refraction | `feDisplacementMap` driven by `feTurbulence`, on one element |
+| No `backdrop-filter` | `@supports not` opaque fallback |
+
+**Before you finish.** The file opens with no console errors. The glass reads as glass, with blur, edge highlight, layered shadow and grain all visible. Contrast holds at 4.5 to 1 over the brightest backdrop. `?state=` and `?t=N` land a deterministic frame. Reduced transparency gives a solid panel, reduced motion stops the sweep and refraction, and the `@supports` fallback applies. Glass count is limited, nothing is nested, and refraction sits on one element.
+
+**Done when** the panel reads as glass in its default state, the hover and frozen frames are correct, and the solid fallback is legible.
 
 ## Write the brand motion system
 

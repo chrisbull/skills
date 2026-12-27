@@ -1,5 +1,30 @@
 # MegaPack changelog
 
+## 0.16.1 — Superpowers sections re-scored on one judge
+
+- Rewrite the `methods` sections from obra/superpowers so every scored skill covers its original's capabilities on one judge. Changed files: `branches`, `debug`, `design`, `guides`, `handoffs`, `plan` (writing-plans, scored 0.95 on an independent 33-item list from the original), `proof`, `review`, `session`. Their `map.json` entries are updated to match.
+- Grade records for changed sections are removed, so trials are rerun before they count as verified.
+
+## 0.16.0 — Taste re-scored; stale-trial check restored
+
+- Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.
+- Restore the strict stale-trial check. The earlier allowance in `benchmarks/README.md` is removed. Taste trials are now 12/21 cases, 53/64 assertions, rerun on the shortened section.
+- ECC is marked as removed in the evaluation table; its row stays as history.
+
+## 0.15.0 — Mattpocock shaping sections re-scored; addyosmani and iart-family fixes
+
+- Rewrite the `shaping` sections from mattpocock/skills so every scored skill covers its original's capabilities on one judge (13 skills, all at or above 0.82). Changed: `people`, `decisions`, `drafts`, `intake`, `model`, `trials`.
+- Earlier merges without an entry, now recorded: the `lifecycle` (addyosmani) fixes and the `motion`, `craft` and `webmotion` fixes from the iart-ai pack. Their behaviour changed, so they belong in this version.
+- Stale grade records for the changed sections are removed, so trials are rerun before they count as verified.
+
+## 0.14.0 — Remove ECC
+
+- Remove ECC from MegaPack. The `stacks` collection (its runtime book, release key, three plain-language aliases, tests and benchmark scores) is deleted. So are the seven ECC agents, four ECC commands, four ECC guard hooks, the `MEGAPACK_GUARDS` switch and its documentation, the ECC licence, the ECC source in the skill catalog generator, and every ECC row in [credits](CREDITS.md).
+- Replace the `ecc:database-migrations` pointers in `lifecycle` and `delivery` with the `megapack-data` guide, which has the migration method.
+- Why: ECC stays installed as its own plugin, so MegaPack's copies only duplicated it. Their behaviour was never compared with the originals in a live session, and each copy had to be kept in step with its source.
+- Manifest: the plugin now lists 2 commands (`feature-dev`, `revise-claude-md`) and 3 agents (`code-explorer`, `code-architect`, `code-reviewer`). `hooks/hooks.json` has no `PreToolUse` entry.
+- Earlier entries that name ECC stay as the history of what was copied and why.
+
 ## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
 
 - Add five collections to the bundled workflows: `motion` (26 IDs, short-form and explainer video), `craft` (20, After Effects, Remotion, canvas animation and sound), `webmotion` (17, web motion, WebGL and brand motion), `hundredx` (77, the 100x build loop and its reference sections) and `visual` (33, visual-explainer pages, plans, diagrams and slide decks). They are `motion:`, `craft:`, `webmotion:`, `hundredx:` and `visual:` IDs.

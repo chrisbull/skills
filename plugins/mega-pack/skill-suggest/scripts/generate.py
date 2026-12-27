@@ -290,7 +290,7 @@ def run_batch(batch: list[dict], failed: list[tuple[str, str]]) -> dict[str, dic
 # ------------------------------------------------------------------ main
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", help="skillshare | ecc | omc | plugins | plugin:<name>")
+    ap.add_argument("--only", help="skillshare | omc | plugins | plugin:<name>")
     ap.add_argument("--force", action="store_true", help="redraft every unlocked entry")
     ap.add_argument("--dry-run", action="store_true", help="print the work list and counts, write nothing")
     ap.add_argument("--limit", type=int, default=0, help="draft at most N items this run")
