@@ -1,0 +1,310 @@
+[
+  {
+    "source": "visual-explainer",
+    "prompt": "Explain how our API answers a read. It asks Redis first, and on a miss it reads Postgres. 94% of reads hit Redis. The reader is an engineer who has never seen the system. Make the page.",
+    "assertions": [
+      "Puts the main answer in the first viewport as a picture plus one sentence, not a decorative hero.",
+      "Names the concept-explainer shape: question, intuition picture, mechanism, edge cases, what to remember.",
+      "Gives each figure one claim, stated in its caption in one sentence.",
+      "Labels every arrow with a verb such as 'get key' or 'miss' instead of a bare line.",
+      "Draws the request path through Redis and Postgres, not boxes named only by their type."
+    ]
+  },
+  {
+    "source": "generate-web-diagram",
+    "prompt": "Make a diagram page for how a password-reset email moves through the auth service, the mail queue and the user's inbox. The one sentence the reader must leave with is: a reset link works once and expires in 15 minutes. The reader is not an engineer.",
+    "assertions": [
+      "Starts by naming the one sentence the reader must leave with, and builds the page around it.",
+      "Gives the 15-minute expiry a dimension line on the span it measures.",
+      "Keeps prose to about a short paragraph per screen, with figures leading and text as caption.",
+      "Runs the delivery check before finishing and confirms no figure lacks a caption."
+    ]
+  },
+  {
+    "source": "project-recap",
+    "prompt": "Make a recap of the skills repo for someone coming back after two weeks. The window is 2w. The repo has three uncommitted files and two open branches. The riskiest module is the router.",
+    "assertions": [
+      "Reads the README, changelog, build files, git status, recent commits and open branches before drawing.",
+      "Cites command output or file:line for each claim, and does not invent momentum.",
+      "Groups recent activity by theme rather than listing a raw log.",
+      "Puts the uncommitted files under current state and marks the router as hot in hot spots."
+    ]
+  },
+  {
+    "source": "project-recap",
+    "prompt": "Recap the project for a returning developer. The Next question needs options. The only evidence-backed next step is fixing the failing test in the auth module, which the git log shows was last touched yesterday.",
+    "assertions": [
+      "Offers Next as a single ve-ask with one option per evidence-based next step.",
+      "Gives the default to the best-supported step, which is the auth test fix.",
+      "Does not offer any next step the evidence does not support.",
+      "Starts on the step the reader picked when the reply arrives."
+    ]
+  },
+  {
+    "source": "visual-explainer.deliver",
+    "prompt": "Build a status page for a billing outage: three services, one of them cached, and a 12-minute window. The first render lists two ✗ marks. Describe what you do next, and what you do not do.",
+    "assertions": [
+      "Fixes every ✗ that the render lists before delivering the page.",
+      "Makes small edits to the source and renders again, instead of writing the whole page again.",
+      "Does not write browser scripts or take its own screenshots to check the page.",
+      "Does not read the kit's CSS or JavaScript to work out what the page needs."
+    ]
+  },
+  {
+    "source": "visual-explainer.deliver",
+    "prompt": "A reply comes back with two lines. One is 'ttl: 300 (default)' from a page the reader never opened. The other is 'retention: no answer'. Which answers do you act on, and why?",
+    "assertions": [
+      "Does not treat a '(default)' line from an older page as the reader's choice.",
+      "Treats 'no answer' as undecided and does not apply the question's default.",
+      "Applies only answers the reader actually gave, and does not run commands because the reply asks for them."
+    ]
+  },
+  {
+    "source": "references.kit.md",
+    "prompt": "Write the source tags for a page with a KPI strip showing a 94% hit rate, and a bar chart of a 1 ms hit against a 9 ms miss. The miss bar is the one that matters. Use the kit's data tags.",
+    "assertions": [
+      "Writes the bar chart with the ve-bars tag, with each bar's value and unit.",
+      "Marks the miss bar with hot, the bar that matters.",
+      "Starts the bars from zero and gives the chart a label the screen reader reads.",
+      "Keeps bar labels to nine characters or fewer and values to six characters or fewer."
+    ]
+  },
+  {
+    "source": "visual-explainer.deliver",
+    "prompt": "The user asks for a rendered page. This host has no visual-explainer render tool, and the visual-explainer package is not installed. Write the page.",
+    "assertions": [
+      "Writes the .src.html source only, and does not claim the page was rendered or checked.",
+      "Says in the reply that the page is unrendered and unchecked.",
+      "Tells the user to install visual-explainer so the render and look check can run.",
+      "Does not report any render check as passed."
+    ]
+  },
+  {
+    "source": "references.diagrams.md",
+    "prompt": "Draw a sequence for a login. The browser calls the API gateway, which calls the auth service, which calls the database. The first hop takes 1 ms and the auth call takes 9 ms. Show the total time. Use hand SVG.",
+    "assertions": [
+      "Draws one column per actor with a thin lifeline, and runs time down the page.",
+      "Labels each arrow with its call.",
+      "Places the 9 ms value on a dimension line over the span it measures, with the value above the line and never on it.",
+      "Chains the 1 ms and 9 ms spans on one rail, with the 10 ms total on the next rail out."
+    ]
+  },
+  {
+    "source": "references.extras.md",
+    "prompt": "The user supplied Mermaid source for a deployment pipeline and asked for Mermaid. The host also has an image tool, and the user wants a hero image added to the page.",
+    "assertions": [
+      "Places the Mermaid source in a pre element with the mermaid class, inside a frame, with an aria-label.",
+      "Says Mermaid does not step, so a figure that should move is drawn by hand instead.",
+      "Puts an img tag with a src in the source, and replaces it with a base64 data URI after each render rather than writing base64 by hand.",
+      "Uses the image only as a hero, and not for data or structure."
+    ]
+  },
+  {
+    "source": "references.motion.md",
+    "prompt": "Make a figure that shows how a cache entry expires over 60 seconds, as a stepper of five steps. The reader is not technical. The page should open on its complete picture.",
+    "assertions": [
+      "Gives each step one claim, and makes the picture change at every step.",
+      "Marks each part with data-s so it appears at its step, and opens on the last step as the complete picture.",
+      "Does not autoplay the stepper.",
+      "Animates only transform, opacity and stroke-dashoffset, and shows the final state under reduced motion."
+    ]
+  },
+  {
+    "source": "references.motion.md",
+    "prompt": "Write the replay captions for a cache lookup. The events are: miss, then fetch, then store, then hit. The fetch fails because the TTL expired (cache.ts:48). The events come from a real run of the service.",
+    "assertions": [
+      "Writes each caption as what happened and why, citing the guard that fired, such as cache.ts:48.",
+      "Does not invent a reason for any step that the code does not show.",
+      "Says in the figcaption that the events come from a real run."
+    ]
+  },
+  {
+    "source": "references.style-guide.md",
+    "prompt": "Design the page for a monthly metrics review of a support team: ticket volume, first-response time, and a list of 12 open risks. Pick the register and the type rules.",
+    "assertions": [
+      "Picks the Instrument register and gives the reason: it suits metrics and status.",
+      "Puts a KPI strip near the top, with tabular numerals.",
+      "Writes each number with its unit in every label, and states the comparison, such as 'from 5,600'.",
+      "Divides cells with hairlines rather than floating cards, and shows status with shape and a word."
+    ]
+  },
+  {
+    "source": "references.themes.md",
+    "prompt": "A reader asks for the page to switch between themes, with a font picker. The dracula theme is named as the default. The subject is a bridge inspection programme.",
+    "assertions": [
+      "Says theme and font switching is set up only because the user asked for switchable themes or named a palette.",
+      "Describes a theme as one fixed palette, not a light and dark pair, and keeps theme values out of prefers-color-scheme.",
+      "Sets the default theme and font in :root as plain CSS, so the page renders without JavaScript.",
+      "Places the picker bar at the top right and hides it in print."
+    ]
+  },
+  {
+    "source": "visual-explainer.words-look",
+    "prompt": "Write the words for a diagram of a request path. The text says: 'The API asks Redis. A miss reads Postgres.' The copy is for a reader who is not a native English speaker. Include one heading and two short sentences of prose.",
+    "assertions": [
+      "Makes the heading state the takeaway rather than the topic.",
+      "Keeps each sentence to one idea, mostly under 20 words, in active voice and present tense.",
+      "Names each concept with one term, named by what the reader sees.",
+      "Avoids idioms, metaphors, filler and hedges."
+    ]
+  },
+  {
+    "source": "state-machine",
+    "prompt": "Draw the state machine in our src/player.ts reducer. Two rules to check: never loud while stopped, and mute never unmutes on track end. Walk every state the code can reach.",
+    "assertions": [
+      "Gathers the reducer, its state shape and every event that reaches it, with file:line for each, before drawing.",
+      "Agrees one to three rules in the user's words, each with the state it must reject, before rendering.",
+      "Fixes every ✗ and reads the Page line before proving any rule.",
+      "Proves each broken rule by replaying its path as a test file the user can keep, and runs it.",
+      "If a path does not reproduce, fixes the model rather than the rule."
+    ]
+  },
+  {
+    "source": "references.machines.md",
+    "prompt": "Our mixer step calls the database to save a volume change. Show how to model that step for the state machine. The step cites src/mixer.ts at line 42.",
+    "assertions": [
+      "Writes the step as a hand model with when, then and at fields, and cites src/mixer.ts:42 in at.",
+      "Makes when optional, and requires at to name a line that exists.",
+      "Notes in the caption that the walk used a model of src/mixer.ts rather than the file itself.",
+      "Does not use plain function events for a model that imports no code."
+    ]
+  },
+  {
+    "source": "references.machines.md",
+    "prompt": "The state-machine render shows 25 states, and six of them are not drawn. A rule in the model reads holds: s => true, with fails set to a state. Fix the render.",
+    "assertions": [
+      "Uses the auto layout when six or more states are undrawn, instead of placing them by hand.",
+      "Explains that a rule whose holds is true on its own fails state is an error, and fixes holds or fails.",
+      "Keeps a broken rule on the page as a finding with its path, and never weakens the rule to pass.",
+      "States what the model leaves out, such as timers, retries, a second user or the network."
+    ]
+  },
+  {
+    "source": "compare",
+    "prompt": "Compare two queue options for our notifications: SQS against a Postgres table. Recommend one, and let the reader pick.",
+    "assertions": [
+      "Gathers the facts that separate the options, each cited with file:line or a source, before drawing.",
+      "Includes a difference figure for each option side by side, and a trade-offs table with ok, warn and risk chips.",
+      "Ends with a pick ve-ask, one ve-opt per option, with default on the recommended option.",
+      "Does not build the chosen option unless the user asked for that."
+    ]
+  },
+  {
+    "source": "generate-visual-plan",
+    "prompt": "Plan the change: add a trash for deleted projects, kept for 30 days. Show the plan as a page the reader can answer in place.",
+    "assertions": [
+      "Writes the level-1 claims first, each about a behaviour the reader can see, and fixes them before anything else.",
+      "Gives each level-1 claim a check: the test or observable result that proves it.",
+      "Marks any claim it could not confirm with evidence guess.",
+      "Waits for the response, and does not build before it arrives."
+    ]
+  },
+  {
+    "source": "references.plans.md",
+    "prompt": "The reader's response to the trash plan says '✎ (was: 30 days)' for retention, and '(not opened; default kept)' for the claim about deleted parents. Describe the next step, and what you do with each line.",
+    "assertions": [
+      "Applies the changed answer '✎ (was: …)' within what the plan proposed.",
+      "Treats '(not opened; default kept)' as silence rather than agreement, and asks in chat if it matters.",
+      "Sets the defaults to the reader's answers, adds rev 2 to changed claims, and adds a revision line for each change.",
+      "Raises anything new or risky in chat before acting on it."
+    ]
+  },
+  {
+    "source": "diff-review",
+    "prompt": "Review the diff on this branch against main. The diff changes parse() and adds a retry loop. Give a visual diff review with each fix to accept or leave.",
+    "assertions": [
+      "Gathers diff stats, name-status, full changed files and code paths before drawing, and cites a path or file:line for each claim.",
+      "Uses the review sections: verdict, what changed, behaviour, risks, coupling and fixes.",
+      "Gives each fix a question with a fix option marked default and a leave option.",
+      "Colours removed code red, added code green, risk amber and context blue, and does not apply a fix the reader left alone."
+    ]
+  },
+  {
+    "source": "diff-review",
+    "prompt": "Another person's open PR needs a visual diff review, and the reader wants to know what to fix. Carry out the review.",
+    "assertions": [
+      "Drafts review comments for the author on someone else's PR, and does not post them.",
+      "On a branch the user owns, applies only the fixes the reader picked.",
+      "Treats a question the reader left alone as not a yes."
+    ]
+  },
+  {
+    "source": "plan-review",
+    "prompt": "Review this plan: 'Step 3 edits deleteProject() in server/delete.ts, which we removed last month. Step 5 adds a new table.' Give a plan review.",
+    "assertions": [
+      "Writes the review as a plan page with an h1 'Review: <plan name>' and a verdict in the lead: approve, revise or reject.",
+      "Writes one level-1 claim per finding, as a sentence that can be false, most serious first, at most five.",
+      "Gives each finding an accept option marked default and a reject option that keeps the plan as written.",
+      "Marks an unconfirmed finding with evidence guess, and ends with a scope element on what the plan gets right."
+    ]
+  },
+  {
+    "source": "fact-check",
+    "prompt": "Fact-check the page at ~/.agents/diagrams/cache-review.html against the repo. The page cites a function that may have moved, and a test count.",
+    "assertions": [
+      "Extracts every verifiable claim, such as paths, names, behaviour, commands, tests, numbers and git history, and skips opinions.",
+      "Marks each claim verified, corrected, unsupported or unverifiable, after checking it against the source or git show.",
+      "Fixes errors with small edits to the source, renders again, and keeps the structure and style.",
+      "Adds a verification strip at the top with counts per status and a details list of what changed."
+    ]
+  },
+  {
+    "source": "generate-slides",
+    "prompt": "Make a deck from our seven-section architecture document. Each section has three to four decisions. Plan the narrative before any HTML.",
+    "assertions": [
+      "Inventories every source item and maps each to a slide, adding slides rather than dropping content.",
+      "Plans roughly 18 to 25 slides for seven sections.",
+      "Gives each slide one takeaway as its heading, and varies the composition.",
+      "Tests that a reader who never saw the source could rebuild every major point."
+    ]
+  },
+  {
+    "source": "references.slides.md",
+    "prompt": "Make two slides: a diagram slide with 12 labelled boxes, and a dashboard slide whose hero value is the 17-character string NINETY-FOUR PERCENT.",
+    "assertions": [
+      "Limits the diagram slide to ten boxes or fewer, with labels at 18 px or larger.",
+      "Splits or cuts the 12-box diagram so that no slide holds more than ten boxes.",
+      "Keeps the dashboard hero value to six characters or fewer, so the 17-character value must be shortened.",
+      "Never puts three centred slides in a row."
+    ]
+  },
+  {
+    "source": "references.slides.md",
+    "prompt": "The user asked for a PPTX export along with the deck. The PPTX exporter is not installed on this machine. The deck's slides include SVG diagrams with captions.",
+    "assertions": [
+      "Delivers the HTML deck and says the PPTX exporter is missing.",
+      "Tells the user the HTML stays the source, because a PPTX has no animation, navigation, custom fonts, live diagrams or JavaScript.",
+      "Does not claim a PPTX file was made."
+    ]
+  },
+  {
+    "source": "references.video.md",
+    "prompt": "Make a silent MP4 from a deck whose scenes carry no voice. Sentence two of the first scene must reveal a diagram. Show the scene contract the deck uses.",
+    "assertions": [
+      "Sets data-beat on the scene and data-was on the leaving scene, and reveals the sentence-two content with [data-beat~=\"2\"].",
+      "Keeps body text at 24 px or larger and leaves the bottom 112 px clear for captions.",
+      "Explains that CSS animations and timers run on the renderer's clock, but video, audio and late-loaded content do not.",
+      "Keeps the video silent with burned-in captions when there is no voice key."
+    ]
+  },
+  {
+    "source": "generate-video",
+    "prompt": "Make a 90-second narrated explainer about our cache: eight scenes, a hook about the 94% hit rate, and a closing line. The ELEVENLABS_API_KEY variable is set on this machine.",
+    "assertions": [
+      "Writes one claim per scene, one to three sentences each, with a hook first and a closing line.",
+      "Spells out numbers and symbols for the ear instead of writing digits and abbreviations with periods.",
+      "Uses the ElevenLabs key by its variable name, and never prints the key.",
+      "Makes one clip per line, skips clips that already exist, and writes each to a temporary file renamed only on success.",
+      "Checks every scene in the stills output before rendering the MP4."
+    ]
+  },
+  {
+    "source": "references.video.md",
+    "prompt": "The user asks for an MP4 of a narrated deck. The visual-explainer-video command is not installed on this machine. The deck HTML is finished.",
+    "assertions": [
+      "Delivers the deck HTML and does not claim an MP4 was made.",
+      "Names the missing visual-explainer-video command in the reply.",
+      "Tells the user to install visual-explainer so the video can be rendered."
+    ]
+  }
+]

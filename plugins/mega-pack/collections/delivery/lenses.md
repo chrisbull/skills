@@ -18,7 +18,7 @@ Example: `total` becomes `{amount, currency}`. An old app shows `[object Object]
 
 ## Check a data migration against running code
 
-For the full method of changing a live table, use `ecc:database-migrations`. This lens reads a diff for what will go wrong on release day.
+For the full method of changing a live table, use the `megapack-data` guide. This lens reads a diff for what will go wrong on release day.
 
 Walk three moments: old code with the new schema, new code with the old schema, and new code after a rollback. During a rolling release at least one really happens. Any failure means the change needs more than one release.
 

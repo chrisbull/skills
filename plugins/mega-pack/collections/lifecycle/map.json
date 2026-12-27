@@ -18,7 +18,7 @@
     "file": "changing.md",
     "heading": "Retire a system after its last user has moved",
     "retain": true,
-    "reason": "Unverified, text new. No other section covers finding users, moving them and removing the old system. Schema steps stay in ecc:database-migrations. Keep the original until the two are compared."
+    "reason": "Unverified, text new. No other section covers finding users, moving them and removing the old system. Schema steps stay in the megapack-data guide. Keep the original until the two are compared."
   },
   "documentation-and-adrs": {
     "domain": "writing",

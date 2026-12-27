@@ -1,0 +1,34 @@
+<!-- Changed from iart-ai/javascript-animation-skills@096fc18 (MIT) -->
+# Characters and forms for a canvas film
+
+## Design characters and forms that hold across scenes
+
+Apply this section only when a character appears in more than one scene. For a single shot, draw the figure as part of the scene and skip the character steps.
+
+### Design the character alone first
+
+Put every expression and pose the storyboard needs on one sheet. Check the sheet as a still (`--stills 0`), then delete the temporary shot. Fix the character on the sheet before any scene depends on it.
+
+### Build one function, many scenes
+
+Write the character as one function with options, for example `hero(cx, cy, r, {eyes, mouth, lookX, lookY, rot, sway})`. Expose anchors such as `mouthOf(cx, cy, r, rot)`, and attach every prop to one of them. A lantern held by a hedgehog then follows the paw anchor in every scene instead of fixed coordinates.
+
+### Work from photos, only if given
+
+- Exaggerate the three to five features that make a person who they are, and simplify the rest.
+- Use real colours and objects from the photos.
+- Stay stylized. Near-realism of someone the viewer knows reads as uncanny.
+- Tell adults apart by hair, glasses, clothing or what they hold.
+- Keep photos local. Never upload, embed or publish them, including in a web-page delivery. Offer to use photos of props or people only at delivery, on a real-person piece with the user present.
+
+### Use rounded forms
+
+Draw with ellipses and rounded rectangles. Hands are a rounded mitt with a thumb. Few-point polygons read as signs. A baby in tummy time looks like a caterpillar from the side and like a baby from the front, so choose the view that carries the pose.
+
+### Draw hair and heads properly
+
+Hair is curved, tapering strands of uneven length; identical spikes read as a crown. Every head sits on a neck or shoulders.
+
+### Done when
+
+Every character is checked as a still on its sheet, every prop is attached to a named anchor, every head sits on a neck or shoulders, and no photo leaves the local machine.

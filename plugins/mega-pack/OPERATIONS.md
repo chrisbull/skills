@@ -1,6 +1,6 @@
 # Operate MegaPack
 
-These are source guides, and this folder is also the `mega-pack` Claude Code plugin. The plugin adds 6 commands, 10 agents, 12 skills, a skill-suggest prompt hook (on by default), 2 opt-in session hints, 2 opt-in guards and a small [MCP server](README.md#mcp-server); the rest of ECC is [deferred](README.md#covered-and-deferred). Use the [guide index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Some commands and agents can use the network: `review-pr` calls GitHub through `gh`; the `code-explorer`, `code-architect` and `code-reviewer` agents have WebFetch and WebSearch (`feature-dev` starts all three, `review-pr` only the last); agents and commands with Bash can run any network command your permissions allow; and your project's own build and test tools may download dependencies. The commands run `npx` with `--no-install`, so it doesn't download a missing tool. Keep the folder intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
+These are source guides, and this folder is also the `mega-pack` Claude Code plugin. The plugin adds 2 commands, 3 agents, 12 skills, a skill-suggest prompt hook (on by default), 2 opt-in session hints and a small [MCP server](README.md#mcp-server). Use the [guide index](README.md) to choose a guide. No catalog, optional plugin, network, MCP server or third-party Python package is needed for the bundled procedures. Some commands and agents can use the network: the `code-explorer`, `code-architect` and `code-reviewer` agents have WebFetch and WebSearch (`feature-dev` starts all three); agents and commands with Bash can run any network command your permissions allow; and your project's own build and test tools may download dependencies. Keep the folder intact: when a skill is linked individually, **resolve the physical SKILL.md before following any relative path**. Paths below start at the repository root. Run scripts only from a trusted checkout on macOS or Linux with Python 3.9+ for the runtime and 3.10+ for inventory generation.
 
 ## Entry and handoff checks
 
@@ -42,10 +42,10 @@ The rules below apply to both routes. `playbook_search` takes the query as `topi
 
 ## Installation, independent controls and removal
 
-- **Claude Code plugin:** `/plugin marketplace add chrisbull/skills`, then `/plugin install mega-pack@chrisbull`. To try a checkout for one session, run `claude --plugin-dir "$PWD/plugins/mega-pack"`. Names start with `mega-pack:`, such as `/mega-pack:feature-dev` and `mega-pack:megapack-review`. Remove it with `claude plugin uninstall mega-pack@chrisbull`; the marketplace and other plugins stay. The guides may already be linked through Skillshare: keep one route on Claude, or each loads twice. The original feature-dev, frontend-design, claude-md-management and ECC plugins also overlap with it while enabled. Installing changes none of those settings for you.
+- **Claude Code plugin:** `/plugin marketplace add chrisbull/skills`, then `/plugin install mega-pack@chrisbull`. To try a checkout for one session, run `claude --plugin-dir "$PWD/plugins/mega-pack"`. Names start with `mega-pack:`, such as `/mega-pack:feature-dev` and `mega-pack:megapack-review`. Remove it with `claude plugin uninstall mega-pack@chrisbull`; the marketplace and other plugins stay. The guides may already be linked through Skillshare: keep one route on Claude, or each loads twice. The original feature-dev, frontend-design and claude-md-management plugins also overlap with it while enabled. Installing changes none of those settings for you.
 - For a new managed installation, first review `skillshare install chrisbull/skills --track --name chrisbull -g --dry-run`. It targets **the repository**, not just MegaPack. Only if that scope is intended, run the same command without `--dry-run`, then `skillshare sync`. On an existing linked source, don't install a second copy. On a tracked clone, `skillshare update _chrisbull` updates the whole source before sync. Check pending changes first. A sync can change visibility beyond this plugin; don't run it as a diagnostic.
 - On Claude Code, check the actual available skill list for the name ending in `megapack-router` or the desired guide. On Codex check its skills list. Start a fresh session after sync. `discover` observes flat entries in the Claude, Codex and universal targets. `linked` means a matching local path, not that the host enabled, loaded or invoked it. From an installed plugin, `layout` is `plugin` and a link to a working guide elsewhere is `other_install`: a second route, not a fault. Broken or doubled links still warn. A different checkout, a managed copy or an unresolved alias can appear as `other_or_stale`. Compare with the host before changing anything.
-- To restrict **native discovery**, use Skillshare's per-target exclusions before syncing, or disable selected fully qualified MegaPack entries with Skillshare and then sync. Use the exact names shown by `skillshare list` and check the target list again. Verify Claude and Codex separately. To remove only MegaPack, exclude all its entries across targets, leaving unrelated skills and their states alone. Never delete source folders or edit target links. Only uninstall a whole tracked source if intentionally removing everything it provides. Undo exclusions and resync to restore. The optional [hook plugin](https://github.com/chrisbull/skills/blob/main/plugins/megapack-hooks/README.md) has separate install, opt-in and removal steps; it is not required for routing.
+- To restrict **native discovery**, use Skillshare's per-target exclusions before syncing, or disable selected fully qualified MegaPack entries with Skillshare and then sync. Use the exact names shown by `skillshare list` and check the target list again. Verify Claude and Codex separately. To remove only MegaPack, exclude all its entries across targets, leaving unrelated skills and their states alone. Never delete source folders or edit target links. Only uninstall a whole tracked source if intentionally removing everything it provides. Undo exclusions and resync to restore. The session hints are hooks inside this plugin, off until `MEGAPACK_HOOKS` is set; they are not required for routing.
 - To restrict **only the local planner and specialist lookup**, create `plugins/mega-pack/runtime/activation.json` in the trusted checkout. This file is ignored by Git. Omitted arrays are empty. A bad key, malformed file or unknown suffix/group fails closed. Repo `.skillignore` entries also veto matching suffixes. A source ID comes from your local inventory.
 
 ```json
@@ -53,12 +53,12 @@ The rules below apply to both routes. `playbook_search` takes the query as `topi
   "disabled": ["mobile"],
   "disabled_groups": ["strategy"],
   "disabled_sources": ["src-local-example"],
-  "disabled_collections": ["ecc"],
+  "disabled_collections": ["craft"],
   "disabled_playbooks": ["taste:brand-mark"]
 }
 ```
 
-`disabled_collections` accepts `superpowers`, `gstack`, `taste`, `ecc`, `mattpocock` or `addyosmani`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
+`disabled_collections` accepts `superpowers`, `gstack`, `taste`, `mattpocock`, `addyosmani`, `motion`, `craft`, `webmotion`, `hundredx` or `visual`. `disabled_playbooks` takes exact included IDs and also suppresses other IDs pointing to the same section. `disabled_sources` is for the private catalog, not the independent collection. The runtime refuses invalid policy. These settings filter local lookup, not files or native registrations.
 
 `disabled_groups` does **not** prevent the host from invoking a skill directly. It is not a permission boundary. `router` disables planning; `doctor` affects routing to the doctor, not direct diagnostics. Remove the optional file or restore its previous values to undo local restrictions. Never enable a blocked upstream as a fallback.
 
@@ -101,7 +101,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 
 - Checks include guide identity, single-line trigger and invocation fields, UTF-8, relative Markdown links, duplicate text, exact opposite always/never directives, test presence, high-risk directives, host target evidence, optional adapter commands, local tool presence and route regressions. They are conservative pattern checks, not a general YAML parser, semantic contradiction detector, full security audit or native host validation.
 - `--deep` additionally hashes eligible source descriptors. For updated or newly available upstreams use inventory `--check`; no remote version checks are made. Local binaries are probed by name only. `candidate_signals` counts dependency mentions in eligible records before deep verification; those are hints, not required capabilities or proof of availability. Verify task-specific packages, versions, credentials and MCP capabilities through trusted host interfaces without reading secret files. Lack of a dependency means use a safe manual path or report a blocker, not install or widen permissions.
-- Doctor does not check the commands, agents, guards or MCP server. `claude plugin validate plugins/mega-pack` and the Node tests below do.
+- Doctor does not check the commands, agents or MCP server. `claude plugin validate plugins/mega-pack` and the Node tests below do.
 - Doctor checks that `hooks/session/session.py` compiles and that its SessionStart and Stop entries in `hooks/hooks.json` match the tested commands exactly; a change is an error. It doesn't check the skill-suggest hook, and it runs no hook. Confirm that the host loads the hooks separately.
 
 ## Hooks
@@ -109,57 +109,6 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 - **skill-suggest** (`UserPromptSubmit`) is on by default. Turn it off everywhere with `SKILL_SUGGEST=off` in the environment, or in one project with a `.skill-suggest-off` file in its folder. The catalog is in `~/.config/skill-catalog/` (or `SKILL_CATALOG_DIR`), and thresholds go in its `config.toml`. Its scripts are in `skill-suggest/scripts/`.
 - **Session hints and the unfinished-Git warning** are off by default. `MEGAPACK_HOOKS=start` turns on the SessionStart hint, `stop` the Stop warning, and `all` both. Any other value, including an unset one, starts nothing. Set it where Claude Code starts, then restart. Test without installing: `MEGAPACK_HOOKS=all claude` for one session.
 - Their tests run with `node --test plugins/mega-pack/tests/*.test.js`, which includes `tests/session-hooks.test.js`.
-
-## Guards
-
-`MEGAPACK_GUARDS=git|config|all` in the environment that starts Claude Code turns the [guards](README.md#guards) on. Change it and restart to turn them off. `MEGAPACK_HOOKS` never turns the guards on.
-
-- **Blocked:** exit code 2, with the reason on stderr for Claude to read. **Allowed:** exit code 0 and no output, because Claude Code reads stdout as hook output.
-- Input over 1 MiB is blocked, because only part of it could be checked. If Node is missing, or a guard crashes or passes its 5-second limit, the call goes ahead.
-- The block message doesn't say how to turn the guard off, so the agent isn't handed a way around it. Set `MEGAPACK_SHOW_RECOVERY_HINTS=1` to add that for yourself.
-- `git` blocks a command that both changes `core.hooksPath` or `include.path` with `git config` (setting, adding or unsetting it) and runs one of the Git commands below, in either order. Reading the setting is allowed.
-- `git` blocks `--no-verify` on `commit`, `push`, `merge`, `rebase`, `cherry-pick` and `am`, and `-n` on `commit`, the only one of these besides `am` where it means the same.
-- `git` can block harmless text. It reads the arguments of `echo`, `printf`, `cat`, `grep`, `egrep`, `fgrep`, `rg`, `sed` and a few similar commands as text, so `rg "git commit --no-verify" docs` is allowed. For a command it doesn't know, it can't tell text from a command to run, so `gh pr create --body "never use git commit --no-verify"` is blocked. Put such text in a file instead.
-- `git` does **not** catch:
-  - a bypass built at run time, such as a flag held in a variable, a script file or a shell function;
-  - `core.hooksPath` changed in one call and used in a later one, or changed by editing the Git config file or removing its section;
-  - switches that belong to a hook manager, such as `HUSKY=0 git commit`;
-  - an alias saved with `git config` and then used;
-  - `git am -n`, the short form of `git am --no-verify`.
-- `git` watches the Bash tool only. `config` watches Write, Edit and MultiEdit, so a shell command can still change a config file. It protects only the [files listed below](#protected-config-files).
-
-Try one without installing; the first prints a reason and exits 2, the second prints nothing:
-
-```sh
-g=plugins/mega-pack/hooks/guards/block-no-verify.js
-printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git commit --no-verify"}}' | node "$g"
-printf '%s' '{"tool_name":"Bash","tool_input":{"command":"git status"}}' | node "$g"
-```
-
-### Protected config files
-
-The `config` guard matches these file names in any folder, in upper or lower case, and nothing else. `{js,ts}` stands for one file per extension.
-
-| Tool | Files |
-| --- | --- |
-| ESLint | `.eslintrc`, `.eslintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `eslint.config.{js,mjs,cjs,ts,mts,cts}`, `.eslintignore` |
-| Prettier | `.prettierrc`, `.prettierrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `prettier.config.{js,mjs,cjs,ts,mts,cts}`, `.prettierignore` |
-| Stylelint | `.stylelintrc`, `.stylelintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `stylelint.config.{js,mjs,cjs,ts,mts,cts}`, `.stylelintignore` |
-| markdownlint | `.markdownlintrc`, `.markdownlintrc.{js,mjs,cjs,ts,mts,cts,json,jsonc,json5,yml,yaml,toml}`, `.markdownlint.{json,jsonc,yaml,yml,cjs,mjs}`, `.markdownlint-cli2.{jsonc,yaml,cjs,mjs}`, `.markdownlintignore` |
-| commitlint | `commitlint.config.{js,mjs,cjs,ts,mts,cts}` |
-| Oxlint | `.oxlintrc.json`, `oxlint.config.{js,mjs,cjs,ts,mts,cts}` |
-| Biome | `biome.{json,jsonc}`, `.biome.{json,jsonc}` |
-| TSLint | `tslint.json` |
-| Ruff | `ruff.toml`, `.ruff.toml` |
-| Flake8 | `.flake8` |
-| Pylint | `.pylintrc` |
-| RuboCop | `.rubocop.yml` |
-| golangci-lint | `.golangci.yml` |
-| rustfmt | `rustfmt.toml` |
-| ClangFormat | `.clang-format` |
-| ShellCheck | `.shellcheckrc` |
-
-Names with extra parts before the extension also match for the `*.config.*` files and for `.eslintrc.*`, `.prettierrc.*`, `.stylelintrc.*` and `.markdownlintrc.*`, such as `eslint.config.base.mjs` or `.eslintrc.base.json`. Other spellings, such as `.golangci.yaml` or `.rustfmt.toml`, don't. Neither do shared files that can hold linter settings, such as `pyproject.toml`, `setup.cfg` and `package.json`, nor build and test configs.
 
 ## Regression and migration gates
 
