@@ -73,6 +73,8 @@ OWN_CASES = [
     ('whats-next', 'what should I focus on next for the startup'),
     ('minimalist-skill', 'design this screen in the minimalist style'),
     ('keep-warm', 'keep this session cache warm while I am away'),
+    ('split-to-prs', 'split this branch into small reviewable PRs'),
+    ('productivity-review', 'review my todoist productivity for the last week'),
 ]
 
 
