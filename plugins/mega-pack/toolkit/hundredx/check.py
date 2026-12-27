@@ -65,6 +65,14 @@ def model(data):
     print(f'pass: {len(parent)} reachable states, no marked failures or deadlocks')
 
 
+def unique_keys(pairs):
+    obj = {}
+    for key, value in pairs:
+        require(key not in obj, 'duplicate key in evidence')
+        obj[key] = value
+    return obj
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest='command', required=True)
@@ -76,7 +84,7 @@ def main():
     args = cli.parse_args()
     raw = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
-    data = json.loads(raw)
+    data = json.loads(raw, object_pairs_hook=unique_keys)
     require(isinstance(data, dict), 'expected a JSON object')
     if args.command == 'fresh':
         fresh(data, args)

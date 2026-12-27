@@ -14,13 +14,25 @@ GROUP = ('<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGr
 EMPTY = f'<p:cSld><p:spTree>{GROUP}</p:spTree></p:cSld>'
 
 
+EXCLUDED = {'figure', 'figcaption', 'svg', 'style', 'script', 'nav', 've-flow', 've-ask', 've-bars', 've-waffle'}
+
+
+def visible_text(node):
+    if node.tag in EXCLUDED:
+        return
+    yield node.text or ''
+    for child in node:
+        yield from visible_text(child)
+        yield child.tail or ''
+
+
 def paragraphs(node):
-    if node.tag in ('figure', 'figcaption', 'svg', 'style', 'script', 'nav'):
+    if node.tag in EXCLUDED:
         return
     if node.tag == 'tr':
-        yield ' | '.join(' '.join(''.join(cell.itertext()).split()) for cell in node)
+        yield ' | '.join(' '.join(''.join(visible_text(cell)).split()) for cell in node)
     elif node.tag in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'pre', 'blockquote'):
-        text = ''.join(node.itertext()).strip()
+        text = ''.join(visible_text(node)).strip()
         if text:
             yield ('• ' if node.tag == 'li' else '') + (text if node.tag == 'pre' else ' '.join(text.split()))
     else:
@@ -36,6 +48,8 @@ def slide(node, number):
         raise ValueError(f'slide {number}: split long text before export')
     runs = []
     for i, line in enumerate(lines):
+        if any(not (ch in '\t\n\r' or ' ' <= ch <= '\ud7ff' or '\ue000' <= ch <= '\ufffd' or ch >= '\U00010000') for ch in line):
+            raise ValueError(f'slide {number}: invalid XML character')
         size = 3200 if i == 0 else 1900
         color = '145973' if i == 0 else '192C36'
         runs.append(f'<a:p><a:pPr><a:spcAft><a:spcPts val="1000"/></a:spcAft></a:pPr>'
@@ -72,8 +86,18 @@ def theme():
             '</a:fmtScheme></a:themeElements></a:theme>')
 
 
+def sections(node):
+    if node.tag in EXCLUDED:
+        return
+    if node.tag == 'section' and 'slide' in node.get('class', '').split():
+        yield node
+        return
+    for child in node:
+        yield from sections(child)
+
+
 def export(root):
-    slides = [s for s in root.iter('section') if 'slide' in s.get('class', '').split()]
+    slides = list(sections(root))
     if not 1 <= len(slides) <= 200:
         raise ValueError('expected 1–200 section.slide elements')
     parts = {'presentation.xml': 'presentation.main', 'slideMasters/slideMaster1.xml': 'slideMaster',

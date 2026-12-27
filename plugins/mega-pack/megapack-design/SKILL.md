@@ -30,7 +30,7 @@ From this trusted physical directory use `python3 -IB ../runtime/pack.py playboo
 
 Keep scope and exclusions. No original skill or catalog needed.
 
-For `visual:` pages and plans, use the [offline renderer](../toolkit/visual/USAGE.md) instead of the original kit, Pi, MCP or install commands. Check its supported markup before drafting. A render is not a browser look check.
+For `visual:` pages, plans, bounded state walks and explicit replies, use the [offline renderer](../toolkit/visual/USAGE.md) instead of the original kit, Pi, MCP or install commands. Check supported markup before drafting. A render is not a browser look check; a suggested choice is not a reply.
 
 ## Optional local detail
 

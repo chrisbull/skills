@@ -79,6 +79,96 @@ with zipfile.ZipFile('deck.pptx') as z:
   assert.match(tool('visual/render.py', ['bad.pptx'], '<h1>No slides</h1>', false), /slide/i);
 });
 
+test('reject repeated-unit and label expansion before construction, including across charts', t => {
+  const { tool, run, cwd } = fixture(t);
+  for (const bad of [source.replace('unit="ms"', `unit="${'m'.repeat(17)}"`),
+    source.replace('>warm<', `>${'X'.repeat(81)}<`)]) {
+    assert.match(tool('visual/render.py', ['bad.html'], bad, false), /unit|label/i);
+    assert.equal(fs.existsSync(path.join(cwd, 'bad.html')), false);
+  }
+  // Use a one-row budget instead of generating a large test document.
+  const tiny = source.replace('</main>', '<ve-waffle value="40" note="cache"/></main>');
+  const check = `import sys
+sys.path.insert(0, sys.argv[1])
+import render
+render.MAX_METERS = 1
+s = render.Source()
+try:
+    render.page(s.parse(sys.stdin.read()), s.lines)
+except ValueError as exc:
+    assert 'budget' in str(exc)
+else:
+    raise AssertionError('cumulative meter budget not enforced')`;
+  run('-c', [check, path.resolve(__dirname, '../toolkit/visual')], tiny);
+});
+
+test('renderer owns the head and refuses content before CSP or external CSS', t => {
+  const { tool, cwd } = fixture(t);
+  for (const bad of ['<html><body><style>@import "https://example.invalid/";</style></body><head><title>A</title></head></html>',
+    '<html><body></body><head><title>A</title></head></html>', source.replace('<head>', 'before<head>'),
+    source.replace('<head>', '<head><style>@import "https://example.invalid/";</style>'),
+    source.replace('<body>', '<body style="background:url(https://example.invalid/)">'),
+    source.replace('<head>', '<head><title>1</title></head><head>')]) {
+    tool('visual/render.py', ['bad.html'], bad, false);
+    assert.equal(fs.existsSync(path.join(cwd, 'bad.html')), false);
+  }
+  tool('visual/render.py', ['ok.html'], source);
+  const html = fs.readFileSync(path.join(cwd, 'ok.html'), 'utf8');
+  assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<title>'));
+});
+
+test('PPTX rejects XML-invalid text and omits nested visual subtrees but keeps tails', t => {
+  const { tool, cwd, run } = fixture(t);
+  for (const ch of ['\ufffe', '\uffff']) {
+    assert.match(tool('visual/render.py', ['bad.pptx'], source.replace('Cache', 'C' + ch + 'ache'), false), /character/i);
+    assert.equal(fs.existsSync(path.join(cwd, 'bad.pptx')), false);
+  }
+  const doc = `<section class="slide"><h1>Results</h1><ul><li>one<figure><figcaption>hidden</figcaption></figure>two</li></ul>
+  <table><tr><td>three<svg><text>hidden</text></svg>four</td></tr></table>
+  <blockquote>five<nav>hidden</nav>six</blockquote></section>
+  <figure><section class="slide"><h1>hidden slide</h1></section></figure>`;
+  tool('visual/render.py', ['nested.pptx'], doc);
+  run('-c', [`import zipfile, xml.etree.ElementTree as E
+with zipfile.ZipFile('nested.pptx') as z:
+    assert 'ppt/slides/slide2.xml' not in z.namelist()
+    text = ' '.join(E.fromstring(z.read('ppt/slides/slide1.xml')).itertext())
+    assert 'hidden' not in text and all(part in text for part in ('onetwo','threefour','fivesix')), text`]);
+});
+
+test('duplicate evidence keys fail even when nested in model and snapshot data', t => {
+  const { tool } = fixture(t);
+  const duplicate = '{"start":"a","states":{"a":{"next":[],"failure":"overdrawn"},"a":{"next":[],"terminal":true}}}';
+  assert.match(tool('hundredx/check.py', ['model'], duplicate, false), /duplicate/i);
+  const row = `{"items":[{"updated_at":"2000-01-01T00:00:00Z","updated_at":"${new Date().toISOString()}"}]}`;
+  assert.match(tool('hundredx/check.py', ['fresh','--array','items'], row, false), /duplicate/i);
+});
+
+const interactive = source.replace('<ve-flow ', '<ve-flow start="a" ').replace('at="1 0" key', 'at="1 0" key terminal')
+  .replace('</main>', `<ve-ask id="ttl" q="Lifetime?"><ve-opt value="60">60 s</ve-opt><ve-opt value="300" default>5 min</ve-opt></ve-ask>
+  <ve-ask id="scope" q="Include?" multi><ve-opt value="read">Read</ve-opt><ve-opt value="write">Write</ve-opt></ve-ask></main>`);
+
+test('explicit state steps and questions use native local controls, never scripts or automatic answers', t => {
+  const { tool, cwd } = fixture(t);
+  tool('visual/render.py', ['flow.html'], interactive);
+  const page = fs.readFileSync(path.join(cwd, 'flow.html'), 'utf8');
+  assert.match(page, /href="#mp-state-b"/);
+  assert.match(page, /type="radio"/);
+  assert.match(page, /type="checkbox"/);
+  assert.match(page, /Suggested/);
+  assert.doesNotMatch(page, /<script|<form|\bchecked\b|\sonclick=/);
+  assert.deepEqual(JSON.parse(tool('visual/render.py', ['reply'], interactive)), {ttl:null, scope:[]});
+  assert.deepEqual(JSON.parse(tool('visual/render.py', ['reply','ttl=60','scope=read','scope=write'], interactive)),
+    {ttl:'60', scope:['read','write']});
+  for (const args of [['bad=1'], ['ttl=bad'], ['ttl=60','ttl=300'], ['scope=read','scope=read']]) {
+    assert.match(tool('visual/render.py', ['reply', ...args], interactive, false), /answer/i);
+  }
+  for (const bad of [interactive.replace(' terminal', ''), interactive.replace('start="a"', 'start="b"'),
+    interactive.replace('value="60"', 'value="300"'), interactive.replace('label="read"', 'label=""')]) {
+    tool('visual/render.py', ['invalid.html'], bad, false);
+    assert.equal(fs.existsSync(path.join(cwd, 'invalid.html')), false);
+  }
+});
+
 test('local run tracks stages, handoff, reported red/green results and review without running commands', t => {
   const { tool, cwd } = fixture(t);
   const log = (...args) => tool('hundredx/run.py', args);
