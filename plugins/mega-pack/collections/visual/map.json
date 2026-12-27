@@ -65,28 +65,28 @@
   "references.diagrams.md": {
     "domain": "design",
     "file": "figures.md",
-    "heading": "Draw figures by hand, with tags and motion",
+    "heading": "Draw figures by hand",
     "retain": false,
     "reason": "Grid, shape, edge, dimension, callout, before/after, small-multiple and chart rules; markup kept only where a model must write it."
   },
   "references.extras.md": {
     "domain": "design",
     "file": "figures.md",
-    "heading": "Draw figures by hand, with tags and motion",
+    "heading": "Mermaid, images and older recipes",
     "retain": false,
     "reason": "Mermaid and image rules kept (only on request, or with an image tool). The older v0.11 recipes are fetched from a version-pinned URL and skipped."
   },
   "references.motion.md": {
     "domain": "design",
     "file": "figures.md",
-    "heading": "Draw figures by hand, with tags and motion",
+    "heading": "Animate figures: steppers, replays, live figures and 3D",
     "retain": false,
     "reason": "Steppers, replays, flow dots, live figures and three.js rules, condensed."
   },
   "visual-explainer.animate": {
     "domain": "design",
     "file": "figures.md",
-    "heading": "Draw figures by hand, with tags and motion",
+    "heading": "Animate figures: steppers, replays, live figures and 3D",
     "retain": false,
     "reason": "SKILL.md's Animate part: which motion to add unasked. Its video half is in the decks-and-video section."
   },
