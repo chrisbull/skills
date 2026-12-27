@@ -60,7 +60,6 @@ OWN_CASES = [
     ('production-scheduling', 'improve job sequencing and line balancing for our plant'),
     ('project-flow-ops', 'triage the GitHub issues and link them to Linear'),
     ('recursive-decision-ledger', 'run recursive prompting with an append-only decision ledger'),
-    ('create-rule', 'create a rule for our coding standards'),
     ('baoyu-infographic', 'make an infographic of our quarterly numbers'),
     ('email-inbox-triage', 'triage my inbox and draft replies'),
     ('doc-maintenance', 'keep the docs current after this refactor'),
@@ -72,7 +71,7 @@ OWN_CASES = [
     ('improve-animations', 'audit the animations in this app and plan fixes'),
     ('remove-animations', 'remove unnecessary animations from this screen'),
     ('whats-next', 'what should I focus on next for the startup'),
-    ('minimalist-ui', 'design this screen in the minimalist style'),
+    ('minimalist-skill', 'design this screen in the minimalist style'),
     ('keep-warm', 'keep this session cache warm while I am away'),
 ]
 

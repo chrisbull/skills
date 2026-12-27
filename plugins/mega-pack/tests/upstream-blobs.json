@@ -324,7 +324,6 @@
   "skills/production-scheduling/SKILL.md": "3e0870b105f2e33b1e1546e71f39960d82887789",
   "skills/project-flow-ops/SKILL.md": "6ab2e62d15f882208e7e43c7ec4866f53273f62f",
   "skills/recursive-decision-ledger/SKILL.md": "ebdb53fa5f0b6d1cb5f037424019595788340078",
-  "skills/create-rule/SKILL.md": "3dbb21350a300eadf32be47d617380f059f767eb",
   "skills/baoyu-infographic/PORT_NOTES.md": "2a5dd091c7d3139ca62896f5dde3cb4afcf3e5d0",
   "skills/baoyu-infographic/SKILL.md": "bab7607aadf4080b73543be4cd17163f21e67f21",
   "skills/baoyu-infographic/references/analysis-framework.md": "702bf7becf8ffb1ca524cf6e02fad29f853338ab",
@@ -391,6 +390,6 @@
   "skills/improve-animations/PLAN-TEMPLATE.md": "53fb58d5f17b3a5505a0110942a883db65c87ec3",
   "skills/improve-animations/SKILL.md": "720a3e84b83ab874f135b5c3d6cc12ec5e3a6e52",
   "skills/remove-animations/SKILL.md": "001bfe3f9fba102603d5cdfb5b6be74cb61884a4",
-  "skills/minimalist-ui/SKILL.md": "e6902a6428723cfd98746eb08c5092bbd520ade3",
-  "skills/keep-warm/SKILL.md": "966daafd57cdfec2674025c537f77aec02cb4993"
+  "skills/keep-warm/SKILL.md": "966daafd57cdfec2674025c537f77aec02cb4993",
+  "skills/minimalist-skill/SKILL.md": "e6902a6428723cfd98746eb08c5092bbd520ade3"
 }

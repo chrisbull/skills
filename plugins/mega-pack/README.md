@@ -195,7 +195,7 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
-- [minimalist-ui](skills/minimalist-ui/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
+- [minimalist-skill](skills/minimalist-skill/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
 - [keep-warm](skills/keep-warm/SKILL.md) — Keep the session's prompt cache warm while the owner is away.
 - [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
@@ -205,7 +205,6 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [antislop-human](skills/antislop-human/SKILL.md) — Contrast, keyboard, focus and state checks for real people.
 - [improve-animations](skills/improve-animations/SKILL.md) — Audit motion code and plan prioritized animation fixes.
 - [remove-animations](skills/remove-animations/SKILL.md) — Remove motion an interface does not need.
-- [create-rule](skills/create-rule/SKILL.md) — Write persistent AI rules for Cursor and AGENTS.md.
 - [baoyu-infographic](skills/baoyu-infographic/SKILL.md) — Infographics in 21 layouts and 21 styles.
 - [email-inbox-triage](skills/email-inbox-triage/SKILL.md) — Prioritise email threads and draft replies safely.
 - [git-workflow](skills/git-workflow/SKILL.md) — Branching, commit conventions, merge vs rebase and clean history.

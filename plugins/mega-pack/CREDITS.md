@@ -172,19 +172,17 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `skills/project-flow-ops/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/project-flow-ops/SKILL.md | No |
 | `skills/recursive-decision-ledger/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/recursive-decision-ledger/SKILL.md | No |
 
-## Added in 0.17.0: Cursor and Hermes skills
+## Added in 0.17.0: Hermes skills
 
-`create-rule` has no upstream repository. It is pinned to `019ffef`, a copy in StarksJohn/CursorUserDir that is byte-identical to the installed Cursor skill, and no licence was found. The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills v1.56.1 (MIT); they keep the Hermes edits, so the pin is the Hermes commit.
+The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills v1.56.1 (MIT); they keep the Hermes edits, so the pin is the Hermes commit.
 
 | Repository | Commit | Licence |
 | --- | --- | --- |
-| [StarksJohn/CursorUserDir](https://github.com/StarksJohn/CursorUserDir) | `019ffef` | none found |
 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | `0a208b6` | [MIT](licenses/hermes-agent-MIT.txt) |
 | [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) | `5eea878` | [MIT](licenses/hermes-agent-MIT.txt) |
 
 | File | From | Upstream path | Changed |
 | --- | --- | --- | --- |
-| `skills/create-rule/SKILL.md` | StarksJohn/CursorUserDir@019ffef | skills-cursor/create-rule/SKILL.md | No |
 | `skills/baoyu-infographic/PORT_NOTES.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/PORT_NOTES.md | No |
 | `skills/baoyu-infographic/SKILL.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/SKILL.md | No |
 | `skills/baoyu-infographic/references/analysis-framework.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/analysis-framework.md | No |
@@ -272,5 +270,5 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 
 | File | From | Upstream path | Changed |
 | --- | --- | --- | --- |
-| `skills/minimalist-ui/SKILL.md` | chrisbull/skillshare-sync@5a49755 | minimalist-skill/SKILL.md | No |
+| `skills/minimalist-skill/SKILL.md` | chrisbull/skillshare-sync@5a49755 | minimalist-skill/SKILL.md | Yes: frontmatter name set to the folder name; licence none found |
 | `skills/keep-warm/SKILL.md` | brkomir/anja@e72b1c9 | .claude/skills/keep-warm/SKILL.md | No |

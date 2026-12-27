@@ -53,7 +53,7 @@ test('every copied or adapted file is credited', () => {
 
 test('changed files say so and unchanged files do not', () => {
   for (const [, file, changed] of read('CREDITS.md').matchAll(/^\| `([^`]+)` \|.*\| (Yes|No)\b[^|]*\|$/gm)) {
-    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0)\)/.test(read(file)), changed === 'Yes', file);
+    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0|none found)\)/.test(read(file)), changed === 'Yes', file);
   }
 });
 

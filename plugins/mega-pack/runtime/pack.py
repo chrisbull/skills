@@ -434,7 +434,6 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'production-scheduling': 'production scheduling|job sequencing|line balancing|changeover|bottleneck resolution|schedule (?:the |our )?production',
     'project-flow-ops': 'project flow ops?|github and linear|backlog control|triage (?:the |my |our )?(?:github )?(?:issues|pull requests)',
     'recursive-decision-ledger': 'recursive decision ledger|prime gauss|recursive prompting|decision ledger',
-    'create-rule': 'create (?:a |an |the )?(?:cursor )?rules?|cursor rules?|rule\\.md|agents\\.md rules?',
     'baoyu-infographic': 'infographics?',
     'email-inbox-triage': 'triage (?:my |the |an |this )?(?:email |e-mail )?inbox|inbox triage|draft (?:email )?replies|prioriti[sz]e (?:my |the )?(?:email|inbox|threads)',
     'doc-maintenance': 'doc maintenance|documentation maintenance|docs? drift|stale (?:docs?|documentation)|keep (?:the )?docs (?:current|up to date)',
@@ -446,7 +445,7 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?animations?|animation plan',
     'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
     'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
-    'minimalist-ui': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
+    'minimalist-skill': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
     'keep-warm': 'keep (?:this )?(?:session )?(?:prompt )?cache warm|keep[- ]warm|keep[- ]alive timer',
 }.items()}
 
