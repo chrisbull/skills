@@ -119,7 +119,7 @@ def policy(include_books=False):
     return disabled, ids
 
 
-CURSOR_RULE = ('(?<!css )(?<!mouse )(?<!pointer )cursor rules?|cursor project rules?|rules? (?:for|in) cursor|'
+CURSOR_RULE = ('(?<!mouse )(?<!pointer )cursor rules?|cursor project rules?|rules? (?:for|in) cursor|'
                'mdc (?:project )?rules?|cursorrules|^(?:mega pack )?create rule$')
 KEEP_WARM = ('keep (?:(?:this|my|the) )?(?:session(?: s)? )?(?:prompt )?cache warm|(?:session|cache) keep alive timer|'
              '^(?:mega pack )?keep warm(?: on| off| status)?$|keep warm (?:timer|status)')
@@ -489,7 +489,12 @@ def route(text, context=None):
             continue
         parts = re.split(r"\b(?:no|not|never|exclude|excluding|don['’]?t|do not|without|skip|avoid|ignore)\b", clause, maxsplit=1)
         if parts[0].strip():
-            phrases.append(normal(parts[0]))
+            # Preserve explicit editor paths before normalization erases punctuation. In a CSS
+            # clause, bare “cursor rules” concern the property, not a Cursor project rule.
+            phrase = normal(re.sub(r'\.cursor[/\\]rules\b', ' cursor project rules ', parts[0]))
+            if 'css' in phrase.split():
+                phrase = re.sub(r'\bcursor rules?\b', 'cursor property', phrase)
+            phrases.append(phrase)
         exclusions.extend(parts[1:])
     negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]

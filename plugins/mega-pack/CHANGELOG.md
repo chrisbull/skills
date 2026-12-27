@@ -4,7 +4,7 @@
 
 - Add `create-rule`, an original guide to writing and checking scoped `.cursor/rules/*.mdc` files. Cursor rule requests now return the skill and the agents guide. No installed or unlicensed skill text was used.
 - Make `keep-warm` user-invoked only. Replace the missing fleet scripts with a bundled, read-only Python planner and Claude Code's native session tools. `status` never repairs jobs. `on` requires a confirmed one-hour cache and consent for one potentially billable turn, not an ongoing timer; `off` checks the original receipt. Cache-warming requests route to automation without authorizing execution. No hooks, configuration changes, automatic startup, recovery or renewal.
-- Bind cancellation to the original ID and schedule. Proposals expire in 60 seconds; recheck before creation and verify the exact host fire time, including the year. Test swapped jobs, stale proposals and CSS cursor near misses with isolated fixtures and no live timers or model calls.
+- Save the original ID and schedule for cancellation as soon as the job is created. The 60-second deadline limits creation only; verify the exact host fire time, including the year, until that time arrives. Test swapped jobs, delayed verification, stale proposals and CSS cursor near misses with isolated fixtures and no live timers or model calls.
 
 ## 0.17.3 — Refresh delivery checks
 

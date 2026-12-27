@@ -121,6 +121,24 @@ test('an old proposal must not be usable after an approval delay or after its fi
   }
 });
 
+test('creation at +59s preserves a cancellation receipt and can verify after +60s until fire', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, snapshot(), { now: start });
+  const ready = plan(consent, { ...snapshot(), proposal }, { now: start + 59 });
+  assert.equal(ready.action, 'create');
+  const job = { id: receipt, ...ready.job };
+  const pending = { ...snapshot([job]), proposal };
+  const args = ['verify', receipt];
+  blocked(args, pending, { now: start + 60 }); // no host fire evidence yet
+  assert.equal(plan(['off', receipt], pending, { now: start + 60 }).action, 'delete');
+  const confirmed = { ...pending, next_fire_at: proposal.fire_at };
+  for (const now of [start + 60, proposal.fire_at - 1]) {
+    assert.equal(plan(args, confirmed, { now }).action, 'verified');
+    blocked(args, { ...confirmed, next_fire_at: proposal.fire_at + 60 }, { now });
+  }
+  blocked(args, confirmed, { now: proposal.fire_at });
+});
+
 test('verify requires the scheduled year and exact host fire time, not just the cron string', t => {
   const { plan, blocked } = fixture(t);
   const proposal = plan(consent, snapshot(), { now: start });
@@ -132,7 +150,7 @@ test('verify requires the scheduled year and exact host fire time, not just the 
   for (const next_fire_at of [undefined, null, '00:07', proposal.fire_at + 60, proposal.fire_at + 365 * 86400]) {
     blocked(args, { ...view, next_fire_at }, { now });
   }
-  blocked(args, view, { now: start + 60 });
+  blocked(args, view, { now: proposal.fire_at });
   blocked(args, { ...view, jobs: [] }, { now });
   blocked(['verify', 'ff112233'], view, { now });
 });

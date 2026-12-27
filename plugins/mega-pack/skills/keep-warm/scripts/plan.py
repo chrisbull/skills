@@ -46,7 +46,7 @@ def proposal(session, issued):
             'job': {'cron': cron, 'prompt': ping(session, cron), 'recurring': False, 'durable': False}}
 
 
-def original(snapshot, session, now, *, fresh):
+def original(snapshot, session, now):
     # Rebuild the entire proposal, including the year omitted from the cron expression.
     saved = snapshot.get('proposal')
     issued = saved.get('issued_at') if isinstance(saved, dict) else None
@@ -55,8 +55,6 @@ def original(snapshot, session, now, *, fresh):
     require(json.dumps(saved, sort_keys=True) == json.dumps(expected, sort_keys=True),
             'proposal does not match this session and schedule')
     require(now < expected['fire_at'], 'original fire time has passed')
-    if fresh:
-        require(now < expected['expires_at'], 'expired proposal; do not create or retry')
     return expected
 
 
@@ -96,12 +94,14 @@ def plan(args, snapshot):
     if args == ON and not active:
         if 'proposal' not in snapshot:
             return proposal(session, now)
-        return {**original(snapshot, session, now, fresh=True), 'action': 'create'}
+        saved = original(snapshot, session, now)
+        require(now < saved['expires_at'], 'expired proposal; do not create or retry')
+        return {**saved, 'action': 'create'}
     if not active:
         require(args[0] != 'verify', 'created job not found')
         return {'action': 'inactive'}
     if args[0] in ('verify', 'off'):
-        saved = original(snapshot, session, now, fresh=args[0] == 'verify')
+        saved = original(snapshot, session, now)
         require(args[1:] == [active['id']] and active['cron'] == saved['job']['cron'],
                 'original job ID and schedule required')
         if args[0] == 'verify' or 'next_fire_at' in snapshot:
