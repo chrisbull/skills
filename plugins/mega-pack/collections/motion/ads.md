@@ -1,0 +1,111 @@
+<!-- Changed from iart-ai/ad-video-skills@b4375b4 (MIT) -->
+# Ads and testimonials
+
+## Build one ad template and render every variant
+
+Use this for performance video ads: 15–30 second spots that stop the scroll and are tested in batches. Do not use it for sale or discount countdowns (use the sale spot section) or for review-led ads (use the testimonial section). Your goal is one template that a performance marketer can re-render across dozens of variants without the brand drifting.
+
+**Two rules make variants worth running**
+
+1. Isolate one variable per variant. Hold layout, motion, colours and timing constant, and swap only the field under test: the hook, the offer or the CTA. If two things change, the winner cannot be explained.
+2. Message-match the hook to the CTA. The promise made in the first three seconds must be the one the button pays off. A hook of "stop wasting 2 hours a day" ends on "Save 2 hours — try free", not "Shop now". Every row of your data table carries a matched hook and CTA pair.
+
+**Ad anatomy (15–30 s)**
+
+- Hook, 0–3 s: stop the scroll with the problem or a pattern interrupt.
+- Context, 3–8 s: make the viewer feel the problem.
+- Payoff, 8–18 s: show the product as the answer, with one clear benefit.
+- Proof, 18–25 s: one concrete number, demo or result.
+- CTA, final 3 s: one action, held for at least 2 s.
+
+Judgment forms in about 1.7 seconds, so land the hook's emotional trigger before the 2-second mark. Test the hook first; it moves cost per acquisition more than any other element.
+
+**Choose the hook type for the audience**
+
+- Problem-first ("I didn't realise how much X was costing me…"): the pain is felt but unnamed.
+- Pattern interrupt ("This is going to sound controversial, but…"): a crowded feed or a generic category.
+- Curiosity gap ("Nobody talks about the one thing that…"): an educated, sceptical audience.
+- Immediate benefit ("Cut your X in half in 7 days"): a clear, quantifiable outcome.
+- Direct callout ("If you do X every morning, stop."): a sharp audience segment.
+
+Keep a column of 5–10 hook strings. Render one ad per hook against the same body; that is the cleanest hook test.
+
+**Make every tested field a prop**
+
+Hardcode nothing a marketer might test. The composition reads a single variant object (hook, benefit, proof, CTA, background, accent) and never edits its own component. Make every animated value a pure function of the current frame number. Do not use CSS transitions, library timers, `Date.now()` or `Math.random()`: they desynchronise the renderer, so each frame must come out the same on every render.
+
+Build the matrix from a CSV, one row per variant and one MP4 per row. Validate each row against the template's schema before rendering, so a bad row fails loudly. Build tests one variable at a time:
+
+- Hook test: 5 hooks × 1 body = 5 ads.
+- CTA test: the winning hook × 3 CTAs = 3 ads.
+
+**Export every aspect from one master**
+
+Place the hook, product and CTA inside the 1:1 centre square so they survive every crop. Reframe to each aspect; do not letterbox.
+
+| Aspect | Placements | Resolution | Keep clear |
+|---|---|---|---|
+| 9:16 | Reels, Stories, TikTok In-Feed | 1080×1920 | top ~14%, bottom ~20–35% (captions, CTA, username), sides ~6% |
+| 4:5 | Meta Feed | 1080×1350 | centre 90%; CTA out of the bottom 10% |
+| 1:1 | Feed, broad reach | 1080×1080 | the centre square survives every crop |
+| 16:9 | YouTube, in-stream | 1920×1080 | centre 90% |
+
+Keep critical content out of the bottom third of 9:16, where platforms stack captions, the CTA button and the username.
+
+**Verify before you batch**
+
+1. Render stills with the real row's props, not the defaults: one near the hook (about frame 12, so the hook is readable in under 2 s), one mid-ad for the benefit or proof, and one on the CTA hold.
+2. Inspect each still for fidelity: hook, offer, proof and CTA text exact; background and accent colours right. Then inspect for artifacts: text overflow, off-canvas elements, CTA inside the 9:16 bottom third, a missing font, or a row bound to the wrong field.
+3. Render one representative variant in 9:16, 4:5 and 1:1 as stills. A layout bug repeats across every row and aspect, so fix it once here.
+4. Only then batch-render every row × aspect and encode the MP4s. Check that each MP4 plays.
+
+**Done means**
+
+- One variable differs per variant; layout, motion and timing are identical within a test.
+- The hook lands its trigger before 2 s, and hook and CTA are matched in every row.
+- Every animated value is a function of the frame number. Nothing testable is hardcoded.
+- One template renders the whole CSV, and the brand is locked by one theme object.
+- Each variant exists as 9:16, 4:5 and 1:1 (and 16:9 if needed), with key content in the centre square.
+- The MP4s play, and the README demo GIF (optional) matches the shipped row.
+
+## Animate a customer quote as social proof
+
+Use this for a customer review turned into a 6–12 second vertical or feed clip, a pull-quote graphic with an author, an animated star rating, or a batch of reviews rendered one video each. Do not use it for sale promos or generic ad creative.
+
+**Trust comes before motion.** Restraint reads as credibility; over-animation reads as an ad people skip.
+
+1. Reveal in reading order. The eye must finish a line before the next one arrives. Stagger lines or clauses; never reorder them for visual flair.
+2. Quote the words exactly. Do not paraphrase, trim mid-sentence or invent a rating. Any emphasised phrase must be the customer's own phrase.
+3. The author is the proof. Name, role and company are required; add an avatar only if it is real.
+
+**Build the card in this order**
+
+| Element | Job | Timing |
+|---|---|---|
+| Quote-mark motif | Signals "this is a quote" before the words read | frame 0, first to animate |
+| Quote body | The testimonial, revealed line by line | staggered about 6–10 frames apart |
+| Emphasis span | The one phrase that sells | lands after its line has settled |
+| Star rating | The score, filled to the real value | fills left to right after the quote |
+| Author block | Name, role, company, avatar | signs off last, slides up and holds still |
+
+The viewer reads the quote, believes it, sees the score, then learns who said it. Reveal in that same order.
+
+**Reveal lines consistently.** Split the quote into lines or clauses and give each the same easing and the same rise (about 14 px). Use a spring with no overshoot (high damping). Start the first line about 8 frames in and stagger by about 6 frames. Consistent speed reads as confidence; varied speed reads as effect.
+
+**Emphasise at most one span.** Pick the single phrase that carries the testimonial ("saved us 10 hours a week"). Let it arrive after its line has settled, using a highlight sweep, a weight shift or a colour pop. Two highlights cancel out as no highlight.
+
+**Star rating shows the real score.** Render the full row of stars twice: a faint track, then a filled layer clipped to `rating ÷ max` of the width. This handles 4.5 as cleanly as 5.0 without a half-star sprite. Fill left to right after the quote has been read. Never animate the stars before the words, because the score must feel earned. Always set an accessible label carrying the real value, for example "4.5 out of 5 stars".
+
+**The author block signs off last.** Name is the loudest line; role and company are secondary. Use a real avatar or none at all: a generic placeholder face destroys trust. Once the block arrives, let it stop moving, because stillness is what makes attribution read as fact.
+
+**Batch the reviews.** Make every field a prop (quote, emphasis phrase, rating, name, role, company, avatar). Keep colours, fonts, quote mark and layout in one theme object. Render one video per review from the folder, so 50 testimonials stay brand-locked and only the words and score change.
+
+**Verify**
+
+1. Render stills with a real review's props, not the defaults, across the reveal order: quote (about frame 30), stars (about frame 48, filled to the real score such as 4.5) and author (about frame 215, signed off and still).
+2. Check fidelity: the quote is verbatim with exactly one emphasised span; the star fill matches the rating; name, role and company are exact.
+3. Check artifacts: text overflow, orphan words on the last line, off-canvas elements, the author block inside the 9:16 bottom third, a missing font, or a broken avatar.
+4. Render one review in 9:16, 1:1 and 16:9 as stills before batching the list, because an overflowing quote repeats across every review.
+5. Batch-render the list, check that the MP4s play, and confirm the `aria-label` carries the real rating.
+
+**Done means** the reveal runs in reading order with one consistent motion; the quote is verbatim with one emphasis; the stars fill to the real score after the quote; the author block signs off last and holds still; every animated value comes from the frame number; and every field is a prop, so one template renders every review.

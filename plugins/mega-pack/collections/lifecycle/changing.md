@@ -16,7 +16,7 @@ Choose advisory or compulsory deprecation by risk and maintenance cost. Default 
 6. **Switch off before deleting.** When measured use is zero for the agreed period, disable it in a way that can be undone in minutes, then wait for the rarest use to come round. A short, announced outage before that can surface users nobody knew about; it needs the owner's approval.
 7. **Delete all of it.** Code, tests, settings, jobs, dashboards, alerts, access keys, documents and finally the notice. Keep or export data by its retention rule. Search once more for the old name.
 
-**Stored data uses expand and contract.** Add the new column or table first, additively. Backfill in batches. Switch reads and writes. Drop the old structure only in a later, separate deploy. Require a tested down path for every migration, and build indexes without locking the table. For the mechanics, use `ecc:database-migrations`.
+**Stored data uses expand and contract.** Add the new column or table first, additively. Backfill in batches. Switch reads and writes. Drop the old structure only in a later, separate deploy. Require a tested down path for every migration, and build indexes without locking the table. For the mechanics, use the `megapack-data` guide for adding, copying, switching and dropping columns.
 
 **Verification before completion:** every consumer moved and checked, no references left, the switch-off was reversible, the rarest use has come round, and the deletion checklist is complete.
 

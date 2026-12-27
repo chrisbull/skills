@@ -1,0 +1,37 @@
+<!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
+# Finished product details
+
+## Finished product details
+
+### How the list is used
+
+- The `100x-cook` skill turns one sentence into a product, and this list is how it knows what "finished" means. A prototype works when you show it. A product works when a stranger uses it and nobody is there to help.
+- Go through it once in Stage 0, while you write the prompt. Every line that fits becomes an ask in `.100x/project.md`, with how to check it. A line that does not fit gets one line under Assumptions with the reason ("no accounts: everything stays on this device"). Skip none silently.
+- Then stop: what is not on this list and not in the brief is a next ask, not a feature.
+
+### The job, the first minute and failure
+
+- The second visit is as good as the first: what they were doing is easy to find.
+- It says what it is and what to do first, with no tour.
+- No dead ends: every button does something, every link goes somewhere, no "coming soon".
+- Doing something twice, going back, two tabs open: no doubles and no broken state.
+
+### People and their data
+
+- Nobody can read or change what belongs to someone else. Test it with two accounts, by address and by request, not by looking at the screen.
+- It says what it keeps, in one short page when it keeps anything about people.
+
+### Where it runs
+
+- The phones and screens the brief means, or a phone and a laptop when it names none.
+- With a keyboard only, with text made larger, and with colours a person can read.
+- Quick enough that nobody wonders whether it is working.
+
+### Ready to hand over
+
+- Tests cover the one job from start to end, so the owner can change it later without fear.
+
+### Paid services and keys
+
+- Never sign up, buy or use a key that is not this project's own. Build the real connection, run it in the service's test mode when the project has a test key, and otherwise against a stand-in that says it is one.
+- The final message puts it first: "Payments need your Stripe key, three steps in the README".

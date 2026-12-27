@@ -1,0 +1,184 @@
+{
+  "ad-creative-video": {
+    "domain": "media",
+    "file": "ads.md",
+    "heading": "Build one ad template and render every variant",
+    "retain": false,
+    "reason": "Condensed the ad-creative skill: one template, data-driven variants, one-variable tests and multi-aspect export. Skipped sale and review-led ads, which the other sections cover."
+  },
+  "testimonial-video": {
+    "domain": "media",
+    "file": "ads.md",
+    "heading": "Animate a customer quote as social proof",
+    "retain": false,
+    "reason": "Condensed the testimonial skill: a quote card that reveals in reading order, one emphasis, a fractional star rating and an author block, batched per review."
+  },
+  "launch-video": {
+    "domain": "media",
+    "file": "product.md",
+    "heading": "Cut a launch film from a product drop",
+    "retain": false,
+    "reason": "Condensed the launch-video skill: sound-led beat arc, reveal on the drop frame, one-stage direction and a checked export."
+  },
+  "repo-launch-video": {
+    "domain": "media",
+    "file": "product.md",
+    "heading": "Cut a launch film from a repository",
+    "retain": false,
+    "reason": "Condensed the repo-launch-video skill: facts file first, one spine, one stage, a fact pass and a what's-new option."
+  },
+  "promo-video": {
+    "domain": "media",
+    "file": "product.md",
+    "heading": "Build a sale spot from one offer",
+    "retain": false,
+    "reason": "Condensed the promo skill: a was-to-now price drop with computed percentages, a promo code, honest urgency and validated offer rows."
+  },
+  "product-demo-video": {
+    "domain": "media",
+    "file": "product.md",
+    "heading": "Demo a product from screenshots",
+    "retain": false,
+    "reason": "Condensed the product-demo skill: framed screenshots, an eased synthetic cursor, zoom and captions, with a verify loop at settle, click and zoom frames."
+  },
+  "explainer-video": {
+    "domain": "media",
+    "file": "explainers.md",
+    "heading": "Make a narrated explainer video",
+    "retain": false,
+    "reason": "Condensed the explainer-video skill: story and script first, narration-owned timing, one stage, captions and frame-driven builds."
+  },
+  "presentation-video": {
+    "domain": "media",
+    "file": "explainers.md",
+    "heading": "Make a narrated deck video",
+    "retain": false,
+    "reason": "Condensed the presentation-video skill: one throughline, pitch acts in order, narration-timed slides, dividers and legible type."
+  },
+  "whiteboard-animation": {
+    "domain": "media",
+    "file": "explainers.md",
+    "heading": "Animate a sketch or diagram in one HTML file",
+    "retain": false,
+    "reason": "Merged with diagram-animation: stroke draw-on with a hand on the tip for sketches, and node-edge-label reveals for diagrams, both as one HTML file with a seek harness."
+  },
+  "diagram-animation": {
+    "domain": "media",
+    "file": "explainers.md",
+    "heading": "Animate a sketch or diagram in one HTML file",
+    "retain": false,
+    "reason": "Merged with whiteboard-animation: progressive node, edge and label reveal and flowing connectors. Its chart rules sit in the data section."
+  },
+  "isometric-animation": {
+    "domain": "media",
+    "file": "explainers.md",
+    "heading": "Build an isometric scene that assembles bottom-up",
+    "retain": false,
+    "reason": "Condensed the isometric skill: projection rules, per-face shading, layer and exploded builds, and a projection check at fixed frames."
+  },
+  "chart-animation": {
+    "domain": "media",
+    "file": "data.md",
+    "heading": "Animate numbers as a chart or an infographic",
+    "retain": false,
+    "reason": "Merged with animated-infographic: frame-driven charts, bar races, counters and infographic reveal order in one data-visual section."
+  },
+  "animated-infographic": {
+    "domain": "media",
+    "file": "data.md",
+    "heading": "Animate numbers as a chart or an infographic",
+    "retain": false,
+    "reason": "Merged with chart-animation: design the still first, reveal by hierarchy, cascade on a stagger, count stats up, and verify the final hold."
+  },
+  "photo-slideshow": {
+    "domain": "media",
+    "file": "data.md",
+    "heading": "Turn a folder of photos or a data row into one recap",
+    "retain": false,
+    "reason": "Merged with wrapped-video: seeded Ken Burns motion, beat-synced pacing and blurred-pad layouts for photo folders, and a manifest-driven template."
+  },
+  "wrapped-video": {
+    "domain": "media",
+    "file": "data.md",
+    "heading": "Turn a folder of photos or a data row into one recap",
+    "retain": false,
+    "reason": "Merged with photo-slideshow: a one-row-per-video recap with a crescendo scene grammar, a validated schema and a 9:16 safe area."
+  },
+  "caption-animation": {
+    "domain": "media",
+    "file": "captions.md",
+    "heading": "Caption or wave a voiceover clip for a muted feed",
+    "retain": false,
+    "reason": "Merged with audiogram: word-timed captions with an active-word highlight, and the audiogram wave and layout, both driven from the frame and a shared audio clock."
+  },
+  "audiogram": {
+    "domain": "media",
+    "file": "captions.md",
+    "heading": "Caption or wave a voiceover clip for a muted feed",
+    "retain": false,
+    "reason": "Merged with caption-animation: frame-driven waveform bars from pre-decoded samples, five fixed layers, and captions synced to the same clock."
+  },
+  "lower-thirds": {
+    "domain": "media",
+    "file": "captions.md",
+    "heading": "Caption or wave a voiceover clip for a muted feed",
+    "retain": false,
+    "reason": "Skipped: deprecated copy of lower-thirds, which points to the maintained lower-thirds guidance in MegaPack's craft collection. This section does not cover name bands."
+  },
+  "text-message-animation": {
+    "domain": "media",
+    "file": "captions.md",
+    "heading": "Build a fake text-message story",
+    "retain": false,
+    "reason": "Condensed the text-message skill: one message at a time from a script array, app-accurate bubbles and receipts, auto-scroll and per-message sound."
+  },
+  "youtube-intro-outro": {
+    "domain": "media",
+    "file": "captions.md",
+    "heading": "Frame a YouTube intro and outro",
+    "retain": false,
+    "reason": "Condensed the youtube-intro-outro skill: a logo sting that lands on its impact frame, and an outro that leaves YouTube's end-screen zones quiet, with one brand object."
+  },
+  "short-form-video": {
+    "domain": "media",
+    "file": "short.md",
+    "heading": "Edit a short-form video for retention",
+    "retain": false,
+    "reason": "Condensed the short-form skill: the retention contract, hook grammar, interrupts every two to four seconds, loops and the 9:16 safe zone. Captions are placed by the captions section."
+  },
+  "countdown-video": {
+    "domain": "media",
+    "file": "short.md",
+    "heading": "Animate a countdown that lands on zero",
+    "retain": false,
+    "reason": "Condensed the countdown skill: a timer derived from the frame or a monotonic clock, with exact digit formats, digit roll and a seamless loop background."
+  },
+  "talking-head": {
+    "domain": "media",
+    "file": "talking.md",
+    "heading": "Make a presenter film from a script and photos",
+    "retain": false,
+    "reason": "Condensed the talking-head skill into a runnable pipeline: install, optional extraction and voice clone, plan, dry run, paid generate, recovery and render, with tool needs and fixes for each step."
+  },
+  "talking-head-b-roll": {
+    "domain": "media",
+    "file": "talking.md",
+    "heading": "Add b-roll graphics over a talking-head recording",
+    "retain": false,
+    "reason": "Condensed the b-roll skill: treatments A, B and C, timed reveals, pre-render checks and ProRes delivery; the recording is never cut or scaled."
+  },
+  "map-animation": {
+    "domain": "media",
+    "file": "maps.md",
+    "heading": "Animate a map with pins, routes and highlights",
+    "retain": false,
+    "reason": "Condensed the map-animation skill: the 12 fps graphic stutter, vector projection with pins, routes, highlights and labels, the imagery path, and one beats array."
+  },
+  "manim": {
+    "domain": "media",
+    "file": "manim.md",
+    "heading": "Explain a formula or graph with Manim",
+    "retain": false,
+    "reason": "Condensed the manim skill: scene and mobject basics, timing, typeset maths, graphs with updaters, 3D, frame-based verification and gotchas."
+  }
+}

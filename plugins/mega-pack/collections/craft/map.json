@@ -1,0 +1,142 @@
+{
+  "animation-principles": {
+    "domain": "media",
+    "file": "timing.md",
+    "heading": "Time and ease a move",
+    "retain": false,
+    "reason": "Merges the principles, easing curves, duration bands, springs, beat rhythm and twelve-principles notes; the After Effects expression and Graph Editor recipes moved to after-effects-rigging."
+  },
+  "after-effects": {
+    "domain": "media",
+    "file": "after-effects.md",
+    "heading": "Export an After Effects piece with the right codec and alpha",
+    "retain": false,
+    "reason": "Keeps the export matrix, alpha and Lottie steps; its performance, project and rigging content sit in the three sections keyed after-effects-performance, after-effects-project and after-effects-rigging."
+  },
+  "after-effects-rigging": {
+    "domain": "media",
+    "file": "after-effects-rigging.md",
+    "heading": "Rig and ease keyframes in After Effects",
+    "retain": false,
+    "reason": "Expressions, loops, wiggle, rigging controls, Graph Editor shaping and MOGRT from the after-effects expression references and animation-principles' Graph Editor notes."
+  },
+  "after-effects-performance": {
+    "domain": "media",
+    "file": "after-effects-performance.md",
+    "heading": "Fix slow previews, slow renders and crashes in After Effects",
+    "retain": false,
+    "reason": "Performance triage in three flows (previews, renders, crashes) and the resource rules behind them."
+  },
+  "after-effects-project": {
+    "domain": "media",
+    "file": "after-effects-project.md",
+    "heading": "Organize, relink, hand off and script an After Effects project",
+    "retain": false,
+    "reason": "Folder and naming scheme, labels, pre-comp discipline, relinking, Collect Files and ExtendScript batch pattern."
+  },
+  "beat-sync-editing": {
+    "domain": "media",
+    "file": "beats.md",
+    "heading": "Cut and build an arc to the beat",
+    "retain": false,
+    "reason": "Merges BPM-to-frame math, cut and transition choice, speed ramps, arc templates and the portable frame-based edit plan."
+  },
+  "color-motion": {
+    "domain": "design",
+    "file": "color.md",
+    "heading": "Build, animate and grade a palette, then keep the render true",
+    "retain": false,
+    "reason": "Merges SKILL.md with the palette and interpolation and colour-management references; drops standalone HTML packaging, helper-script paths and trigger text; keeps the freeze check as a frame rule."
+  },
+  "motion-background": {
+    "domain": "design",
+    "file": "background.md",
+    "heading": "Put a slow, seamless motion layer behind readable text",
+    "retain": false,
+    "reason": "Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
+  },
+  "motion-art-direction": {
+    "domain": "media",
+    "file": "direction.md",
+    "heading": "Set one motion language before anything moves",
+    "retain": false,
+    "reason": "Condenses SKILL.md and direction-playbook.md: tone cells, personalities, motion-language specs, hierarchy, restraint, pacing, brand words and checks; kept apart from shot-composition."
+  },
+  "shot-composition": {
+    "domain": "media",
+    "file": "shot.md",
+    "heading": "Stage one focal point and one camera move per beat",
+    "retain": false,
+    "reason": "Condenses SKILL.md and camera-and-grids.md: grid math, focal hierarchy, depth layers, camera recipes, entries and exits, safe areas."
+  },
+  "logo-animation": {
+    "domain": "design",
+    "file": "logo.md",
+    "heading": "Animate a logo with one technique and a clean settle",
+    "retain": false,
+    "reason": "Condenses SKILL.md and logo-patterns.md: technique choice, timing, clearspace and no-distortion rules, recipes, sound settle, reduced motion and the frozen-frame verify loop."
+  },
+  "lower-thirds": {
+    "domain": "media",
+    "file": "lower-third.md",
+    "heading": "Build a lower third that survives the edit",
+    "retain": false,
+    "reason": "Merges SKILL.md with references/delivery.md (editor, OBS and Safari outputs); drops install steps, plugin paths and trigger text; render.mjs, template, examples and showcase skipped."
+  },
+  "kinetic-typography": {
+    "domain": "media",
+    "file": "kinetic.md",
+    "heading": "Animate a text reveal that keeps the words intact",
+    "retain": false,
+    "reason": "Merges SKILL.md with references/reveal-recipes.md; drops version, trigger text and the quick-reference table; scripts and READMEs skipped."
+  },
+  "generative-illustration": {
+    "domain": "design",
+    "file": "illustration.md",
+    "heading": "Animate generated illustration as separate, meaningful parts",
+    "retain": false,
+    "reason": "Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
+  },
+  "javascript-animation": {
+    "domain": "frontend",
+    "file": "code.md",
+    "heading": "Draw every frame on a canvas, with no assets",
+    "retain": false,
+    "reason": "Keeps the canvas film workflow: plan, storyboard and drawing rules; characters, techniques and review are separate sections."
+  },
+  "javascript-animation-characters": {
+    "domain": "frontend",
+    "file": "canvas-characters.md",
+    "heading": "Design characters and forms that hold across scenes",
+    "retain": false,
+    "reason": "Characters, rounded forms and hair and head rules from the javascript-animation character and forms references; photo handling kept as a character rule."
+  },
+  "javascript-animation-techniques": {
+    "domain": "frontend",
+    "file": "canvas-techniques.md",
+    "heading": "Choose a drawing technique and set its parameters",
+    "retain": false,
+    "reason": "Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
+  },
+  "javascript-animation-review": {
+    "domain": "frontend",
+    "file": "canvas-review.md",
+    "heading": "Self-check and deliver a canvas film",
+    "retain": false,
+    "reason": "Asset audit, layout and sync checks, contact-sheet review, director view and delivery from the javascript-animation QC reference and SKILL text."
+  },
+  "remotion-video": {
+    "domain": "media",
+    "file": "remotion.md",
+    "heading": "Build a React composition and render it to video",
+    "retain": false,
+    "reason": "Frame-driven Remotion compositions, props and zod, beat props, batch and still checks; skips worked prompt examples and the quick-reference table."
+  },
+  "soundtrack": {
+    "domain": "media",
+    "file": "soundtrack.md",
+    "heading": "Score the picture so every cut lands on the beat",
+    "retain": false,
+    "reason": "Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; skips sync-check code and ready-made score templates."
+  }
+}

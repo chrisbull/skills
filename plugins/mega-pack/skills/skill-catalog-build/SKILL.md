@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Build the skill catalog
 
-skill-suggest suggests skills from a catalog of rich descriptions in `~/.config/skill-catalog/catalog/*.toml` (or `$SKILL_CATALOG_DIR`), one file per source: `skillshare.toml`, `ecc.toml`, `omc.toml`, `plugins.toml` and optionally `builtin.toml`. The generator reads the installed skills and writes those files.
+skill-suggest suggests skills from a catalog of rich descriptions in `~/.config/skill-catalog/catalog/*.toml` (or `$SKILL_CATALOG_DIR`), one file per source: `skillshare.toml`, `omc.toml`, `plugins.toml` and optionally `builtin.toml`. The generator reads the installed skills and writes those files.
 
 The scripts are in `${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/`. If that variable is empty, use the `skill-suggest/scripts/` folder two levels above this `SKILL.md`.
 
@@ -20,7 +20,7 @@ New skills, and skills whose file changed, get their descriptions drafted by Hai
 
 Flags:
 
-- `--only <source>`: regenerate one source: `skillshare`, `ecc`, `omc`, `plugins` or `plugin:<name>`.
+- `--only <source>`: regenerate one source: `skillshare`, `omc`, `plugins` or `plugin:<name>`.
 - `--force`: redraft every unlocked entry, even when its skill file hasn't changed (`source_hash` matches).
 - `--dry-run`: print the work list and counts, and write nothing.
 - `--limit N`: draft at most N skills this run, to try it out on a few first.

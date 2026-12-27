@@ -1,0 +1,30 @@
+<!-- Changed from iart-ai/javascript-animation-skills@096fc18 (MIT) -->
+# Drawing techniques for a canvas film
+
+## Choose a drawing technique and set its parameters
+
+Choose one technique per film, or per scene where the look changes, and set its parameters before you draw. Say which technique you used in the delivery note.
+
+### Use the motion blocks
+
+- `drawOn(pts, p)` draws a stroke in, where `p` runs from 0 to 1.
+- `label(text, x, y, {p})` types on as paper tape that grows with its text.
+- `drawLayer(fn, filter, clip)` composites a CSS filter, for example a before-and-after.
+- `ease`, `back` and `prog(t, a, b)` shape the timing of each block.
+
+### Treat techniques as ingredients
+
+Ink and illustration have run in full films; flat plus blueprint has run in one; the rest have run only as stills. Use a technique in a full film only when it is on that list, and say which you used.
+
+- **Ink:** `amp` 1 to 2.5 px; two passes for pen, one for marker; hatch gaps 6 to 12 px at alpha 0.2 to 0.4.
+- **Illustration:** `amp` about 1; a darker rim toward the bottom right; outline in a darker tint of the fill, never flat black.
+- **Spot colour:** one layer per ink, slightly out of register, grained, then multiplied.
+- **Engraving:** one spiral whose line width follows brightness, capped at `R / turns × .95`.
+- **Words as shape:** a repeated phrase fills a region or follows a path.
+- **Marker:** overlapping strokes in slightly different tints, at alpha about .82.
+- **Flat plus blueprint:** a flat shadow with no outline; a dashed construction line fades as the shape arrives.
+- **Depth without 3D:** `d = (k/N + t·speed) % 1`; `y = HZ + (H − HZ)·d²`; scale `lerp(.08, 1.6, d²)`.
+
+### Done when
+
+Each film names its technique, its parameters match the list above, and each motion block is driven by a value from the frame's time, not by state.

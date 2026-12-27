@@ -1,5 +1,40 @@
 # MegaPack changelog
 
+## 0.14.0 — Remove ECC
+
+- Remove ECC from MegaPack. The `stacks` collection (its runtime book, release key, three plain-language aliases, tests and benchmark scores) is deleted. So are the seven ECC agents, four ECC commands, four ECC guard hooks, the `MEGAPACK_GUARDS` switch and its documentation, the ECC licence, the ECC source in the skill catalog generator, and every ECC row in [credits](CREDITS.md).
+- Replace the `ecc:database-migrations` pointers in `lifecycle` and `delivery` with the `megapack-data` guide, which has the migration method.
+- Why: ECC stays installed as its own plugin, so MegaPack's copies only duplicated it. Their behaviour was never compared with the originals in a live session, and each copy had to be kept in step with its source.
+- Manifest: the plugin now lists 2 commands (`feature-dev`, `revise-claude-md`) and 3 agents (`code-explorer`, `code-architect`, `code-reviewer`). `hooks/hooks.json` has no `PreToolUse` entry.
+- Earlier entries that name ECC stay as the history of what was copied and why.
+
+## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
+
+- Add five collections to the bundled workflows: `motion` (26 IDs, short-form and explainer video), `craft` (20, After Effects, Remotion, canvas animation and sound), `webmotion` (17, web motion, WebGL and brand motion), `hundredx` (77, the 100x build loop and its reference sections) and `visual` (33, visual-explainer pages, plans, diagrams and slide decks). They are `motion:`, `craft:`, `webmotion:`, `hundredx:` and `visual:` IDs.
+- Each collection has a map, a regression scenario file and section files condensed from MIT-licensed repositories pinned to one commit each. Their sources, licence texts in `licenses/` and blob IDs are in `CREDITS.md` and `tests/upstream-blobs.json`.
+- The five collections have no model trials yet, so the score record has no entries for them. The lookup warns `stale_trials` for each, and the release test allows that warning for these five only. `motion`, `craft`, `hundredx` and `visual` have no unverified mark in their maps; `webmotion` sections are marked unverified. `disabled_collections` accepts all five names.
+- Add routing checks for one or more realistic requests per family. Each must route to its domain and return its section first.
+- Visual-explainer keys with a path or colon (`references/kit.md`, `visual-explainer:deliver`) are renamed to dotted keys (`references.kit.md`, `visual-explainer.deliver`), because a playbook ID allows only lowercase letters, digits, dots, dashes and underscores.
+
+## 0.12.1 — Audit fixes
+
+- Fix the `pixel-audit` name in the `direction.md` guide. It now says `mega-pack:pixel-audit` (the old `_chrisbull__skills__…` and `chrisbull-skills:` names no longer exist).
+- Fix the dead hook-plugin link in `OPERATIONS.md`. The session hints and guards are hooks in this plugin, switched by `MEGAPACK_HOOKS` and `MEGAPACK_GUARDS`.
+- Remove the `skills/routers/` skip from the skill-suggest inventory; that folder no longer exists.
+- Credit `addyosmani/agent-skills` in `CREDITS.md` for the lifecycle sections, pinned to `57d90c8`.
+- Mark the scope doc as a historical design record.
+
+## 0.12.0 — Router finds your own skills
+
+- The router now returns your own skills in `own_skills` in its output, not only the domain guides. Eleven skills are covered: pixel-audit, prompt-rewriter, one-at-a-time-questions, continuous-learning, agent-harness-tuner, crawl4ai-setup, darkmatter-ui, skill-finder, claude-md-improver, frontend-design, and the two skill-catalog skills.
+- Add `test_routing_coverage.py` cases for each own skill, so a missed own skill fails the build.
+
+## 0.11.1 — Router finds realistic requests
+
+- Widen the router's keyword lists so realistic requests reach their domain. Before this, 32 of 52 sample requests were routed correctly; now 52 of 52, and the existing holdout set still matches 32 of 32.
+- A request that starts with "define" is only treated as a definition question when it asks what a term means. "Define MVP scope" now routes to product.
+- Add `plugins/mega-pack/runtime/test_routing_coverage.py`, which fails when a listed request stops reaching its domain.
+
 ## 0.11.0 — Skill suggestions and session hints move in
 
 - Move the separate `skill-suggest` plugin into MegaPack. Its two skills are now `skill-catalog-build` and `skill-catalog-tune`, invoked as `/mega-pack:skill-catalog-build` and `/mega-pack:skill-catalog-tune`. Its scripts moved to `skill-suggest/scripts/` and its prompt hook is registered in `hooks/hooks.json`. The hook is still on by default and behaves the same: one clear match suggests a skill, several close matches ask you to choose, and no match stays silent.

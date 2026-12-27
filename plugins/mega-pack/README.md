@@ -1,6 +1,6 @@
 # MegaPack
 
-**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints and the guards are off until you set their switches.
+**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints are off until you set their switch.
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
@@ -11,7 +11,7 @@
 /plugin install mega-pack@chrisbull
 ```
 
-This gives you the 24 guides plus the commands, agents, skills, hooks, guards and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, hooks, guards or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
+This gives you the 24 guides plus the commands, agents, skills, hooks and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, hooks or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
 
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
@@ -31,9 +31,13 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [Superpowers](collections/methods/map.json) | Design decisions, tests, isolated work, debugging and review | `superpowers:systematic-debugging` |
 | [gstack](collections/delivery/map.json) | Product review, QA, release gates and recovery | `gstack:qa-only` |
 | [Taste](collections/studio/map.json) | Identity, visual direction, composition and interface writing | `taste:brand-mark` |
-| [ECC](collections/stacks/map.json) | Framework, data, testing and operations practices | `ecc:python-patterns` |
 | [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching (unverified) | `mattpocock:triage` |
 | [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions. Unverified | `addyosmani:observability-and-instrumentation` |
+| [motion](collections/motion/map.json) | Short-form, explainer, ad, talking-head and map video; condensed from iart-ai (MIT). No model trials yet | `motion:explainer-video` |
+| [craft](collections/craft/map.json) | After Effects, Remotion, canvas animation, beat sync and sound for motion work; condensed from iart-ai (MIT). No model trials yet | `craft:after-effects` |
+| [webmotion](collections/webmotion/map.json) | Web, WebGL, SVG and Lottie motion, plus motion brand, pricing and brief work; condensed from iart-ai (MIT). Unverified | `webmotion:gsap-web` |
+| [hundredx](collections/hundredx/map.json) | The 100x build loop: start, judge, grind, overnight runs and their reference sections; condensed from 100x-engineer-skill (MIT). No model trials yet | `hundredx:100x-judge` |
+| [visual](collections/visual/map.json) | Visual-explainer pages, figures, state machines, plans, reviews and slide decks; condensed from visual-explainer (MIT). No model trials yet | `visual:visual-explainer` |
 
 From this physical folder in a trusted checkout:
 
@@ -43,19 +47,15 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The six collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The eleven collections have separate maps and regression scenarios. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Commands
 
-Only in the plugin. You type the first five; Claude can also start `revise-claude-md` itself.
+Only in the plugin. You type `feature-dev`; Claude can also start `revise-claude-md` itself.
 
 | Command | What it does |
 | --- | --- |
 | [`/mega-pack:feature-dev`](commands/feature-dev.md) | Explore, ask, design, build after your approval, then review one feature. It is the only controller while it runs. |
-| [`/mega-pack:review-pr`](commands/review-pr.md) | Review a pull request with six agents, or the local diff without `gh`. Reports only. |
-| [`/mega-pack:build-fix`](commands/build-fix.md) | Fix build and type errors one at a time. |
-| [`/mega-pack:refactor-clean`](commands/refactor-clean.md) | Remove dead code, testing after each deletion. Undo keeps your uncommitted work. |
-| [`/mega-pack:test-coverage`](commands/test-coverage.md) | Find coverage gaps and write the missing tests. |
 | [`/mega-pack:revise-claude-md`](commands/revise-claude-md.md) | Add this session's lessons to `CLAUDE.md`, after you approve them. |
 
 ## Agents
@@ -67,25 +67,6 @@ Only in the plugin. Names start with `mega-pack:`. `code-explorer`, `code-archit
 | [`code-explorer`](agents/code-explorer.md) | Traces a feature from entry point to storage | Read-only, Sonnet |
 | [`code-architect`](agents/code-architect.md) | Returns one implementation blueprint | Read-only, Sonnet |
 | [`code-reviewer`](agents/code-reviewer.md) | Reports bugs and rule breaks at 80+ confidence | Read-only, Sonnet |
-| [`comment-analyzer`](agents/comment-analyzer.md) | Finds wrong or stale comments | Read-only, Haiku |
-| [`pr-test-analyzer`](agents/pr-test-analyzer.md) | Checks that tests cover the changed behaviour | Read and Bash, Sonnet |
-| [`silent-failure-hunter`](agents/silent-failure-hunter.md) | Finds swallowed errors and bad fallbacks | Read and Bash, Sonnet |
-| [`type-design-analyzer`](agents/type-design-analyzer.md) | Rates types on invariants and encapsulation | Read-only, Sonnet |
-| [`code-simplifier`](agents/code-simplifier.md) | Simplifies recent code, same behaviour | Can edit, Sonnet |
-| [`planner`](agents/planner.md) | Writes a phased plan with risks | Read-only, Opus |
-| [`a11y-architect`](agents/a11y-architect.md) | Designs and audits for WCAG 2.2 | Can edit, Sonnet |
-
-## Guards
-
-Only in the plugin, and **off by default**. They need Node 18+.
-
-| `MEGAPACK_GUARDS` | What it blocks |
-| --- | --- |
-| `git` | `git commit`, `push`, `merge`, `rebase`, `cherry-pick` or `am` that skips Git hooks: `--no-verify`, `commit -n`, or a `core.hooksPath` changed in the same command. Harmless text that contains such a command can be blocked too |
-| `config` | Edits to an existing config or ignore file on [this list](OPERATIONS.md#protected-config-files), which covers 16 linters and formatters. Creating a new one is allowed |
-| `all` | Both |
-
-Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Unset or any other value starts nothing. The switch is separate from `MEGAPACK_HOOKS`, which only turns on the [session hints](#hooks) and never the guards. Guards are not a security boundary. The Git guard misses a bypass built at run time, `HUSKY=0`, and a `core.hooksPath` changed in an earlier command. If Node is missing, calls are allowed. [Details](OPERATIONS.md#guards).
 
 ## Hooks
 
@@ -97,8 +78,8 @@ Start Claude Code with the switch, for example `MEGAPACK_GUARDS=git claude`. Uns
 
 - **skill-suggest** needs Python 3.11 or newer; without it the hook stays silent. Build the catalog with `/mega-pack:skill-catalog-build`, and tune it with `/mega-pack:skill-catalog-tune`. The catalog lives in `~/.config/skill-catalog/`, not in this plugin. Its scripts are in `skill-suggest/scripts/`.
 - **Session hints and the Git check** run `/usr/bin/python3` with the standard library only. They read a small JSON event from the host, never save or echo it, never open transcripts or project code, and make no network calls. Output stays under 512 bytes.
-- Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. The guards need `MEGAPACK_GUARDS`.
-- Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks; ECC 2.2.3 for package-manager hints and bounded startup.
+- Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. 
+- Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks.
 - MegaPack has no Codex manifest. The session hints are Claude Code only.
 
 ## MCP server
@@ -110,7 +91,7 @@ Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `revie
 | `playbook_search` | Finds up to three bundled procedures for a topic | The router and the 22 domain guides |
 | `playbook_read` | Reads one procedure by its ID | The same guides |
 | `route` | Suggests up to three guides for a task | `megapack-router` |
-| `review_diff` | Reads the changes on a checked-out branch, for agents that have no Bash | `code-reviewer`, `comment-analyzer` and `type-design-analyzer`, when `review-pr` or `feature-dev` asks |
+| `review_diff` | Reads the changes on a checked-out branch, for agents that have no Bash | `code-reviewer`, when `feature-dev` asks |
 
 **Turn it off** in `/mcp`. Nothing else stops working: the guides run the same lookup as a command, and the two commands paste the diff instead.
 
@@ -130,7 +111,7 @@ The guides load without any extra tools, but some of the work they describe need
 
 ## Covered and deferred
 
-**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks. No live session has compared any of it with the originals, so matching behaviour is unproven.
+**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. No live session has compared any of it with the originals, so matching behaviour is unproven.
 
 **Added in 0.5.0:** our own text in seven Superpowers sections for scripts and templates they lacked, except the `brainstorming` preview server. None of the new text is compared with the original yet, so keep Superpowers.
 **Added since 0.4.0, unverified:** 12 sections of our own for what the addyosmani skills do and no other section covered. None is compared with its original, so keep all 26 skills. The other 14 have no section under their own name:
@@ -142,13 +123,6 @@ The guides load without any extra tools, but some of the work they describe need
 **Added in 0.6.0:** 19 gstack sections of our own text for QA, review lenses, iOS and runaway agents. None is compared with the original yet, so keep gstack. The four iOS sections need Xcode.
 
 **Added in 0.10.0:** Chris's own eight skills, moved from the removed `chrisbull-skills` plugin: `agent-harness-tuner`, `continuous-learning`, `crawl4ai-setup`, `darkmatter-ui`, `one-at-a-time-questions`, `pixel-audit`, `prompt-rewriter` and `skill-finder`.
-
-**Deferred**, so keep ECC if you use them ([full list and reasons](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred)):
-
-- **Commands:** the other 95, including `orch-*`, `hookify*`, the learning and instinct commands, `epic-*`, `plan-canvas` and `ui-canvas`, language-specific build, review and test commands, `update-docs` and `update-codemaps`, `issue-review`, `marketing-campaign`, `security-scan`, `token-card`, `setup-pm`, `jira`, `prp-*`, `multi-*`, long-running loops, session history and ECC's own maintenance commands.
-- **Agents:** the other 65, including language reviewers and build resolvers, `architect`, `security-reviewer`, `tdd-guide` and `docs-lookup`.
-- **Hooks:** everything else, including the format and typecheck hook, `gateguard-fact-force`, session memory, metrics, MCP health checks and notifications.
-- **Scripts and folders:** everything except the four guard files.
 
 ## Specialist gaps
 

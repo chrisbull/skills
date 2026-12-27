@@ -31,7 +31,7 @@
     "file": "model.md",
     "heading": "Settle the domain vocabulary before naming code",
     "retain": true,
-    "reason": "Unverified, text new. The ECC section records a decision, not vocabulary. Adds term conflicts, edge cases, a glossary entry shape and rename cost."
+    "reason": "Unverified, text new. Adds term conflicts, edge cases, a glossary entry shape and rename cost."
   },
   "git-guardrails-claude-code": {
     "retain": true,
@@ -178,7 +178,7 @@
     "file": "drafts.md",
     "heading": "Grow an article from raw notes without losing the reader",
     "retain": true,
-    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The build stage covers this draft skill, without its step-by-step choice game."
+    "reason": "Unverified, text new. This adds interviewing, choosing an opening and building only on ideas the reader has. The build stage covers this draft skill, without its step-by-step choice game."
   },
   "writing-for-agents": {
     "retain": true,
@@ -189,13 +189,13 @@
     "file": "drafts.md",
     "heading": "Grow an article from raw notes without losing the reader",
     "retain": true,
-    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The collecting stage covers this draft skill."
+    "reason": "Unverified, text new. This adds interviewing, choosing an opening and building only on ideas the reader has. The collecting stage covers this draft skill."
   },
   "writing-shape": {
     "domain": "writing",
     "file": "drafts.md",
     "heading": "Grow an article from raw notes without losing the reader",
     "retain": true,
-    "reason": "Unverified, text new. The ECC article section adapts brand evidence. This adds interviewing, choosing an opening and building only on ideas the reader has. The build and cut stages cover this draft skill."
+    "reason": "Unverified, text new. This adds interviewing, choosing an opening and building only on ideas the reader has. The build and cut stages cover this draft skill."
   }
 }

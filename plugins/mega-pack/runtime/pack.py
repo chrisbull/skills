@@ -121,28 +121,28 @@ def policy(include_books=False):
 
 # Phrases outrank incidental words. Ties follow the request, not dictionary order.
 SIGNALS = {
-    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build',
-    'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality',
-    'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e',
+    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build|implement this|implement feature|fix build|build breaks?',
+    'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality|review (?:this )?change|check my code|regressions?|code regressions?',
+    'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e|browser qa|qa checks?|qa the|flaky',
     'architecture': 'architecture|adr|service boundar(?:y|ies)|microservices|distributed systems?|system design|design patterns?|monolith|event sourcing|data flow diagram',
-    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility',
-    'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app',
-    'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js',
-    'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science',
-    'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel',
-    'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit',
+    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility|accessib(?:le|ility)|make (?:this )?page accessible|a11y',
+    'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app|expo app',
+    'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js|set up webhooks?|webhooks? setup',
+    'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science|optimi[sz]e (?:this )?sql|sql join',
+    'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel|ci pipelines?|set up ci|ci cd pipelines?|service (?:is )?down|is down|outage|incident|diagnose (?:a )?(?:failing|broken|unhealthy) service|failing service|service health|rollbacks?|roll back|github actions|uptime',
+    'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit|data leaks?|review auth|auth review|vulnerabilit(?:y|ies)|auth(?:entication)? review',
     'ai': 'llms?|rag|embeddings?|vector search|chatbot|prompt engineering|model evals?|machine learning|fine tuning|retrieval quality|inference|generative ai|neural network',
-    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery',
-    'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design',
+    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery|skills? stopped firing|skills? not firing|skill drift|diagnose skills?|mega ?pack skills?',
+    'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design|visual direction|colou?r palette|colou?r scheme|palette|homepage design|visual language',
     'media': 'video|podcast|audio|image generation|photo editing|illustration|storyboard|motion graphics|animation|voiceover|subtitles|ffmpeg|sound design',
-    'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email',
-    'research': 'research|citations?|sources for|literature review|competitor analysis|fact check|investigate trends|compare vendors|market analysis|evidence review',
-    'product': 'product|roadmap|prd|acceptance criteria|feature prioritization|user stories|user story|product requirements|customer discovery|experiment design|feature spec',
-    'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation',
-    'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics',
-    'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base',
-    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job',
-    'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase',
+    'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email|interface copy|ui copy|microcopy|improve (?:this )?copy|copy for',
+    'research': 'research|citations?|sources for|literature review|competitor analysis|fact check|investigate trends|compare vendors|market analysis|evidence review|verify (?:this )?claims?|verify (?:this )?with sources|claims? with sources|verify with sources',
+    'product': 'product|roadmap|prd|acceptance criteria|feature prioritization|user stories|user story|product requirements|customer discovery|experiment design|feature spec|mvp|mvp scope|define mvp|acceptance criteria|scope',
+    'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation|price my|pricing my|pricing (?:for|of) my|target market|market size|market sizing|go to market|positioning|buyers?',
+    'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics|dcf|discounted cash flow|value (?:a |this |my )?company|company valuation',
+    'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base|meeting|meetings|summari[sz]e meetings?|meeting decisions',
+    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job|schedule (?:a )?(?:recurring )?job|recurring jobs?|schedule (?:a )?job|webhooks?',
+    'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase|tool exports?|choose (?:a |the )?cli|cli tools?',
 }
 PATTERNS = {k: re.compile(r'\b(?:' + v + r')\b') for k, v in SIGNALS.items()}
 EXCLUDED = re.compile(r'\b(?:jira|kotlin|django|healthcare|health care|seo|search engine optimization)\b')
@@ -156,16 +156,21 @@ def normal(text):
 
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
-BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
-         'mattpocock': 'shaping', 'addyosmani': 'lifecycle'}
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio',
+         'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
+         'webmotion': 'webmotion', 'hundredx': 'hundredx', 'visual': 'visual'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'f6dbce903f40d08e02f7f454d2fcadabb61b6c82556f1d1b8e0bcd258d615242',
-    'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
     'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
+    'motion': '4747692300cca90a18e7498faed088d2215f57439345b06019c3ce3348ccbd17',
+    'craft': 'c54b5dfb4173d5ca558b36967de67c345bb1c1b996b82000b6dd7c7f58b0676f',
+    'webmotion': '7e5591277d11693699fffbcc475d561de70149f09c33ce828dc1085637f52b59',
+    'hundredx': 'c59d0257e776a9af13b5243d9ddea4e1bd47cdf3ce43178bce63b3b7aa87be00',
+    'visual': '2ca23e83f6108bb8c839adb5874d55ca958f5001ed8e3a5b14513efdc5789657',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
 # A map reason that starts with this marks a section whose current text has no model trial.
@@ -252,9 +257,6 @@ HINTS = {
     'gstack:ios-qa': 'iphone ipad xcode',
     'gstack:ios-fix': 'iphone ipad swift crash',
     'gstack:runaway-stopper': 'stuck loop tokens subagent',
-    'ecc:architecture-decision-records': 'adr adrs',
-    'ecc:configure-ecc': 'install inspect configuration',
-    'ecc:react-testing': 'framework integration tests',
     'mattpocock:triage': 'issues bug backlog',
     'mattpocock:to-tickets': 'prd issues backlog breakdown',
     'mattpocock:wayfinder': 'decision map',
@@ -408,8 +410,25 @@ def inspect_books(report, issue):
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
 
+# Chris's own skills in MegaPack. A request that matches one returns its name in `own_skills`.
+OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
+    'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
+    'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
+    'one-at-a-time-questions': 'one at a time|questions? one by one|ask (?:me )?(?:several|a few|multiple) questions',
+    'continuous-learning': 'continuous learning|save (?:a |this )?lesson|learn from (?:this|the) session|lessons? learned',
+    'agent-harness-tuner': 'tune (?:an |my |the )?agent|agent harness|role card|agent eval suite',
+    'crawl4ai-setup': 'crawl4ai|web crawl|crawl (?:a |the )?site',
+    'darkmatter-ui': 'darkmatter|dark matter ui|shadcn blocks?|private react controls?',
+    'skill-finder': 'find (?:me )?(?:a |an )?skills?|skill finder|search for (?:a )?skills?|which skill (?:exists|can)',
+    'claude-md-improver': 'claude md|claude\\.md|improve (?:my |the )?claude md',
+    'frontend-design': 'frontend design|distinctive (?:ui|design)|aesthetic direction',
+    'skill-catalog-build': 'build (?:the |my )?skill catalog|skill catalog build|index my skills',
+    'skill-catalog-tune': 'tune (?:the |my )?skill catalog|skill catalog tune|skill suggest(?:ions)? tuning',
+}.items()}
+
+
 def route(text, context=None):
-    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={})
+    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={}, own_skills=[])
     if len(text) > 8192:
         return dict(result, status='too_long')
     if BLOCK.search(normal(text)):
@@ -444,7 +463,7 @@ def route(text, context=None):
     negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
     clean = ' '.join(phases).strip()
-    if not clean or re.match(r'^(what (does|is)|how should i react|define)\b', clean):
+    if not clean or re.match(r'^(what (does|is)|how should i react|define (?:what|the meaning|a term|the term|this term))\b', clean):
         return result
     clean = re.sub(r'\breact (?:logo|to)\b', '', clean)
     # Distinguish an implementation target from configuring the tool itself.
@@ -489,6 +508,7 @@ def route(text, context=None):
                 scores[hints[0]] = (1, 0)
                 result['signals'][hints[0]] = ['project context']
         order = sorted(scores, key=scores.get, reverse=True)
+    result['own_skills'] = [name for name, pattern in OWN_SKILLS.items() if pattern.search(clean)]
     active = [d for d in order if d not in disabled]
     result.update(domains=active[:3], overflow=active[3:], disabled=[d for d in order if d in disabled],
                   status='plan' if active else ('disabled' if order else 'unknown'))
