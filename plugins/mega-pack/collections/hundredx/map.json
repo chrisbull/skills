@@ -214,7 +214,7 @@
     "file": "ref-prompt-examples.md",
     "heading": "Worked prompt examples",
     "retain": false,
-    "reason": "The lighthouse game prompt in full. The dead-exports prompt is not kept whole (1153 words alone); its rules are in 'Dead-exports example: the rules it shows'."
+    "reason": "The lighthouse game prompt in full, the shape of the dead-exports tool prompt (its rules and asks), and the Stage 0 structure. The full dead-exports prompt is in 100x-ref-prompt-dead-exports."
   },
   "100x-ref-prompt-rules": {
     "domain": "agents",
@@ -256,14 +256,14 @@
     "file": "ref-modes.md",
     "heading": "Fix, feature, principles and the finished product",
     "retain": false,
-    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
+    "reason": "Keeps the feature steps, the ledger and property rule, the proof try and shot commands, the second-look rules and the reply in short form. Wording tails are in 100x-ref-feature-details and 100x-ref-feature-reply."
   },
   "100x-ref-principles": {
     "domain": "agents",
     "file": "ref-modes.md",
     "heading": "Fix, feature, principles and the finished product",
     "retain": false,
-    "reason": "Keeps principles 1 to 13 in short form. Principles 14 and 15 are in 100x-ref-principles-14-15; stage pointers and omitted sentences are in 100x-ref-principle-stages and 100x-ref-principle-tails."
+    "reason": "Keeps all 15 principles in short form. The 'where it bites' tags and the wording tails are in 100x-ref-principle-stages and 100x-ref-principle-tails."
   },
   "100x-ref-product": {
     "domain": "agents",
@@ -291,7 +291,7 @@
     "file": "ref-build-kinds.md",
     "heading": "Build rules and product kinds",
     "retain": false,
-    "reason": "Keeps principle 14 (guard the boundaries) and principle 15 (make operations idempotent) in full."
+    "reason": "Principles 14 and 15 also appear in the main 'Working principles' subsection, which holds the full list. This copy is kept with the product-kind rules."
   },
   "100x-ref-product-kinds": {
     "domain": "agents",
