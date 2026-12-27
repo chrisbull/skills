@@ -104,14 +104,16 @@ Use the result both as a luminance/height field and to drive a palette: `vec3 co
 
 ## SDF shape library
 
-All return signed distance (negative inside). Render with the AA mask below.
+Closed shapes return signed distance (negative inside). The line segment returns unsigned distance to its centreline: subtract a positive stroke radius before using the fill mask. `opSubtract(a,b)` below removes B from A. Render with the AA mask below.
 ```glsl
 float sdCircle(vec2 p, float r){ return length(p) - r; }
 float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 float sdRoundBox(vec2 p, vec2 b, float r){ return sdBox(p, b - r) - r; }
 float sdSegment(vec2 p, vec2 a, vec2 b){
   vec2 pa = p - a, ba = b - a;
-  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float span = dot(ba, ba);
+  if (span == 0.0) return length(pa);
+  float h = clamp(dot(pa, ba) / span, 0.0, 1.0);
   return length(pa - ba * h);
 }
 float sdHexagon(vec2 p, float r){
@@ -123,9 +125,10 @@ float sdHexagon(vec2 p, float r){
 }
 // Boolean ops:
 float opUnion(float a, float b){ return min(a, b); }
-float opSubtract(float a, float b){ return max(-a, b); }
+float opSubtract(float a, float b){ return max(a, -b); }
 float opIntersect(float a, float b){ return max(a, b); }
 float opSmoothUnion(float a, float b, float k){
+  if (k <= 0.0) return min(a, b);
   float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
@@ -135,7 +138,7 @@ float fill(float d){ float w = max(fwidth(d), 0.00001); return 1.0 - smoothstep(
 
 ## Image transition shaders (complete)
 
-Shared uniforms: `sampler2D u_from, u_to; float u_progress;`. `vUv` is the 0..1 UV.
+Supply `uniform sampler2D u_from, u_to; uniform float u_progress; varying vec2 vUv;` once and choose one main function. Keep progress in [0,1]. Include `hash21` and `valueNoise` above for the dissolve; the glitch needs `hash21`. For direct Three.js display add the colour conversion described in the wiring below to the selected `main`. Use linear intermediate results if converting in a later pass.
 
 ### Dissolve / noise wipe
 ```glsl
@@ -160,32 +163,36 @@ void main(){
 ```
 
 ### Glitch + chromatic aberration
+
 ```glsl
 uniform float u_time;
-void main(){
-  float block = floor(vUv.y * 24.0);
-  float jump  = step(0.85, hash21(vec2(block, floor(u_time * 10.0))));
-  float shift = (hash21(vec2(block, floor(u_time * 18.0))) - 0.5) * 0.12 * jump;
-  vec2 uv = vUv + vec2(shift, 0.0);
-  vec3 c;
-  c.r = texture2D(u_from, uv + vec2(0.006, 0.0)).r;
-  c.g = texture2D(u_from, uv).g;
-  c.b = texture2D(u_from, uv - vec2(0.006, 0.0)).b;
-  gl_FragColor = vec4(c, 1.0);
+vec4 splitRGB(sampler2D imageMap, vec2 uv, float offset) {
+  vec2 delta = vec2(offset,0.0);
+  vec4 center = texture2D(imageMap,uv);
+  return vec4(texture2D(imageMap,uv+delta).r, center.g,
+              texture2D(imageMap,uv-delta).b, center.a);
+}
+void main() {
+  float p = clamp(u_progress,0.0,1.0);
+  float weight = 4.0*p*(1.0-p);
+  float stripe = hash21(vec2(floor(vUv.y*30.0),floor(u_time*12.0)));
+  float jump = (stripe-.5)*step(.7,stripe)*weight*.16;
+  vec2 uv = vUv + vec2(jump,0.0);
+  gl_FragColor = mix(splitRGB(u_from,uv,weight*.005), splitRGB(u_to,uv,weight*.005), p);
 }
 ```
 
+The shift and channel separation both vanish at progress 0 and 1. Check the two stills against unmodified A and B. Snapshot with `u_time` held fixed so row randomness doesn't contaminate comparisons.
+
 ## Three.js wiring with textures
+
+Create the material first, but do **not** draw it until the sampler uniforms are populated below. The baseline writes linear colours for an output pass. For direct display with a compatible Three.js build, insert `#include <colorspace_fragment>` on its own line at the end of `main`, before its closing brace. Raw GLSL outside Three.js cannot resolve Three's includes.
 
 ```js
 import * as THREE from 'three';
-const loader = new THREE.TextureLoader();
 const uniforms = {
-  u_from:     { value: loader.load('a.jpg') },
-  u_to:       { value: loader.load('b.jpg') },
-  u_disp:     { value: loader.load('disp.png') },
-  u_progress: { value: 0 },
-  u_time:     { value: 0 },
+  u_from: {value:null}, u_to: {value:null}, u_disp: {value:null},
+  u_progress: {value:0}, u_time: {value:0}
 };
 // VERT passes UV:
 const VERT = `
@@ -202,10 +209,36 @@ const FRAG = `
   }
 `;
 const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG });
-// Animate progress with GSAP or a tween:
-// gsap.to(uniforms.u_progress, { value: 1, duration: 1.2, ease: 'power2.inOut' });
 ```
-Set `texture.minFilter = THREE.LinearFilter` and `texture.generateMipmaps = false` for non-power-of-two source images to avoid black textures. For correct color, set `texture.colorSpace = THREE.SRGBColorSpace` and `renderer.outputColorSpace = THREE.SRGBColorSpace`.
+
+Use this loader for three new, privately owned textures, not a shared application cache. Wait for all results, even after an error, so successful loads can be released. The first two files are colour images authored in sRGB. A displacement map is **data**; don't apply sRGB conversion to it.
+
+```js
+async function loadMaps(loader, paths, colorSpace) {
+  const results = await Promise.allSettled(paths.map(async path => loader.loadAsync(path)));
+  const failure = results.find(result => result.status === 'rejected');
+  if (failure) {
+    for (const result of results) {
+      if (result.status === 'fulfilled') result.value.dispose();
+    }
+    throw failure.reason;
+  }
+  const [from, to, displacement] = results.map(result => result.value);
+  from.colorSpace = to.colorSpace = colorSpace;
+  return [from, to, displacement];
+}
+```
+
+```js
+const [from, to, displacement] = await loadMaps(new THREE.TextureLoader(),
+  ['a.jpg','b.jpg','disp.png'], THREE.SRGBColorSpace);
+uniforms.u_from.value = from;
+uniforms.u_to.value = to;
+uniforms.u_disp.value = displacement;
+// Now render; for a timed transition animate uniforms.u_progress.value from 0 to 1.
+```
+
+Use this material on a visible UV-mapped mesh in the current scene. Set the renderer output colour space to match the destination. Use `colorspace_fragment` for direct display with a compatible Three.js version, or omit it if the output pass handles conversion. For a WebGL 1 target, non-power-of-two images need clamp-to-edge wrapping on both axes and a non-mipmapped minification filter (e.g. `THREE.LinearFilter` and `generateMipmaps = false`). WebGL 2 removes this particular size restriction. Check loads, bindings, UVs and draw state before attributing black pixels to texture dimensions. On teardown dispose the three owned textures and material independently.
 
 ## GLSL ES 3.00 migration (WebGL2)
 
@@ -213,13 +246,13 @@ Add `#version 300 es` as the **first line**, then:
 - `attribute` → `in` (vertex), `varying` → `out`/`in`, `texture2D` → `texture`.
 - Declare `out vec4 fragColor;` and write to it instead of `gl_FragColor`.
 - Gains: `texelFetch`, `textureLod`, integer types, `flat` qualifiers, dynamic-length-safe loops still need constant bounds for unrolling on some drivers.
-In Three.js, ShaderMaterial uses GLSL3 when you pass `glslVersion: THREE.GLSL3`.
+For Three.js ShaderMaterial set `glslVersion: THREE.GLSL3` and omit a manual version line. Three.js supplies that directive.
 
 ## Mobile precision gotchas
 
 - `mediump float` has ~10-bit mantissa; large UV coordinates (e.g. `uv * 1000.0`) lose precision and produce visible stepping. Use `highp` for noise domains or keep coordinates small.
-- `fwidth` requires the `OES_standard_derivatives` extension in WebGL1 — enable with `#extension GL_OES_standard_derivatives : enable`. Always available in WebGL2.
-- Render heavy fbm/domain-warp shaders to a half-resolution `WebGLRenderTarget` and upscale; the noise hides the resolution loss.
+- `fwidth` requires the `OES_standard_derivatives` extension in WebGL1 — get it from the GL context and enable with `#extension GL_OES_standard_derivatives : enable`. Always available in WebGL2.
+- Render heavy fbm/domain-warp shaders to a half-resolution `WebGLRenderTarget` and upscale; compare edge quality and set the resolution uniform to the actual target dimensions.
 
 ---
 Build from noise, palettes, and SDFs and a fragment shader paints anything.

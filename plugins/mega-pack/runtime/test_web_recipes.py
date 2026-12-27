@@ -1,0 +1,237 @@
+"""Exercise the JS actually returned to a playbook reader, without a browser or package install."""
+import re
+import subprocess
+import unittest
+from unittest.mock import patch
+
+import pack
+
+
+class WebRecipes(unittest.TestCase):
+    def recipe(self, name):
+        with patch.object(pack, 'policy', return_value=(set(), set(), set(), set())):
+            result = pack.playbook('webmotion:' + name, show=True)
+        self.assertEqual(result['status'], 'matched')
+        return result['content']
+
+    def exercise(self, name, function, checks, *, reference=None, setup=''):
+        text = self.recipe(name)
+        if reference:
+            path = f'runtime/media/{name}/references/{reference}.md'
+            self.assertIn(path, text)
+            text = (pack.BASE / path).read_text(encoding='utf-8')
+        blocks = re.findall(r'^```js\n(.*?)^```$', text, re.M | re.S)
+        examples = [block for block in blocks if f'function {function}(' in block]
+        self.assertEqual(len(examples), 1, f'{name}: missing or ambiguous {function} example')
+        script = '\n'.join(['const assert = require("node:assert/strict");', setup, examples[0], checks])
+        result = subprocess.run(['node', '-e', script], cwd=pack.BASE, timeout=10,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_flip_reads_all_final_rects_before_play_and_does_not_scale_text(self):
+        self.exercise('60fps-animation', 'reorder', '''
+          const events = [];
+          let direction = 1;
+          const nodes = [1, -1].map(i => ({
+            getBoundingClientRect() { events.push('read'); return {left:i*direction, top:4}; },
+            animate(frames) { events.push(frames[0].transform); return {cancel(){}}; }
+          }));
+          const change = () => { events.push('change'); direction *= -1; };
+          reorder(nodes, change, false);
+          assert.deepEqual(events, ['read','read','change','read','read',
+            'translate(2px, 0px)','translate(-2px, 0px)']);
+          events.length = 0;
+          reorder(nodes, change, true);
+          assert.deepEqual(events, ['change']);
+        ''')
+
+    def test_reduced_motion_changes_live_without_leaving_a_second_loop(self):
+        self.exercise('accessible-animation', 'watchMotion', '''
+          const calls = [], listeners = new Set();
+          const media = {matches:true, addEventListener(event,f){listeners.add(f)},
+            removeEventListener(event,f){listeners.delete(f)}};
+          const stop = watchMotion(media, reduce => {
+            calls.push(reduce); return () => calls.push('dispose');
+          });
+          media.matches = false; listeners.forEach(f => f()); stop();
+          assert.equal(listeners.size, 0);
+          assert.deepEqual(calls, [true, 'dispose', false, 'dispose']);
+        ''')
+
+    def test_single_scroll_clock_and_exact_unsubscription(self):
+        self.exercise('gsap-web', 'driveScroll', '''
+          const ticks = new Set(), events = new Map(), times = [];
+          const ticker = {add:f => ticks.add(f), remove:f => ticks.delete(f)};
+          const lenis = {on:(k,f) => events.set(k,f), off:(k,f) => {
+            assert.equal(events.get(k),f); events.delete(k);
+          }, raf:t => times.push(t), destroy:() => times.push('destroy')};
+          const update = () => times.push('update');
+          const detach = driveScroll(lenis, ticker, update);
+          events.get('scroll')(); ticks.forEach(f => f(1.25)); detach();
+          assert.equal(ticks.size + events.size, 0);
+          assert.deepEqual(times, ['update', 1250, 'destroy']);
+        ''')
+
+    def test_hero_does_not_start_after_unmount_and_resplits_new_lines(self):
+        self.exercise('gsap-web', 'mountHero', '''
+          const calls = [], root = {querySelector:() => ({}), querySelectorAll:() => []};
+          let fontsLoaded, cleanup;
+          const document = {fonts:{ready:{then(fn){fontsLoaded=fn}}}};
+          const gsap = {
+            matchMedia(){return {add(query,fn){cleanup=fn()}, revert(){cleanup()}}},
+            timeline(){return {from(lines){calls.push(lines)},addLabel(){}}}
+          };
+          const SplitText = {create(title,options){
+            options.onSplit({lines:'wide'}); options.onSplit({lines:'narrow'});
+            return {revert(){calls.push('revert')}};
+          }};
+          const leave = mountHero(root); leave(); fontsLoaded();
+          assert.deepEqual(calls,[]);
+          const stop = mountHero(root); fontsLoaded(); stop();
+          assert.deepEqual(calls,['wide','narrow','revert']);
+        ''')
+
+    def test_route_commit_is_awaitable_and_fallback_does_not_push_twice(self):
+        name = 'page-transition-animation'
+        self.assertNotIn('next/dist/', self.recipe(name))
+        self.exercise(name, 'swapView', '''
+          const commits = [], done = Promise.resolve('committed');
+          const commit = () => { commits.push(1); return done; };
+          const api = {startViewTransition(fn){ commits.push('snapshot'); return fn(); }};
+          assert.equal(swapView(api, false, commit), done);
+          assert.equal(swapView(api, true, commit), done);
+          assert.equal(swapView({}, false, commit), done);
+          assert.deepEqual(commits, ['snapshot', 1, 1, 1]);
+        ''')
+
+    def test_keyboard_reorder_preserves_ids_and_bounds(self):
+        self.exercise('micro-interaction', 'moveRow', '''
+          const rows = Object.freeze(['a','b','c']);
+          assert.deepEqual(moveRow(rows,'a',1), ['b','a','c']);
+          assert.deepEqual(moveRow(rows,'c',-1), ['a','c','b']);
+          for (const [id,n] of [['x',1],['a',-1],['c',1]]) assert.deepEqual(moveRow(rows,id,n),rows);
+        ''')
+
+    def test_glass_freezes_smil_and_css_in_their_own_time_units(self):
+        self.exercise('glassmorphism', 'freezeGlass', '''
+          let seconds, paused = false;
+          const svg = {pauseAnimations(){paused=true}, setCurrentTime(t){assert(paused);seconds=t}};
+          const css = {pause(){this.paused=true}};
+          freezeGlass(svg, [css], 0.75);
+          assert(css.paused); assert.equal(css.currentTime, 750); assert.equal(seconds, 0.75);
+        ''')
+
+    def test_scroll_drawing_handles_zero_length_and_reverse_scroll(self):
+        self.exercise('svg-animation', 'drawProgress', '''
+          const path = {style:{}};
+          for (const [p,expected] of [[-1,90],[0.25,67.5],[1.2,0],[0,90]]) {
+            drawProgress(path, 90, p); assert.equal(Number(path.style.strokeDashoffset),expected);
+          }
+          drawProgress(path, 0, 0.5); assert.equal(Number(path.style.strokeDashoffset),0);
+        ''')
+
+    def test_lottie_uses_loaded_frame_count_and_clamps_both_ends(self):
+        self.exercise('lottie-animation', 'scrollFrame', '''
+          assert.equal(scrollFrame(0, 500, 500, 0), null);
+          for (const [top,frame] of [[750,0],[0,20],[-700,40]])
+            assert.equal(scrollFrame(top, 500, 500, 41),frame);
+          assert.equal(scrollFrame(-500, 500, 500, 1),0);
+        ''')
+
+    def test_ascii_ramp_maps_channels_and_corrects_cell_aspect(self):
+        self.exercise('ascii-animation', 'glyphGrid', '''
+          const px = [0,0,0,255, 0,255,0,255, 255,255,255,255];
+          assert.equal(gridRows(400,200,80,8,16),20);
+          assert.equal(gridRows(4000,1,1,8,16),1);
+          assert.equal(glyphGrid(px, 3, ' .:+#'), ' +#');
+          assert.equal(glyphGrid(px, 3, ' .:+#', true), '#. ');
+        ''')
+
+    def test_grid_matches_brute_force_across_cells_and_coincident_points(self):
+        self.exercise('particle-system', 'connect', '''
+          const nodes = [[0,0],[0,0],[3,4],[-2,1],[4,4],[5,5],[-6,-6],[-5,-5],[9,4]]
+            .map(([x,y]) => ({x,y}));
+          const found = [], expected = [];
+          connect(nodes,5,(i,j,alpha) => found.push([i,j,alpha]));
+          for (let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++) {
+            const d = Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+            if(d<5) expected.push([i,j,1-d/5]);
+          }
+          assert.deepEqual(found.sort(),expected.sort());
+        ''')
+
+    def test_particle_reference_draws_each_edge_once_even_for_a_one_cell_canvas(self):
+        self.exercise('particle-system', 'renderNodes', '''
+          nodes.splice(0,nodes.length, {x:1,y:1},{x:3,y:1},{x:8,y:5});
+          renderNodes();
+          assert.equal(links.length,3);
+          assert.equal(new Set(links).size,3);
+          assert.equal(ctx.globalAlpha,1);
+        ''', reference='particle-recipes', setup='''
+          const DPR=1, W=10, H=10, links=[];
+          const ctx={clearRect(){},beginPath(){},arc(){},fill(){},stroke(){},
+            moveTo(x,y){this.from=[x,y]},lineTo(x,y){links.push(`${this.from},${x},${y}`)}};
+        ''')
+
+    def test_particle_replay_restarts_randomness_and_rebuilds_trails(self):
+        self.exercise('particle-system', 'replay', '''
+          function run(t) {
+            const ticks = [];
+            const value = replay(15,t,r => [r()],(s,dt,i,r) => s.push(r()+i*dt),
+              (s,tick) => ticks.push(tick));
+            return [value,ticks];
+          }
+          assert.deepEqual(run(0)[1], []);
+          assert.deepEqual(run(0.05)[1], [1,2,3]);
+          const original = run(.5); run(1);
+          assert.deepEqual(run(.5), original);
+          assert.throws(() => run(Infinity), RangeError);
+        ''')
+
+    def test_shader_reference_separates_colour_and_displacement_and_cleans_failed_load(self):
+        self.exercise('shader-glsl', 'loadMaps', '''
+          const freed = [];
+          const loader = {async loadAsync(url) {
+            if (url==='bad') throw new Error('decode');
+            return {colorSpace:'data',dispose(){freed.push(url)}};
+          }};
+          (async () => {
+            const [a,b,disp] = await loadMaps(loader,['a','b','d'],'srgb');
+            assert.deepEqual([a.colorSpace,b.colorSpace,disp.colorSpace],['srgb','srgb','data']);
+            assert.deepEqual(freed,[]);
+            await assert.rejects(loadMaps(loader,['a','bad','d'],'srgb'),/decode/);
+            assert.deepEqual(freed.sort(),['a','d']);
+          })().catch(error => { console.error(error); process.exitCode=1; });
+        ''', reference='glsl-cookbook')
+
+    def test_shader_checks_stage_and_link_status_not_pixel_color_or_warning(self):
+        name = 'shader-glsl'
+        self.assertNotIn('black or blank canvas is a shader compile', self.recipe(name))
+        self.exercise(name, 'checkProgram', '''
+          const gl = {COMPILE_STATUS:1, LINK_STATUS:2,
+            getShaderParameter:(s,k) => k===1 && s.ok, getShaderInfoLog:s => s.log,
+            getProgramParameter:(p,k) => k===2 && p.ok, getProgramInfoLog:p => p.log};
+          const good = {ok:true,log:'warning'}, bad = {ok:false,log:'specific error'};
+          checkProgram(gl,good,good,good);
+          assert.throws(()=>checkProgram(gl,good,bad,good),/fragment.*specific error/i);
+          assert.throws(()=>checkProgram(gl,bad,good,good),/vertex.*specific error/i);
+          assert.throws(()=>checkProgram(gl,good,good,bad),/link.*specific error/i);
+        ''')
+
+    def test_three_disposes_owned_resources_once_and_leaves_shared_maps_live(self):
+        self.exercise('threejs-animation', 'releaseRoot', '''
+          const gone = [];
+          const resource = name => ({dispose(){gone.push(name)}});
+          const shared = {isTexture:true,...resource('shared')};
+          const t = {isTexture:true,...resource('texture')};
+          const u = {isTexture:true,...resource('uniform')};
+          const mat = {map:t,normalMap:shared,uniforms:{source:{value:[u,t]}},...resource('mat')};
+          const node = {geometry:resource('geo'), material:[mat,mat], skeleton:resource('bones')};
+          const root = {traverse(fn){fn(node);fn(node)},removeFromParent(){gone.push('detach')}};
+          releaseRoot(root,new Set([node.geometry,mat,t,u,node.skeleton]));
+          assert.deepEqual(gone.sort(), ['bones','detach','geo','mat','texture','uniform']);
+        ''')
+
+
+if __name__ == '__main__':
+    unittest.main()
