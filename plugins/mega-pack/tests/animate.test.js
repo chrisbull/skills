@@ -12,7 +12,7 @@ const movie = `<!doctype html><style>body{margin:0;background:black}div{width:16
 window.ready = new Promise(resolve => requestAnimationFrame(() => {
   let frame = 0;
   window.seek = async seconds => {
-    if (seconds !== frame++ / 30) throw Error('incorrect clock');
+    if (seconds !== frame++ / 30 && seconds !== 0) throw Error('incorrect clock');
     await new Promise(requestAnimationFrame);
     document.querySelector('div').style.transform = 'translateX(' + Math.round(seconds * 600) + 'px)';
   };
@@ -26,10 +26,10 @@ function fixture(t) {
   const file = name => path.join(cwd, name);
   fs.writeFileSync(file('scene.html'), movie);
   function run({ input = 'scene.html', output = 'film.mp4', frames = '6', size = '128x64', trust = '1',
-    pkg = playwright || file('playwright-core'), extra = [], error } = {}) {
+    pkg = playwright || file('playwright-core'), extra = [], error, bin = process.env.PATH } = {}) {
     const result = spawnSync(process.execPath, [cli, input, output, '--frames', frames, '--size', size,
       '--playwright', pkg, ...extra], { cwd, encoding: 'utf8', timeout: 35000,
-      env: { PATH: process.env.PATH, TMPDIR: cwd, MEGAPACK_TRUST_PAGE: trust } });
+      env: { PATH: bin, TMPDIR: cwd, MEGAPACK_TRUST_PAGE: trust } });
     assert.ifError(result.error);
     assert.equal(result.status, error ? 1 : 0, result.stderr);
     assert.deepEqual(fs.readdirSync(cwd).filter(name => name.startsWith('.animate-')), []);
@@ -104,10 +104,56 @@ test('accepts an exact-length WAV and pads shorter audio to the video clock', re
   const { file, run } = fixture(t);
   fs.writeFileSync(file('silence.wav'), silentWav(800));
   run({ frames: '3', output: 'exact.mp4', extra: ['--audio', 'silence.wav'] });
-  run({ extra: ['--audio', 'silence.wav'] });
+  run({ frames: '5', extra: ['--audio', 'silence.wav'] }); // 8,000 samples, neither a whole ms nor a whole AAC packet count
   const { streams } = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file('film.mp4')]));
   assert.deepEqual(streams.map(s => s.codec_name), ['h264', 'aac']);
-  assert.ok(Math.abs(Number(streams[1].duration) - 0.2) < 0.025);
+  assert.equal(streams[1].sample_rate, '48000');
+  assert.equal(streams[1].start_pts, 0);
+  assert.equal(streams[1].duration_ts, 8000);
+});
+
+test('replacing the reviewed sources during browser startup cannot change the render', real, t => {
+  const { file, run } = fixture(t);
+  const pkg = file('playwright-core');
+  fs.mkdirSync(pkg);
+  fs.writeFileSync(file('silence.wav'), silentWav(800));
+  fs.writeFileSync(file('other.wav'), silentWav(8000));
+  fs.writeFileSync(file('other.html'), '<div>no seek</div>');
+  fs.writeFileSync(file('playwright-core/index.js'), `
+    const fs = require('node:fs');
+    fs.renameSync('other.wav', 'silence.wav');
+    fs.renameSync('other.html', 'scene.html');
+    module.exports = require(${JSON.stringify(playwright)});`);
+  run({ pkg, extra: ['--audio', 'silence.wav'] });
+  assert.equal(fs.existsSync(file('other.wav')), false);
+  assert.equal(fs.existsSync(file('other.html')), false);
+});
+
+for (const [rate, samples] of [[48000, 8160], [44100, 8820]]) {
+  test(`rejects wrong AAC presentation: ${samples} samples at ${rate} Hz for 200 ms`, real, t => {
+    const { file, run } = fixture(t);
+    fs.writeFileSync(file('silence.wav'), silentWav(800));
+    // Substitute the audio filter only, so verification sees an actual (incorrect) MP4.
+    fs.writeFileSync(file('ffmpeg'), `#!/usr/bin/env node
+      const args = process.argv.slice(2), i = args.indexOf('-af');
+      if (i >= 0) args[i + 1] = 'aresample=${rate},apad=whole_len=${samples}';
+      process.env.PATH = process.env.PATH.split(':').slice(1).join(':');
+      process.exit(require('node:child_process').spawnSync('ffmpeg', args, { stdio: 'inherit' }).status ?? 1);`, { mode: 0o700 });
+    run({ bin: file('') + ':' + process.env.PATH, extra: ['--audio', 'silence.wav'], error: /streams do not match/i });
+    assert.equal(fs.existsSync(file('film.mp4')), false);
+  });
+}
+
+test('no-op seek with a free-running canvas fails the repeatability check', real, t => {
+  const { file, run } = fixture(t);
+  fs.writeFileSync(file('scene.html'), `<canvas></canvas><script>
+    const ctx = document.querySelector('canvas').getContext('2d');
+    let x = 0;
+    function tick() { ctx.fillRect(x++ * 2, 0, 2, 24); requestAnimationFrame(tick); }
+    tick(); window.seek = () => {};
+  </script>`);
+  run({ error: /repeat|deterministic|drift/i });
+  assert.equal(fs.existsSync(file('film.mp4')), false);
 });
 
 test('missing or static seek, script and image errors, external assets and hangs never publish', real, t => {

@@ -1,13 +1,15 @@
 // A trusted, self-contained page draws the whole scene at each requested time.
 // Offline Chromium is a guard against accidental loads, not a sandbox.
 import {execFile} from 'node:child_process';
-import {linkSync, lstatSync, mkdtempSync, readFileSync, rmSync, statSync} from 'node:fs';
+import {closeSync, constants, fstatSync, linkSync, lstatSync, mkdtempSync, openSync, readSync,
+  rmSync, statSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {basename, dirname, isAbsolute, join, resolve, sep} from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {parseArgs, promisify} from 'node:util';
 
-const exec = promisify(execFile), fps = 30, timeout = 10000;
+const exec = promisify(execFile), fps = 30, timeout = 10000, sampleRate = 48000;
+const samplesPerFrame = sampleRate / fps;
 const usage = 'Usage: animate.mjs PAGE.html OUT.mp4 --frames 90 --playwright ABSOLUTE_PACKAGE_DIRECTORY [--size 1280x720] [--audio FILE.wav]';
 
 function local(name, extension) {
@@ -21,7 +23,15 @@ function input(name, extension, maxMiB) {
   const file = local(name, extension), stat = lstatSync(file);
   if (!stat.isFile()) throw new Error('Expected a regular file, not a symlink or device.');
   if (!stat.size || stat.size > maxMiB * 1024 ** 2) throw new Error(`Input size must be 1 byte to ${maxMiB} MiB.`);
-  return file;
+  // Read at most the checked size; never reopen the source path for rendering.
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    const bytes = Buffer.alloc(stat.size), count = readSync(fd, bytes), after = fstatSync(fd);
+    if (count !== stat.size || ['dev', 'ino', 'size', 'mtimeMs', 'ctimeMs'].some(key => after[key] !== stat[key])) {
+      throw new Error('Input changed while reading. Review it and retry.');
+    }
+    return bytes;
+  } finally { closeSync(fd); }
 }
 
 function options() {
@@ -56,7 +66,7 @@ async function bounded(work, step) {
   } finally { clearTimeout(timer); }
 }
 
-async function* capture(browser, {page: file, frames, width, height}) {
+async function* capture(browser, {page: html, frames, width, height}) {
   const page = await bounded(browser.newPage({viewport: {width, height}, deviceScaleFactor: 1,
     offline: true, serviceWorkers: 'block', acceptDownloads: false}), 'page creation');
   page.setDefaultTimeout(timeout);
@@ -70,7 +80,6 @@ async function* capture(browser, {page: file, frames, width, height}) {
 
   // Fulfil just the document from memory. No file: privileges, server or remote assets.
   const url = 'https://render.invalid/';
-  const html = readFileSync(file, 'utf8');
   await page.context().route('**/*', route => {
     if (served || route.request().url() !== url) {
       fail('Blocked external resource or navigation.');
@@ -82,8 +91,7 @@ async function* capture(browser, {page: file, frames, width, height}) {
     }});
   });
   await page.goto(url, {waitUntil: 'load'});
-  let first, changed = false;
-  for (let i = 0; i < frames; i++) {
+  async function draw(i) {
     await bounded(page.evaluate(async seconds => {
       async function settle() {
         await Promise.all(Array.from(document.images, image => image.decode()));
@@ -102,11 +110,18 @@ async function* capture(browser, {page: file, frames, width, height}) {
     const png = await page.screenshot({type: 'png', timeout});
     if (failure) throw failure;
     if (page.url() !== url) throw new Error('Unexpected navigation.');
-    first ??= png;
+    return png;
+  }
+  const first = await draw(0);
+  yield first;
+  let changed = false;
+  for (let i = 1; i < frames; i++) {
+    const png = await draw(i);
     changed ||= !first.equals(png);
     yield png;
   }
   if (!changed) throw new Error('Static scene: seek produced no changing frames.');
+  if (!first.equals(await draw(0))) throw new Error('Non-deterministic scene: repeating seek(0) changed the first frame.');
 }
 
 async function checkAudio({audio, frames}, env) {
@@ -130,7 +145,9 @@ async function encode(browser, options, target, env) {
     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', 'pipe:0',
     ...(audio ? ['-protocol_whitelist', 'file', '-f', 'wav', '-i', audio] : []),
     '-map', '0:v:0', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-threads', '2', '-crf', '16',
-    ...(audio ? ['-map', '1:a:0', '-c:a', 'aac', '-af', `aresample=48000,apad=whole_len=${frames * 1600}`] : []),
+    // Use a sample-accurate MP4 edit list instead of rounding AAC priming/padding to milliseconds.
+    ...(audio ? ['-map', '1:a:0', '-c:a', 'aac', '-af', `aresample=${sampleRate},apad=whole_len=${frames * samplesPerFrame}`,
+      '-movie_timescale', String(sampleRate), '-use_editlist', '1'] : []),
     '-map_metadata', '-1', '-map_chapters', '-1', '-movflags', '+faststart', target],
   {env, timeout: 600000, killSignal: 'SIGKILL'});
   try {
@@ -148,7 +165,9 @@ async function verify(target, {frames, width, height, audio}, env) {
   if (streams.length !== (audio ? 2 : 1) || video.codec_name !== 'h264' || video.pix_fmt !== 'yuv420p' ||
       video.width !== width || video.height !== height || video.avg_frame_rate !== `${fps}/1` ||
       !(Math.abs(video.duration - frames / fps) < 0.00001) ||
-      (audio && (sound.codec_name !== 'aac' || !(Math.abs(sound.duration - frames / fps) < 1 / fps)))) {
+      (audio && (sound.codec_name !== 'aac' || Number(sound.sample_rate) !== sampleRate ||
+        sound.time_base !== `1/${sampleRate}` || sound.start_pts !== 0 || sound.duration_ts !== frames * samplesPerFrame ||
+        !(Math.abs(sound.duration - frames / fps) < 1 / sampleRate)))) {
     throw new Error('Encoded streams do not match the requested film.');
   }
   const decoded = await exec('ffmpeg', ['-v', 'error', '-xerror', '-i', target, '-an', '-f', 'framehash', '-'], limits);
@@ -164,7 +183,12 @@ async function main() {
   try {
     process.env.TMPDIR = dir;
     const env = {PATH: process.env.PATH, TMPDIR: dir, HOME: dir};
-    if (config.audio) await checkAudio(config, env);
+    if (config.audio) {
+      const wav = join(dir, 'input.wav');
+      writeFileSync(wav, config.audio, {flag: 'wx', mode: 0o600});
+      config.audio = wav;
+      await checkAudio(config, env);
+    }
     const {chromium} = createRequire(import.meta.url)(config.playwright + sep);
     const launch = {env, timeout, args: ['--disable-background-networking', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND']};
     const browser = await chromium.launch({...launch, channel: 'chrome'}).catch(() => chromium.launch(launch));
