@@ -84,6 +84,8 @@ Use the bundled offline visual workflow to make a visual explanation of the topi
 
 ## Recap a project for someone coming back
 
+**Only one supported next step?** Do not invent alternatives. For example, offer the failing auth test fix alone, with its real test and history citations. A host accepting one choice can present `<ve-ask id="next" q="Where do we start?"><ve-opt default>Fix the failing auth test</ve-opt></ve-ask>`. If a component requires multiple options, use a plain confirmation instead: “Next: fix the failing auth test. Reply ‘start’ to proceed.” No reply means no selection. Start only the chosen step after a real authorized reply.
+
 Use the bundled offline visual workflow to make a visual project recap for someone who is coming back to the project. `$@` can set the time window (for example `2w`). Honour a user-given time window. With none, default to the current state plus recent history.
 
 **Gather before drawing.** Cite command output or `file:line` for every claim. Do not invent momentum.

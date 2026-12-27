@@ -3,51 +3,74 @@
 
 ## Draw every frame on a canvas, with no assets
 
-Use an original 2D drawing for a story, demonstration, motion poem, title or loop. The output is one editable HTML file with an inline script and no image files, downloaded fonts or library dependencies. Add an MP4 if requested. If the brief instead needs transparent image layers, use `craft:generative-illustration`; a self-contained file with embedded images is not a zero-asset film.
+Make one self-contained HTML canvas with inline code, system fonts and **no images**. A film can also have an MP4; an interactive piece needs the working page. Embedded artwork belongs to `craft:generative-illustration`, not a zero-asset claim. Infer audience, language and format from the brief; if unspecified start at 15–20 s, 1920×1080, 30 fps. Ask for a subject only if absent.
 
-### Pick the form and the evidence
+### Give a working demo first when requested
 
-If there is a subject, choose a sensible first cut from the audience, language and destination. Otherwise ask what the film is about. Start with 15–20 s at 1920×1080, 30 fps when there is no delivery spec. Give a reason for the palette, material, marks and motion. Borrow a reference's technique, not its cast, compositions or narrative. Make the contrast do useful work: for a paper-folding demonstration reserve the brightest ink for the moving crease and show its reverse face after each fold. A sparkle over an unchanged object doesn't explain a fold.
+For a complete illustrated mechanism with character acting and a timeline, use `runtime/media/javascript-animation/templates/explainer.html`. It is a standalone 20-second film at 30 fps: 0–4 s question, 4–9 s sugar, 9–15 s gas, 15–20 s rise. Open it directly, use Play or scrub the frames. Copy to a fresh output with `cp -n "$media/javascript-animation/templates/explainer.html" film.html` and edit `shots`, `baker`, `cat` and `draw`. Retest every shot boundary, the illustrative time compression and the real final frame 599. Keep the text description synchronized. The recipe below uses a different, shorter starter.
 
-- **Story:** budget 2–4 s of readable title, then 2–5 s per shot. Show the choice, the consequence, then the reaction. Carry one distinctive detail through every angle. Keep captions short, in the brief's language. Let the ending hold after motion stops.
-- **Explainer:** open with a question. Show one mechanism step per scene (about 3–6 s), with a persistent reference mark or counter that changes because of the previous step. End with a one-line cause-and-effect recap. Keep a source ledger with the film for every factual claim; distinguish an illustrative assumption from a measured value. A label alone is not a mechanism.
-- **Poem:** let two or three related images exchange a contour, texture or colour over 5–10 s each. Allow time for dissolves; check that midpoints don't become muddy. **Comedy:** compress setup shots to 1–3 s but give a reveal and its reaction separate space.
-- **Loop:** use phase `2*Math.PI*frame/FRAMES` for all periodic motion, including texture, shadows and camera. Evaluate the hypothetical frame `FRAMES` against frame 0, but encode only `0…FRAMES-1`. The seam should be one normal motion step, not a duplicate endpoint. Check the three frames on either side.
-- **Interactive:** deliver the page. Keep input separate from drawing: hover, tap and keyboard choose a frame or preset; always render the selected state from scratch. Provide pause/replay and a reduced-motion still for autoplaying pages. Document the preset used for any movie.
+The editable zero-asset demo **is** `runtime/media/javascript-animation/templates/starter.html`. Read `runtime/media.md`, set `$media` to the absolute bundled `runtime/media` directory and inspect the source. In a fresh private directory, with `piece.html` absent:
 
-### Block the entire film before drawing
+```sh
+cp -n "$media/javascript-animation/templates/starter.html" piece.html
+kit="$media/javascript-animation/scripts"
+MEGAPACK_TRUST_PAGE=1 node "$kit/asset-audit.mjs" piece.html
+MEGAPACK_TRUST_PAGE=1 node "$kit/layout-check.mjs" piece.html --every 0.03333333333333333 --min 1
+MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html proof --stills 0,68,119,120,150,179
+```
 
-Use `$media` for the absolute bundled `runtime/media` directory. Read `runtime/media.md`. Start a new working file from `$media/javascript-animation/templates/starter.html`, not inside the plugin. Replace the demo colours, words and world. In the page define `BPM`, `SECTIONS`, `SHOTS` and `EVENTS` first. Tempo is a timing ruler, not an instruction to make music. Choose sections that suit the form: return to an earlier image, advance in steps, accelerate towards a reveal, or sustain a single slowly changing texture.
+Open `piece.html` locally to play the silent two-shot demo (1920×1080, 6 s, `window.FRAMES=180`, `window.FPS=30`). Append `?render` to stop the preview clock; await `window.ready` if present and call `window.draw(68)`. Inspect the landing, cut and closing caption. A sampled asset scan is not exhaustive: inspect source and interactions for hidden loads, compare repeat seeks, and check all claimed boxes and visible text. Deliver the editable file itself, not just the instructions. Keep its attribution and include `licenses/javascript-animation-skills-MIT.txt` with the delivery. Distinguish this adapted starter from original scene work; report checks actually run, not a finished custom film.
 
-Write half-open shot intervals. At 90 BPM, 18 beats give 12 s: `[0,3)` for a two-second title and `[3,8)`, `[8,13)`, `[13,18)` for the action, with a hold from beat 16. Count fades against the total and don't hide the title during its read interval. Give every shot a row like this; include the rows with the source so changes can refer to them.
+### Choose what the viewer must see
 
-| Beats | Framing and camera | Action, blocking and landing | Sound intention | Transition |
-|---|---|---|---|---|
-| 3–8 | Wide, track right | Sheet slides along the table to a stop against the guide at beat 7 | Silent | Match on the corner |
-| 8–13 | Close, push in | Same corner rotates about the guide; crease closes on beat 12 | Supplied paper sound if cleared, otherwise silent | Cut on the newly exposed face |
+- **Explainer:** question → one mechanism step per scene (3–6 s) → one-line recap. Show what moves what, not labels appearing in sequence. For a bakery, derive the ground from flour paper, the shadows from crust and one accent from the oven; cut into the same dough so pockets expand against a fixed height mark. Don't default to navy, black, glow or a borrowed palette.
+- **Source every fact**, including visual comparisons, counts and the recap. Keep a ledger next to the film: shot → exact claim → named source and page, section or timecode actually checked → what it supports. For example, a measured rise needs both readings from the same documented trial, not an invented percentage inferred from the drawing. Mark compressed time and schematic scale. If evidence is missing or conflicts, verify, qualify or remove the claim before rendering. Never invent a citation.
+- **Story:** 2–4 s title, 2–5 s shots, a decision, consequence and reaction. Keep one recognizable detail across cuts. Hold the ending. Comedy can cut at 1–3 s but separate reveal from reaction. **Poem:** let a contour carry between two or three images, 5–10 s each. Check the dissolve midpoint for muddy shapes.
+- **Loop:** drive motion, light, texture and camera from `2*Math.PI*frame/FRAMES`. Compare 0 with the hypothetical endpoint; encode only 0…FRAMES−1. Play across the seam and reject a pause, jump or velocity change.
 
-Convert beats with `b(n) = n * 60 / BPM`. Place cuts and named action hits on beats or half-beats. Keep `[seconds, actionName]` in `EVENTS`, and derive movement from those same times. For the cut and in-shot sync sidecar set `window.CUES = cueTimes(EVENTS)`; `cueTimes()` alone includes only the cuts. Derive the still index by rounding seconds times FPS and clamping to the last frame. Keep authored times in seconds, not rounded frame indices.
+### Put the storyboard in the page before drawing
 
-For a story or explainer keep all props, light and character tracks in one world on global time. Let `withCamera` select framing; use local time only for a shot-specific reveal. Watch the direction of travel, shadows and contact points at each cut. Change scale or push through a detail rather than dropping to a blank frame between every scene. For a title reel, a shape or rhythm can link different worlds. Let the key subject occupy roughly two thirds of the frame height or a wordmark 60–70% of its width; fit with `measureText` and inspect the actual lettering. Keep debug counters, placeholder names and invented credits out of the picture.
+For a custom piece replace the demo settings, caption and world. Set **BPM, SECTIONS, SHOTS and EVENTS** together: beats give seconds `b(n)=n*60/BPM`; sections group bars or stay empty for silence. Place every cut and visible action on a beat or half-beat. Use one row per shot. Example: a 12 s folding story at 90 BPM, half-open beats:
 
-### Test the onsets, not just the final pose
+| Beats | Framing and camera | Action and blocking | Hit | Sound | Transition |
+|---|---|---|---|---|---|
+| 0–3 | Overhead, locked | Title printed on paper at left | 0 | Quiet | Match edge |
+| 3–8 | Wide, track right | Page slides right to a brass stop | 7 | Cleared tap or silence | Cut on corner |
+| 8–13 | Insert, push in | Corner folds around that stop | 12 | Cleared rustle or silence | Match crease |
+| 13–18 | Three-quarter, pull back | Fold stands as a roof; hold | 15 | Quiet | End on roof |
 
-A 12 s doubling study at 90 BPM and 30 fps has 360 frames. One beat is 20 frames, a half-beat is 10. On beats 4, 7, 9, 10½, 11½ and 12, each dot splits exactly once. Drive the counter, drawing and event list from the same integer schedule. This is a separate study, not an extra track on the paper-fold example.
+Run one continuous world on global time. `withCamera` changes view, not positions. Carry an object across each cut, preserve screen direction, ground contacts and shadows. Draw back to front, held props last except the gripping thumb. Use secondary motion during long shots, not during deliberate stillness.
+
+Drive the picture from `[seconds,name]` events. For a separate doubling study at the same tempo and 30 fps, an exact beat is 20 frames. Shorten the intervals, never jitter the onsets:
 
 ```js
-const splits = [4, 7, 9, 10.5, 11.5, 12].map(beat => beat * 20);
-const splitEvents = splits.map(f => [f / 30, 'split']);
+const splitBeats = [4,7,9,10.5,11.5,12];
+function splitFrames(fps,bpm) {
+  return splitBeats.map(beat => Math.round(beat*60*fps/bpm));
+}
+const splits = splitFrames(30,90);
+const splitEvents = splitBeats.map(beat => [beat*60/90,'split']);
 function countAt(frame) {
   return 2 ** splits.filter(f => f <= frame).length;
 }
 ```
 
-At frames 79/80 expect 1/2 dots, at 209/210 expect 8/16, at 239/240 expect 32/64. Hold 64 through frame 359. Inspect the frame before, at and after each onset in both seek directions. Apply the same rule to every cut, birth, disappearance and visible action: derive its onset from an integer half-beat index. At other rates round the **absolute** grid time to a frame once; never add rounded durations. Seed variations in position, scale or orientation only. Random offsets, even seeded ones, must not move an onset off its declared beat. To stagger a crowd, assign explicit finite batches to successive half-beats and verify the last fits before the hold.
+Use `splitEvents` as `EVENTS`. At other rates round each absolute event time × FPS once, never accumulate rounded intervals. Keep cue times in seconds. Seek **before, on and after** each onset at frames 80, 140, 180, 210, 230 and 240, then check in reverse. Require one doubling per edge: 79/80 → 1/2, 209/210 → 8/16, 239/240 → 32/64; hold 64 through 359. For action sync set `window.CUES = cueTimes(EVENTS)`; the starter default covers cuts only.
 
-### Build, check and deliver
+### Build and exercise the page
 
-1. Recompute `draw(frame)` completely from the requested index. Use `rng(seed)` or `hash2()` at stable object indices; never carry random state, physics or wall time between seeks. A live clock may request frames but must not animate their contents. `LOOK.boil:4` changes ink 7.5 times per second at 30 fps. For simulation, reset and replay fixed steps or restore a verified checkpoint.
-2. Use `craft:javascript-animation-techniques` for runnable print, engraving, lettering, brush, ink and perspective recipes. Keep camera-scaled stroke widths legible (`PX`). Create gradients in the coordinate system where they are drawn. Check actual glyphs, including symbols and CJK fallback; don't assume a monospace face covers them.
-3. For recurring figures use `craft:javascript-animation-characters`: check the pose sheet, then draw back to front (rear hair, body, neck, face, front hair, held items). Attach props to moving anchors. Never upload, embed or publish source photos.
-4. Claim key silhouettes and each text box in the current transform. For a moving label try `placeFree(w,h,[above,right,left,below])` in screen coordinates, then `claim` the result. Its fallback can still overlap; change the blocking or timing if all candidates fail.
-5. Render silent by default. For authorized supplied sound use `craft:soundtrack`; don't add a second bed. Run `craft:javascript-animation-review`: static/live asset scan, layout, export and applicable audio checks, then storyboard and director passes in at least two rounds. Deliver only requested formats, name the technique and settings, state what was inspected, and disclose any missing checks. Never claim visual quality from a successful process exit.
+Expose `window.draw(frame)`, `window.FRAMES`, `window.FPS` and a setup Promise `window.ready` if needed. Recompute from frame zero or a verified checkpoint using fixed steps and `rng(seed)` per object, never `Math.random`, Date or accumulated preview state. Seek forward, back and to the same frame; pixels must match. Claim every text and protected box in `window.LAYOUT` with `claim` under the actual transform. If `placeFree` falls back to an occupied spot, reblock.
+
+**Interactive:** replace the starter's live loop for a manual scrubber. Outside `?render`, after readiness, call `bindFrames(slider, FRAMES, draw)` with a labelled native range input and synchronous draw. Keep the control outside the captured canvas.
+
+```js
+function bindFrames(slider, frames, draw) {
+  slider.min = 0; slider.max = frames-1; slider.step = 1; slider.value = 0;
+  slider.addEventListener('input', () => draw(Number(slider.value)));
+  draw(0);
+}
+```
+
+Test drag, touch, arrows, Home and End. Don't hide actions behind hover. For autoplay provide pause and replay; start on a useful still under reduced motion. Log the fixed preset for any export.
+
+For extra procedures require an enabled exact `playbook_read` of the named ID first; if disabled or unavailable skip it, never bypass via files. Use `craft:javascript-animation-characters` for the pose sheet, `craft:javascript-animation-techniques` for marks and `craft:soundtrack` for requested original sound or authorized local audio; otherwise stay silent. Keep any external mix separate from the zero-asset page. Run `craft:javascript-animation-review` for asset, layout and applicable sync checks, then two rounds of storyboard and director review. Fix and re-render failures. Deliver the requested files, shot rows, sources, technique, controls and actual checks; flag anything unverified.

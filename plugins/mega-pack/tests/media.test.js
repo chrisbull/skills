@@ -384,6 +384,21 @@ test('offline templates and scripts parse; no sample media, network-loaded asset
         }
         continue;
       }
+      if (dir === path.join(kits, 'handbook')) {
+        assert.match(file.name, /^[a-z0-9-]+\.json$/);
+        const card = JSON.parse(body);
+        assert.deepEqual(Object.keys(card).sort(), ['attribution', 'topics']);
+        assert.match(card.attribution, /^Changed from iart-ai\/[a-z-]+@[a-f0-9]{7,40} \(MIT\)$/);
+        assert.ok(Buffer.byteLength(body) <= 128 * 1024);
+        assert.doesNotMatch(body, /https?:\/\/|data:.*base64/i);
+        assert.ok(card.topics.overview);
+        for (const [id, text] of Object.entries(card.topics)) {
+          assert.match(id, /^[a-z0-9-]{1,64}$/);
+          assert.equal(typeof text, 'string');
+          assert.ok(text.trim());
+        }
+        continue;
+      }
       assert.match(file.name, /\.(mjs|js|sh|py|html|jsx)$|^(package\.json|pnpm-lock\.yaml)$/);
       if (file.name.endsWith('.html')) {
         assert.doesNotMatch(body, /(?:src|href)=["']https?:/);

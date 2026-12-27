@@ -1,0 +1,286 @@
+"""Local 100x compatibility commands. Run with python3 -IB from the approved project.
+
+init | status | report | recover | stage | finish [--show] | log | proof | verify
+shots | triage | review-call --plan | night | clock | watchdog | prompt | config | handoff | eval bakeoff score
+
+See COMPAT.md beside this file for the exact forms. Local records are not host
+verification. This tool never runs a supplied command or schedules a job.
+"""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+HX = Path(__file__).resolve().parent
+
+
+def refuse(message='unsupported form or incomplete arguments'):
+    print(f'100x: {message}; see COMPAT.md', file=sys.stderr)
+    raise SystemExit(2)
+
+
+def helper(name):
+    # All callers name a bundled helper literally, never from a flag or a journal.
+    path = HX / name
+    if path.is_symlink() or not path.is_file():
+        refuse('missing bundled helper')
+    return path
+
+
+def native(name, *args, data=None, read=False):
+    result = subprocess.run([sys.executable, '-IB', helper(name), *args], input=data,
+                            stdout=subprocess.PIPE if read else None)
+    if not read or result.returncode:
+        raise SystemExit(result.returncode if result.returncode >= 0 else 1)
+    return json.loads(result.stdout)
+
+
+class Options(argparse.ArgumentParser):
+    def __init__(self, command):
+        super().__init__(prog='100x ' + command, allow_abbrev=False, add_help=False)
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        refuse('invalid arguments')  # Don't echo potentially private field values.
+
+    def parse(self, args, *, repeated=None):
+        flags = [a.split('=', 1)[0] for a in args if a.startswith('--') and a != repeated]
+        if len(set(flags)) != len(flags):
+            refuse('duplicate option')
+        return self.parse_args(args)
+
+
+def decision(args):
+    if args in (['status'], ['report']):
+        native('receipts.py', *args)
+    parser = Options('log')
+    for key in ('phase', 'decision', 'why', 'evidence', 'result'):
+        parser.add_argument(key)
+    parser.add_argument('--alternate', required=True)
+    parser.add_argument('--change', required=True)
+    parser.add_argument('--screens', nargs=5)
+    a = parser.parse(args)
+    counts = ['--screens', *a.screens] if a.screens else []
+    native('receipts.py', 'decision', a.phase, a.decision, a.alternate, a.why, a.change, a.evidence, a.result, *counts)
+
+
+def proof(args):
+    if args in (['status'], ['report']):
+        native('receipts.py', *args)
+    match args:
+        case ['try', '--before' | '--after' as step, target, revision, observed, '--expect', expected]:
+            if any(field.startswith('--') for field in (target, revision, observed, expected)):
+                refuse('expected literal proof fields, not flags')
+            native('receipts.py', 'proof', step[2:], target, revision, observed, '--expect', expected)
+        case ['try', '--before' | '--after' as step, *observation]:
+            args = [step[2:], *observation]
+        case ['done', '--review', review, '--not-checked', gaps]:
+            args = ['done', review, gaps]
+        case ['start' | 'before' | 'after' | 'drop' | 'pair', *_]:
+            pass
+        case _:
+            refuse('use recorded before/after observations or proof pair, never --run')
+    if any(field.startswith('--') for field in args):
+        refuse('unexpected proof flag; no scripts or automatic shots')
+    native('receipts.py', 'proof', *args)
+
+
+def verify(args):
+    match args:
+        case ['status']:
+            native('run.py', 'recover')
+        case ['cover' | 'changed', path] if not path.startswith('--'):
+            native('run.py', *args)
+        case ['mutate', *_]:
+            refuse('use the separate local_checks.py mutate with an approved offline adapter and explicit fixtures')
+        case [action, key, *flags] if action in ('add', 'run', 'sync', 'amend', 'waive'):
+            if key.startswith('--'):
+                refuse('supply the rule ID before its flags')
+        case _:
+            refuse('verify needs a rule and explicit evidence; no command execution')
+    parser = Options(f'verify {action} ID')
+    if action == 'add':
+        for flag in ('--kind', '--property', '--level', '--command'):
+            parser.add_argument(flag, required=True)
+        parser.add_argument('--covers', nargs='+', required=True)
+        a = parser.parse(flags)
+        native('run.py', 'rule', key, a.kind, a.property, a.level, a.command, *a.covers)
+    if action == 'run':
+        parser.add_argument('--reported', required=True, choices=('fail', 'pass', 'skipped'))
+        parser.add_argument('--evidence', required=True)
+        parser.add_argument('--counts', nargs=2, default=[])
+        a = parser.parse(flags)
+        native('run.py', 'verify', key, a.reported, a.evidence, *a.counts)
+    if action == 'sync':
+        parser.add_argument('--note', required=True)
+        native('run.py', 'sync', key, parser.parse(flags).note)
+    parser.add_argument('--property', required=True)
+    parser.add_argument('--approved', required=True, action='store_const', const='--approved')
+    if action == 'amend':
+        parser.add_argument('--new-id', required=True)
+        parser.add_argument('--evidence', required=True)
+        a = parser.parse(flags)
+        native('run.py', 'amend', key, a.new_id, a.property, a.evidence, a.approved)
+    parser.add_argument('--reason', required=True)
+    a = parser.parse(flags)
+    native('run.py', 'waive', key, a.property, a.reason, a.approved)
+
+
+NODE_PATHS = tuple(map(Path, ('/opt/homebrew/bin/node', '/usr/local/bin/node', '/usr/bin/node')))
+BREW_NODE = re.compile(r'/(?:opt/homebrew|usr/local)/Cellar/node(?:@[0-9]+)?/[0-9][A-Za-z0-9._+-]*/bin/node')
+
+
+def resolve_node(candidate):
+    # A standard bin entry may itself link into the workspace. Execute only the
+    # checked target, including the versioned Cellar binary behind Homebrew links.
+    try:
+        target = candidate.resolve(strict=True)
+    except (OSError, RuntimeError):
+        return None
+    if target not in NODE_PATHS and not BREW_NODE.fullmatch(str(target)):
+        return None
+    if target.is_file() and os.access(target, os.X_OK):
+        return target
+    return None
+
+
+def shots(args):
+    parser = Options('shots')
+    parser.add_argument('page', nargs='?')
+    parser.add_argument('--plan', action='store_true')
+    parser.add_argument('--matrix', default='standard')
+    parser.add_argument('--label')
+    parser.add_argument('--resize-test', action='store_true')
+    parser.add_argument('--steps')
+    parser.add_argument('--seed')
+    parser.add_argument('--slides')
+    parser.add_argument('--playwright')
+    a = parser.parse(args)
+    if a.plan == bool(a.page) or (a.page and a.page.startswith('-')):
+        refuse('choose --plan or one reviewed local page')
+    if a.resize_test and a.matrix != 'all-rotate':
+        refuse('--resize-test requires --matrix all-rotate for the no-reload rotation')
+    flags = []
+    for name in ('label', 'steps', 'seed', 'slides', 'playwright'):
+        if (value := getattr(a, name)) is not None:
+            flags.extend(['--' + name, value])
+    # Never use PATH: package runners can prepend absolute project-local bins.
+    node = next(filter(None, map(resolve_node, NODE_PATHS)), None)
+    if not node:
+        refuse('shots requires a trusted system or Homebrew Node installation')
+    env = {k: v for k, v in os.environ.items() if k not in ('NODE_OPTIONS', 'NODE_PATH')}
+    os.execve(node, [node, helper('shots.mjs'), a.page or '--plan', a.matrix, *flags], env)
+
+
+def night(args):
+    if args[:1] != ['start']:
+        if not args or args[0] not in ('next', 'status', 'report', 'end', 'history', 'release', 'claim', 'started', 'receipt'):
+            refuse('use night start with reviewed briefs or a native queue action; no launch or forced retry')
+        native('night.py', *args)
+    parser = Options('night start')
+    parser.add_argument('--reviewed', action='store_const', const='--reviewed', required=True)
+    parser.add_argument('--until', required=True)
+    parser.add_argument('--parallel')
+    parser.add_argument('--brief', action='append', nargs=2, metavar=('SLUG', 'TEXT'))
+    a = parser.parse(args[1:], repeated='--brief')
+    # Without inline briefs the bounded native reader consumes stdin directly.
+    data = None
+    if a.brief:
+        data = json.dumps([dict(slug=s, brief=b) for s, b in a.brief], ensure_ascii=False).encode('utf-8')
+    parallel = [] if a.parallel is None else ['--parallel', a.parallel]
+    native('night.py', 'init', a.reviewed, '--until', a.until, *parallel, data=data)
+
+
+def main(args):
+    match args:
+        case [] | ['--help' | '-h']:
+            print(__doc__)
+        case ['finish', '--show']:
+            result = native('run.py', 'recover', read=True)
+            if result['next'] != 'finished' or not result.get('finish_summary'):
+                refuse('no saved finish summary; this does not close a run')
+            print(result['finish_summary'])
+        case ['init' | 'status' | 'report' | 'recover' | 'stage' | 'finish', *values]:
+            if any(v.startswith('-') for v in values):
+                refuse('unknown journal option')
+            native('run.py', *args)
+        case ['config', 'print' | 'validate'] | ['config', 'get', _]:
+            native('control.py', *args)
+        case ['config', 'set', key, *values, '--local'] if values and not any(
+                v.startswith('-') for v in values):
+            native('control.py', 'config', 'set', key, *values)
+        case ['config', 'unset', key, '--local']:
+            native('control.py', 'config', 'unset', key)
+        case ['handoff', 'done']:
+            # Validate the original bytes (including duplicate keys) with the existing Git gate.
+            raw = sys.stdin.buffer.read(4194305)
+            if len(raw) > 4194304:
+                refuse('handoff packet too large')
+            try:
+                doc = json.loads(raw.decode('utf-8'))
+            except (ValueError, RecursionError):
+                refuse('invalid handoff packet')
+            pending = native('control.py', 'handoff', 'status', read=True)['pending']
+            if not pending or not isinstance(doc, dict) or doc.get('pending') != pending:
+                refuse('expected the current pending handoff')
+            result = native('../../runtime/release_check.py', 'handoff', pending['commit'], data=raw, read=True)
+            if native('control.py', 'handoff', 'status', read=True)['pending'] != pending:
+                refuse('handoff changed during verification')
+            print(json.dumps(result))
+        case ['handoff', 'status' | 'request' | 'clear' | 'check' | 'resume', *rest]:
+            native('control.py', *args)
+        case ['review-call', '--plan', '--loop', name, *history]:
+            if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}', name):
+                refuse('expected a simple loop name')
+            if any(item not in ('clean', 'findings') for item in history):
+                refuse('expected previous review outcomes')
+            plan = native('control.py', 'review', *history, read=True)
+            print(json.dumps(dict(plan, ask=f'.100x/loops/{name}/ask.md', launched=False)))
+        case ['review-call', '--plan', '--grind']:
+            replay = native('check.py', 'grind', read=True)
+            if replay['result'] != 'continue':
+                plan = dict(decision=replay['result'])
+            elif not replay['ship_tested']:
+                plan = dict(decision='ordinary-review')
+            else:
+                plan = native('control.py', 'ship-budget', read=True)
+            print(json.dumps(dict(plan, history=replay, launched=False)))
+        case ['triage', '--grind']:
+            native('check.py', 'grind')
+        case ['triage']:
+            native('check.py', 'review')
+        case ['eval', 'bakeoff', 'score']:
+            native('check.py', 'paired')
+        case ['log', *values]:
+            decision(values)
+        case ['proof', *values]:
+            proof(values)
+        case ['verify', *values]:
+            verify(values)
+        case ['shots', *values]:
+            shots(values)
+        case ['night', *values]:
+            night(values)
+        case ['clock', 'set', instant, *mode] if mode in ([], ['--fill']):
+            native('control.py', 'clock', 'set', 'fill' if mode else 'normal', instant)
+        case ['clock'] | ['clock', 'stop', _] | ['watchdog', *_]:
+            native('control.py', *args)
+        case ['prompt', 'check']:
+            native('check.py', 'prompt')
+        case ['prompt', *flags] if '--reviewed' in flags and '--print' not in flags:
+            native('check.py', 'prompt', '--print', *flags)
+        case ['prompt', *_]:
+            refuse('use prompt check first, then prompt --reviewed for export; read Markdown on stdin')
+        case _:
+            refuse()
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError):
+        refuse('cannot start local helper or read its response; inspect state before retrying')

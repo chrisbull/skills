@@ -3,6 +3,12 @@
 
 ## Prompt rules, owner profile and chat use
 
+**A refused transfer is not an empty prompt.** In the approved source project, `hx prompt check < .100x/project.md` returns JSON with `modifier_lines`; an otherwise valid preview can still have flagged lines. A reviewed export that detects a mode word in selected text refuses the entire export: stdout is empty and stderr names the word and source line or span. For example, if a duration or “overnight” is in the assignment, preserve the intention in the run plan outside the transferred text. Never silently change an actual product requirement. Fix any structural errors, review again and rerun. Only a clean export prints the assignment as **one text**. Verify the folder label and intended recipients. To include authorized owner wording use `hx prompt --reviewed --where apps/habits --with-brief < .100x/project.md`; the default omits the private brief. No chat opens and nothing is sent.
+
+**100x prompt:** in the approved source project review `hx prompt check < .100x/project.md`. Resolve every warning. `hx prompt --reviewed --where LABEL < .100x/project.md` checks again and emits the prompt as one text or refuses without partial output. LABEL identifies a destination; it never starts another chat. Use the actual approved destination and paste after its available skill name, without adding mode words.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 **When there is no profile.** Use the current request and project rules, not a guessed global preference. A run that finishes beats a run that asks about routine choices: choose a reversible local default, record the alternative and keep going. Honor explicit corrections such as no sound on completion. Stop for materially different outcomes, spending, external publication, irreversible work or missing owner-only access. A local prototype request authorizes neither deployment nor charges. Do not create, import or change a global profile. Report the outcome first, then the evidence and any unverified limit.
 
 Prefer a completed run over another round of questions. The point is less back and forth: resolve reversible choices from the project, log what you picked and escalate only missing authority or a consequential unresolved choice.

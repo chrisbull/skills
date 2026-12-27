@@ -82,6 +82,28 @@ Read this when a figure should change on the page. Choose the kind: a stepper, a
 
 ## Mermaid, images and older recipes
 
-- **Mermaid.** Only when the user asks for it or supplies its source, on kit pages. Put the source where a drawing goes, in a frame: `<div class="frame"><pre class="mermaid" aria-label="what it shows">flowchart LR …</pre></div>`. The render draws it as plain SVG in the page's colours and fonts, with its own phone layout. No script, config or theme code. `<br/>` makes a line break. Mermaid does not step or replay: a figure that should move is drawn by hand.
-- **Images.** Optional, for a hero or concept picture when `surf` or another image tool exists; never for data or structure. Never write base64 yourself: put `<img src="hero.png" alt="…">` in the source, and after each render run a node command that rewrites the `src` as a base64 data URI.
+- **Mermaid.** Only when the user asks or supplies source. For an approved Mermaid-capable host, put the HTML-escaped source inside `<div class="frame"><pre class="mermaid" aria-label="Deployment path">flowchart LR …</pre></div>`. Preserve the actual nodes and edges; inspect the output SVG and labels on a phone. Require strict rendering, reject active links, directives and external resources. Mermaid does not step; draw moving sequences by hand. The bundled passive renderer is not a Mermaid engine. If the host lacks support, hand over the escaped source and clearly label any static flow fallback.
+- **Images.** Use a reviewed local hero only for atmosphere, not as the evidence. Do not send private details to image tools. Keep a descriptive alt. The passive renderer does not accept arbitrary images; do not weaken its CSP. For a separately authorized standalone document with a compatible image policy, reserve exactly one `<img src="hero.png" alt="…">`. In a private folder, after each render, run the following as `node embed.cjs` on fresh public inputs and use a new output name. Review the real PNG first (including metadata); a signature check alone does not sanitize it.
+
+```js
+const fs = require('node:fs');
+function read(name, limit) {
+  const fd = fs.openSync(name, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.nlink !== 1 || !stat.size || stat.size > limit) throw Error('invalid input');
+    const data = Buffer.alloc(stat.size);
+    if (fs.readSync(fd, data) !== data.length) throw Error('short read');
+    return data;
+  } finally { fs.closeSync(fd); }
+}
+const html = new TextDecoder('utf-8',{fatal:true}).decode(read('page.html', 1<<20));
+const png = read('hero.png', 4<<20), marker = '<img src="hero.png"';
+if (png.subarray(0,8).toString('hex') !== '89504e470d0a1a0a' || html.split(marker).length !== 2) throw Error('expected one PNG and marker');
+const result = html.replace(marker, '<img src="data:image/png;base64,'+png.toString('base64')+'"');
+fs.writeFileSync('embedded.html', result, {flag:'wx',mode:0o600});
+```
+
+Open the final document offline, verify the actual image loaded with its correct aspect ratio, inspect the alternate text, the narrow layout and the first screen, and confirm no external requests. Do not claim it is embedded if policy blocks it.
+
 - **Older recipes.** Adapt the mechanics of already supplied examples to the local project. Use the bundled flow, bars or a labelled static sequence when a library is missing. No remote template, renderer or automatic download is required.

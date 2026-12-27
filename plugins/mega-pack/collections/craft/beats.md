@@ -13,6 +13,8 @@ Keep the approved master clock unchanged. Use supplied timing marks or authorize
 
 Editing is temporal design: when a cut lands matters as much as what is on screen. Turn the music and the story into cut points, transitions and retimes, then express them as frame numbers so the plan works in an NLE, Remotion or After Effects.
 
+**Generate an edit list from reviewed markers.** `python3 -IB "$kit/grid.py" < markers.json` uses the bundled `runtime/media/beat-sync-editing` kit, not an audio detector. At constant tempo give `{"fps":"30000/1001","bpm":120,"offset":"0.125","intervals":[0,4,8,16]}`. For a live performance use the measured, absolute `{"fps":24,"seconds":["0.1","0.9","1.02","3.752"]}` instead. Include the end, not an extra shot. The second example yields `[2,22)`, `[22,24)` and `[24,90)`. The program rounds half frames forward, reports exact seconds and signed error in frames and refuses colliding or reversed cuts. Move a marker only after checking the actual intended hit. Check the incoming frame and previous frame on the rendered edit; never quantize narration to the picture grid.
+
 ### 1. Find the grid
 
 Get BPM, fps and the beat-1 offset. The grid rarely starts at 0:00; detect the offset as well as the tempo (aubio, a beat detector, or tap tempo).
@@ -47,6 +49,8 @@ Specify J and L offsets in frames in the plan.
 ### 4. Ramp speed into the hit
 
 A speed ramp adds impact. Example at 30 fps with the drop on frame 28: frames 0 to 20 at 100%; frames 20 to 28 ease down to 25%; frame 28 is the impact on the beat; frames 28 to 34 ease back up; 34 onward at 100%. Land the slowest frame on the beat.
+
+For a picture editor, set smooth temporal Bezier interpolation on the time-remap keys. Match the incoming and outgoing slopes to the requested speeds; inspect the speed graph for an unintended freeze or reversal. At quarter speed on normal-rate footage, compare optical flow and frame blending on both sides of the hit; reject torn edges or double outlines. Use a hard cut by default. Motivate every exception with a change in action, viewpoint, emotion or sound. Preview once muted and once with the sound lead; a J-cut changes audio timing without requiring a visual dissolve.
 
 Speed is the **slope** of source time. Don't multiply the current timeline frame by a changing playback rate; the image may run backwards. Integrate a smooth Bezier speed change (`3u² − 2u³`) over each interval. This example takes an output frame relative to the shot start and returns a fractional source position at the same fps:
 

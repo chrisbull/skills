@@ -1,5 +1,15 @@
 # MegaPack changelog
 
+## 0.25.0 — Reference handbooks and local build commands · 2026-12-27
+
+- Expose 85 detailed topics on request for 29 media procedures and six related specialist entries, including ready-to-fill briefs, quotes and approval templates. Index them on an authorized read only. Keep the current workflow separate from historical excerpts.
+- Add a frame-accurate cut-list generator for constant and variable tempo, a cancellable scoped hero entrance for an existing GSAP host, deterministic particle effects, a seekable illustrated film, a local original instrumental renderer, validated HTML on stdout and a deterministic PNG still export.
+- Provide a local `100x.py` front end to the existing journal, decision and proof records, verification, screenshots, queue, deadlines, watchdog records and prompt checker. Label real captures without renaming or overwriting them. No installation, host scheduling, execution of supplied command strings or implicit approval.
+- Verify handoff packets against live pending state and clean Git commits. Capture intermediate UI states, replay Escape and pilot at one phone size before a full matrix.
+- Replay awkward layout states with synthetic localStorage values before page scripts, checked steps and hash-only seed receipts. No imported browser profiles or user-supplied init scripts.
+- Plan named review loops locally, check approved extensions against review history and the remaining clock, and bind exact expected output across proof attempts. Add read-only triage and review history replay, with explicit stop conditions and no automatic launch.
+- Rework the remaining motion, web, visual delivery and build handoffs. See [workflow results](benchmarks/README.md) for independently graded outcomes and limitations; an executable check and a model answer measure different things.
+
 ## 0.24.0 — Local media tools, visual handoffs and build recovery · 2026-12-27
 
 - Return specialist commands, templates, worked inputs and presenter support files on permitted exact reads. Looking up a recipe does not install dependencies or run it.

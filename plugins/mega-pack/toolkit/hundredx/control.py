@@ -17,10 +17,10 @@ LIMIT = 128 * 1024
 STAGES = ('core', 'build', 'depth', 'polish', 'must-not-break', 'review', 'ship')
 MAX_BOUNDARIES = 1024
 STOP_REASONS = ('owner-stop', 'blocked', 'safety')
-DEFAULTS = {'review.enabled': True, 'review.rounds': 2, 'review.timeoutMinutes': 20,
+DEFAULTS = {'variants.count': 1, 'review.enabled': True, 'review.grind': False, 'review.rounds': 2, 'review.timeoutMinutes': 20,
             'review.target': None, 'overnight.target': None, 'subagents.atOnce': 1,
             'context.handoffAt': None, 'context.handoffAfter': None}
-MAXIMUM = {'review.rounds': 32, 'review.timeoutMinutes': 1440, 'subagents.atOnce': 32,
+MAXIMUM = {'variants.count': 32, 'review.rounds': 32, 'review.timeoutMinutes': 1440, 'subagents.atOnce': 32,
            'context.handoffAt': 10**9, 'context.handoffAfter': MAX_BOUNDARIES}
 USAGE = '''control.py config print | validate | get KEY | unset KEY | set KEY VALUE
            config set review.target|overnight.target PROVIDER MODEL EFFORT CONTEXT
@@ -62,7 +62,7 @@ def setting(key, values):
         require(provider.lower() != 'cursor' or context == 300000, 'Cursor requires 300000 context')
         return dict(provider=provider, model=model, effort=effort, context=context)
     require(len(values) == 1, 'expected one value')
-    if key == 'review.enabled':
+    if key in ('review.enabled', 'review.grind'):
         require(values[0] in ('true', 'false'), 'expected true or false')
         return values[0] == 'true'
     return number(values[0], 1, MAXIMUM[key])
@@ -340,6 +340,18 @@ def load(*, required=False):
 def dispatch(state, args):
     settings = state['settings']
     config = DEFAULTS | {key: setting(key, values) for key, values in settings.items()}
+    if args[:2] == ['config', 'set'] and len(args) >= 3:
+        checked = config | {args[2]: setting(args[2], args[3:])}
+    elif args[:2] == ['config', 'unset'] and len(args) == 3:
+        require(args[2] in DEFAULTS, 'unknown local setting')
+        checked = config | {args[2]: DEFAULTS[args[2]]}
+    else:
+        checked = config
+    # Incompatible saved budgets must never prevent inspection or a clock stop.
+    if (args[:1] in (['review'], ['ship-budget']) or
+            args[:2] in (['config', 'set'], ['config', 'unset'], ['config', 'validate'])):
+        require(not checked['review.grind'] or checked['review.rounds'] <= 15,
+                'grind requires an ordinary review budget of at most 15 rounds, including ship')
     match args:
         case ['config', 'print']:
             return config
@@ -352,9 +364,8 @@ def dispatch(state, args):
                 return DEFAULTS[key]
             return config[key]
         case ['config', 'set', key, *values]:
-            value = setting(key, values)
             settings[key] = values
-            return value
+            return checked[key]
         case ['helpers', ceiling]:
             return dict(child_limit=min(config['subagents.atOnce'], number(ceiling)))
         case ['clock']:
@@ -374,6 +385,11 @@ def dispatch(state, args):
             status = clock_status(state)
             require(not status['expired'], 'deadline expired during setup')
             return status
+        case ['ship-budget']:
+            # Only the time/enablement check. 100x.py checks the actual round history.
+            if not config['review.grind']:
+                return dict(decision='disabled')
+            return review(config | {'review.rounds': 1}, clock_status(state), [], state['pending'])
         case ['review', *history]:
             return review(config, clock_status(state), history, state['pending'])
         case ['watchdog', *action]:

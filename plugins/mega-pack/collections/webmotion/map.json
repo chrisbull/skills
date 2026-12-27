@@ -18,7 +18,7 @@
     "file": "dom-motion.md",
     "heading": "Orchestrate scroll and timelines with GSAP",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes timeline and scroll recipes, scoped cleanup and a standalone template. Supply a reviewed local GSAP build."
+    "reason": "Includes timeline and scroll recipes, scoped cleanup and a standalone template. Supply a reviewed local GSAP build."
   },
   "page-transition-animation": {
     "domain": "frontend",
@@ -32,7 +32,7 @@
     "file": "dom-motion.md",
     "heading": "Give feedback with micro-motion",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Covers response timing, controls, keyboard reorder, feedback and interruption."
+    "reason": "Covers response timing, controls, keyboard reorder, feedback and interruption."
   },
   "svg-animation": {
     "domain": "frontend",
@@ -46,14 +46,14 @@
     "file": "vector-and-text.md",
     "heading": "Play Lottie and After Effects exports",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Choose an animation format, wait for readiness, clamp frames, scrub and clean up the player."
+    "reason": "Choose an animation format, wait for readiness, clamp frames, scrub and clean up the player."
   },
   "ascii-animation": {
     "domain": "frontend",
     "file": "vector-and-text.md",
     "heading": "Render motion as characters",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local FFmpeg still conversion with aspect-correct text, custom Unicode ramps, inversion and bounded input sizes."
+    "reason": "Local FFmpeg still conversion with aspect-correct text, custom Unicode ramps, inversion and bounded input sizes."
   },
   "particle-system": {
     "domain": "frontend",
@@ -109,7 +109,7 @@
     "file": "business.md",
     "heading": "Price a motion project",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Private rate card, labour estimates, rush and rights pricing, break-even calculation and client-facing change order."
+    "reason": "Private rate card, labour estimates, rush and rights pricing, break-even calculation and client-facing change order."
   },
   "video-delivery-specs": {
     "domain": "media",

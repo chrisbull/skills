@@ -3,6 +3,8 @@
 
 ## Finished product details
 
+**Prove another person can start it.** Verify the README from a fresh checkout with the declared toolchain, frozen dependency install, required services, production build and production start. Follow the owner’s first path there. Include a settings example using names and dummy values only, where to configure each required setting, how to restart, the URL and what success looks like. Check code, logs, served bundles, source maps and downloads for unintended disclosure without printing secrets. Server credentials stay server-side. If setup is missing, put the owner’s exact steps first and label the stand-in; never call a key-dependent live path working based on a fake.
+
 ### How the list is used
 
 - The `100x-cook` skill turns one sentence into a product, and this list is how it knows what "finished" means. A prototype works when you show it. A product works when a stranger uses it and nobody is there to help.

@@ -1,0 +1,7 @@
+{
+  "attribution": "Changed from iart-ai/javascript-animation-skills@096fc18 (MIT)",
+  "topics": {
+    "overview": "Agree what sound does for the scene, what material is cleared and what must stay silent. Cut against the approved recording, then check the actual sample and picture timelines together. Identify deliberate holds rather than hiding accidental gaps. Label source rights and mix settings; retain voice and effects separately. Check narration intelligibility, fades, true peak and mono compatibility on the decoded delivery. Use runtime/media.md for local import and sync validation.",
+    "ai-music": "Authorized audio handoff. Confirm the supplied recording, rights, length and target before mixing. Check complete decoding and sample duration, lay the approved audio under a silent cut, compare starts, pauses, peaks and ending against picture, and keep isolated stems. For an existing permitted event capture use the local importer in runtime/media.md. No provider setup, new generation, or network access."
+  }
+}

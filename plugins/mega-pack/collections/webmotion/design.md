@@ -5,9 +5,9 @@
 
 ## Build glass surfaces that stay legible
 
-**Start with legible content.** A frosted nav, card or modal needs a real backdrop (an image, gradient or moving content); `backdrop-filter` samples what is **behind** a panel, so a solid backdrop looks flat. Choose the text colour and a scrim first. Test the lightest and darkest crops, scroll positions, focus ring, hover and open states. For WCAG AA, body copy needs at least 4.5:1 and large text 3:1 against its actual composited background. Use an opaque text plate if the photo can change unpredictably.
+**Frosted nav over a photo.** Put a scrim or opaque plate under the text. Check the brightest and darkest scroll positions, hover, focus and open states: WCAG AA requires 4.5:1 for body text and 3:1 for large text against the composited result. Default to solid; under reduced transparency turn **both** filter properties off and restore an opaque fill. Keep the text layer separate from animated reflections.
 
-**Build one surface, not nested filters.** Four ingredients: a translucent fill, frost with a little saturation, a rim brighter than the fill, and a layered shadow for depth. For dark glass use a deeper black tint and soften the inner light. Try 8–12 px for small chrome; reserve stronger frost for a single modal after measuring it. The example defaults to solid and opts into translucency only where filters work. Put the decorative layers behind the text. Do not clip focus outlines on interactive descendants.
+**Use one filter.** Blur samples what is behind the panel. Replace flat grey with a gradient or photo. For a card, start with 12% white fill, 16 px blur at 160% saturation, a brighter 25% white rim and layered shadows. Use 8–12 px for small chrome. Don't stack backdrop filters: a child may capture and blur an already filtered region. A naive two-dimensional kernel samples `(2r + 1)²` neighbours per pixel as radius grows; this is **not** a quadratic law for nesting. Compare single-layer and nested frames on the target phone.
 
 ```html
 <section class="glass">
@@ -48,15 +48,20 @@
 
 The mask subtracts the content box leaving a one-pixel specular rim. For older prefixed masking use two `-webkit-mask` layers and `-webkit-mask-composite:xor`, or keep the plain border. The faint, static SVG grain dithers gradient banding; remove it if the crop already has texture. For a strict CSP use a reviewed local tile instead of a data URI.
 
-**Lift, reveal and sweep.** Keep the backdrop blur radius fixed. Re-blurring a moving photographic backdrop can be the most expensive part. Animate transform, background tint and box-shadow instead; the last two may repaint, so compare against fading a prepainted shadow. Use a separate clipped child for the sheen. Apply the state override on the root before styles resolve for stills. For scroll entrance use an IntersectionObserver to add a one-shot reveal class to visible panels and unobserve them; keep content visible before enhancement.
+**Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo every frame is often the most expensive step. Hold blur fixed; animate transform, background tint and box-shadow instead. Tint and shadow can still repaint, so compare with fading a prepainted shadow. The separate sheen clips its own reflection, not focus outlines. For a one-shot scroll reveal, use an IntersectionObserver, unobserve after entry and keep the base content visible.
 
 ```css
 .sheen { display:block; height:100%; transform:translateX(-110%);
   background:linear-gradient(110deg, transparent 34%, #fff5, transparent 66%); }
 @media (prefers-reduced-motion:no-preference) {
-  .glass { transition:transform .24s ease-out, opacity .24s ease-out; }
+  .glass { transition:transform .2s ease-out, opacity .2s, background-color .2s, box-shadow .2s; }
   .sheen { transition:transform .7s ease-in-out; }
-  .glass:is(:hover,:focus-within), [data-state=hover] .glass { transform:translateY(-3px); }
+  .glass:is(:hover,:focus-within), [data-state=hover] .glass {
+    transform:translateY(-3px); box-shadow:0 18px 36px rgb(0 0 0 / 28%), inset 0 1px #fff7;
+  }
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    .glass:where(:hover,:focus-within), :where([data-state=hover]) .glass { background-color:#ffffff30; }
+  }
   .glass:is(:hover,:focus-within) .sheen, [data-state=hover] .sheen { transform:translateX(110%); }
   @starting-style { .glass[data-enter] { opacity:0; transform:translateY(8px); } }
 }
@@ -85,7 +90,7 @@ The mask subtracts the content box leaving a one-pixel specular rim. For older p
 }
 ```
 
-Also provide a manual solid setting using the same rules for browsers without the transparency preference. Under reduced motion pause SVG animation in JS and remove offsets, not just transitions. For a longer, repeating loop supply a visible pause control. Never stack backdrop filters as a shortcut to stronger frost; overlapping surfaces can repeat captures and filtering. A naive square kernel may grow quadratically with radius, but implementations vary and nesting does **not** imply a fixed multiplier. Compare frame times while scrolling the same crop on the same phone with filters on/off, then reduce covered area, number of panels or blur. Avoid permanent `will-change`.
+Also provide a manual solid setting using the same rules for browsers without the transparency preference. Under reduced motion pause SVG animation in JS and remove offsets, not just transitions. For a longer, repeating loop supply a visible pause control. Compare the same scroll with filters on/off; reduce covered area or radius if necessary. Avoid permanent `will-change`.
 
 **Freeze both clocks.** For an offline HTML demo initialize `data-state` from `?state=hover` or `rest`. To see a moving highlight, trigger a real state change after initial layout, or author a CSS keyframe sweep; a settled hover alone has no halfway transition. Wait for image decode and fonts. Use this helper for `?t=N`, including zero; Web Animations use milliseconds and SMIL uses seconds.
 

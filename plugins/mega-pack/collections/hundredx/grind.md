@@ -3,40 +3,30 @@
 
 ## Grind until a fresh judge says ready to ship
 
-Record only the independent readiness verdict and its proof. Do not put your own opinion of readiness in the brief, even as a fallback after a timeout.
+**Close a stall explicitly.** Even with time left, stop requesting reviews. In at most three lines summarize the recurring findings, name the attempted fixes and their observed effects, and state the one decision reserved for the owner. Give a real gallery reference (`hundredx:100x-report` and the verified evidence location) or state it is missing. Immediately above the saved finish output put “Stopped after N rounds, <why>. <the one decision>.” For a verified green replace that with “Green light after N rounds.” Keep any final mode, contributors and status line last with nothing appended. Report blocked instead of printing finish output if the run did not close. Restore the opt-in to off on every exit.
 
-Judge, fix, judge again, for as long as it takes. The usual review stops after `review.rounds` whatever the last judge said; a grind stops only when a fresh judge says the product is ready to ship. Use it only on a 100x project with judge rounds, never to carry on an ordinary code task until its tests pass.
+Keep a record of each real review. The local controller never starts a judge or publishes anything. Stop when the operator's budget runs out, even if the next round would otherwise be allowed. Without an independent judge, report UNREVIEWED and the reason, not a pass. Without a brief or existing run, ask for the brief and create nothing.
 
-The green light is a ship test (the last lens, over everything) where the judge writes "Ready to ship: yes" and lists no blocker and no major finding. A judge that gave no answer has not said yes. `100x triage` decides this from the files.
+1. Establish the approved revision, scope, ordinary review rounds and any earlier deadline. Before starting, check `100x config get review.rounds` and set up the extension as described below. All rounds including the ordinary ship test and any repeats must fit **15 total**. Both configuration write orders reject a higher ordinary maximum when the extension is enabled. If incompatible, stop for an explicitly revised allocation; never discard earlier rounds, skip the ship test or reset the count. Tell the owner the status, remaining rounds and stop conditions in at most four lines. A solo run cannot count as independent review. For an existing run check `100x status`; never overwrite a closed run.
+2. Ask a fresh reviewer to exercise the product, without telling them your preferred verdict. Finish the planned code and UI rounds, then use the ship lens across the whole product. Preserve the original findings and deadline. A missing or partial reply is not a complete round. Never write your own readiness into the brief.
+3. Triage every finding. Fix accepted ones at the cause, rerun the project and attach actual evidence. A recurring finding requires a new hypothesis. Save the reviewed revision and the resulting revision with the evidence. An accepted fix, even a minor one, requires a fresh ship review. Any other change after review also invalidates that verdict: compare the actual source tree to the reviewed one before relying on it. Start a new assessment for a changed product after a closed history, preserving the former stop reason and respecting the original overall budget. A rejection needs counterevidence, not an opinion, and still counts until the next reviewer drops it. Never change the original findings file. Record each boundary and the next action in the journal.
+4. Run `python3 -IB "$HX/100x.py" triage --grind < rounds.json` with the **entire** reviewed history. Here `$HX` is the trusted bundled `toolkit/hundredx`. Use the round schema from `COMPAT.md`, including the stable builder session ID, fresh reviewer session IDs and all decisions. Use consecutive round numbers, including non-ship lenses. For example, the shape of one completed, clean round is:
 
-Done when `100x triage` says Green light and `100x finish` accepts the run. Or the grind stopped on a stall, the round limit or the clock, and the final message says which, in plain words.
+```json
+{"rounds":[{"round":1,"lens":"ship","builder":"build-1","reviewer":"judge-1","status":"complete","ready":true,"no_findings":true,"findings":[],"decisions":[]}]}
+```
 
-Messages to the owner follow "Voice and plain words": the answer first, one idea per line, one question last, every fact kept.
+**Who decides?** `100x triage --grind` computes the stop result from the transcribed review files. The builder cannot argue a missing yes into a pass. Use `ready:false` for a complete report without an explicit yes and preserve the reason in the review notes. A missing file or an incomplete review is unreviewed, not an empty report. Never put the builder’s opinion of readiness in the review brief. Only record `ready:true` for the reviewer's explicit “Ready to ship: yes”. Check the supplied history against the real round files yourself. The validator cannot establish authenticity, time remaining or permission to publish.
 
-### Steps
+- `green` (Green light): the latest ship test has an explicit yes, no blocker, no major finding and no newly accepted fix. An outstanding minor finding can remain visible without blocking an otherwise valid verdict on an unchanged revision. Finish required verification and remaining stages, including final screenshots for visible changes. Keep any remaining minor findings visible. Never reopen or replace a saved finish summary.
+- `stalled`: three successive ship tests failed to beat the best previous score. Minimize blockers plus majors first, then total findings. `stalled_tests` counts non-improving ship tests since the best one. Non-ship lenses do not improve a ship score.
+- `limit`: stop after 15 rounds. A prior deadline, owner stop or unavailable review also halts work. No further judge calls. Explain what kept failing in up to three lines, what changed and the one owner decision needed, if any.
+- `continue`: return to the next approved round only if the clock and scope allow. Recheck status and revision before resuming in a new session.
 
-1. Read the message and run `100x status`. A solo run cannot grind: say so in one line and stop.
-   - A brief: a normal build with the grind on. Follow "Start and run a build" from Stage 0; its number-phrase step turns the grind on once the folder exists, with the full preset unless the owner set other numbers.
-   - No brief, a run in this folder: grind it. A run before stage 6 goes through "Report what finished" first. A finished run is ground and finished again, which replaces its report and row.
-   - No brief and no run: one line asking for the brief. Create nothing.
-2. For a run that exists, turn the grind on: `100x config set review.grind true --local`, write `Grind: yes` under Modifiers in `.100x/project.md`, and log `100x log frame "grind until a judge says yes" "<why>"`. Leave its preset alone. `5 rounds of judging` sets the usual rounds, which come before the extra ones.
-3. Send the pre-flight. For a build, its time line says there is no end time: the grind ends on a green light, after three ship tests in a row that bring nothing better, or at 15 rounds. For a run that exists, send at most four lines: where it stands, the rounds held and what the last judge said (`100x status`), that same stop line, and one "call X to change Y" line.
-4. Run each round by "Judge the build in rounds and triage the findings", never shortening one. With the grind on, `100x triage` keeps planning ship tests until one is green. Each answered round is a stage boundary, so a grind hands off and continues in a fresh session like any run. Read the last line of `100x triage`:
-   - `Next, 100x brief for round N`: start that round. After the usual rounds, the brief begins "Not green yet."
-   - `Green light`: go to step 6.
-   - `Stalled` or `Round limit`: go to step 7.
-   A run that already holds rounds gets the same words from `100x brief` when its grind is over.
-5. Fix between rounds.
-   - Fix every accepted finding at its cause, blockers first, and run the product again to see it hold.
-   - A finding that comes back means your fix missed the cause. Reproduce the judge's evidence before you edit, and try a different fix, never the same one.
-   - A finding you reject with evidence still counts until the next judge drops it. Put the evidence in `triage.md`.
-   - Never edit `findings.md`, never ask a judge for a yes, and never write your own opinion of readiness into the brief. The yes must come from a fresh judge looking at the real product.
-   - Build what a finding asks for and nothing else.
-   - Keep `.100x/STATE.md` true after every round (stage, round, `Next:`), and send long output to files.
-6. Green light: the run is marked reviewed. Finish the stages left (ship, then finish). A run that finished before first makes its facts true again: run the final screens (`100x shots`), look at them, and update `run.json` wherever a number or screenshot changed (see "Ship and finish the run"). Then `100x finish` replaces its report and row. Last, `100x config set review.grind false --local`. On a finished run, that setting is how "Report, check status and resume a run" knows the grind is over.
-7. Stalled, at the round limit, or with no room on the clock: stop, and do not ask another judge. A stall is three ship tests in a row that found nothing better than the best so far, counting blockers and majors first, then findings. If `review-call` says the clock has no room, run the `100x run set review` command it prints. Finish with `100x finish`, which shows the judge's no on the report, then turn the grind off as in step 6. In the final message, give what the judges keep saying (at most three lines), what you tried, and the one decision that is the owner's.
-8. No judge at all: a grind with no judge is a build with no judge. Follow "When the call fails" in the judge section, finish UNREVIEWED with the reason, turn the grind off as in step 6, and say that no judge green-lit it.
+### Extending and closing a run
 
-### Reply
+For an explicit grind request, in the private run folder only, `python3 -IB "$HX/100x.py" config set review.grind true --local` allows the planner to check additional ship rounds. It does not replace the normal reviews. After the ordinary ship test, `python3 -IB "$HX/100x.py" review-call --plan --grind < rounds.json` checks the history again and, only if continuing, checks available time. An extension requires `budget`, an unchanged current authorization and remaining resources; it never launches a judge. A missing or stale setup cannot authorize a new run.
 
-Put one line above the `100x finish` output: "Green light after N rounds." or "Stopped after N rounds, <why>. <the one decision>." Point to "Report what finished" for the gallery. The output ends with its closing line, and nothing goes after it. No questions.
+On a terminal result, **do not request another judge**, even with time left. Preserve the actual verdict and findings. If the open journal has completed its required stages, run `python3 -IB "$HX/100x.py" finish "$summary"` once with the real verdict, including unresolved failures. Otherwise record the blocked stage, not a false finish. A successful finish closes the record, not the release gate. On every exit, including interruptions or a refused finish, turn off an extension you enabled with `python3 -IB "$HX/100x.py" config set review.grind false --local`, verify `config get review.grind` is false and disclose any failure to reset it.
+
+In the final reply lead with “Green light after N rounds” or “Stopped after N rounds: reason.” Report actual tests, unresolved issues and any delivery limits. A stop is not permission to ship.

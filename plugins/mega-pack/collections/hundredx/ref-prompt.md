@@ -3,6 +3,28 @@
 
 ## Write the prompt
 
+**Apply defaults before overrides.** For an overnight or grind intake, first preserve the owner’s explicit settings and apply the full review/check preset where supported (historical `config preset full --local --keep-mine`). Then apply explicit number phrases. The local kit has no preset writer: inspect `config print`, keep the complete check plan in the brief and set only supported local fields. Record `Mode: overnight` for an overnight referral. Keep property checks on unless an applicable owner setting explicitly disables them. Convert “for 10 hours” from the agreed start to an offset timestamp; for example 08:00 to 18:00 on the same UTC day. Set the fill clock, arrange only an authorized reminder and record its real ID. Report an unavailable host reminder rather than claiming one.
+
+**Local order for a long job.** Keep both the original brief and event history private. Preserve verification and review unless the applicable settings say otherwise. Record the full stage list in the brief: core, build, depth, polish, must-not-break, review, ship. That is a checklist, not a claim that a preset was installed. With the intended values confirmed, `deadline` set to the verified future ISO instant, no existing clock and no existing reminder:
+
+```sh
+python3 -IB "$HX/100x.py" config print
+python3 -IB "$HX/100x.py" config set variants.count 3 --local
+python3 -IB "$HX/100x.py" config validate
+python3 -IB "$HX/100x.py" clock set "$deadline" --fill
+python3 -IB "$HX/100x.py" clock
+```
+
+Check each result before the next command. A clock alone is not an overnight queue. Use `--night` only after the approved queue is active (`python3 -IB "$HX/100x.py" night status`), and verify its deadline is identical to any live clock. For a clock-only job omit `--night` from **both** commands. When an overnight reminder is authorized, get its text with `python3 -IB "$HX/100x.py" watchdog prompt --night --approved`. Create the owner-approved task once through the actual host scheduler, verify the assigned ID and use `python3 -IB "$HX/100x.py" watchdog record "$id" --night --approved`, then `python3 -IB "$HX/100x.py" watchdog status`. If registration fails, cancel the exact newly created task and confirm. If the host or approval is absent, state that no task was armed. The portable export is stricter than historical advisory stderr warnings: it will not forward triggers. Keep those diagnostics and the original brief local, review the flagged spans, move operational language out of the transferable assignment, then recheck and export.
+
+**Transfer between chats.** A non-clean check blocks printing. Keep the original private; review each diagnostic with its source line, take run modifiers out of portable text and correct the brief before retrying. From the source project, after approval to transfer the owner’s words: `python3 -IB "$HX/100x.py" prompt --reviewed --where '~/work/habits' --with-brief < .100x/project.md`. The quoted path labels the intended destination; it never navigates or writes there. Open that folder in the other chat, verify the directory and paste the approved text after the selected skill name. Review stderr separately; no stdout means there is nothing to paste.
+
+**A refused transfer is not an empty prompt.** In the approved source project, `hx prompt check < .100x/project.md` returns JSON with `modifier_lines`; an otherwise valid preview can still have flagged lines. A reviewed export that detects a mode word in selected text refuses the entire export: stdout is empty and stderr names the word and source line or span. For example, if a duration or “overnight” is in the assignment, preserve the intention in the run plan outside the transferred text. Never silently change an actual product requirement. Fix any structural errors, review again and rerun. Only a clean export prints the assignment as **one text**. Verify the folder label and intended recipients. To include authorized owner wording use `hx prompt --reviewed --where apps/habits --with-brief < .100x/project.md`; the default omits the private brief. No chat opens and nothing is sent.
+
+**Transfer without changing the assignment.** Keep version counts and time budgets in the authorized run plan, not the portable prompt. Resolve an elapsed budget into an explicit end instant including offset. Record `hx clock set END_ISO --fill` only for a requested fill; a watchdog requires separate authority. From the project root, `hx prompt check < .100x/project.md` must pass with no outstanding warnings. Review the exact exported sections and destination, then `hx prompt --reviewed --where LABEL < .100x/project.md` emits one text. In the intended chat, put the text after its available skill name, with no extra triggers. This is manual transfer, never automatic dispatch.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 Make omissions auditable. Properties, Read first, Test material, Do not and Assumptions each allow `none` with a reason. Use this only after checking that the section really is inapplicable.
 
 Before you build, write the prompt the owner would write with an hour to spare, in `.100x/project.md`, one section per part, in about 15 minutes, after the "When you are not sure" question. Decide and log inside it; ask only when the brief has two readings that build different things. Done when `check.py prompt` is clean and a stranger with only that file could build it.
@@ -48,9 +70,11 @@ The check needs every section, at least three rules, three active asks, three pr
 
 ### Modifiers
 
-- Record only the selected workflow and actual requests under `## Modifiers`. For an overnight intake record `Mode: overnight`. Default to one version. A request for three means `variants.count=3` in the brief, not a supported `control.py config` key or three helpers. Compare distinct directions sequentially unless parallel work is explicitly authorized. See `hundredx:100x-ref-variants`.
+For “build a budget tracker, 3 versions, for 10 hours” arriving from overnight, keep **both** number phrases verbatim below `Mode: overnight` under Modifiers. Record the 3-version comparison and 10-hour fill separately from the budget tracker's acceptance checks. No verification override means property checks remain on unless explicitly disabled globally. A previous log may show `100x clock set "for 10 hours" --fill`; the bundled interface needs the resolved end instant, not relative text. Do not start a second clock. Keep the owner’s intent intact; on a cross-chat refusal, never quietly drop `--with-brief`. Have the owner review a portable restatement if their original words contain live triggers. If they need the exact words and cannot approve that, report the transfer as blocked.
+
+- Record only the selected workflow and actual requests under `## Modifiers`. For an overnight intake record `Mode: overnight`. Default to one version. For three, record `variants.count=3` in the brief. In an existing authorized journal use `hx config set variants.count 3 --local`, then check `hx config get variants.count`. This records three directions, not three helpers. Compare distinct directions sequentially unless parallel work is explicitly authorized. See `hundredx:100x-ref-variants`.
 - Five judging rounds use `control.py config set review.rounds 5`; a maximum of five helpers uses `control.py config set subagents.atOnce 5`, subject to stricter limits. Neither starts work.
-- Check `control.py clock` before setting anything. For an agreed duration such as ten hours, resolve the actual start plus ten hours to an offset deadline and set `control.py clock set fill DEADLINE` once. Reuse an existing applicable deadline. A reminder still needs separate authority and host support.
+- Check `control.py clock` before setting anything. For an agreed duration such as ten hours, resolve the actual start plus ten hours to an offset deadline and set `python3 -IB "$HX/100x.py" clock set "$deadline" --fill` once. Reuse an existing applicable deadline. A reminder still needs separate authority and host support.
 - Property checks stay on by default. Honor stricter project rules. If authorized scope excludes a check, name the gap and do not claim a verified finish.
 
 ### Pre-flight

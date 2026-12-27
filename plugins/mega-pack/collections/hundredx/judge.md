@@ -3,16 +3,31 @@
 
 ## Judge the build in rounds and triage the findings
 
-**Plan the lenses, then reconcile each round.** One or two rounds use the ship test throughout. Three or more move from code and behavior to UI and UX, with the final round always the ship test. A clean lens can skip identical remaining work, not an applicable later lens. Use `control.py review` with the actual preceding outcomes. For a polish or fill loop, preserve a separate named ask and `answers.md` under that pass. Give the independent reviewer the specific ask and the real artifacts. Answer every finding before starting another loop: one line per ID, decision, commit or costed reason, and concrete recheck evidence. Missing or timed-out review remains explicitly unreviewed.
+**Check every decision in the actual round.** `100x triage` is `python3 -IB "$HX/100x.py" triage < round.json` in the bundled toolkit. It refuses filler such as `ok`, `blah` or “looks fine to me”, even beside a file name. For a rejection, reproduce the complaint and point to your own check. Example of the record shape, not a verdict on your project:
 
-Use for a readiness question, an explicit review or stage 6 of a build. After polish and the must-not-break checks, ask a fresh reviewer whether the current revision is ready to ship. Fix defects, not the scope. Distinguish a completed review from a positive verdict. The host owns authorization, reviewer selection, waits, cancellation and workspace policy. The local tools never start workers. All `100x` command names below are **legacy notation for reading an existing run**, not commands to execute or install.
+```json
+{"status":"complete","builder":"build-1","reviewer":"fresh-2","findings":[{"id":"F2","severity":"minor"}],"decisions":[{"id":"F2","action":"reject","reason":"The focus outline is inside the viewport at both edges","proof":"nav.png"}]}
+```
+
+Inspect the referenced file yourself. A valid record is not a green light, and chat notes cannot replace an empty review file. For each polish or fill loop keep its ask, reviewed output and one answer per finding together before the next loop. The local validator does not start the reviewer.
+
+**Allocate lenses before sending work.** In one or two rounds a clean first ship test ends review. With three or more, start with code and behavior, move to UI and UX, and reserve the last round for the ship test. Clean skips the rest of that lens only. Example with five: code 1–2, interface 3–4, ship 5. If 1 is clean, go to 3, not straight to release. Apply only relevant interface checks. For every fill round and every judged polish pass, identify the loop and ask file, launch the authorized independent review of that revision, record its actual host ID and disposition and answer every finding before starting another loop. A late response is not clearance.
+
+Use for a readiness question, an explicit review or stage 6 of a build. After polish and the must-not-break checks, ask a fresh reviewer whether the current revision is ready to ship. Fix defects, not the scope. Distinguish a completed review from a positive verdict. The host owns authorization, reviewer selection, waits, cancellation and workspace policy. The local tools never start workers. Use the bundled operator entry point below. Do not run a global launcher. Legacy records describe earlier runs only.
 
 ### Set the review budget
 
-- Record a per-run `review.rounds` maximum (default 2) in the approved project notes. For example, a five-round request corresponds to the legacy setting `100x config set review.rounds 5 --local`. Only `review.enabled=false` switches the judge off. A clean round, helper cap or lack of time is not an off switch. Both a requested round count and a lens change leave all helper, time and cost limits in force. If five rounds were requested but only two launches are permitted, report what was reviewed and what remains; never silently exceed the cap. Keep `helper.only`, `helper.ceiling` and stricter host limits in force. When disabled, record that and stop. When unavailable, record UNREVIEWED and the reason.
+For an authorized five-round request, write the project-local maximum (default 2) and verify it in the same private run directory. Here **100x config set review.rounds 5 --local** means:
+
+```sh
+python3 -IB "$HX/100x.py" config set review.rounds 5 --local
+python3 -IB "$HX/100x.py" config get review.rounds
+```
+
+- Stop on a failed write or mismatched readback. Only `review.enabled=false` switches the judge off. A clean round, helper cap or lack of time is not an off switch. Both a requested round count and a lens change leave all helper, time and cost limits in force. If five rounds were requested but only two launches are permitted, report what was reviewed and what remains; never silently exceed the cap. Keep `helper.only`, `helper.ceiling` and stricter host limits in force. When disabled, record that and stop. When unavailable, record UNREVIEWED and the reason.
 - With one or two rounds, review everything and stop on a clean first round. With three or more, progress from code and behaviour to UI and UX, then a final whole-product ship test. A clean round skips **only the remainder of its lens**, not later lenses or the ship test. A grind request has no fixed round count but still stops at the authorized limits or a positive verdict.
 - Check the actual remaining time before every round. Reserve the final fifth of a normal deadline for wrap-up, or five minutes on a fill clock for triage and finish. Allow at least 15 minutes for an independent round, capped by the configured timeout and the remaining review window. Log missing rounds; never mark them completed.
-- **Polish passes and fill loops:** each fill round and each polish pass with `polish.judge` needs its own written ask, fresh review and answers to every finding **before** the next loop. Use a private per-loop folder. The existing-run equivalents are `.100x/loops/<name>/ask.md`, `100x review-call --loop <name>` and `answers.md`, with a 20-minute limit bounded by the outer clock. A timed-out review cannot silently unblock the next loop.
+- **Polish passes and fill loops:** each fill round and each polish pass with `polish.judge` needs its own written ask, fresh review and answers to every finding **before** the next loop. Use a private per-loop folder. For example, with one clean round so far, `python3 -IB "$HX/100x.py" review-call --plan --loop polish-2 clean` identifies `.100x/loops/polish-2/ask.md` and the next lens. Supply all actual prior outcomes in order, or omit `clean` on the first round. For a fill loop use its own name. Check `decision`, `seconds` and `launched:false`. Only `budget` permits considering a host request, never an automatic launch. Inspect the ask yourself. Keep the findings and `answers.md` beside it. Default timeout 20 minutes, bounded by the outer clock. Records mentioning `100x review-call --loop <name>` refer to the old launcher, not a shipped global executable. A timed-out review cannot silently unblock the next loop.
 
 ### Review the exact revision
 

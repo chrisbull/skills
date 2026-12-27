@@ -1,6 +1,6 @@
 # Local build record and checks
 
-Use these bundled helpers in place of the `hundredx:` playbooks’ upstream CLI examples. Set `HX` to this physical directory (`../toolkit/hundredx` from the resolved guide). Run from a **trusted project work directory**, not the plugin. The Python 3.10+ standard-library tools never start agents, execute brief text, change Git, open browsers or deploy. Only the separately opted-in Node screenshot tool opens Chrome and runs page scripts. Project rules and the host own execution.
+Use these bundled helpers in place of the `hundredx:` playbooks’ upstream CLI examples. Set `HX` to this physical directory (`../toolkit/hundredx` from the resolved guide). Run from a **trusted project work directory**, not the plugin. For the supported `100x` operator forms, see [COMPAT.md](COMPAT.md) and run `python3 -IB "$HX/100x.py" --help`. The Python 3.10+ standard-library tools never start agents, execute brief text, change Git or deploy. Only the separately opted-in Node screenshot tool (also reachable through `100x.py shots`) opens Chrome and runs page scripts. Project rules and the host own execution.
 
 ## Track a build (macOS/Linux)
 
@@ -79,6 +79,8 @@ Read every PNG and `shots.json`. Exit 0 means captured without document-level ho
 
 ### Replay or check slides
 
+To preload localStorage for a reviewed offline page, add `--seed seed.json` to a `--steps` capture. Never use a profile, storage dump, real user data or credentials. Use a simple local JSON filename (regular, single-link, no symlink), 1–32 synthetic `[key,string]` pairs, max 65,536 bytes total, UTF-8, no control characters in values. Keys are unique, start with an ASCII letter, use letters, digits, `_ . : -` and are at most 64 characters. Some authentication-like key names are refused; that is not a secret scanner. Example: `[ ["level","99"], ["coins","1e45"] ]`. Assert a state that depends on the fixture. Values are set before page scripts in each new viewport, not reapplied during rotation. `shots.json` records `seedSha256`, not values. Screenshots can show the data, so review before sharing.
+
 Optional modes for **reviewed, self-contained UTF-8 HTML only** (up to 8 MiB). Use a trusted, private fixture folder, never a live app, sign-in or consequential action. Inspect the page, its inline code, every proposed action and the browser package before granting trust. The modes serve one snapshot in memory on an offline `.invalid` origin with restrictive CSP; this is **not** a sandbox. No external or sibling assets, frames or navigation. Use a fresh output directory per run. Neither mode is on by default. Append `--playwright` with the trusted absolute package directory if needed.
 
 ```sh
@@ -88,13 +90,21 @@ MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html standard --steps steps.json
 MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" slides.html quick --slides 2
 ```
 
-A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 pairs. End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, waits, expressions or URLs.
+A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 pairs. End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, expressions or URLs.
 
 ```json
 [["hidden","answer"],["click","more"],["expanded","more"],["visible","answer"]]
 ```
 
-`click` requires an enabled `button` with explicit `type="button"`. `visible` and `hidden` use Playwright visibility; a missing ID fails both. `expanded` and `collapsed` check a visible element’s `aria-expanded` value. Use deterministic immediate updates. Only the **final** state is captured. Rotation rechecks the trailing assertions without clicking again. Its `recheckedOnly` receipt counts just those assertions, not earlier actions. To capture intermediate states use shorter plans in separate runs. Compare `stepsSha256`, viewport lists and `verifiedSteps` across passes; use `sourceSha256` to identify the actual HTML bytes. Record omissions, not a pass for a different state.
+`click` requires an enabled `button` with explicit `type="button"`. `visible` and `hidden` use Playwright visibility; a missing ID fails both. `expanded` and `collapsed` check a visible element’s `aria-expanded` value. Use deterministic updates. Target attachment waits at most 10 seconds, click actionability at most two seconds. State assertions are immediate. Only the **final** state is captured unless you add named checkpoints. Rotation rechecks the trailing assertions without clicking again. Its `recheckedOnly` receipt counts just those assertions, not earlier actions. Missing targets and failed actions produce `stepFailed`; never use an incomplete run. Compare `stepsSha256`, viewport lists and `verifiedSteps` across passes; use `sourceSha256` to identify the actual HTML bytes. Record omissions, not a pass for a different state.
+
+**Checkpoints.** Pilot at `--matrix pilot` through the Python entry point (or positional `pilot` in Node): 390×844 at 3x. Example for an open/close check:
+
+```json
+[["click","upgrade"],["wait",400],["visible","shop"],["shot","open"],["press","Escape"],["hidden","shop"]]
+```
+
+Use up to four `shot` markers immediately after assertions, each with a unique label starting with a lowercase letter and using only lowercase ASCII letters, digits and hyphens (32 characters max). `press` permits only Escape; `wait` takes 1–2500 integer milliseconds, up to 5000 total. Replay budget: 60 seconds per viewport. End with an assertion for the automatic final capture. Named plans add `matrix.json` and `matrix.md` listing steps (including IDs) and images; no seed values. The rotated viewport shows the final state only. A failed assertion withholds the entire batch. Do not share before inspecting every input, report and image.
 
 `--slides COUNT` (1–32, instead of steps) scrolls each `section.slide` into view, capturing a viewport PNG per slide and size. Limit 256 captures and 240 million pixels per batch. Use smaller matrices or split large decks. Use standards mode (`<!doctype html>`) without CSS transforms or zoom on slides, their ancestors or their HTML content. Quirks mode, unsupported geometry and missing, nested, hidden or extra slides invalidate the capture. `fit.x` and `fit.y` are the largest measured CSS-pixel excesses on each axis (rounded): the slide’s total width or height outside the browser-reported visible intersection, or HTML scroll extent exceeding a box. Deliberately scrollable regions can also be flagged. Exit 2 retains PNGs and JSON for overflow. Exit 1 indicates invalid or incomplete evidence. Check the actual images for occlusion, internal SVG content, contrast, readability and focus. No automatic visual approval.
 
@@ -174,3 +184,5 @@ Use [receipts.py](RECEIPTS.md) for alternatives, rationale, measured screen coun
 ```
 
 `first_on` means A had the feature enabled on the first ballot; reverse A/B for the second, using fresh blind judges. Use real control outcomes, the actual model ID and distinct lowercase brief slugs. Record every pair. `failed` takes precedence over `tie`; two identical non-tie votes indicate a position flip. This example has one win, a tie and a flip. A three-brief pilot never establishes a lead. The full twenty require both controls, at least six decisive pairs, more wins than losses and a two-sided exact sign-test p below 0.05 (double the smaller binomial tail, capped at one). Output is a calculation over supplied evidence. Exit zero means calculated, not necessarily ahead. Verify identities, timing, independence and sealed ordering separately. A partial or unblinded experiment is inconclusive; never drop failed runs, backfill missing votes or claim a comparison from a plan.
+
+A named intermediate screenshot leaves animations running so it cannot force a transition to finish before the next step. Capture takes time; assert the intended settled state first and compare timing-sensitive workflows without the marker as well. Final stills disable animations and recheck terminal assertions.

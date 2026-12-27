@@ -126,31 +126,44 @@ Precedence: the user's words, then the project's design system, then the style g
 
 ## Themes and font pickers, only when asked
 
-Explain the opt-in: only a request for switching or a named palette warrants a picker. Give working defaults for both color and font, for example `:root { --page: #282a36; --text: #f8f8f2; --body: system-ui, sans-serif; }`. Use those variables in the base rules, outside media queries. Keep the fixed palette usable without scripts. The offline renderer ships fixed registers; a custom switcher requires a separate authorized project implementation.
+Resolve defaults at generation time. An explicit user choice wins. Otherwise use the authorized personal override (`.claude/visual-explainer.local.md`) over the project setting (`visual-explainer.config.md`), then the page default. Read only the `theme:` and `font:` names as data. Validate each independently against the listed IDs. An unknown pick falls back to the page default, never raw CSS. For a nondefault starting pair, emit its tokens in the unconditional `:root` rules and mark the corresponding options `selected`; also give the original first options their own conditional selectors so switching back still works. No settings file is read by the exported page.
 
-Use this only when the user asks for switchable themes or names a palette.
+Only build a picker when requested. Each theme is one fixed palette, not a light/dark pair. Keep it outside `prefers-color-scheme`. The first entries give Dracula and DM Sans without JavaScript. This is **standalone HTML**, not input for the restricted passive renderer. Save the complete example locally. It uses native selects and CSS `:has`, no network or script. For browsers without selector support retain the fixed defaults and hide the controls. Use approved locally installed fonts or provide licensed local font faces; generic fallbacks are not evidence that the named fonts loaded. Keep a separate display face unchanged when present.
 
-- One fixed palette per theme, not a light and dark pair. The picker is the reader's light/dark control, so theme values never go inside `prefers-color-scheme`.
-- Dark ids: dracula, nord, one-dark, catppuccin-mocha, tokyo-night, gruvbox-dark, synthwave-84. Light ids: solarized-light, github-light, catppuccin-latte, gruvbox-light. Font pairs: dm, instrument, plex, bricolage, jakarta. Load all the font families in one Google Fonts link.
-- Pick the palette from the named theme table and set every token column. Derive the rest: each `-dim` variant is the same hex at about 12% alpha; `--border` is an rgba per mode; `--border-bright` comes from `--text-dim`. Use `--node-a`, `--node-b` and `--node-c` only for fills, strokes and chip markers.
-- Keep the display heading face in `--font-display`; the picker does not change it.
-- `applyTheme` sets every token with `root.style.setProperty`; `applyFont` sets `--font-body` and `--font-mono`. Both update `aria-pressed` and redraw baked or measured content, such as canvas charts. Read fonts only through `var(--font-body)` and `var(--font-mono)` in rules.
-- Set the default theme and font in `:root` as plain CSS, so the page renders without JavaScript. The picker bar sits top right, each control with `aria-pressed`, hidden in print, and built from the theme data.
-- Seed the defaults from the project config (`visual-explainer.config.md`, `theme:` and `font:`), with a personal override in `.claude/visual-explainer.local.md`. An unknown value falls back to the page's own choice.
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge inspection programme</title>
+<style>
+:root{color-scheme:dark;--bg:#282a36;--surface:#44475a;--text:#f8f8f2;--text-dim:#adb6d0;--accent:#caa8fa;--node-a:#8be9fd;--node-b:#50fa7b;--node-c:#ff79c6;--ok:#50fa7b;--warn:#ffb86c;--risk:#ff9b9b;--info:#8be9fd}
+:root:has(#palette option[value="nord"]:checked){color-scheme:dark;--bg:#2e3440;--surface:#3b4252;--text:#eceff4;--text-dim:#a9aeb7;--accent:#88c0d0;--node-a:#88c0d0;--node-b:#a3be8c;--node-c:#b48ead;--ok:#a3be8c;--warn:#daa08e;--risk:#d89fa4;--info:#88c0d0}
+:root:has(#palette option[value="one-dark"]:checked){color-scheme:dark;--bg:#282c34;--surface:#2c313a;--text:#abb2bf;--text-dim:#9398a1;--accent:#61afef;--node-a:#61afef;--node-b:#98c379;--node-c:#c678dd;--ok:#98c379;--warn:#e5c07b;--risk:#e37981;--info:#61afef}
+:root:has(#palette option[value="catppuccin-mocha"]:checked){color-scheme:dark;--bg:#1e1e2e;--surface:#313244;--text:#cdd6f4;--text-dim:#989baa;--accent:#cba6f7;--node-a:#89b4fa;--node-b:#a6e3a1;--node-c:#f5c2e7;--ok:#a6e3a1;--warn:#fab387;--risk:#f38ba8;--info:#89b4fa}
+:root:has(#palette option[value="tokyo-night"]:checked){color-scheme:dark;--bg:#1a1b26;--surface:#24283b;--text:#a9b1d6;--text-dim:#898fac;--accent:#7aa2f7;--node-a:#7aa2f7;--node-b:#9ece6a;--node-c:#bb9af7;--ok:#9ece6a;--warn:#ff9e64;--risk:#f7768e;--info:#7aa2f7}
+:root:has(#palette option[value="gruvbox-dark"]:checked){color-scheme:dark;--bg:#282828;--surface:#3c3836;--text:#ebdbb2;--text-dim:#afa18e;--accent:#fe8019;--node-a:#83a598;--node-b:#b8bb26;--node-c:#d3869b;--ok:#b8bb26;--warn:#fe8019;--risk:#fc7c6d;--info:#88a99c}
+:root:has(#palette option[value="synthwave-84"]:checked){color-scheme:dark;--bg:#262335;--surface:#241b2f;--text:#ffffff;--text-dim:#848bbd;--accent:#ff7edb;--node-a:#36f9f6;--node-b:#72f1b8;--node-c:#fede5d;--ok:#72f1b8;--warn:#ff8b39;--risk:#fe4652;--info:#36f9f6}
+:root:has(#palette option[value="solarized-light"]:checked){color-scheme:light;--bg:#fdf6e3;--surface:#eee8d5;--text:#526970;--text-dim:#526970;--accent:#00629b;--node-a:#00629b;--node-b:#859900;--node-c:#d33682;--ok:#606e00;--warn:#b54314;--risk:#c42d2a;--info:#00629b}
+:root:has(#palette option[value="github-light"]:checked){color-scheme:light;--bg:#ffffff;--surface:#f6f8fa;--text:#1f2328;--text-dim:#656d76;--accent:#0969da;--node-a:#0969da;--node-b:#1a7f37;--node-c:#8250df;--ok:#1a7f37;--warn:#bc4c00;--risk:#cf222e;--info:#0969da}
+:root:has(#palette option[value="catppuccin-latte"]:checked){color-scheme:light;--bg:#eff1f5;--surface:#ccd0da;--text:#4c4f69;--text-dim:#54565f;--accent:#7230c9;--node-a:#1e66f5;--node-b:#40a02b;--node-c:#ea76cb;--ok:#29661c;--warn:#983c07;--risk:#b30d30;--info:#1851c2}
+:root:has(#palette option[value="gruvbox-light"]:checked){color-scheme:light;--bg:#fbf1c7;--surface:#ebdbb2;--text:#3c3836;--text-dim:#6b5f56;--accent:#ad3903;--node-a:#076678;--node-b:#79740e;--node-c:#8f3f71;--ok:#67630c;--warn:#ad3903;--risk:#9d0006;--info:#076678}
+:root{--body:"DM Sans",Arial,sans-serif;--mono:"Fira Code",monospace}
+:root:has(#face option[value="instrument"]:checked){--body:"Instrument Sans",Arial,sans-serif;--mono:"JetBrains Mono",monospace}
+:root:has(#face option[value="plex"]:checked){--body:"IBM Plex Sans",Arial,sans-serif;--mono:"IBM Plex Mono",monospace}
+:root:has(#face option[value="bricolage"]:checked){--body:"Bricolage Grotesque",Arial,sans-serif;--mono:"JetBrains Mono",monospace}
+:root:has(#face option[value="jakarta"]:checked){--body:"Plus Jakarta Sans",Arial,sans-serif;--mono:"Azeret Mono",monospace}
+body{margin:0 auto;padding:1rem;max-width:64rem;color:var(--text);background:var(--bg);font:1rem/1.6 var(--body);overflow-wrap:anywhere}
+code{font-family:var(--mono)} .picker{display:none;justify-content:flex-end;flex-wrap:wrap;gap:.75rem}
+@supports selector(:has(option:checked)){.picker{display:flex}}
+select{display:block;min-height:44px;max-width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid currentColor;border-radius:4px}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media print{.picker{display:none} body{color:black;background:white}}
+</style></head><body>
+<div class="picker">
+<label>Theme<select id="palette"><option value="dracula">dracula</option><option value="nord">nord</option><option value="one-dark">one-dark</option><option value="catppuccin-mocha">catppuccin-mocha</option><option value="tokyo-night">tokyo-night</option><option value="gruvbox-dark">gruvbox-dark</option><option value="synthwave-84">synthwave-84</option><option value="solarized-light">solarized-light</option><option value="github-light">github-light</option><option value="catppuccin-latte">catppuccin-latte</option><option value="gruvbox-light">gruvbox-light</option></select></label>
+<label>Font<select id="face"><option value="dm">DM Sans</option><option value="instrument">Instrument Sans</option><option value="plex">IBM Plex Sans</option><option value="bricolage">Bricolage Grotesque</option><option value="jakarta">Plus Jakarta Sans</option></select></label>
+</div>
+<main><h1>Bridge inspection programme</h1><p>Record the span, observation and date before assigning a repair.</p><code>Span / Observation / Date</code></main>
+</body></html>
+```
 
-### Details to cover
-
-- Apply themes/font picker only when the user asks for switchable themes or fonts, or names a palette.
-- Set exact hex values per theme for bg, surface, text, text-dim, accent, node-a/b/c, ok, warn, risk and info from the palette table.
-- Use contrast-tuned text tokens that already reach 4.5:1.
-- Set --border to rgba(255,255,255,.08) on dark themes and rgba(0,0,0,.08) on light themes.
-- Map font pair ids to specific body and mono families (e.g. dm = DM Sans / Fira Code).
-- Lay out the bar as theme dots (fill --surface, ring --accent), a divider, then Aa font chips each in its own family.
-- Draw the active ring with var(--text), not white.
-- Build dots and chips from the THEMES / FONT_PAIRS data, never by hand.
-- Apply the feature only when the user asks for switchable themes or fonts, or names a palette.
-- Set the exact contrast-adjusted hex value of every token for each theme (palette table).
-- Rely on palette text tokens already reaching 4.5:1 contrast.
-- Map each font pair id to its specific body and mono families.
-- Build the dots and chips from the THEMES / FONT_PAIRS data, never by hand.
-
+The picker is at the top right, wraps on phones and hides in print. Verify the default with scripts disabled, change both controls by keyboard, check the computed font and colour, inspect focus and print preview, and check text contrast against the actual background. Aim for at least 4.5:1 for ordinary text and 3:1 for essential large text and control boundaries. Use the node colours as marks, not body text. Print or shared captures must still make sense without the controls.

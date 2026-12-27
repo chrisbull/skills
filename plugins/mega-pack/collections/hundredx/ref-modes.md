@@ -3,9 +3,23 @@
 
 ## Fix a bug
 
-**Start before editing.** Use `python3 -IB "$HX/receipts.py" proof start fix TARGET 'complaint verbatim' 'expected behavior'` with a non-sensitive stable target. Run the reproduction against the original. Wrong output with exit zero needs an assertion on the expected output; prove that assertion fails for this bug, not setup. Record `proof before TARGET fail REVISION OBSERVATION`. Repeat unchanged after each attempted fix with `proof after TARGET fail|pass REVISION OBSERVATION`, choosing the actual outcome and a distinct revision. Exit 1 means a failed attempt was recorded, not a reason to enter it twice. After three failures stop, preserve the evidence and drop with the diagnosis and reason. An alternate `proof pair` imports a reviewed `local_checks.py proof` JSON report; do not mix methods. Close with `proof done REVIEW NOT_CHECKED` or `proof drop REASON`. A drop is never a pass. See `toolkit/hundredx/RECEIPTS.md`.
+**Reconcile evidence before closing.** Record one original failure, the actual attempted revision and changed outcome, the reviewer and gaps. Run `python3 -IB "$HX/100x.py" proof report` and check each line before delivery. If `proof done` refuses, read `proof status` and its diagnostic, supply the missing passing reproduction or review evidence and retry only when valid. A blocked attempt is not a closed receipt. No `verify/ledger.tsv` means no inherited verification rows; do not create one to make a command pass.
+
+**Start before editing.** Without a recorder, preserve manual before/after evidence, label the missing receipt and never invent one. Skip journal verification steps when there is no journal. When available, open one **100x proof** with `hx proof start fix TARGET 'owner’s exact non-sensitive complaint' EXPECTED`. Reproduce with the same inputs and data. An exit code of zero with wrong output needs a failing assertion on that output (use the literal `--expect` form below); do not treat a setup failure as reproduction. If it won't show, try the owner's conditions, then ask the single question that would make it reproducible. Never guess a fix. Record `hx proof try --before TARGET fail REVISION OBSERVED` only for a real red control; retest identically with `hx proof try --after TARGET pass NEW_REVISION OBSERVED` only after it passes. Record failures as fail, not pass. Close with `hx proof done --review REVIEW --not-checked GAPS` after review, or `hx proof drop REASON` on abandonment. No push from a fix receipt. See COMPAT.md for the combined offline proof alternative.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
 
 Fix one wrong behaviour in an existing project. No pipeline, setup questionnaire or second controller. Follow the project’s rules and preserve unrelated edits. Start a private receipt with the bug in the owner’s own words and exact conditions. Keep the expected result distinct from the observed one. Record `git status` and the base revision, then inspect the failing path.
+
+**A zero exit with the wrong output is a failure.** When an exact printed line is the oracle, supply the actual observed text instead of a pass/fail flag. For example, in a fresh private proof, with `hx` standing for `python3 -IB "$HX/100x.py"`:
+
+```sh
+hx proof start fix cart 'Saving loses the cart' 'Cart updated'
+hx proof try --before cart r1 'Cart missing' --expect 'Cart updated'
+hx proof try --after cart r2 'Cart updated' --expect 'Cart updated'
+```
+
+Run the actual probe separately on both revisions. These example observations are not evidence. The before comparison must fail. Use exactly the same expected line for every attempt. Never switch modes, use a setup error as a red control, or write sensitive output to a receipt.
 
 1. **Show the failure first.** Reproduce with the owner’s version, data shape and entry point. Add a failing test for that exact defect. Confirm that it fails for the right reason, not a typo, missing dependency or startup error. Do not guess a fix when you cannot reproduce it. Request only the input that would distinguish the remaining explanations.
 2. **Use one probe on both revisions.** For an offline text fixture, review the executable and both inputs. `python3 -IB "$runtime/local_checks.py" proof --approved /absolute/adapter expiredSession old.txt new.txt` checks a target plus its neighbours. Write the adapter against the project’s real function, never the expected answer. For a server, use the same trusted command to launch on a free port, wait for readiness, make the request, assert its status and body, and stop only that instance even on failure. For a visual bug replay the exact interaction at the same viewport, capture before/after PNGs and inspect both. A zero exit without checking the value is not proof. When a command succeeds but gives the wrong value, assert the expected value explicitly and record the failing comparison before changing the code.
@@ -19,7 +33,17 @@ Lead with the fault and whether the same steps work now. Give actual results, in
 
 ## Add a feature
 
-**Prove the user action, not just the build.** For a manual proof, use `receipts.py proof start feature TARGET CURRENT EXPECTED`, try the actual action and record the observed gap with `receipts.py proof before TARGET fail REVISION OBSERVED` before editing. For example, for a new download, trace the existing export through the UI, request, permissions and tests. Capture the button state and inspect the file itself using non-sensitive data.
+**Existing coverage is authoritative.** Inspect `verify/ledger.tsv` as data in the original project. Match affected paths to every covered property and check ID. Run the approved checks under the project’s own documented process and record their exact results there, including changes to covered paths. The local verification journal is separate, not a TSV reader or writer. If the owner authorizes migration, register each rule with `verify add`, compare IDs and paths with `verify cover`, then rerun from clean inputs. Never count the old status as a new pass. If the original process is unavailable report that gap explicitly.
+
+**Before building, send at most five lines:** what the user will be able to do, how to tell it works, what stays out and what you assumed.
+
+- **Always:** add a red control, exercise the real path before and after, capture the affected control and inspect the resulting artifact. Retain actual observations and unverified gaps. Request independent review when available. If unavailable, record UNREVIEWED and leave any required review gate open. Self-checks are not independent review.
+- **Only with an existing journal:** use `hx verify cover PATH` before editing. Register uncovered promises, mark each edit with `hx verify changed PATH`, review stale coverage with `hx verify sync ID --note REVIEW` and record actual outcomes with `hx verify run ID --reported fail --evidence NOTE` or `hx verify run ID --reported pass --evidence NOTE`. Sync does not turn a check green. Without a journal, keep manual evidence instead.
+- **Only with the proof recorder:** start `hx proof start feature TARGET CURRENT EXPECTED` before editing, record before and after attempts, and use `hx proof done --review REVIEW --not-checked GAPS` only with evidence. Otherwise report manual proof, not a receipt.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
+**Prove the user action, not just the build.** For a manually observed proof with the recorder available, use `receipts.py proof start feature TARGET CURRENT EXPECTED`, try the actual action and record the observed gap with `receipts.py proof before TARGET fail REVISION OBSERVED` before editing. For example, for a new download, trace the existing export through the UI, request, permissions and tests. Capture the button state and inspect the file itself using non-sensitive data.
 
 If a journal exists, use `run.py cover PATH` before editing, register missing properties, then mark each edit with `run.py changed PATH`. Record what you read with `run.py sync ID REVIEW` for stale rules; it never marks a test passed. Run the real checks, record each `run.py verify` outcome and reconcile with `run.py recover`. Without a journal, keep the actual regression results in the proof instead of initializing a build.
 

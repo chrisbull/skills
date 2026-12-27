@@ -3,28 +3,24 @@
 
 ## Feature mode details
 
-**Trace a sibling end to end.** Follow the nearest comparable feature from entry through validation, storage, failure, recovery and tests. Reuse its conventions rather than copying latent bugs. Protect authorization, error handling and neighboring paths.
+**Ask one question before coding only if two plausible readings would produce different features.** Otherwise follow the closest existing feature from entry to saved result. Use its files, names, states, tests and error messages as the pattern. For example, when adding export beside an existing download, follow the same permissions and error handling, then test the exported contents rather than just the button. A missing authorization is still a stop, not a design choice.
 
-If two plausible readings would produce different features, ask one question before coding. Otherwise follow the nearest feature’s files, naming, states, tests and error messages. Begin the reply with what the owner can now do and exactly where to click or what to run.
+### Build one change in the project’s style
 
-### What a feature is
+1. Read the project rules, `git status` and the diffs. Preserve pre-existing edits; status does not identify their author. Do not start a separate project or full run. Put material choices in the reply.
+2. Define what the owner can do, where, and what would prove it. From a fresh private working directory call the bundled `toolkit/hundredx/receipts.py` with `python3 -IB` and its absolute path. Use `receipts.py proof start feature TARGET CURRENT EXPECTED`. Try the new acceptance check on the old revision. Record `receipts.py proof before TARGET fail REVISION OBSERVED` only for the real gap, not a broken test setup.
+3. Reuse the project’s components, colours and way to fetch and save. Give a one-line reason for any new library. Handle empty, invalid, slow and failed states, long names, narrow screens and recovery. Test permissions as well as the happy path.
+4. Follow the project’s testing habit. If a journal exists, check `run.py cover PATH` before editing. Use `run.py changed PATH` after edits, inspect `run.py recover`, then `run.py sync ID REVIEW` for each stale rule. Run the real checks before recording `run.py verify` results. Sync alone is not a pass.
+5. Exercise the action as the owner will. A short browser script that clicks through and exits 1 on a missing result is a good check. Inspect screenshots yourself. For a download inspect the returned file too. Report a blocked interaction instead of claiming a visual pass.
 
-- One thing to add or change in a project that exists. It should look as if the people who wrote the project had added it, and it should work when someone uses it.
-- Use `toolkit/hundredx/USAGE.md` and the actual browser, request or test result. For a reviewed offline pair, use `runtime/local_checks.py proof`. Missing original program means no original receipt; report the actual evidence instead.
+### Get a second look, not a second claim
 
-### Steps, the parts the short form leaves out
+Give an authorized reviewer the request, revision and reproduction steps, not the builder’s conclusions. Respect any required judge. For this feature workflow a fresh session of the same model counts as a second look; report “same model as the builder”. The original guide preferred another vendor to catch blind spots. That is not evidence it will catch more, permission to send code elsewhere or a substitute for a required independent review.
 
-- Step 1: inspect rules and the nearest feature before coding. `git status` reports edits, not ownership. Protect unrelated work. Put decisions in the reply, without starting a separate project or full run.
-- Step 3: Record the original gap with `receipts.py proof start feature TARGET CURRENT EXPECTED` followed by `receipts.py proof before TARGET fail REVISION OBSERVED`. Do not mix manual and imported evidence.
-- Step 4: Then the states real use brings: nothing there yet, wrong input, slow, failed, a long name, a phone when it has a screen.
-- Step 5: Reuse what the project has: its components, its colours, its way to fetch and save. A new library needs a reason you can say in one line.
-- Step 6: Tests follow the project’s habit. Where a journal exists, check `run.py cover PATH` before editing and use `run.py changed PATH` after edits. Inspect stale rules with `run.py recover`, record what changed with `run.py sync ID REVIEW`, run the real tests and record `run.py verify` results.
-- Step 7: Click it in a real browser, call it, run it. A short browser script that clicks through and exits 1 when something is missing is a good command.
-- Step 8: get an authorized independent look with reproduction steps. A fresh session of the same model may check it; label that “same model as the builder”. A different model may catch different errors, not necessarily more. Name the actual reviewer or explain why no second look occurred. Re-run affected tests after every accepted correction.
-- Step 9: Record each actual result with `receipts.py proof after TARGET fail|pass REVISION OBSERVED`. After a passing final check use `receipts.py proof done REVIEW NOT_CHECKED`. A screenshot shows the control, not the contents of a download: inspect the returned file.
-- Step 10: Follow the owner’s branch and delivery rules. Commit only authorized paths, after reviewing the staged diff. Do not push unless the owner’s instructions explicitly authorize that delivery step.
+The original `100x proof review` prepared the request; its close recorded `--judge "<model>"` or `--no-review "<why>"`. No original program is required. Use the host’s actual review record. If a second look is unavailable or forbidden, say nobody else looked and why. Do not turn a request into a completed review.
+
+Resolve findings, rerun the original checks and retake affected pictures after the last edit. Record each actual outcome once with `receipts.py proof after TARGET fail|pass REVISION OBSERVED`, keeping the target fixed and revisions distinct. For approved offline fixtures, `runtime/local_checks.py proof` and `receipts.py proof pair` are an alternative to manual observations, never an addition to them. See `toolkit/hundredx/RECEIPTS.md`. Only a final pass permits `receipts.py proof done REVIEW NOT_CHECKED`; this records the real review status and gaps, not a release authorization. Follow the owner’s delivery rules.
 
 ### Reply
 
-- Reply with the new action and where to find it first. Then give a privacy-checked receipt: what was tried, what happened, who checked it, and what did not run. Preserve actual failures.
-- Then at most three likely next asks, one line each. Build none of them.
+Lead with what the owner can do now and where to click or what to run. If it still fails, name the blocker instead. Read the receipt before sharing it: the original exposed the last line of each command’s output. Keep private content out. Include the checked receipt exactly as printed if safe. If it contains sensitive material, withhold it and label a separate safe summary; do not present an edited receipt as verbatim. Give the actual check, result, reviewer and unchecked areas. If no receipt exists, say so. End with at most three likely next requests, one line each. Build none of them.

@@ -258,9 +258,11 @@ const TOOLS = [
     description: 'Read one bundled MegaPack procedure by exact id. Follow apply and local_tools before content: use local replacements, not legacy commands.',
     properties: {
       id: { type: 'string', minLength: 1, maxLength: 200, description: 'An id from playbook_search, such as "superpowers:systematic-debugging".' },
+      reference: { type: 'string', minLength: 1, maxLength: 64, description: 'Optional exact topic listed in media_kit.handbook.topics for this id.' },
     },
     required: ['id'],
-    handler: ({ id }, signal) => pack(['playbook', '--show', '--', id], signal),
+    handler: ({ id, reference }, signal) => pack(['playbook', '--show',
+      ...(reference === undefined ? [] : [`--reference=${reference}`]), '--', id], signal),
   },
   {
     name: 'route',

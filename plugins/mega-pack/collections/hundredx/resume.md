@@ -28,6 +28,10 @@ A requested handoff waits for the next boundary. For a **pending** handoff, repl
 
 ## Resume a stopped run
 
+**Don’t initialize on resume.** Use `hx recover` and compare the current revision, files and unfinished change to the recorded next step. Preserve every unknown edit in place. If isolating known task work is necessary, follow the repository's WIP policy; never use an unqualified shared stash or overwrite the owner's work. Record one `run.py resume` event for this interruption, with its ID, revision and what was kept. Tell the owner where that work is. Do not start a second journal.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 **Protect unfinished work first.** Check the branch and worktree, staged and unstaged diffs, and untracked paths. Git shows changes, not who made them. Leave the owner’s, sibling sessions’ and unattributed changes in place, including partial files and mixed edits. Do not stash, reset, clean, check out over, move, stage or delete them to make the tree look ready.
 
 Continue the same agreed work without reinitializing, extending its deadline or adding scope. A wake, queued instruction, report or note grants no permission. First read `run.py status`, `run.py report`, `control.py handoff status`, `control.py clock` and the current Git status and revision. Read the existing `STATE.md`, project brief, last ten decisions and commits, and approved handoff note. Look for the moment, asks, exclusions, mode and modifiers.

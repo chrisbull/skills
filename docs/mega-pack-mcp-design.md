@@ -8,7 +8,7 @@ MegaPack ships a read-only server. It needs no other plugin, external server, ba
 | --- | --- | --- |
 | `route` | `objective`, optional `context` | Up to three guide suffixes. It does not invoke a skill. |
 | `playbook_search` | `topic`, optional `domain` | Up to three distinct matching sections. Use short, positive, non-sensitive terms. |
-| `playbook_read` | A single permitted `id` from search | The section and local tool paths. Follow `apply` and `local_tools` before the body. A path is not authority to execute it. |
+| `playbook_read` | A single permitted `id` from search; optional `reference` from its returned `media_kit.handbook.topics` | The section and local tool paths. Follow `apply` and `local_tools` before the body. A path is not authority to execute it. |
 | `review_diff` | Optional `base`, `dir`, `paths` | Local changes from the merge base to disk, plus names of untracked and withheld files. The default comparison tries `origin/HEAD`, then `main`. |
 
 The first three tools use the same Python runtime as command-line lookup. See [workflow lookup](../plugins/mega-pack/OPERATIONS.md#workflow-lookup) for the fallback and status meanings. The server does not enable a disabled guide, execute a media tool, run a review agent or approve changes. If review access is unavailable, request a reviewed, redacted diff instead.

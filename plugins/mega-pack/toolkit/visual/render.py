@@ -352,13 +352,13 @@ def page(root, lines, questions=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('output', help='new local .html or .pptx filename, or reply to validate explicit selections')
+    parser.add_argument('output', help='new local .html or .pptx filename, - for HTML on stdout, or reply to validate selections')
     parser.add_argument('selections', nargs='*', help='question=value (only for reply)')
     args = parser.parse_args()
     dest = args.output
     if dest != 'reply':
-        require(not args.selections and re.fullmatch(r'[\w][\w. -]*\.(?:html|pptx)', dest),
-                'expected a local .html or .pptx filename')
+        require(not args.selections and (dest == '-' or re.fullmatch(r'[\w][\w. -]*\.(?:html|pptx)', dest)),
+                'expected a local .html or .pptx filename or - for HTML')
     data = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(data) <= 1024 ** 2, 'source exceeds 1 MiB')
     source = Source()
@@ -375,6 +375,9 @@ def main():
         output = export(root)
     else:
         output = page(root, source.lines)
+    if dest == '-':
+        sys.stdout.buffer.write(output)
+        return
     with os.fdopen(os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as stream:
         stream.write(output)
     print(f'Created {dest}; layout not browser-checked.')

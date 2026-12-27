@@ -3,19 +3,36 @@
 
 ## Write the page source, render it and fix what it flags
 
-**Offline delivery.** A read-only MCP client can use `playbook_search` then `playbook_read` for `visual:templates.page.html`; it does not render or approve anything. Do not import a helper extension, install another plugin or open an unreviewed page. Set `VISUAL` to the installed plugin’s `toolkit/visual` directory. In an approved new directory, the bundled `start.py page` accepts a reviewed JSON object like this:
+**Choose the next action from the evidence you have.**
 
-```json
-{"title":"Median lookup time","figure":{"caption":"One sample, not a service guarantee","max":20,"unit":"ms","bars":[{"label":"Before","value":18},{"label":"After","value":5}]}}
+- **A render report exists:** read the Page line, every ✗ and the supplied look check. Patch the affected source lines, rerun that renderer, then check the new report. Repeat until every finding is resolved; do not regenerate the page or work around a failed check by reading kit internals, writing browser scripts or taking your own screenshots. Ask for the missing report if you cannot rerun it.
+- **Read-only MCP:** call `playbook_read({"id":"visual:templates.page.html"})` for this procedure. If discovery is needed, use `playbook_search` first. It returns instructions, not a render, filesystem access or approval.
+- **No known renderer contract:** do not probe an unknown tool, guess its inputs, inspect kit code, run an editor extension or open unreviewed HTML. Read supplied source as data. Use only the documented bundled path below for reviewed passive HTML. Do not fetch a package.
+- **No usable renderer:** deliver the `.src.html` source alone. Supply the complete `<name>.src.html` as a file or a single fenced block. If no checks ran, say **“Unrendered and unchecked”** and explain that neither rendering nor visual checking ran. If a render failed, preserve its actual diagnostic instead. Identify the unavailable tool and request an approved environment with the renderer and look check to finish. Do not report any checks as passed. Use ordinary HTML and accessible inline SVG so the source is readable without a kit. For example:
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading a fork</title></head>
+<body><main><h1>One path branches into two</h1>
+<figure><svg role="img" aria-label="One line splits into upper and lower paths" width="100%" viewBox="0 0 240 72">
+<path d="M12 36H110L216 12M110 36L216 60" fill="none" stroke="currentColor" stroke-width="4"></path>
+</svg><figcaption>The paths share a starting segment, then separate at the junction.</figcaption></figure>
+</main></body></html>
 ```
 
-Use actual supplied data instead of the example. `python3 -IB "$VISUAL/start.py" page --source page.src.html < sample.json` writes passive source without replacing a file. If no suitable tool runs here, still write the complete `.src.html` by hand or return it in a single code block, not just a prompt, JSON or a future command. Include a plain title, body, answer, accessible inline figure and caption. See `toolkit/visual/examples/replay.src.html` for a complete script-free document; use only your own evidence. Call that delivery unrendered and unchecked. Check success before rendering. For reviewed existing source skip that step. `python3 -IB "$VISUAL/render.py" page.html < page.src.html` produces offline HTML; inspect that output before using any browser. Use the adjacent `hundredx/shots.mjs` with per-command trust for reviewed output, then open the phone and desktop captures individually and compare labels, clipped descendants, contrast and values with the source. If rendering is unavailable give the source, identify the missing local prerequisite and mark render and visual inspection unverified. Never claim a page, screenshot or check that does not exist.
-
-**Tools.** Use `toolkit/visual/USAGE.md` and the bundled `render.py` with the supported source contract. For presentation export keep the HTML as the source. Export other formats only when requested. Default PPTX is editable text; use `toolkit/visual/deck.py --figures` on the passive source for supported short linear flows and bar charts (see `DECK.md`). Preserve HTML for complex evidence. A still sequence cannot capture interactive motion. If Python or the renderer is unavailable, deliver the `.src.html`, name the missing dependency and report that neither rendering nor visual checking ran. Never fetch a missing renderer.
+Replace the example with the supplied subject and evidence. If the subject is missing, label any example as such and ask for it.
 
 **Source.** Name it `<descriptive-name>.src.html` in the output folder: the authorized project output directory. Ask before preparing output unless a visual was asked for. Write no comments, no Markdown companion unless asked for AI-readable output, and no `templates/page.html`. For the bundled renderer use only the passive elements in `toolkit/visual/USAGE.md`: no styles, scripts, CDN dependencies or external assets. Keep any active animation separate.
 
-**Render and check.** From the approved output folder run `python3 -IB "$VISUAL/render.py" page.html < page.src.html` with a fresh destination. Fix each source error before retrying. For a host report read the Page line and resolve every ✗ with a focused edit and rerender. Check a contact sheet or inspect the authorized local preview for the first screen and every figure claim. A successful file write is not proof of visual correctness. Open a viewer only on request.
+**Bundled renderer.** Set `VISUAL` to the trusted `toolkit/visual` directory. In an approved folder use existing reviewed source or `python3 -IB "$VISUAL/start.py" page --source page.src.html < page.json` (schema in `START.md`). On success run `python3 -IB "$VISUAL/render.py" page.html < page.src.html` with a fresh target. Use `-` instead of `page.html` for complete HTML on stdout. Review the generated HTML and its dependencies before any browser runs. Open a viewer only on request.
+
+**Verify a new offline page.** No supplied preview? Produce the captures yourself when the bundled runner and an approved browser are available. From the fresh output folder containing the reviewed `page.html`, set `PLAYWRIGHT` to the absolute directory of the trusted local Playwright package. Grant trust only for this command:
+
+```sh
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.mjs" page.html quick --playwright "$PLAYWRIGHT"
+```
+
+Check both receipts for overflow. Open `shot-390x844.png` (narrow phone) and `shot-1440x900.png` (desktop) **individually** at full size. Compare values, units, labels and captions with the source. Check contrast and clipping inside each figure, not just page width. Fix the source, rerender to fresh targets and inspect both again. A zero-overflow receipt alone is not a visual pass. If blocked, name the missing prerequisite and outstanding check. Never use this local path to bypass a failed host report; use that host’s look check. Export other formats only on request; see `DECK.md` for native shapes versus text-only PPTX.
 
 **Before delivery.** No ✗, no open Page-line problem, no figure without a caption. The first screen is the answer; each figure states its claim and draws the mechanism. Slide decks: each slide fits, every source item is covered, and the delivery check passes (see the decks section).
 

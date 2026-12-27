@@ -4,26 +4,26 @@
 
 ## Keep page motion on transform and opacity
 
-**Measure the actual interaction.** Record the card hover, filter reorder or scroll on a target device in DevTools Performance. Separate initial layout/raster from steady playback. At 60 Hz a refresh interval is about 16.7 ms; at 120 Hz it is 8.3 ms, and the whole page shares it. Compare dropped frames, long tasks, layout, paint, compositing and GPU work against a motion-off run. In Rendering turn on paint flashing, layer borders and Frame Rendering Stats; check texture memory in Layers. Composite Layers without repeated Layout/Paint is the goal for a promoted transform, not proof of a frame rate.
-
-**Pick the cheapest change that means the same thing.** Width, height, padding, margin, border width and offsets can force layout and paint on every frame. A `transform` or `opacity` animation is often composited, not guaranteed. Replace movement by `translate` (percentages refer to the moving box, not its parent); pan a clipped child instead of animating `background-position`. Colours, shadows, clip paths and filters can repaint; reduce the affected area. Keep blur fixed or cross-fade pre-rendered alternatives. Check hit areas and stacking after creating a transformed layer.
-
-For a 300→320 px visual expansion, `scaleX(1.0667)` doesn't reflow neighbours but stretches glyphs and icons. Scale a decorative shell only, or counter-scale content by the **current** reciprocal scale at each frame. For crisp text with real reflow, commit final dimensions once and use FLIP for position; animate background size separately. Paint the hover shadow once, not a changing `box-shadow`:
+**Card hover: scale the surface, not the copy.** Replace width/height tweens (repeated layout and paint) with `transform: scale(...)` for visual growth. Scaling a text-bearing card stretches glyphs. If size or grid placement really changes, commit the layout once and use position-only FLIP on the content to keep text sharp. Animate a separate background and fade a prepainted `::after` shadow. Here a 300×225 surface appears 320×240; its text and hit box stay put. Leave overflow visible and allow room in the grid.
 
 ```css
-.card { position: relative; isolation: isolate; }
-.card::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 35%); pointer-events: none;
-  opacity: 0; transition: opacity 160ms ease-out;
+.card { position:relative; isolation:isolate; }
+.card::before, .card::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1;
 }
-.card:is(:hover,:focus-within)::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .card::after { transition: none; } }
+.card::before { background:var(--surface, Canvas); }
+.card::after { box-shadow:0 12px 28px rgb(0 0 0 / 35%); opacity:0; }
+.card:is(:hover,:focus-within)::after { opacity:1; }
+@media (prefers-reduced-motion:no-preference) {
+  .card::before, .card::after { transition:transform 180ms ease-out, opacity 160ms; }
+  .card:is(:hover,:focus-within)::before { transform:scale(1.0667); }
+  .card:is(:hover,:focus-within)::after { transform:scale(1.0667); }
+}
 ```
 
-Keep overflow visible around the shell. If profiling justifies `will-change: transform`, apply shortly before play, restore its previous value on finish **and** cancellation/unmount (also cover intent that never becomes a transition). Don't promote every card with `translateZ(0)`.
+**Check the actual interaction in DevTools Performance.** Record hover and reorder separately. Look for Composite Layers without repeated Layout/Paint after setup. Compare dropped frames, long tasks, paint flashing and layer memory against a motion-off run. At 60 Hz the whole page shares 16.7 ms; at 120 Hz, 8.3 ms. Transforms and opacity often composite; verify rather than assuming. Replace offsets with `translate` (percentages refer to the moving box); pan a clipped child instead of changing background position. Keep blur fixed.
 
-**Remove a temporary promotion even if interrupted.** For a single-owner Web Animations move, restore the old inline value on finish, cancel or setup failure. Call the returned animation's `cancel()` on unmount or a reduced-motion change. Cancel and clean up the old owner before replacing it. For CSS transitions handle both `transitionend` and `transitioncancel`, filter by target and property, and also clear the hint on teardown or abandoned pointer intent; neither event is guaranteed when no transition starts.
+**Layer lifetime.** When profiling shows a startup hitch, apply `will-change: transform` just before animation and remove it when idle, restoring any previous value. Never leave it across a grid. For CSS handle `transitionend`, `transitioncancel`, abandoned intent and teardown. For Web Animations call `promotions.get(node)?.stop()` on unmount or reduced-motion change. This restores the hint even if the cancel event is delayed:
 
 ```js
 const promotions = new WeakMap();
@@ -47,7 +47,9 @@ function hintedMove(node, offset) {
 }
 ```
 
-**Sharp text is a separate requirement from FLIP.** A full-box FLIP using `scale(first.width / last.width, first.height / last.height)` also scales descendants. For a resizing card use the position-only FLIP below on the text wrapper and animate the background shell separately. At mid-frame check stem widths and line wrapping, not just the endpoint.
+For one tile, measure the visual position before cancelling any owned animation: `const oldLeft = tile.getBoundingClientRect().left; promotions.get(tile)?.stop(); commitLayout(); const target = tile.getBoundingClientRect().left; if (!reduce) hintedMove(tile, oldLeft - target);`. The destination must be measured without the old transform. Cancel even when motion is reduced. Use the returned animation for playback controls. On early teardown `promotions.get(tile)?.stop()` cancels the current move and restores its previous inline hint immediately. For a group, batch all reads as below; don't promote every row.
+
+A full-box FLIP using `scale(first.width / last.width, first.height / last.height)` also scales descendants. Check mid-frame glyph widths; if text must share that transform, counter-scale it by the **current** reciprocal scale on each frame.
 
 **FLIP a reorder.** First, read all visible boxes, including an interrupted animation's current transform. Cancel only your own animations. Commit the new order synchronously, then read all Last boxes before any style writes. Invert each position difference and Play it to identity with the Web Animations API. Pass surviving nodes on otherwise untransformed wrappers, not a live collection indexed by the new order. For React, split the two reads around the real React commit using a layout effect.
 
@@ -72,7 +74,7 @@ function reorder(nodes, change, reduce) {
 }
 ```
 
-**Accordion: actually move the content below.** This needs layout; use a grid wrapper by default rather than a fake height ceiling. Its single direct child has `min-height: 0; overflow: hidden`; put padding on a grandchild. Scope `interpolate-size: allow-keywords` to a supported alternative that transitions `height: 0` to `auto`. Neither path is compositor-only.
+**Accordion: actually move the content below.** This needs layout; `will-change: transform` won't speed up a grid-track transition. Use a grid wrapper by default rather than a fake height ceiling. Its single direct child has `min-height: 0; overflow: hidden`; put padding on a grandchild. Scope `interpolate-size: allow-keywords` to a supported alternative that transitions `height: 0` to `auto`. Neither path is compositor-only.
 
 ```css
 .panel { display:grid; grid-template-rows:0fr; }
@@ -119,15 +121,27 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 
 ## Tier motion for reduced-motion users
 
-**Audit by purpose, not library.** For each effect list trigger, area, duration, essential information, alternative, and how to stop it. Test the fallback with JS disabled and after toggling the OS setting while a page is already playing.
+**Classify each effect and keep the controls.** Stop carousel autoplay and parallax under reduce. Keep Previous/Next and a visible pause/stop control for continuous autoplay even in full motion (WCAG 2.2.2). Preserve a brief headline fade and loading indication without requiring spin.
 
 - Tier 1, remove: panoramic travel, parallax and pinned scroll, zooms, spin, large slides, path motion, Lenis smoothing, auto-rotating carousels, marquees and decorative background loops. Return to native scrolling; reveal content that pins or entrance styles hid.
 - Tier 2, soften: replace a small entrance or panel slide with a short in-place opacity change, e.g. 150 ms instead of 600 ms of travel. Keep displacement at zero.
 - Tier 3, keep the cue: focus rings, text, colour changes, short headline fades and loading status. A progress label or static icon can preserve meaning without an endless spinner. Don't rely on colour alone. Check flashing separately; reducing travel won't fix flashes.
 
-**CSS.** Start static and readable. Under `(prefers-reduced-motion: no-preference)` opt into motion. In existing CSS, a low-specificity safety net under `@media (prefers-reduced-motion: reduce)` can set `animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; scroll-behavior: auto` on `*, *::before, *::after`. Remove long delays too and restore the tier exceptions later in the cascade. Avoid a blanket `!important`. Zero-duration transitions can suppress `transitionend`; cancellation or removal can also prevent `animationend`. A tiny duration is a compatibility aid, not a guarantee. Commit state independently of end events.
+**CSS safety net for legacy motion.** Prefer static defaults and opt in with `no-preference`. For existing animations, start with this global reduced-motion reset in a late cascade layer; keep essential exceptions after it. Check computed styles: more specific or unlayered rules can still win.
 
-**Keep a minimal functional loading indication.** Put a persistent `role="status"` label outside the busy region. Use an `aria-hidden="true"` spinner as an optional cue. Call this on request start, completion and live preference changes; use an explicit error message on failure. A zero-duration CSS transition with zero delay won't dispatch transition events. A zero-duration CSS animation can still dispatch animation events, but `animation:none` or cancelling mid-flight can remove the expected end. Never wait for either event to publish status.
+```css
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration:0.01ms; animation-iteration-count:1; animation-delay:0s;
+    transition-duration:0.01ms; transition-delay:0s; scroll-behavior:auto;
+  }
+  .headline { transition:opacity 150ms ease-out; transform:none; }
+}
+```
+
+Why 0.01ms rather than blindly using 0s? A zero-duration, zero-delay transition won't fire `transitionend`. A zero-duration CSS animation **can** fire `animationend`, but cancellation, removal or `animation:none` may prevent it. Never depend on either event to complete an action.
+
+**Keep loading status functional.** Put a `role="status"` label outside the busy region and make the optional spinner `aria-hidden="true"`. Update at request start, completion and preference change. Publish errors explicitly.
 
 ```js
 function showActivity(region, label, spinner, busy, reduce) {
@@ -205,7 +219,7 @@ function mountCards(root, reduce) {
 }
 ```
 
-**A responsive hero, not a stale set of nodes.** Supply a heading (`h1`), optional `[data-intro]` kicker, `[data-copy]` paragraph, `[data-action]` buttons and `[data-art]` illustration inside the root. Use SplitText 3.13+ line masks (a separate clipping wrapper with overflow hidden), and leave readable markup when JS is off. Call this function after DOM ready. It returns teardown immediately, including if the route leaves before fonts load. Return the animation from `onSplit` so a font swap or resize retargets the **new** lines. Do not revert the text while a scrub or seek still needs those lines.
+**React headline with late fonts.** Give the component a root ref around an `h1` and call `useEffect(() => mountHero(root.current), [])`. Wait for `document.fonts.ready` **before** measuring. SplitText 3.13+ `mask:'lines'` clips each line in its own overflow-hidden wrapper. `yPercent:100` starts it below the mask. Return the timeline from `onSplit` so resize and font changes animate the new nodes. Under reduce leave the original heading visible.
 
 ```js
 function mountHero(root) {
@@ -214,32 +228,34 @@ function mountHero(root) {
     if (disposed) return;
     media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const heading = root.querySelector('h1');
-      const split = SplitText.create(heading, {
-        type:'lines', mask:'lines', autoSplit:true,
-        onSplit(parts) {
-          const tl = gsap.timeline({defaults:{duration:.48, ease:'power3.out'}});
-          function add(selector, vars, at) {
-            const targets = root.querySelectorAll(selector);
-            if (targets.length) tl.from(targets, vars, at);
+      let split;
+      const ctx = gsap.context(() => {
+        split = SplitText.create(root.querySelector('h1'), {
+          type:'lines', mask:'lines', autoSplit:true,
+          onSplit(parts) {
+            const tl = gsap.timeline({defaults:{duration:.48, ease:'power3.out'}});
+            const add = (selector, vars, at) => {
+              const nodes = root.querySelectorAll(selector);
+              if (nodes.length) tl.from(nodes, vars, at);
+            };
+            add('[data-intro]', {autoAlpha:0, y:8}, 0);
+            tl.from(parts.lines, {yPercent:100, stagger:.09}, .1);
+            tl.addLabel('copy', '>');
+            add('[data-copy]', {autoAlpha:0, y:10}, 'copy');
+            add('[data-action]', {autoAlpha:0, stagger:.06}, 'copy+=.1');
+            add('[data-art]', {autoAlpha:0, scale:.96}, 'copy+=.05');
+            return tl;
           }
-          add('[data-intro]', {autoAlpha:0, y:8}, 0);
-          tl.from(parts.lines, {yPercent:100, stagger:.09}, .1);
-          tl.addLabel('copy', '>');
-          add('[data-copy]', {autoAlpha:0, y:10}, 'copy');
-          add('[data-action]', {autoAlpha:0, stagger:.06}, 'copy+=.1');
-          add('[data-art]', {autoAlpha:0, scale:.96}, 'copy+=.05');
-          return tl;
-        }
-      });
-      return () => split.revert();
+        });
+      }, root);
+      return () => { ctx.revert(); split.revert(); };
     });
   });
   return () => { disposed = true; media?.revert(); };
 }
 ```
 
-Use `split.revert()` before a **manual** re-split or on unmount. Under reduced motion skip the split and show the final layout. Test wrapping at narrow width and tab to actions during replay. For first-paint flash, scope a temporary enhancement class to successful bootstrap; reveal on failure too. Never ship permanently hidden copy.
+Unmounting before fonts resolve does nothing. Otherwise `media.revert()` runs the active branch cleanup: revert the scoped GSAP work, then restore unsplit text. Also call `split.revert()` before a **manual** re-split. Test wrapping and tab order on resize, with JS disabled and on remount. Keep the optional kicker, copy, actions and art readable if enhancement fails.
 
 **Compose a timeline.** `.from()` ends at current styles, `.to()` starts there and `.fromTo()` pins both endpoints. For overlaps use `'-=0.2'` relative to the timeline end, `'<'` for previous start and `'>'` for previous end. `autoAlpha` includes visibility, unlike opacity; use `gsap.set` to initialize state. Reuse `const move = gsap.quickTo(dot, 'x', {duration:.2})` on pointer input rather than allocating a tween per event. Use power-out for entrances, `power2.inOut` between states, `back.out(1.4)` for restrained overshoot, `elastic.out(1,.3)` only for deliberate spring, `steps(n)` for sprites, registered `CustomEase` for an authored curve. For layout capture `const before = Flip.getState(items)`, mutate the DOM, then `Flip.from(before, {duration:.32, absolute:true})`; check the leaving item still has a positioned containing block.
 
@@ -287,9 +303,20 @@ function driveScroll(lenis, ticker, update) {
 
 ## Move between routes in the Next.js App Router
 
-**First prove which component survives.** Log setup/cleanup in a client component at the shared `app/layout.tsx`, at the changing segment and in the page. Compare sibling navigation, back/forward and a production build (development Strict Mode can replay effects). A page or `app/template.tsx` can remount with its segment: useful for entry motion, **not** a persistent exit owner. Changing a deeper child or query need not remount that template. Crossing distinct root layouts can load a new document. A key cannot rescue an owner that unmounts.
+**Exit disappears? Move its owner out of `page.tsx`.** Put a persistent client `AnimatePresence` boundary under the nearest shared `app/layout.tsx` and key its direct motion child by pathname or changing segment. A layout normally survives sibling navigation. `app/template.tsx` remounts when its segment key changes: good for entry, not a reliable exit owner. Changing only a query or nested child may not remount it. Verify with mount/cleanup logs in production and confirm the old content, not just the wrapper, survives until exit. Separate root layouts may replace the whole document.
 
-**For a simple cross-page fade or product morph prefer supported View Transitions.** The browser snapshots the old and new DOM. Give only the selected card image and its detail image the same unique `view-transition-name`, e.g. `cover-42`; don't name every thumbnail `cover`. Keep dimensions stable and opt out for reduced motion. In an App Router project use a supported router integration that synchronizes the destination **commit**, not a timer. If the project already uses a compatible `next-view-transitions`, wrap the HTML in `<ViewTransitions>` in the root layout and navigate with its `Link`. Test streaming, interruption, history, fallback and current framework support. Without an integration let a normal Next `Link` or `router.push(href)` navigate; use an entry animation if useful.
+**Simple crossfade and product morph: use View Transitions, not a Framer Motion exit.** Give the selected image the same unique `view-transition-name` on each page. Use a supported integration that waits for the destination DOM commit. For a programmatic client action, `router` is the ordinary App Router; `enhanced` is an optional commit-aware transition router already supported by the project. Use plain navigation if either support or motion preference rules it out:
+
+```js
+function openProduct(router, enhanced, href, reduce) {
+  if (reduce || typeof document.startViewTransition !== 'function' || !enhanced) {
+    return router.push(href);
+  }
+  return enhanced.push(href);
+}
+```
+
+Use trusted internal destinations and keep normal links for modified clicks and browser history. Do not wrap `router.push()` in a snapshot callback: it does not promise to finish rendering. Reserve Framer Motion for staggered, orchestrated or interruptible exits.
 
 ```css
 @media (prefers-reduced-motion: no-preference) {
@@ -301,7 +328,7 @@ function driveScroll(lenis, ticker, update) {
 }
 ```
 
-For a **controlled same-document swap**, `commit` must synchronously change the DOM or return a promise resolving **after** it changes. Calling App Router `router.push()` inside the snapshot callback does not wait for React to commit. Don't retry navigation when a transition is skipped; its update can still have run. Use this helper only where that commit contract is available:
+For a **controlled same-document swap**, `commit` must synchronously change the DOM or return a promise resolving **after** it changes. Don't retry navigation when a transition is skipped; its update can still have run. Use this helper only where that commit contract is available:
 
 ```js
 function swapView(doc, reduce, commit) {
@@ -315,7 +342,7 @@ function swapView(doc, reduce, commit) {
 
 For example `swapView(document, reduce, () => { product.replaceChildren(detail); })`. For same-origin full document navigation, consider `@view-transition { navigation: auto; }` on both pages where supported; this is not a client router hook.
 
-If the project's integration supports the routing features in use, the root layout and link look like this (use normal Next links instead when that integration isn't available):
+If the project already uses a compatible `next-view-transitions`, its `useTransitionRouter()` supplies the enhanced router. For links, use the provider and its `Link` instead of also handling the click:
 
 ```tsx
 // app/layout.tsx
@@ -403,15 +430,15 @@ Capture each named state individually in a reviewed browser, then `"$media/scrip
 
 ## Give feedback with micro-motion
 
-**Tie motion to state.** Identify the trigger, immediate acknowledgment, settling state and cancellation path. A useful starting range is 100–250 ms; a click that waits 400 ms for feedback often feels late. Respond on press, commit on activation, and never delay an action for an animation. Prefer transform and opacity over width/height. Try `cubic-bezier(.16,1,.3,1)` for entrance, a shorter ease-in for exit and `cubic-bezier(.4,0,.2,1)` for a move. Start a spring at stiffness 400, damping 30; increase stiffness for speed or damping to remove bounce at fixed mass.
+**Slow likes or taps.** Replace a 600 ms width tween with an immediate press at `scale:0.96` and a fast spring (stiffness 400, damping 30). Aim for 100–250 ms for UI feedback; above about 400 ms a click animation often feels laggy even if it starts immediately. Measure input latency separately: a 100 ms tween won't fix a blocked main thread. Start the action on click, never after a tween. Animate transform and opacity, not width. Use `mode="popLayout"` on the toast stack below so a dismissing toast releases space immediately.
 
-**Separate animation duration from input latency.** A 400 ms button tween can feel sluggish even if it starts immediately; a 100 ms tween can still feel late if blocked for 300 ms. Record the interval from input to first visible response separately from time to settle. For example, apply a press scale on pointer-down, start the action on click without waiting, and ease back over 140 ms. Remove main-thread blocking work rather than merely shortening the tween.
+Use an ease-out entrance such as `cubic-bezier(.16,1,.3,1)` and use a shorter ease-in for departure. At fixed mass, increase spring stiffness for speed or damping to reduce bounce.
 
 **Press, focus, like and toggle.** Use a native button so Space/Enter work. For a like button keep a stable name, set `aria-pressed`, animate its icon from state, and roll back with a visible error if persistence fails. A switch uses role `switch` and `aria-checked` **instead**, with an adjacent label. Don't move its hit target. Hover alone is not feedback.
 
 ```jsx
 <motion.button type="button" aria-pressed={liked} onClick={() => setLiked(v => !v)}
-  whileHover={{scale:1.02}} whileTap={{scale:.96}}
+  whileHover={{scale:1.02}} whileTap={{scale:0.96}}
   transition={{type:'spring', stiffness:400, damping:30}}>
   <motion.span aria-hidden="true" animate={{scale:liked ? [1,1.14,1] : 1}}>★</motion.span> Like
 </motion.button>

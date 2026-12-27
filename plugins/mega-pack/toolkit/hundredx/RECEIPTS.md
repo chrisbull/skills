@@ -40,6 +40,10 @@ python3 -IB "$HX/receipts.py" report
 
 `before TARGET fail REVISION OBSERVED` records the original failure once. After each actual change use `after TARGET fail|pass REVISION OBSERVED` with a distinct revision or fixture label. Repeat the same action and check neighbors. A new failure supersedes an earlier pass. A pass permits `done REVIEW NOT_CHECKED`; name the actual review and gaps. If you cannot reproduce the problem, do not guess a fix. Use `proof drop 'Reason and what is still known'` on an open proof. After three failed attempts stop, reconsider the cause and drop with a reason. Dropping preserves all evidence and never counts as success. Neither closed state can be reopened or replaced.
 
+### Exact output instead of a reported pass/fail
+
+If a command returns success with wrong text, use the single expected line as the last field of `proof start`. Then use `receipts.py proof before TARGET REVISION OBSERVED --expect EXPECTED` and `receipts.py proof after TARGET REVISION OBSERVED --expect EXPECTED`. Supply actual observed lines from an independently run check, without a trailing newline. Observed text may be empty and retains significant spaces; the expectation must be nonempty and unpadded. Match is literal and case-sensitive. The expected value must equal the one from the start. A matching baseline is rejected. Neither changing the expectation nor switching to a manual outcome is allowed. The private report contains both lines; never supply secrets. This does not run a command or establish that the observation is genuine.
+
 ## Alternative: import an offline pair
 
 After `proof start`, **instead of** manual `before` and `after`, supply the reviewed JSON stdout of [local_checks.py proof](../../runtime/workflows.md#check-a-fix-and-challenge-its-tests) on stdin. For example, with a non-sensitive result already captured from the approved offline check:

@@ -12,6 +12,14 @@ class CraftRecipes(unittest.TestCase):
         with patch.object(pack, 'policy', return_value=(set(), set(), set(), set())):
             return pack.playbook('craft:' + name, show=True)['content']
 
+    def test_crash_before_project_access_and_memory_starvation_have_safe_branches(self):
+        s = self.recipe('after-effects-performance')
+        self.assertIn('without opening the failing project', s)
+        self.assertIn('defer project-only steps', s)
+        self.assertIn('16 GB', s)
+        self.assertIn('start with MFR off', s)
+        self.assertNotIn('It is the largest render speed-up', s)
+
     def example(self, name, marker, checks):
         # Only the reviewed JS examples in this repository, never an input page or source kit.
         blocks = re.findall(r'^```js\n(.*?)^```', self.recipe(name), re.M | re.S)
@@ -22,6 +30,40 @@ class CraftRecipes(unittest.TestCase):
                                 input=program, text=True, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_export_starts_with_the_output_and_failure_mode(self):
+        first = self.recipe('after-effects').split('###', 1)[0]
+        for term in ('Render Queue', 'AME', 'H.264', 'black', 'matte', 'RGB + Alpha', '4444'):
+            self.assertIn(term, first)
+
+    def test_keyed_repeat_preserves_the_base_then_samples_once(self):
+        self.example('after-effects-rigging', 'function repeatKeys', '''
+          let value = 63, numKeys = 1, time = 9, reads = 0;
+          const key = i => ({time: i}), loopOut = mode => {
+            assert.equal(mode,'cycle'); reads++; return 17;
+          };
+          assert.equal(repeatKeys(),63);
+          numKeys = 2; time = 2; assert.equal(repeatKeys(),63);
+          time = 2.01; assert.equal(repeatKeys(),17);
+          assert.equal(reads,1);
+        ''')
+
+    def test_selected_effect_is_one_undo_even_on_partial_failure(self):
+        self.example('after-effects-project', 'function applySelected', '''
+          class CompItem {}
+          const events = [], app = {beginUndoGroup(){events.push('begin')},endUndoGroup(){events.push('end')}};
+          const comp = new CompItem(), stack = {canAddProperty: key => key === 'test',
+            addProperty: key => events.push(key)};
+          const layer = {property: key => key === 'ADBE Effect Parade' ? stack : null};
+          applySelected({}, 'test'); comp.selectedLayers=[]; applySelected(comp,'test');
+          assert.deepEqual(events,[]);
+          comp.selectedLayers = [layer, {locked:true}, {property:()=>null}, layer];
+          applySelected(comp,'test'); assert.deepEqual(events,['begin','test','test','end']);
+          applySelected(comp,'unknown'); assert.deepEqual(events.slice(-2),['begin','end']);
+          stack.addProperty = () => { throw Error('unsupported') };
+          assert.throws(() => applySelected(comp,'test'), /unsupported/);
+          assert.deepEqual(events.slice(-2),['begin','end']);
+        ''')
+
     def test_export_is_version_aware_and_pairs_real_alpha_sources(self):
         body = self.recipe('after-effects')
         self.assertNotIn('H.264 and MP4 cannot store alpha', body)
@@ -31,7 +73,7 @@ class CraftRecipes(unittest.TestCase):
         self.assertIn('mathematically lossless', body)
         video = re.search(r'<video\b[^>]*>.*?</video>', body, re.S)
         self.assertIsNotNone(video)
-        for item in ('playsinline', 'muted', 'video/quicktime', 'video/webm', '.webm', '.mov'):
+        for item in ('controls', 'playsinline', 'muted', 'video/quicktime', 'video/webm', '.webm', '.mov'):
             self.assertIn(item, video[0])
         self.assertIn('yuva420p', body)
         self.assertIn('Straight', body)
@@ -126,6 +168,52 @@ class CraftRecipes(unittest.TestCase):
             for _, chroma, hue in (ground, text):
                 self.assertEqual(hue, primary[2], line)
                 self.assertTrue(.005 <= chroma <= .02, line)
+
+    def test_starter_palettes_convert_and_a_locked_plate_has_a_distinct_alternative(self):
+        rows = [list(map(float, token.split()))
+                for line in self.recipe('color-motion').splitlines() if line.count('`oklch(') == 4
+                for token in re.findall(r'`oklch\(([^)]+)\)`', line)]
+        self.example('color-motion', 'function swatch', f'''
+          for (const token of {rows}) assert(swatch(...token), 'Out of gamut: ' + token);
+          const locked = [0.25,0.08,240];
+          const alternative = neutral(locked, 165);
+          assert.deepEqual(locked,[0.25,0.08,240]);
+          assert.deepEqual(alternative,[0.25,0.02,165]);
+          assert.deepEqual(neutral([0.86,0,0],165),[0.86,0.005,165]);
+        ''')
+
+    def test_color_routes_web_motion_separately_from_output_management(self):
+        text = self.recipe('color-motion')
+        sections = text.split('### ')
+        web = next(s for s in sections if '```css' in s)
+        self.assertIn('screensaver', web)
+        css = web.split('```css',1)[1].split('```',1)[0]
+        self.assertRegex(css, r'@property\s+--ink\s*\{\s*syntax:\s*"<color>"')
+        self.assertRegex(css, r'transition:\s*--ink\s+(?:1[5-9]\d|2\d\d|300)ms')
+        self.assertRegex(css, r'animation:\s*pan\s+(?:[89]|1\d|20)s ease-in-out infinite alternate')
+        self.assertRegex(css, r'prefers-reduced-motion:\s*reduce[^\n]*animation:\s*none')
+        check = next(s for s in sections if 'Project Settings' in s)
+        for item in ('Chrome', 'QuickTime', '1.96', 'Rec.709 Gamma 2.4', '16 bpc'):
+            self.assertIn(item, check)
+
+    def test_camera_plan_includes_an_arrival_and_preserves_clearance(self):
+        sections = self.recipe('shot-composition').split('### ')
+        example = next(s for s in sections if 'no pan' in s and 'push' in s)
+        self.assertRegex(example, 'from (?:the right|below)')
+        self.assertIn('negative space', example)
+
+    def test_loop_sampling_closes_even_at_fractional_rates(self):
+        self.example('logo-animation', 'function idlePose', '''
+          for (const fps of [24, 25, 30000/1001, 60]) {
+            const n = 2*Math.round(1.4*fps);
+            assert.deepEqual(loaderFrame(0,fps,false),loaderFrame(n,fps,false));
+            const last = loaderFrame(n-1,fps,false);
+            assert(Math.abs(1 - last.turn - 2/n) < 1e-9);
+            assert.deepEqual(loaderFrame(3,fps,true),{turn:0,opacity:1});
+            assert.equal(loaderFrame(0,fps,true,true).turn,0);
+            assert.notEqual(loaderFrame(0,fps,true,true).opacity,loaderFrame(n/2,fps,true,true).opacity);
+          }
+        ''')
 
     def test_grid_budget_counts_candidates_not_drawn_links(self):
         self.example('motion-background', 'function links', '''
@@ -222,14 +310,28 @@ class CraftRecipes(unittest.TestCase):
         ''')
 
     def test_constellation_density_tracks_css_area_not_screen_dpr(self):
-        self.example('motion-background', 'function draw(seconds)', '''
+        self.example('motion-background', 'function draw(seconds', '''
           let w = 320, h = 100, dots = 0;
           const pointer = null, ctx = {clearRect(){dots=0}, fillRect(){dots++}};
-          function dot(){return [0,0]}
+          function dot(i){return [i*200,0]}
           function links(){}
           draw(0); assert(dots > 0 && dots <= 12);
           w = 800; h = 450; draw(0); assert(dots >= 60 && dots <= 100);
           w = 3840; h = 2160; draw(0); assert(dots <= 120);
+        ''')
+
+    def test_explicit_density_survives_and_switches_search_strategy(self):
+        self.example('motion-background', 'function draw(seconds', '''
+          const w=800, h=450, pointer=null, selected = [];
+          let dots = 0, strokes = 0;
+          const ctx = {clearRect(){dots=strokes=0}, fillRect(){dots++}, beginPath(){},
+                       moveTo(){}, lineTo(){}, stroke(){strokes++}};
+          function dot(i){return [i*100,0]}
+          function links(points, radius) {selected.push([points.length,radius])}
+          draw(0,120); assert.equal(dots,120); assert.equal(strokes,119); assert.deepEqual(selected,[]);
+          draw(0,300); assert.equal(dots,300); assert.deepEqual(selected,[[300,120]]);
+          for (const bad of [0, 2.5, 50000]) assert.throws(() => draw(0,bad), RangeError);
+          assert.equal(dots,300);
         ''')
 
     def test_background_pause_is_reversible_and_does_not_spin_offscreen(self):

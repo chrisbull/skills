@@ -423,5 +423,148 @@
   "runtime/media/talking-head/scripts/render.mjs": "87d22bfc0698e9e2302adfc306ed49b3f7cbf45f",
   "runtime/media/talking-head/scripts/talking-head.mjs": "5e57743973550e90ab8caac8a4f4672f1b025b61",
   "runtime/media/particle-system/references/particle-recipes.md": "457c56edc75fa9acb48504d0a8c430f08032511e",
-  "runtime/media/shader-glsl/references/glsl-cookbook.md": "15e8fcea79fbd6d67b7eda3c3f27536f9cb7e4ed"
+  "runtime/media/shader-glsl/references/glsl-cookbook.md": "15e8fcea79fbd6d67b7eda3c3f27536f9cb7e4ed",
+  "runtime/media/handbook/60fps-animation.json": [
+    "99a1c78866a0e8bffc3189625c2db605696ba759",
+    "9bc6aed37ea179c3c4c06529ad77b11043703980"
+  ],
+  "runtime/media/handbook/accessible-animation.json": [
+    "8337a1a01e66b7f2beafbcce6ef11cb71ee0f93a",
+    "4e6b38d01d3abcdc553351242197c8031837538f"
+  ],
+  "runtime/media/handbook/after-effects.json": [
+    "c7f266baccb546ab893153d62c4d80753e40fec4",
+    "a5acb31483e66610b4fe87cd49fe90ea9f589b71",
+    "62489e12bc2856e52ac1007fe492e2edded975ea",
+    "44b501acabedf8b73c011e16a879631df4747e41",
+    "948946686d07bf7bb780a0f5a7a7876b4677265a",
+    "07c1d4af649c583b276b698876d67b169b7f83e1"
+  ],
+  "runtime/media/handbook/animation-principles.json": [
+    "7234e0e4f64d4fbfb67eb56626b379c3a2eb584f",
+    "84834be6ab67d861d48d4ed9a52b9e58c34ac59e",
+    "63eee854bdee2ff3562db17fe7a623c5faca7ca5",
+    "164824364d8bb3f763fea0faabfb7acd0d844f54"
+  ],
+  "runtime/media/handbook/ascii-animation.json": [
+    "839963e7b7d15c6cdc7dac6f5f0070a0ba0847f1",
+    "61d8220934959d40160701e8e05ae853d592000c"
+  ],
+  "runtime/media/handbook/beat-sync-editing.json": [
+    "8aff45b32cf7a9e614ec096ef219b5f88b6c4492",
+    "154517945d8629ca6f69547682c2893b36cba53f"
+  ],
+  "runtime/media/handbook/brand-motion-guidelines.json": [
+    "5bc05b3bd0ada9780c151aef4cdddfb7406e8969",
+    "9652787e254f0baa714e98c2ca4c4c42e386d342",
+    "c025d094f4baf3a23d9ed4cbec24dbd4eadbd27d",
+    "00fc85f12d3a87a0fe6ff005fe4cf029cb8c6286"
+  ],
+  "runtime/media/handbook/client-revisions.json": [
+    "8b61680340aa6d83633b6712911946c1ee0901ae",
+    "40c5260dbdad74504abbb2d3f8666570b680724d",
+    "5f3ead3c91aaf7f51e98632230bc863dd582c05e",
+    "affb0fe3578d3859d1f348aef709c49dff56cdd3"
+  ],
+  "runtime/media/handbook/color-motion.json": [
+    "098dc574ad85d466e69b9765c69f56b701f955fe",
+    "668697e792b7922a125d473ba39085a09ac50eb6",
+    "e1eb0ea43bf8a622d052d9c21d91b33de7b4edf4"
+  ],
+  "runtime/media/handbook/creative-brief.json": [
+    "d83e6b95458e9bd8e50ba4ad4b026e0490cf4ff9",
+    "498808adfda864b3434907e31131bff1daa7c830",
+    "320e3d8f8902716b5174c5287c3c5b01fa6a5cac",
+    "7da58bb28c72bb044324ec6a68e9c078daf92e67"
+  ],
+  "runtime/media/handbook/generative-illustration.json": [
+    "18fb8f11b4100e2c07f04b745d9de466d5d1f1e4",
+    "177b0b7a333ce88a80f9674d1aababd5d941e39b",
+    "39ec28096654d1e750a1a6c15be7edaf8c365493",
+    "1008732aa56f6eedf80a76e0cd761422fd7babcb"
+  ],
+  "runtime/media/handbook/glassmorphism.json": [
+    "2fff8b24f86578d14cbd73cc8e49b395858bdb46",
+    "45e9c7eaa48ab326cd7f59f11eca2f35bdb24c6c"
+  ],
+  "runtime/media/handbook/gsap-web.json": [
+    "a8bc3348335df7655453a4acc7eb7f3dd309d5e1",
+    "2f74cb4da753f8a887ffc8ebb537362fd35f2314",
+    "ddd1ca46aa6e8d7bd4b3e98d8280d72928665881"
+  ],
+  "runtime/media/handbook/javascript-animation.json": [
+    "9310e10962b55e2987986283b3a5d7f60bf35ece",
+    "d3d08573f4ba49021079f39acd15ac191220451e",
+    "b69c39131f2fcaabfbc2340a33e4714e4447a76d",
+    "f894df567278a082bcdbfbd52cb78da87febbef1",
+    "60b93afe3f695217afd332aa949e0e2d83abe512",
+    "a39422b5f0eaac0d2fba7e6adb994e8539c36926"
+  ],
+  "runtime/media/handbook/logo-animation.json": [
+    "0a762029ab9c1bd60cbf449d05c1c9c096ecd5e0",
+    "a278908ce7410f75d94d4e1a092ddfaabfa7fe40"
+  ],
+  "runtime/media/handbook/lottie-animation.json": [
+    "5dfc7191e2a1bed1559968d1aa720bae6264aaff",
+    "081d4739286c37baaa7dc9fe183b5528e9c6ae78"
+  ],
+  "runtime/media/handbook/micro-interaction.json": [
+    "232299482627396565011b61812842ec88ae2ec3",
+    "207f27526942173b2420ff4a1c098732f2721bfe",
+    "eb53da39ff0ac7a0cea32f21554da4381b7f0bb1"
+  ],
+  "runtime/media/handbook/motion-art-direction.json": [
+    "70c5f92e106c0a2180f958488a4de245005f1f7e",
+    "bd6bd03c525d672a8ba9b34c525cc6aba2e15b08"
+  ],
+  "runtime/media/handbook/motion-background.json": [
+    "b7877556134136ca2e06d5261c058f5a6d592231",
+    "42e51c9e7e4f8757219ea938e056c05733e0b8c6"
+  ],
+  "runtime/media/handbook/motion-pricing.json": [
+    "99bd1fc1973cbfeebdfe6d653441d5e7a925fe81",
+    "5740ddc83a12b22ea519c30fc80660f3d3edb28a",
+    "61d38a9f53cb1f2bf7ad722645192ca112db5429",
+    "cd60469a6aacf1177c080353f7f274efa602e317"
+  ],
+  "runtime/media/handbook/page-transition-animation.json": [
+    "cfc1e64de3e1d0fb6d9e7ee8a6cccdf74ddfa972",
+    "c3641164154b645dc019bca05f89e5d2461e142e"
+  ],
+  "runtime/media/handbook/particle-system.json": [
+    "819edffebf0134bdb326dcfec02615846ae4dba2",
+    "457c56edc75fa9acb48504d0a8c430f08032511e"
+  ],
+  "runtime/media/handbook/remotion-video.json": [
+    "1a333ee11fe8cf8149d9e1a5aed72faa9f57c962",
+    "f203255a2758603b5a1800c5aacbed313c8c3dc9"
+  ],
+  "runtime/media/handbook/shader-glsl.json": [
+    "638fe6e5b8d6120ab736bfaa3d77790a74049b76",
+    "15e8fcea79fbd6d67b7eda3c3f27536f9cb7e4ed"
+  ],
+  "runtime/media/handbook/shot-composition.json": [
+    "90723872d1284c0da7d7d3fa5e675104d79788b5",
+    "c737ecfb6e938fb3aa204d6c6edb8e47e9c605bc"
+  ],
+  "runtime/media/handbook/soundtrack.json": [
+    "bdc7e9fa18a71249f867ae6fd0ba5e0cd001584f",
+    "130d88057fc1c582e423542d4e7f091b558620bf"
+  ],
+  "runtime/media/handbook/svg-animation.json": [
+    "70c9b5cf44aaa83008d46fed8fec9c21777231a9",
+    "b30ed9cead784836df3e346f43f4f9d26e18332c"
+  ],
+  "runtime/media/handbook/threejs-animation.json": [
+    "108fd0ba2e31f5dcdd5e6ec7c5a402fdf1bc1d6d",
+    "9fef4e33b8fce839ffab678b1c46b3724fd34c46",
+    "7c2a3cc7b8decc7d867a60181c9b819a3533f84d"
+  ],
+  "runtime/media/handbook/video-delivery-specs.json": [
+    "9db28aa41559590c91fcb031a3882f1bc5581614",
+    "31666714b333677408cf48cecbe30a1732174a7a",
+    "4cdb336068f769c1fb0cb461049c795ae0aaaa7f",
+    "b8d93e9eb2e5ef8869cbb69d1f956e90a677fbe4",
+    "d5dd8782187c9e918f7e95ce598a31b1fdc4c323"
+  ]
 }

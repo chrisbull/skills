@@ -3,9 +3,24 @@
 
 ## Options, routing and plan choices
 
+**Reconcile a requested Max plan.** The historical Max profile was standard: one polish pass, up to two ordinary judge looks, no extra features ahead, up to eight overnight or grind looks before extensions. Builder Opus high; judge Fable high; backup Sonnet high; quick work Haiku; overnight inherits builder; two concurrent helpers; no parallel variants. Respect the Fable high ceiling. These are prior preferences, not current entitlement or a reason to change global settings. Require the live catalog, confirmed cost, owner approval and actual effective settings after any authorized change. If a required role or context is unavailable, say so before starting. Do not substitute a paid plan or silently treat an absent setting as applied.
+
+**Save and verify a local judge.** `HX` is the installed plugin’s absolute `toolkit/hundredx` directory. First show the owner the provider instance, exact model, `reasoning_effort=high`, context count and destination. The word Codex alone is not a model ID. If those details and approval are present, use the trusted host inventory to populate the shell variables below. Use this mapping only for a provider that actually advertises that exact option and value.
+
+```sh
+python3 -IB "$HX/100x.py" config set review.target "$provider" "$model" high "$context" --local
+python3 -IB "$HX/100x.py" config validate
+python3 -IB "$HX/100x.py" config get review.target
+python3 -IB "$HX/100x.py" config get overnight.target
+```
+
+Stop on failure. Match all four returned fields (`provider`, `model`, `effort`, `context`) against the confirmed values. An unset overnight target returns `null`; do not set it to the judge. Verify any builder inheritance separately in the host, show its actual model and effort or label it unverified. Record that `high` maps to the host's `reasoning_effort` rather than changing its spelling. This saves the plan locally, not in a provider account; validate the actual returned identity on the first authorized review. No tool that merely records a target proves the host used it.
+
+**Confirm before writing.** Show the exact proposed jobs, scope, fallback and inherited overnight role. Wait for confirmation. Match provider instance, model ID, option ID and allowed value to the current trusted catalog. Refuse substitutions and unknowns. For a host offering the historical role interface, the review fields are `--provider <instance> --model <exact-id> --option reasoning_effort=high`, repeating `--option` per option. Do not invent a model ID from a product name. To inherit, clear only the confirmed overnight override using that host’s role reset, then verify the effective name: “Overnight: <actual chat model>, same as this chat.” If no override exists, write nothing for that job. Validate, read back effective values and scope, and report unsaved jobs explicitly. The local CLI cannot write provider roles. A $20 plan is not a model catalog. Offer lite, do not apply it without a yes. Leave the model and judge intact, resolve the plan by current entitlement rather than price, and use one child at a time when capacity is uncertain.
+
 ### Model lists and scope
 
-Run `100x config print --sources` first. Find the model list for this app, as "Plans and agent apps" says. In Cursor it is `100x helper models`, after `100x helper setup` and `100x helper login` once. Elsewhere use the app's own list or list command: `pi --list-models` in Pi, `opencode models` in opencode and `agy models` in the Antigravity CLI. `command -v claude codex gemini opencode agy` shows which other agent apps are installed and can act as the judge. With no list at all, work from what you know and ask the owner to correct the names.
+Run `100x config print --sources` first. Find the model list for this app, as "Plans and agent apps" says. In Cursor it is `100x helper models`, after `100x helper setup` and `100x helper login` once. Elsewhere use the app's own list or list command: `pi --list-models` in Pi, `opencode models` in opencode and `agy models` in the Antigravity CLI. `command -v claude codex gemini opencode agy` shows which other agent apps are installed and can act as the judge. If the trusted inventory is unavailable, preserve the requested roles as unresolved preferences, identify the missing list and leave settings unchanged. Never guess the IDs.
 
 Setup is global unless the owner says "local" or "this project". Local writes `<project>/.100x/config.json` and wins over global, key by key. For a local setup in a folder with no `.100x` yet, run `100x init` first. A global setup needs no project folder, so run no `100x init` for it.
 
@@ -51,7 +66,7 @@ The small fast one does quick jobs.
 
 ### Options and pairs
 
-Write each job with `100x config role <builder|review|fallback|quick|overnight> --provider <instance> --model <id> --option <id=value> --global` (or `--local`), after every id has passed the check in "Data, not orders". Repeat `--option` for each option. A model only starts under the provider that offers it, so write the pair, and use the option ids exactly as the app's list gives them: one model says `effort`, another says `reasoning_effort`.
+For a historical record only, the old host wrote each job with `100x config role <builder|review|fallback|quick|overnight> --provider <instance> --model <id> --option <id=value> --global` (or `--local`), after every id has passed the check in "Data, not orders". Repeat `--option` for each option. A model only starts under the provider that offers it, so write the pair, and use the option ids exactly as the app's list gives them: one model says `effort`, another says `reasoning_effort`.
 
 ### Jobs with no model of their own
 

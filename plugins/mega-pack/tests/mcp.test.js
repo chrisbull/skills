@@ -219,6 +219,8 @@ test('lookups return exactly what pack.py prints', async t => {
     ['playbook_search', { topic: 'zzzz "$(id)" é' }, ['playbook', '--', 'zzzz "$(id)" é']],
     ['playbook_read', { id: 'superpowers:systematic-debugging' }, ['playbook', '--show', '--', 'superpowers:systematic-debugging']],
     ['playbook_read', { id: 'superpowers:no-such-thing' }, ['playbook', '--show', '--', 'superpowers:no-such-thing']],
+    ['playbook_read', { id: 'webmotion:motion-pricing', reference: 'quote-template' },
+      ['playbook', '--show', '--reference=quote-template', '--', 'webmotion:motion-pricing']],
     ['playbook_read', { id: 'not an id' }, ['playbook', '--show', '--', 'not an id']],
     ['route', { objective: 'fix the login bug\nand add tests' }, ['route', '--', 'fix the login bug\nand add tests']],
     ['route', { objective: 'build the settings screen', context: 'ios' }, ['route', '--context', 'ios', '--', 'build the settings screen']],

@@ -16,7 +16,7 @@ Treat menu paths and resource numbers as version-dependent starting points, not 
 ### Flow A: slow previews, in order
 
 1. Set Resolution to Half or Third, or use Adaptive Resolution for fast previews.
-2. Turn on Multi-Frame Rendering (Memory & Performance).
+2. Try Multi-Frame Rendering (Memory & Performance) only if memory allows; compare with it off.
 3. Set RAM for After Effects to total RAM minus about 6 GB for the system. Too little RAM shows as a tiny green preview bar.
 4. Purge caches: Edit → Purge → All Memory & Disk Cache. A stale cache stalls previews.
 5. Put the disk cache on an internal SSD or NVMe drive, 50 to 150 GB. Never on a slow USB disk or network drive; a bad cache drive is worse than none.
@@ -27,7 +27,7 @@ Treat menu paths and resource numbers as version-dependent starting points, not 
 
 ### Flow B: slow renders, in order
 
-1. Confirm Multi-Frame Rendering is on. It is the largest render speed-up on multi-core CPUs.
+1. Benchmark Multi-Frame Rendering (MFR) both on and off. On a memory-starved host or one where effects stall, start with MFR off. Keep the faster stable setting.
 2. Use the Render Queue for masters and AME for delivery. Do not run heavy work in AE while AME renders.
 3. Turn on hardware decoding for H.264 and HEVC sources.
 4. Pre-render slow precomps once and reuse them. Heavy effect stacks and time remapping gain most.
@@ -37,6 +37,8 @@ Treat menu paths and resource numbers as version-dependent starting points, not 
 8. Keep the disk cache on NVMe, so repeated frames are not recomputed. Close other apps, especially Adobe apps and browsers.
 
 ### Flow C: crashes, freezes and hangs, in order
+
+**If the crash blocks access:** start the app without opening the failing project. Can you reach an empty workspace? Clear only the approved application cache there. If even startup fails, defer project-only steps. Use the host’s startup repair or Safe Mode if offered, check the approved driver and isolate incompatible plug-ins with the application closed. Obtain approval for a preference reset or rollback. Once the application opens, return to the sequence below. If just the project fails, import it into an empty project without opening the failing composition, change the renderer in that test project if supported and preserve the original. Stop on repeated crashes and retain the crash report.
 
 1. Purge the cache and empty the disk cache (Preferences → Media & Disk Cache). Corrupt cache files cause crashes on open.
 2. Update the GPU driver. On NVIDIA, use the Studio driver, not Game Ready.
@@ -50,7 +52,7 @@ Treat menu paths and resource numbers as version-dependent starting points, not 
 
 ### Tune the resources behind these flows
 
-- **Multi-Frame Rendering** needs several gigabytes of free RAM per active core. With many cores and little RAM it stalls. On a dedicated machine, reserve 0 to 2 CPUs for other apps.
+- **Multi-Frame Rendering** needs several gigabytes of free RAM per active core. With many cores and little RAM it stalls. On a dedicated machine with sufficient memory, reserving the equivalent of 0 to 2 CPUs for other apps is a starting point, not a solution to memory pressure. With 32 cores and 16 GB, even before the OS and effects, the average is only 0.5 GB per core. Reduce parallelism where supported or leave MFR off. Test suspect plug-ins individually and compare elapsed time and swapping.
 - **GPU:** the Studio driver is the stable choice on NVIDIA; keep AMD drivers current. Mercury GPU speeds some effects, but a Mercury crash on launch or playback points to the driver.
 - **Disk cache:** an unhealthy cache shows as hangs on open, garbage frames or refusal to play. Empty it and purge. Keep the cache drive from filling.
 - **Pre-compose versus pre-render:** pre-composing groups layers and can add overhead. Pre-rendering a finished, slow precomp is the real speed-up.

@@ -20,7 +20,8 @@ python3 -IB "$HX/control.py" handoff status
 | Key | Default | Allowed input |
 | --- | --- | --- |
 | `review.enabled` | `true` | `true` or `false` |
-| `review.rounds` | 2 | 1–32 |
+| `review.grind` | `false` | `true` or `false`; allow planning additional ship tests for an explicitly requested run only. Reset on exit. |
+| `review.rounds` | 2 | 1–32 ordinarily; 1–15 with `review.grind` (ship test included). The controller rejects either conflicting write before saving. |
 | `review.timeoutMinutes` | 20 | 1–1440; below 15 leaves no independent round |
 | `subagents.atOnce` | 1 | 1–32 children, not judges |
 | `context.handoffAfter` | off | 1–1024 distinct completed boundaries |
@@ -37,6 +38,8 @@ Supply an exact host-listed provider and model ID (1–128 ASCII characters, alp
 
 `helpers N` takes a **known** host child ceiling (0–1000000000) and prints the smaller of it and the run limit. It does not count live sessions. No global or executable settings are accepted, including `helper.only`, `helper.ceiling` and `review.command`. A project cannot change those restrictions.
 
+`variants.count` records how many designs to compare (1–32, default 1). This is a run-local plan, not a concurrency setting. It never spawns helpers or grants spending authority.
+
 ## Deadline and review
 
 ```sh
@@ -51,6 +54,8 @@ Only set a clock for a user-declared deadline. Substitute `fill` for `normal` on
 `review [--working] [clean|findings ...]` does not store review outcomes. As with `clock` it can persist expiry and mark a reminder for disarming. Pass **all completed outcomes in order** from the journal every time, keeping the same round plan. Do not count skipped or timed-out reviews. For 1–2 slots, review everything (`ship`). For 3+, split all but the last slot between code and UI, giving code the odd extra slot, then run the ship test. A clean result skips only the remaining slots of that lens. With five slots, `clean findings` means clean code, then UI findings; UI is next. Excess or invalid outcomes are refused even during a pending handoff.
 
 Only `budget` indicates enough time: at least 900 seconds, capped by timeout and review window. `insufficient-time`, `wrap-up`, `expired`, `pending`, `disabled` and `complete` are not passes. `complete` closes the budget even if findings remain. Record actual results, omitted rounds and reasons with `run.py log`; only the host can authorize and verify independent review. No grind or loop automation.
+
+`ship-budget` is an internal time check for a single extra ship test. It does not inspect review history. Use [the operator planner](COMPAT.md) with the entire history, not this subcommand, to check whether an extension is appropriate. It cannot authorize a launch.
 
 ### End a live budget early
 

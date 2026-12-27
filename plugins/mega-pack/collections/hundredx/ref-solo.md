@@ -3,11 +3,13 @@
 
 ## Solo challenges in files
 
-Read this before the first challenge. A solo run has one model judge its own work, in writing; the steps for each look are in "Solo challenge steps and fixes".
+**This is self-review, not another judge.** Pick the seat before reading the work. In the first code round, be the staff engineer who will be called when it breaks. In the second code round, be the tester looking for unexpected inputs. Count within that lens, not by total elapsed rounds.
+
+**For a loop, use the loop number instead.** The original cycle was 1: a stranger on a phone, 2: a user on the slowest phone, 3: a skeptic who knows the best alternative, then repeat. A fill clock does not turn a code round into a polish loop. Never use the same seat for consecutive looks. Recheck from a different seat than the first, and record the actual perspective in `Seat:`.
 
 ### The honest limit
 
-No second model looks, so the rules below are the only check. The file rules cannot stop a model set on cheating; honesty rests on the model following the rules and the owner reading the files. Never name a judge you did not run, or write that another model looked. For work that matters, the owner runs `100x-judge` afterwards.
+Changing seats does not remove the builder’s blind spots. Tell the owner: “I checked my own work. No second model reviewed it.” If an independent check is required, leave it outstanding. `hundredx:100x-judge` describes a separate review; looking it up does not authorize or start one.
 
 ### Where each look falls
 
@@ -38,7 +40,7 @@ Start every challenge with these words, asked of the work as if someone else had
 
 ### Seats
 
-Two looks in a row never share a seat, and a recheck never takes the first. A lens has two seats; the round's place in it picks one. A loop takes its chair by number. Write the chosen seat in the brief and the challenge record.
+Write the chosen seat in the brief and the challenge record. A lens chooses by position within its pair; a loop takes its chair by its number.
 
 - **plan:** the owner reading `project.md` cold on day two, who wanted something else.
 - **core:** the owner opening the slice cold, with a minute.
@@ -59,17 +61,19 @@ Create a fresh private challenge file for each required look; never overwrite an
     Seat: a stranger on a fresh clone
 
     ## Suspicions
-    - S1 The install line in the README fails on a clean checkout. Proof: `npm ci` exited 0 in 41 s. Result: holds
-    - S2 Two quick taps on Add make two rows. Proof: `node scripts/double-tap.mjs` printed 2 rows. Result: broken
-    (three more, at least five in all)
+    - S1 <possible failure>. Proof: <opened file or executed check and observation>. Result: <holds or broken>
+    (at least five in all, each with its own ID)
 
     ## Fixes
-    - S2 fixed in a1b2c3d, and `node scripts/double-tap.mjs` now prints 1 row.
+    - S1 <commit, path or command for the correction>; <what you reran and observed>
 
-    Verdict: fixed
+    Verdict: <leave open until checked>
 ```
 
-A file passes with at least five suspicions, each with an id, a proof naming a command, file or commit, and a result, and a closed verdict. Each broken suspicion, in the suspicions or the recheck, needs a `## Fixes` item that starts with its id and names a commit, path or command. When nothing broke, the verdict is `holds`, and only after `## Recheck`: its own `Seat:` line, different from the first, and at least three more suspicions in the same form. A recheck that finds a break counts, and the verdict is then `fixed`.
+A screenshot counts only after you open and inspect it. An unopened image cannot support `holds`. Record at least five suspicions, each with an ID, proof naming a command, file or commit, and an observed result.
+
+- **Nothing broke:** write `## Recheck` with its own different `Seat:` line and at least three harder suspicions in the same form. Only two clean looks permit `Verdict: holds`.
+- **Any break, including one first found on recheck:** the closing verdict changes to `fixed`, never `holds`. First put one item under `## Fixes` for every break, starting with the suspicion’s ID and naming a commit, path or command. State what you reran and what happened. If a fix is untested or still fails, leave the challenge open rather than claiming `fixed`.
 
 ### The property attack
 

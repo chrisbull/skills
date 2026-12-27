@@ -3,6 +3,10 @@
 
 ## Choose models, effort and the judge
 
+**Reconcile a requested Max plan.** The historical Max profile was standard: one polish pass, up to two ordinary judge looks, no extra features ahead, up to eight overnight or grind looks before extensions. Builder Opus high; judge Fable high; backup Sonnet high; quick work Haiku; overnight inherits builder; two concurrent helpers; no parallel variants. Respect the Fable high ceiling. These are prior preferences, not current entitlement or a reason to change global settings. Require the live catalog, confirmed cost, owner approval and actual effective settings after any authorized change. If a required role or context is unavailable, say so before starting. Do not substitute a paid plan or silently treat an absent setting as applied.
+
+**Check for a judge override before saving.** If the authorized host shows `review.command`, say “The custom command still starts the judge whatever model is saved. Keep it for this judge or remove it?” Wait for the choice. Do not save the requested judge first. Keep means leave the command intact and clarify whether the owner wants a dormant model choice. Only an explicit removal decision permits unsetting the selected override in its actual scope. Verify absence, then save the confirmed provider/model pair, validate and read back. Never run the custom command as a test. The bundled local planner neither stores shell overrides nor writes global host settings.
+
 Ask one question: which models should do which job. Sort the models into jobs with common sense, then save them. Done when `100x config validate` is clean and the reply shows the jobs as saved, in plain words.
 
 ### Voice
@@ -19,7 +23,7 @@ Run only `100x`, the app's model-list command and `command -v`; the judge starts
 
 ### Steps
 
-1. Run `100x config print --sources` and find the app's model list ("Plans and agent apps"). With no list, work from what you know; ask the owner to correct names.
+1. Run `100x config print --sources` and find the app's model list ("Plans and agent apps"). If the trusted inventory is unavailable, preserve the requested roles as unresolved preferences, identify the missing list and leave settings unchanged. Never guess the IDs.
 2. Scope is global, unless the owner says "local" or "this project": then `<project>/.100x/config.json` (after `100x init` if needed).
 3. Ask one question, with nothing before or after it:
    - In Claude Code, the Claude desktop app, or when the owner mentioned Claude: "Which plan are you on?" Pro: Sonnet builds, Opus judges, always light. Max: Opus builds, Fable judges; more looks only overnight or in a grind. Ultra: Opus at max builds, Fable judges, with 3 helpers at once. Or their own words.

@@ -3,7 +3,7 @@
 
 ## Screen runs and phone-first web
 
-Read this before the first screen of a phone, touch or game target. `100x shots` finds these defects after the fact; this list prevents them.
+Read this before the first screen of a phone, touch or game target. Use this list to prevent defects, then inspect real screen captures; the bundled checker cannot judge visual quality.
 
 ### Layout
 
@@ -36,44 +36,32 @@ Read this before the first screen of a phone, touch or game target. `100x shots`
 
 ### Labels and matrices
 
-Use the stage as the label: `core`, `build`, `pass-1`, `pass-2`, `pass-3`, `must-not-break`, `final`. `100x finish` reads the best label in that order and reports its counts.
+Label each capture by stage (`core`, `build`, `pass-1`, `pass-2`, `pass-3`, `must-not-break`, `final`) in its own fresh private output folder. A label is evidence metadata, not a separate folder or an automatic journal entry. Record your judgment and counts in the build record after reviewing every image.
 
-`--matrix phone` runs 320x568, 360x640, 390x844, 430x932 and the landscape 844x390 and 640x360 (touch-first apps). `standard` (phone, small phone, phone landscape, tablet, desktop, desktop HD) serves polish passes and quick checks. `all` adds a 280 px folded phone, two tablets and six desktops up to 3440x1440: 15 viewports, for the review and `final`. `all-rotate` is `all` plus a rotate test with no reload; the must-not-break `screen-sizes` kind runs it. `--matrix tablet` and `desktop` are the named groups. Pass your own list with `--viewports 390x844@3,844x390@3`. Touch emulation switches on when the short side is 820 px or less.
+`--matrix phone` covers 320x568, 360x640, 390x844, 430x932 and landscape 844x390 and 640x360. Use `standard` (six sizes) during polish. `all` includes a 280 px folded phone, two tablets and six desktops up to 3440x1440: 15 viewports. `all-rotate` adds one resize from 390x844 to 844x390 without reloading. Phone and tablet sizes emulate touch, not actual devices. Use `mockup` for 390x844@3 and 1440x900@1. Preview with `python3 -IB "$HX/100x.py" shots --plan --matrix all-rotate --resize-test`, where `$HX` is the trusted absolute bundled `toolkit/hundredx` path.
 
 ### Reaching states
 
-A page that looks right only on its first screen is untested. Reach each state with `--steps` (JSON array or file):
+Use a reviewed, self-contained local HTML fixture with synthetic data. Inspect the HTML, scripts, dependencies and inputs before setting trust for this command only. Offline Chromium is not a sandbox. Do not use live apps, browser profiles, sign-ins, URLs or consequential actions. Set `$PLAYWRIGHT` to a trusted absolute Playwright or playwright-core package directory. First try `--matrix pilot` (one 390x844@3 viewport) without `--resize-test`; use `all-rotate` at must-not-break and final review.
 
-```
-100x shots http://localhost:5173 --label must-not-break --matrix all-rotate --resize-test \
-  --steps '[{"waitFor":"#game"},{"shot":"idle"},{"click":"text=Upgrade"},{"wait":400},{"shot":"shop"},{"press":"Escape"},{"shot":"after-close"}]'
+For an enabled `<button type="button" id="upgrade">Upgrade</button>` that opens `id="shop"`, put this JSON array in `steps.json`. Substitute the verified unique IDs for your page. The shop starts hidden and stays mounted after Escape:
+
+```json
+[["hidden","shop"],["click","upgrade"],["wait",400],["visible","shop"],["shot","open"],["press","Escape"],["hidden","shop"]]
 ```
 
-- Actions: `goto click tap dblclick hover fill press type wait waitFor scroll eval viewport shot`.
-- A failing step is a broken finding named `stepFailed`. Each step waits 10 s for its target in every viewport; try new steps on one viewport first with `--viewports 390x844@3`.
-- The run saves each state's path (steps with typed values left out, init script name and hash, `--wait`) in `matrix.json` and `matrix.md`, so a judge can replay it.
-- Two states with one name get a number: `initial` and `initial-2`.
-- Before each check and shot, the run waits up to 2.5 s for finite CSS animations to end; endless loops are ignored.
-- With a modal open (`aria-modal="true"` or `<dialog open>`), the overlap check compares only controls inside it.
-- Never give a clickable control an endless `transform` animation (a click times out at 10 s). Pulse with `box-shadow` or `opacity`.
-- A viewport that cannot be captured is one broken finding, `viewportFailed`. Other viewports still report.
+This clicks Upgrade, waits 400 ms, verifies and captures the open sheet, presses Escape and verifies the closed state before the final shot. For a sheet removed on close use a live `collapsed` assertion on the trigger instead. Use 1–16 pairs. Targets must attach within 10 s per step per viewport, within a 60 s replay budget per viewport; visibility and ARIA assertions then check immediately. A missing ID fails even `hidden`. `click` requires an enabled button with explicit type button. Use `visible`, `hidden`, `expanded` or `collapsed` before each named `shot` and at the end. Only Escape, bounded waits (1–2500 ms, 5 s total) and up to four unique lowercase shot labels; no arbitrary expressions, typing or selectors. Rotation rechecks only final assertions without replaying clicks. For Tab, screen readers and animation timing run separate manual checks. Verify a modal contains focus, returns it on close and has no overlapping controls. Avoid an endless moving transform on a clickable target.
+
+```sh
+MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix all-rotate --resize-test --label must-not-break --steps steps.json --playwright "$PLAYWRIGHT"
+```
 
 ### Late game and awkward data
 
-- `--init-script` runs before load. Seed `localStorage` with a late-game save, an empty account, a very long name or a huge list. Start from `seed-localstorage.js` (must-not-break check). Run once per extreme, with its own label.
-- Make the seed hit every number the page can show at its longest: coins at 1e45, every row owned in the hundreds, the largest stack of the permanent currency, most achievements done.
-- Open every sheet and dialog with `--steps`. Look at the narrowest viewport (280 px) first.
+For `localStorage` add `--seed seed.json` alongside `--steps`. Supply data, never a script: e.g. `[["coins","1e45"],["owned","999"]]` for a fixture reading those keys as strings. Adapt to the fixture's actual schema. Use 1–32 unique key/string pairs, max 64 KiB, with simple keys starting with a letter. A fresh isolated page gets the values before its first script on every viewport; rotation preserves page state. Assert a visible state unique to the seed, then deliberately change the fixture value and require the same assertion to fail before accepting your result. Keep a separate run per extreme: empty account, late save, long unbroken name, huge list, completed achievements. Check each sheet and dialog at 280 px first. Only synthetic data: values may appear on screen.
 
 ### Reading the result
 
-- Broken is a real defect: overflow, clipped text, text sticking out of its chip or button (`spill`), a stretched or blurry canvas, a broken image, a console error, a failed step, a blank page. Fix all of them.
-- Weak is a guideline miss: tap target under 44 px, text under 12 px on a phone, overlap, no viewport meta. Fix each, or write one line saying why it stays.
-- Info is context, such as safe-area use.
-- Counts need totals. `matrix.md` states elements looked at; zero over very few means the check saw little.
-- Open `contact-sheet.png` (every shot with its counts), then single screenshots of the smallest phone, the landscape phone and the widest desktop. Mechanical checks miss a layout that is intact but plainly wrong.
-- A folder opened from disk blocks scripts, fonts and data, so a module-built page shows blank; `shots` says so. Shoot the dev server or serve the folder.
-- Alternate looks (dark theme, high contrast) are not in the matrix; switch each on with a step and look once.
-
-### Speed
-
-Six sizes with a few states take under a minute. Use `--matrix standard` in polish passes, and `all` or `all-rotate` once at the must-not-break stage. Start the dev server once per stage and stop it at the end.
+- `shots.json` records the source and step hashes in replay mode, a seed hash when used, and the PNG paths and dimensions. Keep inputs for replay. With named shots, `matrix.json` and `matrix.md` record the ordered steps and which images to replay. Inspect the plan before sharing; it contains IDs, not typed data. A missing target or failed assertion is a broken finding (`stepFailed`, exit 1); it invalidates the run, so no earlier checkpoints are published. Report the failure, fix and rerun. Exit 2 preserves overflow evidence. Exit 0 still requires visual review. No automatic contact sheet or element counts. Inspect **every** image, including the narrowest phone, rotation and widest desktop. Compare the initial, open and closed states using named checkpoints or separate runs. Record how many states and controls you inspected.
+- Broken: overflow, clipped or spilling text, stretched or blurry canvas, broken image, script error, failed step or blank page. Fix and retest. A module missing a resource needs a reviewed self-contained build, not a bypass of the offline guard.
+- Weak: tap target below 44 px, text below 12 px on a phone, overlap or missing viewport meta. Fix or justify individually. Note safe-area use. Test normal motion, alternate themes, forced colors, physical rotation and browser zoom separately; none is proved by this reduced-motion matrix.

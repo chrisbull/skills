@@ -3,17 +3,15 @@
 
 ## Stage one focal point and one camera move per beat
 
-Lay out all gaps on an 8 px rhythm, without half steps. Reserve negative space around the focal point. When content arrives, bring it from the right or below and specify which edge in the shot plan.
+**Block the arrival before choosing the camera.** Mark one focal point, then reserve negative space around it on an 8 px rhythm. Bring new content in from the right or from below, along the shorter clear route. Move the element, not the camera. If the path crosses the focal point, change its entry edge or fade it in locally.
 
-Use this to lay out a frame, place its focal point, split depth into layers and plan one camera move. Settle the motion personality and the three pillars (emotional intent, visual narrative, motion craft) before you number any move. Premium wants slow pushes; energetic wants whip-pans.
-
-Done when the frame has one focal point, every element has a depth layer and parallax speed, one camera move is numbered, and every critical element sits inside its safe area for every target aspect.
+Write one shot card: intent → focal point and clear margin → layer speeds → entry edge, travel and landing → one camera move → safe-area check. A slow push draws attention inward; a whip-pan transfers attention to another scene.
 
 ### 1. Choose the path
 
 - Static layout: set the grid, place one focal point on a power point, rank hierarchy, reserve negative space.
-- Entries and exits: follow the reading direction and leave through the nearest edge.
-- Depth or camera: split into background, midground and foreground, then give the beat one move: push, pan, follow or parallax.
+- Entries and exits: follow reading direction and protect the subject's clear space throughout the move.
+- Depth or camera: stage the foreground entrance from the right or below, then push, pan or follow. Choose only one camera move.
 - Several aspects: design the master in 16:9 with the focal point in the centre band, then restack for 9:16 instead of cropping.
 
 ### 2. Set the grid
@@ -78,8 +76,8 @@ function dollyFov(distance) {
 ### 6. Direct entries and exits
 
 - Follow reading direction (left to right, top to bottom in LTR locales). Reversing it reads as tension or "back".
-- New content enters from the right or below. Dismissing exits right or down, or reverses the entrance. Drilling deeper scales up or pushes in.
-- Enter from the nearest edge with ease-out and the slight overshoot your motion language allows; exit with ease-in, accelerating away.
+- In LTR, enter from the nearer unobstructed edge on the right or below; mirror horizontal navigation for RTL. Ease out into the landing. Leave clearance for overshoot.
+- Dismiss with ease-in toward that edge. To drill deeper, push in instead.
 - No element crosses more than about a third of the frame in one unbroken move. Break longer travel with an intermediate keyframe, or pair it with a scale or opacity change.
 
 ### 7. Keep critical content in safe areas
@@ -122,9 +120,10 @@ Example: at 1080×1920 use a conservative `[65,250,950,1555]` rectangle with the
 
 ### 8. Check a worked example
 
-Brief: an app launch hero, Premium personality, for a web hero and a Reel. Grid 1920×1080, margin 100, gutter 24, 12 columns; the phone spans columns 7–11 and sits on the right third at (1280, 360), with the headline secondary in columns 1–5. Depth: background at 0.2× (Ambient), phone at 0.6× (Secondary), one blurred UI chip at 1.2× (Primary cue). Camera: one push-in, scale 1.0 → 1.10 over 1600 ms, ease-in-out, no pan. For 9:16, the headline moves above the phone, the phone rises clear of the bottom 19%, and type grows 20%.
-
-The anti-pattern (centred everything, all layers at 1.0×, push-pan-rotate, a cropped 9:16) breaks every rule above.
+- **Intent and space:** introduce a new object without losing its caption. Place the foreground object on a thirds intersection. Reserve 64 px of negative space between its painted edge and the nearest label, even at maximum zoom.
+- **Arrival:** ease the label up 24 px from below its final baseline over 240 ms. Keep the approach outside the reserved gap. This is local movement, not a camera pan.
+- **Depth:** textured backdrop 0.2× ambient, stand 0.6× secondary, object 1.2× primary. These are depth ratios, not three independent camera moves.
+- **Camera:** after the label settles, push 1.00 → 1.08 around the object over 1.4 s, ease-in-out, no pan. Check the minimum gap during the push. For portrait, restack the caption above the object and recheck both swept boxes against the controls.
 
 ### 9. Hand off the composition plan
 

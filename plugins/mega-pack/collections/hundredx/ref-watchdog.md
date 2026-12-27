@@ -3,6 +3,10 @@
 
 ## Watchdog: the scheduled tick
 
+**Fresh session:** match `hx watchdog status` and the actual host job before doing work. While the same authorized clock or night has a future end, re-arm only if the prior timer is confirmed gone and authorization covers this session. For an approved night, `hx watchdog prompt --night --approved` prepares text, not a timer. Create just one bounded host job under that authority and `hx watchdog record ID --night --approved` with its real ID. For a clock omit `--night`. No future end, no authority or uncertain cancellation: do not arm.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 **After a handoff.** Reconcile the old reminder ID and actual host cancellation before considering a new reminder. A fresh session may arm its own only if the explicit authority still applies to that session, a real approved end remains, its host supports the operation and there is no duplicate. A queue deadline alone is not a control clock; do not create a substitute clock, renew automatically or convert the reminder into permission to act.
 
 A watchdog is an optional host reminder in the same session. The bundled `control.py watchdog` commands only prepare text and track a receipt. They never set a timer, restart a session, grant authority or cancel a task. Work without a watchdog unless the user explicitly authorized one and the host can enforce its end.

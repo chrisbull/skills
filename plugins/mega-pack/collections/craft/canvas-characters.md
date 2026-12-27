@@ -3,25 +3,33 @@
 
 ## Design characters and forms that hold across scenes
 
-A single incidental figure can be drawn in place. For a returning character, design the silhouette and all anchors before building the scenes. In a story the expression must carry the reaction. In an explainer use the gaze and hand to connect cause to effect. For a loop check pose, contact and velocity across the seam; for an interactive page verify the same gesture by pointer and keyboard. See `craft:javascript-animation` for form-specific timing.
+**Private reference to public character.** No images in hand means no claim to have adapted a particular family. Use invented characters for the draft. Offer a photo pass only at delivery for a real-person piece with the user present. If references are offered, first confirm permission to inspect locally. Separately confirm permission for a recognizable likeness to appear in the intended public work; if absent, keep features fictional. Do not upload the originals, even for analysis.
 
-### Make recognition deliberate
+For six authorized images make a private reference log, one row per image: ID, permitted use, visible shape, sampled swatch, object and drawing parameter. Never put the log in the page. Use poses from more than one view. For example, map a bun silhouette to two overlapping ovals, glasses to rim arcs, a recurring apron colour to a flat fill and the cat's marking to a clipped patch. These are examples, not observations. Exaggerate three to five observed signatures and simplify the rest. Draw the person, cat and room from those primitives. Compare the isolated pose sheet with the references locally before animating. For release review inspect the final HTML and network log for photo links, embedded bytes, names and metadata, then have the owner approve the stylized result. Deliver the page, not the source photos or the log.
 
-Use descriptions unless local reference use is authorized. Confirm consent for this use from the subject or, for a child, their parent or guardian; permission to inspect a photo is not permission to publish a likeness. If unclear, use a fictional stand-in and leave the images unopened. When the user has explicitly supplied cleared references for this task, inspect them locally only. Choose three to five observed details: outline, posture, distinctive clothing or a carried object, palette and one familiar gesture. Write down what stays true, what gets exaggerated and what disappears. For example, keep the sweep of a brim and the repeated stripe on a sleeve, not every crease. Sample real colours and props rather than inventing a remembered room. Distinguish adults by silhouette, eyewear and belongings. A simplified face is often more recognizable than a near-realistic but slightly wrong likeness.
+For a working picture-book scene, request the permitted `craft:javascript-animation` kit and open `templates/explainer.html`. Its baker and cat are invented, not based on anyone's photos. The local `baker(time,shot)` and `cat(time,shot)` functions expose their silhouettes, signature accessories and reactions. Customize only approved details, with distinct poses on the pose sheet. Keep photos out of the HTML and obtain permission for online likeness use before replacing fictional placeholders. Deliver a reviewed local file, not a publishing action.
 
-Never upload, embed or publish the photos, paths, private names or metadata, even in an HTML delivery. For a real-person piece only, if the user is present at delivery, that is when to offer an optional comparison with additional local photos of people or key objects, not an up-front requirement.
+For a returning character, make **one actor function and one isolated contact sheet of every pose and expression** before building scenes. A background extra can be drawn in place.
 
-### Test the actor in isolation
+### Find what makes this character recognizable
 
-Require an isolated contact sheet covering every pose and expression **before** staging any recurring character. List the storyboard states, put poses in rows and expressions in columns, and render the actor alone on a plain ground at constant scale. Include the grip, release, blink and midpoint of each gesture. Use one drawing function with options for gaze, eyes, mouth, angle and pose. After a permitted exact read of `craft:javascript-animation`, capture the temporary grid with `--stills 0`. If disabled, do not use that renderer. Check each cell at delivery size against the state list, correct missing or ambiguous poses on the sheet, then remove the temporary shot.
+Start from the brief. Do not solicit photos up front. Only at delivery, for a real-person piece with the user present, offer an optional local photo pass for people or significant props.
 
-Compare solid silhouettes head-on, in profile and at three quarters. For tummy time, a side profile can flatten the torso and short limbs into one long shape; a foreshortened front view reveals both supporting forearms, shoulders and the raised head. For reaching across a table, profile may better separate hand, handle and face. Choose the angle that makes the weight and contact obvious.
+For references already supplied, confirm consent from the subject or appropriate guardian for this use before opening. If unclear, work from a fictional description instead. Photos stay local: never upload, embed or publish them, even in HTML. Omit private names, paths and metadata. Permission to inspect is not permission to publish a likeness.
 
-Build shoulders, neck and head as overlapping rounded forms. Use a few tapered hair arcs of differing lengths rather than identical spikes. A younger stylized face can use a larger cranium and lower, wider-set features. Draw rear hair, torso, neck, face and front strands in that order. Build a mitten hand from a rounded rectangle for the palm and a smaller rotated ellipse for the thumb, not a few-point polygon. Paint the palm first, the handle across it and the thumb last so the grip closes. Check for gaps at the neck and contact with the floor, not just the outline.
+Pick **three to five signature features**, exaggerate those and simplify everything else. For example, if the references show a high bun, swept hat brim, striped cuff and habitual wrist tilt, keep those four even in silhouette or close-up. Sample actual room colours and reproduce a familiar object such as the chipped enamel pot. Prefer stylization: near-real facial matching can feel uncanny to someone who knows the person.
 
-### Attach props in the actor's coordinate system
+### Prove the pose and the grip
 
-Inside the starter's `world(t)`, call one actor function under `withCamera`. This small construction keeps the handle on the moving palm even after rotation, mirroring and a camera cut. The same rule applies to a mouth, foot or tool tip. Store key poses in global seconds so consecutive cameras never restart a gesture.
+1. Choose the view that makes the action unmistakable. For tummy time a side profile can merge arms and body into a tube; a front view shows a raised head over the shoulders, both forearms planted on the mat and feet peeking up behind. For a reach, try three quarters to separate hand and face. Reject a pose that needs its caption.
+2. Paint back to front: rear hair, body, neck, face, front locks, held object and gripping thumb. Seat each head on a neck or shoulders. Sweep curved, tapering hair locks of uneven lengths in a shared direction, not a row of identical spikes. Make a mitt from a rounded rectangle or ellipse, then a smaller rotated ellipse for the thumb. Layer palm → handle → thumb; no angular polygon hands.
+3. Keep eyes, mouth, facing, rotation and reach as options on one function. Expose a named local hand or paw anchor; attach the prop there, not at fixed screen coordinates.
+
+### Make a runnable pose study
+
+First get a permitted exact `playbook_read({"id":"craft:javascript-animation"})`. If disabled, excluded or unavailable, skip that toolchain; don't open files to bypass it. Use its bundled zero-asset `runtime/media/javascript-animation/templates/starter.html` as a **new** `actor.html` in a private workspace. This editable, self-contained canvas already plays locally; `?render` stops the clock for `window.draw(frame)` (0…179, `window.FRAMES=180`, `window.FPS=30`). No images or private references belong in the file.
+
+Add these functions above `world(t)` in the starter. Insert `if (t===0) return poseSheet();` first inside `world` for a temporary frame-zero shot. Here one local transform moves the courier, wrist and package:
 
 ```js
 function courier(x,y,{tilt=0,face=1,reach=0,blink=false}={}) {
@@ -41,6 +49,17 @@ function courier(x,y,{tilt=0,face=1,reach=0,blink=false}={}) {
   claim('courier','keep',-36,-121,72,122);
   ctx.restore();
 }
+function poseSheet() {
+  courier(-235,-65);
+  courier(-25,-65,{blink:true,reach:.5});
+  courier(225,-65,{face:-1,reach:1,tilt:.12});
+}
 ```
 
-For an upright hanging prop, transform just its attachment point into world space with the parent matrix, then cancel the actor's rotation about that point; don't rotate the hanging weight with the wrist. Use screen coordinates for a following speech bubble: claim the actor and prop first, try free positions above, right, left and below, then claim the chosen text box. Review close-ups and the cut itself for slipping, an obscured face or unreadable grip.
+For a hanging object, transform the grip point but counter-rotate the body so it hangs down. At release start its world track exactly at the last grip position.
+
+### Inspect before staging
+
+Extend the grid to actual story poses, including release. Follow `runtime/media.md` for reviewed pages. Render `MEGAPACK_TRUST_PAGE=1 node "$media/javascript-animation/scripts/render.mjs" actor.html poses --stills 0` with `$media` the absolute bundled `runtime/media` path.
+
+Open the still at delivery size. Check silhouettes, weight, gaze, hands, prop contact and continuity when mirrored. Redraw failing cells and inspect again. For a stand-alone pose demo replace the live preview block with `window.draw(0)` so the grid stays visible. Deliver that editable HTML, the still and source credit. For a film delete the temporary shot, stage the actor in place of the demo world, restore timing and check both sides of each cut. Include the actor, anchor names and tested states; disclose missing checks.

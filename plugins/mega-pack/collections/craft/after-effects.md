@@ -3,13 +3,13 @@
 
 ## Work in After Effects: rig, export, speed up and organize
 
-Identify the receiving application, not just the extension. An editor may need layers or a replaceable title, a compositor may need an alpha channel, and a reviewer may only need a flattened movie. Record dimensions, pixel aspect, field order, frame rate, frame range, color space, audio layout and required transparency. Deliver instructions and settings unless you actually have access to the host and can inspect the result.
+**Choose by what must survive export.** Lock the frame range, rate, aspect, color and sound. If the editor needs editable text or layers, deliver a template or collected project, not a flattened video.
 
-For a different job, use the corresponding permitted playbook via `playbook_read` (or `pack.py playbook --show -- 'craft:after-effects-rigging'` with the appropriate ID). Respect disabled results.
+- **Transparent overlay:** Render Queue → QuickTime → ProRes 4444 → **RGB + Alpha**, or PNG sequence. Check over white and black in the receiving editor. Standard H.264 MP4 output cannot carry alpha: transparent pixels flatten, often to black. Change codec and channels; changing the matte cannot restore missing alpha.
+- **Opaque upload:** composite onto the intended background first. Encode H.264 MP4 in Adobe Media Encoder (AME). Set the output dimensions explicitly, choose a VBR target by size and frame rate below, and inspect the crop. Keep the master for future versions.
+- **Missing H.264:** Adobe removed native H.264 from the Render Queue in older CC releases, so use AME on those builds. Modern releases can export it directly. Check the installed version and Output Module list before diagnosing a missing encoder. Prefer AME for batch presets or options absent from that build.
 
-- `craft:after-effects-rigging` for expressions, Graph Editor, a Controls null, editable MOGRT or Bodymovin/Lottie. On a keyed property add offsets to `value`; a constant replaces the keys. A keyed `loopOut("cycle")` already samples the keys.
-- `craft:after-effects-performance` for short previews, slow exports or crashes. Time one work area, isolate the layer or decoder, compare Multi-Frame Rendering on/off and restore final resolution and proxy settings before approval.
-- `craft:after-effects-project` for bins, versions, missing links and handoff. Replace Footage rather than deleting a source, then verify a Collect Files package. The three selection-only scripts are in `$media/after-effects/scripts/`: `batch-rename.jsx`, `sequential-offset.jsx` and `apply-effect-to-layers.jsx`. Read `runtime/media.md` and inspect the script before using it.
+For other work, open the permitted playbook with `playbook_read`: `craft:after-effects-rigging` for expressions, Graph Editor, MOGRT and Lottie; `craft:after-effects-performance` for previews, renders or crashes; `craft:after-effects-project` for relinking, Collect Files and selection scripts. Respect disabled results. Before using bundled tools read `runtime/media.md`; inspect `batch-rename.jsx`, `sequential-offset.jsx` or `apply-effect-to-layers.jsx` in `$media/after-effects/scripts/` before running one.
 
 ### One source of truth for every delivery
 
@@ -25,7 +25,7 @@ Use Composition → Add to Render Queue (RQ) for the master. Set Render Settings
 | Broadcast | Follow the broadcaster's sheet, e.g. 422 HQ with PCM 48 kHz | Check field order, levels, channel assignments, loudness and duration. A web preset isn't a substitute. |
 | Review or platform upload | A single H.264 MP4 encode from the master in Adobe Media Encoder (AME) | Preserve cadence and crop, tag SDR Rec.709 where specified; for sound use the requested track, e.g. stereo AAC 48 kHz at 256 kbps. Disable audio for silent output. |
 
-If H.264 seems missing, check **the installed version** and the Output Module format list. Older releases lost native H.264 export; modern After Effects versions can offer it directly in Render Queue. There is no need to repair a functioning queue. Use AME for delivery presets, batch variants or controls your build lacks. If a direct composition link fails, queue the verified master file instead. Never make an upload from a compressed review MP4.
+If linking the composition to AME fails, queue the verified master file instead. For an overlay derived from the same master, keep the transparent original and flatten only the delivery copy.
 
 ### Black rectangle or halo? Separate missing alpha from misread alpha
 
@@ -45,13 +45,13 @@ ffmpeg -nostdin -n -protocol_whitelist file -i master.mov -map 0:v:0 -an -c:v li
 For Safari/iOS also make an HEVC **with alpha** MOV using an encoder that explicitly exposes alpha; ordinary HEVC is not enough. Try this pair with an approved transparent poster for the static state. Start playback only when motion is allowed. On reduced motion or decode failure, show the still instead.
 
 ```html
-<video muted loop playsinline poster="overlay.png">
+<video controls muted loop playsinline poster="overlay.png">
   <source src="overlay.mov" type='video/quicktime; codecs="hvc1"'>
   <source src="overlay.webm" type='video/webm; codecs="vp9"'>
 </video>
 ```
 
-Check the actual codec tags and served MIME types. Source order and `canPlayType` cannot prove transparency. Test the selected source on Safari/iOS and Chrome/Firefox over a moving checker, including the loop seam. If a player chooses an opaque decode, serve the tested variant explicitly or use the poster. Don't approve web output in QuickTime alone.
+Start from the poster; use the native controls to play and pause with keyboard or pointer. Do not start motion automatically. Check the actual codec tags and served MIME types. Source order and `canPlayType` cannot prove transparency. Test the selected source on Safari/iOS and Chrome/Firefox over a moving checker, including the loop seam. If a player chooses an opaque decode, serve the tested variant explicitly or use the poster. Don't approve web output in QuickTime alone.
 
 ### Size the compressed deliverable
 

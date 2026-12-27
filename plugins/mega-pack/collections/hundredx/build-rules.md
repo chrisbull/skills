@@ -3,6 +3,8 @@
 
 ## Unsure asks, stage order and always checks
 
+**Start with intake, not dispatch.** A number phrase changes the intake list; apply it at step 6 after determining which mode is active. A maximum is a ceiling, not an instruction to fill every slot. Without a brief or resumable job ask only “What would you like me to build?” This holds for grind and overnight too. With multiple briefs check independence, available slots, authorization and stop conditions before reserving work.
+
 **Start with the brief.** Treat each supplied goal as one unit of work. Before any child starts, check the approved host capacity and use `control.py helpers HOST_CEILING` for the effective local limit. A needs-work result returns to the responsible stage for repair and recheck when time and authority allow.
 
 ### Asks

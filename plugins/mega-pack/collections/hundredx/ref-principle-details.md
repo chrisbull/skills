@@ -23,7 +23,7 @@ The stance in the main skill rests on these. Each says what it means in a 100x r
 - 11 Guard the context window: overnight.
 - 13 Test behaviour, not implementation: must not break.
 - 14 Guard the boundaries: build.
-- 8, 12 and 15 have no stage pointer.
+- 15 also applies at build: make operations idempotent. Restart an interrupted step against a disposable fixture and prove a retry converges without duplicating data. 8 and 12 have no specific stage pointer.
 
 ### Sentences the short form leaves out
 

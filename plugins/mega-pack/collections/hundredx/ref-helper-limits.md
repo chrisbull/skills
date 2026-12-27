@@ -3,6 +3,8 @@
 
 ## Helper limits and judge choice
 
+**Window and effort are separate.** In the recorded Cursor catalog, 1m variants were MAX mode. A default 1m selection could enter MAX without an explicit choice. Require an actually offered 300k window (`--context 300k` on the historical helper); `max` reasoning effort is not MAX mode. Read model, effort and window from the returned result. A MAX or substituted run does not count: stop, retain the mismatched evidence, correct the selection and use a fresh authorized attempt. Never guess a current ID. `subagents.atOnce` limits child requests only; `helper.ceiling` is the separate helper limit. Leave capacity for the parent, judges and existing live sessions. Use the smallest available limit, not the sum. No room means queue, not a second launcher.
+
 ### Cursor measurements
 
 - Measured on the owner's account: the Task tool took `muse-wonder-1.0-xhigh` and every helper in the hooks log still ran `composer-2.5-fast`. `cursor-agent -p --model muse-wonder-1.0-max` stopped with "out of fast requests", because the account runs on an unlimited slow queue. The SDK started a real Muse Wonder helper at max effort and 300k context in about 5 seconds, and its result names the model that ran.

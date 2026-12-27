@@ -141,6 +141,10 @@ class WebRecipes(unittest.TestCase):
           let fontsLoaded, cleanup;
           const document = {fonts:{ready:{then(fn){fontsLoaded=fn}}}};
           const gsap = {
+            context(fn, scope) {
+              assert.equal(scope, root); calls.push('scope'); fn();
+              return {revert(){calls.push('restore')}};
+            },
             matchMedia(){return {add(query,fn){cleanup=fn()}, revert(){cleanup()}}},
             timeline(){return {from(lines){calls.push(lines)},addLabel(){}}}
           };
@@ -151,8 +155,32 @@ class WebRecipes(unittest.TestCase):
           const leave = mountHero(root); leave(); fontsLoaded();
           assert.deepEqual(calls,[]);
           const stop = mountHero(root); fontsLoaded(); stop();
-          assert.deepEqual(calls,['wide','narrow','revert']);
+          assert.deepEqual(calls,['scope','wide','narrow','restore','revert']);
         ''')
+
+    def test_product_morph_requires_browser_support_and_a_commit_aware_router(self):
+        self.exercise('page-transition-animation', 'openProduct', '''
+          const routes = [];
+          const router={push:href=>routes.push('normal '+href)};
+          const enhanced={push:href=>routes.push('morph '+href)};
+          const document={};
+          openProduct(router,enhanced,'/a',false);
+          document.startViewTransition=()=>assert.fail('router owns the snapshot');
+          openProduct(router,null,'/b',false);
+          openProduct(router,enhanced,'/c',true);
+          openProduct(router,enhanced,'/d',false);
+          assert.deepEqual(routes,['normal /a','normal /b','normal /c','morph /d']);
+        ''')
+
+    def test_card_and_glass_move_the_surface_without_animating_dimensions_or_blur(self):
+        def css(name):
+            return '\n'.join(re.findall(r'^```css\n(.*?)^```$', self.recipe(name), re.M | re.S))
+        card, glass = css('60fps-animation'), css('glassmorphism')
+        self.assertRegex(card, r'\.card:[^{}]+::before\s*\{[^{}]*transform:\s*scale\(')
+        self.assertNotRegex(card, r'transition:[^;]*(width|height)')
+        self.assertIn('background-color',glass)
+        self.assertNotRegex(glass, r'transition:[^;]*(backdrop-filter|blur)')
+        self.assertIn('prefers-reduced-transparency',glass)
 
     def test_route_commit_is_awaitable_and_fallback_does_not_push_twice(self):
         name = 'page-transition-animation'
@@ -220,6 +248,15 @@ class WebRecipes(unittest.TestCase):
           const at=morphPath('A','B',(a,b) => p => `${a}${p}${b}`);
           assert.deepEqual([at(0),at(.5),at(1)],['A','A0.5B','B']);
           assert.equal(morphPath('A','B',null)(1),'B');
+          const drawn=[];
+          const path={setAttribute:(k,v)=>{assert.equal(k,'d');drawn.push(v)}};
+          let builds=0;
+          const Flubber={interpolate(a,b){ builds++; return p=>`${a}-${p}-${b}`; }};
+          const update=iconMorph(path,'A','B',Flubber,false);
+          update(0); update(.25); update(1);
+          iconMorph(path,'B','A',Flubber,true);
+          assert.deepEqual(drawn,['A','A-0.25-B','B','A']);
+          assert.equal(builds,1);
         ''')
 
     def test_explicit_budget_examples_and_safe_shader_inputs(self):
@@ -333,6 +370,66 @@ class WebRecipes(unittest.TestCase):
           await assert.rejects(loadMaps(loader,['a','bad','d'],'srgb'),/decode/);
           assert.deepEqual(freed.sort(),['a','d']);
         ''', reference='glsl-cookbook')
+
+    def test_snow_draws_one_buffer_with_optional_additive_glow_and_no_depth_writes(self):
+        self.exercise('particle-system', 'snowCloud', '''
+          const THREE = {NormalBlending:1, AdditiveBlending:2,
+            Points:class {constructor(geometry,material){Object.assign(this,{geometry,material})}},
+            ShaderMaterial:class {constructor(options){Object.assign(this,options)}}};
+          const buffer = {}, shaders={vertexShader:'vert',fragmentShader:'frag',uniforms:{}};
+          for (const glow of [false,true]) {
+            const points = snowCloud(THREE,buffer,shaders,glow);
+            assert.equal(points.geometry,buffer);
+            assert.equal(points.material.blending,glow ? 2 : 1);
+            assert.equal(points.material.depthWrite,false);
+            assert.equal(points.material.transparent,true);
+            assert.equal(points.material.uniforms,shaders.uniforms);
+            assert.equal(points.material.vertexShader,'vert');
+          }
+        ''')
+
+    def test_dissolve_converts_after_linear_mix_for_three_display(self):
+        text = self.recipe('shader-glsl')
+        fragment, = [block for block in re.findall(r'^```glsl\n(.*?)^```$', text, re.M | re.S)
+                     if 'vec4 dissolve(' in block]
+        self.assertRegex(fragment, r'gl_FragColor\s*=\s*dissolve\([^;]*;\s*#include <colorspace_fragment>')
+        self.assertEqual(fragment.count('#include <colorspace_fragment>'), 1)
+
+    def test_ascii_field_at_30_fps_skips_intermediate_refreshes_and_stops_for_reduce(self):
+        self.assertIn('<button type="button" id="motion">Pause</button>', self.recipe('ascii-animation'))
+        self.exercise('ascii-animation', 'field', '''
+          await document.fonts.ready;
+          function advance(ms) {
+            assert.equal(frames.size,1);
+            const [id,draw] = frames.entries().next().value;
+            frames.delete(id); draw(ms);
+          }
+          advance(2000); advance(2016); advance(2032); advance(2034);
+          assert.equal(writes.length,2);
+          const lines = writes[1].split('\\n');
+          assert.equal(lines.length,60); assert.ok(lines.every(line=>line.length===120));
+          playButton.dispatchEvent(new Event('click'));
+          assert.equal(frames.size,0);
+          assert.equal(playButton.textContent,'Resume');
+          assert.equal(writes.at(-1)===writes[1],true,'Pause must hold the last visible frame');
+          setting.matches=true; setting.dispatchEvent(new Event('change'));
+          setting.matches=false; setting.dispatchEvent(new Event('change'));
+          assert.equal(frames.size,0);
+          playButton.dispatchEvent(new Event('click')); advance(9000);
+          assert.equal(writes.at(-1),writes[1]);
+          advance(9050); assert.notEqual(writes.at(-1),writes[1]);
+          setting.matches=true; setting.dispatchEvent(new Event('change'));
+          assert.equal(frames.size,0);
+        ''', setup='''
+          const setting=new EventTarget(), frames=new Map(), writes=[];
+          const out={set textContent(value){writes.push(value)}};
+          const playButton=new EventTarget();
+          const document={fonts:{ready:Promise.resolve()},querySelector:s=>s==='pre'?out:s==='#motion'?playButton:null};
+          const location={search:''}, window={}, matchMedia=()=>setting;
+          let seq=0;
+          const requestAnimationFrame=fn=>{frames.set(++seq,fn); return seq;};
+          const cancelAnimationFrame=id=>frames.delete(id);
+        ''')
 
     def test_shader_checks_stage_and_link_status_not_pixel_color_or_warning(self):
         name = 'shader-glsl'
