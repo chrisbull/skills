@@ -55,3 +55,33 @@ When the time is over, stop rounds. The report counts rounds against hours, and 
 8. The report ranks all variants together on measured results. Each variant's summary names its direction, the look or mechanic it took.
 
 Solo runs do variants one after another. Each variant is its own solo run in its own folder, following `100x ref solo`. Parallel children are opt-in and have not been run end to end. With `variants.parallel` true, a variant may run as a child through your app's subagent tool (in Cursor, `100x helper run`) with role `implementation` and isolation `shared`. Its target is what `100x config target overnight` prints; an empty target means the thread's model, unless `helper.only` is set, which means the locked selection. The task names the sibling folder, the brief and the direction, says to use the 100x skill unattended, and says to start no subagents. Prefer the sequential order unless the owner asked for parallel.
+
+### Details to cover
+
+- Write a complete `ask.md` for the judge: lens, the moment, Rules/Scope/Do not lines from `project.md`, how to run it, main flow when there is a screen, before and after numbers or screenshots, what changed.
+- On `Drifting: yes`, return to `100x/best` before fixing anything else.
+- Update `Next:` in `STATE.md` with the next lens.
+- On HANDOFF: write `HANDOFF.md`, run `100x handoff done`, disarm the watchdog, tell the owner to open a fresh session and run `100x-continue`, and end the turn.
+- The fresh session arms the watchdog again if the fill clock still runs.
+- Must not break lens: add five new cases to the must-not-break check and run them all.
+- Skeptic lens: raise `review.rounds` by one with `--local` and run another judge round, the last being the ship test.
+- Use the `texts.txt` file that `100x shots` produces as the input to the text lint.
+- No-screen Fresh eyes: follow the README quickstart in an empty folder and read every output as a stranger.
+- No-screen Break it: empty input, huge input, missing file, bad flag, interrupted run, no network, read-only folder.
+- No-screen The moment: improve the demo command or README opening until it lands in ten seconds.
+- No-screen Weight and speed: start time, memory on a big input, install size, dependency count.
+- No-screen Everyone: output readable without color or a wide terminal, errors that name the fix.
+- No-screen Words: review help text, errors and the README.
+- No-screen Cut: remove flags and commands nobody needs.
+- No-screen First five minutes: install from a clean checkout and run the quickstart.
+- Put new ideas in `nextAsks` instead of building them.
+- Write `.100x/loops/round-N/ask.md` with full contents: lens, the moment, Rules/Scope/Do not from `.100x/project.md`, how to run it, main flow when there is a screen, before and after numbers or screenshots, what changed.
+- Update `STATE.md` `Next:` with the next lens.
+- On HANDOFF, write `.100x/HANDOFF.md`, run `100x handoff done`, disarm the watchdog, tell the owner to open a fresh session and run `100x-continue`, and end the turn.
+- Fresh session re-arms the watchdog if the fill clock still runs.
+- Skeptic lens: raise `review.rounds` by one with `100x config set review.rounds <n> --local`, run the `100x-judge` steps, last round is the ship test.
+- Use the `texts.txt` that `100x shots` produces as the file to lint.
+- No-screen The moment: work on the demo command or README opening until it lands in ten seconds.
+- No-screen Everyone: output reads without color or a wide terminal, errors name the fix.
+- Put new ideas in `nextAsks`.
+

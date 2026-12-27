@@ -69,3 +69,51 @@ Send at most 12 lines under `## Pre-flight` in `.100x/project.md`, then keep wor
 ### Owner's default profile
 
 The owner's default profile is used only when `~/.100x/profile.md` is missing; edit the installer's copy of it. Voice guidance: follow the "Voice and plain words" section.
+
+### Details to cover
+
+- Read prompt-example.md (two finished examples) once before writing, and write in the same plain way.
+- Under Read first, write one line per source naming the exact file or page and what was taken from it.
+- Give no line to a source that yielded nothing, and claim only what was actually opened.
+- Never state what an unread source holds.
+- Use `100x registry list --all` to find one or two of the owner's similar finished runs and read their project.md and report, changing nothing and taking no secret.
+- List primary sources now and open them in the core stage.
+- For each ambiguous word, give two instances that count and two that do not.
+- Reject rules that nobody could break.
+- Number added asks after the brief's last number.
+- Log a feature the owner only might want as a stretch ask or assumption, never a plain ask.
+- In Scope, say whether ignored and generated files count and where each part lives so the folder can be copied whole.
+- Say where raw test output stays, and write into no other project.
+- In Do not, cover the audited project's own commands, git state and anything outside the folder, and leave out standing rules.
+- Consult references/properties.md for how to find properties and what checks them.
+- Know that Properties needs three lines and that a dropped ask does not count.
+- Know that Stack and run, Modifiers and Pre-flight are not part of the prompt or its check.
+- Know that `none` sections are left out of the exported text.
+- Stack proof shapes as a claim needs; a measurement claim usually needs planted case, clean control and real input together.
+- Keep the A/B key apart from the judge.
+- Give money, scores, units and clocks a planted case with the answer worked out by hand.
+- Use `--where <dir>` to name the other chat's folder and `--with-brief` to add the owner's words.
+- Paste the exported prompt after the skill name in the other chat.
+- Know that `100x prompt` refuses to print while the check has anything to say.
+- Keep the prompt short: keep a line only when it changes what is built or checked, and never add filler.
+- Know that the check only counts content and cannot judge quality, so reread the prompt yourself for thinness.
+- Read the finished examples in prompt-example.md once before writing your own.
+- Write one line per source under Read first, giving the exact file or page and what you took from it.
+- Claim only what you opened, and give no line to a source you took nothing from.
+- List primary sources now and defer opening them to the core stage.
+- For each ambiguous word in the Goal, give two instances that count and two that do not.
+- Reject any rule that nobody could break.
+- Number your own asks after the brief's last number.
+- Mark features the owner did not ask for as `(stretch)` or an assumption, never a plain ask.
+- State in Scope whether ignored and generated files count, and where each part lives so the folder can be copied whole.
+- State where raw test output stays, and write into no other project.
+- Cover the audited project's own commands, git state and anything outside the folder in Do not, and leave out standing rules.
+- Use references/properties.md to find properties and learn what checks them.
+- Know that Properties needs at least three lines and that dropped asks do not count.
+- Know that Stack and run, Modifiers and Pre-flight are not required by the prompt check.
+- Know that sections marked none are left out of the exported text.
+- Stack several proof shapes for one claim, such as planted case, control and real input for a measurement claim.
+- Follow references/polish.md and references/fill.md for where judges carry those sections.
+- Know that `100x prompt` refuses while the check has findings, that `--where` names the other chat's folder, and that `--with-brief` adds the owner's words.
+- Keep the prompt short: keep a line only if it changes what is built or checked, and never add filler.
+

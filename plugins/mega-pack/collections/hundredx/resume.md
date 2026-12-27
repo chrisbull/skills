@@ -55,3 +55,29 @@ Pick up the unfinished run from its last true state. A watchdog message or retri
    - Solo: start no helper; go on at `Next:`. `100x solo check` lists the challenge files still owed.
 5. Go on at `Next:` in STATE.md; after a handoff, use the note's `Next:` and First action unless it printed STALE or is gone. If the code disagrees, finish that step first. If it cannot be finished, set it aside with `git stash push -u -m "100x continue"` (keeps every change) and say so; if that fails, change nothing and report `git status` and `git stash list`. Never reset, check out over or delete changes. Then make STATE.md true again.
 6. Reply in at most three lines: the stage in plain words, what you do now, and the time left when a clock runs. Then keep working.
+
+### Details to cover
+
+- Plan nothing new and ask nothing when resuming.
+- Write owner messages by `100x ref voice` (answer first, one idea per line, one question last, every fact kept).
+- Look in project.md for the asks, the moment, the modifiers, and its rules and do-nots.
+- When Handoff is PENDING and the note is already gone, stop and tell the owner to open a new clean session.
+- Detect whether a grind is still going from `Grind: yes` in project.md and `review.grind` in `100x config print`, not from the finished marker alone.
+- Carry on without a watchdog when `100x watchdog record` refuses.
+- Mockup: inspect index.html, screenshots and MOCKUP.md and go on at the first step not shown as done.
+- Grind: go on at step 4 of the grind workflow.
+- Grind: keep the grind workflow when `review.grind` is already on or the run is FINISHED with a grind going.
+- Wrap up: detect it by WRAPUP.md or the tag `100x/wrapup` and keep the wrapup workflow.
+- Identify mockup and solo runs from the mode in run.json, and a night run from `Mode: overnight` in project.md.
+- When `100x handoff resume` printed STALE or found no note, go on from STATE.md and git log and read the note only for what it explains.
+- Use `100x ref words` to get the plain words for the stage.
+- Follow `100x ref voice` for owner messages: answer first, one idea per line, one question last, every fact kept.
+- When Handoff is PENDING and the note is already gone, also tell the owner to open a new clean session.
+- Check whether a grind is still going using `Grind: yes` in project.md and `review.grind` from `100x config print`.
+- Mockup mode: inspect index.html, screenshots and MOCKUP.md and go on at the first step not shown as done.
+- Grind: re-enter at step 4 of the grind workflow.
+- Wrap-up: detect it by WRAPUP.md or the `100x/wrapup` tag and keep the wrapup workflow.
+- Detect mockup or solo mode from the mode in run.json.
+- When the handoff printed STALE or found no note, go on from STATE.md and git log and use the note only for explanation.
+- Use `100x ref words` to put the stage in plain words.
+

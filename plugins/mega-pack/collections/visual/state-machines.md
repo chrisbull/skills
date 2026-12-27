@@ -66,3 +66,45 @@ Per-error fix guidance:
 - Keep a broken rule on the page as a finding, with its path. Never weaken the rule or the model to make it pass.
 - State what the model leaves out, in the caption or a note. A walk is complete only for the events it was given.
 - Trust boundary: the model runs with the user's permissions. The import check is not a sandbox. On MCP, models run only when the server is started with run-models enabled.
+
+### Details to cover
+
+- Decide when to use a walked machine: the state machine lives in the user's code (reducer, XState config, transition()); a machine with no code to cite stays a hand-drawn replay.
+- Omit data-s attributes from a flow with a model.
+- Follow a complete worked example of a stepper figure with model, nodes, events, rules and state.
+- Set the repo root with --root on the command line (default: session working directory).
+- Avoid TypeScript parameter properties in imported code.
+- Know that the walk compares whole states as JSON, so a coarser state() does not reduce the state count.
+- Know that the render writes the walked-from caption itself.
+- Keep node ids distinct across parallel parts.
+- Merge several events between the same two states into one arrow with a joined label.
+- Mark the first state alone when a rule already fails at the start.
+- Leave out ve-cap captions or the ve-player so the render writes them, and match the step count when writing captions by hand.
+- In a plan, treat a flow with a model as a level-2 exhibit drawn without the replay, with states placed by hand because auto draws only on a page.
+- Know that auto output is a static drawing with no replay.
+- Fix region errors: a node in no region, a region that is not a key of state(), or a region with no nodes.
+- Reduce events or state fields when the walk exceeds 2,000 states.
+- Diagnose import failures (path not found, or TypeScript that Node cannot strip) by fixing the code or writing a hand model.
+- Diagnose a model timeout as a step that never returns or an import that waits on I/O.
+- Diagnose an event or rule that throws at a reached state.
+- Resolve the error from combining auto with hand-placed nodes by removing the nodes or dropping auto.
+- Match exact error message texts and their line references to their meaning.
+- Enable models on the MCP server by starting it with VISUAL_EXPLAINER_RUN_MODELS=1.
+- Decide when to use a walked machine: the page draws a state machine that lives in the user's code (reducer, XState config, transition()); a machine with no code to cite stays a hand-drawn replay.
+- Omit data-s attributes in a flow that has a model.
+- Follow a complete worked example of a model figure (nodes with at/sub/key, import, init, events, rules, state, figcaption).
+- Set the repo root with --root on the command line (default is the session's working directory).
+- Rely on the render to write the 'walked from' caption automatically.
+- Keep node ids different across parallel parts.
+- Know that several events between the same two states share one arrow with a joined label.
+- Handle a rule that already fails at the first state by marking that state alone (breaks at the start).
+- Leave out .ve-cap captions or the whole .ve-player so the render writes them; captions written by hand must match the step count.
+- Know that auto gives a static drawing with no replay.
+- Recognize errors by their exact message text and script line reference.
+- Fix import errors: path not found under root, or code that does not load as stripped TypeScript (fix it or write a hand model).
+- Fix a model that does not finish in 10 s, caused by a step that never returns or an import that waits on I/O.
+- Fix a rule that throws on a reached state.
+- Fix region mismatches: a node in no region, a region that is not a key of state(), or a region with no nodes.
+- Fix auto combined with hand-placed nodes by removing the nodes or dropping auto.
+- Enable models on the MCP server with VISUAL_EXPLAINER_RUN_MODELS=1.
+

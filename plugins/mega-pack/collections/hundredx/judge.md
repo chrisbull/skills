@@ -44,3 +44,40 @@ Done when `100x triage` says all rounds are done, every accepted finding is fixe
 - Mismatch on the fallback too, or on every try: treat it as no second model. Name the model that ran in the note; its look does not count as a review by another model. Review the prototype yourself with the brief's rubric, record `100x run set review '{"status":"unreviewed","note":"no second model was reachable, self-review only"}'`, and say so in the final message.
 - Deadline passes and the reviewer still runs: stop it with the app's cancel tool, or `100x review-run --stop` for a command reviewer. Triaged `findings.md` content is "partial" in the note; empty means UNREVIEWED.
 - `findings.md` missing but the summary lists findings: the review failed. Never copy the summary into the file; the file is the evidence.
+
+### Details to cover
+
+- Start judging only after polish and the must-not-break check.
+- With 3 or more rounds, let a clean round skip the rest of its lens.
+- In a solo run, explicitly skip steps 5 and 6, the model check and the call-failure section.
+- Follow `100x ref voice` for owner messages: answer first, one idea per line, one question last, every fact kept.
+- Start and wait for a loop judge the same way as a round reviewer (steps 5 and 6).
+- Have loop judges judge visuals by eye on single screenshots and never from code, run flows end to end, test numbers with their own inputs, and state how they judged.
+- Reserve the last fifth of a plain deadline for wrap up, and 5 minutes of a fill clock for triage and finish.
+- State the self-review in the step 4 log row as well.
+- With no judge chosen, write the start log row only after step 5 has picked one.
+- After a mismatch, start the next judge another way, such as `100x review-run` or an app that honors the model.
+- Use `100x review-verify --setup` to print the hook that makes Cursor keep a model record.
+- Consult `100x ref apps waiting` for how to wait in each app.
+- Run `100x handoff check` with no argument when the app reports no token count.
+- On HANDOFF, write .100x/HANDOFF.md, run `100x handoff done`, disarm the watchdog and tell the owner to open a fresh session with 100x-continue.
+- When no second model can be reached, self-review with the brief's rubric, record unreviewed and tell the owner.
+- Trigger rule: use for /100x-judge or when the owner says 'judge it' or 'is this ready to ship'; stage 6 of a normal build runs the same rounds.
+- Treat a refused start as the failure covered by 'When the call fails'.
+- Solo run: explicitly skip steps 5 and 6, the check of the model that ran, and the call failure section.
+- Write owner messages per `100x ref voice`: answer first, one idea per line, one question last, every fact kept.
+- Start and wait for a loop judge exactly as in steps 5 and 6.
+- Loop judge never judges what a user sees from code.
+- Start the review only after polish and the must-not-break check.
+- Reserve the last fifth of a plain deadline for wrap up and 5 minutes of a fill clock for triage and finish.
+- On selfReview, also say so in the step 4 log row.
+- Know that `100x brief` opens the next round, archives the last one and carries earlier findings with your answers to the judge.
+- With no judge chosen, write the start log row after step 5 has picked one.
+- via none and nothing can start: fall back to the no second model path.
+- Use `100x review-verify --setup` to print the hook that makes Cursor keep a record of the model.
+- Go back to step 1 for the next round after triage passes.
+- Run `100x handoff check` with no argument when the app gives no token count.
+- Handoff details: write .100x/HANDOFF.md, run `100x handoff done`, disarm the watchdog, and tell the owner to open a fresh session with 100x-continue.
+- When no second model is reachable, self-review with the brief's rubric, record unreviewed with the note, and say so in the final message.
+- Say why when stopping a reviewer that passed the deadline.
+

@@ -94,3 +94,51 @@ Break each ledger row against real code: try to make it fail. Add the five alway
 ### The window
 
 A solo run fills the window faster. Keep `STATE.md` true after every stage and challenge, send long output to files under `.100x/`, and read challenge files back from disk. After a restart, `100x solo check` and `100x status` say where the run stands.
+
+### Details to cover
+
+- Add problems stumbled on during testing to the suspicion list.
+- Run the plan challenge at stage 0 after `100x prompt check`.
+- Run the judge rounds at stage 6 as round challenges.
+- Use a round challenge for the fill clock's Skeptic lens and last stretch, with the seat and brief of its lens.
+- Attack each ledger row by reading the code it covers, not the model, and running a breaking input or sequence against the real function.
+- On a property counterexample, record a finding and fix the code or amend the row with `100x verify amend`.
+- Write five unstated always-true properties and add each with `100x verify add` or waive it with `100x verify waive` and a reason.
+- Read what each row's model leaves out, widen a bound or add the missing case and rerun, and mark passes that hold only at the smallest size as `bounded` with uncovered cases stated.
+- Require `100x verify status` to show every row holding before the round closes.
+- Run the full property attack in every code round and the ship round when the ledger has rows, and record results as suspicions.
+- Know the content of the ten loop steps, including at least five suspicions, running the flow with own inputs, and writing `answers.md` last.
+- Write a loop's `judge.md` in the exact shape: `Judged by:` with looking, running, numbers or words, then Seat, Suspicions, Findings, `Rechecked:` when there are no findings, and `Drifting` and `Better` as the last lines.
+- State in the report that the screens were not looked at when images could not be seen.
+- Set the round plan: with 1 or 2 rounds each is the ship test over everything, with more go code, then UI and UX, then ship.
+- Take the number of rounds from the owner's phrase, such as `5 rounds of judging`.
+- Open a round with `100x brief` and use `100x review-call` to learn the round and lens.
+- Log the solo round with the exact `100x log review "solo round <n>, seat <who>" ...` command.
+- Add a `Rechecked:` line to a round's findings after a clean look is repeated from another seat.
+- Rerun and commit after fixes, then close the round with `100x triage`, which says what is next.
+- After round one, run `100x run set review` with status `reviewed` and this chat's own model, never one from the settings.
+- Use the specified report wording and the amber card trust line, never the green of a cleared run.
+- Replace any judge, backup, fallback, helper or subagent step in other guides with a challenge.
+- Shorten a run only through the owner's number phrases or wrap up, since `100x finish` refuses a missing round.
+- Add problems stumbled on while testing to the suspicion list.
+- Property attack step 1: read the code each row covers rather than the model, and run breaking inputs or step sequences against the real function.
+- Record a property counterexample as a finding, then amend the row with `100x verify amend` or fix the code.
+- Write five always-true properties that no row states, and add them with `100x verify add` or waive them with `100x verify waive` and a reason.
+- Read what each model leaves out and how large it is, widen a bound or add the missing case, rerun, and mark small-size-only passes `bounded` with what is not covered.
+- Require `100x verify status` to say every row holds before the round closes.
+- Repeat the full property attack in every code round and in the ship round when the ledger has rows, writing results as suspicions.
+- In a loop, write `answers.md` only after the findings and the clean-look recheck.
+- Choose the `Judged by:` value from looking, running, numbers or words.
+- Set round lenses by count: with 1 or 2 rounds each is the ship test over everything, with more go code, then UI and UX, then ship.
+- Take the number of rounds from `review.rounds`, which the owner's phrase such as '5 rounds of judging' sets.
+- Open a round with `100x brief`, which writes the brief for the builder in another chair.
+- Use `100x review-call` to learn the round and lens.
+- Log the self-review with the specified `100x log review` arguments (round, seat, 'self-review by design, no other model', 'this chat').
+- Add a `Rechecked:` line to a round's findings after a look that finds nothing.
+- Write `triage.md` after the findings with one checkable reason per finding, then fix accepted ones blockers first, rerun and commit.
+- Close the round with `100x triage`, which says what is next.
+- After round one run `100x run set review` with status `reviewed` and this chat's own model, never one from the settings.
+- Use the set solo wording in the report's Review line and the card's trust line, shown in amber and never green.
+- Replace any judge, fallback, helper or subagent step in another guide with a challenge.
+- When time is short, shorten the run only through the owner's number phrases or wrap up, since `100x finish` refuses a missing round.
+

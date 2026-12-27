@@ -88,3 +88,28 @@ A product works when a stranger uses it with nobody there to help. Once, while w
 - **Handover:** the README's commands run it from a fresh copy, tested in an empty folder on the real build. Every required setting is listed with an example, and owner-only steps (paid key, domain, store account) with their steps. Tests cover the one job start to end so the owner can change it safely.
 - **Paid keys:** never use a key that is not the project's own; use test mode or a stand-in that says so. A product waiting for a key is never called live.
 - **Kinds:** a game starts, plays, ends in a win or loss and restarts; settings and progress are saved; sound can be turned off. A CLI has install, help, errors with a way out, exit codes, and a README example that works as written. A website has real words on every page, forms that arrive somewhere, and shared links showing a title and picture.
+
+### Details to cover
+
+- Check that the product says what it is and what to do first, without a tour.
+- Check for no dead ends: every button does something, every link goes somewhere, no 'coming soon'.
+- Check that no network, slow answers and failed saves are visible to the user and lose nothing.
+- State what is kept in one short page, only when the product keeps anything about people.
+- Check that it runs on the phones and screens the brief means, defaulting to a phone and a laptop when none are named.
+- Require the real build to pass, and run tests against that build rather than the development server.
+- Never sign up for or buy a service, or use a key that is not this project's own.
+- Build the real service connection, run it in test mode when the project has a test key, and otherwise use a stand-in that says it is one.
+- Put a missing key or owner action first in the final message, pointing to the README steps.
+- Treat a product waiting for a key as ready except for that, and never call it live.
+- Apply the install, help, errors and README example checks to libraries as well as CLIs.
+- Check the product says what it is and what to do first, with no tour.
+- Check there are no dead ends: every button acts, every link resolves, no 'coming soon'.
+- Check no network, slow answers and failed saves are visible and lose nothing.
+- Provide one short page saying what is kept when the product keeps anything about people.
+- Check it on the phones and screens the brief means, or default to a phone and a laptop when none are named.
+- Require the real build to pass and test that build, not the development server.
+- Never sign up for or buy a paid service.
+- Build the real service connection, run it in test mode when a test key exists, otherwise against a stand-in that says it is one.
+- Put the missing key first in the final message, pointing to the README steps.
+- CLI or library checks: install, help, errors with a way out, exit codes, first README example works as written.
+

@@ -59,6 +59,56 @@ Choose the register from the content, then let the subject tint it. Reuse the ki
 
 Slide and video decks copy the register block from `kit/kit.css`.
 
+### Details to cover
+
+- Let the project's own design system override the register.
+- Route a named palette request to the themes reference (themes.md).
+- Get register fonts and tokens on a kit page through the data-register attribute, with names in kit.md.
+- Link a prose term to its figure element so they light up together, using data-ref.
+- Ban scroll-jacking.
+- Apply specific motion patterns: blocks rise in once, dots move at the real rate, a replay runs one event per step.
+- Use shapes to say what a thing is.
+- Apply the 65ch measure to text in your own cards and columns.
+- Break display lines at phrase boundaries.
+- Underline linked terms as well as links.
+- Lay out on a 12-column grid with text about 8, figures 12 and side notes 3, and every left edge on a column line.
+- Check hierarchy with a blur test: the dominant element still reads when blurred.
+- Place related things closer together than unrelated ones, with a bigger gap meaning less related.
+- Follow the example rhythm sequence: wide figure, number strip, small multiples, short text.
+- Prefer asymmetric empty space over evenly spread gaps on any page.
+- Pick the figure type from the figure table in SKILL.md.
+- Style the two label levels as small and dim versus larger and bright.
+- Use the --bg token for the label halo.
+- Use 1.5–1.75 line weight for outlines.
+- Build color scales in OKLCH, with equal chroma as well as equal lightness for categorical hues.
+- Match the texture to the subject: register grid by default, ruled lines for writing, isometric for hardware.
+- Cut any motif touch whose removal makes the page no harder to read and no less specific.
+- Know the full token names for type, spacing, radius and motion steps (--t-label to --t-h1, --s-1 to --s-8, --fast, --med, --slow, --ease).
+- Use r-1 for inline highlights.
+- Use --text for text on --accent-dim.
+- Animate only transform, opacity and stroke-dashoffset.
+- Assign motion durations: fast for hover, med for state, slow for steps.
+- Use the --lift shadow only on raised nodes and overlays.
+- Get register fonts and tokens on a kit page from the data-register attribute.
+- Use --text for text placed on --accent-dim.
+- Link a prose term to its figure element so both light up together, using data-ref.
+- Assign motion durations by purpose: fast for hover, med for state, slow for steps.
+- Use shadow (--lift) only on raised nodes and overlays.
+- Apply the 65ch measure to text in custom cards and columns.
+- Underline only links and linked terms.
+- Lay out on a 12-column grid (text about 8, figures 12, labels and side notes 3) with every left edge on a column line.
+- Check the hierarchy with a blur test: the dominant element still reads when blurred.
+- Prefer deliberate asymmetric empty space over evenly spread gaps on any page.
+- Choose the figure type using the figure table in SKILL.md.
+- Style two label levels as small and dim versus larger and bright.
+- Put a halo in --bg behind a label where it crosses a line.
+- Apply the data line weight (1.5–1.75) to outlines as well.
+- Construct color scales in OKLCH, with equal chroma as well as equal lightness for categorical hues.
+- Match the stage texture to the subject: register grid by default, ruled lines for writing, isometric for hardware.
+- Know the kit's token names and ranges for type sizes, spacing, radius, duration and easing.
+- Apply r-1 to inline highlights.
+
+
 ## Words, the never-list and known traps
 
 Precedence: the user's words, then the project's design system, then the style guide. **Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
@@ -83,3 +133,20 @@ Use this only when the user asks for switchable themes or names a palette.
 - `applyTheme` sets every token with `root.style.setProperty`; `applyFont` sets `--font-body` and `--font-mono`. Both update `aria-pressed` and redraw baked or measured content, such as canvas charts. Read fonts only through `var(--font-body)` and `var(--font-mono)` in rules.
 - Set the default theme and font in `:root` as plain CSS, so the page renders without JavaScript. The picker bar sits top right, each control with `aria-pressed`, hidden in print, and built from the theme data.
 - Seed the defaults from the project config (`visual-explainer.config.md`, `theme:` and `font:`), with a personal override in `.claude/visual-explainer.local.md`. An unknown value falls back to the page's own choice.
+
+### Details to cover
+
+- Apply themes/font picker only when the user asks for switchable themes or fonts, or names a palette.
+- Set exact hex values per theme for bg, surface, text, text-dim, accent, node-a/b/c, ok, warn, risk and info from the palette table.
+- Use contrast-tuned text tokens that already reach 4.5:1.
+- Set --border to rgba(255,255,255,.08) on dark themes and rgba(0,0,0,.08) on light themes.
+- Map font pair ids to specific body and mono families (e.g. dm = DM Sans / Fira Code).
+- Lay out the bar as theme dots (fill --surface, ring --accent), a divider, then Aa font chips each in its own family.
+- Draw the active ring with var(--text), not white.
+- Build dots and chips from the THEMES / FONT_PAIRS data, never by hand.
+- Apply the feature only when the user asks for switchable themes or fonts, or names a palette.
+- Set the exact contrast-adjusted hex value of every token for each theme (palette table).
+- Rely on palette text tokens already reaching 4.5:1 contrast.
+- Map each font pair id to its specific body and mono families.
+- Build the dots and chips from the THEMES / FONT_PAIRS data, never by hand.
+

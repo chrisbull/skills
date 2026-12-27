@@ -32,3 +32,69 @@
 - **Callouts and dimensions.** `.ve-co` numbered callouts (a stepper's callout N is step N). `.ve-dim` dimension lines: `<g class="ve-dim"><path class="ext">…<path class="ln">…<text>`. `data-flow` on a path sets flow dots at a spawn interval (`data-every`); see `diagrams.md` for the drawing rules.
 - **Questions.** `<ve-ask id="…" q="…"><ve-opt value="…" default multi>…</ve-opt></ve-ask>`: `default` pre-selects a Suggested pick, `multi` allows several. A pre-selection counts only once the reader picks it; a reply that lists "no answer" is not a choice.
 - **Walked state machine.** A `<script type="text/plain" model>` child walks the user's code, and the render draws the arrows, marks and replay (`machines.md`).
+
+### Details to cover
+
+- Build the page from a full source skeleton (doctype, lang, title, page-only style block, main, header, figure, section, sources).
+- Leave out charset, viewport and favicon because the renderer adds them.
+- Write a page header with eyebrow, h1 with a `.num` figure, one-sentence lead with one key phrase, and a meta line of service, source and date range.
+- Give each figure a figcaption that states its claim in one sentence.
+- Draw nodes with `.ve-n`, `.is-key`, `rect.sh`, optional glyph, centred text, `text.sub` sublabel, `ve-kind`, and the datastore shape.
+- Draw edges with `.ve-e` and its hot or async variants, with the arrowhead already included.
+- Label edges with a verb in `.ve-el`, using `l` to end at `x` and `r` to start at `x`.
+- Build tables with `.ve-table`, `class="num"` on number cells, and `<small>` for in-cell notes.
+- Build a KPI strip with `.ve-label`, `.val`, `.unit`, a `data-count` count-up and a data tag.
+- Write the nav's inner markup (`<div>` of section links plus `<span class="pos">`) so the current section is marked and counted.
+- Give charts the same `max` so they share one scale.
+- Keep bar labels to 9 characters and values with unit to 6, since longer ones are a render error.
+- Write a waffle with a whole-number value from 0 to 100 and a `note` that names the off cells.
+- Show a node on several steps with a space-separated `data-s` list such as `0 2`.
+- Use render error messages that name the line, tag and problem to find the fault.
+- Show a state machine from the user's code with a `<script type="text/plain" model>` child inside `<ve-flow>`.
+- Allow several picks with `multi` on `<ve-ask>`, each pick with its own `default`.
+- Start from a complete page skeleton (doctype, title, main, header, figure, section, sources) in the right nesting.
+- Build the page header: eyebrow, h1 with a `span.num` key figure, one-sentence lead with one bold key phrase, and a meta line of service, source and date range.
+- Leave charset, viewport and favicon to the renderer.
+- Use the SVG defs the renderer supplies (`#ve-ah` arrowhead, `#ve-node` fill, `#ve-w-on` / `#ve-w-off` waffle cells).
+- Write a figcaption that states the claim in one sentence, with the empty `.fig-n` inside it.
+- Add a secondary line to a hand-drawn node with `<text class="sub">`.
+- Rely on the arrowhead that `.ve-e` already includes.
+- Label edges with a verb in `.ve-el`, where `l` ends at x and `r` starts at x.
+- Add a note or count to a drawing with `.ve-tag` and `key` or `risk`.
+- Put a note in a table cell with `<small>`.
+- Build a KPI strip with a `.ve-label` label, `.val` and `.unit` spans, a `data-count` count-up and a data tag.
+- Write the inside of the nav: a div of anchor links plus `<span class="pos">`, so the section in view is marked and counted.
+- Use `hot` on a bar to mark the one that matters.
+- Know that a bar label or value over its length limit is a render error.
+- Make waffles with `ve-waffle`, using a whole-number value from 0 to 100 and a `note` that names the off cells.
+- Step a flow with `data-s`, including several steps on one part (`data-s="0 2"`) and a replay token on each stepped arrow.
+- Use render errors that name their line and tag to find a fault.
+- Walk a state machine from the user's code with a `<script type="text/plain" model>` child, which draws the arrows, marks and replay.
+- Allow several picks by putting `multi` on `<ve-ask>`, each pick with its own `default`.
+- Build the full page skeleton: title, `main`, and a header with eyebrow, h1 with a `.num` figure, one-sentence lead with one key phrase, and a meta line of service, source and date range.
+- Caption each figure with a `figcaption` that has an empty `.fig-n` and states the claim in one sentence.
+- Draw nodes with `.ve-n`, including key, glyph, sub-label, kind and datastore forms, with text centred on `x` and `y`.
+- Draw edges with `.ve-e` and hot or async variants, arrowhead included, before the nodes.
+- Add notes or counts to a drawing with `.ve-tag` and key or risk variants.
+- Build tables with `.ve-table`, `class="num"` on number cells and `<small>` for cell notes.
+- Add section nav before `<main>` at 4 or more sections, with an inner div of links and a `.pos` counter that tracks the section in view.
+- Give charts the same `max` to share one scale.
+- Keep bar labels to 9 characters and values with unit to 6, or the render fails.
+- Write a waffle with a whole number from 0 to 100 and a `note` naming the off cells.
+- Assign one part to several steps with a space-separated `data-s` such as `0 2`.
+- Use the line number and tag named in a render error to find the fault.
+- Ask the reader to choose with `<ve-ask>` and `<ve-opt>`, with the answer joining their reply.
+- Follow a complete page skeleton: doctype, title, page-only style block, main, header, figure, sections, sources.
+- Build the page header with eyebrow, h1 with a `.num` figure, one-sentence lead with one bold key phrase, and a service/source/date meta line.
+- Omit charset, viewport and favicon because the renderer adds them.
+- Know what each SVG def is for (arrowhead, node fill, waffle on/off cells).
+- Write a figcaption with an empty `.fig-n` and the claim in one sentence.
+- Rely on `.ve-e` to include its own arrowhead.
+- Label edges with a verb using `.ve-el`, where `l` ends at `x` and `r` starts at `x`.
+- Build a KPI strip with `.kpis`, `.kpi`, `.ve-label`, `.val`, `.unit` and a data tag.
+- Use the nav's inner structure: a div of anchor links plus `<span class="pos">`, which marks and counts the section in view.
+- Know that over-length bar labels or values are a render error.
+- Write `<ve-waffle>` with a whole number from 0 to 100 and a `note` naming the off cells.
+- Give one part several steps with a space-separated `data-s` such as `0 2`.
+- Allow several answers with `multi` on `<ve-ask>`, each pick with its own `default`.
+

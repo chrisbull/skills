@@ -147,3 +147,29 @@ For an owner on ChatGPT with Codex. Run the same steps as above: preset, helpers
 - No standard asks for a top effort; the owner can request one.
 - GPT-6.2 Astra hides known obstacles more often; tell the owner when a judge's report looks too clean.
 - Ultrafast mode is left out of the standards: it trades quality for speed.
+
+### Details to cover
+
+- Leave checking which models a plan includes and how much it allows to the owner.
+- Apply the Fable cap to every role (builder, judge or anything else) and let it override setup's 'max when the model offers it' default.
+- Apply the separate judge-look cap for overnight runs and for a grind before its extra rounds (2/8/8).
+- Tell the owner that the Claude judge is a different model from the builder but from the same vendor, and that a judge from another vendor is stronger when the app's subagent tool can name one.
+- Offer `medium` as the preset between `lite` and `standard`.
+- Treat the OpenAI standards as drawn from third-party and help pages that partly disagree, and as never run.
+- Justify the OpenAI role split by allowance size, cost and model strength.
+- Rule out Luna as a backup judge because it is too weak to judge.
+- Add a backup judge from another vendor, such as Claude, when an OpenAI-plan owner has one.
+- Keep the Astra judge standard despite the hiding risk, relying on the judge's ask to report everything it saw.
+- Know which plans offer Ultrafast (Pro 200 with Sol, Pro 500 with either model).
+- Leave deploy settings unchanged for OpenAI plans too.
+- Leave it to the owner to check which models a Claude plan includes and how much it allows.
+- Let the Fable effort cap override setup's "max when the model offers it" default.
+- Cap judge looks overnight and in a grind before its extra rounds (2 on Pro, 8 on Max and Ultra); the MEGAPACK row label no longer says the numbers are judge looks.
+- Tell the owner the judge is a different model from the same vendor, and that another vendor's judge is stronger when the app's subagent tool can name one; the MEGAPACK keeps only the other-vendor preference.
+- Treat the OpenAI standards as untested and drawn from third-party sources that partly disagree.
+- Cap judge looks overnight and in a grind before its extra rounds on OpenAI plans (2 or 8); the MEGAPACK row label no longer says the numbers are judge looks.
+- Explain the OpenAI role split by model strength, cost and allowance size.
+- Add a backup judge from another vendor, such as Claude, when the owner has one.
+- Keep Astra as judge despite that finding, because the judge's ask already tells it to report everything it saw.
+- Know which plans and models offer Ultrafast (Pro 200 with Sol, Pro 500 with either model).
+

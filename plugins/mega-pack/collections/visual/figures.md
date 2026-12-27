@@ -24,6 +24,35 @@ Use hand-drawn inline SVG for any figure a tag cannot draw, with exact placement
 
 **Done when:** each figure's claim is visible without its caption, the render lists no ✗ for it, and under reduced motion the figure shows its final state.
 
+### Details to cover
+
+- Use inline SVG as the default figure, with exact placement and the page's tokens and fonts.
+- Follow a worked ASCII grid example with sample x/y coordinates.
+- Build the cylinder with the kit markup path.sh + ellipse.sh.lid.
+- Run dimensions on rails beside the shapes, with the shortest nearest.
+- Limit .is-key to one dimension per figure.
+- Provide the g.ve-dots aria-hidden container that holds the dots, after edges and before nodes.
+- Limit flow dots to one moving layer per page.
+- Give one element several refs (data-ref="hit miss").
+- Tie callout N to step N in a stepper by setting data-s on the circle and its leader.
+- Write callouts with the kit markup (path.ann leader, g.ve-co with circle r=11 and text).
+- Group before/after parts with .only-before and .only-after classes.
+- Apply small-multiple status colour with .case[data-st], .is-st and var(--st).
+- Use a small chart only for a number that does not measure a span, placed beside that number.
+- Place the nav.ve-toc before main.
+- Default to inline SVG for figures, using page tokens and fonts for exact placement.
+- Build the cylinder with the kit markup path.sh plus ellipse.sh.lid.
+- Mark the claim-carrying dimension with .is-key, limited to one per figure.
+- Provide the g.ve-dots aria-hidden container for dots, placed after edges and before nodes.
+- Give one element several refs in a single data-ref (data-ref="hit miss").
+- Link buttons to figure parts through data-ref.
+- Tie callout N to stepper step N by setting data-s on both the circle and its leader.
+- Group before/after content with .only-before and .only-after classes.
+- Apply small-multiple status color with .case[data-st], .is-st and var(--st).
+- Place the ve-toc nav before main.
+- Consult the companion references for kit markup and for steps, replays, live figures and 3D.
+
+
 ## Animate figures: steppers, replays, live figures and 3D
 
 Read this when a figure should change on the page. Choose the kind: a stepper, a scene player, a replay, a live figure, or 3D. Never autoplay any of them. The drawing itself follows "Draw figures by hand".

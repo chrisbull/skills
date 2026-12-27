@@ -93,3 +93,11 @@ Skip clips that exist. Write each to `<id>.tmp` and rename it only on success (`
 4. With ffmpeg, place each clip at its start (`adelay`, then `amix`), mux, and trim the blank lead-in. Without a voice key, show each sentence as an on-page caption.
 
 **Done when:** every scene is read in its stills; the MP4 path, length and voice status are reported, or the missing command is named; no key is printed.
+
+### Details to cover
+
+- Load the visual-explainer skill before starting.
+- Follow the detailed video reference (./references/video.md) for the workflow.
+- Gather the facts from the source first, before writing the video.
+- Load the visual-explainer skill and follow its video reference (./references/video.md) as the governing procedure.
+

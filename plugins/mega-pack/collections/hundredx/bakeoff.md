@@ -34,3 +34,36 @@ Six lines at most. Line 1 names the model. Then the counts line and the `Verdict
 - The same conditions for both arms.
 - Failed runs, ties and flips stay in the count.
 - No sound, no push, no prototype built here.
+
+### Details to cover
+
+- Trigger on /100x-bakeoff or an owner question such as 'does 100x help' or 'compare with and without the skill', and route a project's own review to 100x-judge instead.
+- Stop when the helper still cannot list models, giving the line it printed and the login step that is the owner's.
+- Record any protocol change as an amendment at the bottom.
+- Split a combined model name from a rule into id, effort and context flags, as in the worked example.
+- When a result reports no model, recognize that no receipt can be made and the word is withheld, and say so.
+- Tell the owner the expected number of decisive pairs before the first arm starts.
+- Take run minutes from the clock and never from what a helper says.
+- Read `modelCheck` to learn why a run was voided.
+- Use `--allow` to let `mockup` through for a brief that is itself about a mockup.
+- Use `--no-capture` only for tests and never for a run whose result will be quoted.
+- Know what the scan misses or catches: page titles, attributes, pictures, compressed images and spelling variants of the name.
+- Know that a judge record needs no start and that score withholds the word unless every judge folder has a record.
+- Know that each verdict carries the start of the key hash as `sealed`, proving it came after the seal.
+- Know the specific reasons score withholds the word, such as a changed or unsigned key, missing verdict, failed control, mixed models or missing receipts.
+- Expect gallery and pairs to take minutes and print a line per picture or page.
+- Take any number the owner reads from the committed gallery file.
+- Make no other claim about the skill in the reply.
+- Never use a stand-in model or method without saying so in the first line.
+- Know that only the second arm's task has a method paragraph.
+- Trigger on /100x-bakeoff or owner questions such as 'does 100x help' or 'compare with and without the skill', and route a project's own review to 100x-judge instead.
+- Stop when the helper still cannot list models, quoting the printed line and naming the login as the owner's step.
+- When the result reports no model, recognize that no receipt can be made and the word is withheld, and say so.
+- Tell the owner how many decisive pairs to expect before the first arm starts.
+- Take minutes from the clock and never from what a helper says.
+- Know the scan's limits: name variants it catches, and titles, attributes, pictures and compressed images it lets pass.
+- Know that each verdict.json carries the start of the key's hash as `sealed`, proving it came after the seal.
+- Know the specific conditions that make score withhold the word or refuse a key whose hash changed.
+- Know that scoring elsewhere gives only a recount with signatures unchecked.
+- Run nothing on a stand-in model without saying so in the first line.
+

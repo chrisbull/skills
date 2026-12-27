@@ -43,3 +43,55 @@ Run only `100x`, the app's model-list command and `command -v`; the judge starts
 8. Only when the owner says "more": list the other settings in plain words, one line each, and save them with `100x config set <key> <value> --global` (or `--local`).
 9. No planner question: if asked for one, say there is none and offer to add one.
 10. Run `100x config validate`. Reply with the five lines, then "Saved for every project." or, after a local setup, "Saved for this project only." Nothing else.
+
+### Details to cover
+
+- Trigger on /100x-setup, on a wish to choose models, effort or judge, or when 100x doctor reports missing settings.
+- Reply in the shortest form: one idea per line, no paragraphs, no preamble, using the phrases in `100x ref words` and `100x ref voice`.
+- Always say in plain words what was changed and in which file.
+- Show a job with no model of its own as this chat's model by name, such as 'Overnight: Sonnet, same as this chat'.
+- Find the app's model list with the specific command for each app (`100x helper models` after `helper setup` and `helper login` in Cursor, `pi --list-models`, `opencode models`, `agy models`).
+- Use `command -v claude codex gemini opencode agy` to find other installed agent apps that can act as the judge.
+- Know that local settings win over global key by key.
+- Skip `100x init` for a global setup.
+- Give OpenCode Go subscribers the general question, sort their models from the list and apply no plan standard.
+- Use the exact question template with example answers, and nothing before or after it.
+- For OpenAI plans, name models by family and write the newest version the app lists.
+- Skip models the owner dislikes, whether said here or in the profile.
+- Repeat `--option` for each option when a model has several.
+- Pair each model with the provider that offers it, because it only starts there.
+- Apply a plan standard's preset and helper settings in the same scope and say in one line that deploys are not part of it.
+- After turning on lite, say in one line that the models and the judge stay as they are.
+- Know which settings 'more' covers: polish rounds, judging rounds, features built ahead, testing, subagents at once, deploys, overnight nudges, parallel versions.
+- Translate the owner's 'more' answers into keys with the words table.
+- Use `100x review-call` to see how the judge starts, with the backup running when the first cannot start.
+- Run quick jobs (mockup and wrapup) in the thread and only compare it with the quick model in one line.
+- Start overnight children with the app's subagent tool (`100x helper run` in Cursor), passing the target from `100x config target overnight`.
+- Treat an empty overnight target as following this chat, except under `helper.only`, where the target is the locked selection.
+- Never send the builder line anywhere; Stage 0 compares it with the thread and tells the owner when they differ.
+- Know that `100x doctor` fails a 1m window and warns on a Cursor role with no window set.
+- Return a single key to its global value with `100x config unset <key> --local`.
+- Trigger: use for /100x-setup, when the owner wants to choose models, effort or judge, or when a 100x doctor check says settings are missing.
+- Voice: shortest possible, one idea per line, no paragraphs or preamble, using `100x ref words` and `100x ref voice`.
+- Show a job with no model of its own as this chat's model by name, like 'Overnight: Sonnet, same as this chat'.
+- Find the model list with the app-specific command (`100x helper models` after helper setup and login in Cursor, `pi --list-models`, `opencode models`, `agy models`).
+- Run `command -v claude codex gemini opencode agy` to find other installed agent apps that can act as judge.
+- Do not run `100x init` for a global setup.
+- OpenAI plan question offering Go or Plus, Pro 100 and Pro 200+ with builder, judge, look levels and helper counts.
+- General question for all other apps, with a worked example answer.
+- Sort an OpenCode Go owner's models from the list with no plan standard.
+- Skip models the owner dislikes, including dislikes recorded in the profile.
+- Repeat --option for each option.
+- Write the provider and model as a pair, because a model only starts under the provider that offers it.
+- Say in one line that deploys are not part of the plan standard.
+- After applying lite, say that the models and the judge stay as they are.
+- Know which other settings to list: polish rounds, judging rounds, features built ahead, testing, subagents at once, preview and live deploys, overnight nudges, parallel versions.
+- Translate the owner's words to config keys with the words table.
+- Use `100x review-call` to learn how the judge starts, with the backup running when the first cannot start.
+- Quick jobs run in the thread and only compare it with the quick model, in one line.
+- Start overnight children with the app's subagent tool, or `100x helper run` in Cursor.
+- The builder setting is never sent anywhere; Stage 0 compares it with the thread and tells the owner when they differ.
+- Know that `100x doctor` fails a 1m window and warns on a Cursor role with no window.
+- Set subagents at once with `100x config set subagents.atOnce <n>`.
+- Return a local key to its global value with `100x config unset <key> --local`.
+

@@ -23,6 +23,35 @@ Rules: no deploy, or tests beyond "it loads and the key moment works". No subage
 
 Reply: six lines at most, the verdict first; the closing line does not count.
 
+### Details to cover
+
+- Trigger the mode on /100x-mockup or phrases like 'mock it up', 'just show me'.
+- Also report when the thread runs at a lower effort than the target.
+- Frame one question, 'Does <thing> feel <way>?', and use it to decide what to build and what to fake.
+- Skip the stage 0 prompt sections, `100x prompt check` and the 12 line pre-flight.
+- Point the owner to 100x for a full build in the start message.
+- Use `open index.html` as the run command for a single file, with no server.
+- Add a switch for a taste fork only when both sides take under a minute.
+- Never let a licence question stop the mockup.
+- Set polishPasses to 0 explicitly in run.json.
+- Know the short clock must be set in the run's first minutes to be accepted.
+- Order the reply as verdict, run command, screenshot path, MOCKUP.md, then the `100x finish` closing line last.
+- Ask no questions in the final reply.
+- Make no sound in the mockup work generally.
+- Trigger on /100x-mockup or owner phrases such as 'mock it up' or 'just show me'.
+- Run 100x config target quick, report a model mismatch in one line, never switch or wait.
+- Skip the stage 0 prompt sections and 100x prompt check.
+- Skip the 12 line pre-flight and send one opening line instead.
+- Tell the owner in the opening line to call 100x for a full build.
+- Use open index.html as the run command for a single file mockup.
+- Never let a licence question stop the mockup; list other borrowed material for replacement and carry on.
+- Record polishPasses as 0 in the run data.
+- Know what makes 100x finish turn a mockup back: polish passes, no MOCKUP.md, no short clock.
+- Order the rest of the reply: run command, screenshot path, MOCKUP.md.
+- End the reply with the closing line printed by 100x finish, not counted in the six.
+- Make no sound in the mockup run.
+
+
 ## Solo: one model, challenges in files
 
 This model attacks its own work in writing, with proof from running it. The run says it is weaker than a second model. Done when `100x finish` accepts the run, every challenge file passes `100x solo check`, and each round and loop file holds its suspicions.
@@ -51,3 +80,46 @@ Every challenge starts with this question, asked of the running work, never of m
 A challenge written after the fact to satisfy the check is worth nothing.
 
 Reply: `100x finish`'s output is the final message, with one line above it: "Solo run: no other model looked at this. The judging was this model checking itself." Set the lineup first with `100x run set lineup "<this model and its efforts, in your words>"`. Point the final message to `100x-report`. End with the closing line `100x-solo: single agent enforced; lineup` and add nothing after it. A later "continue" gets one plain line.
+
+### Details to cover
+
+- Trigger rule: use solo on /100x-solo or when the owner says 'solo', 'do it all yourself' or 'never delegate'.
+- Also ban browser subagents, while ordinary tools remain allowed.
+- Know the enforcement: helper, review-run and night refuse in a solo run, and 100x finish refuses a run that started another model.
+- Wherever any guide calls for a judge, backup judge, fallback or child, do a written challenge instead.
+- Ignore the builder, review and fallback settings when deciding who judges.
+- Judge the work as if someone else had made it.
+- Write the prompt and run 100x prompt check before the plan challenge.
+- Keep 100x-setup as a 'call X' line in the pre-flight.
+- Do the stage challenge and fix what broke before the stage's commit and tag.
+- Run the core challenge only when a core ran and was not skipped, and the depth challenge only when features were built.
+- Know that 100x review-call --loop starts nothing and only prints the steps.
+- Attack the property ledger again in every code round.
+- Run each judging round as a round challenge from the seat the brief names.
+- Follow the round order: suspicions, findings.md, triage, fix, then 100x triage.
+- Triage before making changes.
+- Add each suspicion's checkable Proof: pointer before 100x triage, because 100x finish reports later edits as changed.
+- Make the watchdog end with the clock.
+- Handle a dud version's ending as the variants guide says.
+- End with the exact closing line, including the lineup and the light, with nothing after it.
+- Send the final message once; answer a later 'continue' or late job notice with one plain line and no closing line.
+- Trigger solo mode on /100x-solo or phrases such as 'solo', 'do it all yourself', 'never delegate'.
+- Follow the voice guide for owner messages: answer first, one idea per line, one question last, every fact kept.
+- Never use a browser subagent.
+- Know that ordinary tools are allowed while handing work to another model is not.
+- Know that helper, review-run and night refuse in a solo run and that `100x finish` refuses a run that started one.
+- Replace every judge, backup judge, fallback or child step in any guide with a written self-challenge.
+- Attack the properties ledger again in every code round.
+- Ignore the `builder`, `review` and `fallback` settings when deciding who judges.
+- Say in one line that the unfinished run keeps its way.
+- Write the prompt and run `100x prompt check` before the plan challenge.
+- Keep `100x-setup` as a 'call X' line in the pre-flight.
+- Do the stage challenge before the stage's commit and tag, fixing what broke.
+- Run the core challenge only when a core ran and was not skipped, and depth only when features were built.
+- Know that `100x review-call --loop` starts nothing and only prints the steps.
+- Take the seat the brief names in each judging round.
+- In each round write suspicions first, then `findings.md`, then triage, fix and run `100x triage`.
+- Add each suspicion's checkable `Proof:` pointer before `100x triage`, because later edits are reported as changed.
+- End the watchdog with the clock.
+- End with the closing line `100x-solo: single agent enforced; <lineup>. <light>` and nothing after it.
+

@@ -12,3 +12,17 @@ Write a row when someone could reasonably have chosen differently: a brief readi
 Strong: `review | Rejected F4, "pause button too small" | The button is 48 px at every phone size | measured. shots pass-3 phone-se, tapTargets 0 weak | keep`
 
 The log ends with a `done` row after `100x finish` succeeds; otherwise the run did not end cleanly.
+
+### Details to cover
+
+- Write the decision and the why as one sentence each.
+- Know what counts as evidence: a command, a count, a screenshot path, or the word `guess`.
+- Recognize and avoid a weak row by contrast with a weak example (vague why, empty evidence).
+- Model a strong row for a taste fork, with compared options and measured evidence.
+- Model a strong row for a blocked or stubbed operation, using `inferred.` evidence and an `open` result.
+- Keep the decision and the why to one sentence each.
+- Back evidence with a concrete source such as a command, a count or a screenshot path.
+- Tell weak rows from strong ones using a contrasting weak example with vague reasoning and empty evidence.
+- Model a strong row for a taste fork, with a measured comparison of the options and a `keep` result.
+- Model a strong row for a blocked or stubbed check, using `inferred.` evidence and an `open` result.
+

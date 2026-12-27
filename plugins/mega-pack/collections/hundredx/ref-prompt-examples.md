@@ -35,3 +35,45 @@ Moment: the first run on a known repo gives a short list that is fully correct.
 - **Do not.** Delete or rewrite a reported file; run the audited repo's scripts or touch its git state; print a finding only a regex found; count an export as used because its name is in a comment or string; ship a test that reads the owner's repos.
 - **Assumptions, must not break, properties.** A file named by `main` or `exports` has importers outside the repo, so its exports go under "maybe". Never call a used export dead; the planted case and control are the check. The same input gives the same report, and a scan ends within the size cap.
 - **Judge focus.** Can it call a used export dead through aliases, barrels, type-only imports or a test-only file? How many "maybe" lines does a real repo get? What does the first run print with and without `tsconfig.json`? Is the help honest? How long does the largest repo take?
+
+### Details to cover
+
+- See the exact `.100x/project.md` layout: literal headings, section order, numbered checkbox asks and the `(stretch)` marker.
+- Include the user's brief in their own words at the top of the prompt.
+- Write a goal that defines its key words by what counts and what does not, with a checkable number (3 hours pays 3, 30 pays 8).
+- State what the project is not (not a clicker in a lighthouse skin; not a style linter, deletes nothing).
+- Mark sources that have not been read yet and name the stage that opens them.
+- Treat a command line tool's help text and first output as its look, with the care a screen would get.
+- Cut any game rule that needs a tooltip to explain it.
+- Name the riskiest unknown for the tool (calling a used export dead), with three questions for the first try.
+- If `paths` aliases fail in the first try, switch the approach to the compiler's own find-references.
+- Game proof, first minute: screenshots at 0, 20 and 60 seconds from a cold start with no help, showing the first choice.
+- Require one command to run the game and a README with a screenshot and the one line the game is about.
+- Record assumptions with the reason for each guess.
+- Tag must-not-break items with a named check kind (game-economy, screen-sizes, main-flow).
+- Write tool properties: state, transitions, preconditions, postconditions, invariants and liveness.
+- Require classification to run only after every file in the scan was read.
+- Game judge focus: hand count, first 20 seconds, placeholder art, needless motion or untapped sound, smallest phone with nothing clipped.
+- Need no config on the first run, but let a file add entry points later.
+- Offer `--json` as a stretch ask that changes nothing in the default format.
+- Name the command `deadx`.
+- Have `--help` state what is out of scope.
+- Keep private findings out of the README and tests, and call the repos A, B and C in anything that ships.
+- Do not run the audited repo's scripts, install anything in it or touch its git state.
+- Assume the tool is only for repos with a `tsconfig.json`.
+- Must not break for the tool: never call a used export dead, checked by the planted case, the control and the real input run's count of wrong findings.
+- See the literal `.100x/project.md` layout: exact section headings, their order, and numbered checkbox asks with '(stretch)' and 'Proof, ...' labels.
+- Keep the owner's brief verbatim in a Brief section, separate from the expanded Goal (the game brief is quoted, the tool brief is not).
+- State in the Goal what the product is not (not a clicker in a lighthouse skin, not a style linter).
+- Apply the profile to a command line tool: its look is its first run, so help text and first output get the care a screen would.
+- Name the riskiest unknown for the tool (calling a used export dead), with first-try questions on aliases, barrels, test-only files and 'maybe' counts.
+- Switch to the compiler's own find-references if alias resolution fails.
+- Require one command to run the game and a README with a screenshot and a one-line description.
+- Tag Must not break with check kinds (game-economy then screen-sizes; main-flow).
+- Specify tool properties: state, transitions, preconditions, postconditions, invariants and liveness.
+- Classify exports only after every file in the scan has been read.
+- Run with no config at first, while allowing a later file to add entry points.
+- Offer `--json` as a stretch that leaves the default output unchanged.
+- Keep raw findings out of the README and tests, and call the repos A, B and C in anything shipped.
+- Assume the tool is only for repos that have a `tsconfig.json`, with the reason.
+
