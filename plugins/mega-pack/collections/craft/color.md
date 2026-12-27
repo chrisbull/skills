@@ -3,9 +3,9 @@
 
 ## Build, animate and grade a palette, then keep the render true
 
-**Write a token sheet before animating.** Mark supplied artwork as fixed. Keep its backdrop untouched; a navy plate does not turn a teal product’s neutrals blue. For a primary at hue 190, generate tinted dark and light neutrals at that same hue with chroma 0.005 to 0.02 (for example `oklch(21% 0.015 190)` and `oklch(96% 0.008 190)`). Verify the weakest contrast through the entire composited motion, not just at the stops.
+**Audit every neutral, including the background.** In the proposed palette use the primary hue and chroma 0.005–0.02 for the canvas, surface, border and light or dark text. For a teal primary at 190°, use `oklch(21% 0.015 190)` for the background, `oklch(32% 0.012 190)` for a surface and `oklch(96% 0.008 190)` for text. Vary lightness for hierarchy; don't introduce a separate navy or pure gray by habit. Only an explicitly locked asset or mandated background is exempt. List that constraint separately and keep newly authored neutrals tied to the primary. Verify the weakest contrast through the entire composited motion, not just at the stops.
 
-**Give ambient and interactive changes separate clocks.** Drift the hero gradient over 8–20 seconds, ease-in-out, alternate; fast drift looks like a screensaver. Use a short response for hover, not the hero clock. For a muddy blue-to-orange midpoint, inspect interpolated samples and compare the chosen OKLCH hue path with an explicit chromatic middle stop. Fix gamut clipping before delivery, and freeze decorative drift for reduced motion.
+**Give ambient and interactive changes separate clocks.** Drift the hero gradient over 8–20 seconds per leg with `ease-in-out infinite alternate`. Fast drift looks like a screensaver: if the moving color edge pulls attention away from the headline, shorten the travel and lengthen the leg, or hold a still. Avoid rapid full-palette cycling. Keep button transitions local and brief (150–300 ms), not a miniature version of the hero loop. For a muddy blue-to-orange midpoint, inspect interpolated samples and compare the chosen OKLCH hue path with an explicit chromatic middle stop. Fix gamut clipping before delivery, and freeze decorative drift for reduced motion.
 
 Use this for a palette, gradient, color transition, grade, or a render whose color looks wrong. Deliver exact OKLCH and hex values, gradient CSS and transition timings.
 
@@ -20,8 +20,8 @@ Use this for a palette, gradient, color transition, grade, or a render whose col
 
 Starters (OKLCH; primary / accent / background / text):
 - Midnight product: `oklch(0.62 0.19 264)` / `oklch(0.78 0.17 50)` / `oklch(0.16 0.02 264)` / `oklch(0.97 0.005 264)`
-- Warm editorial: `oklch(0.55 0.12 25)` / `oklch(0.80 0.10 90)` / `oklch(0.96 0.01 60)` / `oklch(0.25 0.03 25)`
-- Neon dark: `oklch(0.72 0.20 150)` / `oklch(0.68 0.24 330)` / `oklch(0.14 0.03 280)` / `oklch(0.95 0.02 150)`
+- Warm editorial: `oklch(0.55 0.12 25)` / `oklch(0.80 0.10 125)` / `oklch(0.96 0.01 25)` / `oklch(0.25 0.015 25)`
+- Neon dark: `oklch(0.72 0.18 150)` / `oklch(0.74 0.16 330)` / `oklch(0.14 0.01 150)` / `oklch(0.95 0.01 150)`
 
 ### Convert proposed stops to deliverable swatches
 

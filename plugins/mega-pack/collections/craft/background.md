@@ -46,10 +46,12 @@ function dot(i, seconds, w, h, pointer = null) {
 }
 function links(points, radius, line) {
   const cells = new Map();
+  let checks = 0;
   points.forEach(([x,y],i) => {
     const cx = Math.floor(x/radius), cy = Math.floor(y/radius);
     for(let u=cx-1;u<=cx+1;u++) for(let v=cy-1;v<=cy+1;v++) {
       for(const j of cells.get(`${u}:${v}`) || []) {
+        checks++;
         const dx=x-points[j][0], dy=y-points[j][1];
         if (dx*dx+dy*dy < radius*radius) line(j,i,1-Math.hypot(dx,dy)/radius);
       }
@@ -58,8 +60,11 @@ function links(points, radius, line) {
     if (!cells.has(key)) cells.set(key,[]);
     cells.get(key).push(i);
   });
+  return checks;
 }
 ```
+
+**Budget the distance tests separately from drawing.** A 120-point all-pairs baseline costs `120 × 119 / 2 = 7,140` comparisons per frame (428,400/s at 60 fps). For a repeatable grid comparison use `points[i] = [80*(i%12), 80*Math.floor(i/12)]` with radius 120. `links` returns 852 candidate checks on this 12×10 arrangement and calls `line` 416 times. Brute force must draw the same 416 links. At 300 points in 20 columns the grid does 2,351 checks versus 44,850, drawing 1,097 links. A single crowded cell still costs all 7,140 at 120. Start with all-pairs up to about 120 if the full frame fits the 16.7 ms budget at 60 Hz; at 300 start with the grid. Time the same seeded frames on device, including bucket creation and strokes. These are counts, not measured speedups.
 
 On resize, set `canvas.width` and `height` to rounded CSS dimensions times `dpr = Math.min(devicePixelRatio,2)` and reset `ctx.setTransform(dpr,0,0,dpr,0,0)`; keep all coordinates in CSS pixels. For hover, read pointer position relative to the host rectangle and reset to `null` on leave. For captures fix it to `null`. With the dimensions `w, h`, Canvas 2D context `ctx` and optional `pointer` in scope:
 

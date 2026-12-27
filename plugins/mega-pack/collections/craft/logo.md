@@ -83,7 +83,19 @@ For an authorized sync cue, work backwards from the required **settle**, not the
 
 ### 7. Ship reduced motion
 
-Every delivery degrades to the static, fully revealed mark.
+Every delivery defaults to the static, fully revealed mark with reduced motion. No spin, scale, drift or automatic pulse. Only if someone explicitly opts into a nonspatial status cue, allow a slight opacity change on the loading indicator, never movement of the mark. Keep a stop control and a text status. Without that opt-in, draw once and do not schedule more frames.
+
+**A matching endpoint isn't proof of a seamless loop.** A splash can hold its final pose; an idle loop must also carry speed and direction through the join. At 30 fps the 2.8 s cycle has 84 samples. Render frames 0–83, not 0–84. Duplicating the first pose at the end introduces a one-frame stall. Compare the signed steps `82→83`, `83→0` and `0→1` with wrap accounted for. Two 1.4 s turns should advance by 1/42 turn each step. The pulse should reverse smoothly at its minimum. If the export must have identical physical first and last frames, disclose the extra hold rather than promising continuous motion.
+
+```js
+function idlePose(seconds, reduced, allowPulse = false) {
+  if (reduced && !allowPulse) return {turn:0, opacity:1};
+  const cycle = (seconds % 2.8) / 2.8;
+  const light = (1 - Math.cos(2*Math.PI*cycle))/2;
+  return {turn: reduced ? 0 : (2*cycle)%1,
+          opacity: reduced ? .96 + .04*light : .85 + .15*light};
+}
+```
 
 - CSS or SVG: inside `@media (prefers-reduced-motion: reduce)`, set the final state (stroke-dashoffset 0, full width, opacity 1) and animation none. Stop idle rotation too. Use a static status by default; if a loading indicator genuinely needs a pulse, keep it subtle, optional and separately stoppable.
 - Lottie: when `reduce` is true, jump to the last frame (`setFrame(totalFrames − 1)` or `goToAndStop`) and do not play.

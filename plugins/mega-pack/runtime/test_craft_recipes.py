@@ -80,6 +80,83 @@ class CraftRecipes(unittest.TestCase):
         self.assertNotIn('card lands on the 6.4 s', body)
         self.assertIn('frames', body)
 
+    def test_cta_clamps_the_whole_path_not_just_its_landing(self):
+        self.example('shot-composition', 'function fitCta', '''
+          const safe = [65,250,950,1555];
+          const enter = [[540,1640],[540,1410],[540,1456]];
+          const fit = p => fitCta(p,360,96,1.125,safe);
+          assert.deepEqual(fit(enter), [[540,1501],[540,1271],[540,1317]]);
+          // The endpoints fit but the overshoot violates the right rail and bottom.
+          const adjusted = fit([[540,1400],[800,1510],[600,1490]]);
+          assert.deepEqual(adjusted[1],[747.5,1501]);
+          for (const [x,y] of adjusted) {
+            assert(x-202.5 >= 65 && x+202.5 <= 950 && y-54 >= 250 && y+54 <= 1555);
+          }
+          assert.deepEqual(fit(adjusted),adjusted);
+          assert.throws(() => fit([[200,1200],[900,1300]]));
+        ''')
+
+    def test_reveal_chooses_index_or_slot_without_erasing_keyed_opacity(self):
+        self.example('after-effects-rigging', 'function revealOpacity', '''
+          let index = 3, time = 1, value = 70;
+          const framesToTime = f => f/30, clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+          const calls = [], master = {valueAtTime(t){calls.push(t);return 50}};
+          assert.equal(revealOpacity(master,null,false),35);
+          index = 17;
+          assert.equal(revealOpacity(master,2,false),35);
+          assert.equal(revealOpacity(master,0,true),50);
+          assert.deepEqual(calls,[0.8,0.8,1]);
+        ''')
+
+    def test_export_and_script_scopes_are_not_interchangeable(self):
+        master = self.recipe('after-effects')
+        self.assertRegex(master, r'production master.*422 HQ.*4444')
+        project = self.recipe('after-effects-project')
+        self.assertIn('File.open', project)
+        self.assertIn('Render Queue', project)
+        self.assertIn('Allow Scripts to Write Files and Access Network', project)
+
+    def test_all_neutral_roles_follow_the_primary_even_on_a_dark_ground(self):
+        body = self.recipe('color-motion')
+        starters = [line for line in body.splitlines() if line.count('`oklch(') == 4]
+        self.assertGreaterEqual(len(starters), 3)
+        for line in starters:
+            primary, accent, ground, text = [tuple(map(float, v.split())) for v in
+                                             re.findall(r'`oklch\(([^)]+)\)`', line)]
+            for _, chroma, hue in (ground, text):
+                self.assertEqual(hue, primary[2], line)
+                self.assertTrue(.005 <= chroma <= .02, line)
+
+    def test_grid_budget_counts_candidates_not_drawn_links(self):
+        self.example('motion-background', 'function links', '''
+          for(const [cols,rows,budget,drawn] of [[12,10,852,416],[20,15,2351,1097]]) {
+            const p = Array.from({length:cols*rows},(_,i)=>[80*(i%cols),80*Math.floor(i/cols)]);
+            let edges = 0;
+            assert.equal(links(p,120,()=>edges++),budget);
+            assert.equal(edges,drawn);
+          }
+          assert.equal(links(Array(120).fill([0,0]),120,()=>{}),7140);
+        ''')
+
+    def test_idle_seam_advances_and_reduced_motion_defaults_to_a_still(self):
+        self.example('logo-animation', 'function idlePose', '''
+          const at = i => idlePose(i/30,false);
+          assert.deepEqual(at(0),at(84));
+          const step = i => (at(i+1).turn - at(i).turn + 1) % 1;
+          for (const i of [0,41,82,83]) assert(Math.abs(step(i) - 1/42) < 1e-9);
+          assert.equal(at(0).opacity,.85); assert.equal(at(42).opacity,1);
+          for (const t of [0,0.5,1.4,2.8]) {
+            assert.deepEqual(idlePose(t,true),{turn:0,opacity:1});
+            assert.equal(idlePose(t,true,true).turn,0);
+          }
+          assert.notEqual(idlePose(0,true,true).opacity,idlePose(1.4,true,true).opacity);
+        ''')
+
+    def test_edit_decisions_capture_why_direct_cuts_would_fail(self):
+        text = self.recipe('beat-sync-editing')
+        self.assertIn('Why a hard cut fails', text)
+        self.assertIn('hard cut', text.split('Why a hard cut fails', 1)[-1])
+
     def test_dolly_zoom_holds_projected_subject_size(self):
         self.example('shot-composition', 'function dollyFov', '''
           const size = d => d * Math.tan(dollyFov(d) * Math.PI / 360);

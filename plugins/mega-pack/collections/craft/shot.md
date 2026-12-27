@@ -96,6 +96,30 @@ Keep text, logos, faces and CTAs inside the title-safe margin so platform UI nev
 - For 9:16, platforms vary: when unsure, keep critical content inside 12–14% top and 18–20% bottom. TikTok's right-rail icons take about the right 12%, mid to lower; captions take the bottom 15–20%.
 - Centre the focal subject so it survives every crop. For 16:9 to 9:16, restack horizontal arrangements into a vertical stack, enlarge type 15–25%, and raise the focal point clear of the bottom 19%. Never only crop the sides.
 
+**Check the whole swept box, not the CTA's anchor or landing.** Include the first visible entrance frame (even at partial opacity), overshoot, rebound, hold and exit. A button rising from below the safe area already fails before it settles. Use the painted bounds including text, shadow and focus ring after camera transforms. Intersect the safe areas with actual caption and control masks. Recheck the longest label in every crop.
+
+For an axis-aligned CTA scaled about its center, supply all visible centers and the maximum scale. Include intermediate extrema, not just keyframes. Clamp a **single translation** of the path, not every frame independently; pinning individual frames to the edge creates an unintended hold.
+
+```js
+function fitCta(path, width, height, peakScale, [left,top,right,bottom]) {
+  const hx = width*peakScale/2, hy = height*peakScale/2;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const [x,y] of path) {
+    minX = Math.min(minX,x-hx); maxX = Math.max(maxX,x+hx);
+    minY = Math.min(minY,y-hy); maxY = Math.max(maxY,y+hy);
+  }
+  function shift(lo,hi) {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi)
+      throw new RangeError('Shorten the move or reflow the CTA');
+    return Math.max(lo, Math.min(0,hi));
+  }
+  const dx = shift(left-minX,right-maxX), dy = shift(top-minY,bottom-maxY);
+  return path.map(([x,y]) => [x+dx,y+dy]);
+}
+```
+
+Example: at 1080×1920 use a conservative `[65,250,950,1555]` rectangle with the right rail reserved. `fitCta([[540,1640],[540,1410],[540,1456]],360,96,1.125,[65,250,950,1555])` reserves 54 px below the center. The entry reaches y=1694, **139 px too low**, though the resting box fits. Shift all three centers to y=1501, 1271, 1317. If the final position is locked, shorten the entry or fade it in at a safe position instead. For rotations, off-center pivots or moving cameras, sweep the transformed corners and motion-blur extent at output times and between samples; a center-only clamp isn't sufficient.
+
 ### 8. Check a worked example
 
 Brief: an app launch hero, Premium personality, for a web hero and a Reel. Grid 1920×1080, margin 100, gutter 24, 12 columns; the phone spans columns 7–11 and sits on the right third at (1280, 360), with the headline secondary in columns 1–5. Depth: background at 0.2× (Ambient), phone at 0.6× (Secondary), one blurred UI chip at 1.2× (Primary cue). Camera: one push-in, scale 1.0 → 1.10 over 1600 ms, ease-in-out, no pan. For 9:16, the headline moves above the phone, the phone rises clear of the bottom 19%, and type grows 20%.
