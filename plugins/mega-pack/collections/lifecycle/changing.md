@@ -14,7 +14,7 @@ First decide whether to retire it at all. Write down what it still does that not
 6. **Switch off before deleting.** When measured use is zero for the agreed period, disable it in a way that can be undone in minutes, then wait for the rarest use to come round. A short, announced outage before that can surface users nobody knew about; it needs the owner's approval.
 7. **Delete all of it.** Code, tests, settings, jobs, dashboards, alerts, access keys, documents and finally the notice. Keep or export data by its retention rule. Search once more for the old name.
 
-Stored data needs its own path: use `ecc:database-migrations` for adding, copying, switching and dropping columns.
+Stored data needs its own path: use the `megapack-data` guide for adding, copying, switching and dropping columns.
 
 **Report:** `user | behavior needed | moved? evidence | blocker | date`, then the current stage, how to reverse it and what is still unknown. Do not say "unused" when you mean "no use found in 30 days of logs".
 

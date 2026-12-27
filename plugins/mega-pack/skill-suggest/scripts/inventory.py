@@ -9,7 +9,6 @@ Each item: {id, name, source, visible, invoke_type, invoke, slash, file, source_
 
 Sources:
   skillshare  skills from `skillshare list --json`, minus the ones disabled by .skillignore
-  ecc         ECC plugin skills and commands (the copy Claude Code loads)
   omc         oh-my-claudecode skills and commands (active install)
   plugin:<n>  skills of every other enabled Claude Code plugin
 
@@ -29,8 +28,6 @@ import sys
 HOME = os.path.expanduser("~")
 SKILLSHARE_SRC = os.path.join(HOME, ".config/skillshare/skills")
 CLAUDE_SKILLS = os.path.join(HOME, ".claude/skills")
-ECC_MARKET = "skillshare-ecc-ebe0a6b7d9eb4c43"
-ECC_GLOB = "~/.local/state/skillshare/plugins/*/" + ECC_MARKET + "/content"
 OMC_GLOB = "~/.claude/plugins/cache/omc/oh-my-claudecode/*"
 INSTALLED = os.path.join(HOME, ".claude/plugins/installed_plugins.json")
 SETTINGS = os.path.join(HOME, ".claude/settings.json")
@@ -155,7 +152,7 @@ def skillshare_items() -> list[dict]:
 
 # ------------------------------------------------- plugin skills + commands
 def plugin_items(root: str, source: str, prefix: str, slash_ns: str, root_glob: str) -> list[dict]:
-    """Skills and commands of a plugin with hidden/visible rules (ecc, omc).
+    """Skills and commands of a plugin with hidden/visible rules (omc).
 
     A command whose name equals a skill's is dropped: the skill entry carries
     the same id and slash command."""
@@ -218,13 +215,6 @@ def install_paths() -> dict[str, str]:
     return out
 
 
-def ecc_items() -> list[dict]:
-    roots = sorted(glob.glob(os.path.expanduser(ECC_GLOB)))
-    if not roots:
-        return []
-    return plugin_items(roots[-1], "ecc", "ecc", "ecc", ECC_GLOB)
-
-
 def omc_items() -> list[dict]:
     root = next((p for k, p in install_paths().items() if k.startswith("oh-my-claudecode@omc")), None)
     if not root or not os.path.isdir(root):
@@ -237,6 +227,7 @@ def other_plugin_items() -> list[dict]:
     paths = install_paths()
     items = []
     for key, on in sorted(enabled.items()):
+        # ECC is not part of MegaPack, so its installed plugin is never listed.
         if on is not True or key.startswith(("ecc@", "oh-my-claudecode@")):
             continue
         root = paths.get(key)
@@ -262,7 +253,7 @@ def other_plugin_items() -> list[dict]:
 
 
 def inventory() -> list[dict]:
-    items = skillshare_items() + ecc_items() + omc_items() + other_plugin_items()
+    items = skillshare_items() + omc_items() + other_plugin_items()
     seen, out = set(), []
     for it in items:
         if it["id"] in seen:
