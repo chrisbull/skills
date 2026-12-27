@@ -7,7 +7,7 @@ Most of MegaPack is original. The files below are copied or adapted from two pro
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (feature-dev, frontend-design, claude-md-management) | 1.0.1, 1.1.1, 1.0.0 | `6690391` | [Apache-2.0](licenses/claude-plugins-official-Apache-2.0.txt), no NOTICE file |
 | [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
 
-Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
+Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/create-rule/`, `skills/darkmatter-ui/`, `skills/keep-warm/scripts/plan.py`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 Written from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `57d90c8` (MIT, © 2025 Addy Osmani). Nothing is copied; the `collections/lifecycle/` sections are rewritten in MegaPack's own words, and the upstream licence is [licenses/addyosmani-MIT.txt](licenses/addyosmani-MIT.txt).
 
@@ -269,7 +269,7 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 
 | File | From | Upstream path | Changed |
 | --- | --- | --- | --- |
-| `skills/keep-warm/SKILL.md` | brkomir/anja@e72b1c9 | .claude/skills/keep-warm/SKILL.md | No |
+| `skills/keep-warm/SKILL.md` | brkomir/anja@e72b1c9 | .claude/skills/keep-warm/SKILL.md | Yes: user-only one-shot workflow with an original planner instead of upstream hooks |
 
 ## Added in 0.17.2: split-to-prs and productivity-review
 | Repository | Commit | Licence |

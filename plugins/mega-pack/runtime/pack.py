@@ -119,6 +119,11 @@ def policy(include_books=False):
     return disabled, ids
 
 
+CURSOR_RULE = ('(?<!mouse )(?<!pointer )cursor rules?|cursor project rules?|rules? (?:for|in) cursor|'
+               'mdc (?:project )?rules?|cursorrules|^(?:mega pack )?create rule$')
+KEEP_WARM = ('keep (?:(?:this|my|the) )?(?:session(?: s)? )?(?:prompt )?cache warm|(?:session|cache) keep alive timer|'
+             '^(?:mega pack )?keep warm(?: on| off| status)?$|keep warm (?:timer|status)')
+
 # Phrases outrank incidental words. Ties follow the request, not dictionary order.
 SIGNALS = {
     'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build|implement this|implement feature|fix build|build breaks?',
@@ -132,7 +137,7 @@ SIGNALS = {
     'infrastructure': 'infrastructure|devops|sre|kubernetes|k8s|docker|terraform|deploy(?:ment|ments)?|ci cd|github actions|nginx|incident response|observability|cloud hosting|aws|vercel|ci pipelines?|set up ci|ci cd pipelines?|service (?:is )?down|is down|outage|incident|diagnose (?:a )?(?:failing|broken|unhealthy) service|failing service|service health|rollbacks?|roll back|github actions|uptime',
     'security': 'least privilege|file permissions?|directory permissions?|permission(?:s)? review|audit permissions?|security|threat model(?:ing)?|access control|permissions audit|hardening|harden|authentication|authorization|oauth|rbac|privacy review|secure coding|defensive audit|data leaks?|review auth|auth review|vulnerabilit(?:y|ies)|auth(?:entication)? review',
     'ai': 'llms?|rag|embeddings?|vector search|chatbot|prompt engineering|model evals?|machine learning|fine tuning|retrieval quality|inference|generative ai|neural network',
-    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery|skills? stopped firing|skills? not firing|skill drift|diagnose skills?|mega ?pack skills?',
+    'agents': 'agents?|subagents?|agentic|mcp|agent skill|skill creator|claude code|codex|skillshare|agent harness|agent workflow|skill discovery|skills? stopped firing|skills? not firing|skill drift|diagnose skills?|mega ?pack skills?|' + CURSOR_RULE,
     'design': 'design system|design tokens?|visual hierarchy|typography|color palette|wireframes?|mockups?|figma|visual design|user experience|ui|ux|branding|visual polish|logo design|visual direction|colou?r palette|colou?r scheme|palette|homepage design|visual language',
     'media': 'video|podcast|audio|image generation|photo editing|illustration|storyboard|motion graphics|animation|voiceover|subtitles|ffmpeg|sound design',
     'writing': 'rewrite|edit the copy|plain language|blog post|readme|changelog|release notes|newsletter|landing page copy|proofread|brand voice|copywriting|technical writing|article|documentation|draft an email|interface copy|ui copy|microcopy|improve (?:this )?copy|copy for',
@@ -141,7 +146,7 @@ SIGNALS = {
     'business': 'go to market|marketing|sales|crm|sales funnel|business plan|growth strategy|pricing strategy|customer acquisition|outreach|prospecting|lead generation|price my|pricing my|pricing (?:for|of) my|target market|market size|market sizing|go to market|positioning|buyers?',
     'finance': 'finance|financial|cash flow|runway|budget|balance sheet|valuation|portfolio allocation|accounting|profit margin|revenue forecast|investment analysis|unit economics|dcf|discounted cash flow|value (?:a |this |my )?company|company valuation',
     'productivity': 'meeting notes|calendar|weekly plan|inbox|task management|time blocking|personal productivity|action items|meeting agenda|to do list|organize my|knowledge base|meeting|meetings|summari[sz]e meetings?|meeting decisions',
-    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job|schedule (?:a )?(?:recurring )?job|recurring jobs?|schedule (?:a )?job|webhooks?',
+    'automation': 'automate|automation|cron|scheduled job|scheduled task|recurring workflow|n8n|zapier|browser automation|batch processing|cron job|schedule (?:a )?(?:recurring )?job|recurring jobs?|schedule (?:a )?job|webhooks?|' + KEEP_WARM,
     'tools': 'git|worktrees?|shell|terminal|cli|dotfiles|command line|developer tooling|vscode|neovim|package manager|homebrew|git rebase|tool exports?|choose (?:a |the )?cli|cli tools?',
 }
 PATTERNS = {k: re.compile(r'\b(?:' + v + r')\b') for k, v in SIGNALS.items()}
@@ -418,6 +423,7 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'continuous-learning': 'continuous learning|save (?:a |this )?lesson|learn from (?:this|the) session|lessons? learned',
     'agent-harness-tuner': 'tune (?:an |my |the )?agent|agent harness|role card|agent eval suite',
     'crawl4ai-setup': 'crawl4ai|web crawl|crawl (?:a |the )?site',
+    'create-rule': CURSOR_RULE,
     'darkmatter-ui': 'darkmatter|dark matter ui|shadcn blocks?|private react controls?',
     'skill-finder': 'find (?:me )?(?:a |an )?skills?|skill finder|search for (?:a )?skills?|which skill (?:exists|can)',
     'claude-md-improver': 'claude md|claude\\.md|improve (?:my |the )?claude md',
@@ -446,7 +452,7 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
     'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
     'minimalist-skill': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
-    'keep-warm': 'keep (?:this )?(?:session )?(?:prompt )?cache warm|keep[- ]warm|keep[- ]alive timer',
+    'keep-warm': KEEP_WARM,
     'split-to-prs': 'split (?:to|into) (?:(?:small|several|reviewable) )*prs?|split (?:this |my |the |our )?(?:work|changes|branch|pr|pull request|chat)s? (?:up )?into (?:(?:small|several|a few|reviewable) )*prs?',
     'productivity-review': 'productivity review|review my (?:todoist )?productivity|how productive (?:have i|was i|am i)|todoist (?:productivity|karma|streaks?)|karma (?:score|trend)|goal streaks?',
 }.items()}
@@ -483,7 +489,12 @@ def route(text, context=None):
             continue
         parts = re.split(r"\b(?:no|not|never|exclude|excluding|don['’]?t|do not|without|skip|avoid|ignore)\b", clause, maxsplit=1)
         if parts[0].strip():
-            phrases.append(normal(parts[0]))
+            # Preserve explicit editor paths before normalization erases punctuation. In a CSS
+            # clause, treat cursor as a property unless CSS is the subject of an editor rule.
+            phrase = normal(re.sub(r'\.cursor[/\\]rules\b', ' cursor project rules ', parts[0]))
+            if 'css' in phrase.split():
+                phrase = re.sub(r'\bcursor rules?\b(?! for (?:our |my |the )?css\b)', 'cursor property', phrase)
+            phrases.append(phrase)
         exclusions.extend(parts[1:])
     negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
