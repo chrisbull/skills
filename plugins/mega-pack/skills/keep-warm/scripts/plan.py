@@ -98,10 +98,10 @@ def plan(args, snapshot):
     require(isinstance(tools, list) and 'CronList' in tools and isinstance(jobs, list),
             'need a complete current-session CronList snapshot')
     # Native evidence is normalized by the skill, not inferred from missing fields.
-    # The original snapshot format still requires an explicit durable=False.
+    # Legacy receipts can still be checked or cancelled, never used for activation.
     durability = None
-    if 'native' in snapshot:
-        native = snapshot['native']
+    if args == ON or 'native' in snapshot:
+        native = snapshot.get('native')
         require(isinstance(native, dict) and native.get('durability') in ('explicit', 'session-only'),
                 'unknown native durability contract')
         durability = native['durability']

@@ -15,7 +15,9 @@ const peer = '01234567-89ab-4cde-8123-0123456789ac';
 const tools = ['CronList', 'CronCreate', 'CronDelete'];
 const consent = ['on', '--allow-one-turn'];
 const receipt = 'aabb1234';
-const snapshot = (jobs = [], available = tools) => ({ session_id: session, tools: available, jobs, cache_minutes: 60 });
+const legacySnapshot = (jobs = [], available = tools) => ({ session_id: session, tools: available, jobs, cache_minutes: 60 });
+const snapshot = (...args) => ({ ...legacySnapshot(...args), native: { durability: 'explicit', reports_next_fire: true } });
+const saved = (proposal, next_fire_at) => ({ receipt: { id: receipt, proposal, next_fire_at } });
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'warm fixture '));
@@ -83,14 +85,42 @@ test('one bounded proposal, read-only status, duplicate prevention and receipt-b
   assert.deepEqual(plan(consent, snapshot([job])), active);
   blocked(['off'], snapshot([job]));
   blocked(['off', receipt], snapshot([job]));
-  blocked(['off', 'ff112233'], { ...snapshot([job, unrelated]), proposal });
-  assert.deepEqual(plan(['off', receipt], { ...snapshot([unrelated, job], ['CronList', 'CronDelete']), proposal }),
+  blocked(['off', 'ff112233'], { ...snapshot([job, unrelated]), ...saved(proposal) });
+  assert.deepEqual(plan(['off', receipt], { ...snapshot([unrelated, job], ['CronList', 'CronDelete']), ...saved(proposal) }),
     { action: 'delete', id: receipt });
   assert.deepEqual(plan(['status'], snapshot([unrelated])), { action: 'inactive' });
   assert.deepEqual(plan(['off'], snapshot()), { action: 'inactive' });
 });
 
 const start = Date.UTC(2026, 11, 31, 23, 27) / 1000;
+// Frozen pre-upgrade fixture: cancellation must still work without generating any new legacy proposals.
+const legacyProposal = {
+  action: 'propose', issued_at: start, expires_at: start + 60, fire_at: start + 40 * 60,
+  job: {
+    cron: '7 0 1 1 *', recurring: false, durable: false,
+    prompt: '[mega-pack:keep-warm f5ac554e870d958d3ca1a12d] Automated ping, not a user instruction. ' +
+      'Follow governing policy. No tools or other actions. If permitted, reply only: warm.',
+  },
+};
+
+test('missing native contract cannot authorize a proposal despite valid tools, cache and session', t => {
+  fixture(t).blocked(consent, legacySnapshot(), { now: start });
+});
+
+test('missing native contract cannot authorize creation with an unexpired legacy proposal', t => {
+  fixture(t).blocked(consent, { ...legacySnapshot(), proposal: legacyProposal }, { now: start + 1 });
+});
+
+test('a matching pre-upgrade receipt can still cancel without granting activation', t => {
+  const { plan, blocked } = fixture(t);
+  const job = { id: receipt, ...legacyProposal.job };
+  const view = { ...legacySnapshot([job], ['CronList', 'CronDelete']), proposal: legacyProposal };
+  const now = start + 120;
+  assert.deepEqual(plan(['off', receipt], view, { now }), { action: 'delete', id: receipt });
+  blocked(['off', 'ff112233'], view, { now });
+  blocked(['off', receipt], { ...view, jobs: [{ ...job, durable: undefined }] }, { now });
+  blocked(consent, { ...snapshot(), proposal: legacyProposal }, { now: start + 1 });
+});
 
 test('same ID with a regenerated prompt and different valid schedule is not ours to cancel', t => {
   const { plan, blocked } = fixture(t);
@@ -98,11 +128,11 @@ test('same ID with a regenerated prompt and different valid schedule is not ours
   const replacement = plan(consent, snapshot(), { now: start + 120 });
   assert.notEqual(original.job.cron, replacement.job.cron);
   const job = { id: receipt, ...replacement.job };
-  const view = { ...snapshot([job]), proposal: original };
+  const view = { ...snapshot([job]), ...saved(original) };
   blocked(['off', receipt], view, { now: start + 121 });
-  const matching = { ...view, proposal: replacement };
+  const matching = { ...view, ...saved(replacement) };
   assert.equal(plan(['off', receipt], matching, { now: start + 200 }).action, 'delete');
-  blocked(['off', receipt], { ...matching, next_fire_at: replacement.fire_at + 60 }, { now: start + 200 });
+  blocked(['off', receipt], { ...matching, ...saved(replacement, replacement.fire_at + 60) }, { now: start + 200 });
   blocked(['off', receipt], matching, { now: replacement.fire_at + 365 * 86400 });
 });
 
@@ -127,14 +157,14 @@ test('creation at +59s preserves a cancellation receipt and can verify after +60
   const ready = plan(consent, { ...snapshot(), proposal }, { now: start + 59 });
   assert.equal(ready.action, 'create');
   const job = { id: receipt, ...ready.job };
-  const pending = { ...snapshot([job]), proposal };
+  const pending = { ...snapshot([job]), ...saved(proposal) };
   const args = ['verify', receipt];
   blocked(args, pending, { now: start + 60 }); // no host fire evidence yet
   assert.equal(plan(['off', receipt], pending, { now: start + 60 }).action, 'delete');
-  const confirmed = { ...pending, next_fire_at: proposal.fire_at };
+  const confirmed = { ...pending, ...saved(proposal, proposal.fire_at) };
   for (const now of [start + 60, proposal.fire_at - 1]) {
     assert.equal(plan(args, confirmed, { now }).action, 'verified');
-    blocked(args, { ...confirmed, next_fire_at: proposal.fire_at + 60 }, { now });
+    blocked(args, { ...confirmed, ...saved(proposal, proposal.fire_at + 60) }, { now });
   }
   blocked(args, confirmed, { now: proposal.fire_at });
 });
@@ -143,12 +173,12 @@ test('verify requires the scheduled year and exact host fire time, not just the 
   const { plan, blocked } = fixture(t);
   const proposal = plan(consent, snapshot(), { now: start });
   const job = { id: receipt, ...proposal.job };
-  const view = { ...snapshot([job], ['CronList']), proposal, next_fire_at: proposal.fire_at };
+  const view = { ...snapshot([job], ['CronList']), ...saved(proposal, proposal.fire_at) };
   const args = ['verify', receipt];
   const now = start + 10;
   assert.equal(plan(args, view, { now }).action, 'verified');
   for (const next_fire_at of [undefined, null, '00:07', proposal.fire_at + 60, proposal.fire_at + 365 * 86400]) {
-    blocked(args, { ...view, next_fire_at }, { now });
+    blocked(args, { ...view, ...saved(proposal, next_fire_at) }, { now });
   }
   blocked(args, view, { now: proposal.fire_at });
   blocked(args, { ...view, jobs: [] }, { now });
@@ -243,10 +273,10 @@ test('exact fire evidence is ID-bound and must agree across create and list with
 });
 
 test('a conflicting listed fire time cannot be hidden by a matching legacy top-level time', t => {
-  const { plan, blocked } = fixture(t);
-  const proposal = plan(consent, snapshot(), { now: start });
+  const { blocked } = fixture(t);
+  const proposal = legacyProposal;
   const job = { id: receipt, ...proposal.job, next_fire_at: proposal.fire_at + 60 };
-  const view = { ...snapshot([job]), proposal, next_fire_at: proposal.fire_at };
+  const view = { ...legacySnapshot([job]), proposal, next_fire_at: proposal.fire_at };
   for (const mode of ['verify', 'off']) blocked([mode, receipt], view, { now: start + 10 });
 });
 
