@@ -44,15 +44,21 @@ Label each capture by stage (`core`, `build`, `pass-1`, `pass-2`, `pass-3`, `mus
 
 Use a reviewed, self-contained local HTML fixture with synthetic data. Inspect the HTML, scripts, dependencies and inputs before setting trust for this command only. Offline Chromium is not a sandbox. Do not use live apps, browser profiles, sign-ins, URLs or consequential actions. Set `$PLAYWRIGHT` to a trusted absolute Playwright or playwright-core package directory. First try `--matrix pilot` (one 390x844@3 viewport) without `--resize-test`; use `all-rotate` at must-not-break and final review.
 
+In an old plan a click on `text=Upgrade` located the button by visible text. In this kit verify the text **and** its unique ID first: `--steps` takes a JSON file of pairs, not a text selector or inline JavaScript. Do not substitute a different control just to get a screenshot.
+
 For an enabled `<button type="button" id="upgrade">Upgrade</button>` that opens `id="shop"`, put this JSON array in `steps.json`. Substitute the verified unique IDs for your page. The shop starts hidden and stays mounted after Escape:
 
 ```json
 [["hidden","shop"],["click","upgrade"],["wait",400],["visible","shop"],["shot","open"],["press","Escape"],["hidden","shop"]]
 ```
 
-This clicks Upgrade, waits 400 ms, verifies and captures the open sheet, presses Escape and verifies the closed state before the final shot. For a sheet removed on close use a live `collapsed` assertion on the trigger instead. Use 1–16 pairs. Targets must attach within 10 s per step per viewport, within a 60 s replay budget per viewport; visibility and ARIA assertions then check immediately. A missing ID fails even `hidden`. `click` requires an enabled button with explicit type button. Use `visible`, `hidden`, `expanded` or `collapsed` before each named `shot` and at the end. Only Escape, bounded waits (1–2500 ms, 5 s total) and up to four unique lowercase shot labels; no arbitrary expressions, typing or selectors. Rotation rechecks only final assertions without replaying clicks. For Tab, screen readers and animation timing run separate manual checks. Verify a modal contains focus, returns it on close and has no overlapping controls. Avoid an endless moving transform on a clickable target.
+This clicks Upgrade, waits 400 ms, verifies and captures the open sheet, presses Escape and verifies the closed state before the final shot. For a sheet removed on close replace both `hidden` assertions with `collapsed` on the trigger if it exposes `aria-expanded`; otherwise use the approved live driver. Use 1–16 pairs. Targets must attach within 10 s per step per viewport, within a 60 s replay budget per viewport; visibility and ARIA assertions then check immediately. A missing ID fails even `hidden`. `click` requires an enabled button with explicit type button. Use `visible`, `hidden`, `expanded` or `collapsed` before each named `shot` and at the end. Only Escape, bounded waits (1–2500 ms, 5 s total) and up to four unique lowercase shot labels; no arbitrary expressions, typing or selectors. Rotation rechecks only final assertions without replaying clicks. For Tab, screen readers and animation timing run separate manual checks. Verify a modal contains focus, returns it on close and has no overlapping controls. Avoid an endless moving transform on a clickable target.
+
+Pilot from one reviewed private folder, inspect the open and closed screenshots, then repeat with **the same** page and steps in a fresh folder. The rotation check rechecks the final (closed) state. To test rotation while open, make another plan ending with the open-state assertion, before Escape, and run that separately.
 
 ```sh
+MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix pilot --label shop-pilot --steps steps.json --playwright "$PLAYWRIGHT"
+# In the fresh full-matrix folder, only after that pilot succeeds:
 MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix all-rotate --resize-test --label must-not-break --steps steps.json --playwright "$PLAYWRIGHT"
 ```
 

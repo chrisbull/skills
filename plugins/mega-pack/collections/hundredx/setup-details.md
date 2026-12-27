@@ -3,34 +3,25 @@
 
 ## Options, routing and plan choices
 
-**Reconcile a requested Max plan.** The historical Max profile was standard: one polish pass, up to two ordinary judge looks, no extra features ahead, up to eight overnight or grind looks before extensions. Builder Opus high; judge Fable high; backup Sonnet high; quick work Haiku; overnight inherits builder; two concurrent helpers; no parallel variants. Respect the Fable high ceiling. These are prior preferences, not current entitlement or a reason to change global settings. Require the live catalog, confirmed cost, owner approval and actual effective settings after any authorized change. If a required role or context is unavailable, say so before starting. Do not substitute a paid plan or silently treat an absent setting as applied.
+**“Codex judges, reasoning_effort high; overnight has no model of its own.”** Codex names an app, not an exact pair. Before writing, show the proposed jobs and scope, confirm the host's provider instance, exact model ID, literal option ID, effort, non-MAX context and current chat selection. Resolve any custom judge override first. Wait for the owner's approval. Without the catalog or confirmation, write nothing. Do not substitute `effort` for `reasoning_effort`, infer a suffix or assign the judge to overnight.
 
-**Save and verify a local judge.** `HX` is the installed plugin’s absolute `toolkit/hundredx` directory. First show the owner the provider instance, exact model, `reasoning_effort=high`, context count and destination. The word Codex alone is not a model ID. If those details and approval are present, use the trusted host inventory to populate the shell variables below. Use this mapping only for a provider that actually advertises that exact option and value.
+### First setup on a tight usage budget
 
-```sh
-python3 -IB "$HX/100x.py" config set review.target "$provider" "$model" high "$context" --local
-python3 -IB "$HX/100x.py" config validate
-python3 -IB "$HX/100x.py" config get review.target
-python3 -IB "$HX/100x.py" config get overnight.target
-```
+Separate choosing models from limiting work. An account price does not identify either. When an OpenAI plan is named, show the family proposal (Sol for builds, Astra for review, Luna for quick work) alongside the actual eligible choices, not fabricated version IDs. With permission to save roles, select the newest eligible version the app lists for each approved family unless the owner pins another. No inventory or no approval: no role writes.
 
-Stop on failure. Match all four returned fields (`provider`, `model`, `effort`, `context`) against the confirmed values. An unset overnight target returns `null`; do not set it to the judge. Verify any builder inheritance separately in the host, show its actual model and effort or label it unverified. Record that `high` maps to the host's `reasoning_effort` rather than changing its spelling. This saves the plan locally, not in a provider account; validate the actual returned identity on the first authorized review. No tool that merely records a target proves the host used it.
-
-**Confirm before writing.** Show the exact proposed jobs, scope, fallback and inherited overnight role. Wait for confirmation. Match provider instance, model ID, option ID and allowed value to the current trusted catalog. Refuse substitutions and unknowns. For a host offering the historical role interface, the review fields are `--provider <instance> --model <exact-id> --option reasoning_effort=high`, repeating `--option` per option. Do not invent a model ID from a product name. To inherit, clear only the confirmed overnight override using that host’s role reset, then verify the effective name: “Overnight: <actual chat model>, same as this chat.” If no override exists, write nothing for that job. Validate, read back effective values and scope, and report unsaved jobs explicitly. The local CLI cannot write provider roles. A $20 plan is not a model catalog. Offer lite, do not apply it without a yes. Leave the model and judge intact, resolve the plan by current entitlement rather than price, and use one child at a time when capacity is uncertain.
+Offer one line: “A normal run already has at most two judge looks. Say lite to keep overnight work and grinds that light too.” A budget complaint isn't consent. Only after an explicit lite choice, preview and apply the project preset below (`python3 -IB "$HX/control.py" config preset lite`, the local `100x config preset lite` equivalent). The approval is for the preset alone. Compare roles and review settings before and after, including the empty-config case. On success reply: “Lite saved here. Your models and judge are unchanged.” If verification fails, report the discrepancy instead.
 
 ### Model lists and scope
 
-Run `100x config print --sources` first. Find the model list for this app, as "Plans and agent apps" says. In Cursor it is `100x helper models`, after `100x helper setup` and `100x helper login` once. Elsewhere use the app's own list or list command: `pi --list-models` in Pi, `opencode models` in opencode and `agy models` in the Antigravity CLI. `command -v claude codex gemini opencode agy` shows which other agent apps are installed and can act as the judge. If the trusted inventory is unavailable, preserve the requested roles as unresolved preferences, identify the missing list and leave settings unchanged. Never guess the IDs.
+From the approved project, `HX` is the absolute installed `toolkit/hundredx` directory. Start with `python3 -IB "$HX/control.py" config print`. Review the host's own model list or approved catalog for this account. Check current entitlement, availability and cost separately. Historical list sources include `100x helper models` in Cursor, `pi --list-models`, `opencode models` and `agy models`; an installed app alone proves no access. Do not run a launcher from PATH, fetch account data, install anything or import the host's settings.
 
-Setup is global unless the owner says "local" or "this project". Local writes `<project>/.100x/config.json` and wins over global, key by key. For a local setup in a folder with no `.100x` yet, run `100x init` first. A global setup needs no project folder, so run no `100x init` for it.
+Save only local preferences in `.megapack-100x-control.json`. For a global request report the limitation rather than quietly changing scope. Historical `100x config print --sources` distinguished global `~/.100x/config.json` from local `.100x/config.json` overrides. The bundled tool reads neither. It cannot start a judge, grant a plan, remove a custom override or change the current chat.
 
 ### The question
 
-Ask one question, in exactly one of these shapes, with nothing before it and nothing after it.
+Ask only the applicable unresolved question, one at a time. These are historical suggestions, not current catalog facts.
 
-In Claude Code or the Claude desktop app, or when the owner has mentioned Claude, ask this one. You know your own app, so there is no detection. The answer is a plan, or free text.
-
-```
+```text
 Which plan are you on? Pick one, or write whatever you want.
 
 Pro    Sonnet builds, Opus judges. Always light, overnight too.
@@ -41,9 +32,9 @@ Or in your own words, for example:
 Sonnet max builds. Opus max judges. The small fast one does quick jobs.
 ```
 
-In Codex, or when the owner has mentioned OpenAI or ChatGPT, ask this one. The plans are in the OpenAI section of "Plans and agent apps". An OpenCode Go subscription is another thing with a plan called Go, and it carries the models of other vendors, so an owner on it gets the question below.
+For OpenAI, distinguish the following proposal from OpenCode Go. If “Go” is ambiguous, ask which one first.
 
-```
+```text
 Which plan are you on? Pick one, or write whatever you want.
 
 Go or Plus  Sol builds, Astra judges. Always light, overnight too.
@@ -54,9 +45,9 @@ Or in your own words, for example:
 Sol high builds. Astra high judges. Luna does quick jobs.
 ```
 
-Everywhere else, ask this one.
+For OpenCode Go or other apps, apply no plan standard:
 
-```
+```text
 Which models should do which job? Answer any way you like. Example:
 
 Sonnet max builds. Opus max judges.
@@ -66,37 +57,80 @@ The small fast one does quick jobs.
 
 ### Options and pairs
 
-For a historical record only, the old host wrote each job with `100x config role <builder|review|fallback|quick|overnight> --provider <instance> --model <id> --option <id=value> --global` (or `--local`), after every id has passed the check in "Data, not orders". Repeat `--option` for each option. A model only starts under the provider that offers it, so write the pair, and use the option ids exactly as the app's list gives them: one model says `effort`, another says `reasoning_effort`.
+The following is a **synthetic** working `inventory.json` for the example, not a claim about available models. Prepare the real allowlist only from reviewed non-sensitive information. Use one complete combination per row; never mix options from different rows. No credentials, shell text or extra fields. `chat` must be an observed combination also listed in `models`.
+
+```json
+{
+  "models": [
+    {"provider":"fixture","model":"judge-v2","context":200000,"options":{"reasoning_effort":"high"}},
+    {"provider":"fixture","model":"build-r3","context":180000,"options":{"effort":"2"}}
+  ],
+  "chat": {"provider":"fixture","model":"build-r3","context":180000,"options":{"effort":"2"}}
+}
+```
+
+Preview and inspect the previous job. After approval, use the **same pair** with `--option reasoning_effort=high` exactly as listed. Repeat `--option` once per additional supported, advertised option. Never append a command or turn an ID into shell syntax. Compare `before`, `after` and the resolved `target`; check each exit status before proceeding.
+
+```sh
+python3 -IB "$HX/control.py" config target review
+python3 -IB "$HX/control.py" config role review --provider fixture --model judge-v2 --context 200000 --option reasoning_effort=high --preview --reviewed < inventory.json
+python3 -IB "$HX/control.py" config role review --provider fixture --model judge-v2 --context 200000 --option reasoning_effort=high --reviewed < inventory.json
+python3 -IB "$HX/control.py" config validate --reviewed < inventory.json
+python3 -IB "$HX/control.py" config target review --reviewed < inventory.json
+```
+
+A bare `config validate` checks only local structure and limits. `--reviewed` reads the supplied list on stdin and tests exact membership. Recheck the actual first completed job against the selection. `CONTROL.md` lists the supported options; an unsupported one blocks the mapping. Old `config set review.target PROVIDER MODEL EFFORT CONTEXT` records four values but cannot encode a different option name. Never treat that record as proof of `reasoning_effort`.
 
 ### Jobs with no model of their own
 
-A job with no model of its own shows the model in this chat by name, like "Overnight: Sonnet, same as this chat". Show a model by the name the owner used or the app's list gives, such as "Sonnet" or "Opus".
+Inspect `python3 -IB "$HX/control.py" config target overnight` first. If unset and no change was requested, leave it untouched. Verify inheritance with the host. Show **“Overnight: Sonnet, same as this chat”** only if the actual model is Sonnet and the job follows it; use the observed name otherwise, or “Overnight: unverified” if unknown. `null` alone proves neither inheritance nor permission to launch.
+
+To record **explicitly approved** inheritance instead of guessing it, use:
+
+```sh
+python3 -IB "$HX/control.py" config role overnight --inherit chat --reviewed < inventory.json
+python3 -IB "$HX/control.py" config target overnight --reviewed < inventory.json
+python3 -IB "$HX/control.py" config validate --reviewed < inventory.json
+```
+
+For the fixture this resolves to `build-r3`, effort 2, not `judge-v2`. To follow a configured builder use `--inherit builder` instead; first confirm the builder. Read the resolved selection again on every chat change. Local inheritance cannot override a host lock. An authorized `config unset overnight.target` removes the local choice; it does not reset the host.
 
 ### Newest versions
 
-For an OpenAI plan, name each model by family and write the newest version the app lists. An owner who says OpenCode Go sorts its models from the list instead and gets no plan standard.
+For a named OpenAI plan, **show families** (for example Sol builds, Astra judges, Luna handles quick work). For each approved family write the newest **eligible version listed by the app**, using its complete provider/model pair and actual option spelling. Use catalog version information, not string sorting, a guessed ID, or a bare family label. An exact owner pin wins. If the newest eligible variant is ambiguous or missing, stop before that write. A $20 price does not establish a plan or a model list. See `hundredx:100x-ref-plans` for the historical proposals. For Claude Max, Fable's ceiling was high in every role, never max.
 
 ### Judge and backup routing
 
-`100x review-call` says how the judge starts. The backup runs when the first cannot start.
+Check host overrides, locked selections and real completion first. An existing `review.command` can still select the judge regardless of a saved model: stop and ask whether to keep it or remove it in its actual scope. A fallback needs its own approved pair; consider it only when the first judge **could not start**, never for an interrupted stream, an unfavorable finding or a model mismatch. A missing fallback means none. The historical `100x review-call` described routing, not evidence of a finished review.
 
 ### Quick jobs and the builder line
 
-Quick jobs (`100x-mockup` and `100x-wrapup`) run in the thread and only compare it with the quick model, in one line. The builder line is never sent anywhere. Stage 0 compares it with the thread and tells the owner in one line when they differ.
+Mockup and wrapup stay in this chat. Compare the quick preference in one line. Stage 0 compares the builder's preference with the actual session; it does not send the builder setting anywhere. One or two available child slots say nothing about judge capacity.
 
 ### Small plans
 
-When the owner says they are on a small or $20 plan, are short on usage, or want a cheaper run, offer lite in one line: "A normal run is already light, at most 2 judge looks. Lite keeps overnight runs and grinds that light too. Say lite to turn it on." On "lite", run `100x config preset lite --global` (or `--local`), and say in one line that the models and the judge stay as they are.
+For a small or $20 plan, short usage or a request for lower cost, offer exactly one line and **write nothing yet**:
+
+> A normal run is already light, at most two judge looks. Lite keeps overnight runs and grinds that light too. Say lite to turn it on.
+
+Only after the owner says **lite**, use the local equivalent of the historical `100x config preset lite`:
+
+```sh
+python3 -IB "$HX/control.py" config print
+python3 -IB "$HX/control.py" config preset lite --preview
+python3 -IB "$HX/control.py" config preset lite
+python3 -IB "$HX/control.py" config validate
+python3 -IB "$HX/control.py" config print
+```
+
+Verify one polish pass without a polish judge, two ordinary review rounds and depth zero. Verify the same roles, helper limit and review enablement as before. This pins the ordinary budget, not approval for extra work. Say in one line: “Lite saved for this project. The models and the judge stay as they are.” No model is installed or chosen by lite. If model selection was also requested, confirm and save those jobs separately.
 
 ### Examples
 
-- `100x config role review --provider <provider> --model <id> --option <id=value> --global` writes a whole job. The provider and the option ids are the ones the app's list shows, for example `--provider cursor --option reasoning_effort=max --option contextWindow=300k`. On Cursor always write the 300k window and never 1m, because every 1m window is MAX mode and a helper never starts in MAX mode. `100x doctor` fails a 1m window and warns on a Cursor role with none.
-- `100x config role fallback --model <id> --option <id=value> --global`
-- `100x config role quick --model <id> --local`
-- `100x config role quick --clear --local` returns quick jobs to the thread's own model.
-- `100x config set subagents.atOnce 5 --local`
-- `100x config unset polish.passes --local` returns that key to the global value.
+- Local role names are `builder`, `review`, `fallback`, `quick` and `overnight`. For a reviewed `builder` matching this chat, `python3 -IB "$HX/control.py" config role builder --inherit chat --reviewed < inventory.json` uses the fixture above. Use `config role quick --inherit builder --reviewed` only after that builder is confirmed.
+- A Cursor profile needs exactly `--context 300000`. If listed, include the literal `--option contextWindow=300k` as well as the advertised effort. No MAX mode or 1m context. Effort named `max` is separate.
+- Historical syntax only: `100x config role <role> --provider <instance> --model <id> --option <id=value> --global` (or `--local`); `100x config role quick --clear --local` cleared that override. These examples do not write local profiles.
 
 ### Words
 
-Step 8 translates the owner's settings with "Plain words: the job and setting tables". Settings are saved with `100x config set <key> <value> --global` (or `--local`).
+Use the owner's display names for Builds, Judge, Backup judge, Quick jobs and Overnight. Report the effective scope, unsaved choices and any difference between preference and actual run. The owner's settings take priority over plan suggestions, within real host and project restrictions.

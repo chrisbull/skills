@@ -5,11 +5,13 @@
 
 **Start with intake, not dispatch.** A number phrase changes the intake list; apply it at step 6 after determining which mode is active. A maximum is a ceiling, not an instruction to fill every slot. Without a brief or resumable job ask only “What would you like me to build?” This holds for grind and overnight too. With multiple briefs check independence, available slots, authorization and stop conditions before reserving work.
 
-**Start with the brief.** Treat each supplied goal as one unit of work. Before any child starts, check the approved host capacity and use `control.py helpers HOST_CEILING` for the effective local limit. A needs-work result returns to the responsible stage for repair and recheck when time and authority allow.
+**Three briefs, “max 5 subagents”.** The overnight parent first establishes one night end and reconciles the one parent watchdog (or records why it is off). Before launching children, the parent passes **each brief once** through stage 0 intake: rules, intent, size/mode, workspace, new or existing run, then step 6 for number phrases, the scoped prompt, modifiers, start row and pre-flight. Do not rerun intake on a retry. Reuse the same end and reminder; a child must not reset either. Count three briefs, not five projects.
+
+At step 6 the intake operator applies the ceiling in the authorized run directory (`HX` = absolute `toolkit/hundredx`): `python3 -IB "$HX/100x.py" config set subagents.atOnce 5 --local`, then `python3 -IB "$HX/control.py" helpers "$host_ceiling"` for a known positive maximum. Only if a local preference change is authorized; otherwise enforce the lower cap without changing settings. The queue has its own parallel limit. Reserve capacity for the chat, judges and live jobs. With three briefs and two queue slots, start at most two; the third waits. No authority or no room means no launch. A needs-work result returns to the responsible stage for repair and recheck when time and authority allow.
 
 ### Asks
 
-- With no brief and no run to continue, reply with one line asking for the brief. `grind.md` step 1 and `overnight.md` step 1 hold the same rule.
+- With no brief and no run to continue, reply only “What would you like me to build?” and create nothing. `grind.md` step 1 and `overnight.md` step 1 hold the same rule.
 - Do not ask about something the owner already said.
 - `100x-overnight` sends each brief through intake once. Reuse the actual night deadline and any explicitly authorized parent reminder. Do not reset the clock or create a reminder per child. Step 6 applies the owner’s number phrases within host limits; a concurrency limit is not a request for extra versions.
 

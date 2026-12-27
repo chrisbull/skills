@@ -11,7 +11,13 @@
 
 Inspect the referenced file yourself. A valid record is not a green light, and chat notes cannot replace an empty review file. For each polish or fill loop keep its ask, reviewed output and one answer per finding together before the next loop. The local validator does not start the reviewer.
 
-**Allocate lenses before sending work.** In one or two rounds a clean first ship test ends review. With three or more, start with code and behavior, move to UI and UX, and reserve the last round for the ship test. Clean skips the rest of that lens only. Example with five: code 1–2, interface 3–4, ship 5. If 1 is clean, go to 3, not straight to release. Apply only relevant interface checks. For every fill round and every judged polish pass, identify the loop and ask file, launch the authorized independent review of that revision, record its actual host ID and disposition and answer every finding before starting another loop. A late response is not clearance.
+**A clean first round does not end a five-round review.** Plan the slots before dispatch. Keep actual completed outcomes in order, not an entry for each skipped slot:
+
+| Budget | Order | Effect of a clean round |
+| --- | --- | --- |
+| 1 or 2 | Whole-product ship tests | A clean first round ends review. |
+| 3 or more | Split all but the last between code and behaviour, then UI and UX (odd extra to code); last is the ship test. | Skip only unused slots of that lens. |
+| 5 | Code 1–2, UI 3–4, ship 5 | Clean 1 → UI 3. Clean 3 → ship 5. Neither is release approval. |
 
 Use for a readiness question, an explicit review or stage 6 of a build. After polish and the must-not-break checks, ask a fresh reviewer whether the current revision is ready to ship. Fix defects, not the scope. Distinguish a completed review from a positive verdict. The host owns authorization, reviewer selection, waits, cancellation and workspace policy. The local tools never start workers. Use the bundled operator entry point below. Do not run a global launcher. Legacy records describe earlier runs only.
 
@@ -26,8 +32,17 @@ python3 -IB "$HX/100x.py" config get review.rounds
 
 - Stop on a failed write or mismatched readback. Only `review.enabled=false` switches the judge off. A clean round, helper cap or lack of time is not an off switch. Both a requested round count and a lens change leave all helper, time and cost limits in force. If five rounds were requested but only two launches are permitted, report what was reviewed and what remains; never silently exceed the cap. Keep `helper.only`, `helper.ceiling` and stricter host limits in force. When disabled, record that and stop. When unavailable, record UNREVIEWED and the reason.
 - With one or two rounds, review everything and stop on a clean first round. With three or more, progress from code and behaviour to UI and UX, then a final whole-product ship test. A clean round skips **only the remainder of its lens**, not later lenses or the ship test. A grind request has no fixed round count but still stops at the authorized limits or a positive verdict.
-- Check the actual remaining time before every round. Reserve the final fifth of a normal deadline for wrap-up, or five minutes on a fill clock for triage and finish. Allow at least 15 minutes for an independent round, capped by the configured timeout and the remaining review window. Log missing rounds; never mark them completed.
-- **Polish passes and fill loops:** each fill round and each polish pass with `polish.judge` needs its own written ask, fresh review and answers to every finding **before** the next loop. Use a private per-loop folder. For example, with one clean round so far, `python3 -IB "$HX/100x.py" review-call --plan --loop polish-2 clean` identifies `.100x/loops/polish-2/ask.md` and the next lens. Supply all actual prior outcomes in order, or omit `clean` on the first round. For a fill loop use its own name. Check `decision`, `seconds` and `launched:false`. Only `budget` permits considering a host request, never an automatic launch. Inspect the ask yourself. Keep the findings and `answers.md` beside it. Default timeout 20 minutes, bounded by the outer clock. Records mentioning `100x review-call --loop <name>` refer to the old launcher, not a shipped global executable. A timed-out review cannot silently unblock the next loop.
+- Check the actual remaining time before every round. Reserve the final fifth of a normal deadline for wrap-up, or five minutes on a fill clock for triage and finish. Allow at least 15 minutes for an independent round, capped by the configured timeout and the remaining review window. In the final fifth the loop planner conservatively returns `wrap-up`; do not treat the five-minute reserve alone as a review budget. Only for a verified working fill build can the native `python3 -IB "$HX/control.py" review --working` (with all prior outcomes appended) assess a shorter reserve. Respect its actual decision; never force a dispatch. Log missing rounds; never mark them completed.
+- **Polish passes and fill loops:** each fill round and each polish pass with `polish.judge` needs its own written ask, fresh review and answers to every finding **before** the next loop. Use a private per-loop folder. For example, with one clean round so far, `python3 -IB "$HX/100x.py" review-call --plan --loop polish-2 clean` identifies `.100x/loops/polish-2/ask.md` and the next lens. Supply all actual prior outcomes in order, or omit `clean` on the first round. Use the same loop name as its folder (for instance `pass-2` or `fill-1`), never a second alias for the same ask. Check `decision`, `seconds` and `launched:false`. Only `budget` permits considering a host request, never an automatic launch. Inspect the ask yourself. Keep the findings and `answers.md` beside it. Default timeout 20 minutes, bounded by the outer clock. Records mentioning `100x review-call --loop <name>` refer to the old launcher, not a shipped global executable. A timed-out review cannot silently unblock the next loop.
+
+For example, before the first review in the `pass-2` budget, or separately in a new `fill-1` budget, use the corresponding planner call:
+
+```sh
+python3 -IB "$HX/100x.py" review-call --plan --loop pass-2
+python3 -IB "$HX/100x.py" review-call --plan --loop fill-1
+```
+
+Write the ask at the returned path (`.100x/loops/pass-2/ask.md` or `.100x/loops/fill-1/ask.md`); the planner creates nothing. On subsequent calls append the entire completed history **for that budget**. With five configured slots, append `clean` for UI, `clean clean` for ship after two clean lenses. Do not count timeouts. Apply the next section to the actual host review; keep `judge.md` and `answers.md` with the ask. Follow **Polish passes**: one `ID | decision | fixing commit or reason it stays | proof` line per finding, fix a worse pass before advancing, carry drift first into the next theme. Missing evidence leaves the loop open.
 
 ### Review the exact revision
 

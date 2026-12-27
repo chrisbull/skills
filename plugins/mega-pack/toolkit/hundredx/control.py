@@ -17,13 +17,24 @@ LIMIT = 128 * 1024
 STAGES = ('core', 'build', 'depth', 'polish', 'must-not-break', 'review', 'ship')
 MAX_BOUNDARIES = 1024
 STOP_REASONS = ('owner-stop', 'blocked', 'safety')
-DEFAULTS = {'variants.count': 1, 'review.enabled': True, 'review.grind': False, 'review.rounds': 2, 'review.timeoutMinutes': 20,
-            'review.target': None, 'overnight.target': None, 'subagents.atOnce': 1,
+ROLES = ('builder', 'review', 'fallback', 'quick', 'overnight')
+PRESETS = {
+    'lite': {'polish.passes': 1, 'polish.judge': False, 'review.rounds': 2, 'depth.max': 0},
+    'medium': {'polish.passes': 2, 'polish.judge': True, 'review.rounds': 3, 'depth.max': 3},
+    'full': {'polish.passes': 3, 'polish.judge': True, 'review.rounds': 5, 'depth.max': 5},
+}
+DEFAULTS = {**PRESETS['lite'], **{role + '.target': None for role in ROLES}, 'variants.count': 1,
+            'review.enabled': True, 'review.grind': False, 'review.timeoutMinutes': 20, 'subagents.atOnce': 1,
             'context.handoffAt': None, 'context.handoffAfter': None}
 MAXIMUM = {'variants.count': 32, 'review.rounds': 32, 'review.timeoutMinutes': 1440, 'subagents.atOnce': 32,
-           'context.handoffAt': 10**9, 'context.handoffAfter': MAX_BOUNDARIES}
-USAGE = '''control.py config print | validate | get KEY | unset KEY | set KEY VALUE
+           'polish.passes': 10, 'depth.max': 12, 'context.handoffAt': 10**9, 'context.handoffAfter': MAX_BOUNDARIES}
+USAGE = '''control.py config print | validate [--reviewed] | get KEY | unset KEY | set KEY VALUE
            config set review.target|overnight.target PROVIDER MODEL EFFORT CONTEXT
+           config preset full [--keep-mine] | lite | medium | standard [--preview]
+           config role ROLE --provider ID --model ID --context N [--option ID=VALUE ...] [--preview] --reviewed
+           config role ROLE --inherit builder|chat [--preview] --reviewed
+           config target ROLE [--reviewed] | config match ROLE --reviewed
+           --reviewed reads an exact, operator-reviewed JSON inventory on stdin; see CONTROL.md.
            helpers HOST_CEILING
            clock [set normal|fill ISO_DEADLINE | stop owner-stop|blocked|safety]
            watchdog prompt [--night] --approved | record ID [--night] --approved | status
@@ -48,24 +59,118 @@ def number(value, low=0, high=10**9):
     return int(value)
 
 
+def effort(value):
+    if value in ('minimal', 'low', 'medium', 'high', 'xhigh', 'max'):
+        return value
+    return number(value, 1, 10)
+
+
+def check_profile(row):
+    """One complete, literal combination. No product aliases or option translation."""
+    require(isinstance(row, dict) and row.keys() == {'provider', 'model', 'context', 'options'},
+            'expected provider, model, context and options')
+    for name in (row['provider'], row['model']):
+        require(isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:/@+-]{0,127}', name)
+                and '..' not in name and '//' not in name, 'invalid target ID')
+    context, options = row['context'], row['options']
+    require(type(context) is int and 1 <= context <= 999999, 'invalid context')
+    require(row['provider'].lower() != 'cursor' or context == 300000, 'Cursor requires 300000 context')
+    levels = {'effort', 'reasoning_effort', 'reasoningEffort', 'thinking'}
+    require(isinstance(options, dict) and options.keys() <= levels | {'contextWindow', 'verbosity'}
+            and len(levels.intersection(options)) <= 1, 'unsupported or conflicting profile options')
+    for name, value in options.items():
+        if name == 'contextWindow':
+            require(value == str(context) or (context % 1000 == 0 and value == f'{context // 1000}k'),
+                    'window does not match context')
+        elif name == 'verbosity':
+            require(value in ('low', 'medium', 'high'), 'invalid verbosity')
+        elif not (name == 'thinking' and value == 'off'):
+            effort(value)
+    return row
+
+
 def setting(key, values):
-    require(key in DEFAULTS and isinstance(values, list), 'unknown or invalid local setting')
+    require(key in DEFAULTS, 'unknown local setting')
+    if key.endswith('.target') and isinstance(values, dict):
+        if values.keys() == {'inherit'}:
+            require((values['inherit'] == 'chat' and key in ('builder.target', 'quick.target', 'overnight.target'))
+                    or (values['inherit'] == 'builder' and key in ('quick.target', 'overnight.target')),
+                    'invalid role inheritance')
+            return values
+        return check_profile(values)
+    require(isinstance(values, list), 'invalid local setting')
     if key.endswith('.target'):
-        require(len(values) == 4, 'expected provider, model, effort and context')
-        provider, model, effort, context = values
-        for name in (provider, model):
-            require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:/@+-]{0,127}', name)
-                    and '..' not in name and '//' not in name, 'invalid target ID')
-        if effort not in ('minimal', 'low', 'medium', 'high', 'xhigh', 'max'):
-            effort = number(effort, 1, 10)
-        context = number(context, 1, 999999)
-        require(provider.lower() != 'cursor' or context == 300000, 'Cursor requires 300000 context')
-        return dict(provider=provider, model=model, effort=effort, context=context)
+        require(key in ('review.target', 'overnight.target') and len(values) == 4,
+                'expected provider, model, effort and context; use config role for profiles')
+        provider, model, level, tokens = values
+        context = number(tokens, 1, 999999)
+        check_profile(dict(provider=provider, model=model, context=context, options={'effort': level}))
+        return dict(provider=provider, model=model, effort=effort(level), context=context)
     require(len(values) == 1, 'expected one value')
-    if key in ('review.enabled', 'review.grind'):
+    if type(DEFAULTS[key]) is bool:
         require(values[0] in ('true', 'false'), 'expected true or false')
         return values[0] == 'true'
-    return number(values[0], 1, MAXIMUM[key])
+    return number(values[0], 0 if key in ('depth.max', 'polish.passes') else 1, MAXIMUM[key])
+
+
+def read_inventory(match):
+    require(not sys.stdin.isatty(), 'supply a reviewed JSON inventory on stdin')
+    raw = sys.stdin.buffer.read(LIMIT + 1)
+    require(len(raw) <= LIMIT, 'inventory too large')
+    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    required = {'models', 'observed'} if match else {'models'}
+    require(isinstance(data, dict) and data.keys() - {'chat'} == required, 'unexpected inventory fields')
+    rows = data['models']
+    require(isinstance(rows, list) and 1 <= len(rows) <= 256, 'expected 1–256 profiles')
+    seen = set()
+    for row in rows:
+        seen.add(json.dumps(check_profile(row), sort_keys=True))
+    require(len(rows) == len(seen), 'duplicate inventory profile')
+    if 'chat' in data:
+        require(check_profile(data['chat']) in rows, 'chat is not in the reviewed inventory')
+    if match:
+        observed = data['observed']
+        require(isinstance(observed, dict), 'expected a reported profile')
+        if str(observed.get('provider')).lower() == 'cursor':
+            require(observed.pop('max_mode', None) is False, 'require an explicit non-MAX Cursor result')
+        check_profile(observed)
+    return data
+
+
+def target(config, role, inventory):
+    require(role in ROLES, 'unknown role')
+    row = config[role + '.target']
+    if inventory is None:
+        return row
+    if row and row.get('inherit') == 'builder':
+        row = config['builder.target']
+    if row and row.get('inherit') == 'chat':
+        row = inventory.get('chat')
+    require(row is not None, f'no confirmed target for {role}')
+    if 'effort' in row:  # The old four-argument format never recorded an alternative option ID.
+        row = dict(row)
+        row['options'] = {'effort': str(row.pop('effort'))}
+    require(row in inventory['models'], f'{role} does not match a reviewed profile')
+    return row
+
+
+def role_input(args):
+    if len(args) == 2 and args[0] == '--inherit':
+        return dict(inherit=args[1])
+    require(len(args) % 2 == 0, 'expected flag/value pairs')
+    fields, options = {}, {}
+    for flag, value in zip(args[::2], args[1::2]):
+        if flag == '--option':
+            key, sep, option = value.partition('=')
+            require(sep and key not in options, 'expected distinct option IDs with values')
+            options[key] = option
+        else:
+            require(flag in ('--provider', '--model', '--context') and flag not in fields,
+                    'unexpected or duplicate profile field')
+            fields[flag] = value
+    require(len(fields) == 3, 'expected provider, model and context')
+    return dict(provider=fields['--provider'], model=fields['--model'],
+                context=number(fields['--context'], 1, 999999), options=options)
 
 
 def deadline(clock):
@@ -275,7 +380,7 @@ def watchdog(state, args):
 
 
 def unique(pairs):
-    require(len(dict(pairs)) == len(pairs), 'duplicate state key')
+    require(len(dict(pairs)) == len(pairs), 'duplicate JSON key')
     return dict(pairs)
 
 
@@ -283,6 +388,7 @@ def check_finish():
     """Read under the journal closer's directory lock. Do not modify the control record."""
     try:
         state = load(required=True)
+        effective(state['settings'])
         clock = clock_status(state)
     except (Invalid, ValueError, TypeError, OSError, OverflowError, RecursionError):
         raise ValueError('cannot verify control state; reconcile before closing') from None
@@ -337,35 +443,86 @@ def load(*, required=False):
     return state
 
 
-def dispatch(state, args):
-    settings = state['settings']
+def effective(settings):
     config = DEFAULTS | {key: setting(key, values) for key, values in settings.items()}
-    if args[:2] == ['config', 'set'] and len(args) >= 3:
-        checked = config | {args[2]: setting(args[2], args[3:])}
-    elif args[:2] == ['config', 'unset'] and len(args) == 3:
-        require(args[2] in DEFAULTS, 'unknown local setting')
-        checked = config | {args[2]: DEFAULTS[args[2]]}
-    else:
-        checked = config
-    # Incompatible saved budgets must never prevent inspection or a clock stop.
-    if (args[:1] in (['review'], ['ship-budget']) or
-            args[:2] in (['config', 'set'], ['config', 'unset'], ['config', 'validate'])):
-        require(not checked['review.grind'] or checked['review.rounds'] <= 15,
-                'grind requires an ordinary review budget of at most 15 rounds, including ship')
+    if config['builder.target'] is None:
+        require(all(config[k] != {'inherit': 'builder'} for k in ('quick.target', 'overnight.target')),
+                'set a builder before inheriting it; clear inherited roles before unsetting it')
+    return config
+
+
+def check_budget(config):
+    require(not config['review.grind'] or config['review.rounds'] <= 15,
+            'grind requires an ordinary review budget of at most 15 rounds, including ship')
+
+
+def configure(state, config, args, inventory):
+    proposed = state['settings'].copy()
+    preview = args[-1:] == ['--preview'] and args[:1] in (['preset'], ['role'])
+    if preview:
+        args = args[:-1]
     match args:
-        case ['config', 'print']:
+        case ['print']:
             return config
-        case ['config', 'validate']:
-            return dict(valid=True)
-        case ['config', 'get', key] | ['config', 'unset', key]:
+        case ['get', key]:
             require(key in DEFAULTS, 'unknown local setting')
-            if args[1] == 'unset':
-                settings.pop(key, None)
-                return DEFAULTS[key]
             return config[key]
-        case ['config', 'set', key, *values]:
-            settings[key] = values
-            return checked[key]
+        case ['target', role]:
+            return target(config, role, inventory)
+        case ['match', role] if inventory is not None:
+            require(target(config, role, inventory) == inventory['observed'], 'reported identity does not match')
+            return dict(matched=True, basis='supplied profiles only')
+        case ['validate']:
+            check_budget(config)
+            if inventory is None:
+                return dict(valid=True)
+            resolved = {role: target(config, role, inventory) for role in ROLES if config[role + '.target']}
+            return dict(valid=True, targets=resolved)
+        case ['unset', key]:
+            require(key in DEFAULTS, 'unknown local setting')
+            proposed.pop(key, None)
+        case ['set', key, *values]:
+            proposed[key] = values
+        case ['role', role, *fields] if inventory is not None:
+            require(role in ROLES, 'unknown role')
+            key = role + '.target'
+            proposed[key] = role_input(fields)
+        case ['preset', name, *flags]:
+            require(name in (*PRESETS, 'standard') and (not flags or (name == 'full' and flags == ['--keep-mine'])),
+                    'expected lite, medium, standard or full [--keep-mine]')
+            kept = []
+            for field in PRESETS['full']:
+                if name == 'standard':
+                    proposed.pop(field, None)
+                elif name == 'full' and field in proposed:
+                    kept.append(field)  # Includes explicit zeros, false and values equal to defaults.
+                else:
+                    proposed[field] = [str(PRESETS[name][field]).lower()]
+        case _:
+            raise Invalid(USAGE)
+    checked = effective(proposed)
+    check_budget(checked)
+    if args[0] == 'preset':
+        result = dict(preset=name, preview=preview, kept=kept,
+                      before={k: config[k] for k in PRESETS['full']}, after={k: checked[k] for k in PRESETS['full']})
+    elif args[0] == 'role':
+        result = dict(role=role, preview=preview, before=config[key], after=checked[key],
+                      target=target(checked, role, inventory))
+    else:
+        result = checked[key]
+    if not preview:
+        state['settings'] = proposed
+    return result
+
+
+def dispatch(state, args, inventory=None):
+    config = effective(state['settings'])
+    # Incompatible saved budgets must never prevent inspection or a clock stop.
+    if args[:1] in (['review'], ['ship-budget']):
+        check_budget(config)
+    match args:
+        case ['config', *action]:
+            return configure(state, config, action, inventory)
         case ['helpers', ceiling]:
             return dict(child_limit=min(config['subagents.atOnce'], number(ceiling)))
         case ['clock']:
@@ -407,13 +564,19 @@ def main(args):
     if not args or args in (['-h'], ['--help']):
         print(USAGE)
         return
+    # Never hold the run lock while waiting for an operator's inventory.
+    inventory = None
+    if args[:1] == ['config'] and args[-1] == '--reviewed':
+        require(args[1] in ('role', 'match', 'target', 'validate'), 'unsupported inventory operation')
+        inventory = read_inventory(args[1] == 'match')
+        args = args[:-1]
     # Lock a stable inode across atomic replacements, without creating a lock file.
     folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = load()
         before = json.dumps(state)
-        result = dispatch(state, args)
+        result = dispatch(state, args, inventory)
         data = json.dumps(state)
         if data != before:
             require(len(data) <= LIMIT, 'state full')

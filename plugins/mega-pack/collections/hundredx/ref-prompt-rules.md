@@ -7,11 +7,11 @@
 
 **100x prompt:** in the approved source project review `hx prompt check < .100x/project.md`. Resolve every warning. `hx prompt --reviewed --where LABEL < .100x/project.md` checks again and emits the prompt as one text or refuses without partial output. LABEL identifies a destination; it never starts another chat. Use the actual approved destination and paste after its available skill name, without adding mode words.
 
-In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+Set `HX` to the trusted absolute `toolkit/hundredx` directory and define `hx() { python3 -IB "$HX/100x.py" "$@"; }` for these examples. Substitute real observations; never run a launcher from PATH.
 
 **When there is no profile.** Use the current request and project rules, not a guessed global preference. A run that finishes beats a run that asks about routine choices: choose a reversible local default, record the alternative and keep going. Honor explicit corrections such as no sound on completion. Stop for materially different outcomes, spending, external publication, irreversible work or missing owner-only access. A local prototype request authorizes neither deployment nor charges. Do not create, import or change a global profile. Report the outcome first, then the evidence and any unverified limit.
 
-Prefer a completed run over another round of questions. The point is less back and forth: resolve reversible choices from the project, log what you picked and escalate only missing authority or a consequential unresolved choice.
+**Turn a supplied preference into an instruction.** For an owner who wants less back and forth, a run that finishes beats one that asks: resolve reversible choices from the project and log the choice. For example, write “Choose the stronger art direction and replace placeholders before showing it. Do not play sound on my machine during tests.” Apply it to every test, including browser and notification audio; verify muted playback settings rather than listening. Never let an unattended preference stand in for missing authority.
 
 These rules back the section "Write the prompt". Each one applies when you write `.100x/project.md`.
 

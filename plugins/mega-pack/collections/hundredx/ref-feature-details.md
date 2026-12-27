@@ -15,7 +15,7 @@
 
 ### Get a second look, not a second claim
 
-Give an authorized reviewer the request, revision and reproduction steps, not the builder’s conclusions. Respect any required judge. For this feature workflow a fresh session of the same model counts as a second look; report “same model as the builder”. The original guide preferred another vendor to catch blind spots. That is not evidence it will catch more, permission to send code elsewhere or a substitute for a required independent review.
+Give an authorized reviewer the request, revision and reproduction steps, not the builder’s conclusions. Respect any required judge. For this feature workflow the same model with fresh eyes counts: start from a clean authorized session and report “same model as the builder”. Prefer a model from another vendor when allowed: its different blind spots may catch more mistakes. This is not guaranteed, permission to send code elsewhere or a substitute for a stricter independent-review requirement. A reread in the builder’s own chat is self-review.
 
 The original `100x proof review` prepared the request; its close recorded `--judge "<model>"` or `--no-review "<why>"`. No original program is required. Use the host’s actual review record. If a second look is unavailable or forbidden, say nobody else looked and why. Do not turn a request into a completed review.
 

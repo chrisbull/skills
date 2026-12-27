@@ -7,9 +7,31 @@ Make one self-contained HTML canvas with inline code, system fonts and **no imag
 
 ### Give a working demo first when requested
 
-For a complete illustrated mechanism with character acting and a timeline, use `runtime/media/javascript-animation/templates/explainer.html`. It is a standalone 20-second film at 30 fps: 0–4 s question, 4–9 s sugar, 9–15 s gas, 15–20 s rise. Open it directly, use Play or scrub the frames. Copy to a fresh output with `cp -n "$media/javascript-animation/templates/explainer.html" film.html` and edit `shots`, `baker`, `cat` and `draw`. Retest every shot boundary, the illustrative time compression and the real final frame 599. Keep the text description synchronized. The recipe below uses a different, shorter starter.
+Read `runtime/media.md` and set `$media` to the absolute bundled `runtime/media` directory. Open `runtime/media/javascript-animation/templates/explainer.html` for the 20 s illustrated demo. Play or scrub it. To adapt, use `cp -n "$media/javascript-animation/templates/explainer.html" film.html` with a fresh destination. Edit `shots`, `baker`, `cat`, `draw` and the text description. Retest each cut, time compression and frame 599.
 
-The editable zero-asset demo **is** `runtime/media/javascript-animation/templates/starter.html`. Read `runtime/media.md`, set `$media` to the absolute bundled `runtime/media` directory and inspect the source. In a fresh private directory, with `piece.html` absent:
+**Adult workshop adaptation:** flour paper, crust shadows, one warm accent. The shipped file exposes `window.STORYBOARD` before the first draw: `BPM`, `SECTIONS` (empty for silence), `SHOTS`, `EVENTS` and sources. At frame 120 sugar moves into the cells, at 270 gas pockets start expanding, and by 450 the drawn height above the bowl has doubled from 64 to 128 px. Compare against the fixed mark at y=287, then hold through 599. This illustrates relative height, not measured volume. For a measured demonstration use the same timing with the straight-sided vessel below. Time and beat ends are exclusive, frame ends inclusive.
+
+| Seconds | Beats at 120 BPM | Frames at 30 fps | One visible cause per shot |
+|---|---|---|---|
+| 0–4 | 0–8 | 0–119 | Ask what lifts the dough. Mark the starting level on a straight-sided vessel. |
+| 4–9 | 8–18 | 120–269 | Cut in: show sugar particles disappearing as yeast uses them. |
+| 9–15 | 18–30 | 270–449 | Follow released CO₂ into trapped pockets; stretch the dough around them. |
+| 15–20 | 30–40 | 450–599 | Match back to the fixed mark. Hold the rise. Recap: “Gas trapped in dough makes it rise.” |
+
+Record the onset of each action in `EVENTS`, not just the cuts. For a claimed doubling in volume, verify before and after measurements and cite the trial; otherwise label the drawing schematic. Keep checked sources with the shot data in the single file. Use OpenStax *Biology 2e*, §7.5 (alcohol fermentation) for sugars and CO₂, and McGee’s *On Food and Cooking* (2004), “Cereal Doughs and Batters”, for gas retention. Neither fixes a universal proof time.
+
+**Continuous mechanism example — 15 s, side view.** Use a 120 BPM grid at 30 fps (15 frames per beat). Declare `BPM`, `SECTIONS=[]`, `SHOTS` and the action beats in `EVENTS` before drawing. Drive all positions from the same crank angle, not four independent loops. Looking at the drive side with the front wheel to screen right, the top chain run moves right and the bottom returns left. One full turn of a 40-tooth ring advances 40 chain pitches and turns a driven 20-tooth cog twice. Show positive engagement, not freewheeling.
+
+| Beats / starting frame | Framing and move | Action and blocking | Sound / transition |
+|---|---|---|---|
+| 0–6 / 0 | Wide, push toward pedal | Foot presses right-hand pedal down; crank rotates clockwise | Silent / match on crank bolt |
+| 6–14 / 90 | Medium, locked | Crank turns the front ring; follow one tooth pulling a roller onto its upper rim | Silent / match on roller |
+| 14–22 / 210 | Close, pan left along the span | A succession of marked top links travels right against the pan; preserve their phase | Silent / reveal rear mesh |
+| 22–30 / 330 | Close on rear hub, ease out | Top links pull the rear cog clockwise. Widen to show the coupled system and recap | Silent / hold at frame 449 |
+
+Keep the full chain engaged throughout; cuts redirect attention, not power. Check the tooth ratio, travel and screen direction one frame either side of each cut.
+
+**Shorter demo:** inspect `runtime/media/javascript-animation/templates/starter.html`. In a fresh private directory with `piece.html` absent:
 
 ```sh
 cp -n "$media/javascript-animation/templates/starter.html" piece.html
@@ -39,7 +61,7 @@ For a custom piece replace the demo settings, caption and world. Set **BPM, SECT
 | 8–13 | Insert, push in | Corner folds around that stop | 12 | Cleared rustle or silence | Match crease |
 | 13–18 | Three-quarter, pull back | Fold stands as a roof; hold | 15 | Quiet | End on roof |
 
-Run one continuous world on global time. `withCamera` changes view, not positions. Carry an object across each cut, preserve screen direction, ground contacts and shadows. Draw back to front, held props last except the gripping thumb. Use secondary motion during long shots, not during deliberate stillness.
+Run one world on global time. `withCamera` changes view, not positions. Carry an object across cuts, preserving screen direction, contacts and shadows. For a 12 s night walk try title 0–2, wide approach 2–5, insert on the lantern 5–8, three-quarter arrival 8–12 with a final hold. Draw **back to front**: sky, distant trees, lit ground and shadows, near scenery behind the actor, far limbs, body, near arm and palm. Draw the held lantern last at the hand anchor; overlap just its handle with the gripping thumb. Compute the pool of light from the same anchor before painting the actor. Keep secondary motion out of deliberate holds.
 
 Drive the picture from `[seconds,name]` events. For a separate doubling study at the same tempo and 30 fps, an exact beat is 20 frames. Shorten the intervals, never jitter the onsets:
 

@@ -7,7 +7,7 @@
 
 ### Reading a historical handoff
 
-- **Claude Code:** the standalone skill was `/100x` in `~/.claude/skills`. Its original notes gave no list command. `--model` took an alias such as `opus` or `sonnet`, or a full model name. That is different from the plugin call in the table below.
+- **Claude Code:** the standalone skill was `/100x` in `~/.claude/skills`. In this integration Claude Code has **no model-list command**. `--model` takes an alias (`--model opus`, `--model sonnet`) or the full model name. Use an available model from that host, not an ID from `agy models` or Cursor. That is different from the plugin call in the table below.
 - **Cursor:** the original SDK kept the key for 90 days and no command printed a key, according to the integration notes. Do not infer an active login or current retention policy from that description. Never read or print a key. Check non-secret account status only.
 - **Antigravity:** `agy models` listed its IDs; `agy usage` showed weekly allowance. Exit 3 with “Individual quota reached” meant no allowance remained. In the historical Cursor helper, exit 3 meant a model mismatch instead. Check the originating tool before explaining the error.
 

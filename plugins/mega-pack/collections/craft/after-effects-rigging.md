@@ -3,9 +3,9 @@
 
 ## Rig and ease keyframes in After Effects
 
-Alt/Option-click the property stopwatch. **Start from `value` to preserve keys.** An expression overrides keyframes unless it incorporates their value. `value` is the pre-expression result at the current comp time `time` in seconds. Return it unchanged outside the effect window. An offset adds to it; an absolute control deliberately replaces it. Use the pick whip for exact names.
+Alt/Option-click the property stopwatch. **Start both expressions from `value`**, the keyed result before the expression at comp `time` in seconds. The return value overrides the keys, so returning only an offset loses the pose. Use the pick whip for exact names. Put the one-shot settle below on the logo's keyed Scale and the cycle on Position, not two expressions on the same property.
 
-**Repeat keyed motion:** set the first and last key one full period apart. Paste this function followed by `repeatKeys();` on that property. It preserves the original pass and holds a single key safely.
+**Repeat a two-second slide:** key Position at 0 and 2 s. Paste this function followed by `repeatKeys();` on Position. Return `value` through 2 s and for a single key; after 2 s replace it with the sampled cycle. At 2.5 s the result must match 0.5 s, not that pose plus the end position.
 
 ```js
 function repeatKeys() {
@@ -15,7 +15,7 @@ function repeatKeys() {
 }
 ```
 
-On an already keyed range the short form is `loopOut("cycle")` alone: the loop samples the keyed value itself. Don't add `value` again. Check the reset for a jump; match position and direction at the seam, hide a deliberate reset outside the frame or choose `"pingpong"` to reverse.
+Short form for an already keyed range: `loopOut("cycle")` alone reads the keys; never add `value` again. If the slide jumps at reset, match position and direction, hide the reset offscreen or choose `"pingpong"` to reverse.
 
 ### One overshoot after the final key
 

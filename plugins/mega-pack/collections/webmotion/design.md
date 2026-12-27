@@ -7,7 +7,9 @@
 
 **Frosted nav over a photo.** Put a scrim or opaque plate under the text. Check the brightest and darkest scroll positions, hover, focus and open states: WCAG AA requires 4.5:1 for body text and 3:1 for large text against the composited result. Default to solid; under reduced transparency turn **both** filter properties off and restore an opaque fill. Keep the text layer separate from animated reflections.
 
-**Use one filter.** Blur samples what is behind the panel. Replace flat grey with a gradient or photo. For a card, start with 12% white fill, 16 px blur at 160% saturation, a brighter 25% white rim and layered shadows. Use 8–12 px for small chrome. Don't stack backdrop filters: a child may capture and blur an already filtered region. A naive two-dimensional kernel samples `(2r + 1)²` neighbours per pixel as radius grows; this is **not** a quadratic law for nesting. Compare single-layer and nested frames on the target phone.
+**Use one filter.** Put `backdrop-filter` on the shared panel, not each link or dropdown. Use a solid or tinted inner scrim, not another blur. Nested layers can add captures, compositing passes and overlapping work. A naive kernel samples `(2r + 1)²` pixels as radius grows; this does **not** imply quadratic cost in nesting depth. Measure actual frame time on the target phone.
+
+For a glass card over a photo or gradient, try 12% white fill, 16 px blur at 160% saturation, a 25% white rim and layered shadows. Use 8–12 px for small chrome. A flat backdrop has nothing to blur; use a solid fill there.
 
 ```html
 <section class="glass">
@@ -48,7 +50,7 @@
 
 The mask subtracts the content box leaving a one-pixel specular rim. For older prefixed masking use two `-webkit-mask` layers and `-webkit-mask-composite:xor`, or keep the plain border. The faint, static SVG grain dithers gradient banding; remove it if the crop already has texture. For a strict CSP use a reviewed local tile instead of a data URI.
 
-**Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo every frame is often the most expensive step. Hold blur fixed; animate transform, background tint and box-shadow instead. Tint and shadow can still repaint, so compare with fading a prepainted shadow. The separate sheen clips its own reflection, not focus outlines. For a one-shot scroll reveal, use an IntersectionObserver, unobserve after entry and keep the base content visible.
+**Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo can dominate the frame. Hold blur fixed and compare three recordings over the same scroll: motion off, transform alone, then transform with background tint and box-shadow as below. Tint and shadow can repaint. If they miss budget, fade a prepainted shadow and tint layer via opacity instead. If scrolling still stalls, shrink the filtered area or use the opaque fallback. Clip only the sheen, not focus outlines. For a one-shot scroll reveal, use an IntersectionObserver, unobserve after entry and keep the base content visible.
 
 ```css
 .sheen { display:block; height:100%; transform:translateX(-110%);

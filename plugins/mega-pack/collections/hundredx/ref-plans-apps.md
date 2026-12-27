@@ -13,7 +13,37 @@
 2. In that Cursor host, set `block_until_ms` to `0` on the shell call, not as a CLI flag. Wait for the finished notice. The helper itself ran in the foreground. Retain the real task ID and revision, not just the requested settings.
 3. Compare the requested ID with the SDK result. **Exit code 3 meant another model ran.** The run does not count for the requested model. Preserve the mismatch and stop. Do not run `100x review-verify` on SDK helpers; the SDK result is the record.
 
-**For a live job**, use only an authorized host integration that can enforce the requested identity, effort, window and delegation restrictions. If it cannot, report the missing review rather than silently substituting. `control.py config print` shows local preferences, not host capability. `run.py recover` shows existing review handles. Neither command dispatches work. The inventory below describes the pinned integrations, not current installations.
+**For a live job**, use only an authorized host integration that can enforce the requested identity, effort, window and delegation restrictions. If it cannot, report the missing review rather than silently substituting. `run.py recover` shows existing review handles. No local command here launches a helper. The tables below describe pinned integrations, not current installations.
+
+### Check a Cursor identity locally
+
+`HX` is the absolute, trusted `toolkit/hundredx` directory. Use the approved run folder. Review the exact provider instance, model ID including suffix, separate effort and non-MAX window **before** saving. Do not guess from a family name, subscription, price or the task's text. This is a synthetic `inventory.json` illustrating an exact combination, not a real available model:
+
+```json
+{"models":[{"provider":"cursor","model":"vendor/example-fast:v2","context":300000,"options":{"reasoning_effort":"max","contextWindow":"300k"}}]}
+```
+
+```sh
+python3 -IB "$HX/control.py" config target review
+python3 -IB "$HX/control.py" config role review --provider cursor --model vendor/example-fast:v2 --context 300000 --option reasoning_effort=max --option contextWindow=300k --preview --reviewed < inventory.json
+# Only for an approved selection matching the reviewed inventory:
+python3 -IB "$HX/control.py" config role review --provider cursor --model vendor/example-fast:v2 --context 300000 --option reasoning_effort=max --option contextWindow=300k --reviewed < inventory.json
+python3 -IB "$HX/control.py" config validate --reviewed < inventory.json
+python3 -IB "$HX/control.py" config target review --reviewed < inventory.json
+```
+
+Compare `before`, `after` and the effective target. The historical SDK spelling `--context 300k` corresponds to the local numeric `--context 300000`. Use the actual advertised option IDs and values. Never run in MAX mode or with a 1m window. A reviewed plan is not proof of what ran.
+
+After a finished notice from the authorized host, **independently** transcribe the reported selection into `observed` alongside the reviewed `models` array in `result.json`. Do not copy the request as evidence. This fixture demonstrates the success shape:
+
+```json
+{
+  "models":[{"provider":"cursor","model":"vendor/example-fast:v2","context":300000,"options":{"reasoning_effort":"max","contextWindow":"300k"}}],
+  "observed":{"provider":"cursor","model":"vendor/example-fast:v2","context":300000,"options":{"reasoning_effort":"max","contextWindow":"300k"},"max_mode":false}
+}
+```
+
+Run `python3 -IB "$HX/control.py" config match review --reviewed < result.json`. A missing `max_mode:false`, changed suffix, altered option or wrong window fails. Treat any failure or historical SDK exit code 3 as **not counted**. Reconcile the original task ID, revision and findings before deciding what to do; do not launch a second judge. Success only matches the supplied fields. It cannot authenticate the report, prove review quality or grant access.
 
 ### Calling a skill, by app
 
@@ -51,8 +81,8 @@ In the legacy policy `helper.only` locked the selection and `helper.ceiling` lim
 ### How many helpers
 
 - `control.py helpers HOST_CEILING` reports the smaller of a known host ceiling and `subagents.atOnce` (local default 1). Separately check live capacity, including any shared quota. A child cap grants no review capacity or permission.
-- Apart from judges, children start only for the overnight run or parallel versions, up to the cap. The rest queue.
-- Check the actual host selection against `control.py config get overnight.target`. A missing target is not a verified model. Without a permitted child mechanism, start no child; report what is still queued.
+- The child cap never blocks a separately authorized judge. The judge runs alone. With a cap of two and two children busy, a due judge can still start if host policy, capacity and the review budget allow it. No additional child starts for a plain build, even with a free slot: only overnight briefs or authorized parallel versions qualify. Queue eligible overflow.
+- The historical child selection came from `100x config target overnight`. Here check `python3 -IB "$HX/control.py" config target overnight --reviewed < inventory.json` against the actual host selection. Resolve any inheritance using the real builder or current chat. An unset or unverified target is not a fallback choice. Without a permitted child mechanism, start no child; report what is still queued.
 
 ### Waiting for a judge or child
 
@@ -126,6 +156,7 @@ No backup judge was proposed. Reusing the builder’s family counted as self-rev
 
 ### Translate the profile into a local plan
 
-1. From the approved run directory, use `python3 -IB "$HX/control.py" config print` (`HX` is the physical `toolkit/hundredx` directory). Confirm per-run settings with the owner. Do not change account, global, preview or production settings.
-2. Check `control.py helpers HOST_CEILING` against known host capacity. For example, a proposal for two children still needs a real ceiling and two available slots. This calculation grants no permission and starts no work. Record the intended number of versions separately.
-3. Compare requested roles with the live host list and actual run identifiers. Tell the owner who built, who checked and which tasks did not run. If a report looks too clean, identify missing probes and reproduce the most important one. See `hundredx:100x-ref-system-card` for the limits of the old report.
+1. In the approved run directory inspect `python3 -IB "$HX/control.py" config print` (`HX` is the absolute, trusted `toolkit/hundredx` directory). Confirm roles, effort, settings and cost first. No account, global, preview deployment or production changes. The local controls do not infer a plan from a price.
+2. For an approved Max standard, preview `python3 -IB "$HX/control.py" config preset standard --preview`. This removes only the four budget pins. If agreed, repeat without `--preview`, then `python3 -IB "$HX/control.py" config set subagents.atOnce 2`. Record no parallel variants in the brief. Confirm real slots and `control.py helpers HOST_CEILING` separately. The count neither starts work nor grants permission.
+3. Use the host's exact eligible provider/model pairs and option names with `config role` as in `hundredx:100x-setup-details`. Confirm the builder before `python3 -IB "$HX/control.py" config role overnight --inherit builder --reviewed < inventory.json`. For a plan naming a different overnight effort, save that explicit profile instead. Run `python3 -IB "$HX/control.py" config validate --reviewed < inventory.json` and compare every job to the proposal. Recheck `config print` for the actual local settings.
+4. For an approved overnight or grind intake, `python3 -IB "$HX/control.py" config preset full --keep-mine` raises only unset budget keys: three judged polish passes, five review rounds and depth five. Explicit lite pins stay light. Check the actual values; skipped, blocked or disabled reviews do not count as completed. Compare the real job identities and outcomes before saying who built or checked anything. See `hundredx:100x-ref-system-card` for the limits of the old report.

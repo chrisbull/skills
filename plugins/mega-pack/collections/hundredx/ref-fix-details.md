@@ -3,9 +3,11 @@
 
 ## Fix mode details
 
-**Three fixes failed? Stop.** Tell the owner what still fails, what the three attempts ruled out and where the cause may lie instead. Do not try a fourth patch on the same theory. Preserve the attempts and drop the open proof with a reason. Never announce that it works on this path.
+**Three fixes failed? Stop.** The attempts did not resolve the observed failure. That alone does not disprove the diagnosis: a repair may be incomplete or another defect may mask its effect. Do not try a fourth patch. Preserve all three attempts, drop the open proof with a reason and reassess the hypothesis. Tell the owner what still fails, what the evidence actually rules out, what remains uncertain and which observation would distinguish the remaining explanations. Never announce success on this path.
 
 **Missing command? Keep the reproduction, not a pretend receipt.** In the original workflow, if the shell could not find `100x`, its fallback was the `100x` executable in the owner’s home directory under `.100x/bin`. If that too was missing, the reply said “There is no receipt from the original tool; it was not installed.” This is historical context, not a request to search private folders, install or run it. The bundled workflow below works without it. If no recorder is available, report what you actually ran, what it printed and that there is no receipt.
+
+For a local receipt set `HX` to the absolute trusted `toolkit/hundredx` folder. From the approved private proof directory use `python3 -IB "$HX/100x.py" proof status`, then `python3 -IB "$HX/100x.py" proof start fix "$target" "$complaint" "$expected"` **only for a new proof**. This is the same recorder as step 2. Run `git status --short --branch` in the project before touching code; leave every pre-existing staged, unstaged and untracked edit alone.
 
 ### Show the same failure before and after
 
@@ -18,6 +20,6 @@
 
 ### Close or stop, then reply
 
-- **Still broken:** at three failed after-attempts, `receipts.py status` shows `stop-and-drop`. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. This preserves failed attempts. The original equivalent was `100x proof drop "<why>"`. Lead with “Still failing: [actual behaviour].” Name the evidence and the next boundary to investigate, not a success or an invented diagnosis.
-- **Verified:** only after the same path passes on the final revision use `receipts.py proof done REVIEW NOT_CHECKED`. Record missing review honestly. Line 1 says what was wrong and that it now works. Then give the checked result and what remains untested. Add at most one line about related work left alone.
+- **Still broken:** at three failed after-attempts, `receipts.py status` shows `stop-and-drop`. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. This preserves failed attempts. The historical `100x proof drop` meant this abandonment, not a successful close. The operator form is `python3 -IB "$HX/100x.py" proof drop "$reason"`; confirm `dropped` with `proof status`. Lead with “Still failing: [actual behaviour].” Once the drop is confirmed, tell the owner: “I dropped the proof after three unsuccessful fixes. The failed attempts are still on record. There is no successful completion receipt.” If the drop failed, say so and give the actual status. Name the evidence and the next boundary to investigate, not a success or an invented diagnosis.
+- **Verified:** only after the same path passes on the final revision use `receipts.py proof done REVIEW NOT_CHECKED`. Record missing review honestly. Line 1 says what was wrong and that it now works, for example “Checkout used an expired session. It now asks you to sign in again.” Only use that wording when verified. Then give the checked result and what remains untested. Add at most one line about related work left alone.
 - **Before sharing either result**, read the receipt first. Original receipts exposed the last line of each command’s output. Inspect all text for private information; withhold unsafe content. Label local observations as reports, not independent verification. If there was no usable reproduction, explain what prevented it.

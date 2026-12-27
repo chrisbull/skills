@@ -3,13 +3,7 @@
 
 ## Modes, the app folder, the install fallback and loop finishes
 
-**One entry point.** Set `HX` to the installed plugin’s absolute `toolkit/hundredx` folder. Confirm `100x.py` and its sibling `run.py` are present and trusted. `python3 -IB "$HX/100x.py" init "$goal"` delegates to `run.py`; these are alternatives, not two initialization steps. Inspect status before resuming. Do not initialize an unrelated live journal or assume a local record is an import of a legacy one.
-
-**Old run beside a new brief.** Inspect the worktree and previous run before choosing a path. A folder holding only the new brief can normally be reused when it is the owner-approved workspace; an old `.100x` journal is state, not rubbish. Do not move its files, overwrite it or retag prior work. For a new run use a clean authorized task branch in a separate ignored worktree within the repo, or stop if that is not allowed. Follow the project’s branch rules, not a generic default. Use one short approved slug (up to four lowercase hyphenated words). In the new folder run `python3 -IB "$HX/100x.py" init "$goal"` then `python3 -IB "$HX/100x.py" status`; verify the new run and next stage. The local journal is distinct from old stage tags and does not require a global installation. Record missing kit access as a blocker, not an invitation to install another package.
-
-**Check the folder before choosing a branch.** Derive a short ID from the deliverable (up to four lowercase hyphenated words, e.g. `invoice-export`); reuse that ID for folder, task branch suffix and log reference. A brief-only folder with old run metadata is not empty. Preserve the brief and old journal, check branch and ownership, then use an approved fresh worktree inside the repository for new code. For a new private journal use `python3 -IB "$HX/100x.py" init GOAL` (HX = absolute bundled toolkit/hundredx). Never auto-install, reset old work, or claim a missing receipt.
-
-**Protect existing work before starting.** Verify which directory, checkout and branch the owner authorized. A directory with only a brief may still be inside an existing repository. Use the project’s branch and worktree rules. Run `run.py status` before any initialization; resume existing state or choose a fresh owned directory. `run.py init GOAL` refuses to overwrite the old journal. No automatic archival, forced fresh start or assumption that main is writable.
+**Start by identifying the run, not by installing a command.** Confirm the directory, branch and journal the owner intends to use. The bundled entry point is `python3 -IB "$HX/100x.py"`, with `HX` set to the trusted absolute `toolkit/hundredx` directory. Check it and `run.py` before using either. The operator delegates to the same journal; never initialize through both.
 
 ### Modes
 
@@ -19,7 +13,7 @@ For a mode-selection question, name the invocation, explain what it does, and st
 - `100x-cook`: one sentence in, a finished product out. It builds and goes on until a fresh judge says it is ready to ship.
 - `100x-mockup`: your idea as running code, fast; only the moment has to work. It runs no judges and ignores any time, versions or rounds of judging in the message. It ends UNREVIEWED and says so on its card and in the final message.
 - `100x-wrapup`: deadline mode; the main path works, the rest is hidden.
-- `100x-overnight`: you are leaving; watchdog on, clock set, briefs run as children.
+- `100x-overnight`: you are leaving; one shared deadline, an explicitly authorized watchdog if available, and separate child briefs.
 - `100x-report`: what finished, ranked, with a gallery. Nothing builds.
 - `100x-setup`: one question, tell me your models; they get sorted into jobs.
 - `100x-continue`: pick up the unfinished run in this folder.
@@ -30,15 +24,24 @@ For a mode-selection question, name the invocation, explain what it does, and st
 
 ### The app folder
 
-For a new standalone job, stay in the approved current folder when it is empty or holds only the brief. Reuse a slug of at most four lowercase hyphenated words, such as `tip-splitter`, for folder, branch suffix and log ID when permitted. In a repository follow its task-branch and worktree policy even if the current folder looks empty. Stage only your authorized files. A historical default of main is not permission to edit main.
+1. Check the approved folder for the brief, project files and earlier state. Check whether it belongs to a parent repository. Where Git applies, inspect `git status --short --branch` and `git worktree list`. Preserve every pre-existing edit. Use a short approved slug (at most four lowercase hyphenated words, e.g. `tip-splitter`) consistently as the project-folder name, branch suffix and log ID wherever applicable.
+2. **Standalone, only a brief:** stay in the current approved folder. The standalone convention was `main` for a new repository, not a command to change branches. Use that branch only where explicitly allowed. In a managed repo, its task-branch and in-repo worktree rules take precedence; never assume the current branch is writable.
+3. **Only a brief plus old `.100x/` files:** the previous run still matters. The historical fresh-init option (`--fresh`) moved old run files and stage tags aside before initializing. The bundled operator deliberately does neither. Inspect the previous goal, state and tags without changing them. For the same task resume its matching run. For a genuinely new standalone job, reuse the approved location only if the private journal and outputs cannot collide with the old run. Otherwise use a new authorized work area (in a repo, a clean task worktree under its ignored `.worktrees/`). If that is unavailable, stop rather than move the old records.
 
 ### Starting the run
 
-From the approved directory, inspect the current run first. If the journal exists use `python3 -IB "$HX/run.py" recover` and compare the goal, boundary, outstanding requests and review IDs with the actual revision. Check the project for its real stack and test commands; the helper does not discover deploy targets.
+**Missing command.** The original launcher tried PATH, then the `100x` executable in the user’s home directory under `.100x/bin`. A missing fallback meant no installation and no original receipt: the owner would have to provision the verified pinned version and complete its own setup before retrying that legacy workflow. Do not search private folders, download software, run another installer or tell a MegaPack user to install the original. Use the bundled operation instead. If the bundle is unavailable, say what prerequisite is missing, preserve manual evidence and mark automated checks and receipts unavailable.
 
-Only if there is no journal and this is an authorized new run, use `python3 -IB "$HX/run.py" init "GOAL"`. A malformed or inaccessible journal is a blocker, not an empty directory. Never move old files or tags aside to get a fresh start.
+**Check before init.** In the chosen approved directory inspect whether `.megapack-100x.jsonl` already exists. If present, use `python3 -IB "$HX/100x.py" status` and `python3 -IB "$HX/100x.py" recover`. Compare goal, boundary, revision, open requests and review IDs. A malformed, inaccessible or mismatched record is a blocker, never permission to initialize. This does not import `.100x/`.
 
-If the bundled helper cannot run, report the missing prerequisite. Work from these steps with an explicit record of checks; do not claim an automated receipt or install anything.
+Only for a confirmed new job without a journal, set `goal` to the approved non-sensitive goal, then:
+
+```sh
+python3 -IB "$HX/100x.py" init "$goal"
+python3 -IB "$HX/100x.py" status
+```
+
+Stop on a refusal. Check the returned goal and `next: core`. Check the project for its real stack, test commands and permitted destinations. Use only approved paths when staging; never move files or tags to force a fresh start.
 
 ### Loop finishes
 

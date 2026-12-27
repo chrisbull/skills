@@ -16,13 +16,15 @@ Routing, answering a scenario and completing a real task are different checks. A
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
 | motion | 47/47 | 183/183 | 0 | 0 |
-| craft | 36/57 | 219/247 | 12 | 0 |
-| webmotion | 22/33 | 114/132 | 8 | 0 |
-| 100x | 68/110 | 385/449 | 36 | 1 |
-| visual | 22/31 | 108/122 | 8 | 10 |
-| **Total** | 331/414 | 1412/1536 | 64 | 14 |
+| craft | 42/57 | 227/247 | 11 | 0 |
+| webmotion | 23/33 | 116/132 | 8 | 0 |
+| 100x | 75/110 | 388/449 | 31 | 1 |
+| visual | 23/31 | 110/122 | 7 | 10 |
+| **Total** | 346/414 | 1427/1536 | 57 | 14 |
 
-**80.0% of original scenarios passed in full; 91.9% of individual assertions passed.** The 83 incomplete scenarios affect 64 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+**83.6% of original scenarios passed in full; 92.9% of individual assertions passed.** The 68 incomplete scenarios affect 57 aliases. Neither measure counts features replaced.
+
+**0.26.0:** Reassessed all 143 changed historical and 9 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.25.0 (331/414 cases, 1412/1536 assertions), 22 historical cases reached a full pass; 7 regressed. Regressions by zero-based index: webmotion-20, hundredx-47, hundredx-50, hundredx-74, hundredx-75, hundredx-83, hundredx-88. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
 
 **0.25.0:** Independently answered and graded 170 changed historical scenarios and 9 changed direct scenarios without a word limit. All unchanged results and all original questions and assertions were preserved. Relative to 0.24.0 (322/414 and 1390/1536), 26 historical cases improved to fully passing and 17 regressed. Regressions, by zero-based index in the family case file: craft-14, craft-34, craft-43, craft-53, hundredx-3, hundredx-11, hundredx-18, hundredx-32, hundredx-42, hundredx-45, hundredx-54, hundredx-55, hundredx-70, hundredx-93, hundredx-94, visual-2, visual-13. Cases are graded from the guide section alone, without optional notes or execution. The host, authority, safety and version checks take priority over literal legacy instructions.
 
@@ -46,7 +48,7 @@ Routing, answering a scenario and completing a real task are different checks. A
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
-## Media documentation comparison · 0.25.0
+## Media documentation comparison · 0.26.0
 
 The [paired ledger](media-comparison.json) covers 84 existing requests across 29 primary procedures and six related entries. Each row uses the zero-based family case index; values are `[original, bundled]`. For each primary procedure a separate read-only judge received its requests, the pinned upstream guide and Markdown references, and the bundled guide sections, scoped handbook and kit file list. Packet order was randomized, not fully anonymous. Provider setup and external links were filtered. No commands, scripts or host applications were run by the judge. A `full` rating requires concrete professional steps, constraints and failure handling, not a plan to build a tool. The packet ID hashes the instructions, source, guide and requests before filtering. Unchanged packets retain their judgments. `bundled` fingerprints the bundled text packet and prompts, verified locally alongside all six full revision IDs. Original packet hashes require the pinned source material and grading prompt, which are not shipped. The hashes do not attest to runtime behavior.
 
@@ -54,23 +56,23 @@ This compares documentation, not generated outputs, and is not a blind holdout. 
 
 | Pinned source | Original full | Bundled full | Historical responses fully passing |
 | --- | ---: | ---: | ---: |
-| freelance-motion | 4/10 | 10/10 | 9/10 |
+| freelance-motion | 4/10 | 10/10 | 10/10 |
 | generative-illustration | 0/3 | 3/3 | 0/3 |
-| javascript-animation | 8/12 | 11/12 | 2/12 |
-| motion-design | 17/36 | 36/36 | 28/36 |
-| web-animation | 6/17 | 17/17 | 11/17 |
-| webgl-animation | 2/6 | 5/6 | 2/6 |
+| javascript-animation | 7/12 | 10/12 | 6/12 |
+| motion-design | 18/36 | 36/36 | 30/36 |
+| web-animation | 6/17 | 17/17 | 12/17 |
+| webgl-animation | 2/6 | 6/6 | 1/6 |
 
-**Read the remaining gaps alongside the execution evidence.** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. None of the six whole sources was cleared for removal.
+**Read the remaining gaps alongside the execution evidence.** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. See the [whole-source audit](media-source-audit.md) for separate operational evidence. No original is automatically cleared by this comparison.
 
-## Build and visual documentation comparison · 0.25.0
+## Build and visual documentation comparison · 0.26.0
 
 The [guide comparison](guide-comparison.json) uses 48 pinned build Markdown files and 23 pinned visual Markdown files. The 56 comparisons cover entire delivered guide files rather than only one retrieved heading. Each uses its credited sources, with the related MCP and presentation READMEs included for the two applicable visual guides. The 152 requests include 11 from the direct supplement (`s-`); they are not 152 additional trials. Results are `[original, bundled]` with the same randomized ordering and limitations as the media documentation comparison. Revision, blob IDs and packet fingerprints identify each comparison. Source files shared across comparisons are counted once in the 71-file inventory. These results do not test upstream executables, reviewer hosts, editor integrations or live accounts.
 
 | Guides | Original full | Bundled full | Lower rating for bundle | Incomplete in bundle |
 | --- | ---: | ---: | --- | --- |
-| hundredx | 87/111 | 105/111 | hundredx-19, hundredx-82, hundredx-100 | hundredx-17, hundredx-19, hundredx-23, hundredx-82, hundredx-83, hundredx-100 |
-| visual | 20/41 | 41/41 | None | None |
+| hundredx | 89/111 | 107/111 | hundredx-19, hundredx-74, hundredx-100 | hundredx-19, hundredx-23, hundredx-74, hundredx-100 |
+| visual | 17/41 | 41/41 | None | None |
 
 The local tools check explicit evidence. They do not launch an external judge or transfer live run instructions across chats. Inspect these boundaries before substituting for an installed workflow. No source was retired on the strength of a documentation rating.
 

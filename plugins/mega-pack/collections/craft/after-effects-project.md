@@ -5,9 +5,9 @@
 
 **Choose the action first.** For a moved asset use Replace Footage; for handoff use Collect Files. For a batch, inspect the JSX and selection before running it. Check what the script writes:
 
-- **Selection edits only:** no file or network permission needed. Use the batch recipes below.
-- **Script saves files or writes render sidecars:** Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** must be on for direct writes such as `File.open` in write mode. If disabled, stop before writing. Do not change the setting automatically or infer consent to transmit anything.
-- **Native save or Render Queue:** queuing alone isn't a direct script write. Check OS access, available space and a fresh destination; verify the movie and any separately scripted report independently. A script that writes a log still needs the scripting permission for that step.
+- **Selection only:** the blur needs no file or network permission. Test on a disposable duplicate comp: select 12 eligible layers, run the batch and verify one Undo removes all 12 new effects. Discard the test comp. Reselect the intended layers in the original, apply once and verify all 12 effects are present. Undo does not reverse file writes.
+- **Scripted save or render:** before running, inspect every output, including logs and sidecars. For direct file writes (`File.open` in write mode), Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** must be on. If off, stop or use a reviewed selection-only variant. Never change it automatically or treat it as upload consent.
+- **Native save or Render Queue:** adding a queue item is not itself a script file write. Check OS access, free space and a fresh destination; verify the movie and any script-written report independently.
 
 ### Folders
 
@@ -52,7 +52,7 @@ Read the kit guide `runtime/media.md` first. `$media` is the absolute kit root, 
 | `$media/after-effects/scripts/sequential-offset.jsx` | Select at least two layers. Set `OFFSET_FRAMES`; `ORDER_BY_SELECTION` false sorts by current start time. Check actual returned order if true. At 25 fps an offset of 3 makes starts at 1, 1.12 and 1.24 s from a base of 1 s. This moves layer start times, not necessarily trimmed visible in-points. |
 | `$media/after-effects/scripts/apply-effect-to-layers.jsx` | Set `EFFECT_MATCHNAME` to a stable internal ID such as `ADBE Gaussian Blur 2`, not localized display text. Verify the effect stack and parameters; adding a default blur need not visibly change pixels. Ineligible layers are skipped. Don't run twice blindly. |
 
-**Custom effect batch:** put this function in a reviewed JSX, followed by `applySelected(app.project && app.project.activeItem, "ADBE Gaussian Blur 2");`. Use a matchName, not a translated label. Capture the selection before edits; test on two layers and check Undo before scaling up.
+**Custom effect batch:** put this function in a reviewed JSX, followed by `applySelected(app.project && app.project.activeItem, "ADBE Gaussian Blur 2");`. Use a matchName, not a translated label. Capture the selection before edits; start with two layers in the disposable test comp and check Undo there before scaling up.
 
 ```js
 function applySelected(comp, matchName) {
@@ -74,4 +74,4 @@ For labels instead, replace the stack lookup and insertion with `layers[i].label
 
 ### Done when
 
-For handoff, open the collected package without the original media paths and check footage, fonts and layer names. For a batch, verify the eligible selection changed, excluded layers stayed untouched and one Undo restores the starting state.
+For handoff, open the collected package without the original media paths and check footage, fonts and layer names. For a batch, confirm the single Undo restored the test comp. In the original comp, verify the requested edits remain on every eligible layer and excluded layers stayed untouched.

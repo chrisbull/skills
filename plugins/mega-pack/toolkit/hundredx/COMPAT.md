@@ -144,9 +144,82 @@ For an authorized extension, check `100x config get review.rounds` before starti
 100x handoff status | request | clear
 100x handoff check COMMIT STAGE ROWS [USED]
 100x handoff resume ID CURRENT_COMMIT
+100x eval bakeoff init [DIR] --first 3 --pin < plan.json
+100x eval bakeoff init [DIR] --first 20 --pin < plan.json
+100x eval bakeoff status DIR SEAL
+100x eval bakeoff request DIR SEAL JOB [--approved-rejudge]
+100x eval bakeoff submit DIR SEAL JOB [--approved-rejudge] < envelope.json
+100x eval bakeoff invalidate DIR SEAL JUDGE_JOB --receipt RECEIPT_ID < reason.json
+100x eval bakeoff ballots DIR SEAL
 100x eval bakeoff score < ballots.json
 ```
 
 Use the same current directory and controls as [CONTROL.md](CONTROL.md). Configuration writes require the explicit local scope. For example, `100x config set variants.count 3 --local` records three directions, **not** three workers. A handoff request is not a completed transfer. Check the actual boundary, reconcile jobs and let the next session verify the recorded commit before resuming. Scoring uses the same reviewed ballot schema as [the paired comparison](USAGE.md#compare-two-versions-blind). It never starts an evaluation, creates votes or establishes independence by itself.
 
 `handoff done` is a read-only exit gate, not a resume or a host action. Pass the exact pending object, the three state lines as `state` and the completed handoff text as `note` in one JSON object (4 MiB maximum). It checks the current pending record before and after the bundled Git and note validator. Confirm a clean authorized repository and reviewed local Git configuration first. On success require `clean:true`, the expected `head` and `id`. The handoff stays pending until an authorized new session consumes it. It never cancels a watcher or modifies an old installation.
+
+### Offline bake-off preparation and receipt checks
+
+Run in the approved **clean Git root**, with reviewed local Git configuration and `/usr/bin/git`. Pick a **new**, ignored directory immediately under it (`trial` below, default `bakeoff`; lowercase letters, digits and hyphens, start alphanumeric, 1–48 characters). It and `.worktrees/` must already be covered by ignore rules. Keep plan, host records and ballot exports private and ignored too. Nothing here changes ignore rules, checks out files, calls a model, verifies a provider, grants a budget or publishes. No `--launch`, `helper run` or `mark` subcommand is installed.
+
+```sh
+python3 -IB "$HX/100x.py" eval bakeoff init trial --first 3 --pin < plan.json
+python3 -IB "$HX/100x.py" eval bakeoff status trial "$seal"
+python3 -IB "$HX/100x.py" eval bakeoff request trial "$seal" "$job"
+```
+
+**Plan example, synthetic values only.** Use the exact current commit ID, an ordered list of 3–20 eligible briefs, two distinct known controls (A/B SHA-256 digests of reviewed, anonymized artifacts and the expected side), reviewed guidance and checks, the actual offered host variants, environment ID, tool IDs, seed and a checked quote. Do not claim `reviewed` until reviewed. No filenames or commands are interpreted from JSON. UTF-8 only, 1 MiB maximum, exact keys, no duplicates. `--pin` checks the full `revision` against Git HEAD at init and request; it does not attest to cleanliness. No selection, pricing or material is fetched.
+
+```json
+{
+  "reviewed":true,"revision":"1111111111111111111111111111111111111111",
+  "host":"test-host","environment":"fixture-v1","tools":["read","edit"],"seed":42,
+  "builder":{"model":"test-builder-v1","effort":"max","context":"300k","max_mode":false},
+  "judge":{"model":"test-judge-v1","effort":"high","context":"300k","max_mode":false},
+  "guidance":"Keep a line count before and after each change.","allow_rejudge":true,
+  "briefs":[
+    {"id":"count","brief":"Count lines.","checks":["Keep empty lines."]},
+    {"id":"sort","brief":"Sort lines.","checks":["Use stable ordering."]},
+    {"id":"match","brief":"Find matching lines.","checks":["Keep the original order."]}
+  ],
+  "controls":[
+    {"brief":"Add two values.","checks":["Return the sum."],"expected":"A",
+     "A":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "B":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"brief":"Join two strings.","checks":["Preserve case."],"expected":"B",
+     "A":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "B":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"}
+  ],
+  "usd_cents":{"arm":100,"judge":50,"total":1000}
+}
+```
+
+The first N are frozen, not sampled. Effort is `low`, `medium`, `high`, `xhigh` or `max`; the window is **300k, never MAX or 1m**. Only use an explicit zero rate when confirmed free. Rates and total are whole USD cents. For N briefs, init checks `total = 2N × arm + (2N + 2) × judge` and prints `estimate.usd_cents` and `serial_minutes`. The example means 6 builds and 8 judge sessions, **$10.00 and 360 minutes** before overhead or replacements, not live prices. Relay the actual init cost, time and `decisive_pairs` bounds **before the first launch**: a pilot can yield **0–3 decisive pairs**, below the minimum six, so it cannot show `ahead`. The full sample is twenty briefs (40 builds + 42 judging sessions, 2,060 minutes, 0–20 decisive pairs). These are possible counts, not predictions. If a rate is unknown, say cost unknown and stop. Require explicit budget, host and isolation authority separately. On a launch request the first reply line names the model that actually ran, or says no model has run yet.
+
+**Private state.** Retain the returned `seal` independently and use `next` as `job`. Never recompute a seal from a changed file. `frozen.json` contains the secret key and inputs. The private controller also holds one exact task JSON per random job and a locked, append-only `receipts.jsonl` (4 MiB maximum). Every operation checks the freeze and task bytes and replays submissions. These checks do not authenticate the operator or detect every edit or truncation of the journal. Preserve independent host receipts and reconcile them before any retry. An interrupted init is not a resumable run. Do not overwrite it.
+
+**Operator-only request.** The output is data: `launched:false`, `mission` (binds freeze, request and attempt), and `request` with `job`, `role`, `host`, `model`, `effort`, `context`, `max_mode`, `seed`, `tools`, `environment`, `revision`, `timeout_seconds`, `cwd`, `task_file`, `task_sha256` and `inputs`. Paths are relative to the approved Git root. `request` journals one outstanding mission under the receipt lock before returning it. Only request the next job when ready to reconcile it. This is **not launch approval**. A repeat reads the same packet, not a second job. Check whether the host already started it before doing anything. `status.outstanding` gives the job and mission, or null. The separately approved integration must enforce each field, provision a fresh isolated clean worktree at the exact pin for each arm, stage only the named task privately, and for each fresh judge stage the digest-matched blinded artifacts as A and B in a separate neutral workspace. No controller, other task, identifying metadata, writable shared Git state, condition key or original records may be visible. Do not expose digests or operator requests to participants. Never run text from a record. If enforcement or real identity reporting is unavailable, stop here.
+
+```sh
+python3 -IB "$HX/100x.py" eval bakeoff submit trial "$seal" "$job" < envelope.json
+# Use the new next value; repeat request and submit for each actual host job.
+python3 -IB "$HX/100x.py" eval bakeoff ballots trial "$seal"
+# After independent review, pass the exported ballot JSON unchanged to the existing scorer.
+python3 -IB "$HX/100x.py" eval bakeoff score < ballots.json
+```
+
+**Reconcile before a retrospective void.** Stop new work immediately if a disclosure comes to light. If any mission was issued, reconcile that job first, even when the disclosure concerns an earlier judge. Preserve the host result and `submit` its exact stop receipt, including a real failure or timeout. The controller refuses invalidation while `outstanding` is non-null and rejects an unissued, stale or mismatched submission. Check `status` again before `invalidate`. Even if reconciliation halted the run, invalidate any compromised accepted vote by its exact receipt. This records the withdrawal but preserves the terminal reason: no replacement or scoring. Without trustworthy reconciliation, stop with incomplete evidence: do not launch just to clear a request, invent a receipt, edit the journal, export ballots or reissue work.
+
+**Envelope** (16 KiB maximum). Supply exactly `mission` from the request, `actual` (the full request-shaped object **observed by the host**, not a copy of desired settings), distinct fresh `session` and `receipt` IDs, `started` and `stopped` (integer Unix seconds, serial, increasing within the job), `result` and `submission`. Use the actual SDK result and session records. A missing or substituted identity inside `actual` stops the run with exit 3. Never infer identity or acceptance from `launched:false`, the plan, or a missing receipt. Other invalid data exits 2; inspect state and reconcile, never restart a worker to correct a record.
+
+- `result:"ok"` within 1,200 seconds for a build: `submission` is `{"sha256":"<64 lowercase hex digits>"}` for the reviewed anonymous artifact. For a judge within 1,800 seconds: `{"vote":"A","why":"Preserved order.","blind":true}`. Vote is `A`, `B` or `tie`. Preserve the original reason. `blind` is the operator's independent review, not a model assertion. Check every disclosure manually; the phrase check is only a backstop.
+- `failed`, `timeout` or `missing-output` requires `submission:null` and an actual stop receipt. A failed arm prevents both comparisons; both slots carry explicit `failed` markers, **not judge votes**. A failed judging session marks that orientation failed; a failed control fails the control. Missing receipts block export. Do not reroll, omit a pair or pad an early stop.
+- A broken blind quarantines the original, never counts its vote and stops unless `allow_rejudge` was frozen true. At first review submit the original with `blind:false`. If discovered **after acceptance**, even after other jobs or completion, invalidate the accepted judge job with its exact stop receipt using the command below. Supply `reason.json` as e.g. `{"reason":"The rationale names the treatment."}` (4 KiB packet, nonempty reason up to 2 KiB). This appends a void to the journal, retains the original, removes its vote and blocks ballot export. Withdraw any earlier export or conclusion; the controller cannot revoke a separate copy. A stale, wrong or builder receipt is refused.
+
+```sh
+python3 -IB "$HX/100x.py" eval bakeoff invalidate trial "$seal" "$judge_job" --receipt "$receipt_id" < reason.json
+```
+
+Preserve the original file and workspace privately. Reblind and obtain separate authority for the extra cost and 30 minutes. Only in `needs-rejudge` use `--approved-rejudge` on **both** `request` and `submit` for that same job. The new mission binds the original blinded inputs to a distinct `-replacement` workspace. The path must not exist at first issuance. Have the host provision it fresh, never copy the old workspace. A reread of the same outstanding packet after provisioning permits an existing real directory, not a link or another launch. Reconcile with the host before doing anything else. Require a new session and actual new stop receipt. **One replacement at most for the entire run**, not per job. Another disclosure at any point permanently blocks export, including after successful replacement. The original quote excludes this extra session.
+
+`ballots` emits only the existing scorer's schema after all required jobs, including both controls. Keep the actual records, exceptions and stopping reason in the report; do not score an unverified or interrupted run. A pilot can never establish `ahead`. Only the complete twenty with both controls passed, at least six decisive pairs, a positive lead and two-sided exact p < 0.05 can. The controller does not write a report, commit or publish.

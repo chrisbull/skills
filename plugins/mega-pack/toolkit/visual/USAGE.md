@@ -48,13 +48,28 @@ For a decision, put this in the body:
 </ve-ask>
 ```
 
-`multi` on `ve-ask` allows multiple selections. Up to 32 questions with 2–12 options each. Use short plain IDs and values: start with an ASCII letter or digit, then letters, digits, `_`, `.` or `-`, up to 40 characters total. The page uses native controls only; it never submits or saves selections. `default` shows a suggestion without checking it. Ask the reader to copy only the codes they chose. Validate their codes locally against the **same source** (one quoted argument per code; never execute or interpolate a pasted command):
+`multi` on `ve-ask` allows multiple selections. Up to 32 questions, normally 2–12 options each. The only one-option exception is the optional Next step below. Use short plain IDs and values: start with an ASCII letter or digit, then letters, digits, `_`, `.` or `-`, up to 40 characters total. The page uses native controls only; it never submits or saves selections. `default` shows a suggestion without checking it. Ask the reader to copy only the codes they chose. Validate their codes locally against the **same source** (one quoted argument per code; never execute or interpolate a pasted command):
 
 ```sh
 python3 -IB "$VISUAL/render.py" reply 'ttl=60' < page.src.html
 ```
 
 The read-only `reply` action prints JSON; unanswered single choices are `null`, multi choices are arrays. Unknown or repeated answers fail. No code, default, guess or unconfirmed change counts as permission.
+
+### One optional Next step
+
+When only one next step has evidence, write this single choice directly in passive source. The question ID must be exactly `next`, with one `ve-opt` carrying `default` and a valid value. Do not put `multi` on either element. The JSON starter still requires at least two options.
+
+```html
+<ve-ask id="next" q="Where do we start?">
+  <ve-opt value="fix-auth" default>Fix the failing auth test</ve-opt>
+</ve-ask>
+```
+
+The checkbox starts empty. Tab to it and press Space to select or clear it. To decline, leave it empty and send no code. To choose the step, copy `next=fix-auth` into the reply. Checking the box alone submits nothing. For a recap containing just this question:
+
+- `python3 -IB "$VISUAL/render.py" reply < recap.src.html` returns `{"next": null}`. Do nothing.
+- Only after an explicit reply, `python3 -IB "$VISUAL/render.py" reply 'next=fix-auth' < recap.src.html` returns `{"next": "fix-auth"}`. This is a single selection, not an array or permission to execute work. Check authorization separately.
 
 ## MP4 from an animated page
 

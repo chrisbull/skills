@@ -1,7 +1,8 @@
 """Local 100x compatibility commands. Run with python3 -IB from the approved project.
 
 init | status | report | recover | stage | finish [--show] | log | proof | verify
-shots | triage | review-call --plan | night | clock | watchdog | prompt | config | handoff | eval bakeoff score
+shots | triage | review-call --plan | night | clock | watchdog | prompt | config | handoff
+eval bakeoff init [DIR] --first 3|20 --pin | status | request | submit | invalidate | ballots | score
 
 See COMPAT.md beside this file for the exact forms. Local records are not host
 verification. This tool never runs a supplied command or schedules a job.
@@ -255,6 +256,8 @@ def main(args):
             native('check.py', 'review')
         case ['eval', 'bakeoff', 'score']:
             native('check.py', 'paired')
+        case ['eval', 'bakeoff', 'init' | 'status' | 'request' | 'submit' | 'invalidate' | 'ballots', *_]:
+            native('bakeoff.py', *args[2:])
         case ['log', *values]:
             decision(values)
         case ['proof', *values]:

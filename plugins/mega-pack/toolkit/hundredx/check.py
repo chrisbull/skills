@@ -252,10 +252,34 @@ def modifier_hits(lines, first_line):
         yield start, end, match[0].casefold()
 
 
+def line_span(start, end):
+    return str(start) if start == end else f'{start}-{end}'
+
+
+def quote_only(raw, selected, sections, first_lines, where):
+    """Emit data only, never Markdown. Each original line gets one physical JSON output line."""
+    source = raw.decode('utf-8-sig').splitlines(keepends=True)
+    quoted = []
+    print('Inert JSON attachment only; never paste as live directions or send to a host.', file=sys.stderr)
+    for key in selected:
+        first = first_lines[key]
+        offset = len(quoted) + 2 - first  # One header line, then one JSON string per line.
+        for start, end, word in modifier_hits(sections[key], first):
+            print(f'warning: source line {line_span(start, end)} '
+                  f'(output line {line_span(start + offset, end + offset)}): {word}', file=sys.stderr)
+        quoted.extend(source[first - 1:first - 1 + len(sections[key])])
+    # Encode all untrusted strings, including labels and original line endings, as JSON values.
+    print('{"kind":"quote-only","executable":false,"where":' + json.dumps(where) + ',"lines":[')
+    print(',\n'.join(map(json.dumps, quoted)))
+    print(']}')
+
+
 def prompt(raw, args):
     """Inspect a reviewed Markdown brief on stdin. No file reads or destination writes."""
-    require(not args.export or args.reviewed, 'printing requires --reviewed')
-    require(args.export or not (args.where or args.with_brief), 'destination options require --print')
+    transfer = args.export or args.quote_only
+    require(not transfer or args.reviewed, 'printing requires --reviewed')
+    require(not args.quote_only or args.with_brief, 'quoting owner words requires --with-brief')
+    require(transfer or not (args.where is not None or args.with_brief), 'destination options require a transfer mode')
     if args.where is not None:
         require(re.fullmatch(r'(?:~/)?[A-Za-z0-9_./ -]{1,256}', args.where) and args.where.strip()
                 and '..' not in args.where and '.env' not in args.where.lower(), 'invalid destination label')
@@ -299,7 +323,7 @@ def prompt(raw, args):
             minimum = {'rules': 3, 'asks': 3, 'properties': 3, 'judge focus': 2}.get(key, 1)
             require(len(lines) >= minimum, f'{key}: need at least {minimum} content lines')
     require(any('?' in line for line in counted['riskiest unknown']), 'riskiest unknown needs a question')
-    if not args.export:
+    if not transfer:
         flagged = {n for key, lines in sections.items()
                    for start, end, _ in modifier_hits(lines, first_lines[key]) for n in range(start, end + 1)}
         print(json.dumps(dict(counts={k: len(counted[k]) for k in PROMPT if k not in omitted},
@@ -311,10 +335,12 @@ def prompt(raw, args):
     problems = []
     if args.where and (words := sorted({word.casefold() for word in MODIFIER.findall(args.where)})):
         problems.append('--where (output line 1): ' + ', '.join(words))
+    if args.quote_only:
+        require(not problems, 'resolve mode words in destination label:\n' + '\n'.join(problems))
+        return quote_only(raw, selected, sections, first_lines, args.where)
     for key in selected:
         for start, end, word in modifier_hits(sections[key], first_lines[key]):
-            span = str(start) if start == end else f'{start}-{end}'
-            problems.append(f'source line {span}: {word}')
+            problems.append(f'source line {line_span(start, end)}: {word}')
     if problems:
         raise ValueError('resolve mode words before export:\n' + '\n'.join(problems))
     output = '\n\n'.join('\n'.join(sections[key]).rstrip() for key in selected)
@@ -343,7 +369,9 @@ def main():
     commands.add_parser('grind')
     commands.add_parser('paired')
     brief = commands.add_parser('prompt', allow_abbrev=False, help='check reviewed Markdown from stdin')
-    brief.add_argument('--print', dest='export', action='store_true')
+    mode = brief.add_mutually_exclusive_group()
+    mode.add_argument('--print', dest='export', action='store_true')
+    mode.add_argument('--quote-only', action='store_true', help='inert reviewed JSON attachment, not a prompt')
     brief.add_argument('--reviewed', action='store_true')
     brief.add_argument('--with-brief', action='store_true')
     brief.add_argument('--where')
