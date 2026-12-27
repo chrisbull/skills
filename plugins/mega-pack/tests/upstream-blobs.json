@@ -2,19 +2,8 @@
   "agents/code-explorer.md": "e0f667ef65f7204399110214defd46ce062a1a51",
   "agents/code-architect.md": "fcb78bfd11004048fa287ac52c55eb5c17855549",
   "agents/code-reviewer.md": "7fb589cbd7140152fae41720e391290ba202e57e",
-  "agents/comment-analyzer.md": "a8e0f48e618bebb5a56b59997c306cbe99435201",
-  "agents/pr-test-analyzer.md": "07bf41ebda6590a73a274e4598e3a00dc654a919",
-  "agents/silent-failure-hunter.md": "e38053453908f27687826db7b34ba5849971205b",
-  "agents/type-design-analyzer.md": "394f2626be1bcb7ff89ba3bb042b6eed99ac6e1f",
-  "agents/code-simplifier.md": "b14a4926c79551a2fd80629f9b3a5f703f36204f",
-  "agents/planner.md": "e9e282f54d5ea8dbecae31d00c8647960c089f05",
-  "agents/a11y-architect.md": "63f6c594c017af8741bf6f9da195552a87e5f6fc",
   "commands/feature-dev.md": "8bdeda3430e43afddbee79830db0f6ea9dfbf36a",
   "commands/revise-claude-md.md": "b7f201db19ec485271945e350914e6ac5a8957bd",
-  "commands/review-pr.md": "35d53413230fc706f0d55d7cc6b0014839947228",
-  "commands/build-fix.md": "568351bbc710009acba3e4c32282c436291a34c8",
-  "commands/refactor-clean.md": "781a57853df2a12d0bb627e0948de7d802d94ea0",
-  "commands/test-coverage.md": "0af60e88b6a8627ad7d5fc45f900296f9b35a88d",
   "skills/claude-md-improver/SKILL.md": "744444e4df385e9b9160e23fba02321062dfba9a",
   "skills/claude-md-improver/references/quality-criteria.md": "0853bb0f6640b0fa9d2e75901eb041a0192d36ae",
   "skills/claude-md-improver/references/templates.md": "35e613942e7818301f24892fc249e7117ea79a6e",
@@ -22,8 +11,305 @@
   "skills/frontend-design/SKILL.md": "a5333457c414d20d625f307df945842c0952ecc3",
   "skills/frontend-design/LICENSE.txt": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
   "skills/skill-finder/SKILL.md": "bea7cd095aa7f899b49db344bad76a484064508a",
-  "hooks/guards/block-no-verify.js": "76b096225c147e9b8fe00cb2430ef987b71f75a4",
-  "hooks/guards/shell-scan.js": "1885d095f200855d5e121f7db5bc2677740d73e3",
-  "hooks/guards/config-protection.js": "2143b24805b6142ebdc50f253cac2dcdcd6ee64c",
-  "hooks/guards/recovery-hints.js": "7b1e45528a4ebcc061c6fdec4355b3604ac8776c"
+  "collections/motion/ads.md": [
+    "cfe4a4399108ecdc0ca95b00510c5ec88e467ea2",
+    "fa81f01437acf5b5d19abd5bcf7385ec35bdcd42"
+  ],
+  "collections/motion/captions.md": [
+    "dd78703a3df658e4deca9db46b0454b057c98e6e",
+    "f648cbdf7e2bb9b0f96c8537da39ee9c5e0d9908",
+    "e6a4cd6ddc5e650a934af9ebf40945489dd71f6a",
+    "8554ac49576931d0177557ee367171e4241c73b9"
+  ],
+  "collections/motion/data.md": [
+    "2668695d48331ddba3bc98e18bae6fcff27fa1ea",
+    "bd282fb901e5e79ffb30925b966ab055e2caec2f",
+    "c4eb4e930788311eba2f9430b6cc69cab4fd5a03",
+    "4675c490ce74bf955e4a95171e316cd8834372aa"
+  ],
+  "collections/motion/explainers.md": [
+    "116f839e0a39f876e6afdf9b84984a7815d3da5e",
+    "9e57fe0dc0459ff4db5c9cd4675fcf02978ed980",
+    "aa8e69cbccf25bb52673aec88100359ba8cbf709",
+    "000c63e1c154b55667c873a986294235678fe2ff",
+    "7532b0341326f9351cffb8d4ff48415901e4394e"
+  ],
+  "collections/motion/manim.md": "4e64f3690af397e2c950cbf43058bedefece2ff9",
+  "collections/motion/maps.md": "e9d23902bd12257986ba18bb25eada97a5186071",
+  "collections/motion/product.md": [
+    "1cd03de5d9aeba07e7e0f63194d0290455f83d98",
+    "d732d2e385e6142f5a1268b5e53576d90ce8969f",
+    "2364cc6028bc599ce0c7e55eda5c68c50748865f",
+    "ad61d7c3831fe3fe1d1ef20c20cb1183495f9012"
+  ],
+  "collections/motion/short.md": [
+    "43b66ababf707df7eae79d3cdab2efadd456563f",
+    "7bc689429479a7f3364670770429840ba945bc3e"
+  ],
+  "collections/motion/talking.md": [
+    "ef963b56a29c3af7c819ac8c9cc25e2a9546a150",
+    "1ae5b16f3d9028727f799fefb1ec34382590f66f",
+    "175a6762557bac721ff5634143c134c4f56072de"
+  ],
+  "collections/craft/after-effects-performance.md": [
+    "c7f266baccb546ab893153d62c4d80753e40fec4",
+    "948946686d07bf7bb780a0f5a7a7876b4677265a"
+  ],
+  "collections/craft/after-effects-project.md": [
+    "c7f266baccb546ab893153d62c4d80753e40fec4",
+    "07c1d4af649c583b276b698876d67b169b7f83e1"
+  ],
+  "collections/craft/after-effects-rigging.md": [
+    "c7f266baccb546ab893153d62c4d80753e40fec4",
+    "62489e12bc2856e52ac1007fe492e2edded975ea",
+    "44b501acabedf8b73c011e16a879631df4747e41",
+    "63eee854bdee2ff3562db17fe7a623c5faca7ca5"
+  ],
+  "collections/craft/after-effects.md": [
+    "c7f266baccb546ab893153d62c4d80753e40fec4",
+    "a5acb31483e66610b4fe87cd49fe90ea9f589b71"
+  ],
+  "collections/craft/background.md": [
+    "b7877556134136ca2e06d5261c058f5a6d592231",
+    "42e51c9e7e4f8757219ea938e056c05733e0b8c6"
+  ],
+  "collections/craft/beats.md": [
+    "8aff45b32cf7a9e614ec096ef219b5f88b6c4492",
+    "154517945d8629ca6f69547682c2893b36cba53f"
+  ],
+  "collections/craft/canvas-characters.md": [
+    "9310e10962b55e2987986283b3a5d7f60bf35ece",
+    "d3d08573f4ba49021079f39acd15ac191220451e",
+    "b69c39131f2fcaabfbc2340a33e4714e4447a76d"
+  ],
+  "collections/craft/canvas-review.md": [
+    "9310e10962b55e2987986283b3a5d7f60bf35ece",
+    "f894df567278a082bcdbfbd52cb78da87febbef1"
+  ],
+  "collections/craft/canvas-techniques.md": [
+    "9310e10962b55e2987986283b3a5d7f60bf35ece",
+    "a39422b5f0eaac0d2fba7e6adb994e8539c36926"
+  ],
+  "collections/craft/code.md": [
+    "9310e10962b55e2987986283b3a5d7f60bf35ece",
+    "60b93afe3f695217afd332aa949e0e2d83abe512"
+  ],
+  "collections/craft/color.md": [
+    "098dc574ad85d466e69b9765c69f56b701f955fe",
+    "668697e792b7922a125d473ba39085a09ac50eb6",
+    "e1eb0ea43bf8a622d052d9c21d91b33de7b4edf4"
+  ],
+  "collections/craft/direction.md": [
+    "70c5f92e106c0a2180f958488a4de245005f1f7e",
+    "bd6bd03c525d672a8ba9b34c525cc6aba2e15b08"
+  ],
+  "collections/craft/illustration.md": [
+    "18fb8f11b4100e2c07f04b745d9de466d5d1f1e4",
+    "177b0b7a333ce88a80f9674d1aababd5d941e39b",
+    "39ec28096654d1e750a1a6c15be7edaf8c365493",
+    "1008732aa56f6eedf80a76e0cd761422fd7babcb"
+  ],
+  "collections/craft/kinetic.md": [
+    "b9608fee2fcfe6c2eae9c9c7517c01923123af61",
+    "43325d5db8668aadb3ee10925f0049e694f4c4d9"
+  ],
+  "collections/craft/logo.md": [
+    "0a762029ab9c1bd60cbf449d05c1c9c096ecd5e0",
+    "a278908ce7410f75d94d4e1a092ddfaabfa7fe40"
+  ],
+  "collections/craft/lower-third.md": [
+    "4496f062375c94de1cac9970ed505aa13e6fc149",
+    "8057048c47177068402bcf3d3b898e2bc9b24756"
+  ],
+  "collections/craft/remotion.md": [
+    "1a333ee11fe8cf8149d9e1a5aed72faa9f57c962",
+    "f203255a2758603b5a1800c5aacbed313c8c3dc9"
+  ],
+  "collections/craft/shot.md": [
+    "90723872d1284c0da7d7d3fa5e675104d79788b5",
+    "c737ecfb6e938fb3aa204d6c6edb8e47e9c605bc"
+  ],
+  "collections/craft/soundtrack.md": [
+    "bdc7e9fa18a71249f867ae6fd0ba5e0cd001584f",
+    "130d88057fc1c582e423542d4e7f091b558620bf"
+  ],
+  "collections/craft/timing.md": [
+    "7234e0e4f64d4fbfb67eb56626b379c3a2eb584f",
+    "84834be6ab67d861d48d4ed9a52b9e58c34ac59e",
+    "164824364d8bb3f763fea0faabfb7acd0d844f54"
+  ],
+  "collections/webmotion/business.md": [
+    "8b61680340aa6d83633b6712911946c1ee0901ae",
+    "d83e6b95458e9bd8e50ba4ad4b026e0490cf4ff9",
+    "99bd1fc1973cbfeebdfe6d653441d5e7a925fe81"
+  ],
+  "collections/webmotion/delivery.md": "9db28aa41559590c91fcb031a3882f1bc5581614",
+  "collections/webmotion/design.md": [
+    "5bc05b3bd0ada9780c151aef4cdddfb7406e8969",
+    "2fff8b24f86578d14cbd73cc8e49b395858bdb46"
+  ],
+  "collections/webmotion/dom-motion.md": [
+    "99a1c78866a0e8bffc3189625c2db605696ba759",
+    "8337a1a01e66b7f2beafbcce6ef11cb71ee0f93a",
+    "a8bc3348335df7655453a4acc7eb7f3dd309d5e1",
+    "232299482627396565011b61812842ec88ae2ec3",
+    "cfc1e64de3e1d0fb6d9e7ee8a6cccdf74ddfa972"
+  ],
+  "collections/webmotion/vector-and-text.md": [
+    "839963e7b7d15c6cdc7dac6f5f0070a0ba0847f1",
+    "5dfc7191e2a1bed1559968d1aa720bae6264aaff",
+    "70c9b5cf44aaa83008d46fed8fec9c21777231a9"
+  ],
+  "collections/webmotion/webgl.md": [
+    "819edffebf0134bdb326dcfec02615846ae4dba2",
+    "638fe6e5b8d6120ab736bfaa3d77790a74049b76",
+    "108fd0ba2e31f5dcdd5e6ec7c5a402fdf1bc1d6d"
+  ],
+  "collections/hundredx/adhd.md": "880c4f63cf88989391c35232ed23da21971e0b71",
+  "collections/hundredx/bakeoff.md": "eb5fc4bfaaf63cf407911851b064577491506929",
+  "collections/hundredx/build-details.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
+  "collections/hundredx/build-rules.md": [
+    "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+    "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47"
+  ],
+  "collections/hundredx/build.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
+  "collections/hundredx/cook-wrapup.md": [
+    "2f13b31797dd20bd0c268c16354b8d183e11ca76",
+    "d300710fc823f6942b1890b3c7de869cd2d79f02"
+  ],
+  "collections/hundredx/grind.md": "8f6dccbce58051202472c732ebdca07906a381b4",
+  "collections/hundredx/judge-details.md": [
+    "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+    "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47"
+  ],
+  "collections/hundredx/judge.md": "399bb7a50bdeb85eb8d916faaa4f5b365b8138d1",
+  "collections/hundredx/overnight-details.md": "bc3bfccd0e00d671ff2c5ffa7fac7111831e910c",
+  "collections/hundredx/overnight.md": "bc3bfccd0e00d671ff2c5ffa7fac7111831e910c",
+  "collections/hundredx/quick.md": [
+    "6db257e5ec6eefe09c4689d25a8f8fef1b37b551",
+    "307aeec94282d05eacaaf6dbf6d320182937fa56"
+  ],
+  "collections/hundredx/ref-app-facts.md": [
+    "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+    "0c4ec2b9801238f368007cdb0c06f94c846b0cc3"
+  ],
+  "collections/hundredx/ref-build-kinds.md": [
+    "5db25643490622477538a26df7fad4cda5dcf00c",
+    "f88ba0eb39267ed71cbf74ce25427ccb642ad5bc"
+  ],
+  "collections/hundredx/ref-clock.md": [
+    "4b194125b5bc175f0799d5ca4ad382e3ae40e46f",
+    "157cdc63eb3bf8317fcd8ae55bb33c29e7947b6f"
+  ],
+  "collections/hundredx/ref-context.md": "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+  "collections/hundredx/ref-decisions.md": "f39362b966331b7a8a26c9187de1d8685c445667",
+  "collections/hundredx/ref-feature-details.md": "e50568ab2dc04a382067308fcf7482a27dc7b5a1",
+  "collections/hundredx/ref-fix-details.md": "00afc9729955d27bcc956deca484940f67e47a39",
+  "collections/hundredx/ref-handoff.md": "382551d514dfcb3620e9392e8303382667b806e7",
+  "collections/hundredx/ref-helper-limits.md": "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+  "collections/hundredx/ref-looks.md": "84c420db3084276e7f2f796bc87f46437816977e",
+  "collections/hundredx/ref-modes.md": [
+    "e50568ab2dc04a382067308fcf7482a27dc7b5a1",
+    "00afc9729955d27bcc956deca484940f67e47a39",
+    "5db25643490622477538a26df7fad4cda5dcf00c",
+    "f88ba0eb39267ed71cbf74ce25427ccb642ad5bc"
+  ],
+  "collections/hundredx/ref-must-not-break.md": [
+    "ee8824eaf3f2daebc725d5add25dfc912ec9d5cd",
+    "29f49fb89623eb620aebca65874b14dac43ea74f"
+  ],
+  "collections/hundredx/ref-plan-notes.md": "0c4ec2b9801238f368007cdb0c06f94c846b0cc3",
+  "collections/hundredx/ref-plans-apps.md": [
+    "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+    "0c4ec2b9801238f368007cdb0c06f94c846b0cc3"
+  ],
+  "collections/hundredx/ref-polish.md": [
+    "f2f99e49b9953e7b5cfd31bcebd4f3c9bb8c1569",
+    "e6d6d4d682ff6418f22da1dc746fd7feb31fb365"
+  ],
+  "collections/hundredx/ref-principle-details.md": "5db25643490622477538a26df7fad4cda5dcf00c",
+  "collections/hundredx/ref-product-details.md": "f88ba0eb39267ed71cbf74ce25427ccb642ad5bc",
+  "collections/hundredx/ref-prompt-dead-exports.md": "e664bb732e323139104826efd64c89dc028899d2",
+  "collections/hundredx/ref-prompt-examples.md": "e664bb732e323139104826efd64c89dc028899d2",
+  "collections/hundredx/ref-prompt-rules.md": "056c23f35111ea1ba56cd74d56c8f5fcfb0fa95b",
+  "collections/hundredx/ref-prompt.md": [
+    "e0a5fa05c9034c6c59eb48e5631cdb1cc14d61d1",
+    "58d1fbf24f5c604c3515bc348d6345bf9e455552"
+  ],
+  "collections/hundredx/ref-properties.md": "71320afeeb2197c0965662038274176802316a6f",
+  "collections/hundredx/ref-report-files.md": [
+    "6db257e5ec6eefe09c4689d25a8f8fef1b37b551",
+    "977b51bc3ca947e6a81b01ae2cabdbb84db85a04"
+  ],
+  "collections/hundredx/ref-screens.md": [
+    "95e09903d1c45637a6dd049771661ba13fccd758",
+    "6955f6253cb1b3c023688391162afeca28a3582d"
+  ],
+  "collections/hundredx/ref-ship-finish.md": [
+    "0c3354856cc84a9d2fc34297d8bedcaad4fa9d91",
+    "c1885d04dbb68d2f304c069286873382b3df3986"
+  ],
+  "collections/hundredx/ref-solo-challenges.md": "a912b5bd0a7315e3102ae6a257bf385da8cb9c74",
+  "collections/hundredx/ref-solo.md": "a912b5bd0a7315e3102ae6a257bf385da8cb9c74",
+  "collections/hundredx/ref-stages.md": [
+    "ce2a8238295b3e719f06e4bd3ea4ce1438958f9d",
+    "6fa9f2a910256a99f624008171575f6b22d800e0",
+    "fb3f01c9fc0f4445c00373438ef780c34b59ca81"
+  ],
+  "collections/hundredx/ref-trust-rules.md": [
+    "5e76302b80483f33c9cab61a6a6532929e6cc18b",
+    "c7cc4f18bce6d90468499a9627a3eaef4c79a284",
+    "2af859723be52438ede9d22678e876efd3d29b97"
+  ],
+  "collections/hundredx/ref-voice.md": "c3d57ef133ffc5ac886e9580f1f8cf6e73a18c6f",
+  "collections/hundredx/ref-waits.md": "a2f85d041ae129fcb1ce7fd9883602ca9f83ebaf",
+  "collections/hundredx/ref-watchdog.md": "b23c98e1c3d5ca76131f42ab8528e7f507215a89",
+  "collections/hundredx/ref-words.md": "4d179ff135fe528931446e14e45a4c866823c4cd",
+  "collections/hundredx/resume.md": [
+    "ee286138154985eba6bc0daec14e050d3912e5e4",
+    "977b51bc3ca947e6a81b01ae2cabdbb84db85a04",
+    "495c1407560038df898026907efe4b3ab463ce30"
+  ],
+  "collections/hundredx/setup-details.md": "fcde4f8db3248805d53d0068936ab339418db83d",
+  "collections/hundredx/setup.md": "fcde4f8db3248805d53d0068936ab339418db83d",
+  "collections/visual/compare-and-plan.md": [
+    "54e190c9984cee6c1a82e4e03198f681d7599ba6",
+    "91b1ee4b425fc2a465939826404b52e3240dac7e",
+    "204e73e88c7b8c68bec8cf411658a54c4add22b0"
+  ],
+  "collections/visual/decks-and-video.md": [
+    "0ea08f6acb3949d9d716fad79541c22cbf8afecf",
+    "f5988d4bf205ddecdb44b129c4052574714988e9",
+    "c905feb36a294251f7284752aa2abd3e230edaaf",
+    "432edf12095ad0180485e9e200c7a7426cc26d00"
+  ],
+  "collections/visual/figures.md": [
+    "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+    "d4721b03608d330395140ca624543891b2572877",
+    "cd5b2e0385709cd58958d2099cbbdf9f83e19468",
+    "ccc0f69387d695c687ddad3c42a434fcec1b5af6"
+  ],
+  "collections/visual/look-and-words.md": [
+    "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+    "5bf177ffa79470023cfc6076e48645141c9ce120",
+    "4245a3cdaffddc9d345b913c4f0205d33b022c74"
+  ],
+  "collections/visual/page-figures.md": [
+    "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+    "ab91a94324870a4f068909221182d42ddf966aff",
+    "53ef75a137df469e974120a2e0ce908a7e6cadee"
+  ],
+  "collections/visual/page-source-render.md": [
+    "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+    "bd79d8ef28205a9622e160a64d7180083afb82b9"
+  ],
+  "collections/visual/review.md": [
+    "5f311de099d3c989a5f8642a24a41de8fa191914",
+    "5034c352eb224a07ac46056536efd3d562e6d4e8",
+    "40cbb27c29c83187913c565708de1ad665b99234"
+  ],
+  "collections/visual/state-machines.md": [
+    "ad88f1084660dac524ca43e6bfdb160c1291d85d",
+    "a30fc7a182de5bf896f94b68980b3604742ce006"
+  ]
 }

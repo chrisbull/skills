@@ -12,6 +12,9 @@ spec.loader.exec_module(pack)
 # The addyosmani collection has no model trials yet. Its map marks every section
 # "Unverified, text new". After trials are recorded, remove this and the marks in the map.
 UNTRIED = 'addyosmani'
+# The five families added in 0.13.0 have no model trials yet, so the score record has no entry for them
+# and their maps only warn. After trials are recorded, remove them from this list.
+NO_TRIALS = ('motion', 'craft', 'webmotion', 'hundredx', 'visual')
 
 
 # Batch 1 of the coverage plan (Superpowers, MegaPack 0.5.0) changed these sections without rerunning
@@ -40,10 +43,7 @@ class Release(unittest.TestCase):
             ('wordmark', 'design', 'taste:brand-mark'), ('branding', 'design', 'taste:brand-mark'),
             ('debug', 'build', 'superpowers:systematic-debugging'),
             ('TDD', 'testing', 'superpowers:test-driven-development'),
-            ('ADR', 'architecture', 'ecc:architecture-decision-records'),
             ('worktree', 'tools', 'superpowers:using-git-worktrees'),
-            ('install', 'tools', 'ecc:configure-ecc'),
-            ('integration tests', 'testing', 'ecc:react-testing'),
             ('read only QA', 'testing', 'gstack:qa-only'),
             ('issue triage', 'product', 'mattpocock:triage'),
             ('PRD to issues', 'product', 'mattpocock:to-tickets'),
@@ -69,9 +69,9 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack')
+        allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack') + NO_TRIALS
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
-        for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
+        for family, count in [('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
             rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))

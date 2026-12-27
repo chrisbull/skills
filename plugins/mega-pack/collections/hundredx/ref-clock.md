@@ -1,0 +1,45 @@
+<!-- Changed from DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) -->
+# Clock, fill and variants
+
+## Clock, fill and variants
+
+### Fill: use all the time
+
+`100x clock` says use all the time; the clock, not your feeling, decides when you stop. `100x finish` refuses until the work time is over. Only `100x clock stop "<reason>"` ends it early. Done when the time is over, every round is logged, `100x/best` is tagged and the last stretch ran.
+
+Before rounds, run the normal stages to a first working version, stage 7 included. Commit it and tag it `100x/best`.
+
+#### A round (45 to 90 minutes, one lens)
+
+1. Take the first unused lens. Run `100x clock`.
+2. Measure before (screenshot, test or number). Change one kind of thing. Measure after.
+3. Better: commit and `git tag -f 100x/best`. Same or worse: return to `100x/best` and log "tried, no gain".
+4. Judge each round with a fresh, brutal judge (solo: "Solo challenges in files"). Write `.100x/loops/round-N/ask.md` (lens, Rules, Scope, Do not, run steps, before and after numbers). Run `100x review-call --loop round-N`, wait as "Plans and agent apps" says, and read the judge section. Fix blockers and majors, answer every finding in `answers.md`, and on `Drifting: yes` return to `100x/best`.
+5. Run `100x log round "<lens>" "<what changed, or why nothing>" "<before and after>"`, and update `Next:`.
+6. Boundary: run `100x handoff check <used tokens>`. Never estimate; pass no argument when the app reports none. On HANDOFF, follow "Handoff at a stage boundary".
+
+A lens that finds nothing is still logged. Finding nothing is never a reason to stop.
+
+#### Lenses
+
+With a screen: fresh eyes (`100x shots`); break it (empty, huge, rapid taps, offline, keyboard only, large text); must not break (five new cases in "Must-not-break check and its kinds"); skeptic (`100x config set review.rounds <one more> --local`; the last round is the ship test); the moment; weight and speed (a 20-minute memory soak); everyone (contrast, focus, reduced motion, screen-reader names, touch size); words (`100x text lint <file> --profile ui`); cut; first five minutes from a clean checkout.
+
+With no screen, the same ten apply, each ending in a measurement. After lens ten, lap two has a harder bar.
+
+#### Last stretch
+
+When the time is over, stop rounds. Run the judge if code changed since its last pass, then the final matrix and must-not-break check on `100x/best` from a clean checkout, then `100x finish`. Never add unasked work, sleep to pass time, or keep a change you cannot show helped.
+
+### Variants
+
+`3 versions` in the brief, or `variants.count`: N prototypes of one brief. Done when each has finished or has a stated needs-work verdict, and all are on the report page.
+
+1. Pick N directions that differ on the biggest taste axis (mechanic, world, layout or tone), never only colour. Write one line per direction under Assumptions in `project.md`, each with its own look from "Named visual looks".
+2. The first variant uses the project folder; the rest are `<project>-v2`, `<project>-v3`, each set up with `100x init`.
+3. Run stage 1 for every variant first, each with its own state, log and `100x port` port.
+4. Then run stages 2 to 8 through `100x finish`, highest core score first. Ties go to the owner's profile pick.
+5. A dud after `polish.dudPasses` skips depth, must-not-break and review. Finish it with verdict dud, the core evidence, the likeliest fix, and `skipped` or `unreviewed` with reasons.
+6. Survivors run the full pipeline. `polish 1` keeps them cheap.
+7. The report ranks variants on measured results.
+
+Solo runs do variants one after another. Parallel children are opt-in and have not been run end to end. With `variants.parallel` true, a variant may run as a child through your app's subagent tool (in Cursor, `100x helper run`) with role `implementation` and isolation `shared`. Its target is what `100x config target overnight` prints; an empty target means the thread's model, unless `helper.only` is set, which means the locked selection. The task names the sibling folder, the brief and the direction, says to use the 100x skill unattended, and says to start no subagents. Prefer the sequential order unless the owner asked for parallel.

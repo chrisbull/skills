@@ -1,0 +1,121 @@
+{
+  "60fps-animation": {
+    "domain": "frontend",
+    "file": "dom-motion.md",
+    "heading": "Keep page motion on transform and opacity",
+    "retain": false,
+    "reason": "Unverified, text new. Merges the compositor-only rules, FLIP and layout-thrash advice; freeze-harness packaging dropped; its reference file was not read."
+  },
+  "accessible-animation": {
+    "domain": "frontend",
+    "file": "dom-motion.md",
+    "heading": "Tier motion for reduced-motion users",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the three-tier model, CSS and JS gating and WCAG mapping; Lenis and GSAP gating also appear as checks in the motion sections; reference file not read."
+  },
+  "gsap-web": {
+    "domain": "frontend",
+    "file": "dom-motion.md",
+    "heading": "Orchestrate scroll and timelines with GSAP",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps timelines, ScrollTrigger, SplitText, Flip and the Lenis ticker wiring with its symptom list; template packaging dropped; reference files not read."
+  },
+  "page-transition-animation": {
+    "domain": "frontend",
+    "file": "dom-motion.md",
+    "heading": "Move between routes in the Next.js App Router",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the AnimatePresence exit fix (template, FrozenRouter), the View Transitions fallback and the debug order; reference file not read."
+  },
+  "micro-interaction": {
+    "domain": "frontend",
+    "file": "dom-motion.md",
+    "heading": "Give feedback with micro-motion",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the timing rules, Framer Motion gestures, layout and enter/exit patterns and CSS @starting-style; reference files not read."
+  },
+  "svg-animation": {
+    "domain": "frontend",
+    "file": "vector-and-text.md",
+    "heading": "Draw, morph and move SVG",
+    "retain": false,
+    "reason": "Split the shared vector section: SVG draw-on, erase, morph, path motion, driver choice and a frozen-frame harness."
+  },
+  "lottie-animation": {
+    "domain": "frontend",
+    "file": "vector-and-text.md",
+    "heading": "Play Lottie and After Effects exports",
+    "retain": false,
+    "reason": "Split the shared vector section: Lottie formats, playback, scroll and interactivity, theming, mobile parity and the After Effects export checklist."
+  },
+  "ascii-animation": {
+    "domain": "frontend",
+    "file": "vector-and-text.md",
+    "heading": "Render motion as characters",
+    "retain": false,
+    "reason": "Added the sine-field example, the freeze harness, AsciiEffect, the image converter flags and a quick-reference table."
+  },
+  "particle-system": {
+    "domain": "frontend",
+    "file": "webgl.md",
+    "heading": "Simulate particles",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the integration loop, forces, emission, spatial grid and GPU points; the recipes reference file was not read."
+  },
+  "shader-glsl": {
+    "domain": "frontend",
+    "file": "webgl.md",
+    "heading": "Write fragment shaders",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the fragment skeleton, SDF and noise blocks, transitions, Three.js wiring and GLSL ES rules; the cookbook reference was not read."
+  },
+  "threejs-animation": {
+    "domain": "frontend",
+    "file": "webgl.md",
+    "heading": "Run and dispose Three.js scenes",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the render loop, GLTF mixer, instancing, R3F and the disposal rules; the two reference files were not read."
+  },
+  "glassmorphism": {
+    "domain": "design",
+    "file": "design.md",
+    "heading": "Build glass surfaces that stay legible",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the four glass ingredients, refraction, performance and reduced-transparency fallbacks; the recipes reference was not read."
+  },
+  "brand-motion-guidelines": {
+    "domain": "design",
+    "file": "design.md",
+    "heading": "Write the brand motion system",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the seven-part structure, token tables and decision rules; the full template and do-and-dont references were not read."
+  },
+  "creative-brief": {
+    "domain": "business",
+    "file": "business.md",
+    "heading": "Turn a vague ask into a sign-off brief",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the eleven dimensions, gap triage and sign-off block; the question bank and worked-example references were not read."
+  },
+  "client-revisions": {
+    "domain": "business",
+    "file": "business.md",
+    "heading": "Hold revisions to the cap",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the revision-versus-new-request test, SOW cap language, change order and vague-note translator; the email reference files were not read."
+  },
+  "motion-pricing": {
+    "domain": "business",
+    "file": "business.md",
+    "heading": "Price a motion project",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the pricing models, day-rate maths, cost drivers, quote structure and anchors; the quote-template and rate-card references were not read."
+  },
+  "video-delivery-specs": {
+    "domain": "media",
+    "file": "delivery.md",
+    "heading": "Deliver one master to each platform",
+    "retain": false,
+    "reason": "Unverified, text new. Keeps the master strategy, platform specs, safe areas, repurposing, captions and QC; the platform, safe-area, repurposing and QC references were not read."
+  }
+}

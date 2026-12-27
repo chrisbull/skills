@@ -1,0 +1,332 @@
+[
+  {
+    "source": "60fps-animation",
+    "prompt": "Our product card grows on hover. The CSS is `.card { transition: width 300ms, height 300ms, box-shadow 300ms; } .card:hover { width: 320px; height: 240px; box-shadow: 0 12px 28px rgba(0,0,0,.35); }`. The card sits in a grid that reflows when a filter changes, and the hover looks choppy on a mid-range Android phone. What should I change?",
+    "assertions": [
+      "Says that animating width and height forces layout and paint on every frame, and recommends replacing them.",
+      "Recommends a transform scale for the size change, warns that scaling stretches text, and says to use FLIP when the content must stay sharp.",
+      "Recommends animating the opacity of a ::after pseudo-element that holds the shadow, instead of animating box-shadow.",
+      "Says to confirm the fix in DevTools Performance, where each frame should show only Composite Layers."
+    ]
+  },
+  {
+    "source": "60fps-animation",
+    "prompt": "I need two things to animate smoothly. First, a list of items that reorders when a filter changes. Second, an accordion whose panel opens to its full content height. Explain the technique for each, including the cross-browser default for the accordion.",
+    "assertions": [
+      "Explains FLIP as First, Last, Invert and Play, animating a transform with the Web Animations API.",
+      "Says to read every bounding rect before writing any style, to avoid layout thrashing.",
+      "Recommends animating grid-template-rows from 0fr to 1fr, with overflow hidden and min-height 0 on the child, as the default for height auto.",
+      "Says to apply will-change just before the animation starts and remove it when the element is idle."
+    ]
+  },
+  {
+    "source": "accessible-animation",
+    "prompt": "Our landing page has a parallax hero, a headline that fades in, a spinning loading indicator, and an auto-rotating testimonial carousel that runs continuously. Some visitors report nausea. Classify each motion into tiers and say what each does under prefers-reduced-motion.",
+    "assertions": [
+      "Places the parallax hero and the auto-rotating carousel in Tier 1, and removes them under reduced motion.",
+      "Keeps the headline fade and the loading indicator in Tier 3.",
+      "Says the carousel also needs a pause or stop control, because auto-playing motion longer than five seconds fails WCAG 2.2.2 whatever the query says.",
+      "Recommends a 0.01ms global safety net rather than 0s, and explains that 0s can stop transitionend and animationend from firing."
+    ]
+  },
+  {
+    "source": "accessible-animation",
+    "prompt": "Our React app uses GSAP timelines for the hero and Lenis for smooth scrolling. Make both respect reduced motion, including when a visitor changes the OS setting while the page is open.",
+    "assertions": [
+      "Reads the query with matchMedia and subscribes to its change event, so a toggle applies without a reload.",
+      "Uses gsap.matchMedia with separate motionOK and motionReduce conditions for the timeline.",
+      "Does not create the Lenis instance when reduced motion is on.",
+      "Starts the React state as false on the server and syncs it in useEffect, to avoid a hydration mismatch."
+    ]
+  },
+  {
+    "source": "gsap-web",
+    "prompt": "My pinned horizontal gallery uses ScrollTrigger with Lenis for smooth scrolling. The markers drift away from their triggers and the pin jitters. The code runs its own requestAnimationFrame loop that calls lenis.raf(time), and it never calls ScrollTrigger.update. Fix the wiring.",
+    "assertions": [
+      "Subscribes ScrollTrigger.update to lenis.on('scroll').",
+      "Drives lenis.raf from gsap.ticker and removes the separate requestAnimationFrame loop.",
+      "Explains that gsap.ticker passes seconds and lenis.raf expects milliseconds, so the value must be multiplied by 1000.",
+      "Recommends gsap.ticker.lagSmoothing(0) to stop catch-up jitter."
+    ]
+  },
+  {
+    "source": "gsap-web",
+    "prompt": "Write a React component that splits a headline into lines, reveals each line from a mask on mount, and cleans up on unmount. The web font loads late, so the line breaks are wrong when I split on mount.",
+    "assertions": [
+      "Splits the headline only after web fonts load, using document.fonts.ready.",
+      "Uses SplitText line wrappers with overflow hidden, so a yPercent of 100 hides each line before it rises.",
+      "Wraps the GSAP code in gsap.context and calls ctx.revert() on unmount.",
+      "Calls split.revert() before re-splitting, and on unmount, to restore the original DOM."
+    ]
+  },
+  {
+    "source": "page-transition-animation",
+    "prompt": "In our Next.js App Router site, the Framer Motion exit animation on the page never runs, and the old page disappears at once. My AnimatePresence sits inside page.tsx. Where should it go, and what else do I need?",
+    "assertions": [
+      "Moves AnimatePresence into a persistent wrapper, app/template.tsx, rather than the page that unmounts.",
+      "Keys the animated child on the pathname so AnimatePresence detects the removal.",
+      "Adds a FrozenRouter that snapshots LayoutRouterContext, so the outgoing page keeps its own content during the exit.",
+      "Explains that template.tsx remounts on every navigation, whereas layout.tsx persists."
+    ]
+  },
+  {
+    "source": "page-transition-animation",
+    "prompt": "We want a simple crossfade between the list and detail pages of our Next.js app, with the product image morphing between them. Some visitors use browsers without View Transitions. Which approach should I use, and how do I guard it?",
+    "assertions": [
+      "Recommends the View Transitions API for a simple cross-page fade with a shared-element morph.",
+      "Gives the product image a view-transition-name so the browser can morph it.",
+      "Guards document.startViewTransition and falls back to a plain router.push.",
+      "Does not recommend Framer Motion for this crossfade, because the section reserves it for staggered, orchestrated or interruptible exits."
+    ]
+  },
+  {
+    "source": "micro-interaction",
+    "prompt": "Our like button feels laggy: the heart animates width and colour over 600 ms. The toast also keeps taking up space after it disappears. Give me the timing and property rules to fix both.",
+    "assertions": [
+      "Keeps UI micro-interactions within about 100 to 250 ms, and says that anything over about 400 ms feels laggy.",
+      "Recommends animating transform and opacity rather than width.",
+      "Recommends AnimatePresence with mode popLayout, so a removed toast stops holding space.",
+      "Suggests press feedback such as scale 0.96 on tap, with a fast spring."
+    ]
+  },
+  {
+    "source": "micro-interaction",
+    "prompt": "In our React app, a drawer should animate in and out. A product card should also morph into a detail view using the same element. Both must respect reduced motion. Which tools should I use?",
+    "assertions": [
+      "Uses AnimatePresence with a stable key and an exit prop for the drawer.",
+      "Gives the card and the detail view the same layoutId, for a shared-element move.",
+      "Warns that a plain layout element distorts border-radius and text when it scales, and suggests counter-scaling children or using layout position.",
+      "Says to keep opacity changes and drop large movement under reduced motion."
+    ]
+  },
+  {
+    "source": "svg-animation",
+    "prompt": "Our checkmark icon should draw itself when a form submits. The path is a filled outline exported from Figma. The current code sets stroke-dasharray to 100 and animates stroke-dashoffset, but nothing draws. What is wrong, and how do I fix it?",
+    "assertions": [
+      "Explains that dashoffset only affects strokes, so the filled outline must become a stroke with fill set to none.",
+      "Recommends the real length from getTotalLength, or pathLength set to 1 with dasharray and dashoffset both 1.",
+      "Says to animate stroke-dashoffset to 0 to draw the stroke on.",
+      "Says that if the stroke draws backwards, the path should be reversed in the editor or the offset sign flipped."
+    ]
+  },
+  {
+    "source": "svg-animation",
+    "prompt": "Our hamburger icon should morph into a close icon. The two paths have different numbers of points, and our team already uses GSAP. Which approach should I use, and should it run under reduced motion?",
+    "assertions": [
+      "Recommends GSAP MorphSVG for mismatched point counts, calling convertToPath first on any circle or rect.",
+      "Explains that native path morphing needs both d values to share the same number and type of commands.",
+      "Offers Flubber's interpolate(pathA, pathB) as an alternative that needs no GSAP.",
+      "Says to gate looping or large motion under reduced motion, keeping a static final state."
+    ]
+  },
+  {
+    "source": "lottie-animation",
+    "prompt": "Our product page has a six-second After Effects animation exported as a .json file. We want it to play as the visitor scrolls through the section, and to switch to a dark theme without re-exporting. What do you recommend?",
+    "assertions": [
+      "Recommends shipping a zipped .lottie file rather than raw .json, because it is much smaller.",
+      "Sets autoplay to false and maps scroll progress to setFrame of progress times totalFrames minus one.",
+      "Recommends a dotLottie theme switched with setTheme, rather than re-exporting or patching layer colours by hand.",
+      "Says to pause offscreen players with IntersectionObserver."
+    ]
+  },
+  {
+    "source": "ascii-animation",
+    "prompt": "I want to turn a 1200 by 800 pixel photo into an ASCII portrait for a web page. It should be about 120 columns wide and shown in a pre element. It looks stretched vertically. How do I compute the rows, and which ramp suits a photo?",
+    "assertions": [
+      "Computes rows as columns times the image aspect ratio times 0.5, to correct for the tall monospace cell.",
+      "Recommends the 70-level Paul Bourke ramp for photographs.",
+      "Computes luminance from sRGB weights 0.2126, 0.7152 and 0.0722, divided by 255.",
+      "Says a pre element with textContent is fine up to about 120 by 60 characters at 30 fps."
+    ]
+  },
+  {
+    "source": "ascii-animation",
+    "prompt": "Our CLI loader prints an animated banner in the terminal. It flickers because it clears the whole screen on every frame, and the cursor shows between frames. Give me the escape codes, the frame rate and the exit handling.",
+    "assertions": [
+      "Moves the cursor to the top-left with the home sequence on each frame, instead of clearing the screen.",
+      "Hides the cursor at start and restores it on exit, including on SIGINT.",
+      "Throttles output to about 12 to 24 frames per second.",
+      "Uses truecolour escape codes, with a reset at the end of each colour run."
+    ]
+  },
+  {
+    "source": "particle-system",
+    "prompt": "I have 2,000 particles drawn to a canvas, and the page stutters. I want a constellation network where dots link when they are within 120 pixels. The current code compares every pair of particles. How do I fix it?",
+    "assertions": [
+      "Explains that comparing every pair is O(n²) and fails past about 300 particles.",
+      "Recommends a uniform spatial grid with a cell size equal to the link radius, comparing only the neighbouring cells.",
+      "Says to fade each line's alpha by one minus the distance over the radius.",
+      "Notes that each pair is found twice, so checking only forward neighbours can halve the work."
+    ]
+  },
+  {
+    "source": "particle-system",
+    "prompt": "Build a confetti burst that fires when a button is clicked, and a background of 50,000 snowflakes in Three.js. The confetti must look like confetti, and every replay must be identical so that I can test it.",
+    "assertions": [
+      "Says confetti reads as confetti through rotation, flat rectangles, gravity and air drag, rather than round dots.",
+      "Recommends a seeded random number generator, such as mulberry32, so that bursts reproduce.",
+      "Recommends Points with a ShaderMaterial that moves particles in the vertex shader, with additive blending and depthWrite false.",
+      "Says to step the simulation with a fixed timestep up to a given time, then render one frame for screenshots."
+    ]
+  },
+  {
+    "source": "shader-glsl",
+    "prompt": "I want an animated aurora background on a full-screen Three.js quad. The screen is completely black after I paste in my fragment shader. Walk me through the setup and what to check.",
+    "assertions": [
+      "Describes a full-screen PlaneGeometry of 2 by 2, with a vertex shader that outputs position directly and a plain Camera.",
+      "Says a black canvas means a shader compile or parse error, so the GLSL log in the console should be read.",
+      "Recommends an IQ cosine palette of the form a plus b times cos of two pi times (c t plus d) for the colours.",
+      "Says to drive all animation from u_time and cap the pixel ratio at 2."
+    ]
+  },
+  {
+    "source": "shader-glsl",
+    "prompt": "Write an image transition from photo A to photo B using a noise-driven dissolve, controlled by a progress uniform from 0 to 1. Tell me what to check in the frozen frames.",
+    "assertions": [
+      "Samples both textures and blends them by u_progress, thresholding the noise against the progress value.",
+      "Says to check frozen frames at progress 0, 0.5 and 1.",
+      "Lists banding and NaN blow-out as artifacts to look for.",
+      "Explains that NaN can come from pow or log of a negative number, and show as white or garbage pixels."
+    ]
+  },
+  {
+    "source": "threejs-animation",
+    "prompt": "Our React Three Fiber product viewer leaks GPU memory: each time a visitor leaves and returns, memory grows. A hook creates a geometry with new THREE.BufferGeometry, and the teardown only calls scene.remove. What is wrong?",
+    "assertions": [
+      "Says scene.remove only detaches the object and frees nothing on the GPU.",
+      "Explains that R3F does not auto-dispose imperative resources created with new THREE.X, so they need useMemo with a useEffect cleanup that calls dispose.",
+      "Notes that material.dispose does not dispose its textures, so each texture map must be disposed separately.",
+      "Recommends mounting and unmounting ten times and checking that renderer.info memory returns to baseline."
+    ]
+  },
+  {
+    "source": "threejs-animation",
+    "prompt": "A forest of 5,000 identical trees runs slowly as 5,000 separate meshes. Separately, a character must crossfade from Idle to Walk, and the page is viewed on 4K retina laptops. Give me the approach.",
+    "assertions": [
+      "Recommends InstancedMesh with setMatrixAt for each tree and setting instanceMatrix needsUpdate.",
+      "Recommends crossFadeTo between the Idle and Walk actions, with the mixer updated by delta time each frame.",
+      "Caps the pixel ratio with Math.min(devicePixelRatio, 2).",
+      "Uses setAnimationLoop with clock.getDelta, so motion does not depend on the frame rate."
+    ]
+  },
+  {
+    "source": "glassmorphism",
+    "prompt": "I want a frosted login card on a plain grey background. In the screenshot it looks like a flat box with no glass look. What is missing, and what CSS should I use?",
+    "assertions": [
+      "Explains that backdrop-filter only blurs what is behind the element, so the backdrop must be busy, such as an image or gradient.",
+      "Lists the four ingredients: frost, translucency, a brighter edge, and layered depth shadows.",
+      "Gives backdrop-filter blur(16px) with saturate 160 percent, plus the -webkit- prefix for Safari.",
+      "Says the border should be brighter than the fill, such as rgba(255,255,255,0.25)."
+    ]
+  },
+  {
+    "source": "glassmorphism",
+    "prompt": "Our glass nav bar sits over a photo. The text fails contrast on the brightest part of the photo, and phones with reduced transparency show it unreadable. The hover also janks. What should I do?",
+    "assertions": [
+      "Says to put a scrim under the text, and check that body text reaches 4.5 to 1 against the brightest backdrop region.",
+      "Gives a prefers-reduced-transparency rule that makes the panel a solid opaque background with backdrop-filter none.",
+      "Says that animating the blur radius is the most expensive part, and that hover should animate transform, box-shadow and background instead.",
+      "Says not to stack backdrop-filter elements, since nested blur costs grow quadratically."
+    ]
+  },
+  {
+    "source": "brand-motion-guidelines",
+    "prompt": "We are a 40-person SaaS company with a product app and a marketing site. Write the duration and easing tokens, and the library entries for a modal open and close.",
+    "assertions": [
+      "Names tokens by purpose, such as duration-base, not by a literal value such as duration-250.",
+      "Gives durations of 100, 150, 250, 400 and 600 ms for instant, fast, base, slow and slower.",
+      "Says a modal opens with duration-slow and emphasized easing, scaling from 0.96 to 1, and closes in a shorter duration with accelerate easing.",
+      "Recommends the full seven-part document for a product, with tokens mandatory."
+    ]
+  },
+  {
+    "source": "brand-motion-guidelines",
+    "prompt": "Critique this motion guideline: 'Animations should feel smooth, modern and delightful. Use nice easing and keep things snappy but not too fast.' Then tell me the logo and accessibility rules we need.",
+    "assertions": [
+      "Says the guideline fails because it has no named tokens, no values and no entrance or exit rule, so nothing can be built from it.",
+      "Says to replace the adjectives with token tables, and to pair each principle with a numeric rule.",
+      "Lists logo rules in both allowed and never forms, including no stretching and no free rotation.",
+      "States photosensitivity limits of three flashes per second or fewer, with no full-screen strobing, and says focus indicators must never animate out of view."
+    ]
+  },
+  {
+    "source": "creative-brief",
+    "prompt": "A client says: 'We need a cool animated explainer for our brand, for social and maybe the website. Make it pop.' They have not given a budget or an air date. What must I do before designing?",
+    "assertions": [
+      "Says to block design until budget, air date, core message and placements are resolved, since they set the price and spec.",
+      "Offers bounded choices, such as calm and slow versus punchy and fast, instead of open questions.",
+      "Says to name exact placements, such as Reels or pre-roll, because placement sets ratio, length and price.",
+      "Says to send all the clarifying questions in one consolidated email, rather than drip-feeding them."
+    ]
+  },
+  {
+    "source": "creative-brief",
+    "prompt": "The client wants three messages in one 30-second film: the software is fast, cheap, and trusted by 10,000 firms. Which goes in the brief, and what do I do with the other two?",
+    "assertions": [
+      "Says to force-rank the messages and carry only the first in the brief.",
+      "Says the remaining messages become future assets, not part of this brief.",
+      "States that the core message must be one sentence, not two or three.",
+      "Says the tone needs a 'but not' guardrail, which prevents most tone revisions."
+    ]
+  },
+  {
+    "source": "client-revisions",
+    "prompt": "The client sent feedback in four emails from three people: 'make it pop', 'the intro drags at 0:03', and 'add a square version and a 10-second outro'. We are on round 2 of 2. How do I handle it?",
+    "assertions": [
+      "Says to send the consolidated-feedback request first, as one document for all stakeholders, before opening the project file.",
+      "Treats the square version and the outro as new requests that need a change order, not revisions.",
+      "Treats 'the intro drags at 0:03' as a concrete timing revision that falls inside the cap.",
+      "Turns 'make it pop' into bounded choices, such as saturated colour, pacing, scale or sound, and asks for a timestamp."
+    ]
+  },
+  {
+    "source": "client-revisions",
+    "prompt": "Write the SOW revision clause for two included rounds, with extra rounds at a £600 day rate. Then write a short change-order email for a new 9:16 version of the film.",
+    "assertions": [
+      "Defines a round as one consolidated set of feedback delivered in a single document.",
+      "Lists new scenes, added runtime, new aspect ratios and new assets as not included.",
+      "States that extra rounds are billed at the day rate.",
+      "The change-order email states the work, the cost and the timeline impact, and offers a choice between replying approved and keeping the original scope."
+    ]
+  },
+  {
+    "source": "motion-pricing",
+    "prompt": "I'm a solo motion designer. My target income is £55,000 and my business costs are £20,000 a year. What day rate should I set, and how should I price a 30-second flat 2D explainer for organic social?",
+    "assertions": [
+      "Works out (55,000 + 20,000) divided by 130 billable days, rounded to £600 a day.",
+      "Says to use 120 to 150 billable days, not the 260 weekdays.",
+      "Totals the explainer at 16 days at £600, which is £9,600, with no rush and no usage uplift.",
+      "Presents a fixed per-project price with a revision cap, keeping the day maths internal."
+    ]
+  },
+  {
+    "source": "motion-pricing",
+    "prompt": "We estimated a 30-second flat 2D explainer at 16 days, or £9,600. The client now wants it for paid broadcast and needs it delivered in half the time. How should the quote change?",
+    "assertions": [
+      "Adds a rush surcharge of 25 to 50 percent for the compressed timeline.",
+      "Adds a usage uplift of 25 to 200 percent over the organic base for broadcast or paid use.",
+      "Says that broadcast usage priced at the organic rate loses money.",
+      "Recommends showing the client a fixed total rather than the internal day breakdown."
+    ]
+  },
+  {
+    "source": "video-delivery-specs",
+    "prompt": "Our master is 16:9, with the logo bottom-left and a tagline across the full width. The client also needs 9:16 for Reels and TikTok. How should we handle it?",
+    "assertions": [
+      "Says not to simply crop: re-layout the 9:16 version, since wide compositions break in a centre crop.",
+      "States the 9:16 safe zones: keep titles out of the top roughly 250 pixels and the bottom 250 to 400 pixels, and out of TikTok's right column of about 120 pixels.",
+      "Recommends burning captions in for social, above the bottom UI band.",
+      "Says to design a centre 1:1 title-safe spine into the 16:9 master, so each crop keeps the message."
+    ]
+  },
+  {
+    "source": "video-delivery-specs",
+    "prompt": "We have three deliverables: a 1080p social export, a broadcast HD spot, and a YouTube long-form video that needs captions. Give me the bitrates, codecs, audio settings and caption files.",
+    "assertions": [
+      "Gives 8 to 12 Mbps H.264 for 1080p social, and AAC at 320 kbps stereo, 48 kHz.",
+      "States that broadcast should use ProRes 422 HQ rather than H.264, with titles inside the 90 percent title-safe area.",
+      "Says YouTube long-form and broadcast need a .srt or .vtt sidecar for closed captions.",
+      "Recommends a handover folder with final exports, captioned versions, textless masters, and a README listing licences."
+    ]
+  }
+]

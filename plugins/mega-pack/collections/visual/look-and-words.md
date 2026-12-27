@@ -1,0 +1,65 @@
+<!-- Changed from nicobailon/visual-explainer@916b212 (MIT) -->
+# Look and words for a page
+
+## Set the look, type, theme and words for the subject
+
+Choose the register from the content, then let the subject tint it. Precedence: the user's words, then the project's design system, then this guide. Use a named palette or a switchable theme only when the user asks for one.
+
+**Registers**
+
+| Register | Use for | Signature |
+|---|---|---|
+| Instrument (default) | diff and plan reviews, audits, metrics, status | a KPI strip near the top when there are metrics; tabular numbers; cells split by hairlines; status as shape and word |
+| Blueprint | architecture, data flow, systems, visual plans | a 24 px grid; boundaries as dashed frames with a mono tag; numbered callouts ① ②; dimension lines for spans |
+| Paper | concepts, how-it-works, fact-checks, long reading | serif headings; a narrow text column with wide figures; margin notes at 1200 px and wider; `Fig. N` labels |
+| Editorial | recaps, narratives, decks, showcases | display type at full scale; an asymmetric grid with large empty areas; one number or phrase per screen |
+
+**Principles.**
+
+- Quiet ground, one signal. About 90% of the page is neutral. The accent marks only what the reader must look at now, on 10% of the screen or less. `ok`, `warn`, `risk` and `info` only mean status.
+- The figure is the interface: a prose term and its element light up together.
+- Overview, then detail. Raw material goes in `<details>`; sources stay visible at the end.
+- Craft is meaning: one key node (`.is-key`) and one hot path (`.is-hot`).
+
+**Type.**
+
+- Measure about 65ch for section text and 40–50ch for side notes. Flush left, never justified.
+- `tabular-nums` in tables, KPIs and live values; proportional in prose. Right-align number columns.
+- Format for reading (`5.6k`, `−86%`), repeat the unit in every label, and state the comparison ("from 5,600").
+- Curly quotes; en dash for ranges; em dash for a break; true minus; `×`, `…`, `≤`; a no-break space between a number and its unit (`1 ms`).
+- Bold or italic, never both. Italics or caps only for three words or fewer. Underline only links.
+
+**Layout.**
+
+- One flush-left edge for headline, figures and captions. Centre only a single number or a title slide.
+- One dominant element per screen, one or two secondary, quiet text. Show position (`2 / 5`).
+- One kind of section opener per page: `.sec-head` for reviews, a small label above the h2 for explainers, a full-width figure for narratives.
+- Space above a heading is 2–3 times the space below it. Vary density; never three identical blocks in a row.
+- Space first, then a hairline, then a frame. No card inside a card.
+
+**Figures.**
+
+- Data ink only: no chart borders, plot backgrounds, heavy gridlines or 3D bars. Gridlines use `--border`, and only when values must be read.
+- Labels sit on the data, horizontal, left-aligned, with the unit. No legend under five series.
+- Bars start at zero. Small multiples share one scale. Sort by value unless the order means something. Line charts run about 2:1 to 3:1.
+- Colour scales: sequential is one hue in lightness steps; diverging is two hues around a neutral middle; categorical is up to five hues at equal lightness.
+
+**Topic motif.** Two or three touches at most: the subject's accent hue, adjusted to 4.5:1 in both schemes (keep the register accent if the hue reads as a status); a stage texture at 15% contrast or less; line glyphs from the domain's own symbols; one typographic habit of the domain. No puns, mascots or illustration.
+
+**Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
+
+**Words.**
+
+- Write at about 80% of ASD-STE100. Answer first. Headings state the takeaway ("Cache hits skip Postgres"), not the topic.
+- One idea per sentence, mostly under 20 words. Active voice, present tense. Paragraphs of one to three sentences.
+- One term per concept, named by what the reader sees. No idioms, metaphors, filler or hedges.
+- Numbered lists for steps. Spell out an abbreviation once.
+
+**Known traps.** Put code in a scroll container and let long paths wrap (`overflow-wrap:anywhere`). No `display:flex` on an `<li>` whose marker matters. Inside KaTeX or MathJax, write `<` as `&lt;`. Section navigation only for four or more sections.
+
+**Themes (only when the user asks for switchable themes or names a palette).**
+
+- One fixed palette per theme, not a light and dark pair. The picker is the reader's light/dark control, so theme values never go inside `prefers-color-scheme`.
+- Dark ids: dracula, nord, one-dark, catppuccin-mocha, tokyo-night, gruvbox-dark, synthwave-84. Light ids: solarized-light, github-light, catppuccin-latte, gruvbox-light. Font pairs: dm, instrument, plex, bricolage, jakarta.
+- The colour values are in the source's theme table. Look them up only for a named theme.
+- Set the default theme and font in `:root` as plain CSS, so the page renders without JavaScript. The picker bar sits top right, each control with `aria-pressed`, hidden in print, and built from the theme data.
