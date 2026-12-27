@@ -53,7 +53,7 @@
     "file": "background.md",
     "heading": "Put a slow, seamless motion layer behind readable text",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Reproducible loop and density recipes, spatial grid and sample renders. Verify contrast and frame cost behind the real content."
+    "reason": "Reproducible loop and density recipes, spatial grid and sample renders. Verify contrast and frame cost behind the real content."
   },
   "motion-art-direction": {
     "domain": "media",

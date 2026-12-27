@@ -5,7 +5,9 @@
 
 **Apply principles to a real interaction.** Experience first governs core, depth and polish: walk the main path, then repeat use, then inspect the details. In build, construct the narrowest working slice and keep feedback fast. At must-not-break, turn risky promises into observable checks. Make each check fail for the intended reason, then rerun against the actual result. A beautiful screen does not excuse an unverified core action.
 
-Carry the principles across stage boundaries. Experience first (1) shapes core, depth and polish. Prove it works (4) governs must-not-break and finish. Model the domain (9) governs build and numbers. For each reported ratio verify what the instrument actually counted: zero broken out of zero may mean the check measured the wrong target.
+**Build:** model the domain (9), guard boundaries (14) and make operations idempotent (15). For checkout, isolate money rules, validate incoming amounts and retry a synthetic order to check for duplicates. Revisit the same domain model when testing numbers.
+
+**Must-not-break and finish:** principle 4, **prove it works**, applies at both gates. At must-not-break, combine it with 13 (test behaviour): deliberately break the calculation in an isolated fixture and require the wrong total to be named. At finish, rerun on the actual final revision and inspect the result. For each ratio verify what the instrument counted: zero broken out of zero is not proof.
 
 The stance in the main skill rests on these. Each says what it means in a 100x run and where it bites. These come from pstack (MIT), condensed and reworded for prototypes.
 

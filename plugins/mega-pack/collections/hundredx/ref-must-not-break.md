@@ -3,9 +3,9 @@
 
 ## Must-not-break check
 
-**Evidence before status.** Use the private run’s `hx stage must-not-break EVIDENCE` only at the matching boundary with all required proof. For a decision use `hx log must-not-break CHOICE WHY 'measured. observed result' RESULT --alternate ALT --change CHANGE` once. Record pass, fail or skipped and why separately from the decision outcome. A skipped check is a gap, not a pass. Never write a legacy state array too.
+**Evidence before status.** Use the private run’s `hx stage must-not-break EVIDENCE NEXT RISKS` only at the matching boundary with all required proof. For a decision use `hx log must-not-break CHOICE WHY 'measured. observed result' RESULT --alternate ALT --change CHANGE` once. Record pass, fail or skipped and why separately from the decision outcome. A skipped check is a gap, not a pass. Never write a legacy state array too.
 
-In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+Set `HX` to the trusted absolute `toolkit/hundredx` directory and define `hx() { python3 -IB "$HX/100x.py" "$@"; }` for these examples. Substitute real observations; never run a launcher from PATH.
 
 **Close the evidence loop.** Before editing, check `run.py cover PATH` and register missing rules via `hundredx:100x-ref-properties`. After each edit record `run.py changed PATH`. Review stale rules with `run.py sync ID REVIEW`, then execute the actual check. Neither coverage nor a review note proves a pass. For each rule preserve the first failure, repair, repeat the same check and record `run.py verify RULE fail|pass EVIDENCE PASSED TOTAL` with actual counts. For example, two failures in twenty means `fail` and `18 20`. Omit counts for qualitative evidence. Use `run.py verify RULE skipped REASON` for an unavailable check. This blocks advancement and needs fresh red/green evidence. Record the exact remaining risk. Compare `run.py status` with the affected files and real results before `run.py stage must-not-break EVIDENCE`. No green summary with uncovered files, stale or unbound checks.
 
@@ -37,7 +37,7 @@ Each kind's check and done criterion:
 | `text` | interfaces and documentation | collect strings from every state and read as a stranger | no ambiguous labels or unactionable errors |
 | `main-flow` | nothing else fits | use the authorized host driver at phone and desktop sizes, capturing each stage, failure and recovery | no failed step or console error |
 
-A check that flips between pass and fail is a finding: fix it, or remove the check and say which.
+A check that flips between pass and fail is a finding. Repair it or replace it with a reliable equivalent and record why. Never remove coverage to obtain a pass.
 
 Use the agreed budget: `after-polish` by default; `quick-only` records skipped checks and why, never a pass; `full` adds the main flow. Keep sound off.
 
@@ -49,6 +49,18 @@ Use the agreed budget: `after-polish` by default; `quick-only` records skipped c
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
 - **Record** the actual outcome once per rule with `run.py verify`. Put the type, reason, safe command reference and summary in the evidence. Inspect `run.py recover`: compare the original observations, latest evidence and current rule status. A previous green observation is not current if the rule went stale. Always put counts **and totals in the summary**, e.g. “2 failures of 20 examples”. For existing compatible reports the two fields correspond to `100x log must-not-break` and `100x run push mustNotBreak` with status `pass`, `fail` (exact failure) or `skipped` (reason). Never mark a skip green.
 
+**Example receipts for a money check.** `100x log must-not-break` recorded the decision and `100x run push mustNotBreak` recorded its status. Use both kinds of evidence locally, not those historical commands. For an already registered `tax` rule, with red and green runs on the same 20 examples, the equivalent is:
+
+```sh
+python3 -IB "$HX/100x.py" verify run tax --reported fail --evidence 'Planted second rounding changed checkout totals in 2 of 20 cases' --counts 18 20
+# Restore the fixture and retest the actual implementation first.
+python3 -IB "$HX/100x.py" verify run tax --reported pass --evidence 'All 20 of 20 checkout totals match hand-worked minor units' --counts 20 20
+python3 -IB "$HX/100x.py" log must-not-break 'Round once in the tax function' 'Two rounding sites disagreed' 'measured. Tax probe: 18/20 with defect, 20/20 restored' keep --alternate 'Round again in checkout' --change 'Removed duplicate rounding'
+python3 -IB "$HX/100x.py" verify status
+```
+
+Substitute actual evidence. If the check cannot run, record `hx verify run tax --reported skipped --evidence "$reason"` instead, without counts. Neither `keep` nor an exit status of 0 means the rule passed. Verify the latest observation, revision and totals before advancing.
+
 ## Must-not-break kinds
 
 **Canvas or a report of cropping on rotation → screen-sizes.** For each important state, in a fresh private folder, review the self-contained page, interaction steps and dependencies. For the bundled **100x shots** interface (HX = absolute toolkit/hundredx; PW = approved Playwright package), capture `MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label must-not-break --matrix all-rotate --resize-test --steps steps.json --playwright "$PW"`. Keep the same session across resizes. Before counting a pass, prove the expected state was reached and content, controls and hit targets stayed visible and usable after rotation. A page screenshot can hide clipping inside a canvas: compare painted board bounds to the visible rectangle and actually play on the resized board. Inspect the contact sheet if provided and each full image; the native batch supplies individual PNGs and shots.json. Close only at zero broken and a decision on every weak line.
@@ -57,7 +69,7 @@ Use the agreed budget: `after-polish` by default; `quick-only` records skipped c
 
 ### screen-sizes
 
-Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/shots.mjs" --plan all-rotate`. Use a fresh private `must-not-break` evidence directory per state. The native runner captures only the final state of each step plan. Compare `shot-rotated.png` from the live 390×844 → 844×390 resize with `shot-844x390.png` from a fresh load. In `shots.json`, `recheckedOnly` means the trailing assertions ran without repeating clicks. The old `--resize-test` is part of `all-rotate`, not another flag.
+Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/shots.mjs" --plan all-rotate`. Use a fresh private `must-not-break` evidence directory per state. The native runner captures the final state and any named checkpoints; only the final assertions are repeated on rotation. Compare `shot-rotated.png` from the live 390×844 → 844×390 resize with `shot-844x390.png` from a fresh load. In `shots.json`, `recheckedOnly` means the trailing assertions ran without repeating clicks. The operator accepts `--resize-test` only with `--matrix all-rotate`; the direct Node command already includes that test in `all-rotate`.
 
 `--steps` supports button clicks and DOM assertions, not arbitrary taps inside a canvas. For live apps and canvas input use the authorized host driver to replay each important state. Try a target near the edge before and after rotating; verify which object moved or was selected. Matching dimensions cannot prove that pointer coordinates or drawing scale updated. If the interaction cannot be tested, record the gap. Fix:
 
@@ -72,7 +84,7 @@ Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/s
 - Big numbers (1.234e45, long currency): compact notation; test the longest value.
 - Layout computed only at load: the no-reload rotation (the old `--resize-test`) exposes stale sizes. Verify canvas pixels and pointer coordinates, not just overflow.
 
-Plant a real fixed-width defect, require a failure naming it, then undo. Require zero broken and a decision for every weak line. Where the legacy evidence includes `contact-sheet.png`, view it. The local runner returns individual PNGs and `shots.json`; inspect every image, including before and after rotation. Zero document overflow alone is not a pass.
+Plant a real fixed-width defect, require a failure naming it, then undo. Require zero broken and a decision for every weak line. For legacy evidence, done also requires viewing `contact-sheet.png`; if missing, identify that gap. Inspect the full set side by side for the equivalent comparison here. No local command generates a contact sheet. The local runner returns individual PNGs and `shots.json`; inspect every image, including before and after rotation. Zero document overflow alone is not a pass.
 
 ### numbers
 
@@ -114,7 +126,7 @@ Done: simulator checks pass; no late-game finding is broken.
 
 For each authorized local JSON snapshot, run `python3 -IB "$HX/check.py" fresh --field updated_at --max-age-hours 24 --array items < snapshot.json`. An old fixture must fail naming the field and age. Check the source and acquisition time separately; this tool performs no requests.
 
-Try empty, failing, slow, offline and hours-old states. Each needs a clear screen, never an endless spinner, and every state goes in `100x shots`. Check that the page shows when its data was last updated, that time zones are right, and what happens at each source's limits.
+Try empty, failing, slow, offline and hours-old states. Each needs a clear screen, never an endless spinner, and capture every state using the reviewed fixture or approved live driver. Check that the page shows when its data was last updated, that time zones are right, and what happens at each source's limits.
 
 Done: fresh data passes; old data fails naming the field and age; every state is on screen.
 
@@ -138,7 +150,7 @@ Done: actual copy checked in context, any available lint passes, and a stranger 
 
 ### main-flow
 
-Use the approved host driver for a staged walkthrough on phone, tablet and desktop, with a capture per stage. Include invalid input, a refresh mid-flow and the back button. The offline screenshot tool is not a click driver.
+Use the approved host driver for a staged walkthrough on phone, tablet and desktop, with a capture per stage. Include invalid input, a refresh mid-flow and the back button. The offline screenshot tool only clicks supported fixture buttons; it is not a live application driver.
 
 Done: the flow finishes at phone and desktop sizes, with no console error and no failed step.
 

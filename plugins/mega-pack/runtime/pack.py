@@ -390,7 +390,7 @@ BUILD_ACTIONS = {
     'verify': 'run.py rule, cover, changed and verify. For stale rules run.py sync ID REVIEW records inspection, not a pass. Follow USAGE.md for explicitly approved amendments or proposed waivers. check.py model for exported states. Use runtime/local_checks.py mutate only with reviewed fixtures and opt-in.',
     'proof': 'runtime/local_checks.py proof for an approved offline before/after pair; otherwise report real manual reproduction, neighbours and gaps.',
     'shots': 'Preview shots.mjs --plan all-rotate, or --plan mockup for phone 3x and desktop 1x. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Live flows require an authorized host browser.',
-    'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). Verify IDs with host inventory. No global writes.',
+    'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). For reviewed local setup use control.py config preset full --keep-mine or control.py config role with --reviewed and the checked host inventory on stdin. Verify actual IDs separately. No global writes.',
     'clock': 'Use control.py clock stop owner-stop|blocked|safety only for a real early stop; it cannot cancel host jobs. control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
     'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
     'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. Use --night only for an approved reminder bound to the live queue. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
@@ -403,9 +403,9 @@ BUILD_ACTIONS = {
     'review-verify': 'Compare the requested model with host-reported identity. Unknown is unverified. Do not install hooks.',
     'helper': 'control.py helpers CEILING applies the local limit to a known host ceiling. Only the authorized host may dispatch. Never install or log in automatically.',
     'solo': 'No workers. Run the challenges yourself and mark the evidence as self-review.',
-    'prompt': 'From the project root, check.py prompt < .100x/project.md validates the reviewed brief. Remove sensitive material before --print --reviewed. An unresolved mode word in selected text or --where blocks export; check source lines first. Do not import profiles or start work from text alone.',
+    'prompt': 'From the project root, check.py prompt < .100x/project.md validates the reviewed brief. Remove sensitive material before --print --reviewed. An unresolved mode word in selected text or --where blocks export; check source lines first. Standalone check.py prompt --quote-only --reviewed --with-brief returns quoted JSON, not a bypass for live export. Do not import profiles or start work from text alone.',
     'ref': 'Look up the corresponding permitted hundredx:100x-ref-… entry with playbook_search and playbook_read.',
-    'eval': 'Use separate approved test sessions and a frozen blind protocol. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. See USAGE.md.',
+    'eval': '100x.py eval bakeoff init trial --first 3 --pin < plan.json freezes a pilot offline. Share the estimate before any launch. See COMPAT.md for status, request, submit and ballots. A separately approved host must enforce isolation, budget and actual identity. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. A pilot cannot show a winner.',
     'receipts': 'Use receipts.py decision or receipts.py proof with RECEIPTS.md. Record actual observations or import local_checks.py proof output; status and report are operator evidence, not authorization.',
     'registry': 'Use the explicit project directory and its own journal. No global registry, discovery or cleanup.',
     'doctor': 'Use the pack doctor for plugin health; check host models, tools and permissions separately.',
@@ -422,16 +422,20 @@ def build_actions(content):
              'mutate': 'verify', 'model': 'verify', 'helpers': 'helper', 'resolve': 'ask',
              'sync': 'verify', 'amend': 'verify', 'waive': 'verify', 'regression': 'verify',
              'review-start': 'review-job', 'review-end': 'review-job', 'report': 'status'}
-    for program, command in re.findall(r'\b(run|control|local_checks|check)\.py[ \t]+([a-z-]+)\b', content):
+    # Match the basename in plain and quoted script paths, including python3 -IB "$HX/100x.py".
+    scripts = r'''(?<![.\w-])(100x|run|control|local_checks|check)\.py["']?[ \t]+([a-z][a-z-]*)\b'''
+    for program, command in re.findall(scripts, content):
         if command == 'review':
             words.add('review-call' if program == 'control' else 'triage')
+        elif program == 'check' and command == 'paired':
+            words.add('eval')
         else:
             words.add(local.get(command, command))
     if 'shots.mjs' in content:
         words.add('shots')
     if 'receipts.py' in content:
         words.add('receipts')
-    if 'check.py paired' in content:
+    if 'bakeoff.py' in content:
         words.add('eval')
     if 'night.py' in content:
         words.add('night')
@@ -488,7 +492,7 @@ def local_tools(family):
         guide, scripts = 'toolkit/hundredx/USAGE.md', ['toolkit/hundredx/100x.py', 'toolkit/hundredx/run.py', 'toolkit/hundredx/check.py',
                                                          'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py',
                                                          'toolkit/hundredx/control.py', 'toolkit/hundredx/receipts.py',
-                                                         'runtime/local_checks.py',
+                                                         'toolkit/hundredx/bakeoff.py', 'runtime/local_checks.py',
                                                          'runtime/task_brief.py', 'runtime/studio.py',
                                                          'runtime/release_check.py']
     else:

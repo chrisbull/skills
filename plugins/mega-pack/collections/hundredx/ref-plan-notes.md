@@ -14,10 +14,10 @@
 
 ### OpenAI profile in the original guide
 
-- For ChatGPT Pro 200 with Codex the proposal was **Astra judges, never builds; Sol builds; Luna handles quick jobs**. Judge and builder were both set to high. The intent was to reserve a smaller assumed allowance for review and use routine capacity for implementation. Those cost and strength assumptions are not measurements.
+- Plan names and prices change; the author said nobody had run these standards. For ChatGPT Pro 200 with Codex the untested proposal was **Astra judges, never builds; Sol builds; Luna handles quick jobs**. Judge and builder were both set to high. The intent was to reserve a smaller assumed allowance for review and use routine capacity for implementation. Those cost and strength assumptions are not measurements.
 - No backup judge was specified. The proposal counted a fallback from the builder’s own family as self-review. Another vendor is an option only if available, permitted and actually independent. Otherwise report the gap.
 - No OpenAI row requested the model’s top effort. The owner could request it in words, subject to actual availability and caps. Ultrafast was omitted because it targeted speed, not quality. Do not infer access from the profile.
-- **The OpenAI table was untested.** Its author reported that nobody had run those standards and that the source pages disagreed. Plan names and prices change. Do not treat old IDs, dates or shared-limit forecasts as current facts.
+- The source pages disagreed. Confirm judge, builder and quick-job availability separately before adopting this split. Do not treat old IDs, dates or shared-limit forecasts as current facts.
 
 ### Apply locally without a setup program
 

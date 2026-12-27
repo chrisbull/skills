@@ -4,7 +4,11 @@
 
 ## Simulate particles
 
-**Choose by workload.** For one-shot confetti use a seeded canvas burst with rotating rectangles, gravity and drag. For a constellation, keep neighbourhood queries on the CPU and replace all-pairs with the grid below. For 50,000 independent snowflakes use one Three.js `Points` draw with vertex-shader motion. Measure on the real device. The bundled `runtime/media/particle-system/references/particle-recipes.md` contains the complete canvas and GPU variants.
+**Choose by workload.** Use the complete variants in `runtime/media/particle-system/references/particle-recipes.md` and measure on the target device.
+
+- **Button confetti:** seeded, spinning flat rectangles with gravity and drag, not round dots. The bundled burst solves motion directly at time `t`; for interacting particles use the fixed-step replay below.
+- **Constellation:** replace the O(n²) pair scan with the CPU grid below. Profile around 300 dots; at 2,000 start with the grid.
+- **50,000 snowflakes:** one `THREE.Points` buffer, `ShaderMaterial`, vertex-shader motion and `depthWrite:false`. Use `glow:true` for additive blending on a dark field; the example uses `glow:false` for soft white snow. Compare a dense overlap: if light clips or swallows detail, use normal blending.
 
 **Button burst and snow, ready to run.** Serve the bundled `runtime/media/particle-system/examples/particles.mjs` beside your reviewed page. Give `#burst` a dedicated transparent canvas covering its button, sized for the viewport and DPR, with `pointer-events:none` and `aria-hidden="true"`. Use the project’s approved Three.js runtime and renderer, not another render loop:
 
@@ -72,7 +76,12 @@ function replay(seed, seconds, create, step, paintTrail) {
 
 **Connected dots: size the search.** O(n²) all-pairs can already miss a frame budget around 300 particles (44,850 unique distances per frame); use this as a profiling checkpoint, not a cutoff. At 2,000, a directed scan does 3,998,000 checks and draws A→B and B→A. `j > i` halves that to 1,999,000, still quadratic. At 60 Hz all simulation, draw calls and painting together have about 16.7 ms.
 
-For a 120 px link radius use 120 px cells and a squared cutoff of 14,400. Rebuild after moving the points. Inspect the same and eight neighbouring cells, indexing only previous points. Alternatively scan a complete grid and visit only same-cell pairs plus four forward neighbours (E, SW, S, SE). Don't combine both filters or you'll drop links. Use signed cell coordinates, not a row index that aliases across edges.
+For a 120 px link radius use 120 px cells and a squared cutoff of 14,400. Rebuild after moving the points. Use signed cell coordinates, not a row index that aliases across edges. Pick **one** deduplication rule:
+
+- The code below queries the current cell and eight neighbours **before** inserting this point. Each unordered pair is tested once.
+- For a complete grid, compare each same-cell pair once, then only four forward neighbours (E, SW, S, SE). Never combine this with incremental insertion: it drops links.
+
+Check dots at (119,60) and (179,60): different cells, one link, alpha `1 − distance/120 = 0.5`. At exactly 120 px separation skip the line.
 
 ```js
 function connect(nodes, radius, link) {
@@ -137,7 +146,9 @@ function checkProgram(gl, vertex, fragment, program) {
 }
 ```
 
-If both pass, check for lost context and a zero-size drawing buffer, then output opaque magenta in the fragment shader. Still blank? Check draw call, bound framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays. If magenta works, try UV as colour, then one known pixel texture, then restore one uniform and effect term at a time. Verify texture units, source decoding, range and coordinate orientation. Avoid diagnosing by colour alone.
+1. **Failed compile:** read the first GLSL error and its generated line. Check the float precision declaration, duplicate `main`, shader version and missing chunks. Fix one error and recompile; later errors may be fallout. **Failed link:** compare vertex outputs with fragment inputs by name, type and precision.
+2. **Both pass:** check for lost context and a zero-size drawing buffer, then replace the fragment result with opaque magenta. Still blank? Check the draw call, framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays.
+3. **Magenta appears:** draw UV as colour, then sample a known single-pixel texture if needed. Check texture units, decoding, range and orientation. Restore uniforms and effect terms individually, freezing `u_time` at 0 and 1 s. A black frame is a symptom, not a diagnosis.
 
 **A complete full-screen field.** Use an approved local `three` module via the project's import map in a standalone HTML file with a `<canvas>` sized by CSS, e.g. `display:block;width:100vw;height:100vh`. Use one renderer, a plain Camera and a 2×2 PlaneGeometry. Write clip-space position directly rather than projecting a plane through a camera at the same depth. The code below uses Three's ShaderMaterial GLSL1-style inputs; the fragment outputs linear colours and applies the renderer output conversion once.
 
@@ -202,7 +213,9 @@ In an SPA call `dispose()` when the owning scene leaves. `__ready` signals a dra
 - Value noise interpolates four hashed cell values with `f*f*(3.0-2.0*f)` for local fraction `f`. Gradient noise interpolates dot products of gradient directions and corner offsets; simplex uses weighted triangle corners. Normalize signed noise before thresholding. Build fbm by accumulating several octaves (double frequency, halve amplitude, divide by weight sum); profile starting at three. For marble compute two offset fields, then sample `fbm(p + amount*vec2(nx,ny))`. Hash spatial coordinates, not wall time.
 - SDFs are negative inside: circle `length(p)-r`, segment distance to the clamped projection (guard zero-length segments), rounded box `sdBox(p,b-r)-r` for outer half-extents `b`. Union = `min(a,b)`, intersection = `max(a,b)`, A minus B = `max(a,-b)`; check the helper's operand order. For smooth union use a strictly positive blend width. Inspect the zero contour then fill with `float w=max(.5*fwidth(d),.00001); float mask=1.0-smoothstep(-w,w,d);`. Never reverse `smoothstep` edges.
 
-**Transitions with exact endpoints.** Load approved images, set the colour textures to `THREE.SRGBColorSpace` if authored as sRGB, leave displacement/noise data linear and convert output exactly once. Fit both images with an explicit cover/contain UV mapping. Use `p = clamp(u_progress,0.0,1.0)` driven by seconds/duration or scroll, never both. Pass `varying vec2 vUv` from vertex to fragment or divide `gl_FragCoord.xy` by drawing-buffer resolution. For direct display in a recent Three.js `ShaderMaterial`, set `toneMapped:false`, use sRGB renderer output and include `colorspace_fragment` **after** the linear mix. Use the equivalent output chunk in your installed version. For a linear intermediate target keep the result linear and let the final output pass encode once. Raw WebGL has no Three.js includes: supply the appropriate transfer function for the destination instead.
+**Transitions with exact endpoints.** To adapt the quad above, replace its fragment program, not just the colour line. The original vertex shader doesn't pass UVs: declare `varying vec2 vUv` in both stages and assign `vUv=uv` in the vertex stage, or derive UV from `gl_FragCoord.xy` and drawing-buffer resolution. Bind `u_from`, `u_to` and `u_noise`. Fit both approved images with cover/contain UVs. Drive `u_progress` from seconds/duration or scroll, never both; changing `u_time` alone won't move this dissolve.
+
+Tag sRGB images `THREE.SRGBColorSpace`; keep noise and displacement linear. For direct display use `toneMapped:false`, sRGB renderer output and `colorspace_fragment` **after** the linear mix (check the installed Three.js version). For a linear target defer encoding to the final output pass. Raw WebGL needs the destination transfer function instead of Three.js includes.
 
 ```glsl
 // Three.js ShaderMaterial. Bind a fixed grayscale noise map as data, not sRGB colour.
@@ -222,7 +235,16 @@ void main() {
 }
 ```
 
-**Dissolve QA at progress 0, 0.5 and 1.** Compare endpoint pixels with the original images at the same size and crop. A flat sRGB 128 grey patch should read back near 128, not 55 (linear written directly) or 188 (double encoding). Inspect the midpoint for banding, edge seams, missing samples and NaN blow-out. A negative base to `pow` or negative input to `log` can generate NaN; further colour math can produce white pixels, garbage colours or black flecks. `log(0)`, zero divisors and normalizing zero are unsafe too. In GLSL ES 3.00 temporarily flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard the source operation, not the final colour. For finite unsigned intensity and a fixed positive exponent:
+**Dissolve QA at progress 0, 0.5 and 1.** Freeze one draw per value with the same crop and noise. Keep these checks distinct:
+
+- **Endpoints:** progress 0 must show only A and progress 1 only B. Even at the noise extremes the threshold travels beyond the feather. A flat sRGB 128 patch should read near 128, not 55 (linear written directly) or 188 (double encoding).
+- **Midpoint:** inspect the moving edge for banding, seams, missing samples and NaN blow-out. To isolate the colour path, set noise and progress both to exactly 0.5. Opaque black and white should mix to linear 0.5, about sRGB 188/255 after one output conversion. Use a constant noise value for this check; 8-bit 128/255 is not exactly 0.5.
+- **Transparent inputs:** the shader as written assumes opaque photos. For cutouts, decode straight RGB to linear light, premultiply by alpha, then mix RGB and alpha together. If the source is already premultiplied in sRGB, first divide by positive alpha in that space; at zero alpha set RGB to zero. Don't multiply a linear premultiplied input twice.
+- **Linear intermediate:** halfway from opaque red to transparent black expect premultiplied RGBA `(0.5,0,0,0.5)` or straight `(1,0,0,0.5)`. Keep the former in a linear premultiplied target, with no display conversion.
+- **Direct sRGB output:** use an alpha-enabled canvas and match its alpha convention. At both endpoints and every intermediate frame, divide the mixed linear RGB by alpha **only if alpha is positive**, else use zero RGB. Encode that straight RGB once (`colorspace_fragment`); never encode alpha. For a premultiplied canvas multiply the encoded RGB by alpha **after** conversion, exactly once. For straight output skip that multiplication. Encoding the premultiplied midpoint directly gives red ≈188 over alpha 128 and bright fringes.
+- **Check premultiplied sRGB RGBA8** before any background blend. At progress 0, 0.5 and 1 with noise 0.5 expect `(255,0,0,255)` → `(128,0,0,128)` → `(0,0,0,0)`. As a separate endpoint test, straight linear red 0.5 at alpha 0.5 should give about `(94,0,0,128)`. Inspect edges over both black and white.
+
+A negative base to `pow` or negative input to `log` can generate NaN, showing as white pixels, garbage colours or black flecks. `log(0)`, zero divisors and normalizing zero are unsafe too. In GLSL ES 3.00 flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard the source operation, not the final colour. For finite unsigned intensity and a fixed positive exponent:
 
 ```glsl
 float highlight = pow(max(intensity, 0.0), 2.2);
@@ -357,6 +379,44 @@ function Rail({curve}) {
 ```
 
 Use `scroll.curve(start,length)` for a bell-shaped fade and `<Scroll html>` for accompanying DOM content. Don't combine camera controls that fight for the same transform. Under reduced motion avoid the moving rail. For costly scenes start with a measured DPR cap, compare 1 vs 2, then use drei `PerformanceMonitor` callbacks to lower or raise Canvas DPR with bounds and hysteresis. Avoid reacting to a single slow frame.
+
+**Pointer follow, separate from the scroll rail.** Mount `PointerScene` in a sized container (try 320×240), passing the live reduced-motion flag as `reduce`. Use the project's approved React, Three and `@react-three/fiber` packages. This decorative marker follows Canvas pointer coordinates, not DOM pixels: +Y points up. It trails the last pointer, not the camera, and never drives selection.
+
+```js
+import { createElement as h, useLayoutEffect, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+
+function axis(value) {
+  return Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
+}
+function Marker({reduce}) {
+  const mark = useRef(null);
+  const invalidate = useThree(state => state.invalidate);
+  useLayoutEffect(() => {
+    if (reduce && mark.current) {
+      mark.current.position.x = mark.current.position.y = 0;
+      invalidate();
+    }
+  }, [reduce, invalidate]);
+  useFrame(({pointer}, delta) => {
+    if (reduce || !mark.current) return;
+    const p = mark.current.position;
+    const dt = Number.isFinite(delta) ? Math.min(.05, Math.max(0, delta)) : 0;
+    const gain = -Math.expm1(-10 * dt);
+    p.x += (.6 * axis(pointer.x) - p.x) * gain;
+    p.y += (.4 * axis(pointer.y) - p.y) * gain;
+  });
+  return h('mesh', {ref:mark}, h('sphereGeometry', {args:[.12, 24, 16]}),
+    h('meshBasicMaterial', {color:'#40e0c0', toneMapped:false}));
+}
+export function PointerScene({reduce = true}) {
+  return h(Canvas, {'aria-hidden':true, dpr:[1,2], camera:{position:[0,0,3], fov:50},
+    frameloop:reduce ? 'demand' : 'always'},
+    h(Marker, {reduce}), h('color', {attach:'background', args:['#102331']}));
+}
+```
+
+Hold the pointer at top right: the centre approaches `(0.6, 0.4)` world units, covering about 63% of the distance in 100 ms at 30, 60 or 120 Hz. The 50 ms delta cap limits jumps after a hidden tab. Verify rapid reversal, both axes, and a live switch to reduce: centre immediately, redraw once on demand, then ignore pointer motion. Don't add a second RAF loop.
 
 **Postprocessing.** For Three's addons instantiate `EffectComposer(renderer)`, add `new RenderPass(scene,camera)`, then `new UnrealBloomPass(new THREE.Vector2(w,h),.7,.3,.9)`, optional `new BokehPass(scene,camera,{focus:5,aperture:.0002,maxblur:.01})` and a final `OutputPass` for output conversion. Render with `composer.render(dt)` **instead of** `renderer.render`. On resize sync `composer.setPixelRatio(renderer.getPixelRatio())` and `composer.setSize(w,h)`. Use HDR emissive values above the bloom threshold and verify focus against the camera distance. In R3F the corresponding `@react-three/postprocessing` pipeline nests `<Bloom luminanceThreshold={.9} intensity={.7}/>` and `<DepthOfField focusDistance={.05} focalLength={.03} bokehScale={2}/>` inside its `<EffectComposer>`. The parameters aren't interchangeable between libraries. Compare passes one at a time at target resolution.
 

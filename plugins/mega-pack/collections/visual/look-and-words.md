@@ -126,9 +126,13 @@ Precedence: the user's words, then the project's design system, then the style g
 
 ## Themes and font pickers, only when asked
 
+**Decide whether to expose controls.** Normally use the page register, with no picker. A named palette alone sets a fixed look. Offer Theme only when the reader asks to switch palettes, and Font only when they ask to change type. For example, if they request both and name Dracula, explain that the two controls are there at their request and Dracula is the starting palette. The subject of the page does not trigger a picker.
+
 Resolve defaults at generation time. An explicit user choice wins. Otherwise use the authorized personal override (`.claude/visual-explainer.local.md`) over the project setting (`visual-explainer.config.md`), then the page default. Read only the `theme:` and `font:` names as data. Validate each independently against the listed IDs. An unknown pick falls back to the page default, never raw CSS. For a nondefault starting pair, emit its tokens in the unconditional `:root` rules and mark the corresponding options `selected`; also give the original first options their own conditional selectors so switching back still works. No settings file is read by the exported page.
 
-Only build a picker when requested. Each theme is one fixed palette, not a light/dark pair. Keep it outside `prefers-color-scheme`. The first entries give Dracula and DM Sans without JavaScript. This is **standalone HTML**, not input for the restricted passive renderer. Save the complete example locally. It uses native selects and CSS `:has`, no network or script. For browsers without selector support retain the fixed defaults and hide the controls. Use approved locally installed fonts or provide licensed local font faces; generic fallbacks are not evidence that the named fonts loaded. Keep a separate display face unchanged when present.
+Each theme is one fixed palette, not a light/dark pair. Keep theme values outside `prefers-color-scheme`. Put the initial palette and font stacks directly in `:root` so Dracula and DM Sans are the defaults without JavaScript. Place the labelled controls at the top right before the content, allow wrapping on phones and hide the whole bar in print.
+
+Use **standalone HTML**, not the restricted passive renderer: it rejects authored styles and selects. Save the complete example locally and adapt the content. It uses native selects and CSS `:has`, no network or script. Without selector support retain the fixed defaults and hide the controls. Use approved locally installed fonts or provide licensed local font faces; generic fallbacks are not evidence that the named fonts loaded. Keep a separate display face unchanged when present.
 
 ```html
 <!DOCTYPE html>
@@ -166,4 +170,4 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 </body></html>
 ```
 
-The picker is at the top right, wraps on phones and hides in print. Verify the default with scripts disabled, change both controls by keyboard, check the computed font and colour, inspect focus and print preview, and check text contrast against the actual background. Aim for at least 4.5:1 for ordinary text and 3:1 for essential large text and control boundaries. Use the node colours as marks, not body text. Print or shared captures must still make sense without the controls.
+**Test the pair independently.** Open a fresh view with scripts disabled. For the example, check the Dracula background (`#282a36`), body and code faces. Changing the OS appearance must not switch the palette. Tab to each control and check visible focus. Pick a light palette, then another font: the first change should leave type alone, the second should preserve colours. Return both to their defaults. Check actual rendered fonts, not just stack names. At phone width check for clipped labels; in print preview check that the controls vanish but the inspection details remain. Aim for at least 4.5:1 contrast for ordinary text and 3:1 for essential large text and control boundaries. Use the node colours as marks, not body text.

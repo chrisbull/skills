@@ -18,14 +18,14 @@
     "file": "grind.md",
     "heading": "Grind until a fresh judge says ready to ship",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the grind steps, the green light and stall rules, and the shutdown of the grind; a solo run cannot grind."
+    "reason": "Merges the grind steps, the green light and stall rules, and the shutdown of the grind; a solo run cannot grind."
   },
   "100x-setup": {
     "domain": "agents",
     "file": "setup.md",
     "heading": "Choose models, effort and the judge",
-    "retain": false,
-    "reason": "Merges the model question, sorting into jobs, config role writes, the id check and presets; the planner question is kept as one line."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the model question, sorting into jobs, config role writes, the id check and presets; the planner question is kept as one line."
   },
   "100x-overnight": {
     "domain": "agents",
@@ -39,7 +39,7 @@
     "file": "resume.md",
     "heading": "Report what finished",
     "retain": true,
-    "reason": "Read the local report and recovery snapshot. Reconcile host work separately; recorded evidence is not independent verification."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Read the local report and recovery snapshot. Reconcile host work separately; recorded evidence is not independent verification."
   },
   "100x-status": {
     "domain": "agents",
@@ -130,7 +130,7 @@
     "file": "ref-polish.md",
     "heading": "Polish passes",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
+    "reason": "Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
   },
   "100x-ref-ship": {
     "domain": "agents",
@@ -144,7 +144,7 @@
     "file": "ref-ship-finish.md",
     "heading": "Finish and close the run",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
+    "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
   },
   "100x-ref-must-not-break": {
     "domain": "agents",
@@ -221,7 +221,7 @@
     "file": "ref-prompt-rules.md",
     "heading": "Prompt rules, owner profile and chat use",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Additional prompt and profile guidance: the rules carried by justification lines, the owner profile observations, iteration axes, repeat corrections and good-morning view, and the another-chat flags."
+    "reason": "Additional prompt and profile guidance: the rules carried by justification lines, the owner profile observations, iteration axes, repeat corrections and good-morning view, and the another-chat flags."
   },
   "100x-ref-prompt-dead-exports": {
     "domain": "agents",
@@ -277,7 +277,7 @@
     "file": "ref-app-facts.md",
     "heading": "Agent app and model facts",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the per-app call table, the mode call forms, the install --also note, the model-list command for each app, and the Cursor helper judge, task-tool, key and review-verify notes."
+    "reason": "Keeps the per-app call table, the mode call forms, the install --also note, the model-list command for each app, and the Cursor helper judge, task-tool, key and review-verify notes."
   },
   "100x-ref-system-card": {
     "domain": "agents",
@@ -333,7 +333,7 @@
     "file": "ref-waits.md",
     "heading": "Waiting and closed runs",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the wait rules for an app that wakes the thread and one that does not, the watchdog pointer, and the log rule that stops a second judge."
+    "reason": "Keeps the wait rules for an app that wakes the thread and one that does not, the watchdog pointer, and the log rule that stops a second judge."
   },
   "100x-ref-closed-runs": {
     "domain": "agents",
@@ -389,7 +389,7 @@
     "file": "ref-principle-details.md",
     "heading": "Working principle details",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
+    "reason": "Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
   },
   "100x-ref-principle-tails": {
     "domain": "agents",
@@ -410,21 +410,21 @@
     "file": "ref-product-details.md",
     "heading": "Finished product details",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps where the product runs, the handover test-the-one-job rule, and the paid-key rules with the final-message example."
+    "reason": "Keeps where the product runs, the handover test-the-one-job rule, and the paid-key rules with the final-message example."
   },
   "100x-ref-trust": {
     "domain": "agents",
     "file": "ref-trust-rules.md",
     "heading": "Trust: who gives orders",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
+    "reason": "Who may give orders, the rule for data that gives an order, the prompt wrapper, and the sensitive-operations table."
   },
   "100x-ref-rules": {
     "domain": "agents",
     "file": "ref-trust-rules.md",
     "heading": "The owner's rules",
-    "retain": false,
-    "reason": "Owner rules before skill defaults: minor versus major differences, asking when the owner is here, and the stricter reading with UNREVIEWED fallback when away."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Owner rules before skill defaults: minor versus major differences, asking when the owner is here, and the stricter reading with UNREVIEWED fallback when away."
   },
   "100x-ref-unattended": {
     "domain": "agents",
@@ -515,7 +515,7 @@
     "file": "setup-details.md",
     "heading": "Options, routing and plan choices",
     "retain": true,
-    "reason": "Overflow from setup.md (997 words, no room). Holds option repetition and pairs, the job with no model of its own, the newest-version rule, judge and backup routing, quick-job and builder-line comparison, and the small-plan lite offer."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Overflow from setup.md (997 words, no room). Holds option repetition and pairs, the job with no model of its own, the newest-version rule, judge and backup routing, quick-job and builder-line comparison, and the small-plan lite offer."
   },
   "100x-overnight-details": {
     "domain": "agents",

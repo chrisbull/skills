@@ -3,7 +3,7 @@
 
 ## Self-check and deliver a canvas film
 
-For a film-and-page delivery, hand over **the final MP4 and the working, self-contained HTML**. Test each independently. When sound is part of the page, a click or keyboard Start must restart picture and authorized sound together. A separately mixed MP4 does not give its HTML sound. Never claim a silent preview meets a live-sound brief.
+Deliver **the final MP4 and working self-contained HTML** when both are requested. Open each independently. For live sound show a still until click or keyboard Start; resume the audio context in that gesture and start picture and approved score together at zero. If blocked, keep Start available and explain why. Mixing the MP4 does not add sound to the HTML; a silent page cannot pass a live-sound brief.
 
 ### Gate the same revision
 
@@ -25,7 +25,7 @@ MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html proof.mp4
 
 ### Run both passes in at least two rounds
 
-These sample indices fit the six-second starter. Substitute real action frames, neighbors, cuts and the final frame. `--sheet` takes seconds between samples. Use fresh names per revision.
+The commands use the six-second starter's indices. For 20 s at 30 fps check 600 decoded frames, then use `--sheet 1` for 20 storyboard samples and `--sheet .5` for 40 director samples. Sheets start half a step in and may skip over cues. Also request `--stills` for frame 0, each cut and action with its neighbours, and frame 599. Use fresh names per revision.
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html sweep.jpg --sheet 1
@@ -34,6 +34,6 @@ MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html direction.jpg --sheet .5
 ```
 
 1. **Storyboard, 1 fps:** open the whole sheet and full-size details. Match shot order, camera, action, legible copy and factual sources. Reject blanks, overlaps, drifting grips, floating feet and broken screen direction. Example: if the handle jumps on a cut, compare the adjacent stills and anchor it to the moving wrist, not the camera.
-2. **Director, 2 fps:** inspect the whole sheet and play the delivery file at speed. The subject should fill most of the still: aim for two thirds of frame height in visible ink, or 60–70% width for a wordmark. For adults reject habitual outlines on every shape, equally saturated competing colours, flat front-on staging and constant centring. Drop redundant outlines, mute the field and vary framing from wide to angled insert. Check pacing, purposeful holds, loop seams and each action's sound again.
+2. **Director, 2 fps:** inspect the whole sheet and play the delivery file at speed. The subject should fill most of the still: aim for two thirds of frame height in visible ink, or 60–70% width for a wordmark. For adults reject habitual outlines on every shape, equally saturated colours, flat front-on staging and constant centring. Drop redundant outlines, reserve saturation for the change and vary framing from an off-centre wide view to an angled insert. Check pacing, holds and seams. For every action, play its matching sound against the contact frame or confirm a deliberate rest. A missing cue is not a rest.
 
 Fix defects, re-export, rerun the gates and inspect changed moments plus both complete passes again. Check narrow and wide live views, keyboard, pause, replay without double audio and reduced motion. The starter's one-shot click alone is not a full player. Return requested files, editable shot rows, technique, settings, controls and checked exceptions. If you cannot see or hear the result, say what remains unverified.

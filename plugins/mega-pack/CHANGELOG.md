@@ -1,5 +1,12 @@
 # MegaPack changelog
 
+## 0.26.0 — Local role checks and blind comparisons · 2026-12-27
+
+- Prepare a private three-brief pilot or twenty-brief comparison from reviewed inputs. Check cost arithmetic and Git revision, issue one anonymous job at a time, verify reported model and job details, and quarantine compromised judgments. The caller still controls the host, isolation and budget.
+- Check five local job roles against a supplied inventory. Preview presets, preserve individual overrides, and keep an exact quoted brief separate from executable prompt exports. No global settings changes.
+- Resolve quoted script paths when returning local command guidance. Exercise real decision, receipt and recovery examples, and distinguish host-only actions from what the kit can do.
+- Improve media production, visual comparison, recap and export instructions. Check shot timing, transparent blending, private evidence and real browser output. Record whole-package coverage separately from guide-only answers.
+
 ## 0.25.0 — Reference handbooks and local build commands · 2026-12-27
 
 - Expose 85 detailed topics on request for 29 media procedures and six related specialist entries, including ready-to-fill briefs, quotes and approval templates. Index them on an authorized read only. Keep the current workflow separate from historical excerpts.

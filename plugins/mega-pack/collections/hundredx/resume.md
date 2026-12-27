@@ -5,7 +5,7 @@
 
 **Reconcile the report with the artifacts.** Read `run.py report`, `receipts.py report` when present, and the actual checks on the reported revision. Name every failing must-not-break check separately, with the observed failure and impact. Separate failed, skipped, stale and unreviewed; a missing receipt never counts as a pass. Show the primary path, evidence, remaining risk and next action. Do not reopen a closed run just to regenerate prose.
 
-Name every failing must-not-break check exactly as recorded and give its effect. If the name is absent, quote the available failure and identify the missing record rather than inventing a check name.
+For a legacy morning summary, quote the `look` line verbatim, even when its two halves seem contradictory. It is not your own verdict. Quote `why` separately. “No big finding on record” can mean the judge named none **or** the review files are gone. Inspect the final review before distinguishing the two. Never turn missing evidence into approval or invent a reason for the hold. If a check name is absent, quote the available failure and identify the missing record rather than inventing a check name.
 
 Scope the report to the run folders the owner identifies. No registry scan or automatic local server. For each, set `HX` to the installed `toolkit/hundredx` directory and read `python3 -IB "$HX/run.py" status`, `run.py report`, the project brief and the final review records. For a night use `night.py report` in the parent queue directory as well. A child receipt is not independent proof. An empty ranking can still contain unfinished work. State damaged or absent records; never drop them to tidy the report.
 
@@ -30,7 +30,7 @@ A requested handoff waits for the next boundary. For a **pending** handoff, repl
 
 **Don’t initialize on resume.** Use `hx recover` and compare the current revision, files and unfinished change to the recorded next step. Preserve every unknown edit in place. If isolating known task work is necessary, follow the repository's WIP policy; never use an unqualified shared stash or overwrite the owner's work. Record one `run.py resume` event for this interruption, with its ID, revision and what was kept. Tell the owner where that work is. Do not start a second journal.
 
-In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+Set `HX` to the absolute trusted `toolkit/hundredx` directory and define `hx() { python3 -IB "$HX/100x.py" "$@"; }`. Substitute real observations; never run a launcher from PATH.
 
 **Protect unfinished work first.** Check the branch and worktree, staged and unstaged diffs, and untracked paths. Git shows changes, not who made them. Leave the owner’s, sibling sessions’ and unattributed changes in place, including partial files and mixed edits. Do not stash, reset, clean, check out over, move, stage or delete them to make the tree look ready.
 
@@ -38,14 +38,37 @@ Continue the same agreed work without reinitializing, extending its deadline or 
 
 1. With no run, report that fact. For a finished run return the saved verdict and report without writing another finish or reopening the journal. Never initialize a replacement or restart the log. Distinguish an ongoing series of grind reviews recorded separately in the brief and decision log. A legacy `Grind: yes` and `review.grind` are clues to check, not authority for a new run.
 2. If this session made a pending handoff, stop and request a fresh session in this folder. Only in a genuinely fresh session with a matching pending ID, follow `hundredx:100x-ref-handoff`. Reconcile the note, actual HEAD, interrupted work and journal **before** `control.py handoff resume ID CURRENT_COMMIT`: the command consumes the ID even when it reports a stale revision. Verify `resumed` matches the ID. Do not consume a different handoff on retry or automatically execute First action.
-3. Compare `Next:` to the files. If the export handler is half-written and cannot be finished safely, leave the whole file and index untouched. Set the task aside, not the changes. Continue only independent, authorized work in your own worktree if it does not rely on those edits. Otherwise stop at the blocker. For verified work of your own, resume the interrupted step when safe and rerun its check before advancing. Record only what actually happened.
+3. Compare `Next:` to the files. If the export handler is half-written and cannot be finished safely, leave mixed or uncertain edits and their index entries untouched. For known task-only work that must be set aside, follow the isolation check below. Continue only independent, authorized work in your own worktree if it does not rely on those edits. Otherwise stop at the blocker. For verified work of your own, resume the interrupted step when safe and rerun its check before advancing. Record only what actually happened.
 4. Keep the mode. For overnight or fill inspect the actual open end, queue and `control.py watchdog status`. Follow `hundredx:100x-ref-watchdog` only with current consent; continue without a reminder when unavailable. A retried night mockup starts its mockup again in the approved retry workspace. For a regular mockup inspect the page, captures and `MOCKUP.md`, continue the first unfinished step within the original 15 minutes without a judge. For grind resume its review loop from the last answered round; for `WRAPUP.md` or a wrapup tag return to the single working path. For solo read pending written challenges and launch no workers.
+
+### Isolate only identified task work
+
+Prefer leaving the unfinished file intact and using an already approved isolated task checkout. If ownership is uncertain, **stop at the dependency**. The older continue workflow used a stash including untracked files (`-u`), labelled “100x continue”. A whole-tree stash can sweep up owner work and the stash stack is shared between worktrees. Never run one indiscriminately.
+
+Only where stashing is explicitly permitted, all affected edits are yours, no secrets are involved, and the operator can verify the resulting object, scope the operation to reviewed paths. For example, for the task’s own `src/export.ts` only:
+
+```sh
+git status --short -- src/export.ts
+git stash push -u -m "100x continue: export-$interruption" -- src/export.ts
+git stash list --format='%H %gd %s'
+```
+
+Set `interruption` to the unique task interruption ID first. Inspect staged, unstaged and untracked work before the push. Verify the command created an entry, identify its full SHA by the unique message and inspect its paths and contents privately. Record the SHA and path and tell the owner what was set aside. `-u` covers selected untracked files, **not** ignored files. If no match, ambiguity or failure, stop. Do not assume the newest entry is yours. Restore in the same reconciled checkout with `git stash apply --index "$saved_sha"` only after checking for overlap. Verify the restored work and index before dropping that one entry; look up the SHA again immediately to verify the matching stash reference. Never use an unqualified pop, reset, delete or checkout over changes. If stash use or later cleanup cannot be guaranteed, leave the edits in place.
 
 ### One private resume note
 
 For an authorized recovery of an unfinished run, check the existing log for this interruption first. Record the choice **once**, even when the next step is blocked. Include the stage, actual revision or handoff ID, what was unfinished and preserved, why, and the next safe action. Never claim you isolated, completed or checked something you did not. Correct authorized state only after reconciling it.
 
 Use the run’s existing log, not both. For an open structured decision log and a real choice, use `receipts.py decision resume CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE RESULT` with the real alternative, a supported evidence prefix and `open` for a blocker. Otherwise use `run.py resume ID COMMIT NOTE` in the existing native journal. Use a stable interruption ID and the actual full lowercase commit. `run.py recover` shows recorded resumes, boundary, open asks, pending reviews and evidence. Reconcile outstanding host IDs before doing work. An identical retry writes nothing; conflicting reuse is refused. The historical `100x log resume` denotes that single entry, not another command. Do not duplicate it on retry or write into closed or unavailable logs. Report any missing record.
+
+For example, in the same open native journal, after verifying the actual full `HEAD` and a stable interruption ID:
+
+```sh
+python3 -IB "$HX/run.py" resume "$interruption" "$commit" 'Build: partial export left untouched; resolve ownership before completing it'
+python3 -IB "$HX/run.py" recover
+```
+
+Check `resumes` for that one ID before continuing. Use the actual action and any stash reference instead of this sample where different. Never run init or start another log.
 
 ### Owner update
 

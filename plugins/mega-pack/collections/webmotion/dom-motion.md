@@ -4,7 +4,11 @@
 
 ## Keep page motion on transform and opacity
 
-**Card hover: scale the surface, not the copy.** Replace width/height tweens (repeated layout and paint) with `transform: scale(...)` for visual growth. Scaling a text-bearing card stretches glyphs. If size or grid placement really changes, commit the layout once and use position-only FLIP on the content to keep text sharp. Animate a separate background and fade a prepainted `::after` shadow. Here a 300×225 surface appears 320×240; its text and hit box stay put. Leave overflow visible and allow room in the grid.
+**Choose by what moves.** Animating `width` and `height` in a grid forces layout and typically paint every frame; tweening `box-shadow` adds paint. Remove all three transitions.
+
+- **Visual hover only:** scale the surface, not the copy. Here 320/300 = 240/225 ≈ 1.0667. Transform the background and fade in a prepainted `::after` shadow via opacity. Scaling the whole card stretches glyphs. Leave overflow visible and room around the unchanged hit box.
+- **Filter reorders or resizes items:** commit the new layout once and use position-only FLIP for sharp text. Don't animate layout dimensions on top of FLIP.
+- **Accordion pushes neighbours:** use the grid-track recipe below. This one really needs layout; don't promise compositor-only frames.
 
 ```css
 .card { position:relative; isolation:isolate; }
@@ -23,7 +27,7 @@
 
 **Check the actual interaction in DevTools Performance.** Record hover and reorder separately. Look for Composite Layers without repeated Layout/Paint after setup. Compare dropped frames, long tasks, paint flashing and layer memory against a motion-off run. At 60 Hz the whole page shares 16.7 ms; at 120 Hz, 8.3 ms. Transforms and opacity often composite; verify rather than assuming. Replace offsets with `translate` (percentages refer to the moving box); pan a clipped child instead of changing background position. Keep blur fixed.
 
-**Layer lifetime.** When profiling shows a startup hitch, apply `will-change: transform` just before animation and remove it when idle, restoring any previous value. Never leave it across a grid. For CSS handle `transitionend`, `transitioncancel`, abandoned intent and teardown. For Web Animations call `promotions.get(node)?.stop()` on unmount or reduced-motion change. This restores the hint even if the cancel event is delayed:
+**Layer lifetime.** Only if profiling shows a startup hitch, apply `will-change: transform` just before a move, ideally on an earlier frame when intent is known. Restore the prior value as soon as the element is idle. Don't promote a whole grid or use this to speed up layout. For CSS clean up on `transitionend`, `transitioncancel`, abandoned intent and teardown. For Web Animations call `promotions.get(node)?.stop()` on unmount or preference change. The helper also restores the hint if the cancel event arrives late:
 
 ```js
 const promotions = new WeakMap();
@@ -74,7 +78,7 @@ function reorder(nodes, change, reduce) {
 }
 ```
 
-**Accordion: actually move the content below.** This needs layout; `will-change: transform` won't speed up a grid-track transition. Use a grid wrapper by default rather than a fake height ceiling. Its single direct child has `min-height: 0; overflow: hidden`; put padding on a grandchild. Scope `interpolate-size: allow-keywords` to a supported alternative that transitions `height: 0` to `auto`. Neither path is compositor-only.
+**Accordion:** cross-browser default: transition the wrapper's `grid-template-rows` from `0fr` to `1fr` so content below moves to its real position. Give its single direct child `min-height: 0; overflow: hidden`; put padding on a grandchild. Unsupported interpolation should snap open, not clip content. If supported, scoped `interpolate-size: allow-keywords` with `height: 0` to `auto` is an alternative, not a second animation.
 
 ```css
 .panel { display:grid; grid-template-rows:0fr; }
@@ -121,11 +125,18 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 
 ## Tier motion for reduced-motion users
 
-**Classify each effect and keep the controls.** Stop carousel autoplay and parallax under reduce. Keep Previous/Next and a visible pause/stop control for continuous autoplay even in full motion (WCAG 2.2.2). Preserve a brief headline fade and loading indication without requiring spin.
+**Classify the function separately from its movement.** For a landing page under `prefers-reduced-motion: reduce`:
 
-- Tier 1, remove: panoramic travel, parallax and pinned scroll, zooms, spin, large slides, path motion, Lenis smoothing, auto-rotating carousels, marquees and decorative background loops. Return to native scrolling; reveal content that pins or entrance styles hid.
-- Tier 2, soften: replace a small entrance or panel slide with a short in-place opacity change, e.g. 150 ms instead of 600 ms of travel. Keep displacement at zero.
-- Tier 3, keep the cue: focus rings, text, colour changes, short headline fades and loading status. A progress label or static icon can preserve meaning without an endless spinner. Don't rely on colour alone. Check flashing separately; reducing travel won't fix flashes.
+| Effect | Tier | Result to verify |
+|---|---|---|
+| Parallax hero | 1 | Remove tracking and restore normal scroll. The headline is visible immediately. |
+| Auto-rotating carousel | 1 | Stop the timer; keep manual Previous/Next. Offer pause or stop for continuous autoplay even without reduce (WCAG 2.2.2). |
+| Headline opacity fade | 3 | Keep a brief in-place fade, e.g. 150 ms, without a slide or delayed reveal. |
+| Loading indicator | 3 for status, 1 for spin | Keep the visible label and announced progress; replace the rotating graphic with a still or hide the graphic only. |
+
+- Tier 1, remove: also stop pinned scroll, zooms, panoramic travel, large slides, path motion, Lenis smoothing, marquees and decorative loops. Reveal any hidden content.
+- Tier 2, soften: replace a 600 ms panel slide with 150 ms of in-place opacity, zero displacement.
+- Tier 3, keep: preserve focus rings, text and state colours. Don't rely on colour alone. Check flashing separately; reducing travel won't fix flashes.
 
 **CSS safety net for legacy motion.** Prefer static defaults and opt in with `no-preference`. For existing animations, start with this global reduced-motion reset in a late cascade layer; keep essential exceptions after it. Check computed styles: more specific or unlayered rules can still win.
 
@@ -139,7 +150,7 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 }
 ```
 
-Why 0.01ms rather than blindly using 0s? A zero-duration, zero-delay transition won't fire `transitionend`. A zero-duration CSS animation **can** fire `animationend`, but cancellation, removal or `animation:none` may prevent it. Never depend on either event to complete an action.
+**Why 0.01ms instead of 0s?** The tiny nonzero duration preserves a chance for legacy event handlers to run. With zero duration and delay a transition never starts and `transitionend` won't fire. A zero-duration CSS animation **can** still fire `animationend`; cancellation, removal or `animation:none` can suppress it. Commit visibility, focus and busy state from the action itself. Test by switching preference mid-action; completion must not require either event.
 
 **Keep loading status functional.** Put a `role="status"` label outside the busy region and make the optional spinner `aria-hidden="true"`. Update at request start, completion and preference change. Publish errors explicitly.
 
@@ -303,7 +314,11 @@ function driveScroll(lenis, ticker, update) {
 
 ## Move between routes in the Next.js App Router
 
-**Exit disappears? Move its owner out of `page.tsx`.** Put a persistent client `AnimatePresence` boundary under the nearest shared `app/layout.tsx` and key its direct motion child by pathname or changing segment. A layout normally survives sibling navigation. `app/template.tsx` remounts when its segment key changes: good for entry, not a reliable exit owner. Changing only a query or nested child may not remount it. Verify with mount/cleanup logs in production and confirm the old content, not just the wrapper, survives until exit. Separate root layouts may replace the whole document.
+**Exit disappears? Test ownership, identity and content separately.** Navigate between two sibling routes with visibly different headings. Record mounts and cleanups in production.
+
+1. **Owner unmounts:** move `AnimatePresence` out of `page.tsx` into a persistent client wrapper beneath the nearest shared `app/layout.tsx`. Keep the layout itself stable. `app/template.tsx` remounts when its segment key changes: useful for entry, unreliable for owning an exit. Query-only or deeper changes need not remount it. Crossing root layouts may replace the document.
+2. **Owner stays, no removal:** key its direct motion child by pathname (`usePathname()`) or the changing segment, not the owner. Verify one key leaves as another arrives. Use the `Stage` pattern below for app-owned content.
+3. **Old wrapper shows the new heading:** stop attempting to animate the mutable router slot. Use a supported snapshot transition, immutable app-owned preview or entry-only motion. Don't pin private router context to simulate persistence.
 
 **Simple crossfade and product morph: use View Transitions, not a Framer Motion exit.** Give the selected image the same unique `view-transition-name` on each page. Use a supported integration that waits for the destination DOM commit. For a programmatic client action, `router` is the ordinary App Router; `enhanced` is an optional commit-aware transition router already supported by the project. Use plain navigation if either support or motion preference rules it out:
 

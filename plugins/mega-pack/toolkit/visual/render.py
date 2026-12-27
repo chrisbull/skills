@@ -234,7 +234,11 @@ def flow(node):
 def question(node, questions):
     key, prompt = node.get('id', ''), node.get('q', '').strip()
     multiple = 'multi' in node.attrib
-    require(TOKEN.fullmatch(key) and 0 < len(prompt) <= 200 and 2 <= len(node) <= 12, 'invalid question')
+    # A lone suggested next step must be clearable, but its receipt is still scalar.
+    optional_step = (key == 'next' and not multiple and len(node) == 1 and node[0].tag == 've-opt'
+                     and 'default' in node[0].attrib and 'multi' not in node[0].attrib)
+    require(TOKEN.fullmatch(key) and 0 < len(prompt) <= 200 and (optional_step or 2 <= len(node) <= 12),
+            'invalid question')
     options = set()
     group = ET.Element('fieldset', {'id': key})
     ET.SubElement(group, 'legend').text = prompt
@@ -245,7 +249,7 @@ def question(node, questions):
                 TOKEN.fullmatch(value) and value not in options, 'invalid or duplicate option')
         options.add(value)
         item = ET.SubElement(group, 'label')
-        ET.SubElement(item, 'input', {'type': 'checkbox' if multiple else 'radio', 'name': key,
+        ET.SubElement(item, 'input', {'type': 'checkbox' if multiple or optional_step else 'radio', 'name': key,
                                      'value': value, 'autocomplete': 'off'})
         ET.SubElement(item, 'span').text = label(opt) + (' · Suggested' if 'default' in opt.attrib else '')
         ET.SubElement(item, 'code').text = key + '=' + value

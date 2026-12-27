@@ -18,13 +18,14 @@
 ### Helper count and sessions
 
 - At most `subagents.atOnce` helpers at once, 1 by default, or the owner's "max N subagents" phrase. The cap is never a total and never blocks a judge. It counts children only, not judges or this thread, and it caps what a night or a run asks for, not live sessions.
-- Where a session limit applies, set `subagents.atOnce` and `helper.ceiling` low enough to leave room.
-- An empty target means this thread's model, except under `helper.only`: then `100x config target overnight` and `100x night next` print the locked selection.
-- `helper.only` in the global config (`muse-wonder-1.0 reasoning_effort=max context=300k`) locks every helper on the machine to one selection.
+- Where a session limit applies, keep **both** `subagents.atOnce` and `helper.ceiling` low enough to leave room. Count occupied slots once. For example: four total sessions minus this chat, one judge slot and one other active job leaves room for **one** new child, even if the owner allows five. Include already-running children when enforcing the child cap. With no free slot, wait.
+- With `HX` set to the trusted bundled `toolkit/hundredx` directory, inspect `python3 -IB "$HX/100x.py" config get subagents.atOnce`, then `python3 -IB "$HX/control.py" helpers "$host_ceiling"` for a known positive host ceiling. `child_limit` is the lower configured cap, not live availability. The old `helper.ceiling` and `helper.only` belong to the host policy, not writable keys in this kit. Never change global settings to make room.
+- Historically an empty target meant this thread’s model, except under `helper.only`: then `100x config target overnight` and `100x night next` print the locked selection.
+- The old `helper.only` in the global config (`muse-wonder-1.0 reasoning_effort=max context=300k`) locks every helper on the machine to one selection.
 
 ### Judge choice
 
-- Nobody has to name a judge for a run to work. Setup proposes one, and a run with none picks the strongest model from a different vendor than the builder that the app or a command on this machine can start.
+- The original setup proposed a judge. Absent a named judge, prefer the strongest authorized model from a different vendor to reduce shared blind spots. Check the actual task, review and resource limits before requesting it through the host. A local preference does not dispatch a judge.
 - The reason a judge must differ from the builder is that two copies of one model share blind spots.
 - If nothing else can start, the run is UNREVIEWED and says so.
-- Where `helper.only` is set, the judge is the locked selection, started with `100x helper run`, and no other model or vendor is substituted.
+- Where `helper.only` applies, use only the locked selection. The old `100x helper run` launch is not bundled. No substitution; if the lock conflicts with required independence or the host cannot enforce it, report UNREVIEWED.

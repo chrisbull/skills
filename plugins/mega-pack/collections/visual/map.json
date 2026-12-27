@@ -109,7 +109,7 @@
     "file": "look-and-words.md",
     "heading": "Themes and font pickers, only when asked",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
+    "reason": "Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
   },
   "state-machine": {
     "domain": "design",

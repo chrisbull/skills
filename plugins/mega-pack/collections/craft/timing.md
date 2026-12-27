@@ -63,6 +63,57 @@ Land impact keyframes on the beat, not between beats. At 120 BPM a beat is 500 m
 
 Use a spring (stiffness, damping, mass) for interactive, interruptible motion such as drag-and-release. Use duration and easing for timeline-locked sequences. In a physical spring model at mass 1, try stiffness/damping 300/30 for fast, 400/17 for lively and 120/20 for gentle. Critical damping is `2 × sqrt(stiffness × mass)`; at 500 it's about 44.7, so 50 is overdamped. Carry the current position **and velocity** into an interrupted spring instead of restarting from rest. If a platform exposes tension/friction or response/damping ratio, don't transfer raw values by name. Match the measured first peak and time to stay within 1% of the target, or choose a fixed curve when the deadline matters.
 
+**Match spring presets across hosts.** For react-spring's physical presets, take stiffness `k` from tension, damping `c` from friction and mass `m` from the preset (1 here). SwiftUI's response is the undamped period `2π√(m/k)` in seconds, **not** the settling time. Its damping fraction is `c/(2√(km))`. These are starting matches; confirm the preset values in the installed version and compare actual motion, especially after interruption.
+
+| react-spring | Tension | Friction | SwiftUI response (s) | dampingFraction | Use |
+|---|---|---|---|---|---|
+| `config.default` | 170 | 26 | 0.482 | 0.997 | Almost no overshoot |
+| `config.gentle` | 120 | 14 | 0.574 | 0.639 | Softer arrival |
+| `config.wobbly` | 180 | 12 | 0.468 | 0.447 | Playful rebound |
+| `config.stiff` | 210 | 20 | 0.434 | 0.690 | Compact feedback |
+
+**React web:** in an approved `@react-spring/web` project, render `SpringPin` with the live reduced-motion preference as `reduce` (default true until known). Change the pressed state immediately; scale only the label so the hit target stays fixed. Switching to reduce returns it to rest without clearing the selection.
+
+```js
+import { createElement as h, useState } from 'react';
+import { animated, config, useSpring } from '@react-spring/web';
+
+export function SpringPin({reduce = true}) {
+  const [pinned, setPinned] = useState(false);
+  const motion = useSpring({scale: pinned && !reduce ? 1.06 : 1,
+                            config: config.stiff, immediate: reduce});
+  return h('button', {type:'button', 'aria-pressed':pinned,
+    style:{minWidth:112, minHeight:44, color:'CanvasText', backgroundColor:'Canvas',
+           border:'1px solid currentColor', borderRadius:4},
+    onClick:() => setPinned(value => !value)},
+    h(animated.span, {style:{display:'inline-block', ...motion}},
+      'Pin', h('span', {'aria-hidden':true}, pinned ? ': on' : ': off')));
+}
+```
+
+**SwiftUI:** give the parent `@State private var pinned = false` and use `SpringPin(pinned: $pinned)`. The same firm spring applies only to selection changes; `blendDuration` controls blending between spring responses, not travel time.
+
+```swift
+import SwiftUI
+
+struct SpringPin: View {
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Binding var pinned: Bool
+
+    var body: some View {
+        Button { pinned.toggle() } label: {
+            Text(pinned ? "Pin: on" : "Pin: off")
+                .scaleEffect(pinned && !reduce ? 1.06 : 1)
+                .animation(reduce ? nil : .spring(response: 0.434, dampingFraction: 0.690, blendDuration: 0), value: pinned)
+                .frame(minWidth: 112, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Pin")
+        .accessibilityValue(pinned ? "On" : "Off")
+    }
+}
+```
+
 For hand keys, inspect the Speed Graph: use a short outgoing handle then a long incoming handle for an early peak and controlled stop. In `craft:after-effects-rigging` the same move has a Keyframe Velocity recipe. For cubic Bézier controls `(x1,y1,x2,y2)`, x is normalized time and must lie in [0,1]; y may overshoot. Keep opacity bounded even when scale overshoots.
 
 ### Diagnose the failure

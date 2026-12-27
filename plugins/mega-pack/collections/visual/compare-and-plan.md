@@ -7,19 +7,27 @@
 
 **Compare options**
 
-1. **Start with the sourced differences, before any drawing.** Identify the priority and record `criterion | option A fact + citation | option B fact + citation | consequence`. Use the named options or find them in the supplied material. Inspect the relevant implementation, tests, versioned specification or official documentation for **each** side. Cite the exact `file:line` or named section and URL next to each fact. Attribute user-supplied constraints to the brief. Do not claim to have checked unavailable sources.
-2. **Separate the decision from local measurements.** A documented guarantee is not proof of local configuration, load, cost or performance. Compare guarantees now if project metrics are missing. Use only sourced numbers. Name assumptions and the test for every unknown. If no criterion has support on both sides, give what is established, ask for the missing reference and label any proposed comparison provisional; do not fabricate an observed row.
-3. **Deliver the page, not the research plan.** Put one labelled drawing per option side by side, highlighting the boxes and edges that change. Trace the same important cases through both; for an actual state machine show its walked path and broken rules. Then give a trade-offs table with one row per criterion. Under the stated priority, mark a verified fit **OK**, a workaround **Warn**, or a conflict **Risk**. Explain the judgment separately from its source. An assumed capability is **Unknown**, not a rated fact.
-4. **Recommend and ask.** State the recommended option, why, its cost or trade-off and what would reverse it. Finish with a single `ve-ask` with one `ve-opt` per option and `default` on the recommendation only. Ask another question only for a genuine fork. Do not build unless the original request includes implementation.
+1. **Collect paired facts before drawing.** Start with the decision and priority. Make a short table: `criterion | A fact + citation | B fact + citation`. Read the relevant implementation, tests, versioned specification or official documentation for **each** side. Put the exact `file:line` or named section and URL in that option's cell. Attribute requirements to the brief. Do not cite an unread document as evidence.
+2. **Separate guarantees from observations.** A documented guarantee is not proof of local configuration, load, cost or performance. Compare guarantees now if project metrics are missing. Use only sourced numbers. For each unknown name the missing observation and how to get it. Without one criterion supported on both sides, ask for that evidence; give only a provisional design comparison, not a fabricated observed row.
+3. **Draw the same event twice.** Use one captioned figure per option, side by side in option order, stacked in that order on phones. Align shared actors and label the changed edges with verbs. Trace both success and the failure most likely to change the decision. For a state machine show its walked path and broken rules. Follow with a **trade-offs table**: one row per criterion, two cells per row, each with its citation, practical impact and a visible text chip: `ok` (meets the priority), `warn` (needs a workaround), `risk` (conflicts). An unsupported capability is **Unknown**, not a rated fact.
+4. **Recommend and ask.** Explain why one option wins, what it costs and which finding would reverse the choice. Finish with one `ve-ask` named `pick`, one `ve-opt` per option and `default` only on the recommendation. Do not build unless the original request includes implementation.
 
-**Working comparison.** Adapt `toolkit/visual/examples/compare.json` to the evidence. Keep `options` ordered. Key `figures` and each `rows[].cells` by **both** option IDs. An observed cell takes `fact`, `source`, actual verification `date`, `impact` and `status` (`ok`, `warn`, `risk`); an unresolved one takes only `unknown` with the check. Add `recommendation.reason`, `recommendation.reverse` and `decision.suggested` with the recommended ID. The rendered page draws the pair, labels the ratings and provides radio buttons and reply codes. In an approved output directory, with `VISUAL` pointing to the trusted `toolkit/visual` folder:
+**Example: a queue decision.** Work backwards from a worker crash just after sending a notification.
+
+- For SQS, identify the actual queue type. Check the Amazon SQS Developer Guide on [standard queue at-least-once delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) and [visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html). Do not apply a standard-queue claim to FIFO. Verify the worker's timeout and delete call locally.
+- For a Postgres table, read the enqueue transaction, worker claim query and recovery test. Check the deployed version of [PostgreSQL SELECT, locking clause](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE) for `SKIP LOCKED` and [row-level locks](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS) for when locks end. A locking clause alone does not prove a retry policy.
+- Treat these as research leads until verified. Keep project data local. Draw producer → queue → worker beside producer → job row → worker, labelling the send/claim and completion operations from those sources. Mark where unfinished work becomes eligible again. In the table use plain labels such as “Risk: retry can send a duplicate” or “Warn: needs a recovery worker” only where supported. Distinguish redelivery from duplicate prevention: cite the actual deduplication check or leave it unknown. Test the crash and replay in an isolated fixture with a fake sender.
+
+**Build the comparison.** Set `VISUAL` to the trusted `toolkit/visual` directory. Adapt `examples/compare.json` there into `options.json` in a fresh approved output directory. Use two ordered `options` with unique IDs and labels. Key `figures` and each `rows[].cells` by **both** IDs. A flow figure takes a `label`, 2–4 `nodes` with page-wide unique IDs and labels, one `edges` verb between consecutive nodes, and a `caption`. An observed cell takes `fact`, `source`, actual verification `date` (`YYYY-MM-DD`), `impact` and `status`; an unresolved one takes only `unknown` with the check. Include `recommendation.reason`, `recommendation.reverse` and a `decision` with `id`, `question` and `suggested` (recommended option ID). Confirm at least one fully sourced row before running the starter.
 
 ```sh
 python3 -IB "$VISUAL/start.py" compare --source options.src.html < options.json &&
 python3 -IB "$VISUAL/render.py" options.html < options.src.html
 ```
 
-Hand over `options.html` or use `-` for complete HTML on stdout. **Without tools, write the comparison now** as a complete block. Lead with the fact table in the deliverable itself, not just in research notes. For each row, cite both cells independently. If one side lacks support, write “Unknown — verify [specific source or observation]” there and leave that side unrated. If using the starter, include the fact table in the accompanying reply before the rendered page. Check the two figure labels, citations, visible status words and reply codes at desktop and narrow widths. Never claim unrendered controls work.
+The starter puts figures first. Give the short paired fact table before handing over `options.html` (or render to `-` for complete HTML on stdout). Verify that each figure and trade-off column belongs to the same ID. Check captions, citations and chip words at desktop and narrow widths. Tab to the radio group and change the choice. `python3 -IB "$VISUAL/render.py" reply < options.src.html` should still show `null`: the page sends nothing. Ask the reader to copy their chosen code and validate only that code against this source.
+
+**Without tools, write a complete standalone comparison** like the one below: facts with citations first, paired figures, rated trade-offs, recommendation and a manual reply code for each option. Where evidence is absent use “Unknown — verify [specific source or observation]”. Label hypothetical paths as proposed. Never claim unrendered controls work.
 
 **Standalone example.** The only sources here are the two sample policies printed in the page. Replace them and the citations with real material. The text paths and manual reply codes work without a renderer; the bundled renderer adds radio buttons. Use the ratings the evidence warrants, not a quota of each colour.
 
@@ -52,15 +60,17 @@ Hand over `options.html` or use `-` for complete HTML on stdout. **Without tools
 
 **Revise a returned plan**
 
-Match each line to the original claim, question and revision. Validate explicit codes with `python3 -IB "$VISUAL/render.py" reply question=option < plan.src.html` using the real IDs. Flag stale, duplicate or contradictory replies. Handle independent lines separately:
+Open the revision the reader saw, not a later draft. Match each line to its claim and question. Flag stale, duplicate or contradictory replies. **Before acting, surface new or risky changes in chat** with the proposed effect and what needs confirmation. Block those changes and any dependent steps; continue with independent, in-scope edits to the plan only.
 
-- **Edited:** `✎` flags a change; `was:` records the **old** value. Look for the replacement in the submitted field or accompanying reply. Apply a clear, in-scope replacement immediately to the plan, not the implementation. Keep the ID; update the proposal, evidence, check and drawing. Mark each changed claim `rev="2"` (increment thereafter) and add one visible `ve-revision` line per change: old → new and why. Regenerate and return the revised page.
-- **Answered:** set the next single-choice default to the validated answer, not the previous recommendation. Use `revision.answer` on a changed claim or `decision.suggested` for a choice alone. Preserve explicit multi-select answers as notes, never defaults. No option starts checked or counts as a new reply.
+For explicit choices, pass each reviewed code as a separate quoted argument to `python3 -IB "$VISUAL/render.py" reply 'question=option' < plan.src.html` using the real IDs. This checks the code, not who sent it or whether an edit is in scope. Handle each line separately:
+
+- **Edited:** `✎` flags a change; `was:` records the **old** value. Look for the replacement in the submitted field or accompanying reply. Apply a clear, in-scope replacement immediately to the plan, not the implementation. Keep the ID; update the proposal, evidence, check and drawing.
+- **Answered:** set the next single-choice default to the validated answer, not the previous recommendation. Preserve explicit multi-select answers as notes, never defaults. No option starts checked or counts as a new reply.
 - **Edit marker only:** this is a pending change, not acceptance. If the new value is missing, retain the old one as context, show what is unresolved and ask for the replacement. Do not invent a default, completed revision or consent. Still apply other clear edits.
 - **Unopened:** `(not opened; default kept)` means silence; ask separately in chat if material. `(kept as proposed)` retains the proposal, not authority to execute. Correct rejected guesses.
 - **New or risky:** isolate that line and raise it in chat before changing scope or acting. For example: “You also asked to erase existing drafts. That was not part of this plan. Should those drafts be included?” Keep that action blocked while returning the valid edits.
 
-Carry forward all confirmed single choices for unchanged questions, even when other edits are pending. If the option or meaning changed, ask again. For example, after `pick=direct` on the page above, move `default` from Review to Direct. Record the prior answer visibly; keep the independent recommendation in prose. The next page includes:
+**Preserve answers separately from defaults.** Record the prior answer visibly against its question and revision, even when other edits are pending. For an unchanged single choice, move `default` to the confirmed answer on the new page. That label is a suggestion, never a stored response. If the option or meaning changed, keep the history but ask again. Do not manufacture a reader answer from a previous default. For example, after `pick=direct` on the page above, move the suggestion from Review to Direct and keep the independent recommendation in prose. The next page includes:
 
 ```html
 <p>Previous answer: Direct. Review remains safer if a second check matters.</p>
@@ -80,6 +90,17 @@ For example, start with this illustrative proposal:
 ```json
 {"title":"Hold or release?","claims":[{"id":"delay","proposal":"Hold for one day","check":"Check immediately before and after one day","evidence":{"unknown":"Measure storage cost for the shorter hold"},"revision":{"number":2,"previous":"Hold for two days","reason":"The reader requested one day"},"decision":{"id":"accept","question":"Accept this hold?","options":[{"id":"yes","label":"Yes"},{"id":"no","label":"No"}]}}]}
 ```
+
+**Return the revised plan, not just a list of edits.** For a retention edit, update the proposal, displayed deadline and check on either side of the new boundary. If only the prior duration is visible, ask “What retention period should replace it?” Keep an unopened parent-deletion policy unanswered; resolve it separately in chat before relying on it. Do not wait on those questions to record unrelated explicit changes.
+
+For each confirmed change write the next `revision.number` (2 on the first edit), `previous` and `reason` in that claim. The starter adds `rev="2"` and one visible `ve-revision` line for that edit. Keep the prior input intact. `toolkit/visual/examples/revision.json` shows an edit with a separate explicit choice. In an approved folder, build the new input and check it:
+
+```sh
+python3 -IB "$VISUAL/start.py" plan --source plan-r2.src.html < plan-r2.json &&
+python3 -IB "$VISUAL/render.py" plan-r2.html < plan-r2.src.html
+```
+
+Compare old and new by claim ID. Check the `rev` marker and one visible old → new revision line per changed claim, the intended suggestion and no preselection. For a plan with questions, run `python3 -IB "$VISUAL/render.py" reply < plan-r2.src.html` and confirm all fresh answers are `null` or `[]`. Return the page with the pending decisions identified. No revision executes the plan.
 
 **Plan a change**
 

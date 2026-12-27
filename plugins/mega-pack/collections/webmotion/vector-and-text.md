@@ -32,7 +32,9 @@ function drawProgress(path, length, progress) {
 - **Arbitrary shapes in GSAP:** register `MorphSVGPlugin`; run `MorphSVGPlugin.convertToPath` on any circle, rect or line before selecting the resulting paths. Then `gsap.to(source,{duration:.6,ease:'power2.inOut',morphSVG:{shape:target,shapeIndex:'auto',type:'rotational'}})`. Inspect halfway; if twisting persists choose a numeric start index. For compound shapes try matching by `map:'position'` vs `'size'` or separate holes and animate corresponding contours individually.
 - **Standalone alternative:** if Flubber is approved, `const at = interpolate(pathA, pathB)` needs no GSAP. For one closed contour use `path.setAttribute('d', at(progress))`. Smaller `maxSegmentLength` improves smoothness at a cost. With Motion, memoize the interpolator, bind `useTransform(progress, p => at(p))` to the path and cancel playback on unmount.
 
-For a menu toggle already using GSAP, prefer MorphSVG for unmatched paths. Otherwise pass Flubber's `interpolate` to the helper or swap directly. Under reduced motion set the target path immediately (`at(1)`), update `aria-expanded` and skip all travel and loops.
+**Hamburger → close:** if the artwork really is two mismatched paths and GSAP is in the project, use MorphSVG above. Check the plugin is available and approved. Without GSAP use Flubber's `interpolate(pathA, pathB)` for compatible single filled silhouettes; don't let it close open strokes or discard extra contours. For three independent bars, use the line transforms instead. Verify the halfway shape, reverse and rapid toggles.
+
+**Reduced motion:** cancel the active tween or frame request first. Apply the exact static path for the current state, update `aria-expanded` and the controlled menu immediately, and skip large motion and loops. The helper below writes the target on reduce; don't feed it another stale progress callback.
 
 ```js
 function morphPath(from, to, interpolate) {

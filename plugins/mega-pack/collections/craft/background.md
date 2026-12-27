@@ -5,7 +5,7 @@
 
 Start with real copy over a static base. Check contrast against the brightest and darkest patch behind each line; add a stationary scrim if needed. Choose one noninteractive layer:
 
-- **Soft pools of light:** CSS gradients, slow 8–30 s drift. No canvas required.
+- **Soft pools of light:** layered CSS gradients with transform keyframes are the cheapest starting point here: one moving layer, no canvas, simulation or JavaScript. Drift over 8–30 s. Check paint time on the target device; blur, oversized layers and many gradients can erase that advantage.
 - **Linked dots:** 2D canvas. All-pairs is usually fine up to about 120 dots. Above that, switch to a spatial hash; at 300 use a grid, not 44,850 pair tests per frame. Cap device pixel ratio at 2 and keep distances in CSS pixels.
 - **Flowing bands:** one shader pass if the target GPU can sustain it; otherwise use the still.
 
@@ -31,6 +31,31 @@ Use a relatively positioned, isolated `.hero`, and place the message in a positi
 ```
 
 For softer overlapping pools, instead position three empty circles, each about half the container width, at the gradient centers. Blur them as a group, e.g. 48 px, and keep the same transform on their wrapper. Size the bleed to include the blur radius. Check paint cost before using blend modes. CSS alone doesn't know whether this specific hero is offscreen: let the host toggle `data-paused` for hidden or non-intersecting states. Leave that adapter separate for a CSS-only request.
+
+**Optional host adapter.** The CSS still works with no script. If explicit pauses are required, give the host sole ownership of `data-paused`. Mount once per layer with `const stopDrift = observeDrift(hero)` and call `stopDrift()` before removing it. Keep any user pause control independent (for example, `.hero[data-user-paused]::before { animation-play-state: paused }`) so coming back onscreen never overrides it. With no visibility signals, leave the layer still. Reduced motion is handled by the CSS above.
+
+```js
+function observeDrift(hero) {
+  hero.setAttribute('data-paused', '');
+  if (!('hidden' in document) || typeof IntersectionObserver !== 'function') return () => {};
+  let visible = false, disposed = false;
+  const sync = () => hero.toggleAttribute('data-paused', disposed || document.hidden || !visible);
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+  observer.observe(hero);
+  return () => {
+    disposed = true;
+    document.removeEventListener('visibilitychange', sync);
+    observer.disconnect();
+    sync();
+  };
+}
+```
+
+Check the combined gates: scroll the hero out, hide the tab, scroll back while hidden, then reveal. The layer must stay paused until both conditions clear. Switch reduced motion on while visible: one static background, no drift. Without an adapter do not claim an offscreen pause just because a browser may throttle work.
 
 ### Canvas constellation: random access, not a random walk
 
@@ -98,7 +123,10 @@ function draw(seconds, count = Math.max(8, Math.min(100, Math.round(w*h/5000))))
 
 ### Aurora: a closed path through a noise field
 
-Check **repeat length**, not just elapsed time. A tiled field of width L cells must translate by a multiple of L each period. Moving 0.37 cells over a one-cell repeat jumps by 0.37 at the seam. An integer translation is not enough for nonperiodic noise: sample with a circular offset at every octave. The same approach works in canvas: pass `(x/scale + cos(a), y/scale + sin(a))` to a fixed seeded noise function, with `a = 2π × (t % period) / period`. Never add an unwrapped time term afterward.
+Check **repeat length** before changing speed. Wrapping the clock hides the error at exactly 12 s: just before reset, the sample has advanced 0.37 cells, not returned to its start.
+
+- **Tiled scroll:** move a whole number of *tiles* per loop. For a one-cell repeat, replace 0.37 with 1 cell per 12 s (1/12 cell/s). For a four-cell repeat use 4, 8, … cells, not 1. Wrap lattice neighbours at tile boundaries and check every octave.
+- **Nonperiodic noise:** no whole-cell shift guarantees a match. Instead sample a fixed seeded field at `(x/scale + cos(a), y/scale + sin(a))` with `a = 2π × (t % period) / period`. Use that orbit at every octave; no extra linear time drift. The shader below uses **18 s**. For **12 s**, change both `18.` constants in the phase calculation to `12.`; keep `uTime` in seconds.
 
 For a local Three.js project, store the following GLSL as `fragmentShader`. The dark base stays stable even when the band moves across text. Use a WebGL-compatible shader material with the project's normal color-space output handling; check the emitted values on the target renderer.
 
@@ -205,4 +233,4 @@ MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" bg.html 0 6 12
 "$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-6.png frame-12.png
 ```
 
-For the 18 s examples use 0, 9 and 18. Inspect individual frames and the sheet for clipping, banding, console errors and readability with real copy. Compare the same seed at zero and a full period. For encoded loops render only frames `0…N−1`, then inspect `N−1 → 0` at speed. Check reduced motion, scrolled-away and background-tab states, return to the page and verify a single clock resumes.
+For the unchanged 18 s shader use 0, 9 and 18. With seed, pointer and viewport fixed, require matching pixels at zero and one period. Also compare adjacent steps across the seam: for 12 s at 30 fps inspect frames 358 → 359 → 0 → 1. Reject a jump, stall or velocity change; export 0…359 only. Inspect the sheet for clipping, banding and legibility with real copy. Check console errors, reduced motion, offscreen and hidden tabs; verify a single clock resumes.

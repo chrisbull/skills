@@ -9,7 +9,7 @@ Keep the picture export silent by default. When narration or a score is requeste
 
 Sketch those three stills first. If a generic sprout or growing tree could replace the action, reject it and find the mechanism. Use one dominant subject, subdued surroundings and editable type. Resolve the action, hold a beat of stillness, **then** reveal the closing line. Use neutral process labels on failed attempts, not the product's features.
 
-- **Compounding:** code the dots and live counter; a tree suggests growth but never shows doubling. Start with one, fork every dot into two at each event and derive the count and positions from the same event index. Shorten the intervals and ease separation in with `u*u` for clamped progress `u`. Check the last split still fits and matches the total.
+- **Compounding:** a tree or sprout implies growth, not doubling. Code the dots and live counter, not a generated image: start at one, show `2^k` dots after split `k`. Shorten intervals; ease pairs apart with `u*u` for clamped progress `u`. At 32 → 64 seek before, on and after the split, then backwards. Check each child starts at its parent, the counter changes once and stays readable through the flood.
 - **Blank page:** a cursor waits alone. The first word breaks through at the cursor; rows flood out from that spot. If a bird lifts from the word, fix its foot to the last letter until takeoff. Remove motion that competes with that moment.
 
 ### Inspect before cutting out a sprite
@@ -26,7 +26,7 @@ python3 -IB "$sprite" strip bird.svg cutout.svg --remove 0
 python3 -IB "$sprite" scene scene.html cutout.svg --size 1080x1350 --frames 375
 ```
 
-Match **near-white fill**, not bounding boxes: a full-width tree canopy is a false positive for a size test. The helper flags explicit white or RGB channels ≥242. Inspect zero-based shape indices: with a pale backing, dark silhouette and white eye glint, candidates 0 and 2 need inspection; strip only 0. Keep the glint. Compare before/after on light, dark and checkerboard grounds. If halos or missing details appear, reject the cutout and redo from the original. Skip removal if uncertain.
+**Never strip by bounding box.** A full-width tree canopy is a false positive: deleting the largest shape can cut the crown off the tree. Inspect literal fills instead. White or near-white (all RGB channels ≥242) is a candidate, not proof. For a pale backing, dark bird and white eye glint the helper flags indices 0 and 2. Confirm the backing sits behind the bird; remove only 0. Compare on light, dark and checkerboard grounds. If a halo appears, a feather vanishes or the backing shares a path with the bird, keep the original and separate the shapes locally first.
 
 ### Replace the study's motion, then capture
 
@@ -67,14 +67,14 @@ function checkFrame(f, pixels, ground, boxes, width) {
 ### Add sound only when wanted
 
 - **Original score:** after the soundtrack gate, prefer Sound (`audiogen:generate-audio`) when available and permitted. Describe duration, mood, tempo and space for the voice without sending private media. If unavailable or the project calls for direct composition, use the bundled local procedural route in `craft:soundtrack`, not an external provider. For the portrait, plan a 12.5 s original instrumental with a quiet closing hold. Verify actual duration and accents. Keep silence if requested or if no permitted route exists.
-- **Authorized local source:** for an existing header-free `stream: true` SSE body use `node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized`. Concatenate ordered `choices[0].delta.audio.data` base64 fragments and decode once after `stop` and `[DONE]`. Only for independently encoded parts use `--separate` to decode each and append the bytes. Reject errors or incomplete input; never replay a request.
+- **Cleared stream capture, not a live request:** if an authorized MP3 was supplied as a header-free `stream: true` SSE body, use `node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized`. Concatenate ordered `choices[0].delta.audio.data` base64 fragments and decode once after `stop` and `[DONE]`. Only for independently encoded parts use `--separate` to decode each and append the bytes. Reject mixed or incomplete takes. Do not use credentials or replay a request.
 - **Local instrumental and narration example:** for direct scoring when Sound is unavailable or the workflow specifies local synthesis, run `python3 -IB "$media/soundtrack/scripts/bed.py" --seconds 12.5 --bpm 96 --output bed.wav` after the soundtrack lookup. Verify the silent 375-frame picture and a trimmed, authorized voice starting at zero, at most 12.5 s. In the private project with reviewed local files:
 
 ```sh
 ffmpeg -nostdin -n -v error -protocol_whitelist file -i assembled.mp4 -protocol_whitelist file -i narration.wav -protocol_whitelist file -i bed.wav -filter_complex '[1:a]asplit=2[v][key];[key]apad=whole_dur=12.5[k];[2:a]afade=t=in:d=1.2,afade=t=out:st=11:d=1.5,volume=0.5[b];[b][k]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=250[d];[v][d]amix=inputs=2:duration=longest:normalize=0[m]' -map 0:v:0 -map '[m]' -c:v copy -c:a aac mixed.mp4
 ```
 
-- **Narration:** retain the authorized voice and use the ducking mix in `craft:soundtrack` with the chosen bed. Set trim and control padding to 12.5 s; try 0.5 gain, a 1.2 s fade-in and a 1.5 s fade-out starting at 11 s. Check sync, diction, peaks and tail.
+- **Using a different bed?** The command assumes exactly 12.5 s of bed audio. For a longer take, trim to 12.5 s and reset its start before the fades (`atrim=duration=12.5,asetpts=PTS-STARTPTS`). A fade alone leaves a silent tail; `amix` here keeps the longest input. Reject short takes rather than shortening the picture. Keep the voice, try 0.5 bed gain with a 1.2 s fade-in and 1.5 s fade-out from 11 s, and check sync, diction, peaks and tail.
 
 ### Inspect the delivery file
 

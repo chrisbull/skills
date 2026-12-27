@@ -13,13 +13,17 @@ Respect intentional silence. For a separate mix **leave `window.SCORE` undefined
 
 ### Fix the cut, not just the meter
 
-Map every cut and visible action to seconds, frame, intended sound or deliberate rest. Measure the first useful transient and tempo from the actual file. At 80 BPM a beat is .75 s: from an origin of .25 s, beat 12 lands at 9.25 s. Use measured peaks instead if tempo drifts. Move picture to existing sound where the brief allows; never move narration out of sync. If a cut is locked, flag the conflict rather than fabricating an accent.
+Map every cut and visible action to seconds, frame and sound or deliberate rest. Measure the first useful transient and tempo. At 80 BPM, 12 beats after a .25 s onset is .25 + 12 × .75 = 9.25 s. If tempo drifts use measured peaks. Move picture where permitted; never move narration out of sync or fabricate a hit for a locked cut.
 
-**Example: a gentle cut at 9.5 s jumps +8 dB.** That's a startle, not a deliberate stinger. Turning the entire mix down won't change the ratio. Remove the extra hit: even a normal downbeat can push the change past +6 dB after a decay. Prefer an existing harmonic resolution in the supplied recording (a dominant resolving to tonic) and land the new shot there, rather than marking it with volume. If absent, use a quieter existing transition or a rest. Don't create missing notes. Compare 8.5–9.5 s with 9.5–9.8 s and listen to the lead-in. Recheck after each fix until it passes.
+**Lullaby: a +8 dB cut at 9.5 s is a STARTLE, not a stinger.** Compare 8.5–9.5 s with 9.5–9.8 s and listen to the lead-in. Lowering the entire mix preserves the jump. Remove the extra hit: even the normal downbeat after a decay can exceed +6 dB.
+
+- **Editable original score:** shape the preceding phrase toward the dominant and resolve to tonic on the cut, with no extra accent. Let harmony mark the change. Check the resulting level; a cadence alone cannot guarantee it.
+- **Fixed recording:** align the picture to an existing resolution, quieter transition or rest. Never reconstruct missing music. If sound and picture are locked, flag the unresolved conflict.
+- Re-render and run the sync check after every edit. Stop only after the jump and timing pass, the cut sounds gentle and no other cue regressed. An inconclusive result isn't a pass.
 
 ### Import only if the supplied file is a saved stream
 
-For an already recorded `stream: true` response use its header-free SSE body only, not a request or log. `--authorized` acknowledges previously confirmed rights. Skip import for a normal file.
+**A provider key is neither a track nor permission.** This is an offline importer, not a generation client. For an authorized saved OpenRouter response (for example, a prior `google/lyria-3-clip-preview` take recorded with `stream: true`), accept only the header-free SSE body. No credentials, request logs or network calls. `--authorized` records confirmed rights, not a new clearance. If all you have is a key, use the permitted original-score path above or request the cleared audio export. Skip import for a normal file.
 
 ```sh
 node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized
@@ -30,7 +34,10 @@ One JSON object per `data:` line, one choice, one recording. Concatenate ordered
 
 ### Choose one delivery path
 
-**Existing MP4.** Probe the picture and all streams first. For these examples require a 40 s picture, a cleared bed covering it and aligned starts. Use the first command only for silent input with verified matching output lengths; `-shortest` can otherwise truncate the picture. For authorized narration use the second instead. If the voice is a separate WAV, first align it and mux it with silent picture: `ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i narration.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac narrated.mp4`. Check the voice fits the picture and preserve any other required streams explicitly.
+**Existing MP4.** Probe all streams. Substitute the actual input (e.g. `explainer.mp4`) for **one** picture filename below. Require aligned starts, a 40 s picture and a cleared bed covering all 40 s. If the take is short, stop for a full-length source; `-shortest` can silently cut off picture. When rendering an external mix from HTML, leave `window.SCORE` undefined.
+
+1. **Silent picture:** first command only. Trim to 40 s, fade in 1 s, fade out from 38.5 s for 1.5 s, start at 0.8 gain and copy the video. This replaces all audio.
+2. **Keep narration:** use the second command instead. Confirm the selected track is the voice; duck the bed beneath it. For a separate WAV, first align it and mux it with silent picture: `ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i narration.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac narrated.mp4`. Check the voice fits the picture and preserve any other required streams explicitly.
 
 ```sh
 ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i take.mp3 \
@@ -74,7 +81,7 @@ Embedding audio means the page is no longer zero-asset. Test click or keyboard S
 
 ### Verify the final mux
 
-Use a JSON array of actual cue seconds, not just scene cuts. For the starter set `window.CUES = cueTimes(EVENTS)` and inspect the exported sidecar. Run `node "$media/soundtrack/scripts/sync-check.mjs" final.mp4 --cues-file proof.cues.json` against the actual delivery file.
+Use a JSON array of actual cue seconds, not just scene cuts. For the starter set `window.CUES = cueTimes(EVENTS)` and inspect the exported sidecar. For an existing MP4 transcribe the edit's actual hit times into a fresh cue file. Run `node "$media/soundtrack/scripts/sync-check.mjs" final.mp4 --cues-file proof.cues.json`, substituting the actual delivery file and cue list. If the onset is +150 ms late, move the editable picture hit toward it (about 4–5 frames later at 30 fps), not the music. Re-export the picture, regenerate cues and remix; stream copy alone cannot retime a cut.
 
 - **OFF-BEAT:** nearest prominent onset outside ±100 ms by default (`--tol` in ms). The checker also recognizes an abrupt drop into a break. Inspect the picture at the reported offset and retime it, not the supplied recording.
 - **STARTLE:** next .3 s more than +6 dB above the preceding second, adjusted for louder recent history across four seconds and breaks. Fix unintended jumps; document any intentional stinger.

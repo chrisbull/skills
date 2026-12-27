@@ -11,7 +11,15 @@ For an authorized preview, check the verified revision, approved target and non-
 
 ## Finish and close the run
 
-**Interrupted delivery:** if the local journal is closed, use `python3 -IB "$HX/100x.py" finish --show` (HX = bundled toolkit/hundredx). This is the read-only **100x finish --show** operation. It returns the saved summary, not a generated message or a record of delivery. If that is the verified, safe message and delivery was interrupted, send it once. If delivered, do nothing. If it differs, recover the actual approved reply. Never run finish a second time. Don't use a different journal to stand in for missing history.
+**An interruption is a delivery problem, not another finish.** For a completed original run, the recovery operation was `100x finish --show`: recover the original message and send it once when delivery is uncertain. Never run the mutating finish again. For the bundled equivalent use the same private run directory (`HX` = absolute bundled `toolkit/hundredx`):
+
+```sh
+python3 -IB "$HX/100x.py" status
+# Only when next is finished:
+python3 -IB "$HX/100x.py" finish --show
+```
+
+This read-only replay prints exactly the saved summary, **not** a generated report or proof of delivery. Compare it with the approved message. Resend once only if safe and needed. A confirmed delivery needs no resend; a mismatched summary needs the original reply. Do not substitute another journal or try to regenerate a missing message.
 
 **First distinguish closure from delivery.** A successful finish receipt means the run is closed, even if the reply was interrupted. Never close it again to reconstruct a message. Check which record you have.
 
@@ -19,7 +27,7 @@ For an authorized preview, check the verified revision, approved target and non-
 
 The historical last row, only after successful closure, was `100x log done "<actual verdict> and <n> decisions" "run closed" "measured. <actual finish output line>" "done"`. This describes the record, not a command to run. Use the real line, not placeholders. For solo, the original `100x run set mode solo` meant the builder judged the work; the finish gate checked the challenge files in `.100x/solo`. Never infer those checks from a local journal.
 
-When delivering a complete, safe original finish message, send it **unchanged** as the entire reply. Keep the complete `Look first.` line immediately after the verdict. Do not move it, insert commentary or add anything after the closing line. If the text is missing, incomplete or unsafe to relay, say what is unavailable rather than guessing a quotation.
+Send a complete, safe original finish message **unchanged**. For first delivery include any required mode disclosure immediately above the body (for solo see `hundredx:100x-solo`), never inside it. On recovery replay the complete approved reply as saved; do not add a second disclosure. Keep the complete `Look first.` line immediately after the verdict. Do not move it, insert commentary or add anything after the closing line. If the text is missing, incomplete or unsafe to relay, say what is unavailable rather than guessing a quotation.
 
 ### Native build journal
 
@@ -30,7 +38,7 @@ In the approved journal directory read `run.py status`, `run.py report` and, if 
 3. **Review.** Inspect each judge report, check decisions against proof and validate independent review records with `check.py review`. Name the actual model or mark unknown. For solo, inspect the written challenges and suspicions in each round and loop yourself. Confirm no helper or separate judge participated. Label self-review and name the builder’s actual model if known. For a mockup report UNREVIEWED, scope and missing checks; do not simulate a full journal pass.
 4. **Report.** Use a title (≤70 characters), pitch and moment (≤240 each), verdict and why (≤320), and two to four try-first steps (≤200 each). Include the actual URL or project start command, hero, polish count, review status and evidence summaries (≤400 each). Check that the start command exists, works from the named folder and never invokes a missing controller. Explain any change from the core verdict. Name real contributors in one short line; never guess model IDs or percentages. Stop only your own temporary servers.
 5. **Close once.** Recheck the clock and pending handoff. `run.py finish` refuses an unreadable local control file, a pending handoff or remaining fill work time. Never move the file or invent a stop to bypass a refusal. Record the verified finish commit and create a fresh tag only when required and authorized. Never overwrite one. Log the decision count, actual result and risks before closing. Only when `next` is `finish` and the evidence holds, use `run.py finish SUMMARY` once. It records the summary and prints **status JSON**, not a closing message. Check for `next` equal to `finished` and inspect the `finish` entry in `run.py report`. If the call was interrupted, read both records before acting. Correct a confirmed refusal without weakening the checks; stop on uncertain state.
-6. **Seal an existing decision log separately.** After confirmed closure, check `decisions_closed`. If still open, record one `receipts.py decision done CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE done` using the verdict, real alternative, reason, what closed and `measured.` evidence from the successful finish. Report missing fields rather than inventing them. This row cannot close a build. Disarm only owned scheduled work.
+6. **Seal an existing decision log separately.** After confirmed closure, check `decisions_closed`. If still open, record one `receipts.py decision done CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE done` using the verdict, real alternative, reason, what closed and `measured.` evidence from the successful finish. Report missing fields rather than inventing them. For example, after verifying the actual verdict, decision count, alternative and one safe line from the saved result: `python3 -IB "$HX/100x.py" log done "$verdict and $count decisions" 'run closed' "measured. $finish_line" done --alternate 'Keep the run open' --change 'Closed the verified run'`. Confirm `decisions_closed:true` with `python3 -IB "$HX/100x.py" log status`. This row cannot close a build. Cancel only owned scheduled work through the host, confirm it stopped, then clear its matching receipt.
 
 ### Delivery and interruption
 

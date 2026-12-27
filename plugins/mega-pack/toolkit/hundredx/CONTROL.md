@@ -19,6 +19,9 @@ python3 -IB "$HX/control.py" handoff status
 
 | Key | Default | Allowed input |
 | --- | --- | --- |
+| `polish.passes` | 1 | 0–10 passes |
+| `polish.judge` | `false` | `true` or `false`; plan a judge per polish pass, not part of `review.rounds` |
+| `depth.max` | 0 | 0–12 additional features to consider, never authorization to expand scope |
 | `review.enabled` | `true` | `true` or `false` |
 | `review.grind` | `false` | `true` or `false`; allow planning additional ship tests for an explicitly requested run only. Reset on exit. |
 | `review.rounds` | 2 | 1–32 ordinarily; 1–15 with `review.grind` (ship test included). The controller rejects either conflicting write before saving. |
@@ -26,7 +29,7 @@ python3 -IB "$HX/control.py" handoff status
 | `subagents.atOnce` | 1 | 1–32 children, not judges |
 | `context.handoffAfter` | off | 1–1024 distinct completed boundaries |
 | `context.handoffAt` | off | 1–1000000000 observed tokens |
-| `review.target`, `overnight.target` | unset | Four separate arguments as below |
+| `builder.target`, `review.target`, `fallback.target`, `quick.target`, `overnight.target` | unset | Use `config role` below. Only review and overnight also accept the original four separate arguments. |
 
 ```sh
 python3 -IB "$HX/control.py" config set review.target example vendor/model-v2 high 200000
@@ -39,6 +42,53 @@ Supply an exact host-listed provider and model ID (1–128 ASCII characters, alp
 `helpers N` takes a **known** host child ceiling (0–1000000000) and prints the smaller of it and the run limit. It does not count live sessions. No global or executable settings are accepted, including `helper.only`, `helper.ceiling` and `review.command`. A project cannot change those restrictions.
 
 `variants.count` records how many designs to compare (1–32, default 1). This is a run-local plan, not a concurrency setting. It never spawns helpers or grants spending authority.
+
+## Presets without global changes
+
+For an approved overnight or grind run, **before** applying the owner's new number phrases:
+
+```sh
+python3 -IB "$HX/control.py" config print
+python3 -IB "$HX/control.py" config preset full --keep-mine --preview
+python3 -IB "$HX/control.py" config preset full --keep-mine
+python3 -IB "$HX/control.py" config validate
+python3 -IB "$HX/control.py" config print
+```
+
+Stop on any error. Compare `before`, `after` and `kept` with the approved plan; preview does not write. Full fills only missing keys, even without `--keep-mine`. Explicit `false`, zero and values equal to defaults win. An unmodified full plan is three polish passes with a judge each, five ordinary review rounds and depth five. These are budgets, not completed checks. `review` plans the ordinary rounds; the operator tracks polish and depth separately. An owner disabling review still takes precedence. No preset changes a role, verification requirement, helper limit, clock, grind switch or deployment policy.
+
+`config preset lite` pins 1 pass, no polish judge, 2 rounds and depth 0, so even a later full request stays light. `config preset medium` pins 2 passes with judging, 3 rounds and depth 3. `config preset standard` clears **just those four** keys to the unpinned defaults. These three choices replace existing values: preview with `--preview`, get agreement and recheck. To release one pin, `config unset KEY`. A preview does not reserve the state; compare the returned `before` with the preview and reconcile any concurrent change.
+
+## Reviewed job profiles
+
+Use only an approved local directory and the actual host's non-sensitive list. Check cost, entitlement, host restrictions, locks and any custom judge override separately. No plan label proves access. The inventory is an operator-reviewed allowlist, **not** a provider lookup. Never pass account exports, tokens, commands, endpoints, prompts or credentials. No inventory is saved. For example, a synthetic `inventory.json`:
+
+```json
+{
+  "models": [
+    {"provider":"fixture","model":"judge-v2","context":200000,"options":{"reasoning_effort":"high"}},
+    {"provider":"fixture","model":"build-r3","context":180000,"options":{"effort":"2"}}
+  ],
+  "chat": {"provider":"fixture","model":"build-r3","context":180000,"options":{"effort":"2"}}
+}
+```
+
+Each row is one complete approved combination, not columns to mix and match. UTF-8 JSON, at most 128 KiB, 1–256 distinct rows, no extra or duplicate fields. Include `chat` only with the exact current selection, also present in `models`. Provider, model and numeric context use the limits above. `options` is required, `{}` if none. Repeat `--option ID=VALUE` for each exact advertised ID and string value. Supported: one of `effort`, `reasoning_effort`, `reasoningEffort` or `thinking` (levels as above; `thinking` also accepts `off`), `verbosity` (`low`, `medium`, `high`), and `contextWindow` (exact token count or equivalent whole thousands such as `300k`). Other options are unsupported, not silently dropped. Never use a generic alias to disguise a Cursor target.
+
+```sh
+python3 -IB "$HX/control.py" config target review
+python3 -IB "$HX/control.py" config role review --provider fixture --model judge-v2 --context 200000 --option reasoning_effort=high --preview --reviewed < inventory.json
+# Only after comparing the proposal with the owner's approved jobs:
+python3 -IB "$HX/control.py" config role review --provider fixture --model judge-v2 --context 200000 --option reasoning_effort=high --reviewed < inventory.json
+python3 -IB "$HX/control.py" config role builder --inherit chat --reviewed < inventory.json
+python3 -IB "$HX/control.py" config role overnight --inherit builder --reviewed < inventory.json
+python3 -IB "$HX/control.py" config validate --reviewed < inventory.json
+python3 -IB "$HX/control.py" config target overnight --reviewed < inventory.json
+```
+
+Check each exit status. `--reviewed` comes last and attests to checking the input, not authority to make a change. Each write replaces one role atomically, not an entire plan; it reports the saved setting before and after plus the resolved target. Read `config print` for all declarations or `config target ROLE` for one. `null` means unset, **not** permission to fall back. `builder`, `quick` and `overnight` may inherit `chat`; `quick` and `overnight` may follow a configured `builder`. No judge inherits. With `--reviewed`, target resolves inheritance afresh; validate checks every configured role and returns `targets`. An unconfigured role is absent. Stop if a required role is missing. The old four fields map only to literal `effort`, not `reasoning_effort`; replace the role after review if the spelling differs. `config unset ROLE.target` removes one declaration; release builder dependents first. Show the owner the actual jobs, changed scope and any unverified roles.
+
+For a completed job use `python3 -IB "$HX/control.py" config match review --reviewed < result.json` with that same inventory plus an `observed` object taken independently from the result, **not** a copy of the request. Its shape is one profile; a Cursor observation must also contain `"max_mode":false` and context `300000`, even for effort `max`. Missing, unlisted or different selections fail. Success compares supplied fields only; inspect the actual task ID, revision, completion and evidence separately. No helper is launched, polled or counted as reviewed by these commands.
 
 ## Deadline and review
 

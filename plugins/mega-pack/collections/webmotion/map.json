@@ -73,8 +73,8 @@
     "domain": "frontend",
     "file": "webgl.md",
     "heading": "Run and dispose Three.js scenes",
-    "retain": false,
-    "reason": "Local Three.js integration with one render clock, texture handling and cleanup rules. Supply the project library and assets."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local Three.js integration with one render clock, texture handling and cleanup rules. Supply the project library and assets."
   },
   "glassmorphism": {
     "domain": "design",
@@ -94,8 +94,8 @@
     "domain": "business",
     "file": "business.md",
     "heading": "Turn a vague ask into a sign-off brief",
-    "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes intake questions, message prioritisation, a worked brief, tone boundaries and sign-off. Revision savings depend on the project."
+    "retain": false,
+    "reason": "Includes intake questions, message prioritisation, a worked brief, tone boundaries and sign-off. Revision savings depend on the project."
   },
   "client-revisions": {
     "domain": "business",
@@ -108,7 +108,7 @@
     "domain": "business",
     "file": "business.md",
     "heading": "Price a motion project",
-    "retain": true,
+    "retain": false,
     "reason": "Private rate card, labour estimates, rush and rights pricing, break-even calculation and client-facing change order."
   },
   "video-delivery-specs": {

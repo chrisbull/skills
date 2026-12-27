@@ -33,6 +33,26 @@ class BusinessRecipes(unittest.TestCase):
         self.assertIn('anti-reference', body.lower())
         self.assertNotRegex(body.lower(), r'(?:prevent|avoid|eliminate|resolve|settle)\w* [^.\n]{0,65}(?:revision|tone argument)|(?:most|\d+%).{0,20}tone revision')
 
+    def test_short_message_decision_keeps_only_the_winner_in_the_brief(self):
+        body = self.recipe('creative-brief')
+        register = self.form(body, 'MESSAGE REGISTER')
+        card = self.form(body, 'MESSAGE DECISION')
+        for field in ('[claim]', '[rank]', '[evidence]', '[future asset]', '[approver]', '[date]'):
+            self.assertIn(field, register)
+        for field in ('[output ID]', '[version]', '[objection]', '[one sentence]', '[proof]',
+                      '[action]', '[voice] but not [boundary]', '[approver]', '[date]'):
+            self.assertIn(field, card)
+        self.assertEqual(card.count('[one sentence]'), 1)
+        self.assertNotRegex(card.lower(), r'runner.up|backlog|future asset|\[rank\]')
+        self.assertIn('not a measured rate', card)
+        self.assertIn('HOLD', card)
+        # Filled-in copy replaces placeholders. Approval conditions must survive that edit.
+        for template in (card, self.form(body, 'BRIEF')):
+            rule = next((l for l in template.splitlines() if l.startswith('Approval rule:')), '')
+            self.assertIn('exactly one sentence', rule)
+            self.assertIn('one claim', rule)
+            self.assertNotIn('[', rule)
+
     def test_measure_late_changes_against_a_comparable_sample(self):
         text = self.recipe('creative-brief')
         for part in ('late tone notes per deliverable', 'same approval stage', 'not a measured rate', 'new direction'):

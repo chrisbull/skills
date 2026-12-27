@@ -4,7 +4,25 @@
 
 ## Turn a vague ask into a sign-off brief
 
-**Keep a message register outside the signed brief.** Use it to decide what the audience needs to hear first, not to squeeze every claim onto the end card. Example, if the audience doubts reliability:
+**When several messages compete, return two separate records.** Force-rank the claims with the approver against the viewer's main objection. Only the first goes in the brief. Even for a quick decision, give the client the filled decision card below. Keep a message register outside the signed brief for the producer. Give each lower-ranked claim its own future asset, never an extra line in this film.
+
+```text
+MESSAGE DECISION · [output ID] · [version] · [approver] · [date]
+Viewer's obstacle: [objection]
+Approval rule: The core message must be exactly one sentence with one claim. Reject two or three sentences and strings of benefits.
+Core message: [one sentence]
+Support: [proof] · Next step: [action]
+Tone: [voice] but not [boundary] · Use [example] · Reject [counterexample]
+Why set that limit now? In the briefing method's experience, it heads off most late requests to change the tone. This is a rule of thumb, not a measured rate.
+Status: HOLD until evidence, wording and tone are approved in writing.
+```
+
+```text
+MESSAGE REGISTER · private · [output ID] · [version] · [approver] · [date]
+One row per proposal: [claim] | [rank] | [evidence] | [verified / pending / disputed] | [this film / defer] | [future asset]
+```
+
+Match the ID and version across both records. Require one unique first place. If tied, ask which single objection costs the most sales. If proof is missing, keep the card on hold and ask for evidence or re-rank; don't quietly promote the next claim. For example, if the audience doubts adoption:
 
 | Claim | Evidence to request | Decision |
 | --- | --- | --- |
@@ -12,13 +30,15 @@
 | Faster | Timed comparison on the same workload | Future product demonstration |
 | Cheaper | Comparable plan, date and total cost | Future pricing asset |
 
-Get the approver to force-rank the claims. If evidence is missing, hold that claim and re-rank; never invent proof. Only the first becomes the **one-sentence** message in the brief. Keep a separate tone line: “confident **but not** boastful”; show one line the client accepts and one they reject. Ask the approver to explain the contrast in their own words. If the two examples sound equally acceptable, rewrite the boundary before recording voiceover. Confirm and record the boundary before the first board.
+**Write the core message as exactly one sentence.** Not three sentences, not a list of three benefits joined with “and”. Keep the approver's runner-up claims in a separate future-assets list. If adoption wins, draft “As of [date], [verified count] firms actively use [product].” Replace the brackets only with approved evidence. Don't turn an account count into “trusted”, or add speed and price as extra clauses. Without evidence, hold the claim and re-rank. Give speed its own timed demo and price its own plan comparison later.
 
-Return a one-page decision brief and, only if there are gaps, **one consolidated email draft**. Do not send it without authority. If the creative direction is already agreed in writing, capture it and request confirmation of the version, not a second discovery interview.
+**Tone is separate:** “confident **but not** boastful.” Compare “See which teams use it” with “Everyone trusts us”. Ask the approver where the second crosses the line. If both sound right, revise the guardrail before storyboarding or recording. Keep the contrast and its rationale on the short card. Check the actual effect as described below.
+
+For a message choice alone, stop after the card and separate producer register. Keep the approval rule and tone rationale in the filled card. For a full commission, transfer the approved message and tone into the one-page brief below. If there are gaps, include **one consolidated email draft**. Do not send it without authority. If the creative direction is already agreed in writing, capture it and request confirmation of the version, not a second discovery interview.
 
 Mark each answer **known** (record its source), **missing** (ask), **vague** (offer a choice) or **conflicting** (name the trade-off for the approver). Block design until the goal, budget, hard air date, one message and exact placements are resolved. Placement determines ratio, runtime, rights and price: “social” isn't enough. Flag a reversible detail as `[ASSUMPTION — confirm]`; never use that label to guess a cost, clearance or claim.
 
-**Have the approver force-rank competing messages** against the viewer's main objection. Keep the ranking in working notes. Only the winner goes in the brief, in one sentence, with its proof and one action. Park the others for future assets, not the endcard. If the winner lacks evidence, get proof or ask the approver to choose a supported claim before signing. Check recall: can a viewer repeat the intended point without a prompt?
+**Sign-off test:** can a viewer repeat the winning message unprompted and name the next action? If not, simplify; don't add a second claim to the end card.
 
 ### Intake questions
 
@@ -82,6 +102,7 @@ BRIEF [project / version / date] · [client] · [author] · final decision: [nam
 1. Goal: [business outcome and measure]
 2. Audience: [person / viewing situation / objection]
 3. Message: [one sentence] · proof [verified evidence] · action [one CTA]
+Approval rule: The core message must be exactly one sentence with one claim. Reject two or three sentences and strings of benefits.
 4. Tone: [word] but not [boundary] × [3–5]; use [sample], avoid [counterexample]
 5. Required: [assets / provider / due dates / rights / legal wording and hold / clearance owner]
 6. Outputs: [ID × quantity × seconds × ratio × format × language / variant]

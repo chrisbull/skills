@@ -31,9 +31,9 @@
 
 ### Ready to hand over
 
-- Tests cover the one job from start to end, so the owner can change it later without fear.
+- Leave automated tests covering the one main job from start to end so the owner can change it safely. For payments, take a synthetic order through confirmation, reload and check the amount and a single recorded payment. Repeat with a declined payment and retry. Give the owner the exact test command, expected outcome and fixture limitations in the README. A passing stand-in test does not verify the live gateway.
 
 ### Paid services and keys
 
-- Never sign up, buy or use a key that is not this project's own. Build the real connection, run it in the service's test mode when the project has a test key, and otherwise against a stand-in that says it is one.
+- Never sign up, buy or use a key that is not this project's own. Build the real connection, run it in the service’s test mode when authorized and configured with the project’s test key, and otherwise against a stand-in that says it is one.
 - The final message puts it first: "Payments need your Stripe key, three steps in the README".

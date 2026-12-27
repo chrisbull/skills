@@ -3,24 +3,24 @@
 
 ## Cook: one sentence to a finished product
 
-**Before any judge.** In the pre-flight, count what the owner explicitly requested separately from what you inferred. Explain each inference and cap scope at the owner’s actual main job. Verify that job from a clean build first. For a booking app, create an available slot with authorized fixtures, make the booking through the real interface, check the confirmation and persistence after reload and prove a second booking cannot claim the same slot. Record the evidence; a mock or an unverified build cannot start the first ship review.
+**Before building: turn the sentence into a checklist.** Use `hundredx:100x-ref-product` (“The finished product”) and `hundredx:100x-ref-product-keys` for the handover checks. Go through **every item**: the main job, first minute and return, failure and recovery, people and data, devices and accessibility, speed, clean setup, tests, service keys and kind-specific needs. In `.100x/project.md` put the main job first and then asks in the order a person meets them. Most products have **10 to 25 asks**. Give each an ID and observable check, mark direct requests separately from inferences and put every non-applicable item under Assumptions with its reason. Do not invent features to reach a count. The list plus the owner’s brief is the scope.
 
-**Turn the sentence into a walkthrough.** Review every applicable finished-product criterion. List observable asks in the order a user meets them, primary job first, then failure, recovery and repeat use. A real product often has 10–25 checks; never invent features to reach a quota. Distinguish the user’s asks, necessary inferences and optional stretch ideas. Tie each to evidence and cut scope before cutting verification.
+For a studio booking app the first asks might be “Find an available class → choose a time → reserve → see confirmation → reload and find the booking”. Add checks for a full class, duplicate submission and two users competing for the last place. Confirm with authorized fixtures. A stranger must be able to repeat the path on the real build, not just in a mockup.
 
 Messages to the owner follow "Voice and plain words".
 Route first. A full cook takes an idea in and gives a finished product out. A one-bug or one-feature request is a plain run ("Fix" or "Feature" in the build section). A grind works on built work that already exists. Route accordingly. A solo run cannot cook: say so in one line and stop.
 
-Build all a finished product needs; stop only when a fresh judge says ready to ship.
+Build just what a finished product needs. A positive fresh ship test is the success condition; limits can stop the run without success.
 
 Done when every in-scope ask has evidence, a fresh reviewer has explicitly found the current revision ready, and the journal is closed. Otherwise state the stopping condition (stall, limit, deadline or unavailable review) and the missing evidence.
 
 1. Ask one short question only when two readings would build different products. With no idea and no project, ask what to make and create nothing. With no idea but an unfinished project in the working directory, read what exists, keep what works, and let the inventory find what is missing.
-2. Use `hundredx:100x` to open. Record `Mode: cook`, `Grind: yes` and depth zero in the brief unless extras were requested. Keep the product list as the scope. With an owner deadline set `control.py clock set normal DEADLINE` once, otherwise no clock. An optional reminder is a separate decision: `hundredx:100x-ref-watchdog`.
-3. Go through every item of “The finished product”. Put non-applicable items under Assumptions with reasons. Preserve the owner’s numbering and add an observable check for each in-scope item. Register these with `run.py ask ID REQUEST`. For a booking flow, order the checks as a customer would see them: find a slot, book it, verify the confirmation and handle a full class.
-4. Send the pre-flight. No end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Unattended runs" and "The owner's rules" say.
+2. Use `hundredx:100x` to open. Always record `Mode: cook` and `Grind: yes` in the brief. Set `depth.max: 0` there unless the owner requested extras. These are brief fields, not local config keys. Keep the product list as the scope. With an owner deadline set `control.py clock set normal DEADLINE` once, otherwise no clock. An optional reminder is a separate decision: `hundredx:100x-ref-watchdog`.
+3. Apply the checklist above. Preserve the owner’s numbering as IDs even when presenting the asks in user order. Register each in the open journal: `python3 -IB "$HX/run.py" ask reserve "Book one available class and see the saved confirmation"` is one example (`HX` = trusted absolute `toolkit/hundredx`).
+4. Send the pre-flight with counts of requested and inferred asks, the assumptions and how to correct them. If no deadline was given, state there is no end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Unattended runs" and "The owner's rules" say.
 5. Build in thin end-to-end slices, main job first. Exercise each as a stranger would. Use `run.py resolve ID done EVIDENCE` only against verified results; an authorized cut uses `run.py resolve ID dropped REASON`. Reconcile `open_asks` in `run.py recover` before review. Commit only where authorized.
 6. Then polish and the must-not-break check (build stages 4-5), including the empty, wrong and failed states.
-7. Before review, use an approved clean checkout of the tested revision under the repository’s ignored `.worktrees/`. Follow the README exactly with authorized inputs. Anything the README leaves out is a bug. Stop only your processes; inspect and remove the clean test worktree.
+7. **Stranger test before the first judge.** Check that all required source is committed with authorization. Set `repo` to the verified absolute main repository root, not a nested task checkout. From the tested task checkout use `git worktree add --detach "$repo/.worktrees/cook-check" HEAD` at an unused path under the repo’s ignored `.worktrees/`. This checks out only what Git has, without copying local dependencies or settings. In that clean folder follow the README word for word: approved install, build, start, URL and the first user path. Record the revision, exact commands, result and omissions. Missing steps are bugs. Stop only your test processes, inspect changes and remove your clean checkout with `git worktree remove "$repo/.worktrees/cook-check"` only when safe. Repair, recommit and repeat from clean before review. If the test is blocked, disclose it; do not present the working copy as a pass.
 8. Judge and fix again, as steps 4 to 8 of "Grind until a fresh judge says ready to ship" say. Add to Judge focus in `project.md`: "Could a stranger use this today with nobody to help? What would they get stuck on?" A gap in the product list becomes a new ask.
 9. Follow `hundredx:100x-ref-finish`. Mark the review series ended in the decision log. Nothing goes live without separate approval.
 
@@ -30,32 +30,101 @@ Reply with the verdict and number of real completed rounds. Say a fresh judge ap
 
 ## Wrapup: a path that works by the deadline
 
-**Clean-path evidence.** After an approved commit, install, build, start and complete the real path inside the detached check worktree. For a reviewed self-contained build make a separate private output directory, place its self-contained `page.html` there, and run `MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label wrapup --matrix mockup --playwright "$PLAYWRIGHT"` after reviewing the page and tool paths. Expect 1170×2532 pixels for 390×844 at 3× and 1440×900 for desktop. Inspect both. For a server-dependent path, use the approved project browser harness against only the clean local instance: two fresh contexts, those CSS viewports and scale factors, phone touch on, no stored login; replay the documented path, assert the visible outcome, await fonts and capture viewport PNGs at device scale. Verify dimensions and preserve the actual evidence under the run’s private shots directory before stopping the server. Static preview alone never proves the live workflow.
+**One path from a clean checkout by the deadline.** No new features, dependency upgrades, schema or data changes. Hide unfinished detours reversibly. No automatic push or deployment; preview requires express approval, never production. Mute every browser. Keep the final 10 percent for verification and delivery. Set `HX` to the absolute trusted `toolkit/hundredx` directory. The Git examples assume an approved task worktree, authorized commits and a clean index free of unrelated edits. Follow stricter project rules instead of overriding them.
 
-**Deadline and independent proof.** Resolve a clear “by five” at 2pm to by 5pm that day in the established local timezone; convert to a dated ISO instant with offset. `hx clock set END_ISO` records the deadline without extending it. Use a dedicated dated wrapup branch following local branch policy. Stage only owned changes. After the path works, commit the candidate and verify that exact revision from a clean detached worktree inside the repository’s ignored `.worktrees/`. Install only approved dependencies, build, start, exercise the real path, capture both viewports for visual work and inspect the output. Preserve reviewed evidence before removing the clean worktree without force. Only then write and commit WRAPUP.md and tag the verified result when authorized.
+### Set the clock and cut scope
 
-In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+At 2pm, “due by five” means **by 5pm** that day in the established local zone. Record those words without asking. The older clock accepted the phrase; the bundled operator requires a future date, time and offset, for example `2030-07-10T17:00:00-04:00` only if that is the actual end. Check the existing clock in the private run directory first. For a new deadline only, set `end` to the resolved ISO instant and verify the readback:
 
-**Prove one path by the deadline.** Hide broken detours with reversible changes, not data deletion. The result must work from a clean checkout of the tested revision. A successful run in your working copy is not enough.
+```sh
+python3 -IB "$HX/100x.py" clock
+# Only if the clock has no mode and the owner supplied a deadline:
+python3 -IB "$HX/100x.py" clock set "$end"
+python3 -IB "$HX/100x.py" clock
+```
 
-Use the project’s authorized task branch and worktree. If policy permits a new local review branch and the checkout is clean and yours, confirm the intended base with `git status --short --branch` and `git rev-parse HEAD`, then use `git switch -c "100x/wrapup-$(date +%Y%m%d)"`. Stop on a collision; never reset another branch, stash unrelated edits or push as part of this step. Review `git diff --cached` before any authorized commit.
+Require `normal` and the correct deadline. Never reset or extend another clock. With no deadline, plan for 60 minutes, log that assumption and set no timer. Use `run.py init GOAL` only for a new private build journal, never to replace a previous run. The wrapup note is not a full build finish.
 
-Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
+1. Check the actual host model and any requested target; never silently switch. Verify the authorized base with `git status --short --branch` and `git rev-parse HEAD`. Preserve unfinished owner edits, do not stash them or switch away from mixed work.
+2. For a new job in a clean owned task checkout, when a new dated branch is permitted, run `git switch -c "100x/wrapup-$(date +%Y%m%d)"`. Otherwise use the assigned task branch. On resume verify the existing branch and saved revision; do not start another branch. Stop on collision; never reset another branch. Stage **only** your named paths with `git add -- <owned-paths>`; inspect `git diff --cached --name-only` before reviewing the actual staged changes.
+3. From the brief, README, routes and commits, name the one path in verbs and log why: “Sign in, add an item, see the total.”
+4. Inventory by running. Mark each feature works, half, broken or not started in `STATE.md`. Run the tests once and keep the result.
+5. Cut everything off that path, including the half-built payments page. Prefer one reversible flag or route comment. Hide dead entries, not stored data. Record how to restore each cut (e.g. “Enable the payments route and its nav flag”). Flag unfinished migrations; do not edit them.
+6. Fix only path blockers. Stop scope expansion at first end-to-end success. Check the clock or elapsed time at each boundary. If a fix consumes a quarter of remaining time or the path is blocked at halfway, record the blocker and use a labelled stub only where useful. A stub is not a working integration. Carry the halfway result into `WRAPUP.md`.
 
-Done when a clean checkout starts with its written command, the path ran once with evidence, and `WRAPUP.md` records the result. Aim to reserve the final 10 percent for verification and delivery. Commit and tag only under the project’s rules.
+### Step 7. Verify the committed path from clean
 
-Resolve a clear deadline once. At 2pm, “by five” means “by 5pm” that day in the agreed zone. Record those words, convert to a dated instant with offset, then use `control.py clock set normal DEADLINE` once for a new clock. Inspect any existing `control.py clock` first; do not reset or extend it. With no deadline, plan for 60 minutes, log the assumption and set no timer. Use `run.py init GOAL` only for a new private journal.
+**Use the reviewed commit, whether new or already present.** From the owned task checkout, check the branch and full HEAD against the intended revision (on resume, the saved candidate). Set `repo` to the verified absolute main repository root. Confirm its `.worktrees/` is ignored, the check path is unused and no merge or rebase is underway. Capture the state for review:
 
-1. Check the actual host model and any requested target. Never silently change either.
-2. Confirm the authorized task branch from the opening step. Stage only explicit paths with `git add -- <paths>`.
-3. Name the one path in a sentence of verbs ("A user signs in, adds an item, sees the total"), taken from `project.md`, the README, commits and routes. Log it with the reason.
-4. Inventory by running: mark each feature works, half, broken or not started in `STATE.md`. Run the tests once; keep the output.
-5. Cut what is off the path and what is half, broken or not started. Prefer one flag or route comment, which is cheap to bring back. Hide dead buttons and empty pages; flag incomplete migrations rather than changing them. Write each cut and how to restore it.
-6. Fix only what blocks the path; stop at the first end-to-end success. No unrelated changes. Check `control.py clock` or elapsed time at each boundary. If a fix takes more than a quarter of remaining time or the path is still blocked at halfway, use an explicitly labelled stub where useful and disclose it in `WRAPUP.md`. Never pretend a stub is live.
-7. Verify from clean. Use only a reviewed commit; where authorized, commit your selected changes first. At the repository root choose a new path under its ignored `.worktrees/` and run `git worktree add --detach .worktrees/wrapup-check HEAD`. Install reviewed dependencies, build, start and exercise the path there. Under a private `wrapup` evidence label for reviewed local HTML, run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html quick --playwright /absolute/path/to/playwright-core`. Inspect both 390×844 and 1440×900 captures (1×) and preserve the generated directory with `shots.json`. For a live app or 3× phone check use an approved host driver instead. Keep private results outside the disposable worktree. Stop the test server, inspect changes, remove only your test outputs and use `git worktree remove .worktrees/wrapup-check` only when clean. Never force removal. Any later fix returns to step 6, then a new commit and a new clean verification. Do not add a new feature during wrap-up.
-8. Write `WRAPUP.md`: Works (path, run command, evidence); Cut (each, and how to turn it back on); Known problems; Left to do (in order); Time (finished at, minutes to spare).
-9. Stop your test servers. Commit `WRAPUP.md` and tag `100x/wrapup` only when authorized, never moving a prior tag. Keep screenshots private unless approved for inclusion. Record what worked and the path evidence in the local journal.
+```sh
+unset approved_tree
+reviewed_branch=$(git symbolic-ref --short HEAD) &&
+reviewed_head=$(git rev-parse --verify 'HEAD^{commit}') &&
+reviewed_tree=$(git write-tree) &&
+git status --short --branch --untracked-files=all &&
+git diff --cached --name-only "$reviewed_head" --
+```
 
-Rules: no new features, dependency upgrades, or schema and data changes. Hide incomplete screens via reversible flags; do not remove migrations or stored data. No deploy without the owner's words, and never production. If the path cannot work in time, say so at the halfway mark in `WRAPUP.md`. Mute every browser.
+Stop on errors, unexpected HEAD, conflicts, unrelated staged files, unstaged or untracked work, or a required change missing from the candidate. Preserve those edits; do not reset or stash them. Reconcile them or use a separate authorized clean checkout.
 
-Reply: eight lines at most: whether it works, the run command, what was cut, known problems. Its closing line does not count.
+- **Already committed, including a restart after commit:** verify HEAD contains the whole tested path and the index matches it. Leave `approved_tree` unset. Reuse HEAD without an empty commit.
+- **Staged changes:** review the full staged diff on the authorized paths. Only if the entire index is intended and committing is authorized, set `approved_tree=$reviewed_tree` in this shell. This records the review, not permission. If anything changes, stop and review again.
+
+Run this check from the same owned checkout. It refuses a changed branch, HEAD or index and checks the resulting tree before making the clean checkout:
+
+```sh
+(
+  set -eu
+  check="${repo:?}/.worktrees/wrapup-check"
+  test ! -e "$check" && test ! -L "$check" || exit 1
+  test "$(git symbolic-ref --short HEAD)" = "$reviewed_branch"
+  test "$(git rev-parse HEAD)" = "$reviewed_head"
+  test "$(git write-tree)" = "$reviewed_tree"
+  git diff --quiet --
+  untracked=$(git ls-files --others --exclude-standard)
+  test -z "$untracked"
+  candidate=$reviewed_head
+  base_tree=$(git rev-parse "$reviewed_head^{tree}")
+  if test "$reviewed_tree" != "$base_tree"; then
+    test "${approved_tree:-}" = "$reviewed_tree"
+    git commit -m 'Keep the main path working and hide unfinished routes'
+    candidate=$(git rev-parse --verify 'HEAD^{commit}')
+    test "$(git show -s --format=%P "$candidate")" = "$reviewed_head"
+  fi
+  test "$(git rev-parse HEAD)" = "$candidate"
+  test "$(git rev-parse "$candidate^{tree}")" = "$reviewed_tree"
+  state=$(git status --porcelain --untracked-files=all)
+  test -z "$state"
+  git worktree add --detach "$check" "$candidate"
+  test "$(git -C "$check" rev-parse HEAD)" = "$candidate"
+  state=$(git -C "$check" status --porcelain --untracked-files=all)
+  test -z "$state"
+  printf 'candidate=%s\n' "$candidate"
+)
+```
+
+Only on success, record the printed full SHA and set `candidate` to it for the later steps. A failure after commit requires a fresh review of HEAD, not another blind commit. If a check worktree was created, inspect it before cleanup. In the verified clean worktree follow the README’s approved install, build and start commands from scratch. Do not borrow working-copy dependencies, data or credentials. Wait for readiness, exercise the actual path with authorized fixtures, verify the final total and record evidence. Failure or a missing prerequisite is not a pass.
+
+**Visual path.** Use 390×844 at 3× and 1440×900 at 1×, the `mockup` matrix (not `quick`). For a reviewed self-contained output, put `page.html` from the clean build in a fresh private evidence folder. Review the page, dependencies and absolute Playwright package directory (`PLAYWRIGHT`) first. From that folder:
+
+```sh
+MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label wrapup --matrix mockup --playwright "$PLAYWRIGHT"
+```
+
+For a served application use the approved browser harness against the clean instance instead: two fresh contexts at the same CSS sizes and scales, phone touch on, no saved sign-in. Replay the path, assert its outcome, wait for fonts, capture both viewport PNGs at device scale. A static preview does not prove the live path. Inspect both images (1170×2532 and 1440×900 pixels), report any clipped controls and retain the tested revision. If either cannot be captured, report that gap.
+
+**Preserve evidence before cleanup.** Copy the inspected shots and their real manifest into a fresh private `.100x/shots/` subfolder in the original approved run directory, not the disposable checkout. For example, from the capture directory, with `run_root` set to the absolute, verified private run root and an existing owned `.100x/shots/`:
+
+```sh
+evidence="$run_root/.100x/shots/wrapup-$candidate"
+mkdir -m 700 "$evidence" && cp shot-390x844.png shot-1440x900.png shots.json "$evidence/"
+```
+
+Use the actual filenames for a live driver; never create a fake `shots.json`. Check the copies. Do not overwrite earlier evidence or commit private captures. Stop only your own servers. Back in the task checkout inspect `git worktree list` and `git -C "$repo/.worktrees/wrapup-check" status --short --ignored`, remove only outputs you created, then run `git worktree remove "$repo/.worktrees/wrapup-check"` when clean. Never force removal; report unidentified files and preserve them. Verify the worktree is gone. **Any later code fix returns to step 6**: recommit, repeat the entire clean check and recapture. The old evidence cannot certify a changed build.
+
+### Steps 8–9. Close this path
+
+8. Only now write `WRAPUP.md`: **Works** (path, tested commit, run command, evidence); **Cut** (each item and restoration); **Known problems** (including stubs and failed checks); **Left to do** in order; **Time** (finished at, minutes to spare). Record the result in the existing log. A working copy alone is insufficient. If the deadline or a failed clean check blocks completion, write a blocker note instead of a success claim; include the last confirmed step and exactly what was not tested.
+9. If authorized, verify the task branch is unchanged, `git rev-parse HEAD` still equals the tested `candidate` and the only new change is the note. Stop on unrelated index entries or a moved HEAD; review any new candidate from clean. If the note changed, run `git add -- WRAPUP.md`, inspect `git diff --cached`, then `git commit -m 'Document the verified wrapup path and cuts'`. Never make an empty commit. Verify the diff from the candidate is documentation only. Check `git tag --list 100x/wrapup`; only on a verified path, express tag authority and **no existing tag**, run `git tag 100x/wrapup HEAD`. Verify its target, never move a previous tag. If the path failed, report what failed without a success tag.
+
+Reply in at most eight lines: whether it works, how to run it, what was cut and known problems. The closing line does not count.

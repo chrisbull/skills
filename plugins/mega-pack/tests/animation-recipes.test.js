@@ -315,6 +315,49 @@ test('missing audio around a cue is inconclusive, not a deliberate cut to silenc
   assert.equal(result.status, 2, result.stdout.toString()); assert.match(result.stderr.toString(), /inconclusive/i);
 });
 
+test('gradient drift respects both visibility gates, motion changes and disposal', {skip: !engine, timeout:20000}, async t => {
+  const guide = fs.readFileSync(path.join(media, '../../collections/craft/background.md'), 'utf8');
+  const css = guide.match(/```css\n(\.hero [\s\S]*?)\n```/);
+  const adapter = guide.match(/```js\n(function observeDrift\([\s\S]*?)\n```/);
+  assert.ok(css && adapter, 'missing standalone gradient or visibility adapter');
+  const browser = await require(engine).chromium.launch({channel:'chrome', chromiumSandbox:true});
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline:true, serviceWorkers:'block', viewport:{width:320,height:480}});
+  await page.route('**/*', r => r.abort());
+  await page.setContent(`<style>body{margin:0;height:220vh}.hero{padding:2rem}${css[1]}</style><main class="hero">Inside the gradient</main>`);
+  await page.addScriptTag({content:adapter[1]});
+  const state = () => page.evaluate(() => {
+    const s = getComputedStyle(document.querySelector('.hero'), '::before');
+    return [s.animationName,s.animationPlayState,document.documentElement.scrollWidth <= innerWidth];
+  });
+  const waitFor = async paused => page.waitForFunction(expected =>
+    document.querySelector('.hero').hasAttribute('data-paused') === expected, paused, {timeout:4000});
+  assert.deepEqual(await state(), ['tide','running',true]);
+  await page.evaluate(() => { window.disposeDrift = observeDrift(document.querySelector('.hero')); });
+  await waitFor(false);
+  await page.evaluate(() => scrollTo(0, innerHeight));
+  await waitFor(true);
+  assert.deepEqual(await state(), ['tide','paused',true]);
+  // Simulate tab visibility, independently of the real scroll observer.
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', {value:true, configurable:true});
+    document.dispatchEvent(new Event('visibilitychange')); scrollTo(0,0);
+  });
+  await page.evaluate(() => new Promise(resolve => new IntersectionObserver((entries, observer) => {
+    if (entries.some(e => e.isIntersecting)) {observer.disconnect(); requestAnimationFrame(() => resolve(true));}
+  }).observe(document.querySelector('.hero'))));
+  assert.deepEqual(await state(), ['tide','paused',true]);
+  await page.evaluate(() => {delete document.hidden; document.dispatchEvent(new Event('visibilitychange'));});
+  await waitFor(false);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  assert.equal((await state())[0], 'none');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.setViewportSize({width:1280,height:720});
+  assert.deepEqual(await state(), ['tide','running',true]);
+  await page.evaluate(() => {disposeDrift(); document.dispatchEvent(new Event('visibilitychange'));});
+  assert.deepEqual(await state(), ['tide','paused',true]);
+});
+
 test('real browser: independent paint tools have visible, repeatable pixels and skip degenerate path segments', {skip: !engine}, async t => {
   const {chromium} = require(engine);
   const browser = await chromium.launch({channel:'chrome'}); t.after(() => browser.close());
@@ -578,6 +621,32 @@ test('illustrated explainer is an editable zero-asset film with repeatable shots
         b.w > 0 && b.h > 0 && b.x >= 0 && b.x + b.w <= canvas.width && b.y >= 0 && b.y + b.h <= canvas.height)];
     });
     assert.deepEqual(result, [30,600,8,true,true]);
+    const workshop = await page.evaluate(() => {
+      const {BPM, SECTIONS, SHOTS, EVENTS} = window.STORYBOARD;
+      const ctx = document.querySelector('canvas').getContext('2d');
+      const height = f => { draw(f); return window.LAYOUT.find(b => b.id === 'dough').h - 8; };
+      const sugars = f => {
+        draw(f);
+        const pixels = ctx.getImageData(350,175,260,105).data;
+        let count = 0;
+        for (let p=0; p<pixels.length; p+=4) {
+          if (pixels[p]===196 && pixels[p+1]===82 && pixels[p+2]===51) count++;
+        }
+        return count;
+      };
+      return [BPM, SECTIONS, SHOTS.map(row => row.frame), EVENTS.every(e => Number.isInteger(e.beat * 2)),
+        sugars(120) > sugars(210) && sugars(210) > sugars(269), height(450)/height(0), height(599)/height(450)];
+    });
+    assert.deepEqual(workshop, [120,[],[0,120,270,450],true,true,2,1]);
+    await page.goto('about:blank');
+    const template = fs.readFileSync(path.join(media,'javascript-animation/templates/explainer.html'),'utf8');
+    await page.setContent(template.replace("[270,'", "[300,'"));
+    const retimed = await page.evaluate(() => {
+      const {SHOTS, EVENTS} = window.STORYBOARD;
+      const height = f => { draw(f); return window.LAYOUT.find(b => b.id === 'dough').h - 8; };
+      return [SHOTS.map(s => s.beat), EVENTS.map(e => e.beat), window.CUES, [299,300,375,450].map(height)];
+    });
+    assert.deepEqual(retimed, [[0,8,20,30],[0,8,20,30],[4,10,15],[64,64,96,128]]);
     await page.goto(url);
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');

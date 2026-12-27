@@ -5,8 +5,8 @@
 
 **Choose the stopping rule first.** Start with approved artwork and export a static final mark. Preserve its viewBox, counters, joins and aspect ratio. Treat an idle loop and a splash as separate timelines.
 
-- **Idle loader:** make the first and end keyframes identical in appearance, including opacity. Spin the symbol once per 1.4 s, linear; ease opacity 0.85 → 1 → 0.85 over 2.8 s. The wordmark stays put. A solid circle needs an approved asymmetric detail for rotation to be visible; otherwise pulse only. Render up to but not including the repeated endpoint.
-- **Reduced motion:** remove rotation. Default to the static mark with a text status. For a separately opted-in loading cue, keep only a gentle opacity pulse, never scale or travel. Provide a way to stop it. A splash has no pulse.
+- **Idle loader:** repeat the symbol's spin **1.4 s linear infinite** and opacity pulse **2.8 s ease-in-out infinite**. Key 0 s → 1.4 s → 2.8 s at 0 → 1 → 2 turns and opacity 0.85 → 1 → 0.85. First and end keys look identical; omit the duplicate endpoint from the file. Keep the wordmark fixed. A plain circle won't show rotation: use an approved asymmetric detail or pulse alone.
+- **Reduced motion:** remove rotation, scale and travel. Show the static mark and loading text by default. If the user opts into a loading pulse, keep only opacity 0.96 → 1 → 0.96 over 2.8 s (`allowPulse` below); offer Stop. End the loop on success or error. Never pulse the splash.
 - **One-shot splash:** reveal the symbol before the wordmark, preserve their final lockup, then hold. For Lottie set `loop: false`, `autoplay: !reduce`; on load with reduced motion seek to `totalFrames - 1` without playing.
 
 ### 1. Pick one technique

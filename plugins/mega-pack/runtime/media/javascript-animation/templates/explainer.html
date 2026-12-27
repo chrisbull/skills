@@ -22,11 +22,21 @@ p { padding:0 16px; margin-top:0 } [hidden] { display:none }
 'use strict';
 // Edit shot starts, actor colours and captions here. No imported images, fonts or sound.
 const shots = [[0,'What lifts the dough?'],[120,'Yeast feeds on sugars.'],
-  [270,'Tiny gas pockets grow.'],[450,'The dough rises!']];
+  [270,'Tiny gas pockets grow.'],[450,'Trapped gas lifts dough.']];
+const fps=30, frames=600, BPM=120;
+const SECTIONS=[]; // Silent. Beats mark animation timing, not a soundtrack.
+const SHOTS=shots.map(([frame,caption])=>({frame,beat:frame*BPM/(fps*60),caption}));
+const actions=['show starting height','sugars move into yeast cells',
+  'gas pockets expand','hold twice the drawn height'];
+const EVENTS=SHOTS.map(({beat},i)=>({beat,action:actions[i]}));
+window.STORYBOARD={BPM,SECTIONS,SHOTS,EVENTS,sources:[
+  'Sugars and CO₂: OpenStax Biology 2e §7.5, Alcohol Fermentation.',
+  'Gas retention in dough: Harold McGee, On Food and Cooking (2004), Cereal Doughs and Batters.',
+  'Twofold drawing height and elapsed time are illustrations, not proofing targets.'
+]};
 const ink='#382833', flour='#fff3d9', sea='#23635d', clay='#c45233', honey='#f4b458';
 const canvas=document.querySelector('canvas'), pen=canvas.getContext('2d');
 const play=document.querySelector('button'), scrub=document.querySelector('input');
-const fps=30, frames=600;
 function oval(x,y,w,h,colour,stroke=false) {
   pen.beginPath(); pen.ellipse(x,y,w,h,0,0,Math.PI*2); pen.fillStyle=colour; pen.fill();
   if(stroke) {pen.lineWidth=4; pen.strokeStyle=ink; pen.stroke();}
@@ -72,10 +82,18 @@ function draw(frame) {
   pen.fillStyle='#e9ad78'; pen.fillRect(0,410,960,130);
   for(let i=0;i<33;i++) {const x=(23+i*167)%930; line(x,435+i%4*27,x+24,435+i%4*27,'#cb8057',3);}
   oval(480,458,211,20,'#9e593e');
-  const u=Math.min(1,Math.max(0,(frame-270)/235)), rise=u*u*(3-2*u), h=64+rise*64;
+  const u=Math.min(1,Math.max(0,(frame-SHOTS[2].frame)/(SHOTS[3].frame-SHOTS[2].frame)));
+  const rise=u*u*(3-2*u), h=64+rise*64;
   pen.save(); pen.beginPath(); pen.rect(280,160,400,191); pen.clip();
   oval(480,351,177,h,honey,true);
-  if(shot===1) for(let i=0;i<9;i++) {const y=(i*17+frame*1.5)%98;oval(390+i*22,210+y,6,6,clay);}
+  // A fixed witness mark stays at the initial dough height throughout the rise.
+  line(645,287,676,287,ink,5);
+  if(shot===1) for(let i=0;i<4;i++) {
+    const x=390+60*i, progress=(frame-SHOTS[1].frame)/(SHOTS[2].frame-SHOTS[1].frame);
+    oval(x,310,15,21,sea,true); oval(x+12,295,8,10,sea,true);
+    const size=9*(1-progress);
+    oval(x,196+progress*108,size,size,clay);
+  }
   if(shot>=2) for(let i=0;i<12;i++) {
     const x=(i%4-1.5)*57+12*Math.cos(i*3), y=(.14+Math.floor(i/4)*.24+.08*Math.sin(7*i+t))*h;
     const r=3+rise*7+1.5*Math.sin(i+t*4);

@@ -84,17 +84,13 @@ Use the bundled offline visual workflow to make a visual explanation of the topi
 
 ## Recap a project for someone coming back
 
-**Only one supported next step?** Do not invent alternatives. For example, offer the failing auth test fix alone, with its real test and history citations. A host accepting one choice can present `<ve-ask id="next" q="Where do we start?"><ve-opt default>Fix the failing auth test</ve-opt></ve-ask>`. If a component requires multiple options, use a plain confirmation instead: “Next: fix the failing auth test. Reply ‘start’ to proceed.” No reply means no selection. Start only the chosen step after a real authorized reply.
+**Pin the snapshot before drawing.** Record the repository, current branch and `TIP=$(git rev-parse --verify HEAD)`. Set `END` once to the as-of time and `START` to the start of the requested window (`2w` means 14 days earlier). Use full UTC timestamps with seconds, e.g. `2026-12-16T12:00:00Z` through `2026-12-30T12:00:00Z`, inclusive. Without a specified window, label the recent range used. Date-filter history, not the working tree.
 
-Use the bundled offline visual workflow to make a visual project recap for someone who is coming back to the project. `$@` can set the time window (for example `2w`). Honour a user-given time window. With none, default to the current state plus recent history.
-
-**Gather before drawing.** Cite command output or `file:line` for every claim. Do not invent momentum.
-
-- Read the README, the changelog, and the package and build files.
-- Read the top-level tree and the main entry points.
-- Run `git status` to find uncommitted work.
-- Inspect recent commits and open branches.
-- Scan the TODOs in recently changed files, and read any progress or todo notes.
+1. Read the README and changelog, then the package manifest, build files and actual entry points. Check the top-level tree, recent TODOs and progress notes. Trace the main data path in code. Record the lines that define each module boundary and build command; a documented command is not a successful run.
+2. Run `git status --short --branch --untracked-files=all` and `git branch -vv`. Separate staged, unstaged and untracked paths; count a file changed in both columns once. Compare branch tips with the project's known integration branch using `git branch --no-merged <base>`. Unmerged local tips are not necessarily open reviews. Do not switch branches, fetch or discard work.
+3. Use `TZ=UTC git log "$TIP" --since-as-filter="$START" --until="$END" --date=iso-strict-local --format='%h %cd %s' --name-only`. Filter and display **committer** time (`%cd`), not author time. Plain `--since` can stop at an older commit and miss in-window ancestors with out-of-order timestamps. If `--since-as-filter` is unsupported, walk the full history with both date filters removed and retain each commit and its paths only when its UTC `%cd` falls within the same bounds.
+4. Inspect relevant changes with `git show --stat <sha>`. Group commits by what changed for the reader, not by author or day. Count distinct commits touching each module for the activity bars; a commit can touch two modules. This covers history reachable from the local tip, not unmerged work or a release timeline. Check `git rev-parse --is-shallow-repository` and label shallow or incomplete history as partial. Rewrites and clock skew can shift commit dates. Never infer risk, velocity or release status from churn alone.
+5. Keep a short evidence key **on the page**: each claim, figure and proposed next step points to a `file:line` at the recorded revision, or a command plus the relevant result (e.g. a commit ID and the path it changed). Cite supplied facts as “brief”, separately from observations. If access is missing, make a partial recap from those facts, name the outstanding checks and ask for sanitized excerpts. Never invent filenames, test outcomes, citations or momentum.
 
 **Sections.** Typical sections; merge, reorder, drop or add as the content needs. Build the fixed set: what this is, architecture, recent activity, current state, hot spots, commands and files, and next.
 
@@ -108,6 +104,22 @@ Use the bundled offline visual workflow to make a visual project recap for someo
 | Commands and files | compact reference table |
 | Next | `<ve-ask id="next" q="Where do we start?">` with one `<ve-opt>` per evidence-based next step; the best one carries `default` |
 
-- Deliver with the skill's rules and the Before delivery check in "Build a visual page around one figure that states the answer", and hand over in one line. When the reply arrives, start on the step the reader picked.
+**Check the distinctions.** In Current state reconcile the file and branch totals with their cited lists. If only totals were supplied, show those as reported, not independently counted. In Hot spots write `hot` visibly beside the identified module and say why, citing the risk report or brief. The passive meter ignores bar highlight flags. Without measured churn use a labelled finding instead of invented bars.
+
+**Only one supported next step?** Give one choice, not invented alternatives. For example, cite the failing auth test result and the commit that last touched the module. Put this directly in the passive recap source, not the JSON starter:
+
+```html
+<ve-ask id="next" q="Where do we start?">
+  <ve-opt value="fix-auth" default>Fix the failing auth test</ve-opt>
+</ve-ask>
+```
+
+Only `id="next"` allows one suggested option; omit `multi`. With no supported action, omit Next. For two or more, use one option per supported action and suggest the strongest one.
+
+The single checkbox starts empty. Tab to it and press Space to select or clear. The reader can decline by leaving it empty. Ask them to copy `next=fix-auth` into their reply only if they want that step. Nothing is submitted automatically. For this one-question page, `python3 -IB "$VISUAL/render.py" reply < recap.src.html` returns `{"next": null}`. Silence, an empty box or the Suggested label triggers no action. Only for the reader's explicit code, validate `python3 -IB "$VISUAL/render.py" reply 'next=fix-auth' < recap.src.html`; expect `{"next": "fix-auth"}`. The receipt identifies the choice; it does not grant permissions.
+
+**Deliver.** In an approved directory write a passive `recap.src.html` following `toolkit/visual/USAGE.md`. Point `VISUAL` to that trusted toolkit directory and run `python3 -IB "$VISUAL/render.py" recap.html < recap.src.html` to a new name. Open the reviewed output at phone and desktop widths; check the first screen, each caption and citation, readable paths and keyboard choice. If blocked, give the source and name the outstanding checks. Hand over the page in one line. Start only the step the reader actually selects and authorizes; no reply means no selection.
+
+**After the reply:** start the selected work as soon as the reader replies with an authorized, valid choice. For `next=fix-auth`, use the cited failing test name and the project's documented local test command to reproduce that failure first. Compare the current revision with the one in the recap. If the failure has changed or the test now passes, report the new evidence before editing. If the selection is unknown, the page is stale or the action needs new permissions, pause for that specific issue. A valid choice is not a request for another recap.
 
 **Done when:** the first screen answers the question; every figure has a claim caption; every recap claim cites a source; and the Next question offers only steps the evidence supports.

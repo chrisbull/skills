@@ -5,14 +5,17 @@
 
 Pick a material, light source and focal action. Derive the ground and dominant colour from the subject; spend one contrasting accent on the change. A loose pen suits a travel diary; machine parts need clean planes and registration marks, not a wobbling outline on every edge. Make one representative still before committing to motion.
 
-**Name the technique and evidence in the delivery note.** The original `references/techniques.md` at `iart-ai/javascript-animation-skills@096fc18` records two full ink films, one picture-book film and one full flat-plus-blueprint film (the “fix one line” example). Spot print, engraving, type and gouache had still evidence only. Report a blueprint still as “one prior film; here, only this still inspected” unless you actually checked motion. Never present prior results as tests of this render.
+**Delivery note:** name the technique, settings and what you inspected on this job. Separate prior use from current verification. The original `references/techniques.md` at `iart-ai/javascript-animation-skills@096fc18` records two full ink films and one picture-book film. Flat plus blueprint ran in one full film (“fix one line”); otherwise the evidence was stills. Spot print, engraving, type and gouache had still evidence only.
+
+- Film note: “Ink, two pen passes, 1.6 px wobble, hatching every 9 px at 0.3 alpha. Playback checked at [size/rate]; [remaining issues].” Fill in only performed checks.
+- Still note: “Flat plus blueprint, unoutlined shadow and dashed guide. Still inspected at [size]; fade and readability in motion unverified.”
 
 ### Build the mark
 
 Before using the starter, require a permitted `playbook_read({"id":"craft:javascript-animation"})`. If disabled or unavailable, skip its tools, never bypass via files. In a working copy replace `world(t)`'s demo, timings and caption. Use stable object seeds and local coordinates.
 
-- **Ink:** `LOOK.wobble=1`; use amplitude 1–2.5 px, two passes for pen, one for marker. Reveal a resampled stroke with `drawOn(pts,p,{amp:1.6,passes:2,seed:31})`, `p=prog(t,.5,2)` from 0 to 1. Clip `hatch(pts,{gap:9,alpha:.3})` to a closed mass; tune gaps 6–12 px, alpha .2–.4. For intentional line boil use `LOOK.boil=4` (7.5 redraws/s at 30 fps); freeze it if details shimmer.
-- **Flat plus blueprint:** fade a dashed construction line as the fill and flat shadow arrive, leaving no outline. In `world(t)` use world-sized dashes for a close-up; the starter's hairline `guide` can disappear at phone size. Inspect the guide alone, halfway and fully gone.
+- **Ink:** set `LOOK.wobble=1`, amplitude 1–2.5 px, two passes for pen or one for marker. Resample each stroke at even spacing: `drawOn` advances by point count, not length. With `p=prog(t,.5,2)` feed `drawOn(pts,p,{amp:1.6,passes:2,seed:31})`; at 0.5, 1.25 and 2 s verify hidden, half-drawn and complete. Hatch a closed mass with `hatch(pts,{gap:9,alpha:.3})` (gaps 6–12 px, alpha .2–.4). `LOOK.boil=4` redraws 7.5 times/s at 30 fps; use 0 to stop shimmer.
+- **Flat plus blueprint:** fade the dashed construction line as the fill and flat shadow arrive, leaving no outline. In `world(t)` use world-sized dashes for a close-up; the starter's hairline `guide` can disappear at phone size. Freeze this example at 1.25, 1.425 and 1.6 s: check guide alone, crossfade and no residual dashes.
 
 ```js
 const panel = roundRect(-130,-200,260,160,12);

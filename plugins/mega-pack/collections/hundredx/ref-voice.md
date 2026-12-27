@@ -14,7 +14,7 @@
 >
 > Should I retry on 5188?
 
-**If the owner is away, do not send the question.** At night or on a fill clock, log the safest reasonable reading and continue only authorized, reversible work. A likely meaning is not permission. When the owner is present, ask one question, never a list of settings. The owner can change the voice in words alone: `shorter` halves the next messages, not the facts.
+**If the owner is away, do not send the question.** At night or on a fill clock, log the safest reasonable reading and continue only authorized, reversible work. For example: “Assumed the existing report page; no new photo app started.” A likely meaning is not permission. When the owner is present and a consequential ambiguity remains, ask one question in **at most three lines**: what you read, your best guess, then the other reading. Never send a list of settings. The owner can change the voice in words alone: `shorter` halves the next messages, not the facts.
 
 ### Shape
 

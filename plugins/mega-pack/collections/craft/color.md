@@ -15,7 +15,9 @@
 4. Place the accent hue 90 to 180 degrees from the primary. Complementary (about 180) is boldest; analogous (about 30) is calmest.
 5. On dark scenes, set the accent to L 0.70 to 0.85 and C 0.12 to 0.18. Maximum chroma vibrates on dark backgrounds.
 6. **Match every editable neutral to the primary hue** with chroma 0.005–0.02. Include the background, surfaces, borders and text, not just the light end. Change lightness for separation. With a 190° primary, try ground `oklch(21% 0.015 190)`, surface `oklch(32% 0.012 190)` and text `oklch(96% 0.008 190)`.
-7. **Already supplied a background?** Keep the original as a constraint. If it is off-hue, label it separately from the matched proposal. `neutral([.25,.08,240],165)` gives `[.25,.02,165]` without altering the original. Apply only to editable tokens; check contrast against the actual plate through the full motion.
+7. **Already supplied a background?** Preserve it. For example, `neutral([.25,.08,240],165)` proposes `[.25,.02,165]` without altering the original. Check contrast against the actual plate throughout the motion.
+
+**Teal on locked navy:** keep `oklch(0.16 0.02 264)` (`#090d16`). Use teal `oklch(0.62 0.10 190)` (`#209993`), warm amber `oklch(0.80 0.14 80)` (`#edb345`) and text `oklch(0.96 0.008 190)` (`#ecf4f3`). Amber is 110° from teal; keep its chroma moderate and restrict it to the focal detail. If the ground is editable, offer `oklch(0.16 0.015 190)` (`#060f0f`) instead. This tints both neutrals toward teal without quietly recoloring a locked plate.
 
 Starters (OKLCH; primary / accent / background / text):
 - Midnight product: `oklch(0.62 0.19 264)` / `oklch(0.78 0.14 50)` / `oklch(0.16 0.02 264)` / `oklch(0.97 0.005 264)`
@@ -73,9 +75,9 @@ For a nine-step ramp try `L = .16 + .1*i` and `C = .01 + .09*sin(π*i/8)` for `i
 @media (prefers-reduced-motion:reduce) { .wash { animation:none } .action { transition:none } }
 ```
 
-Treat the wash as a swatch until the scrim and actual copy pass contrast. One **leg** takes 12 s, a complete round trip 24 s; the button should not inherit that clock. Use a plain background-color fallback for hosts without registered properties.
+**Blue → amber:** substitute `#2b6cff` for teal everywhere (including registration and fallback) and `#ffb02e` for amber. Set the button transition to 200 ms; without registration transition `background-color` directly. Try black text (4.69:1 on the blue). Check the whole fade and focus ring; the wash's OKLCH setting doesn't control the button.
 
-For a mesh, layer three or four transparent radial gradients over a fixed base. For a conic sweep, match first and last stops: `conic-gradient(from 90deg in oklch, #209993, #edb345, #209993)`. If a smooth gradient bands after export, test 3–5% fine grain and compare at the delivery bitrate.
+A 12 s **leg** makes a 24 s round trip. Check the scrim and headline at both extremes and halfway. If the gradient bands, overlay fixed fine grain at **3–5% opacity** below the text and compare at delivery bitrate. For a mesh, layer three or four transparent radial gradients over a fixed base. For a conic sweep, match first and last stops: `conic-gradient(from 90deg in oklch, #209993, #edb345, #209993)`.
 
 ### Grade for mood, in this order
 
