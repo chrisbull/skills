@@ -102,11 +102,63 @@ class Studio(unittest.TestCase):
         poses = ''.join(f'<g id="pose-{i}"><use href="#tip"/></g>' for i in range(3))
         sheet = self.project / 'poses.svg'
         sheet.write_text(svg.replace('</svg>', poses + '</svg>'))
+        self.assertIn('mascot', self.run_tool('check', 'mascot', '.', ok=False))
+        self.page('<head><link rel="icon" href="favicon.svg"></head><body>'
+                  '<svg aria-label="Guide"><use href="poses.svg#pose-1"/></svg></body>')
         self.run_tool('check', 'mascot', '.')
         sheet.write_text(svg.replace('</svg>', '<g id="pose-one"><use href="#none"/></g></svg>'))
         errors = self.run_tool('check', 'mascot', '.', ok=False)
         self.assertIn('none', errors)
         self.assertIn('pose', errors)
+
+    def test_linked_images_must_be_the_mark(self):
+        for name in ('mark.svg', 'favicon.svg', 'unrelated.svg'):
+            (self.project / name).write_text('<svg viewBox="0 0 16 16"><path/></svg>')
+        head = '<head><link rel="icon" href="favicon.svg"></head>'
+        logo = '<a href="/"><img src="./mark.svg" alt="Brand"></a>'
+        other = logo.replace('mark.svg', 'unrelated.svg')
+        self.page(f'{head}<nav>{logo}</nav><footer>{logo}</footer>')
+        self.run_tool('check', 'brand-mark', '.')
+        for region in ('nav', 'footer'):
+            with self.subTest(region=region):
+                self.page(head + ''.join(f'<{tag}>{other if tag == region else logo}</{tag}>'
+                                         for tag in ('nav', 'footer')))
+                self.assertIn(region, self.run_tool('check', 'brand-mark', '.', ok=False))
+
+    def test_transitive_parts_use_their_document_directory(self):
+        self.page('<meta name="viewport"><h1>Page</h1><svg aria-label="Icon"><use href="art/parts.svg#icon"/></svg>')
+        art = self.project / 'art'
+        art.mkdir()
+        parts = art / 'parts.svg'
+        parts.write_text('<svg><g id="icon"><use href="#missing"/></g></svg>')
+        self.assertIn('missing', self.run_tool('look', '.', ok=False))
+        parts.write_text('<svg><g id="icon"><use href="./detail.svg#leaf"/></g><path id="base"/></svg>')
+        detail = art / 'detail.svg'
+        detail.write_text('<svg><g id="leaf"><use href="parts.svg#base"/></g></svg>')
+        self.run_tool('look', '.')
+        detail.write_text('<svg><g id="leaf"><use href="#gone"/></g></svg>')
+        self.assertIn('gone', self.run_tool('look', '.', ok=False))
+
+    def test_fonts_are_not_image_inputs(self):
+        (self.project / 'heading.woff2').write_bytes(b'wOF2')
+        self.assertEqual(json.loads(self.run_tool('assets', 'heading.woff2'))[0]['format'], 'woff2')
+        self.page('<meta name="viewport"><h1>Page</h1><img src="heading.woff2" alt="Test">')
+        for args in [('style', 'site', 'Test', '--start', '--image', 'heading.woff2', '--alt', 'Test'),
+                     ('look', '.'), ('check', 'image-direction', '.')]:
+            with self.subTest(args=args):
+                self.assertIn('local', self.run_tool(*args, ok=False))
+
+    def test_look_requires_local_svg_images(self):
+        (self.project / 'scene.svg').write_text('<svg viewBox="0 0 12 12"><path/></svg>')
+        (self.project / 'link.svg').symlink_to('scene.svg')
+        def view(src):
+            self.page(f'<meta name="viewport"><h1>Page</h1><img alt="Scene" src="{src}">')
+        view('scene.svg')
+        self.run_tool('look', '.')
+        for src in ('https://invalid.test/image.svg', '../outside.svg', 'missing.svg', 'link.svg', '/scene.svg'):
+            with self.subTest(src=src):
+                view(src)
+                self.assertIn('local', self.run_tool('look', '.', ok=False))
 
     def test_share_must_be_self_contained(self):
         self.page('<body><svg aria-label="Scene"><path id="sky"/><use href="#sky"/></svg></body>')

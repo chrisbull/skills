@@ -43,8 +43,8 @@ def read(path, limit):
     return data
 
 
-def asset(root, name, embed=False):
-    path = local(root, name, IMAGES if embed else (*IMAGES, *FONTS))
+def asset(root, name, embed=False, *, allow_fonts=False):
+    path = local(root, name, (*IMAGES, *FONTS) if allow_fonts else IMAGES)
     suffix = path.suffix.lower()
     item = {'path': name, 'bytes': path.stat().st_size}
     # Inspect the header, not a full decode. Cap scans even for malformed JPEGs.
@@ -143,25 +143,27 @@ def inspect(args):
         name /= 'index.html'
     page = local(Path.cwd(), str(name), ('.html',))
     root = page.parent
-    docs, issues = {}, []
+    docs, pending, issues = {}, [], []
 
-    def load(file):
-        if file not in docs:
+    def load(path):
+        # Callers validate paths with local(). Key by path so a shared part or a
+        # reference back to an earlier document can't enqueue a second visit.
+        if path not in docs:
             require(len(docs) < 32, 'too many SVG files')
-            path = local(root, file, ('.svg',) if file != page.name else ('.html',))
-            source = read(path, 60000 if file != page.name else 1 << 20).decode('utf-8')
-            docs[file] = Markup(source)
-            issues.extend(file + ': ' + e for e in docs[file].errors)
-        return docs[file]
+            source = read(path, 60000 if path != page else 1 << 20).decode('utf-8')
+            docs[path] = Markup(source)
+            pending.append(path)
+            issues.extend(path.name + ': ' + e for e in docs[path].errors)
+        return docs[path]
 
     def expect(ok, message):
         if not ok:
             issues.append(message)
 
-    html = load(page.name)
+    html = load(page)
     for file in {'brand-mark': ['mark.svg', 'favicon.svg'], 'mascot': ['poses.svg', 'favicon.svg'],
                  'illustrate': ['share.svg']}.get(mode, []):
-        svg = load(file)
+        svg = load(local(root, file, ('.svg',)))
         roots = svg.find('svg')
         expect(roots and viewbox(roots[0]), file + ': missing positive viewBox')
         if file == 'share.svg':
@@ -183,9 +185,31 @@ def inspect(args):
     if mode in ('mascot', 'brand-mark'):
         expect(any('icon' in n['attrs'].get('rel', '').lower().split() and n['attrs'].get('href') in ('favicon.svg', './favicon.svg')
                    and 'head' in n['parents'] for n in html.find('link')), 'link favicon.svg in the head')
+    def instances(file):
+        svg = docs[root / file]
+        ids = svg.ids if file == 'mark.svg' else {n['attrs'].get('id') for n in svg.find('g', 'symbol')
+                                                 if n['attrs'].get('id', '').startswith('pose-')}
+        for node in html.find('img', 'use'):
+            parents = node['parents']
+            if any(tag in parents for tag in ('defs', 'symbol', 'template')):
+                continue
+            attrs = node['attrs']
+            if node['tag'] == 'img':
+                src = attrs.get('src', '')
+            elif 'svg' in parents:
+                src = attrs.get('href', attrs.get('xlink:href', ''))
+            else:
+                continue
+            target, fragment, ref = src.partition('#')
+            if target in (file, './' + file) and (ref in ids or (node['tag'] == 'img' and not fragment)):
+                yield node
+
     if mode == 'brand-mark':
+        marks = list(instances('mark.svg'))
         for region in ('nav', 'footer'):
-            expect(any('a' in n['parents'] and region in n['parents'] for n in html.find('svg', 'img')), 'missing linked mark in ' + region)
+            expect(any('a' in n['parents'] and region in n['parents'] for n in marks), 'missing linked mark in ' + region)
+    if mode == 'mascot':
+        expect(any(instances('poses.svg')), 'missing mascot instance from poses.svg')
     if mode == 'illustrate':
         expect(any('body' in n['parents'] for n in html.find('svg', 'img', 'canvas')), 'show a scene in the body')
     if mode == 'data-picture':
@@ -207,17 +231,24 @@ def inspect(args):
     for node in html.find('img'):
         a = node['attrs']
         expect('alt' in a, 'missing image alt')
-        if mode == 'image-direction' or (mode == 'look' and not a.get('src', '').endswith('.svg')):
+        if mode in ('image-direction', 'look'):
             try:
-                img = asset(root, a.get('src', ''))
-                expect(all(a.get(k) == str(img[k]) for k in ('width', 'height')), 'intrinsic dimensions differ: ' + img['path'])
+                src = a.get('src', '')
+                if mode == 'look' and src.lower().endswith('.svg'):
+                    vector = load(local(root, src, ('.svg',)))
+                    expect(vector.find('svg'), 'missing SVG root: ' + src)
+                else:
+                    img = asset(root, src)
+                    expect(all(a.get(k) == str(img[k]) for k in ('width', 'height')), 'intrinsic dimensions differ: ' + img['path'])
             except ValueError as e:
                 issues.append(str(e))
     for node in html.find('svg'):
         expect(named(node) or node['attrs'].get('aria-hidden') == 'true', 'name inline SVG or hide decorative art')
         if mode == 'data-picture':
             expect(viewbox(node), 'SVG needs a positive viewBox')
-    for file, doc in list(docs.items()):
+    while pending:
+        path = pending.pop()
+        doc = docs[path]
         for node in doc.nodes:
             a = node['attrs']
             for attr in ('aria-labelledby', 'aria-describedby'):
@@ -227,7 +258,8 @@ def inspect(args):
                 expect(named(node), 'name the graphic')
             if node['tag'] == 'use':
                 target, _, ref = a.get('href', a.get('xlink:href', '')).partition('#')
-                expect(ref and ref in (load(target) if target else doc).ids, 'missing local part: ' + ref)
+                source = load(local(path.parent, target, ('.svg',))) if target else doc
+                expect(ref and ref in source.ids, 'missing local part: ' + ref)
     require(not issues, '\n'.join(dict.fromkeys(issues)))
     return {'check': mode, 'result': 'static checks passed', 'rendered': False, 'gate': 'not run'}
 
@@ -443,7 +475,7 @@ def main():
     p.add_argument('--full', action='store_true')
     p.add_argument('--copy', action='store_true')
     p.add_argument('--kind', choices=KINDS, default='site')
-    p = command('assets', lambda a: [asset(Path.cwd(), x) for x in a.files])
+    p = command('assets', lambda a: [asset(Path.cwd(), x, allow_fonts=True) for x in a.files])
     p.add_argument('files', nargs='+')
     p = command('rates', rates)
     p.add_argument('file', nargs='?')
