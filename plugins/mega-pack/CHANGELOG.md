@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.16.2 — 100x and visual-explainer sections re-scored on a clean judge
+
+- Rewrite the `hundredx` and `visual` sections so all 71 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `references.video.md` 0.81, `100x-ref-open` 0.81, `video` 0.82.
+- Earlier scores in this family came from a judge that loaded the global CLAUDE.md and could add items from outside the original. Those scores are replaced.
+- The `open` key was scored on the mean of three clean runs (0.83), not two.
+
 ## 0.16.1 — Superpowers sections re-scored on one judge
 
 - Rewrite the `methods` sections from obra/superpowers so every scored skill covers its original's capabilities on one judge. Changed files: `branches`, `debug`, `design`, `guides`, `handoffs`, `plan` (writing-plans, scored 0.95 on an independent 33-item list from the original), `proof`, `review`, `session`. Their `map.json` entries are updated to match.
