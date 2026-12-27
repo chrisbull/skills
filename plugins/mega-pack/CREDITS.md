@@ -304,7 +304,7 @@ The MIT notices and pins above also cover these optional, local helpers. The thr
 | `runtime/media/after-effects/scripts/apply-effect-to-layers.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/apply-effect-to-layers.jsx | No |
 | `runtime/media/after-effects/scripts/batch-rename.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/batch-rename.jsx | No |
 | `runtime/media/after-effects/scripts/sequential-offset.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/sequential-offset.jsx | No |
-| `runtime/media/ascii-animation/scripts/img-to-ascii.mjs` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/ascii-animation/scripts/img-to-ascii.mjs | No |
+| `runtime/media/ascii-animation/scripts/img-to-ascii.mjs` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/ascii-animation/scripts/img-to-ascii.mjs | Yes: replace Sharp with bounded local FFmpeg image decoding, validate inputs and support Unicode ramps |
 | `runtime/media/gsap-web/examples/standalone-template.html` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/gsap-web/examples/standalone-template.html | Yes: use the project’s local GSAP build and non-promotional, wrapping placeholder text |
 | `runtime/media/talking-head/package.json` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/package.json | No |
 | `runtime/media/talking-head/pnpm-lock.yaml` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/pnpm-lock.yaml | No |

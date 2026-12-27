@@ -297,6 +297,38 @@ MEDIA_KITS = {
 }
 
 
+# List supported entry points, not every importable file in the package. Only the
+# permitted exact match can select a kit. Do not scan the user's project for tools.
+KIT_COMMANDS = {
+    'talking-head': ('talking-head.mjs',),
+    'talking-head-b-roll': ('transcribe.mjs', 'compare-timing.py', 'render.mjs'),
+    'lower-thirds': ('render.mjs',),
+    'javascript-animation': ('asset-audit.mjs', 'layout-check.mjs', 'render.mjs'),
+    'soundtrack': ('sync-check.mjs',),
+    'after-effects': ('apply-effect-to-layers.jsx', 'batch-rename.jsx', 'sequential-offset.jsx'),
+    'ascii-animation': ('img-to-ascii.mjs',),
+}
+KIT_ASSETS = {
+    'talking-head': ('templates/visuals.mjs',),
+    'talking-head-b-roll': ('templates/b-roll.html',),
+    'lower-thirds': ('templates/lower-third.html',),
+    'javascript-animation': ('templates/starter.html',),
+    'soundtrack': ('templates/groove.js', 'templates/score.js'),
+    'gsap-web': ('examples/standalone-template.html',),
+    'particle-system': ('references/particle-recipes.md',),
+    'shader-glsl': ('references/glsl-cookbook.md',),
+}
+
+
+def media_kit(alias, tools):
+    directory = MEDIA_KITS.get(alias, '.')
+    root = 'runtime/media/' + directory
+    tools['scripts'].extend(root + '/scripts/' + entry for entry in KIT_COMMANDS.get(directory, ()))
+    return dict(root='runtime/media', directory=directory, guide='runtime/media.md',
+                assets=[root + '/' + entry for entry in KIT_ASSETS.get(directory, ())],
+                usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
+
+
 # Returned as data on exact reads only. Never interpolate an example or caller-supplied arguments.
 BUILD_ACTIONS = {
     'init': 'run.py init GOAL, once in a private working folder. Resume via status; never replace a run.',
@@ -482,9 +514,7 @@ def playbook(text, domain=None, show=False):
                 if text == 'craft:generative-illustration':
                     result['local_tools']['scripts'].append('toolkit/visual/animate.mjs')
                 if named[1] in ('motion', 'craft', 'webmotion'):
-                    result['media_kit'] = dict(root='runtime/media', directory=MEDIA_KITS.get(text, '.'),
-                                               guide='runtime/media.md',
-                                               usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
+                    result['media_kit'] = media_kit(text, result['local_tools'])
     except BAD:
         return dict(status='invalid_collection', matches=[])
     return result
