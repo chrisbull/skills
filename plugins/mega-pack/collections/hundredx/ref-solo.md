@@ -7,7 +7,7 @@ Read this before the first challenge. A solo run has one model judge its own wor
 
 ### The honest limit
 
-No second model looks, so the rules below are the only check. Never name a judge you did not run, or write that another model looked. For work that matters, the owner runs `100x-judge` afterwards.
+No second model looks, so the rules below are the only check. The file rules cannot stop a model set on cheating; honesty rests on the model following the rules and the owner reading the files. Never name a judge you did not run, or write that another model looked. For work that matters, the owner runs `100x-judge` afterwards.
 
 ### Where each look falls
 
@@ -34,6 +34,7 @@ Start every challenge with these words, asked of the work as if someone else had
 7. **Answer as the opponent.** To reject a finding, write the best case that it is right, then the command or screenshot that beats it. Reread the rejections when you reject more than a third.
 8. **A clean look is suspect.** Write what each probe would show if the work were broken, then look again from another seat with harder inputs. A clean result stands only when the recheck is clean too.
 9. **Yes is the hardest word.** Before writing "Ready to ship: yes", finish "I would not ship this because...". If that finishes with something that reproduces, the answer is no.
+10. **Judge the hardest way.** Judge the work the way that is hardest on it.
 
 ### Seats
 
@@ -72,18 +73,20 @@ A file passes with at least five suspicions, each with an id, a proof naming a c
 
 ### The property attack
 
-Break each ledger row against real code: try to make it fail. Add or waive invariants, widen bounds to level `bounded`, red-run the touched properties with `verify mutate`, and confirm with `verify status`.
+Break each ledger row against real code: try to make it fail. Add the five always-true properties (conservation, order, idempotence, bounds, authorization) as rows or waivers. Widen bounds to level `bounded` and state what is not covered. Red-run the touched properties with `verify mutate` and read the survivors. Confirm with `verify status`.
 
 ### Loop and round challenges
 
-- A loop challenge is `100x review-call --loop <id>`. Follow its ten fixed steps in order, starting from `ask.md`. Its `judge.md` holds the `Judged by` line, the `Seat:` line, the suspicions, the findings, a `Rechecked` line, and the `Drifting` and `Better` verdicts. A visual loop is judged from screenshots only; when images are not visible, record a blocker and `Better: no`, and claim no look.
-- A round challenge: write the brief, run `review-call`, log the review, then the code, UI and UX, and ship rounds, as many as `review.rounds` sets. Each round's `findings.md` holds at least eight suspicions written before anything runs, then the findings, a "What is good" section and a `Ready to ship` line. Then `triage.md`: one checkable reason per finding, blockers fixed first, closed with the triage command. Check each accepted fix by running the product, not by reading the commit message.
+- A loop challenge is `100x review-call --loop <id>`. Follow its ten fixed steps in order, starting from `ask.md`. Act on `Drifting: yes` or `Better: no` by starting the next loop with the fix. A broken suspicion in a loop counts as a finding line that `finish` counts. Its `judge.md` holds the `Judged by` line, the `Seat:` line, the suspicions, the findings, a `Rechecked` line, and the `Drifting` and `Better` verdicts. A visual loop is judged from screenshots only; when images are not visible, record a blocker and `Better: no`, and claim no look.
+- A round challenge: write the brief, run `review-call`, log the review, then the code, UI and UX, and ship rounds, as many as `review.rounds` sets, in that order. One or two of the rounds act as the ship test. Keep the brief free of the builder's commits and decision notes, and carry earlier findings and answers into the next brief. In a round, each broken suspicion is also a severity finding named by its id. Each round's `findings.md` holds at least eight suspicions written before anything runs, then the findings, a "What is good" section and a `Ready to ship` line. Then `triage.md`: one checkable reason per finding, blockers fixed first, closed with the triage command. Check each accepted fix by running the product, not by reading the commit message.
 - After round one, record the reviewing model with `100x run set review`.
 
 ### Never
 
 - Never start another model by any route: no Task tool, helper, `review-run`, night, `claude -p`, `codex exec`, `cursor-agent` or browser subagent.
 - Never clear the solo flag, or set a clock, to let UNREVIEWED pass.
+- Never use `100x-grind` in a solo run: no fresh judge exists.
+- `100x finish` refuses helper rows, judge commands or a clock set at the end of the run.
 - Never edit `findings.md` after triage to remove a finding.
 - Never skip a look to save time.
 - The run is reported as solo and judged by the builder in the finish output, the registry and the final message.
