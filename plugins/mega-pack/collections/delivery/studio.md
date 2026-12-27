@@ -140,7 +140,7 @@ Motion. Grade motion: one authored motion moment per page, the timing table, and
 
 Findings. Write each finding as an observation, its impact, and a specific change in the form "change X to Y because Z". Rank findings as high, medium or polish, and triage them in that order.
 
-Reproduce each issue with the on-screen keyboard open. Check that the focused field stays visible and that scroll position is kept.
+For mobile input issues, reproduce with the keyboard showing. Track the focused control, primary action and scroll position as the viewport shrinks, the user tabs, and the keyboard closes. Prioritize an unreachable action over visual consistency. For critique only, describe this check and recommendations without editing.
 
 ## Animate from a verified still
 

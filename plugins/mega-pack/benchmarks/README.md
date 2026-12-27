@@ -4,27 +4,23 @@ These checks distinguish three questions: can the planner find a domain, can a m
 
 ## Bundled workflow trials (0.3)
 
-The four maps account for 455 source entries. 420 IDs resolve to 157 distinct procedures across 34 Markdown files. The 35 remaining IDs record exclusions or holds, with no instructions. This is coverage of the four reviewed sets, not the entire historical private inventory. The ECC set, removed in 0.14.0, included 328 primary entries and 37 migrated command skills. Its scores stay in this table as history only; the score file no longer holds them.
+The score file covers three of the ten collections. Rows describe stored short-response trials, not tool execution, and must be checked against the current section and scenario before reuse. A capability comparison against source text is a separate measurement.
 
 **Short responses.** In read-only ephemeral Codex CLI sessions, supply the single retrieved section and its scenario, not the rubric or original. Treat all tasks as hypothetical, with no tools or actions. Answer in at most 200 words per case, batching up to ten. In a separate session supply prompt, answer and assertions, scoring each in order by substance. A case passes only with all P. Short answers can omit detail. These are model judgments on authored cases, not human ratings or tests of real side effects.
 
 | Collection | Fully passing cases | Passing assertions |
 | --- | ---: | ---: |
-| Superpowers | 11/15 | 33/37 |
-| gstack | 52/58 | 168/174 |
+| Superpowers (historical; 13 stale) | 10/15 | 31/37 |
+| gstack | 77/77 | 231/231 |
 | Taste | 12/21 | 53/64 |
-| ECC (removed in 0.14.0) | 79/92 | 176/189 |
-| **Total** | **154/186** | **430/464** |
 
-**Since 0.8.0:** 19 new gstack sections have scenarios but no trials. The gstack scores above cover only the earlier 58, whose text has not changed.
+**gstack, 2026-12-27:** All 77 sections have matching records. We reran the 61 missing trials. The first complete set passed 53/77 scenarios. After revising the 24 misses, we made a further pass on 13 inconsistent cases plus the merge-train and PR readiness scenarios. For those 15 final texts, each of three independent samples passed all three assertions. The file stores the third sample, not a best-of-three mask. Oversized or empty responses were invalid, not graded. These are regression cases used during editing, not unseen tests. The iOS scenario tests choosing a target for the plan, not discovery of an installed build. The signed-in QA workflow uses an isolated session or direct user sign-in, not profile import.
 
 **Paired subset.** Compare selected standalone candidates on identical prompts, first with original instructions and separately with the bundled section. Use up to 225 words, at most six cases per batch, then the same separate scoring protocol. Originals: 18/30 cases, 62/76 assertions. Bundled: 28/30 cases, 74/76 assertions. In the initial paired run the second Taste copywriting case regressed from PPP to FPP: the rate was correct but the absolute increase was omitted. After requiring the numeric difference, both copywriting cases passed in both retested batches. Keep that original available pending fresh holdouts. A different case in the short batch also changed from fail to pass without a section change, so do not attribute the entire increase to the edit. This is a targeted sample, not a randomized comparison. The ADR, commit and cache sections were revised after initial misses, then affected batches retested. Do not infer full equivalence, host discovery, installation, accessibility of assets or support for every variant from these scores.
 
 [Short trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. To repeat, use the same input and response limits, then inspect failure causes, especially compounded assertions. Never automatically retire an entry from a score.
 
 **Taste, 2026-12-26:** the 13 cases whose sections changed were rerun once each, and the two taste-skill cases were rerun again after its section was shortened to 894 words. The Taste row reflects those records. Before the first rerun the stored records counted 15/21 and 58/64, not the 17/21 and 60/64 this table previously gave. Still failing: taste-skill, index, photographic, brand-mark, image-direction, both illustrate cases, character and mascot. Single runs vary: taste-skill case 0 has given PPPP, PFPF and FPPP on three texts of that section.
-
-**Since 0.5.0:** seven Superpowers sections changed (`brainstorming`, `diagnosing-superpowers`, `executing-plans`, `subagent-driven-development`, `systematic-debugging`, `writing-plans`, `writing-skills`). Their scores above are for the earlier text and have not been rerun.
 
 ## Earlier guide benchmarks
 

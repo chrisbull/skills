@@ -8,7 +8,7 @@ Exploratory testing looks for failures nobody wrote down. Give it a limit, or it
 
 1. **Write one charter per risk:** the promise being tested, where to enter, what could go wrong, how the data stays isolated, and when to stop; each charter ends with its stop condition, for example 'stop after the first confirmed redemption error'. Take promises from the plan, the docs and the changed code.
 2. **Set the budget first.** Without one from the user, use about 15 minutes for a full pass or 5 for a quick one. State it. Do not extend it because the last probe was interesting.
-3. **Prove the normal path** before attacking it. Start each charter with one successful use, such as one coupon, checking the stored redemption, before any attack probe. Check the visible answer and the stored result. A broken baseline is the first finding.
+3. **Prove the normal path first.** Make one successful transaction on isolated data. Record the request, visible outcome and persistent change together (for a coupon: the discount and a single stored redemption). If that evidence is missing, stop and report the gap rather than testing misuse. Reset fixtures between independent probes, not between a use and its attempted reuse.
 4. **Run one probe at a time.** Before each, write what you just saw, what you now suspect and the exact next action. Change one thing, so a failure has one explanation.
 5. **Repeat a failure from the same starting state**, then remove steps until it stops failing. The shortest version that still fails is the reproduction.
 
@@ -17,8 +17,6 @@ Check the time left before each probe and stop when it runs out; charters not re
 Example: a coupon works once. Suspect the check runs before the save. Send two applications together, then count stored redemptions, not success messages.
 
 Finish with charters completed, charters cut by the budget, confirmed failures, and failures seen once. A probe that was refused, timed out or never ran is a gap, not a pass. After any code change, rerun the probes that relied on it.
-
-List every refused or unfinished probe as a gap in the report. Repair nothing during the session; report only.
 
 ## Probe an API, CLI or job against its contracts
 

@@ -82,7 +82,7 @@ What's new. Read the CHANGELOG between the old and new versions and summarize 5 
 
 Standalone. When run directly as /gstack-upgrade, force a fresh update check that bypasses the cache. If the check fails (`CHECK_FAILED`), say the check failed; never say the install is up to date. Compare the primary install's version with the local vendored copy's version, and report both. Say the install is on the latest version only when the version check has verified it.
 
-After the upgrade, verify the installed version against the target release. State the recovery plan: the exact previous version to restore if the check fails.
+In a preview, write the post-change checks and recovery steps without running them. Name the exact eligible version, installer and runtime to verify, then the previous version and source linkage to restore. Treat local edits as protected; no reset, activation or channel change to make a preview pass.
 
 ## Checkpoint unfinished work without moving it
 

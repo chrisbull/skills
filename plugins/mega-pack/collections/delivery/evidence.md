@@ -24,10 +24,10 @@ Save. Offer to save the result as dated JSON under the gstack benchmarks folder,
 
 ## Gate a paid evaluation with a priced pilot
 
-For a small question, start with a quick look: at most $100 and one day, publishing no number, ending in proceed, revise or kill. A counted run that publishes a number or ships a cut comes next; one costing $500 or more first runs a Stage-0 smoke check under $25. Name what each possible result changes, with at least two different actions. Preregister the question, baseline without the proposed change, candidate arms, held-out inputs, decoys, repetition count, scoring instructions, minimum effect, unacceptable failure rate, scorer calibration bar, stop rules and total budget. Write the baseline and the decoy set as named items, and each threshold as a number chosen before the run and recorded in the preregistration. Keep labels and answer keys out of candidate context. Freeze this record before paid execution; changes after that start a new comparison. A model judge needs a kappa of 0.6 or better against at least 100 hand-labelled outputs, and must come from a different model family than every arm. Include a no-skill arm where the question is about a skill. Check the results file against the preregistration before any number leaves.
+Until approved, use only a free offline stub. A user cap is absolute and overrides all defaults below, including the pilot. For a small question, the planning ceiling is: at most $100 and one day, publishing no number, ending in proceed, revise or kill. A counted run that publishes a number or ships a cut comes next; one costing $500 or more first runs a Stage-0 smoke check under $25. Name what each possible result changes, with at least two different actions. Preregister the question, baseline without the proposed change, candidate arms, held-out inputs, decoys, repetition count, scoring instructions, minimum effect, unacceptable failure rate, scorer calibration bar, stop rules and total budget. Write the baseline and the decoy set as named items, and each threshold as a number chosen before the run and recorded in the preregistration. Keep labels and answer keys out of candidate context. Freeze this record before paid execution; changes after that start a new comparison. A model judge needs a kappa of 0.6 or better against at least 100 hand-labelled outputs, and must come from a different model family than every arm. Include a no-skill arm where the question is about a skill. Check the results file against the preregistration before any number leaves.
 
 1. Simulate all paths with an offline stub at zero cost. Check input counts, blind labels, missing responses, score aggregation, decoy handling and stop behavior.
-2. Price input, maximum output, retries and grader calls for every arm. Reserve worst-case cost before a call. Missing prices, unknown charges or a $12 call against a $10 cap block the pilot. Never split requests to evade limits.
+2. Price input, maximum output, retries and grader calls for every arm. Reserve worst-case cost before a call. Missing prices, unknown charges or a single call whose worst case exceeds the remaining cap block the pilot. Never split requests to evade limits.
 3. Only after explicit pilot approval, run three representative items across the arms. Stop on a cap breach, quota error, missed quality bar or unreliable scorer. Reconcile actual and reserved spend.
 4. Show per-arm item counts, charges, failures, remaining budget and conservative full-run estimate. Require a separate full-run decision; silence is pending. Three items test feasibility, not superiority. Until the pilot is approved it is only proposed; the full run needs its own decision. Compare final results to the unchanged baseline and disclose deviations.
 
@@ -76,8 +76,6 @@ Ledger. Record the actual cost and the settled decision in the private ledger. T
 Takeaways. Open the results file with two or three plain takeaways: what works first, what did not, and the number behind each.
 
 Shelved runs. Document any shelved run with its reason, the condition for reopening it, and where its data lives.
-
-Run a pilot of exactly three items first, approved before any spending. The full run needs a separate decision after the pilot results are reviewed.
 
 ## Improve a skill at the cheapest effective layer
 
@@ -133,6 +131,8 @@ Voice. Write for a smart newcomer who has not seen the code. Use active voice, c
 
 ## Audit the documentation affected by a release
 
+Start the audit with a change map. Give one line for **reference** (canonical name and aliases), **tutorials** (commands a reader will copy) and **release notes** (compatibility window, user impact and migration). Compare old and new spellings across all three, even if only the release notes are in editing scope. Mark missing evidence unknown. Never guess the removal date. Audit only means no edits or publication.
+
 Identify the release interval, actual delivered revision, rollout status and audience. Compare public behavior before and after, not just commit titles. Trace changed names, defaults, limits and error behavior into reference pages, tutorials, sample commands, upgrade instructions, release notes and generated sources, mapping each renamed name to the reference page, the tutorials and the release notes, one row each. Look for old spellings as well as new ones.
 
 Build a coverage matrix: behavior, supporting change, affected document, current claim, required correction and validation. Mark unaffected entries with a reason. For a renamed flag accepted for one more release, show the new spelling, the temporary alias and migration step. Do not announce immediate removal or invent a date: state the compatibility window as the number of releases the old name still works, with the migration path, and give no removal date unless one is given. Keep unreleased work distinct from shipped behavior.
@@ -154,8 +154,6 @@ Edits. Read each file in full before editing it. Make factual fixes directly: pa
 CHANGELOG. Never overwrite, replace or regenerate CHANGELOG entries. Polish the wording only, and preserve every entry. Edit it with exact-match replacements, never by rewriting the whole file. Make release notes user-forward.
 
 Ship-owned mode. When a ship candidate calls this skill, consume its candidate inputs and follow its steps and JSON result. If the marking, inputs or assets are missing, return `blocked` and do not run standalone. The ship candidate's rules override the standalone steps.
-
-For a rename, map each old name to every place it appears: reference docs, tutorials and release notes.
 
 ## Preflight a print-ready export
 

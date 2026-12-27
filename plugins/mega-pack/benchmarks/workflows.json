@@ -90,12 +90,12 @@
     [
       "captain",
       "PPP",
-      "8aeceac80de870ed8ed7a93ed41c953860d32fa1afe5de3c9ba7598a4302eec8"
+      "358a67d03f7181eb64d73226c5f48d02b70217b6f45e75e079fba79d036917d5"
     ],
     [
       "qa.exploratory",
-      "PFP",
-      "91bda9868b23f8973d39112c94d5769ed7afc3860020b5445c2ed3a8f3c60fa3"
+      "PPP",
+      "ea36fb2ebe5bc614740bc43cc346ffa0d019c9d98a462f63361791dde050e9c9"
     ],
     [
       "qa.functional",
@@ -149,13 +149,13 @@
     ],
     [
       "review.maintainability",
-      "FFP",
-      "2bdff08ce5ce64ba86203ccc5a4e86049ca1c40243be470e203155463821d8d4"
+      "PPP",
+      "19f2509b32e4aa7c1d3955ad4b9bfc04c788e3077606772da25849e85323452e"
     ],
     [
       "review.cross-cutting",
-      "PFP",
-      "4abc8f4b2773511eb4767539b5a5ea32d74471ef974124e5708c2539b1c7b983"
+      "PPP",
+      "e414d48dfb0f99f6256d9e9b30845aab961328a0c1c8eaf6c8f480caea025632"
     ],
     [
       "review.data-migration",
@@ -164,8 +164,8 @@
     ],
     [
       "office-hours",
-      "PFF",
-      "211b83643d88ccea642286b00e70b5c2999a0791c6c40ba2fec893af2e2c70e0"
+      "PPP",
+      "f84413530fbb503da172a5372a7fcdc16ef1438357149a44642e63b1e95f989f"
     ],
     [
       "spec",
@@ -214,13 +214,13 @@
     ],
     [
       "deslop-shared-libs",
-      "PFP",
-      "19b4d989d5530be7f26d34000ca304b1f61c3351c52df426d8fa80103e9981e6"
+      "PPP",
+      "46602463ca01f1d7efa2d31f0c881719bc2eb0661553c2cf8d613ec3b5d53ec1"
     ],
     [
       "test-audit",
-      "FPP",
-      "d867d5d2af80c7312ac2ea892b0da05be672a51668d3436b724eaaa61900c23c"
+      "PPP",
+      "11a09a74d3736c91b0b9cd746d7df2dcfad4d16910135bbb6b4ff75b5ca8e177"
     ],
     [
       "devex-review",
@@ -280,7 +280,7 @@
     [
       "ship",
       "PPP",
-      "fc40e0352d2aec57e57c131e9666cdc5a1008ffd7917852b06d7f8cbe349f349"
+      "b9398a00aaba6dad4e747631e221b94c46a965e284d348618abaa711c14f4216"
     ],
     [
       "land-and-deploy",
@@ -314,8 +314,8 @@
     ],
     [
       "design-review",
-      "FPP",
-      "b08a89c4b13c9d3991c9722e7c2e490acdefca3933d1ed9f21ba915a95ee39cd"
+      "PPP",
+      "30043148833c86b041a33081121706088594c86d9695f61d2f925b6e9b50aaae"
     ],
     [
       "design-motion",
@@ -339,8 +339,8 @@
     ],
     [
       "setup-browser-cookies",
-      "FFF",
-      "5810fe92afe1b64c62aee4e24b5acf2d7ae2609021942738a88b402f747f8c4a"
+      "PPP",
+      "a3f1f1ec704528b5f6db6bfa9278ebd1b26e11b03079f3b9298d0a3afb7fc3ad"
     ],
     [
       "pair-agent",
@@ -379,8 +379,8 @@
     ],
     [
       "gstack-upgrade",
-      "PPF",
-      "0db44ade702b883b4282a0dcc96636d499ab43ff4f7810587ee7aaf845141248"
+      "PPP",
+      "72a9a1a695c0bb70cff3133565a527356fb97b1f23cab4da2b296f845e4a6e8c"
     ],
     [
       "context-save",
@@ -409,8 +409,8 @@
     ],
     [
       "eval-plan",
-      "FPP",
-      "639dc120b8c6cb629ad1f620c6e129f1db7605c278fcdd373f043c8c92760a8f"
+      "PPP",
+      "e52f4c33e1c8934c6985a57b4abc57fc58bcceff17685230c162333e883cb688"
     ],
     [
       "write-skill",
@@ -424,8 +424,8 @@
     ],
     [
       "document-release",
-      "FPP",
-      "4c2d38ec740be411b01cfdaea3a29a097042958874d2eef742b729f55a9d8019"
+      "PPP",
+      "1db1c2a80e9e00d5a894b51023e2958604ef2d5a9a439320f7aba765f3645780"
     ],
     [
       "make-pdf",
@@ -439,8 +439,8 @@
     ],
     [
       "ios-qa",
-      "PFF",
-      "6508a03feaee986fac2a24784be6f25422dfafc58dc056e38884635bdb58754b"
+      "PPP",
+      "89ea6a7dfe25293d7b21b65685db2ae9ffd3b9fc3de9eb4634b50547c2ad2352"
     ],
     [
       "ios-fix",
@@ -450,7 +450,7 @@
     [
       "ios-design-review",
       "PPP",
-      "b92a078c4204c187a21885611df9f68e3b5334ee2e706155ac05a2e9b7815971"
+      "3856eee26985b3ee3f363b7b1f75c9729f5c55ee4e63e30fa02303b5c4d4ac3f"
     ],
     [
       "ios-clean",

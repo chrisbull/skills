@@ -120,9 +120,11 @@ Before reporting, recheck every candidate's source at its recorded revision and 
 
 Report the dates, default tip, review commit, branch and overlay, sources, active language areas, and any truncation or gaps. Then give a table of up to five new ideas with function and line links, commit or PR links, estimated lines removed, added and saved (marked as estimates), the reliability benefit, and whether each made the top three. Then up to three ranked recommendations: both callers, the smallest helper and its destination, a migration and compatibility test sketch, why it helps now, and its main risk. The risk is either a concrete behavior that could differ after migration or the shared-failure blast radius, never "none". Briefly explain why the rest rank lower and which work existing PRs cover. Do not implement. Stop after the recommendations.
 
-Before claiming a shared helper is reusable, check the repository for existing utilities and for test coverage of the candidate. If none exists or coverage is missing, say so before recommending the library.
+Report two checks before proposing extraction: which existing utility already fits, and which tests protect the candidate’s contract. Mark either unknown when evidence is missing. A generated occurrence is not a second consumer.
 
 ## Retire a test only with replacement evidence
+
+Start with the disputed edge case, not the test count. For each boundary such as empty input, inspect the private-call test’s fixture and assertion. If the output suite misses that boundary, the other test is the only possible protection among the pair. Explicitly ask: does it exercise that input and catch an observable regression? If yes, preserve it until an equivalent output assertion catches the same failure. If no, neither test protects the boundary. Mark the distinction unverified until you inspect the test. Audit means report only; retire tests only in approved batches.
 
 Find existing tests that cost more than they protect, prove it with evidence, and retire them only in approved batches. Optimize for confidence, not deletion count. A few well-evidenced candidates beat a long speculative list, and an empty result is valid. Inconclusive evidence means keep. `/review`, `/gstack-ship`, `/qa` and `/plan-eng-review` apply the same bar to new tests in a diff. This skill is the whole-repo sweep for tests that already exist.
 
@@ -161,8 +163,6 @@ Step 5, one question per batch. Skip this step in spawned or headless sessions. 
 Step 6, apply an approved batch. Make only the approved edits. Delete the obsolete test-only exports, globals and wrappers the batch unlocks, instead of keeping aliases. Never retire anything reachable from the package entrypoint. Run the owner and sibling tests with the detected runner, then `git diff --check`. Report `git diff --numstat` with production and test LOC separately. Hand landing to the ship workflow, one owner batch per PR. After it lands, rerun discovery for the next batch.
 
 Handoff. Finish with the removed low-value categories, owner simplifications, retained false positives and why they stay, the validation actually run, production versus test LOC, the report path, and named follow-ups.
-
-For each test to retire, check whether another test protects the same behavior. Check specifically whether empty input is covered elsewhere. If only this test covers it, keep it or replace it first.
 
 ## Measure the live developer experience
 
