@@ -9,6 +9,14 @@ Read this before the first challenge. A solo run has one model judge its own wor
 
 No second model looks, so the rules below are the only check. Never name a judge you did not run, or write that another model looked. For work that matters, the owner runs `100x-judge` afterwards.
 
+### Where each look falls
+
+- Stage 0: the plan challenge, before building.
+- Core, build and depth: one challenge each, at the end of that stage.
+- Stage 5: the red run, then the properties challenge when the ledger has rows.
+- Each pass or fill round: a loop challenge. The Skeptic lens and the final stretch are round challenges.
+- Stages 7 and 8: per their guides, with `100x solo check` before `100x finish`.
+
 ### The question
 
 Start every challenge with these words, asked of the work as if someone else had made it:
@@ -17,7 +25,7 @@ Start every challenge with these words, asked of the work as if someone else had
 
 ### The rules of a challenge
 
-1. **Commit first.** The judged thing must not move while you judge it.
+1. **Commit first.** The judged thing must not move while you judge it. Stop the dev server before a round so its port is free.
 2. **Change chairs.** The `Seat: <who>` line goes under a challenge file's title and on line one of a round's `findings.md`. Until the findings are written, you are a stranger who owes this build nothing and knows none of its reasons.
 3. **Read what a stranger reads:** the brief, ask file, running product, screenshots and ledger, not `STATE.md`, decision rows, commit messages or earlier answers. For a screen, write one line per screenshot of what you see in ten seconds, before reading what changed.
 4. **Suspect first, then test.** Before running anything, write each suspicion as a sentence that could be false, such as "a second tap while the total loads charges twice". Then run something for each.
@@ -61,6 +69,24 @@ Two looks in a row never share a seat, and a recheck never takes the first. A le
 ```
 
 A file passes with at least five suspicions, each with an id, a proof naming a command, file or commit, and a result, and a closed verdict. Each broken suspicion, in the suspicions or the recheck, needs a `## Fixes` item that starts with its id and names a commit, path or command. When nothing broke, the verdict is `holds`, and only after `## Recheck`: its own `Seat:` line, different from the first, and at least three more suspicions in the same form. A recheck that finds a break counts, and the verdict is then `fixed`.
+
+### The property attack
+
+Break each ledger row against real code: try to make it fail. Add or waive invariants, widen bounds to level `bounded`, red-run the touched properties with `verify mutate`, and confirm with `verify status`.
+
+### Loop and round challenges
+
+- A loop challenge is `100x review-call --loop <id>`. Follow its ten fixed steps in order, starting from `ask.md`. Its `judge.md` holds the `Judged by` line, the `Seat:` line, the suspicions, the findings, a `Rechecked` line, and the `Drifting` and `Better` verdicts. A visual loop is judged from screenshots only; when images are not visible, record a blocker and `Better: no`, and claim no look.
+- A round challenge: write the brief, run `review-call`, log the review, then the code, UI and UX, and ship rounds, as many as `review.rounds` sets. Each round's `findings.md` holds at least eight suspicions written before anything runs, then the findings, a "What is good" section and a `Ready to ship` line. Then `triage.md`: one checkable reason per finding, blockers fixed first, closed with the triage command. Check each accepted fix by running the product, not by reading the commit message.
+- After round one, record the reviewing model with `100x run set review`.
+
+### Never
+
+- Never start another model by any route: no Task tool, helper, `review-run`, night, `claude -p`, `codex exec`, `cursor-agent` or browser subagent.
+- Never clear the solo flag, or set a clock, to let UNREVIEWED pass.
+- Never edit `findings.md` after triage to remove a finding.
+- Never skip a look to save time.
+- The run is reported as solo and judged by the builder in the finish output, the registry and the final message.
 
 ### The window
 
