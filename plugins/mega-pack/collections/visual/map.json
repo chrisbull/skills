@@ -30,14 +30,14 @@
   "references.kit.md": {
     "domain": "design",
     "file": "page-source-render.md",
-    "heading": "Write the page source, render it and fix what it flags",
+    "heading": "Kit markup for pages and figures",
     "retain": false,
     "reason": "Kit parts, data tags and the ve-flow and ve-ask markup; the kit's own code is inlined by the renderer, so only the tags are kept."
   },
   "kit": {
     "domain": "design",
     "file": "page-source-render.md",
-    "heading": "Write the page source, render it and fix what it flags",
+    "heading": "Kit markup for pages and figures",
     "retain": false,
     "reason": "Code the model only needs to know exists: renderer, CSS, JS, fonts, SVG defs and the look checker that lists ✗ marks. Needs the visual-explainer package; the section gives the fallback."
   },
