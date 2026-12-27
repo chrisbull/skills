@@ -159,11 +159,11 @@ class Queue:
         # Replay and live commands follow exactly the same transition checks.
         op, now = event['op'], timestamp(event['at'])
         require(self.ended is None and now >= self.at, 'closed night or out-of-order event')
-        if op == 'cutoff':
-            require(self.at < self.until - 3600 <= now < self.until)
-            self.at = now
-            return
+        entering_final_hour = self.at < self.until - 3600 <= now < self.until
+        require((op == 'cutoff') == entering_final_hour, 'missing or misplaced final-hour marker')
         self.at = now
+        if op == 'cutoff':
+            return
         if op == 'end':
             self.ended = now
             return self.report(now)

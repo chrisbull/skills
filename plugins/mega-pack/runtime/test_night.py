@@ -152,6 +152,37 @@ class Night(unittest.TestCase):
                 self.cli('next', ok=False)
                 self.assertEqual(path.read_text(), corrupt)
 
+    def test_direct_deadline_end_cannot_be_backdated_into_unmarked_final_hour(self):
+        self.init()
+        self.now = DEADLINE
+        self.assertEqual(self.cli('status')['closed'], 'deadline')
+        self.assertEqual(self.cli('report')['closed'], 'deadline')
+        path = self.root / 'state.json'
+        events = json.loads(path.read_text())
+        self.assertEqual([event['op'] for event in events[1:]], ['end'])
+        events[-1]['at'] = DEADLINE - 1
+        path.write_text(json.dumps(events))
+        self.cli('status', ok=False)
+
+    def test_final_hour_receipt_requires_the_recorded_cutoff(self):
+        self.init()
+        work = self.claim('a')['work']
+        self.now = DEADLINE - 3600
+        self.cli('receipt', work, 'a', 'done', data='reviewed')
+        self.assertEqual(self.cli('end')['closed'], 'ended')
+        self.assertEqual(self.cli('report')['closed'], 'ended')
+        path = self.root / 'state.json'
+        events = json.loads(path.read_text())
+        path.write_text(json.dumps([e for e in events if e.get('op') != 'cutoff']))
+        self.cli('report', ok=False)
+
+    def test_initialising_in_the_final_hour_permits_early_end_without_a_marker(self):
+        self.now = DEADLINE - 3600
+        self.init()
+        self.now += 10
+        self.assertEqual(self.cli('end')['closed'], 'ended')
+        self.assertEqual(self.cli('status')['closed'], 'ended')
+
     def test_clock_rollback_cannot_revive_an_expired_reservation_or_reopen_at_deadline(self):
         self.init()
         worker = self.claim('a')
