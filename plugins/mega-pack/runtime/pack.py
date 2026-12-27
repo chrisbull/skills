@@ -277,6 +277,17 @@ HINTS = {
 }
 
 
+# Only advertise packaged resources after the normal playbook policy checks.
+# Never open project files, execute helpers or return a machine-specific path here.
+MEDIA_KITS = {
+    'motion:talking-head': 'talking-head', 'motion:talking-head-b-roll': 'talking-head-b-roll',
+    'craft:lower-thirds': 'lower-thirds', 'craft:javascript-animation': 'javascript-animation',
+    'craft:soundtrack': 'soundtrack', 'craft:after-effects': 'after-effects',
+    'webmotion:ascii-animation': 'ascii-animation', 'webmotion:gsap-web': 'gsap-web',
+    'webmotion:particle-system': 'particle-system', 'webmotion:shader-glsl': 'shader-glsl',
+}
+
+
 def playbook(text, domain=None, show=False):
     result = dict(status='unknown', matches=[])
     if len(text) > 8192:
@@ -345,6 +356,10 @@ def playbook(text, domain=None, show=False):
                 if not content:
                     raise ValueError('missing instructions')
                 result['content'] = content
+                if named[1] in ('motion', 'craft', 'webmotion'):
+                    result['media_kit'] = dict(root='runtime/media', directory=MEDIA_KITS.get(text, '.'),
+                                               guide='runtime/media.md',
+                                               usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
     except BAD:
         return dict(status='invalid_collection', matches=[])
     return result

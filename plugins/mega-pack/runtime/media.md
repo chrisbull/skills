@@ -1,0 +1,44 @@
+# Running the optional media helpers
+
+The playbook lookup is read-only. It never installs software, starts helpers or uploads files. Use these only for an authorised production task. No original skill checkout is needed.
+
+Resolve the real MegaPack directory (the parent of the physical `megapack-*` guide). `media_kit.root` is `runtime/media` under it. Use a trusted project containing the complete kit when project dependencies are needed. Keep its folder layout, including `browser.mjs` and `seek.mjs`; do not install packages into the plugin cache. Put inputs and outputs in a separate working folder. Run commands there, using absolute paths to helpers. Never run third-party pages, project code, provider plans or executables without reviewing them. Use fresh output names; encoders may replace existing files.
+
+- `$media` = the absolute path of this kit. `$kit` = `$media/<media_kit.directory>` for the selected procedure. Substitute `$kit` for `<skill>` in the instructions. Use `node "$kit/scripts/render.mjs" …`, for example, not a similarly named script found beside an input. Copy editable templates into the working folder, not over an existing project.
+- The common **contact-sheet**, **probe-mp4** and **seek-shot** commands always live under `"$media/scripts/"`, even when a playbook calls them optional upstream helpers. Other `scripts/`, `templates/` and `examples/` paths below are relative to the specified kit. Project-specific source you are asked to write, such as `csv-to-props.js`, is not a packaged executable.
+- Browser helpers run offline. Use Node 18+ and a trusted local `playwright-core` or `playwright` dependency resolvable from the kit, with Chrome or Chromium already available. After inspecting the HTML, its scripts and dependencies, set `MEGAPACK_TRUST_PAGE=1` **on that command only**. This flag is not a sandbox. Prefer local fonts and libraries; do not send user assets to a CDN. When a tool or dependency is unavailable, state which check was skipped rather than reporting a pass.
+
+## Shared checks
+
+```sh
+MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 1.5 3
+"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.5.png frame-3.png
+"$media/scripts/probe-mp4.sh" output.mp4 1080x1920 30
+```
+
+Implement `?t=N` in the page, setting `window.__ready = true` only after the requested frame is drawn. The sheet needs same-height frames and ffmpeg. The probe uses ffprobe, checks dimensions and fps, and warns on non-H.264 video. Play the result too.
+
+## Specialist paths
+
+| Directory | What to use |
+|---|---|
+| `talking-head-b-roll` | `scripts/transcribe.mjs` uses local whisper.cpp and a local model by default. Use `--engine elevenlabs --allow-paid` only after explicit permission for the upload and charge. Copy `templates/b-roll.html` to `page.html`, customise it and use `scripts/render.mjs`. `scripts/compare-timing.py` is for a zero-lead baseline only. |
+| `lower-thirds` | Copy `templates/lower-third.html` to `page.html`. Use `scripts/render.mjs` for transparent overlays, not the social-clip MP4 path. Both canvas templates start with local font faces. Replace them with approved local faces and match `FONTS` to the actual weights. |
+| `javascript-animation` | Start with `templates/starter.html`. Use `scripts/asset-audit.mjs`, `scripts/layout-check.mjs` and `scripts/render.mjs`. The starter is silent unless the project provides an original `window.SCORE` function. |
+| `soundtrack` | `scripts/sync-check.mjs` uses ffmpeg and ffprobe on a local film, preferably with `--cues-file`. If requested, paste `templates/groove.js` for project-defined layers and cues on a fixed grid, or `templates/score.js` for whole bars between cuts. Supply your own `play` or `playBar` callback in place of the basic timing clicks. The timing interface is `window.CUES` in seconds and `window.SCORE(audioContext)` for the project's own sound, not a stock composition. |
+| `after-effects` | Review and run `scripts/batch-rename.jsx`, `scripts/sequential-offset.jsx` or `scripts/apply-effect-to-layers.jsx` only in the intended After Effects composition on the intended selection. |
+| `ascii-animation` | `node "$kit/scripts/img-to-ascii.mjs" input.png --cols 80` needs `sharp` available to the script. |
+| `gsap-web` | Use `examples/standalone-template.html` with the project's trusted `gsap.min.js` alongside it. The promotional hero example is not needed. |
+| `particle-system` | Read `references/particle-recipes.md` for the canvas and GPU implementations. Use local Three.js or simplex-noise only for recipes that require them. |
+| `shader-glsl` | Read `references/glsl-cookbook.md` for noise, shape and transition functions. Supply project textures and test on the target GPU. |
+| `talking-head` | Use the presenter safeguards below. |
+
+The character checklist referenced as `references/character.md` is the bundled `craft:javascript-animation-characters` playbook. Use `craft:lower-thirds` for name bands (including the older vertical-video workflow) and editor delivery. The revision examples and performance checks are in `webmotion:client-revisions` and `webmotion:60fps-animation`; their optional upstream reading is not needed to run a helper.
+
+## Presenter safeguards
+
+Use Node 22+, ffmpeg and ffprobe. The kit includes the dependency manifest and lockfile for a trusted, separate project copy. No provider SDK or key is needed for `node "$kit/scripts/talking-head.mjs" generate --plan plan.json --out work --dry-run`. Check that the plan names only intended local media, that the speaker has consented and that upload destinations and the budget are approved. Use a new output directory for changed inputs.
+
+Generation without `--dry-run` and voice cloning require `--allow-paid`; cloning also requires `--consent`. A credential being available is not permission. Use the project's approved credential mechanism only at execution time. Do not put private material or provider state in source control. The video-seconds cap is not a spending cap. Never auto-retry a potentially billed operation.
+
+Rendering loads a JavaScript module. Inspect the manifest, its media and the exact artwork module first. Use `--trust-artwork` on the `render` command only for your own reviewed code and run without provider credentials. Confirm the result locally before reporting delivery.

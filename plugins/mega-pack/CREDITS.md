@@ -77,7 +77,7 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `collections/craft/illustration.md` | iart-ai/generative-illustration-skills@0663e9c (MIT) | skills/generative-illustration/SKILL.md, skills/generative-illustration/references/asset-pipeline.md, skills/generative-illustration/references/craft.md, skills/generative-illustration/references/render-harness.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/craft/kinetic.md` | iart-ai/kinetic-typography-skills@d87bc83 (MIT) | skills/kinetic-typography/SKILL.md, skills/kinetic-typography/references/reveal-recipes.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/craft/logo.md` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/logo-animation/SKILL.md, skills/logo-animation/references/logo-patterns.md | Yes: condensed and rewritten into MegaPack sections |
-| `collections/craft/lower-third.md` | iart-ai/lower-thirds-skills@58d3623 (MIT) | skills/lower-thirds/SKILL.md, skills/lower-thirds/references/delivery.md | Yes: condensed and rewritten into MegaPack sections |
+| `collections/craft/lower-third.md` | iart-ai/lower-thirds-skills@58d3623 (MIT), iart-ai/tiktok-video-skills@51e1a78 (MIT) | iart-ai/lower-thirds-skills: skills/lower-thirds/SKILL.md, skills/lower-thirds/references/delivery.md; iart-ai/tiktok-video-skills: skills/lower-thirds/SKILL.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/craft/remotion.md` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/remotion-video/SKILL.md, skills/remotion-video/references/api-and-patterns.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/craft/shot.md` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/shot-composition/SKILL.md, skills/shot-composition/references/camera-and-grids.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/craft/soundtrack.md` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/soundtrack/SKILL.md, skills/soundtrack/references/ai-music.md | Yes: condensed and rewritten into MegaPack sections |
@@ -282,3 +282,40 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 | --- | --- | --- | --- |
 | `skills/split-to-prs/SKILL.md` | saski/arnesto@b073e42 | .cursor/skills-cursor/split-to-prs/SKILL.md | No |
 | `skills/productivity-review/SKILL.md` | todoist/todoist-mcp@82d761d | src/skills/productivity-review.ts (SKILL.md template string) | Yes: taken from a TypeScript template, not a SKILL.md file; comment added in the frontmatter |
+
+## Motion runtime files
+
+The MIT notices and pins above also cover these optional, local helpers. The three shared verification scripts have identical upstream blobs across 14 source repositories; the table cites one canonical copy. Browser setup (`browser.mjs`), seek orchestration (`seek.mjs`) and both timing scaffolds (`soundtrack/templates/score.js` and `soundtrack/templates/groove.js`) are original MegaPack code. No upstream musical passages are included.
+
+| File | Source | Original path | Changed |
+|---|---|---|---|
+| `runtime/media/scripts/contact-sheet.sh` | iart-ai/ad-video-skills@b4375b4 (MIT) | scripts/contact-sheet.sh | Yes: limit the inputs and output to local files |
+| `runtime/media/scripts/probe-mp4.sh` | iart-ai/ad-video-skills@b4375b4 (MIT) | scripts/probe-mp4.sh | Yes: require a local video stream and reject invalid measurements |
+| `runtime/media/scripts/seek-shot.sh` | iart-ai/ad-video-skills@b4375b4 (MIT) | scripts/seek-shot.sh | Yes: validate timestamps and use the local offline browser instead of downloading a CLI |
+| `runtime/media/talking-head-b-roll/scripts/render.mjs` | iart-ai/b-roll-skills@bcd5674 (MIT) | skills/talking-head-b-roll/scripts/render.mjs | Yes: use the local guarded browser and encoded file URLs; never load modules from input directories |
+| `runtime/media/talking-head-b-roll/scripts/transcribe.mjs` | iart-ai/b-roll-skills@bcd5674 (MIT) | skills/talking-head-b-roll/scripts/transcribe.mjs | Yes: local-only default; gate paid uploads and avoid logging private response bodies |
+| `runtime/media/talking-head-b-roll/scripts/compare-timing.py` | iart-ai/b-roll-skills@bcd5674 (MIT) | skills/talking-head-b-roll/scripts/compare-timing.py | No |
+| `runtime/media/talking-head-b-roll/templates/b-roll.html` | iart-ai/b-roll-skills@bcd5674 (MIT) | skills/talking-head-b-roll/templates/b-roll.html | Yes: use local font faces instead of external stylesheet requests |
+| `runtime/media/lower-thirds/scripts/render.mjs` | iart-ai/lower-thirds-skills@58d3623 (MIT) | skills/lower-thirds/scripts/render.mjs | Yes: use the local guarded browser and encoded file URLs; never load modules from input directories |
+| `runtime/media/lower-thirds/templates/lower-third.html` | iart-ai/lower-thirds-skills@58d3623 (MIT) | skills/lower-thirds/templates/lower-third.html | Yes: use local font faces instead of external stylesheet requests |
+| `runtime/media/javascript-animation/scripts/asset-audit.mjs` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/javascript-animation/scripts/asset-audit.mjs | Yes: use the local guarded browser and encoded file URLs; never load modules from input directories |
+| `runtime/media/javascript-animation/scripts/layout-check.mjs` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/javascript-animation/scripts/layout-check.mjs | Yes: use the local guarded browser and encoded file URLs; never load modules from input directories |
+| `runtime/media/javascript-animation/scripts/render.mjs` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/javascript-animation/scripts/render.mjs | Yes: use the local guarded browser and encoded file URLs; never load modules from input directories |
+| `runtime/media/javascript-animation/templates/starter.html` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/javascript-animation/templates/starter.html | Yes: point to the optional local timing helper and leave music layers to the project |
+| `runtime/media/soundtrack/scripts/sync-check.mjs` | iart-ai/javascript-animation-skills@096fc18 (MIT) | skills/soundtrack/scripts/sync-check.mjs | No |
+| `runtime/media/after-effects/scripts/apply-effect-to-layers.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/apply-effect-to-layers.jsx | No |
+| `runtime/media/after-effects/scripts/batch-rename.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/batch-rename.jsx | No |
+| `runtime/media/after-effects/scripts/sequential-offset.jsx` | iart-ai/motion-design-skills@1af5229 (MIT) | skills/after-effects/scripts/sequential-offset.jsx | No |
+| `runtime/media/ascii-animation/scripts/img-to-ascii.mjs` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/ascii-animation/scripts/img-to-ascii.mjs | No |
+| `runtime/media/gsap-web/examples/standalone-template.html` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/gsap-web/examples/standalone-template.html | Yes: use the project’s local GSAP build and non-promotional, wrapping placeholder text |
+| `runtime/media/talking-head/package.json` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/package.json | No |
+| `runtime/media/talking-head/pnpm-lock.yaml` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/pnpm-lock.yaml | No |
+| `runtime/media/talking-head/templates/visuals.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/templates/visuals.mjs | No |
+| `runtime/media/talking-head/scripts/core.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/core.mjs | No |
+| `runtime/media/talking-head/scripts/pipeline.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/pipeline.mjs | Yes: reject non-finite limits before any provider call |
+| `runtime/media/talking-head/scripts/prepare-person.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/prepare-person.mjs | No |
+| `runtime/media/talking-head/scripts/providers.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/providers.mjs | Yes: refuse HTTP redirects for uploads and downloads |
+| `runtime/media/talking-head/scripts/render.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/render.mjs | No |
+| `runtime/media/talking-head/scripts/talking-head.mjs` | iart-ai/talking-head-skills@eac1f6b (MIT) | skills/talking-head/scripts/talking-head.mjs | Yes: require deliberate consent for billable commands and project code |
+| `runtime/media/particle-system/references/particle-recipes.md` | iart-ai/webgl-animation-skills@e4430a8 (MIT) | skills/particle-system/references/particle-recipes.md | Yes: explain local dependencies and reproducible frame sampling |
+| `runtime/media/shader-glsl/references/glsl-cookbook.md` | iart-ai/webgl-animation-skills@e4430a8 (MIT) | skills/shader-glsl/references/glsl-cookbook.md | Yes: use an original simplex helper and ordered antialiasing edges; document required inputs |

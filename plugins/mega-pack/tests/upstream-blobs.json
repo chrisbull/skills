@@ -119,7 +119,8 @@
   ],
   "collections/craft/lower-third.md": [
     "4496f062375c94de1cac9970ed505aa13e6fc149",
-    "8057048c47177068402bcf3d3b898e2bc9b24756"
+    "8057048c47177068402bcf3d3b898e2bc9b24756",
+    "da69cb1b1c195d438bc7e07ccfb8ba39dd99cbe5"
   ],
   "collections/craft/remotion.md": [
     "1a333ee11fe8cf8149d9e1a5aed72faa9f57c962",
@@ -393,5 +394,35 @@
   "skills/keep-warm/SKILL.md": "966daafd57cdfec2674025c537f77aec02cb4993",
   "skills/minimalist-skill/SKILL.md": "e6902a6428723cfd98746eb08c5092bbd520ade3",
   "skills/split-to-prs/SKILL.md": "6756dfb7531700d216242dab4748d5d2ce2319a5",
-  "skills/productivity-review/SKILL.md": "95ed17b37041ee3cdd4b5f96730ec820eaf636f7"
+  "skills/productivity-review/SKILL.md": "95ed17b37041ee3cdd4b5f96730ec820eaf636f7",
+  "runtime/media/scripts/contact-sheet.sh": "d0032c4d920b8e3369898bb754f96c8ed8afe0d9",
+  "runtime/media/scripts/probe-mp4.sh": "5e9d0b3ea4ed5cf8d3471ea2f9c6159276a09273",
+  "runtime/media/scripts/seek-shot.sh": "2020ad13d269aa5b41708ee02d7eabc40b9c3a2d",
+  "runtime/media/talking-head-b-roll/scripts/render.mjs": "86ad3336337e9414bfa18c738029009446e41c9b",
+  "runtime/media/talking-head-b-roll/scripts/transcribe.mjs": "07f3ef0623a57f40296a5f21aa9abf7decac86df",
+  "runtime/media/talking-head-b-roll/scripts/compare-timing.py": "dc65d4eb6626716841b33dddb8b5891018717a87",
+  "runtime/media/talking-head-b-roll/templates/b-roll.html": "192260b0c2b8936b79d401439ce8d1962c42c8cb",
+  "runtime/media/lower-thirds/scripts/render.mjs": "38c94f5649c5f283b097401fe18475aa7d98eaaa",
+  "runtime/media/lower-thirds/templates/lower-third.html": "541abc360e714c327e452123d04666c147da72e8",
+  "runtime/media/javascript-animation/scripts/asset-audit.mjs": "8d6a4748cb5fd0e51a12deedb885d5c445541b01",
+  "runtime/media/javascript-animation/scripts/layout-check.mjs": "522ebacdf1023df0f9c8627ef143674d490ca4df",
+  "runtime/media/javascript-animation/scripts/render.mjs": "7d9bdc4a48671bfffcb3ef987d82699c8af7c023",
+  "runtime/media/javascript-animation/templates/starter.html": "8703adfc360e293581b2abba9c0a5921a581f142",
+  "runtime/media/soundtrack/scripts/sync-check.mjs": "f236613cf3a25f4de9ee37e6d29b2228611df9fc",
+  "runtime/media/after-effects/scripts/apply-effect-to-layers.jsx": "7b3e81bbf194d93358b359552cf1bc97cbfb50e3",
+  "runtime/media/after-effects/scripts/batch-rename.jsx": "1d8ee2db7cff498442f0d8ebc9adb79ab02a44d7",
+  "runtime/media/after-effects/scripts/sequential-offset.jsx": "bd2070ed4dde5de22d1ab1c7a368459439e90dac",
+  "runtime/media/ascii-animation/scripts/img-to-ascii.mjs": "1071dc4223268fe14e02d8fb9a47d13a0ff4becd",
+  "runtime/media/gsap-web/examples/standalone-template.html": "55b007f67cc74dab9a23b039e82ddca5f1a4bfdb",
+  "runtime/media/talking-head/package.json": "6d437b117486650070918e8caf8c972e1259c752",
+  "runtime/media/talking-head/pnpm-lock.yaml": "c7e66a9f61bd48029eb23199f85239684c681164",
+  "runtime/media/talking-head/templates/visuals.mjs": "087154a176f1b27c2aa0abe1caea5047983c9acd",
+  "runtime/media/talking-head/scripts/core.mjs": "721ffdbfab85cd26d2b6093f4997d2d209a668a4",
+  "runtime/media/talking-head/scripts/pipeline.mjs": "55beed7eb01dc70e4dc1c2ec13c0bf8099445feb",
+  "runtime/media/talking-head/scripts/prepare-person.mjs": "ac20c242ea8cba8a6acc0037c5244bcbd4257574",
+  "runtime/media/talking-head/scripts/providers.mjs": "559029443ec6f8d02d9d2ad5e457aa4846cbe173",
+  "runtime/media/talking-head/scripts/render.mjs": "87d22bfc0698e9e2302adfc306ed49b3f7cbf45f",
+  "runtime/media/talking-head/scripts/talking-head.mjs": "5e57743973550e90ab8caac8a4f4672f1b025b61",
+  "runtime/media/particle-system/references/particle-recipes.md": "457c56edc75fa9acb48504d0a8c430f08032511e",
+  "runtime/media/shader-glsl/references/glsl-cookbook.md": "15e8fcea79fbd6d67b7eda3c3f27536f9cb7e4ed"
 }

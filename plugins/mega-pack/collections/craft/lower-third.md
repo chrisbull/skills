@@ -20,7 +20,7 @@ A lower third identifies a speaker over footage. For an editor or stream, delive
 
 ### Design it for this show
 
-For overlays with the upstream kit, copy `templates/lower-third.html` into the working folder as `page.html`. Rewrite `drawGraphic` for the brief, then check and render from that folder. The kit is not bundled here; substitute its `scripts/render.mjs` path for `render.mjs` below. Without it, apply the same design and checks in a transparent canvas renderer.
+For overlays, use the bundled `runtime/media/lower-thirds` kit. Copy `templates/lower-third.html` into the working folder as `page.html`. Rewrite `drawGraphic` for the brief, then check and render from that folder. Read `runtime/media.md`, substitute the kit’s `scripts/render.mjs` path for `render.mjs` below and, after inspecting the page, prefix each browser command with `MEGAPACK_TRUST_PAGE=1`. Without it, apply the same design and checks in a transparent canvas renderer.
 
 - **Legible over any footage.** Put text on its own backing: a panel, a bar, a band or a heavy shadow. Thin light text vanishes on a bright shot.
 - **Inside title-safe.** Keep every pixel at least 5% from each edge (`SAFE` in the template is 6%). Put straps in the lower band (16:9 baseline 80–85% down) and bugs in a corner. Keep the middle clear for the speaker.
@@ -28,7 +28,7 @@ For overlays with the upstream kit, copy `templates/lower-third.html` into the w
 - **Still while read.** Put the motion into the build-in and build-out. The hold does not move, or moves so little it does not pull the eye.
 - **Start and end empty.** The first and last frames hold nothing. Keep `LEAD` and `TAIL`.
 - **Never cut the words.** Use `fit()` so a long name shrinks to its box. Size every wipe to the widest thing it reveals. Check the longest entry in `CARDS`.
-- **Fonts.** One Google Fonts `<link>` per family, with the weights and italics you use. List every face in `FONTS` (`'700 Inter'`) so nothing falls back.
+- **Fonts.** Use local `@font-face` rules for the weights and italics you use. For an authorised online version use one Google Fonts `<link>` per family; keep offline renders local. List every face in `FONTS` (`'700 Inter'`) so nothing falls back.
 - **Digits.** Old-style serifs (Cormorant, EB Garamond, Playfair Display) drop their numerals below the line, and canvas cannot switch them. For a card with digits ("Episode 12"), choose a lining-numeral face (Lora is one) and check the stills.
 
 If several graphics share the screen, use one page with its own timings, or one page per graphic when the editor places them separately. Say which you chose.

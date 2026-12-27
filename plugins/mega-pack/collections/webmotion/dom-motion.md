@@ -149,7 +149,7 @@ Use GSAP 3.12 or later for code-driven motion: sequenced timelines, scroll-drive
 
 1. Register plugins once at app entry: `gsap.registerPlugin(ScrollTrigger, SplitText, Flip)`. An unregistered plugin silently does nothing.
 2. Build one master timeline rather than many separate tweens: `const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.6 } });`. Overlap with `"-=0.3"` (relative to the end), `"<"` (start of the previous tween), `">"` (its end), `"<0.2"`, or a label from `tl.addLabel()`.
-3. Use `.from()` for entrances, `.to()` for exits and `.fromTo()` when both ends must be explicit, which is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, because it also sets `visibility: hidden` at zero. Use `gsap.quickTo()` for fast pointer follow.
+3. Use `.from()` for entrances, `.to()` for exits and `.fromTo()` when both ends must be explicit, which is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, because it also sets `visibility: hidden` at zero. Use `gsap.set()` for instant changes and `gsap.quickTo()` for fast pointer follow.
 
 **Scroll with ScrollTrigger**
 
@@ -159,7 +159,7 @@ gsap.to(".panel", { xPercent: -100, ease: "none",
 ```
 
 - `pin: true` freezes the section, and `end: "+=2000"` sets the scroll distance.
-- `scrub: true` locks progress to the scrollbar, and a number adds smoothing lag. Use `ease: "none"` on scrubbed tweens.
+- `scrub: true` locks progress to the scrollbar, and a number adds smoothing lag. Use `ease: "none"` on scrubbed tweens and remove debug markers before production.
 - For non-scrubbed triggers, `toggleActions: "play pause resume reverse"` sets what happens on enter, leave, enter-back and leave-back.
 - Batch many reveals with `ScrollTrigger.batch()`, not one trigger per element. After a layout or viewport change, call `ScrollTrigger.refresh()`.
 
@@ -197,9 +197,9 @@ Split only after the fonts load. Put `overflow: hidden` on each line wrapper for
 
 **Performance.** Animate only `transform` (`x`, `y`, `xPercent`, `scale`, `rotation`) and `opacity`. Avoid `top`, `left`, `width` and `height`. Set `will-change: transform` on heavy or pinned elements, and remove it afterwards.
 
-**Clean up.** Wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
+**Clean up.** Wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. If the page owns every trigger, use `ScrollTrigger.getAll().forEach(t => t.kill())` at teardown. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
 
-**Standalone file and seek harness.** The deliverable is one HTML file: GSAP and its plugins from a CDN, the markup, and one master timeline in an inline script. No build step is needed. The harness freezes any moment:
+**Standalone file and seek harness.** The deliverable is one HTML file: GSAP and its plugins from a CDN if authorised (or an approved inline build for offline use), the markup, and one master timeline in an inline script. No build step is needed. The harness freezes any moment:
 
 ```html
 <script>
@@ -211,7 +211,7 @@ Split only after the fonts load. Put `overflow: hidden` on each line wrapper for
 </script>
 ```
 
-Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the console). Screenshot each with `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=1.2" frame-mid.png`. Check the fidelity against the brief, then check for clipped text, elements off-canvas, a flash of unstyled text before the fonts load, and jank at the seams. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do this across moments and tile the result. Its `examples/hero-timeline.js` and `examples/standalone-template.html` are complete, runnable starting points.
+Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the console). Use the bundled `runtime/media/gsap-web/examples/standalone-template.html` with a trusted local `gsap.min.js` beside it for offline checks. Read `runtime/media.md` first. After reviewing all scripts, capture with `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" anim.html 0 1.2 2.4` (substitute the real midpoint and end), then tile with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-1.2.png frame-2.4.png`. Check the fidelity against the brief, then check for clipped text, elements off-canvas, a flash of unstyled text before the fonts load, and jank at the seams.
 
 **Before you finish.** The file opens with no console errors and no missing CDN. All motion is on one master timeline, and `?t=N` freezes it correctly. The start, middle and end frames match the brief. `prefers-reduced-motion` skips the timeline or simplifies it, and Lenis is not loaded. The easing is intentional.
 
