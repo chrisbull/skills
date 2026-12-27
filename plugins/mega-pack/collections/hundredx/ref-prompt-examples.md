@@ -7,6 +7,8 @@ Two finished prompts that pass `100x prompt check`, and a test keeps them passin
 
 ### A game from one line
 
+Moment: the lighthouse lamp lights, the beam sweeps, and a ship turns toward it.
+
 - **Brief and goal.** "An idle game where you run a lighthouse. cozy, phone first." A cozy idle game for a phone: keep one lighthouse lit, guide ships in, earn while the page is closed. 3 hours away pays 3 hours; 30 hours pays 8. A countdown or game-over is not cozy. One real choice in the first minute, a new one every few minutes.
 - **Read first.** Placeholders get rejected, so real art for the lighthouse, three ships and the sea; Deep sea for night, Travel poster for day, palette and type as written.
 - **Rules with limits.** Pay for attention, not waiting; away earnings stop at 8 hours (limit: the tooltip). One screen, usable with a thumb on a 390 by 844 phone (limit: settings may open over it). Real numbers from saved state (limit: ship art holds none). Soft failure: a missed ship waits (limit: the night sea, when none come).
@@ -19,6 +21,8 @@ Two finished prompts that pass `100x prompt check`, and a test keeps them passin
 - **Judge focus.** Does the total after 3 hours match a hand count? What happens in the first 20 seconds? Any placeholder or stock gradient art? Anything moving, or sound starting, without a tap? Does it work with a thumb on the smallest phone?
 
 ### A tool that runs on real files
+
+Moment: the first run on a known repo gives a short list that is fully correct.
 
 `dead-exports` is a CLI that finds dead exports in a TypeScript repo. Its full prompt is in "Dead-exports example: the rules it shows".
 

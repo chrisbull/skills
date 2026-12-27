@@ -18,6 +18,21 @@ Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wro
 - `text`: lots of words, docs.
 - `main-flow`: nothing else fits.
 
+Each kind's check and done criterion:
+
+| Kind | Use for | Check | Done when |
+| --- | --- | --- | --- |
+| `screen-sizes` | apps you touch, games, canvas | `100x shots <url> --label must-not-break --matrix all-rotate --resize-test`, with `--steps` for each important state; read `contact-sheet.png` | 0 broken elements; every weak line fixed or explained |
+| `numbers` | money, scores, tax, units, contracts | `assets/money-checks.test.mjs` with the project's real functions | a hand-worked planted case fails; a clean case passes |
+| `properties` | workflows, permissions, state machines, parsers | the six properties in plain sentences; `100x verify mutate <id>` on copies; `100x verify status` | each property fails on a seeded defect; each row states its level (exhaustive, bounded, sampled) |
+| `game-economy` | idle and incremental games | `assets/economy-simulator.mjs`, rules shared with the simulator; a late save via `--init-script`; the time between buys rises | the numbers match the rules |
+| `fresh-data` | fetched or saved data | `node assets/fresh-data-check.mjs <url> --field updated_at --max-age-hours 24 --array items`; empty, error and offline screens | fails on old data, naming the field and the age |
+| `assets` | art, sound or models | `node assets/asset-check.mjs <assets folder>`; every asset in use | no empty, corrupt, over-budget or duplicate files; no asset looks like a different maker's |
+| `text` | lots of words, docs | `100x text lint texts.txt`; `100x shots <app> --label words` saves the strings; read them as a stranger | no lint findings |
+| `main-flow` | nothing else fits | `100x shots --steps` at phone and desktop sizes, one `shot` per stage; the unhappy path (invalid input, refresh mid-flow, back button) | the flow runs start to end, console clean |
+
+A check that flips between pass and fail is a finding: fix it, or remove the check and say which.
+
 `test.budget` sets how much runs: `after-polish` by default; `quick-only` skips the check with a `skipped` record; `full` adds `main-flow`. Keep sound off in `100x shots` unless the owner chooses `--sound`.
 
 ### Steps 2 to 5

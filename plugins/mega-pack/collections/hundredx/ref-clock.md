@@ -11,24 +11,35 @@ Before rounds, run the normal stages to a first working version, stage 7 include
 
 #### A round (45 to 90 minutes, one lens)
 
-1. Take the first unused lens. Run `100x clock`.
+1. Take the first unused lens. Run `100x clock`. Number the round `round-N`, where N is the logged round rows plus one.
 2. Measure before (screenshot, test or number). Change one kind of thing. Measure after.
 3. Better: commit and `git tag -f 100x/best`. Same or worse: return to `100x/best` and log "tried, no gain".
 4. Judge each round with a fresh, brutal judge (solo: "Solo challenges in files"). Write `.100x/loops/round-N/ask.md` (lens, Rules, Scope, Do not, run steps, before and after numbers). Run `100x review-call --loop round-N`, wait as "Plans and agent apps" says, and read the judge section. Fix blockers and majors, answer every finding in `answers.md`, and on `Drifting: yes` return to `100x/best`.
 5. Run `100x log round "<lens>" "<what changed, or why nothing>" "<before and after>"`, and update `Next:`.
-6. Boundary: run `100x handoff check <used tokens>`. Never estimate; pass no argument when the app reports none. On HANDOFF, follow "Handoff at a stage boundary".
+6. Boundary: run `100x handoff check <used tokens>`. Never estimate; pass no argument when the app reports none. On HANDOFF, write `HANDOFF.md`, mark the handoff done, disarm the watchdog, tell the owner to resume in a fresh session, and follow "Handoff at a stage boundary".
 
 A lens that finds nothing is still logged. Finding nothing is never a reason to stop.
 
 #### Lenses
 
-With a screen: fresh eyes (`100x shots`); break it (empty, huge, rapid taps, offline, keyboard only, large text); must not break (five new cases in "Must-not-break kinds"); skeptic (`100x config set review.rounds <one more> --local`; the last round is the ship test); the moment; weight and speed (a 20-minute memory soak); everyone (contrast, focus, reduced motion, screen-reader names, touch size); words (`100x text lint <file> --profile ui`); cut; first five minutes from a clean checkout.
+With a screen, the ten lenses are:
 
-With no screen, the same ten apply, each ending in a measurement. After lens ten, lap two has a harder bar.
+- **Fresh eyes:** screenshots on every size and state (`100x shots`), judged as a stranger with ten seconds.
+- **Break it:** empty, huge, rapid taps, reload halfway, offline, keyboard only, large text.
+- **Must not break:** five new cases in "Must-not-break kinds".
+- **Skeptic:** one more round (`100x config set review.rounds <n> --local`); the last round is the ship test.
+- **The moment:** make the signature moment 10 percent better, or build a rival branch and keep the better.
+- **Weight and speed:** load time, size, jank, a 20-minute memory soak.
+- **Everyone:** contrast, focus, reduced motion, screen-reader names, touch size.
+- **Words:** plain short sentences; `100x text lint <file> --profile ui`.
+- **Cut:** remove what does not earn its place.
+- **First five minutes:** run the owner's try-first steps from a clean checkout.
+
+With no screen the same ten apply, each ending in a measurement: a quickstart in an empty folder, bad flags, a read-only folder, the start time, an install. A lens with no findings is logged with what was checked, then the next lens starts. After lens ten, lap two has a harder bar: more sizes, a longer soak, odder data.
 
 #### Last stretch
 
-When the time is over, stop rounds. Run the judge if code changed since its last pass, then the final matrix and must-not-break check on `100x/best` from a clean checkout, then `100x finish`. Never add unasked work, sleep to pass time, or keep a change you cannot show helped.
+When the time is over, stop rounds. The report counts rounds against hours, and gives the early-stop reason when the run stopped before the time. Run the judge if code changed since its last pass, then the final matrix and must-not-break check on `100x/best` from a clean checkout, then `100x finish`. Never add unasked work, sleep to pass time, or keep a change you cannot show helped.
 
 ### Variants
 

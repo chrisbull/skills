@@ -3,7 +3,7 @@
 
 ## Write the prompt
 
-Before you build, write the prompt the owner would write with an hour to spare, in `.100x/project.md`, one section per part, in about 15 minutes, after the "When you are not sure" question. Decide and log inside it; never ask. Done when `100x prompt check` is clean and a stranger with only that file could build it.
+Before you build, write the prompt the owner would write with an hour to spare, in `.100x/project.md`, one section per part, in about 15 minutes, after the "When you are not sure" question. Decide and log inside it; ask only when the brief has two readings that build different things. Done when `100x prompt check` is clean and a stranger with only that file could build it.
 
 ### 1. Read before you write
 
@@ -38,7 +38,7 @@ Run the deciding case clean (must pass), then planted (must fail). State sample 
 
 ### 4. Check, then build
 
-1. Run `100x prompt check` and fix what it names.
+1. Run `100x prompt check` and fix what it names. To print the prompt for another chat, use `100x prompt` with `--where` and `--with-brief`; it warns on words that trigger a mode.
 2. Read Goal and Asks as a stranger: each ask ends in something you can look at; names and numbers agree.
 3. Stage 1 tests the riskiest unknown; judges carry Rules, Scope and Do not. `100x finish` refuses while a section is unwritten or an ask is open.
 

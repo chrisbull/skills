@@ -43,6 +43,16 @@ Modes take the same form with their name: `/100x-status`, or `$100x-status` in C
 - `100x helper run --model <id> --effort <level> --context <size> --task-file <file> --cwd <folder>` runs one helper to its end. Exit 3: another model ran, and that run does not count. Use `block_until_ms` 0 and wait for the finished notice.
 - `helper.only` locks every helper to one selection; `helper.ceiling` caps helpers per night or run. A project file can set neither.
 - Do not call `100x review-verify` for SDK helpers; the SDK result is the record.
+- A dropped stream: Cursor HTTP Compatibility Mode, or Cloudflare WARP or a VPN turned off, may help. Neither is proven to fix it.
+
+### Other apps
+
+- Skill folders: install into the app's skill folder (`~/.claude/skills`, `~/.cursor/skills`, and so on). `100x install --also <app>` and `--also-dir <folder>` link more folders; many apps also read `~/.agents/skills`.
+- Effort and window per app: `--effort`, `--context`, `--thinking` and the `#variant` suffix; `agy --effort` for Antigravity.
+- Gateway providers: Pi takes `--provider <instance> --model <id>`; OpenCode Go takes `opencode-go/<model>` ids.
+- Antigravity: no call form is stated, so name the skill's `SKILL.md` in the task to load it.
+- Context visibility: record it per app (Codex `/status`; Cursor and others unknown). Unknown is not no.
+- Apps not tested in this environment have unverified call forms; `docs/harnesses.md` lists the rest.
 
 ### How many helpers
 
