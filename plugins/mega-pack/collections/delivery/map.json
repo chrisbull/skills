@@ -445,7 +445,7 @@
     "file": "lenses.md",
     "heading": "Check a data migration against running code",
     "retain": true,
-    "reason": "Release-day reading of a schema diff. The full method stays in ecc:database-migrations. Keep the original until the two are compared."
+    "reason": "Unverified, text new. Release-day reading of a schema diff. The full method stays in the megapack-data guide. Keep the original until the two are compared."
   },
   "review.security": {
     "domain": "review",

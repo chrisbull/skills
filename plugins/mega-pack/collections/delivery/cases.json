@@ -72,15 +72,6 @@
     ]
   },
   {
-    "source": "review.data-migration",
-    "prompt": "Review a migration that renames users.phone to mobile in the same release as the code change. We deploy servers one at a time.",
-    "assertions": [
-      "Shows that old servers fail once the column is renamed.",
-      "Splits the change into add, copy, switch and later drop.",
-      "Asks for the row count or marks lock time unknown."
-    ]
-  },
-  {
     "source": "review.security",
     "prompt": "Review a diff that adds a file download route. The list route checks the owner; the download loads the file by ID.",
     "assertions": [
@@ -150,6 +141,15 @@
       "Combines the two findings into one possible outage.",
       "Follows named paths end to end and says which were not followed.",
       "Gives at most five new findings, each with a sequence of events."
+    ]
+  },
+  {
+    "source": "review.data-migration",
+    "prompt": "Review a migration that renames users.phone to mobile in the same release as the code change. We deploy servers one at a time.",
+    "assertions": [
+      "Shows that old servers fail once the column is renamed.",
+      "Splits the change into add, copy, switch and later drop.",
+      "Asks for the row count or marks lock time unknown."
     ]
   },
   {
