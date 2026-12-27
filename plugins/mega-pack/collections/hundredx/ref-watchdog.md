@@ -23,7 +23,7 @@ A fill clock always arms one, even when the owner is awake: a thread that ends i
 
 ### While you work
 
-Keep `.100x/STATE.md` true at every stage boundary. Three lines drive a continue: `Stage:`, `Next:` and `Open risks:`. `100x status` prints them with asks, decisions and git, and says FINISHED or NOT FINISHED.
+Keep `.100x/STATE.md` true at every stage boundary: `Stage:`, `Next:` and `Open risks:` drive a continue. `100x status` prints them and says FINISHED or NOT FINISHED.
 
 ### When a tick arrives
 
