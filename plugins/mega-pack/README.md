@@ -190,10 +190,20 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 
 ### Bundled from other projects
 
-These come from Anthropic's plugins, not from the guides. See [credits](CREDITS.md).
+These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+- [git-workflow](skills/git-workflow/SKILL.md) — Branching, commit conventions, merge vs rebase and clean history.
+- [brownfield-retrospective](skills/brownfield-retrospective/SKILL.md) — Audit an existing project slice and fix its gaps forward.
+- [rules-distill](skills/rules-distill/SKILL.md) — Distill principles that recur across skills into rule files.
+- [opensource-pipeline](skills/opensource-pipeline/SKILL.md) — Fork, sanitize and package a private project for public release.
+- [project-guidelines-example](skills/project-guidelines-example/SKILL.md) — Example project-specific skill template from a production app.
+- [platform-factory](skills/platform-factory/SKILL.md) — Build deterministic OCI images with SBOM and provenance evidence.
+- [inventory-demand-planning](skills/inventory-demand-planning/SKILL.md) — Demand forecasts, ABC/XYZ segments, safety stock and reorder points.
+- [production-scheduling](skills/production-scheduling/SKILL.md) — Job sequencing, line balancing and changeover for batch manufacturing.
+- [project-flow-ops](skills/project-flow-ops/SKILL.md) — Triage GitHub and Linear issues and link active work.
+- [recursive-decision-ledger](skills/recursive-decision-ledger/SKILL.md) — Recursive rollouts with an append-only decision ledger and promotion gates.
 
 ## User-invoked
 

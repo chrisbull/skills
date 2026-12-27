@@ -311,5 +311,17 @@
   "collections/visual/state-machines.md": [
     "ad88f1084660dac524ca43e6bfdb160c1291d85d",
     "a30fc7a182de5bf896f94b68980b3604742ce006"
-  ]
+  ],
+  "skills/git-workflow/SKILL.md": "81a858d3a79344a6879fa60322b5a36cdf758206",
+  "skills/brownfield-retrospective/SKILL.md": "a7975931a97e6764789a552124f36f20cb52c7e5",
+  "skills/rules-distill/SKILL.md": "9f76d3fe0c36af92c15607a006ba9b99d18559ef",
+  "skills/rules-distill/scripts/scan-rules.sh": "ff011bcb8be7bc76bfda4a05491e99aaedf3396e",
+  "skills/rules-distill/scripts/scan-skills.sh": "1c49cd9d2c2613e4551cd088b4800508a963d289",
+  "skills/opensource-pipeline/SKILL.md": "3be84b1f4ee2a76361921260a91dc02e1cdda13e",
+  "skills/project-guidelines-example/SKILL.md": "da7e87188bbc87d3b42f349ff8b2df59b678f1cf",
+  "skills/platform-factory/SKILL.md": "aaf7c3da004da75c919fd7952cfb8bbcd60b91e6",
+  "skills/inventory-demand-planning/SKILL.md": "48c8d44338d75ca743618f206d2e0ecf7cc88564",
+  "skills/production-scheduling/SKILL.md": "3e0870b105f2e33b1e1546e71f39960d82887789",
+  "skills/project-flow-ops/SKILL.md": "6ab2e62d15f882208e7e43c7ec4866f53273f62f",
+  "skills/recursive-decision-ledger/SKILL.md": "ebdb53fa5f0b6d1cb5f037424019595788340078"
 }

@@ -410,7 +410,7 @@ def inspect_books(report, issue):
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
 
-# Chris's own skills in MegaPack. A request that matches one returns its name in `own_skills`.
+# Skills in MegaPack's skills/ folder. A request that matches one returns its name in `own_skills`.
 OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
     'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
     'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
@@ -424,6 +424,16 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'frontend-design': 'frontend design|distinctive (?:ui|design)|aesthetic direction',
     'skill-catalog-build': 'build (?:the |my )?skill catalog|skill catalog build|index my skills',
     'skill-catalog-tune': 'tune (?:the |my )?skill catalog|skill catalog tune|skill suggest(?:ions)? tuning',
+    'git-workflow': 'git workflow|branching strateg(?:y|ies)|commit conventions?|merge vs rebase|tidy (?:up )?(?:my |the )?(?:local )?commits?|clean (?:up )?(?:the |our |my )?git history',
+    'brownfield-retrospective': 'brownfield|adopt(?:ing)? ecc mid-project|gap register|inherited codebase|retrospective on (?:an? )?existing',
+    'rules-distill': 'distill (?:the |these |our )?rules?|rules? distill|distill (?:principles|skills)|cross-cutting principles?|extract rules from skills?',
+    'opensource-pipeline': 'open source (?:this|my|the)|open-source pipeline|make (?:this|it) public|prepare (?:\w+ ){0,3}for (?:open source|public release)',
+    'project-guidelines-example': 'project guidelines (?:example|template)|project-specific skill template',
+    'platform-factory': 'platform factory|deterministic oci images?|oci image|microvm|sbom and provenance|pf cli',
+    'inventory-demand-planning': 'demand planning|safety stock|reorder points?|abc ?xyz|demand forecast(?:ing)?|inventory planning',
+    'production-scheduling': 'production scheduling|job sequencing|line balancing|changeover|bottleneck resolution|schedule (?:the |our )?production',
+    'project-flow-ops': 'project flow ops?|github and linear|backlog control|triage (?:the |my |our )?(?:github )?(?:issues|pull requests)',
+    'recursive-decision-ledger': 'recursive decision ledger|prime gauss|recursive prompting|decision ledger',
 }.items()}
 
 

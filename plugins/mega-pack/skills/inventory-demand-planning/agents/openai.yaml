@@ -1,0 +1,3 @@
+interface:
+  display_name: "Inventory Demand Planning"
+  short_description: "Demand forecasts, ABC/XYZ segments, safety stock and reorder points"

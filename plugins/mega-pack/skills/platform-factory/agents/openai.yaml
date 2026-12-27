@@ -1,0 +1,3 @@
+interface:
+  display_name: "Platform Factory"
+  short_description: "Build deterministic OCI images with SBOM and provenance evidence"

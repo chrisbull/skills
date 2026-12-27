@@ -1,0 +1,3 @@
+interface:
+  display_name: "Production Scheduling"
+  short_description: "Job sequencing, line balancing and changeover for batch manufacturing"

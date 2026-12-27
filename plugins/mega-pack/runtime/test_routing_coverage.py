@@ -50,6 +50,16 @@ OWN_CASES = [
     ('frontend-design', 'make a distinctive UI design'),
     ('skill-catalog-build', 'build the skill catalog'),
     ('skill-catalog-tune', 'tune the skill catalog'),
+    ('git-workflow', 'explain merge vs rebase for our feature branch'),
+    ('brownfield-retrospective', 'run a brownfield retrospective on this inherited codebase'),
+    ('rules-distill', 'distill rules from these skills into a rule file'),
+    ('opensource-pipeline', 'prepare this private project for open source'),
+    ('project-guidelines-example', 'show me the project guidelines example template'),
+    ('platform-factory', 'build a deterministic OCI image with SBOM evidence'),
+    ('inventory-demand-planning', 'set safety stock and reorder points for our stores'),
+    ('production-scheduling', 'improve job sequencing and line balancing for our plant'),
+    ('project-flow-ops', 'triage the GitHub issues and link them to Linear'),
+    ('recursive-decision-ledger', 'run recursive prompting with an append-only decision ledger'),
 ]
 
 

@@ -144,3 +144,30 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `collections/visual/page-source-render.md` | nicobailon/visual-explainer@916b212 (MIT) | plugins/visual-explainer/SKILL.md, plugins/visual-explainer/references/kit.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/visual/review.md` | nicobailon/visual-explainer@916b212 (MIT) | plugins/visual-explainer/commands/diff-review.md, plugins/visual-explainer/commands/fact-check.md, plugins/visual-explainer/commands/plan-review.md | Yes: condensed and rewritten into MegaPack sections |
 | `collections/visual/state-machines.md` | nicobailon/visual-explainer@916b212 (MIT) | plugins/visual-explainer/commands/state-machine.md, plugins/visual-explainer/references/machines.md | Yes: condensed and rewritten into MegaPack sections |
+
+## Added in 0.17.0: Everything Claude Code (ECC) skills
+
+`project-guidelines-example` is taken from `2f0a40a`, the commit before ECC moved it into `docs/` (`0f4f95b3`). Later ECC versions keep only translations of it.
+
+| Repository | Commit | Licence |
+| --- | --- | --- |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | `2f0a40a` | [MIT](licenses/ECC-MIT.txt) |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | `a1e84ca` | [MIT](licenses/ECC-MIT.txt) |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | `c05b2d6` | [MIT](licenses/ECC-MIT.txt) |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | `d97367c` | [MIT](licenses/ECC-MIT.txt) |
+| [affaan-m/ECC](https://github.com/affaan-m/ECC) | `e53dd0e` | [MIT](licenses/ECC-MIT.txt) |
+
+| File | From | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/git-workflow/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/git-workflow/SKILL.md | No |
+| `skills/brownfield-retrospective/SKILL.md` | affaan-m/ECC@e53dd0e | skills/brownfield-retrospective/SKILL.md | No |
+| `skills/rules-distill/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/rules-distill/SKILL.md | No |
+| `skills/rules-distill/scripts/scan-rules.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-rules.sh | No |
+| `skills/rules-distill/scripts/scan-skills.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-skills.sh | No |
+| `skills/opensource-pipeline/SKILL.md` | affaan-m/ECC@a1e84ca | skills/opensource-pipeline/SKILL.md | No |
+| `skills/project-guidelines-example/SKILL.md` | affaan-m/ECC@2f0a40a | skills/project-guidelines-example/SKILL.md | No |
+| `skills/platform-factory/SKILL.md` | affaan-m/ECC@d97367c | skills/platform-factory/SKILL.md | No |
+| `skills/inventory-demand-planning/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/inventory-demand-planning/SKILL.md | No |
+| `skills/production-scheduling/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/production-scheduling/SKILL.md | No |
+| `skills/project-flow-ops/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/project-flow-ops/SKILL.md | No |
+| `skills/recursive-decision-ledger/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/recursive-decision-ledger/SKILL.md | No |

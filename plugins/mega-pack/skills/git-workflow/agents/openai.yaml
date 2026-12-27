@@ -1,0 +1,3 @@
+interface:
+  display_name: "Git Workflow"
+  short_description: "Branching, commit conventions, merge vs rebase and clean history"
