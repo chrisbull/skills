@@ -3,9 +3,13 @@
 
 ## Worked prompt examples
 
-Finished prompt that passes `100x prompt check`. Copy its shape, not its words: every line changes something the builder does.
+Two finished prompts that pass `100x prompt check`, and a test keeps them passing. Copy their shape, not their words: every line changes something the builder does.
+
+Stage 0 brief structure, as both show it: a one-line brief; a goal that states an observable definition of the product, checked by hand; rules that each name their limit, the condition that makes the rule fail or get cut; asks as a checklist of deliverables, each marked `Proof` when it verifies behavior, with a planted-case test and a limit test; test material that names its real input, used read-only; and a must-not-break line that names the invariant and the check that guards it.
 
 Before building, the builder reads the repeat corrections in `~/.100x/profile.md` (placeholders get rejected, and the art and testing rules come from it), the named look in `references/looks.md` in the skill (palette and type used as written), and earlier idle prototypes from `100x registry list --all` (their Judge focus lines, never their code). Where the brief leaves an input out, the Assumptions section names the guess and why, so the owner can correct it.
+
+### A game from one line
 
 ```markdown
 #### lighthouse
@@ -76,3 +80,15 @@ The lamp lights, the beam sweeps across the water, and a small ship turns toward
 - Does anything move that does not need to, or any sound start without a tap?
 - Does it work with a thumb on the smallest phone, with nothing clipped?
 ```
+
+### A tool that runs on real files
+
+The second example is a command-line tool, `dead-exports`, that finds dead exports in a TypeScript repo. Its full prompt is in "Dead-exports example: the rules it shows", and it is kept whole there. What it shows:
+
+- **The word "dead".** No import, re-export or dynamic import anywhere in the repo reaches the export. An export only a test imports is not dead, and neither is one a barrel file re-exports and something imports. The tool reports and deletes nothing.
+- **Rules with limits.** Silence over noise: report only what is certain, and list the rest under "maybe" with the reason. A wrong "dead" costs more than a missed one, so the limit is a count: when "maybe" is longer than "dead", the tool is not working. Resolve imports the way the repo's own `tsconfig.json` does, so the compiler answers, not a regex.
+- **Asks as proofs.** A planted case: three unused exports added to a copy of a real repo, all found and nothing else. A control: a small repo where every export is used through aliases, barrel files and one test, printing nothing and exiting 0. A real-input proof: the first 20 findings in each of three repos are opened and marked right or wrong, then 10 of them go to a second model to mark blind. Pass: at most 2 wrong of 60, and the two markings agree on at least 9 of the 10. A `--json` output is a stretch ask.
+- **Test material.** Real repos are read only. Copy each one to a temp folder before planting anything, keep raw findings out of shipped files, and call the repos A, B and C in anything that ships.
+- **Do not.** Delete or rewrite a reported file, run the audited repo's own scripts, count an export as used because its name appears in a comment or a string, or ship a test that reads the owner's repos.
+- **Must not break.** Never call a used export dead. The planted case and the control are the check.
+- **Prompt check.** Both examples pass `100x prompt check`, and a test keeps them passing.
