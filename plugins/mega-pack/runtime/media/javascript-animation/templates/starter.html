@@ -3,10 +3,11 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Untitled animation</title>
 <style>
   html,body{margin:0;background:#1b1917;display:grid;place-items:center;height:100vh}
-  canvas{width:min(100vw,100vh);height:auto;max-height:100vh}
+  canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 </style>
 </head>
 <body>
@@ -19,14 +20,14 @@
 const W = 1920, H = 1080, FPS = 30, DUR = 6, FRAMES = FPS * DUR;
 const cv = document.getElementById('c');
 cv.width = W; cv.height = H;
-let ctx = cv.getContext('2d');
+// Keep repeated frame readbacks on one raster path rather than switching partway through export.
+let ctx = cv.getContext('2d', {willReadFrequently:true});
 
 // LOOK: every value here is a choice for THIS piece, not a default to keep. Decide each one from the
-// subject and the audience (references/techniques.md); don't carry choices over from
-// a previous piece. The palette below is deliberately grey: it is not a palette, only names to replace.
-// Choose real colours for this piece (3-5, one lead) and rename them.
-const PAPER = '#f2f2f2', INK = '#1a1a1a', RED = '#8c8c8c', BLUE = '#5c5c5c',
-      YELLOW = '#b8b8b8', SHADOW = 'rgba(0,0,0,0.16)';
+// subject and the audience (craft:javascript-animation-techniques). Replace this
+// small printing-ink palette and the registration-block study for your own subject.
+const PAPER = '#f6efdb', INK = '#1e343b', RED = '#a23c27', BLUE = '#23595e',
+      YELLOW = '#f4b447', SHADOW = 'rgba(0,0,0,0.16)';
 const LOOK = {
   ground: 'flat',      // background: 'flat' (clean colour) | 'grain' (colour + fine noise) | 'paper' (grain, fibres, vignette)
   wobble: 0,           // edge wobble: 0 = steady lines; a hand-drawn film sets 1 = pen, 2+ = loose sketch
@@ -239,7 +240,7 @@ function placeFree(w, h, candidates) {           // first candidate box [x, y] t
 // ---------- paper ----------
 const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
 (() => {
-  const p = paper.getContext('2d'), r = rng(7);
+  const p = paper.getContext('2d', {willReadFrequently:true}), r = rng(7);
   p.fillStyle = PAPER; p.fillRect(0, 0, W, H);
   if (LOOK.ground === 'flat') return;
   for (let i = 0; i < 90000; i++) { p.fillStyle = r() < .5 ? 'rgba(90,70,50,0.05)' : 'rgba(255,255,255,0.08)';
@@ -255,10 +256,107 @@ const paper = document.createElement('canvas'); paper.width = W; paper.height = 
 // offscreen layer for filtered (blurred / desaturated) drawing
 const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
 function drawLayer(fn, filter, clip) {
-  const main = ctx, l = layer.getContext('2d');
+  const main = ctx, l = layer.getContext('2d', {willReadFrequently:true});
   l.clearRect(0, 0, W, H); ctx = l; fn(); ctx = main;
   ctx.save(); if (clip) { ctx.beginPath(); ctx.rect(...clip); ctx.clip(); }
   ctx.filter = filter || 'none'; ctx.drawImage(layer, 0, 0); ctx.restore();
+}
+
+// Optional print tools. Points are local to the current camera; no persistent simulation state.
+function inMask(points, paint) {
+  if (points.length < 3) throw Error('A mask needs three or more points.');
+  const [x,y,right,bottom] = bbox(points);
+  ctx.save();
+  try {
+    tracePath(points, true); ctx.clip();
+    paint(x, y, right-x, bottom-y);
+  } finally { ctx.restore(); }
+}
+
+// One plate per ink. Punch tiny holes in the local impression rather than erasing earlier plates.
+function printPlate(points, color, {seed=0, shift=3}={}) {
+  const random = rng(seed);
+  ctx.save();
+  try {
+    ctx.translate(shift*(2*random()-1), shift*(2*random()-1));
+    inMask(points, (x,y,w,h) => {
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = color;
+      ctx.beginPath(); ctx.rect(x,y,w,h);
+      for (let i = 0; i < Math.min(30000,w*h/48); i++) {
+        ctx.rect(x+w*random(), y+h*random(), .3+random(), .6+random());
+      }
+      ctx.fill('evenodd');
+    });
+  } finally { ctx.restore(); }
+}
+
+function brushFill(points, hex, {width=18, angle=.3, seed=12}={}) {
+  if (!(Number.isFinite(width) && width >= 1) || !/^#[0-9a-f]{6}$/i.test(hex)) throw Error('Use #rrggbb and a brush at least one pixel wide.');
+  const random = rng(seed);
+  inMask(points, (x,y,w,h) => {
+    const reach = Math.hypot(w,h)/2 + width;
+    ctx.translate(x+w/2, y+h/2); ctx.rotate(angle);
+    ctx.lineCap = 'round'; ctx.globalAlpha *= .82;
+    for (let row = -reach; row < reach; row += width*.68) {
+      ctx.lineWidth = width*(.9+.2*random()); ctx.strokeStyle = tint(hex,.9+.2*random());
+      ctx.beginPath(); ctx.moveTo(-reach,row);
+      ctx.quadraticCurveTo(0,row+width*(random()-.5),reach,row); ctx.stroke();
+    }
+  });
+}
+
+// Join two rails of one spiral into a single ribbon; dark regions gain width, never an extra pass.
+function engrave(cx, cy, radius, brightness, {turns=24, color=INK}={}) {
+  if (!Number.isInteger(turns) || turns < 1 || turns > 300 || !Number.isFinite(radius) || radius <= 0) throw Error('Invalid engraving scale.');
+  const pitch = radius / turns, outside = [], inside = [];
+  for (let i=0; i<=turns*96; i++) {
+    const angle = i*Math.PI/48, dx = Math.cos(angle), dy = Math.sin(angle), r = i*pitch/96;
+    const light = clamp(brightness(cx+r*dx, cy+r*dy));
+    const half = pitch*(.04 + .43*(1-light));
+    outside.push([cx+(r+half)*dx, cy+(r+half)*dy]);
+    inside.push([cx+Math.max(0,r-half)*dx, cy+Math.max(0,r-half)*dy]);
+  }
+  ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+  for (const point of outside.concat(inside.reverse())) ctx.lineTo(...point);
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+
+function typeMask(points, phrase, {size=18, drift=0, color=INK}={}) {
+  if (!(size >= 1 && Number.isFinite(size)) || !phrase.trim()) throw Error('Empty text or invalid size.');
+  inMask(points, (x,y,w,h) => {
+    ctx.font = `bold ${size}px sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = color;
+    const step = ctx.measureText(phrase).width+size*.5;
+    for (let row=0; row*size*1.15 < h; row++) {
+      const offset = ((row%2 ? step/2-drift : drift)%step+step)%step;
+      for (let u = offset-step; u < w; u += step) ctx.fillText(phrase,x+u,y+row*size*1.15);
+    }
+  });
+}
+
+// Keep grapheme clusters intact. Stop before the first glyph that cannot fit.
+function typeRoute(points, text, {size=18, offset=0, color=INK}={}) {
+  const clusters = new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(text);
+  ctx.save(); ctx.font = `bold ${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+  let pen = offset, printed = 0;
+  const spans = [];
+  let total = 0;
+  for (let i=1; i<points.length; i++) {
+    const [x,y] = points[i-1], dx = points[i][0]-x, dy = points[i][1]-y, length = Math.hypot(dx,dy);
+    if (!length) continue;
+    spans.push({x,y,angle:Math.atan2(dy,dx),start:total,end:total+length}); total += length;
+  }
+  let i = 0;
+  for (const {segment} of clusters) {
+    const advance = ctx.measureText(segment).width, middle = pen + advance/2;
+    if (pen+advance > total || !spans.length) break;
+    if (pen >= 0) {
+      while (i+1 < spans.length && middle >= spans[i].end) i++;
+      const s = spans[i]; ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.angle);
+      ctx.fillText(segment,middle-s.start,0); ctx.restore(); printed++;
+    }
+    pen += advance;
+  }
+  ctx.restore(); return printed;
 }
 
 // ---------- storyboard: the single source of truth ----------
@@ -266,18 +364,18 @@ function drawLayer(fn, filter, clip) {
 const BPM = 120, BEAT = 60 / BPM, b = n => n * BEAT;            // b(8) = the 8th beat, in seconds
 const SECTIONS = []; // [startBar, endBar, layerNames] for this project's own sound
 const SHOTS = [                                                  // one world, many cameras; every cut on a beat
-  { from: 0, to: b(8), cam: t => ({ cx: 0, cy: -120, k: 1 + .06 * prog(t, 0, b(8)) }) },          // wide, slow push
-  { from: b(8), to: DUR, cam: t => ({ cx: 0, cy: -60, k: 2.4 }) },                                 // close-up
+  { from: 0, to: b(8), cam: t => ({ cx: 0, cy: -120, k: 2.4 + .4 * prog(t, 0, b(8)) }) },         // wide, slow push
+  { from: b(8), to: DUR, cam: t => ({ cx: 0, cy: -60, k: 6.5 }) },                                 // close-up
 ];
-const BOX = { x: -40, drop: b(4), bounce: b(9) };                 // blocking: where the actor is, and when
-const EVENTS = [[b(4) + .3, 'thud'], [b(9), 'boing'], [b(10), 'ding']];   // [seconds, sfx]: one sound per visible action
+const BOX = { x: -40, drop: b(2), bounce: b(9) };                 // blocking: where the actor is, and when
+const EVENTS = [[b(4.5), 'land'], [b(9), 'jump'], [b(10), 'caption']]; // [seconds, action]
 
 // ---------- the world, drawn in world coordinates ----------
 function world(t) {
   ctx.fillStyle = '#d9d2c3'; ctx.fillRect(-2000, 0, 4000, 2000);                                   // floor
-  guide(boxR(BOX.x, -80, 80, 80), BOX.drop - .4, t);                                                // where it will land
-  const land = back(prog(t, BOX.drop, BOX.drop + .3)), hop = t > BOX.bounce ? Math.sin(prog(t, BOX.bounce, BOX.bounce + .5) * Math.PI) * 40 : 0;
-  if (t > BOX.drop) { const y = lerp(-900, -80, land) - hop; flatMass(box(BOX.x, y, 80, 80), RED); claim('box', 'keep', BOX.x, y, 80, 80); }
+  guide(boxR(BOX.x, -80, 80, 80), EVENTS[0][0] - .4, t);                                           // where it will land
+  const land = ease(prog(t, BOX.drop, EVENTS[0][0])), hop = t > BOX.bounce ? Math.sin(prog(t, BOX.bounce, BOX.bounce + .5) * Math.PI) * 40 : 0;
+  if (t > BOX.drop) { const y = lerp(-410, -80, land) - hop; flatMass(box(BOX.x, y, 80, 80), RED); claim('box', 'keep', BOX.x, y, 80, 80); }
 }
 const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const boxR = (x, y, w, h) => resample(box(x, y, w, h), 10, true);
@@ -289,14 +387,21 @@ function draw(frame) {
   ctx.drawImage(paper, 0, 0);
   const shot = SHOTS.find(s => t >= s.from && t < s.to) || SHOTS[SHOTS.length - 1];
   withCamera(shot.cam(t), () => world(t));
-  if (t > b(10)) { const w = 360, h = 64, [x, y] = placeFree(w, h, [[W / 2 - w / 2, 160], [W / 2 - w / 2, 820]]);   // text steps aside from claimed things
-    label('landed.', x + 20, y + h / 2, { size: 44, p: prog(t, b(10), b(10) + .6) }); claim('caption', 'text', x, y, w, h); }
+  const captionAt = EVENTS[2][0];
+  if (t >= captionAt) {
+    const w = 540, h = 180, [x, y] = placeFree(w, h, [[(W-w)/2, 105], [(W-w)/2, 830]]);
+    label('landed.', x+w/2, y+h/2, {align:'center', size:114, p:prog(t,captionAt,captionAt+.5)});
+    claim('caption', 'text', x, y, w, h);
+  }
   window.LAYOUT = LAYOUT;
 }
 window.draw = draw; window.FRAMES = FRAMES; window.FPS = FPS;
-window.CUES = SHOTS.slice(1).map(s => s.from);                     // cuts, read by render.mjs -> soundtrack and sync-check
-// Optional soundtrack: paste runtime/media/soundtrack/templates/groove.js here only if requested, then:
-// window.SCORE = ac => buildGroove(ac, { dur: DUR, bpm: BPM, sections: SECTIONS, events: EVENTS });
+function cueTimes(events = []) {
+  const times = [...SHOTS.slice(1).map(shot => shot.from), ...events.map(([time]) => time)];
+  return [...new Set(times)].sort((a,b) => a-b);
+}
+window.CUES = cueTimes(); // Silent demo: cuts only. For action sync use cueTimes(EVENTS).
+// Leave SCORE undefined for silent picture or a separate authorized audio mix.
 
 // live preview when opened directly in a browser (render.mjs loads the page with ?render)
 if (!new URLSearchParams(location.search).has('render')) {
@@ -304,7 +409,7 @@ if (!new URLSearchParams(location.search).has('render')) {
   const loop = () => { draw(Math.floor((performance.now() - start) / 1000 * FPS) % FRAMES); requestAnimationFrame(loop); };
   loop();
   // browsers only allow sound after a user gesture: click restarts from 0 with the score playing
-  addEventListener('click', () => { if (!window.SCORE) return; const ac = new AudioContext(); window.SCORE(ac); start = performance.now() + 50; }, { once: true });
+  addEventListener('click', () => { if (!window.SCORE) return; const ac = new AudioContext(); window.SCORE(ac); start = performance.now(); }, { once: true });
 }
 </script>
 </body>
