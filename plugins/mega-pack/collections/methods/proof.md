@@ -21,12 +21,15 @@ Before marking work complete, committing, requesting integration or passing a re
 
 | Claim | Evidence required | Insufficient shortcut |
 |---|---|---|
-| Regression fixed | Same input exposed the old defect and now passes at the right boundary | A new test that never failed |
+| Regression fixed | Red-green: the same input fails on the old code and passes with the fix, at the right boundary | A new test that never failed |
 | Suite clean | Intended targets selected, run finished, exit status, pass/fail/skip counts and unexpected diagnostics checked | Green filtered run, empty selection, or success of a log filter |
+| Linter clean | Linter output with 0 errors | Partial check, extrapolation |
 | Build usable | Required target built at current revision and expected artifact inspected or exercised | Type check, lint or previous build |
 | User outcome works | Each criterion mapped to an observed result, including required failure or recovery paths and UI checks | A screenshot of the initial state |
 | Integrated or delivered | Verified actual destination revision or receipt and required checks there | A worker report, local commit or accepted request |
 
-Re-run the relevant full commands on the current snapshot after the last material edit or merge. Confirm working root, version, environment, configuration and inputs. Read the producer's exit code and complete result, not just the last log line. Investigate retries, skipped cases, unexpected warnings, truncation and missing dependencies. If output is incomplete, get the actual summary and failures before using it. Distinguish pre-existing failures from new ones without calling either green. Inspect delegated changes and verify independently at integration.
+Re-run the relevant full commands on the current snapshot after the last material edit or merge. Confirm working root, version, environment, configuration and inputs. Read the producer's exit code and complete result, not just the last log line. Investigate retries, skipped cases, unexpected warnings, truncation and missing dependencies. If output is incomplete, get the actual summary and failures before using it. Distinguish pre-existing failures from new ones without calling either green. Inspect delegated changes in the VCS diff, not the report, and verify independently at integration.
+
+**Red flags, stop and verify:** hedges such as "should", "probably" or "seems to"; satisfaction before evidence ("Great!", "Done!"); relying on partial verification; thinking "just this once"; feeling tired. Reject "should work now", "I'm confident" and "partial check is enough": confidence and exhaustion are not evidence.
 
 **Handoff:** `Claim | revision plus local edits | command or observation | expected vs actual including counts and status | scope not covered | next action`. Example: “Lint passed. The regression filter matched nothing; fix unverified. List the collected cases, rerun the intended one and wait for the build.” Never upgrade a pending, stale, blocked or indirect signal to success.

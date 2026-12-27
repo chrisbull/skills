@@ -88,7 +88,7 @@
     "file": "proof.md",
     "heading": "Verify the exact claim on the current result",
     "retain": false,
-    "reason": "Claim-specific evidence checks reject stale runs, empty filters, partial results and unverified worker reports."
+    "reason": "Unverified, text new. Claim-specific evidence checks reject stale runs, empty filters, partial results and unverified worker reports."
   },
   "writing-plans": {
     "domain": "build",

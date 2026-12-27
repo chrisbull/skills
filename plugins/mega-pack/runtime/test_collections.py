@@ -19,7 +19,8 @@ UNTRIED = 'addyosmani'
 # After a rerun, remove the section here and its mark in the map.
 UNVERIFIED = {'brainstorming', 'diagnosing-superpowers', 'executing-plans', 'subagent-driven-development',
               'systematic-debugging', 'writing-plans', 'writing-skills', 'finishing-a-development-branch',
-              'test-driven-development', 'using-git-worktrees', 'using-superpowers', 'requesting-code-review'}
+              'test-driven-development', 'using-git-worktrees', 'using-superpowers', 'requesting-code-review',
+              'verification-before-completion'}
 
 
 class Release(unittest.TestCase):
