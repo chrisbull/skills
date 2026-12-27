@@ -9,9 +9,9 @@
   "after-effects": {
     "domain": "media",
     "file": "after-effects.md",
-    "heading": "Export an After Effects piece with the right codec and alpha",
+    "heading": "Work in After Effects: rig, export, speed up and organize",
     "retain": false,
-    "reason": "Keeps the export matrix, alpha and Lottie steps; its performance, project and rigging content sit in the three sections keyed after-effects-performance, after-effects-project and after-effects-rigging."
+    "reason": "Condensed the after-effects skill: a routing table, expressions and rigging, export engines and alpha codecs, performance triage and project hygiene, with ExtendScript automation."
   },
   "after-effects-rigging": {
     "domain": "media",

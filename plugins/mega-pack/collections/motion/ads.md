@@ -90,22 +90,41 @@ Use this for a customer review turned into a 6–12 second vertical or feed clip
 
 The viewer reads the quote, believes it, sees the score, then learns who said it. Reveal in that same order.
 
+**Set the typography.** Use curly (smart) quotes, and hang the opening quote mark outside the text column so the words align. Split the quote at clause boundaries, not mid-phrase. Avoid an orphan, a single word alone on the last line, by balancing the wrap (`text-wrap: balance`) or joining the last two words with a non-breaking space.
+
 **Reveal lines consistently.** Split the quote into lines or clauses and give each the same easing and the same rise (about 14 px). Use a spring with no overshoot (high damping). Start the first line about 8 frames in and stagger by about 6 frames. Consistent speed reads as confidence; varied speed reads as effect.
 
 **Emphasise at most one span.** Pick the single phrase that carries the testimonial ("saved us 10 hours a week"). Let it arrive after its line has settled, using a highlight sweep, a weight shift or a colour pop. Two highlights cancel out as no highlight.
 
-**Star rating shows the real score.** Render the full row of stars twice: a faint track, then a filled layer clipped to `rating ÷ max` of the width. This handles 4.5 as cleanly as 5.0 without a half-star sprite. Fill left to right after the quote has been read. Never animate the stars before the words, because the score must feel earned. Always set an accessible label carrying the real value, for example "4.5 out of 5 stars".
+**Show the real score.** Render the row of stars twice: a faint track, then a filled layer clipped to `rating ÷ max` of the width. This handles 4.5 as cleanly as 5.0 without a half-star sprite.
+
+```css
+.stars { position: relative; display: inline-block; white-space: nowrap; }
+.stars .track { color: #d9d9d9; }
+.stars .fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; width: calc(var(--rating) / 5 * 100%); color: #f5b301; }
+```
+
+Fill left to right after the quote has been read. Never animate the stars before the words, because the score must feel earned. Give the row an accessible label carrying the real value, for example `role="img" aria-label="4.5 out of 5 stars"`.
 
 **The author block signs off last.** Name is the loudest line; role and company are secondary. Use a real avatar or none at all: a generic placeholder face destroys trust. Once the block arrives, let it stop moving, because stillness is what makes attribution read as fact.
 
-**Batch the reviews.** Make every field a prop (quote, emphasis phrase, rating, name, role, company, avatar). Keep colours, fonts, quote mark and layout in one theme object. Render one video per review from the folder, so 50 testimonials stay brand-locked and only the words and score change.
+**Define the review as data.** Define a schema for one review (quote, emphasis phrase, rating from 0 to 5, name, role, company, avatar). Parse each CSV or JSON row into it, and reject any row that fails, so no card ships with a missing name or a score outside the range. Keep colours, fonts, the quote mark and layout in one theme object.
+
+**Build it as a Remotion composition.** Register the card as a `<Composition>` with a zod `schema` and `defaultProps`, drive every reveal from `useCurrentFrame()`, and use no timers, `Date.now()` or `Math.random()`. For a 9:16 card, lay out the timing map with the quote in the centre band and the author block in the bottom third, above the platform UI. The dependency-free HTML/CSS variant uses the same reveal order with CSS animation delays.
+
+**Batch the reviews.** Render one video per review from the folder, naming each file by its ID, so 50 testimonials stay brand-locked and only the words and score change. Then render one review as a still in 9:16, 1:1 and 16:9 before the batch, because an overflowing quote repeats across every review.
 
 **Verify**
 
-1. Render stills with a real review's props, not the defaults, across the reveal order: quote (about frame 30), stars (about frame 48, filled to the real score such as 4.5) and author (about frame 215, signed off and still).
+1. Read the frame count with `npx remotion compositions`. Render stills with a real review's props, not the defaults, across the reveal order: quote (about frame 30), stars (about frame 48, filled to the real score such as 4.5) and author (about frame 215, signed off and still).
+
+```bash
+npx remotion still Testimonial out/f-quote.png --frame=30 --props=review.json
+npx remotion still Testimonial out/f-author.png --frame=215 --props=review.json
+```
+
 2. Check fidelity: the quote is verbatim with exactly one emphasised span; the star fill matches the rating; name, role and company are exact.
 3. Check artifacts: text overflow, orphan words on the last line, off-canvas elements, the author block inside the 9:16 bottom third, a missing font, or a broken avatar.
-4. Render one review in 9:16, 1:1 and 16:9 as stills before batching the list, because an overflowing quote repeats across every review.
-5. Batch-render the list, check that the MP4s play, and confirm the `aria-label` carries the real rating.
+4. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Render each review with `npx remotion render Testimonial out/<id>.mp4 --props=<id>.json`. Check that the MP4s play, and that the `aria-label` carries the real rating. For a README demo, add `--codec=gif`.
 
-**Done means** the reveal runs in reading order with one consistent motion; the quote is verbatim with one emphasis; the stars fill to the real score after the quote; the author block signs off last and holds still; every animated value comes from the frame number; and every field is a prop, so one template renders every review.
+**Done means** the reveal runs in reading order with one consistent motion; the quote is verbatim with one emphasis and no orphan; the stars fill to the real score after the quote; the author block signs off last and holds still; every animated value comes from the frame number; every review parses to the schema; and every field is a prop, so one template renders every review.
