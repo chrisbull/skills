@@ -99,6 +99,8 @@ class Markup(HTMLParser):
                 self.errors.append('duplicate ID: ' + a['id'])
             self.ids.add(a['id'])
         item = {'tag': tag, 'attrs': a, 'parents': tuple(n['tag'] for n in self.stack), 'text': [], 'labels': set()}
+        if tag == 'a':
+            item['regions'] = tuple(id(n) for n in self.stack if n['tag'] in ('nav', 'footer'))
         if tag in ('img', 'use'):
             item['anchor'] = next((n for n in reversed(self.stack) if n['tag'] == 'a'), None)
         self.nodes.append(item)
@@ -209,8 +211,8 @@ def inspect(args):
             if target in (file, './' + file) and (ref in ids or (node['tag'] == 'img' and not fragment)):
                 yield node
 
-    def linked_in(anchor, region):
-        if not anchor or region not in anchor['parents']:
+    def usable_link(anchor):
+        if not anchor:
             return False
         href = anchor['attrs'].get('href', '').strip()
         if not href or re.search(r'[\x00-\x20\x7f\\]', href) or href.startswith('//'):
@@ -224,9 +226,13 @@ def inspect(args):
             return False
 
     if mode == 'brand-mark':
-        marks = list(instances('mark.svg'))
+        marked = set()
+        for mark in instances('mark.svg'):
+            if usable_link(mark['anchor']):
+                marked.update(mark['anchor']['regions'])
         for region in ('nav', 'footer'):
-            expect(any(linked_in(n['anchor'], region) for n in marks), 'missing linked mark in ' + region)
+            regions = list(html.find(region))
+            expect(regions and all(id(n) in marked for n in regions), 'missing linked mark in ' + region)
     if mode == 'mascot':
         expect(any(instances('poses.svg')), 'missing mascot instance: use a named poses.svg#pose-* reference')
     if mode == 'illustrate':

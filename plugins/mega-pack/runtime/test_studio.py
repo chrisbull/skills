@@ -139,6 +139,12 @@ class Studio(unittest.TestCase):
                 with self.subTest(region=region, attrs=attrs):
                     self.page(f'{head}<{other}>{home}</{other}><{region}><a {attrs}>{mark}</a></{region}>')
                     self.assertIn(region, self.run_tool('check', 'brand-mark', '.', ok=False))
+
+            with self.subTest(duplicate=region):
+                self.page(f'{head}<{other}>{home}</{other}><{region}>{home}</{region}><{region}>{mark}</{region}>')
+                self.assertIn(region, self.run_tool('check', 'brand-mark', '.', ok=False))
+        self.page(f'{head}<nav>{home}</nav><nav>{home}</nav><footer>{home}</footer>')
+        self.run_tool('check', 'brand-mark', '.')
         self.page(f'{head}<a href="/"><nav>{mark}</nav></a><footer>{home}</footer>')
         self.assertIn('nav', self.run_tool('check', 'brand-mark', '.', ok=False))
 
