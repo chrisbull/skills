@@ -24,11 +24,16 @@ Use hand-drawn inline SVG for any figure a tag cannot draw, with exact placement
 - **Charts.** `<ve-waffle>` for "N of 100", `<ve-bars>` for two to five values (with `hot` for the one that matters), `<ve-stack>` for a share of a whole. A trend is a sparkline: `viewBox="0 0 100 24"`, one polyline with `vector-effect: non-scaling-stroke`, and an `aria-label` holding the values. Axes use `.ve-axis`; their labels use `.ve-axis-t`.
 - **Other shapes.** A file map is a nested `<ul>` in mono, each path with a status chip and a count such as `+12 −3`. A timeline is a CSS grid with one rail and dated nodes; the newest gets the accent.
 - **Page structure.** Four or more sections get the kit's `ve-toc` navigation, with a section id for each.
-- **Mermaid and images.** Use Mermaid only when the user asks or supplies the source: put it in `<pre class="mermaid" aria-label="…">` inside a frame. Mermaid does not step, so draw a moving figure by hand. Use an image only for a hero or concept art, only when an image tool exists, never for data or structure. Put `<img src="hero.png" alt="…">` in the source. After each render, run a node command that replaces the `src` with a base64 data URI. Never write base64 by hand.
-- **Recipes.** Fetch an older recipe reference for mechanics only. Keep the skill's own look.
+### Mermaid, images and older recipes
+
+- **Mermaid.** Only when the user asks for it or supplies its source, on kit pages. Put the source where a drawing goes, in a frame: `<div class="frame"><pre class="mermaid" aria-label="what it shows">flowchart LR …</pre></div>`. The render draws it as plain SVG in the page's colors and fonts, with its own phone layout. No script, config or theme code. Use `<br/>` for a line break. Mermaid does not step or replay: draw a figure that should move by hand.
+- **Images.** Optional: a hero or concept art when `surf` or another image tool exists, never for data or structure. Put `<img src="hero.png" alt="…">` in the source. After each render, run a node command that rewrites the `src` as a base64 data URI. Never write base64 yourself.
+- **Older recipes.** Fetch only for mechanics, and keep this skill's look.
 
 ### Motion
 
+- **Choose the figure.** A stepper, a scene player, a replay, a live figure, or 3D, by figure kind. Never autoplay.
+- **Shared resource.** A dashed boundary (`.ve-bnd`) with its slots (`rect.ve-slot`, `.is-on` when filled) and its count.
 - **Rules.** Blocks rise in once. Dots move at the real rate. Steps reveal parts. A replay runs one event per step. No parallax, scroll-jacking or decorative loops. Animate only `transform`, `opacity` and `stroke-dashoffset`, in durations `fast` for hover, `med` for state and `slow` for steps. Shadows only on raised nodes and overlays. Under reduced motion, show the final state. Never autoplay.
 - **Flow dots.** Show direction and volume when traffic moves, with spawn intervals at the real split (intervals of 420 and 7000 show about a 94 to 6 split). Routes pass through node centres, and invisible routes carry the dots. Use one moving layer per page, drawn after the edges and before the nodes.
 - **Stepper.** Each step brings parts forward with a one-line caption. `data-s="N"` shows a part at step N; `data-s` can be a list, so a part appears at its first step and lights on each later listed step. `data-s="0"` draws a part from the start, so the whole machine is drawn at 0 and the run lights its path. A path draws in with `pathLength="1"`. Light a route by setting the step on every edge and running one token along the joined path. Edges that fired, and the node border, light on their step.
