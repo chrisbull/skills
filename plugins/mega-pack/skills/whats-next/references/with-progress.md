@@ -98,17 +98,7 @@ Ask the founder to confirm or correct. Apply any corrections they give. One roun
 
 Use `AskUserQuestion`. If they pick "Something else", ask them to type a name. Store as `project_name`.
 
-**Run the init script:**
-
-```bash
-npx tsx .claude/skills/whats-next/scripts/init-project.ts \
-  --name "<project_name>" \
-  --description "<seed_description>"
-```
-
-For `seed_description`, pass a one-paragraph summary of the founder's idea as reconstructed from the materials — their concept in plain language, not a citation like "see landing page."
-
-If the script fails, handle the error and inform the founder.
+Summarize the confirmed idea in one paragraph. For an authorized new workspace, follow `references/scaffold.md` with that seed and the agreed name. For a draft, return the proposed core fields, known competitors, interview evidence and a suggested next step in chat, then stop here. Do not access or create project files for the subsequent steps. Do not initialize an existing directory.
 
 **Write the confirmed `## Core` fields** into `startup/core.md`. Read the file first, then update only the `## Core` section — leave frontmatter and `## Seed Description` untouched.
 
@@ -143,7 +133,7 @@ Then ask (one question):
 
 > "Want me to run a search to fill these out and potentially find more competitors you might not know about yet?"
 
-- **If yes:** dispatch the `web-researcher` agent using the same approach as the competitors/discovery workflow. The agent is generic, so include the **Competitor output format** spec from `competitors/references/discovery.md` in the dispatch prompt (per-competitor fields + direct/indirect + maturity) — don't assume the agent supplies a competitor shape. Save research output to `startup/research/`. Save filled competitor files to `startup/competitors/`.
+- **If yes:** use available, authorized public sources to check each competitor. Record URL, date and evidence for the audience, offer and price. Distinguish unverified claims. If offline, keep only the supplied facts.
 - **If no:** leave the stubs for the founder to fill in later.
 
 ---
@@ -160,7 +150,7 @@ Ask the founder (one question, wait for response):
 
 > "Do you want to process transcripts or notes now, or add it as a next step in your plan?"
 
-- **Now:** hand off to the interviews skill. Read `.claude/skills/interviews/SKILL.md` and follow it.
+- **Now:** analyze approved notes locally. Record anonymized observations, contrary evidence and questions per hypothesis. With permission, save the analysis under `startup/interviews/`; leave transcripts untouched.
 - **Later:** note this — you'll include "Process existing interview transcripts" as a step in the plan.
 
 ---

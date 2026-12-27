@@ -1,9 +1,8 @@
 ---
 name: rules-distill
 description: "Scan skills to extract cross-cutting principles and distill them into rules — append, revise, or create new rule files. Use when the same principle keeps recurring across skills and belongs in a rule file instead."
-metadata:
-  origin: ECC
 ---
+<!-- Changed from affaan-m/ECC@c05b2d6 (MIT): standalone operation and metadata. -->
 
 # Rules Distill
 
@@ -14,7 +13,7 @@ Applies the "deterministic collection + LLM judgment" principle: scripts collect
 ## When to Use
 
 - Periodic rules maintenance (monthly or after installing new skills)
-- After a skill-stocktake reveals patterns that should be rules
+- After a skill inventory reveals patterns that should be rules
 - When rules feel incomplete relative to the skills being used
 
 ## How It Works
@@ -23,16 +22,18 @@ The rules distillation process follows three phases:
 
 ### Phase 1: Inventory (Deterministic Collection)
 
+Use the plugin root supplied by the host, or resolve the plugin folder from this skill’s location. If the root, Bash or `jq` is unavailable, stop and name the missing prerequisite. Do not fall back to a global copy of the scripts.
+
 #### 1a. Collect skill inventory
 
 ```bash
-bash ~/.claude/skills/rules-distill/scripts/scan-skills.sh
+bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-skills.sh"
 ```
 
 #### 1b. Collect rules index
 
 ```bash
-bash ~/.claude/skills/rules-distill/scripts/scan-rules.sh
+bash "${CLAUDE_PLUGIN_ROOT}/skills/rules-distill/scripts/scan-rules.sh"
 ```
 
 #### 1c. Present to user
@@ -52,7 +53,7 @@ Extraction and matching are unified in a single pass. Rules files are small enou
 
 #### Batching
 
-Group skills into **thematic clusters** based on their descriptions. Analyze each cluster in a subagent with the full rules text.
+Group skills into **thematic clusters** based on their descriptions. Analyze each cluster against the full rules text, inline or through an authorized subagent.
 
 #### Cross-batch Merge
 
@@ -174,7 +175,7 @@ User responds with numbers to:
 
 #### Save Results
 
-Store results in the skill directory (`results.json`):
+Return the result in the response by default. Only when the user requests a file, use an approved project report path such as `docs/rules/results.json`, never the installed plugin folder. Inspect the destination first. Example format:
 
 - **Timestamp format**: `date -u +%Y-%m-%dT%H:%M:%SZ` (UTC, second precision)
 - **Candidate ID format**: kebab-case derived from the principle (e.g., `llm-output-trust-boundary`)
@@ -208,7 +209,7 @@ Store results in the skill directory (`results.json`):
 ### End-to-end run
 
 ```
-$ /rules-distill
+$ /mega-pack:rules-distill
 
 Rules Distillation — Phase 1: Inventory
 ────────────────────────────────────────
@@ -254,7 +255,7 @@ Approve, modify, or skip each candidate by number:
 ✗ Skipped: Iteration Bounds
 ✗ Skipped: Boundary Type Conversion
 
-Results saved to results.json
+Results ready for review
 ```
 
 ## Design Principles

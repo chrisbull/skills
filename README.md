@@ -18,31 +18,14 @@ No framework owns your process. Every skill is one folder you can read in a few 
 
 ## Install in 30 seconds
 
-Pick one route per agent. Installing two routes gives you every skill twice: on Claude Code, use the [MegaPack](./plugins/mega-pack/README.md) plugin or its Skillshare links, not both.
-
-<details open>
-<summary><strong>Claude Code</strong></summary>
+Install [MegaPack](./plugins/mega-pack/README.md) through Claude Code.
 
 ```text
 /plugin marketplace add chrisbull/skills
 /plugin install mega-pack@chrisbull
 ```
 
-The plugin keeps itself up to date. Skills show up namespaced, like `/mega-pack:crawl4ai-setup`.
-
-</details>
-
-<details>
-<summary><strong>skillshare</strong> (one source, every agent, every machine)</summary>
-
-```bash
-skillshare install chrisbull/skills --track --name chrisbull -g
-skillshare sync
-```
-
-Pull new commits later with `skillshare update _chrisbull`.
-
-</details>
+Update with `claude plugin update mega-pack@chrisbull`, then restart Claude Code. Skills are namespaced, for example `/mega-pack:crawl4ai-setup`. Do not link this repository into Skillshare.
 
 ## Why these exist
 
@@ -97,13 +80,13 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[MegaPack](./plugins/mega-pack/README.md) is the primary set of domain guides. Get it through Skillshare, or in Claude Code as its own `mega-pack` plugin, which adds commands, agents, a skill catalog with a prompt hook, opt-in session hints and opt-in guards. It also holds my own ten skills, including the two skill-catalog skills; skill-suggest and the session hints used to be separate plugins. The [MegaPack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
+[MegaPack](./plugins/mega-pack/README.md) is the primary set of domain guides. The Claude Code plugin includes commands, agents, the catalog, its suggestion hook, optional session hints and an MCP server. The [MegaPack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
 
 ### Plugins
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 2 commands, 3 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins, a skill-suggest prompt hook that is on by default, 2 session hints that are off by default, and 10 skills of my own. ECC was removed in 0.14.0, and matching behaviour of the ported parts is not yet proven in a live session.
+- **[mega-pack](./plugins/mega-pack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 
 ## Contributing
