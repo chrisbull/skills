@@ -121,7 +121,7 @@
   "references.machines.md": {
     "domain": "design",
     "file": "state-machines.md",
-    "heading": "Walk a state machine read from the code",
+    "heading": "Machine source, render and errors",
     "retain": false,
     "reason": "Model format, hand-model steps, render marks, errors and judgement rules for state machines read from code."
   },

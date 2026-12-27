@@ -14,6 +14,8 @@ Draw a state machine that lives in the user's code (a reducer, an XState config 
 5. **Prove.** Prove each broken rule by replaying its path against the real code. The last replay caption lists the events. Write each replay as a one-line script or a test file, and run it. The replay shows the rule that breaks soonest. To replay another rule's path, render with a single rule. A path that does not reproduce is a bug in the model: fix the model, never the rule.
 6. **Hand off.** One line per broken rule: the rule, the path, the test. Then list the dead ends, the unfired events and the omissions: timers, retries, a second user, the network.
 
+## Machine source, render and errors
+
 **Source format**
 
 - Place the states as `<ve-node>` children of a `<ve-flow>`, plus a `<script type="text/plain" model>` child. The render writes the arrows and steps from the walk, so a flow with a model has no `<ve-edge>`.
