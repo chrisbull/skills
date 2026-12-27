@@ -6,27 +6,40 @@ Choose a recipe to integrate with the canvas setup or an existing Three.js scene
 
 ## Canvas boilerplate
 
+Choose **one** pair of update/render functions from below and wire it to `start` after initialization. This canvas uses backing-store pixels throughout; convert pointer coordinates accordingly. The still-frame replay method in `webmotion:particle-system` is a separate path, not another live driver.
+
 ```js
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 let W, H, DPR = Math.min(devicePixelRatio, 2);
 function resize() {
-  W = canvas.width = innerWidth * DPR;
-  H = canvas.height = innerHeight * DPR;
+  DPR = Math.min(devicePixelRatio, 2);
+  W = canvas.width = Math.round(innerWidth * DPR);
+  H = canvas.height = Math.round(innerHeight * DPR);
   canvas.style.width = innerWidth + 'px';
   canvas.style.height = innerHeight + 'px';
 }
 resize(); addEventListener('resize', resize);
 
-let last = performance.now();
-function loop(now) {
-  const dt = Math.min((now - last) / 1000, 1 / 30);  // clamp dt
-  last = now;
-  update(dt); render();
-  requestAnimationFrame(loop);
+function start(update, render, trails = false) {
+  let previous, id, elapsed = 0;
+  function frame(now) {
+    const dt = previous === undefined ? 0 : Math.min(.05, (now-previous)/1000);
+    previous = now;
+    elapsed += dt;
+    update(dt, elapsed);
+    if (!trails) ctx.clearRect(0, 0, W, H);
+    render();
+    id = requestAnimationFrame(frame);
+  }
+  id = requestAnimationFrame(frame);
+  return () => { cancelAnimationFrame(id); removeEventListener('resize', resize); };
 }
-requestAnimationFrame(loop);
+// After the chosen setup: const stop = start(updateSnow, renderSnow);
+// Or use start(updateFlow, renderFlow, true) to preserve trails.
 ```
+
+Call `stop()` when leaving, remove any additional event handlers, and don't start the live driver for a reduced-motion still. When resizing across displays rescale particle state or respawn with the new dimensions; rebuild cached DPR-dependent values.
 
 ## Confetti burst
 
@@ -53,7 +66,8 @@ function updateConfetti(dt) {
   const G = 900 * DPR;
   for (const p of confetti) {
     p.vy += G * dt;
-    p.vx *= 0.99; p.vy *= 0.99;                       // air drag
+    const drag = Math.exp(-0.6 * dt);
+    p.vx *= drag; p.vy *= drag;
     p.x += p.vx * dt; p.y += p.vy * dt;
     p.rot += p.vr * dt;
     p.life -= dt * 0.35;
@@ -125,7 +139,7 @@ function emitSmoke(x, y) {
 }
 function updateSmoke(dt) {
   for (const s of smoke) {
-    s.vx *= 0.98; s.vy *= 0.99;
+    s.vx *= Math.exp(-1.2*dt); s.vy *= Math.exp(-.6*dt);
     s.x += s.vx * dt; s.y += s.vy * dt;
     s.size += s.growth * dt;                           // expand as it rises
     s.life -= dt / s.maxLife;
@@ -144,15 +158,34 @@ function renderSmoke() {
   }
   ctx.globalCompositeOperation = 'source-over';
 }
-// emit a few per frame from a source: for (let i=0;i<3;i++) emitSmoke(W/2, H-20);
+let credit = 0;
+function plume(dt) {
+  credit += 90 * dt;
+  while (credit >= 1) { emitSmoke(W/2, H-20); credit--; }
+  updateSmoke(dt);
+}
+// start(plume, renderSmoke)
 ```
-Soft radial gradients that grow + fade are the core of smoke/fog/dust. Emit several small puffs per frame rather than one big one.
+Soft radial gradients that grow + fade are the core of smoke/fog/dust. Emit small puffs per second, carrying the fractional remainder across frames.
 
 ## Mouse attraction / repulsion
 
 ```js
 const mouse = { x: W / 2, y: H / 2, active: false };
-addEventListener('pointermove', e => { mouse.x = e.clientX * DPR; mouse.y = e.clientY * DPR; mouse.active = true; });
+function aim(e) {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  mouse.x = (e.clientX-rect.left)*W/rect.width;
+  mouse.y = (e.clientY-rect.top)*H/rect.height;
+  mouse.active = true;
+}
+function resetMouse() { mouse.active = false; }
+const pointer = new AbortController();
+canvas.addEventListener('pointermove', aim, {signal:pointer.signal});
+for (const type of ['pointerleave','pointercancel']) {
+  canvas.addEventListener(type, resetMouse, {signal:pointer.signal});
+}
+// On teardown: pointer.abort(); resetMouse();
 function applyMouse(p, dt, strength = 1) {
   if (!mouse.active) return;
   const dx = mouse.x - p.x, dy = mouse.y - p.y;
@@ -212,7 +245,7 @@ function curlVel(x, y, t, eps = 1.0) {
 }
 // usage: const [cx, cy] = curlVel(p.x, p.y, t); p.x += cx * SPEED * dt; p.y += cy * SPEED * dt;
 ```
-Curl fields have no sources or sinks, so particles never pile up — they swirl like smoke or water.
+The exact curl of a smooth potential has zero divergence. Step size, interpolation, clipping and respawn can still create clusters. Compare density at two integration step sizes.
 
 ## Connected-dot constellation (full)
 
@@ -223,46 +256,45 @@ const nodes = Array.from({ length: NODES }, () => ({
   vx: (Math.random() - 0.5) * 30 * DPR,
   vy: (Math.random() - 0.5) * 30 * DPR,
 }));
-const LINK = 140 * DPR;
-
 function updateNodes(dt) {
-  for (const n of nodes) {
-    n.x += n.vx * dt; n.y += n.vy * dt;
-    if (n.x < 0 || n.x > W) n.vx *= -1;
-    if (n.y < 0 || n.y > H) n.vy *= -1;
+  for (const node of nodes) {
+    node.x += node.vx*dt; node.y += node.vy*dt;
+    if (node.x < 0 || node.x > W) node.vx *= -1;
+    if (node.y < 0 || node.y > H) node.vy *= -1;
+    node.x = Math.min(W,Math.max(0,node.x));
+    node.y = Math.min(H,Math.max(0,node.y));
   }
 }
 function renderNodes() {
-  ctx.clearRect(0, 0, W, H);
-  // spatial grid to avoid O(n^2)
-  const cell = LINK, cols = Math.max(1, Math.ceil(W / cell));
-  const grid = new Map();
-  const key = (cx, cy) => cx + cy * cols;
-  for (const n of nodes) {
-    const cx = (n.x / cell) | 0, cy = (n.y / cell) | 0, k = key(cx, cy);
-    if (!grid.has(k)) grid.set(k, []);
-    grid.get(k).push(n);
-  }
-  ctx.strokeStyle = '#6cf'; ctx.lineWidth = 1 * DPR;
-  for (const n of nodes) {
-    const cx = (n.x / cell) | 0, cy = (n.y / cell) | 0;
-    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-      const bucket = grid.get(key(cx + ox, cy + oy)); if (!bucket) continue;
-      for (const m of bucket) {
-        if (m === n) continue;
-        const dx = n.x - m.x, dy = n.y - m.y, d = Math.hypot(dx, dy);
-        if (d < LINK) {
-          ctx.globalAlpha = (1 - d / LINK) * 0.5;
-          ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(m.x, m.y); ctx.stroke();
-        }
+  const radius = 140*DPR;
+  const seen = new Map();
+  ctx.strokeStyle = '#6cf'; ctx.lineWidth = DPR;
+  for (const point of nodes) {
+    const col = Math.floor(point.x/radius), row = Math.floor(point.y/radius);
+    for (let du=-1; du<=1; du++) for (let dv=-1; dv<=1; dv++) {
+      const cell = seen.get(`${col+du}:${row+dv}`);
+      if (!cell) continue;
+      for (const other of cell) {
+        const dx = point.x-other.x, dy = point.y-other.y;
+        const squared = dx*dx + dy*dy;
+        if (squared >= radius*radius) continue;
+        ctx.globalAlpha = .5*(1-Math.sqrt(squared)/radius);
+        ctx.beginPath(); ctx.moveTo(other.x,other.y); ctx.lineTo(point.x,point.y); ctx.stroke();
       }
     }
+    const key = `${col}:${row}`;
+    if (!seen.has(key)) seen.set(key, []);
+    seen.get(key).push(point);
   }
   ctx.globalAlpha = 1; ctx.fillStyle = '#9df';
-  for (const n of nodes) { ctx.beginPath(); ctx.arc(n.x, n.y, 2 * DPR, 0, 6.28318); ctx.fill(); }
+  for (const point of nodes) {
+    ctx.beginPath(); ctx.arc(point.x,point.y,2*DPR,0,2*Math.PI); ctx.fill();
+  }
 }
+// start(updateNodes, renderNodes)
 ```
-The grid keeps this O(n) so it scales to hundreds of nodes. `LINK` equals the cell size, so all possible neighbors fall within the 3×3 block.
+
+A point sees only earlier points, so every unordered pair is considered at most once. The two-part key prevents an out-of-range column from aliasing a cell in an adjacent row. The cost is proportional to nodes plus candidate pairs: near linear at bounded density, quadratic when all nodes occupy a single cell. Compare sparse and crowded runs, measuring links and paint time too.
 
 ## GPU Points with per-particle life and respawn
 
@@ -299,7 +331,7 @@ const mat = new THREE.ShaderMaterial({
       p.x += sin(u_time * aSpeed + aSeed * 6.28) * 0.3; // sway
       vAlpha = sin(life * 3.14159);                     // fade in/out over life
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      gl_PointSize = u_size * (8.0 / -mv.z);
+      gl_PointSize = u_size * (8.0 / max(-mv.z, 0.001));
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: `
@@ -311,10 +343,10 @@ const mat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(0.7, 0.85, 1.0, soft * vAlpha);
     }`,
 });
-scene.add(new THREE.Points(geo, mat));
+const points = new THREE.Points(geo, mat);
+// Bound the entire shader path, not only the CPU seed positions.
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0,4,0),10);
+scene.add(points);
 // loop: mat.uniforms.u_time.value = clock.getElapsedTime();
 ```
-The whole simulation runs in the vertex shader using `fract()` for a looping per-particle life — no CPU updates, so 80k+ particles stay at 60fps. For interactive/colliding particles needing CPU readback, use a GPGPU ping-pong (`THREE.GPUComputationRenderer`) instead.
-
----
-Compose forces over a tight integration loop and particles behave believably.
+The shader computes repeating lifetimes with `fract()` from one time uniform. The example count is a load to test, not a performance target. Profile point size, overdraw, blending and draw-buffer resolution on target devices. For stateful GPU updates, alternate read and write targets (ping-pong) with a supported texture format. Keep simulation on the CPU when synchronous CPU access is essential; reading the GPU back each frame can stall both processors. Stop the clock on teardown, detach `points` and dispose its owned geometry and material.

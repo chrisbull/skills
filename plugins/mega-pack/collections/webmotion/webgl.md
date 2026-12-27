@@ -4,167 +4,347 @@
 
 ## Simulate particles
 
-**Size the work before drawing.** For n particles, comparing every unordered pair costs n(n−1)/2 distances per frame, O(n²). That is 44,850 at 300 (a practical warning point, not a universal device limit) and 1,999,000 at 2,000. With a 120 px radius, use 120 px cells, test the same and eight adjacent cells, retain only `other.id > id`, and compare squared distance against 14,400. Count candidate pairs and actual links, not just FPS. A dense single cell can still be quadratic: profile the worst cluster, bound links or lower density if necessary.
+**Choose the simulation, then the renderer.** Decide whether particles are a one-shot burst or a renewing field, whether neighbours interact, how to replay a moment, and what happens when reduced motion is requested. Start with canvas for simple 2D drawing or CPU interactions. For many independent data points, upload stable attributes once and derive motion in a vertex shader. Profile the actual scene before switching. The companion `runtime/media/particle-system/references/particle-recipes.md` contains canvas and GPU examples; use the collision-free neighbour search below, and treat example sizes, costs and frame rates as hypotheses, not guarantees.
 
-**Budget the neighbour search.** At 300 particles even a deduplicated all-pairs pass checks 44,850 pairs per frame, about 2.69 million per second at 60 fps. Treat this as a profiling threshold, not a universal device limit. Test both evenly distributed and tightly clustered positions; a grid with everything in one cell can still be quadratic.
+**Set the units.** For CSS-pixel physics size the canvas style to its container and its backing store to rounded CSS size × capped DPR. After every resize reset `ctx.setTransform(dpr,0,0,dpr,0,0)` and continue drawing in CSS pixels; don't multiply positions twice. For an unscaled canvas convert `clientX - rect.left` by `canvas.width / rect.width` and similarly for Y. Use the same units for radius, velocity and pointer. Clamp or wrap resized positions. Account for the origin (down is positive Y on canvas).
 
-A naive neighbourhood scan discovers the same pair from both ends. Within a cell compare only increasing indices. Between cells check just the forward half of the neighbourhood: east, southwest, south and southeast for a row-major 2D grid. This roughly halves pair work without dropping diagonals.
+**Use one clock.** Store ID, current/previous position, velocity, birth, lifetime, seed, size, angle and optional home. In seconds accumulate forces per unit mass, integrate velocity before position (semi-implicit Euler), apply exponential drag and age once per step. Test the stiffest spring at your step size; small steps help but don't guarantee stability. Use a small positive softening length so a pointer on top of a particle cannot divide by zero. Here `strength` is signed, `gravity` pixels/s², `drag` per second. Clear the pointer force on leave and cancellation.
 
-Use simple per-particle rules to get emergent, organic motion: confetti, sparks, snow, smoke, flow fields, connected-dot backgrounds and point clouds. Route here when the request names particles, confetti, snow, smoke, sparks, a constellation, a flow field or curl noise, or thousands of GPU points. Use a 2D canvas for hundreds of particles and GPU points for thousands.
+```js
+function advance(p, target, dt, strength, gravity, drag) {
+  const dx = target.x-p.x, dy = target.y-p.y;
+  const falloff = strength / (dx*dx + dy*dy + 64) ** 1.5;
+  const keep = Math.exp(-drag*dt);
+  p.vx = (p.vx + dt*dx*falloff)*keep;
+  p.vy = (p.vy + dt*(dy*falloff + gravity))*keep;
+  p.x += p.vx*dt; p.y += p.vy*dt;
+  p.age += dt;
+}
+```
 
-**Simulate each particle once per frame**
+For a home spring substitute `k*(homeX-x) - damping*vx` per axis. In a live loop accumulate clamped wall-time deltas (e.g. at most 0.1 s), take 1/60 s substeps and keep the remainder. Pause offscreen, reset the previous timestamp after a hidden tab and bound catch-up work. Never feed absolute elapsed time into a delta integrator.
 
-1. Sum the forces into an acceleration, update velocity, then position (semi-implicit Euler, which stays stable for springs and drag). Apply drag, reduce life, and respawn when life reaches zero.
-2. Scale every step by `dt`, and clamp it (`Math.min(dt, 1/30)`) so a stalled tab does not blow the simulation up.
-3. A force is a function that returns `[fx, fy]`. Gravity is constant, and drag is proportional to velocity. Attraction is `strength / (d² + 100)`; the +100 softens the singularity. Repulsion is attraction with negative strength. A spring to a home position gives a settle-back.
-4. Burst emission (confetti, sparks): spawn all particles at once inside a cone with an upward bias. Do not respawn them; remove each one when it dies. Continuous emission (snow, smoke): spawn at a steady rate and respawn at the source. Randomise within ranges: `angle = base + (rand − 0.5) × spread`.
-5. Make the effect read as its subject. Confetti reads as confetti through rotation, flat rectangles, gravity and air drag, not round dots. Snow reads as snow through a slow fall, a gentle sideways sine sway and size-varied depth. Smoke grows and fades. Sparks are short-lived and fast-fading.
+**Deterministic seek.** Reset state and the entire random stream, including any noise constructor, before replay. For a one-file demo implement `?t=N` in seconds; don't start the live loop for a still. Use a fixed tick count, not `while (elapsed < t)` with accumulated floating-point error. The following evaluates the completed steps at or before the requested instant with a one-minute demo limit; pass a recorded input stream keyed by tick for interactive work.
 
-**Flow fields and connected dots**
+```js
+function replay(seed, seconds, create, step, paintTrail) {
+  if (!Number.isFinite(seconds) || seconds < 0 || seconds > 60) throw new RangeError('demo time');
+  let value = seed >>> 0;
+  const rand = () => ((value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const state = create(rand);
+  const ticks = Math.floor(seconds * 60);
+  for (let i = 0; i < ticks; i++) {
+    step(state, 1/60, i, rand);
+    paintTrail?.(state, i + 1);
+  }
+  return state;
+}
+```
 
-- For organic flow, use a noise value as an angle, and add time to the noise input so the field evolves.
-- For curl noise, which has no sources or sinks and so looks like fluid, take the finite-difference gradient of the noise (eps about 0.01) and return `(dN/dy, −dN/dx)`.
-- For a constellation, do not compare every pair, which is O(n²) and can miss the frame budget around 300 particles. Bin the particles into a uniform grid whose cell size equals the link radius, and compare only the 3 by 3 neighbouring cells. Fade each line by `1 − d / radius`.
+`create` must allocate fresh state (a seeded generator such as mulberry32 is also fine). For dots, paint the result once at the end. A trail is itself **state**: clear its texture/canvas at reset and replay the fade and draw operation every tick, including during seek. For a purely ballistic burst with no drag, `x=x0+vx*t`, `y=y0+vy*t+g*t*t/2` is a cheaper direct seek. Don't expect this formula to match a discrete integrator exactly.
 
-**Thousands of GPU points.** Put positions in a `BufferGeometry` (`new THREE.BufferAttribute(pos, 3)`) and render them as `Points`. Move them in the vertex shader. Use `AdditiveBlending` with `depthWrite: false` for a glowing look, and size points with `gl_PointSize = size × (10 / −mv.z)`. Make square points round by discarding fragments outside the point radius. For per-particle data such as `life` and `seed`, add custom attributes and read them in the shader.
+**Select a recipe.** Use `life = clamp(age / lifetime,0,1)` for fades, a positive lifetime and a bounded pool. For continuous emission keep a fractional budget `credit += rate*dt`, emit the integer part then subtract it. For a fixed population recycle dead entries instead. A burst emits once: no respawn.
 
-**Recipes**
-
-| Effect | Recipe |
+| Effect | Spawn, simulate and draw |
 |---|---|
-| Confetti | burst, gravity, drag, rotating rectangles |
-| Sparks | short-life burst, additive, fast fade |
-| Snow | continuous top spawn, slow fall, sine sway |
-| Smoke | continuous, upward, growing size, fading alpha |
-| Flow field | curl of a noise potential (divergence-free) |
-| Constellation | spatial grid, link within radius, fade by distance |
+| Confetti | Sample `a = -Math.PI/2 + spread*(rand()-.5)` and a speed once; set velocity to speed × `(cos(a),sin(a))`. Gravity, drag and angular velocity; `save`, translate, rotate, fill a flat rectangle, restore. Cull expired or fallen pieces. |
+| Sparks and rain | Sparks: short-lived cone with a steep `(1-life)^3` fade and `globalCompositeOperation='lighter'` inside save/restore. Rain: continuous top spawn, wind and a streak from previous position. Reset both endpoints on wrap. |
+| Snow | Spread initial flakes over the full view; respawn at the top. Vary radius and speed with depth. Derive lateral sway from `baseX + amplitude*sin(phase + frequency*t)` rather than adding the same offset each frame. |
+| Smoke | Renew near a source; use negative Y acceleration, a slow sideways force and expanding radial gradients fading to transparent. Fade in before fading out. Cache sprites if gradient creation dominates. |
+| Flow field | Use seeded continuous noise, e.g. `createNoise3D(rand)` from the project's simplex-noise, and angle `2*Math.PI*noise(x*s,y*s,t*.1)`. Integrate the unit direction × speed. Fade the old canvas with translucent background and join previous to current position. Reset previous position after respawn. |
+| Curl | For scalar potential `N`, take centred finite differences with the same time and small spatial epsilon `h`: velocity `((N(x,y+h)-N(x,y-h))/(2*h), (N(x-h,y)-N(x+h,y))/(2*h))`. Tune gain in the sampled units. Continuous curl is divergence-free; discretization, wrapping and other forces can still cluster particles. |
+| Form text then scatter | Await the font, draw fitted text to an offscreen mask, sample nontransparent cells, seeded-shuffle their coordinates and assign stable targets. Blend a damped home spring with ambient flow; on release add one radial impulse. Recompute targets on resize. Keep a semantic text equivalent. For a glow draw a subset to a low-resolution halo layer and retain sharp core dots. |
 
-**Seed and freeze.** Replace `Math.random()` with a seeded generator such as mulberry32, so spawns, angles and bursts reproduce frame for frame. For a given time N, the seek harness (`?t=N`) re-seeds, steps the simulation with a fixed timestep (1/60 s) up to N, renders one frame, sets `window.__ready = true` and stops the loop.
+**Connected dots without duplicate links.** Naive all-pairs is O(n²): n(n−1)/2 gives 44,850 checks at 300 and 1,999,000 at 2,000. Neither 300 nor a particular FPS is a universal cutoff. A 120 px link radius means 120 px cells and a squared cutoff of 14,400. Rebuild after positions update. A full grid scanned from every point discovers both directions. Instead index only **previous** points (or visit each cell plus the four forward neighbours east, south-west, south and south-east). Don't combine both filters or you'll drop links. Use signed cell coordinates, not a row-major integer that aliases across the right/left boundary.
 
-**Deliver one HTML file.** A particle effect is one HTML file that opens in a browser. A canvas effect keeps its simulation and 2D draw loop in one inline script. A GPU effect pins `three` in an importmap and sets up `Points` inline. No build step is needed.
+```js
+function connect(nodes, radius, link) {
+  if (!(radius > 0) || !Number.isFinite(radius)) throw new RangeError('radius');
+  const cells = new Map();
+  let tested = 0;
+  nodes.forEach(({x,y}, j) => {
+    const cx = Math.floor(x/radius), cy = Math.floor(y/radius);
+    if (!Number.isSafeInteger(cx) || !Number.isSafeInteger(cy)) throw new RangeError('cell');
+    for (let a = -1; a <= 1; a++) {
+      for (let b = -1; b <= 1; b++) {
+        const candidates = cells.get(`${cx+a},${cy+b}`);
+        if (!candidates) continue;
+        for (const i of candidates) {
+          tested++;
+          const dx = nodes[i].x-x, dy = nodes[i].y-y;
+          const squared = dx*dx + dy*dy;
+          if (squared < radius*radius) link(i, j, 1-Math.sqrt(squared)/radius);
+        }
+      }
+    }
+    const key = `${cx},${cy}`;
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push(j);
+  });
+  return tested;
+}
+```
 
-**Verify the frames.** Open the file at three instants: start, middle and settle. For a burst, use about 0, 0.5 and 1.5 seconds. Screenshot each with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/particles.html?t=1.0" frame-mid.png`. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
+Validate finite, reasonably bounded coordinates in simulation units before binning. In `link(i,j,alpha)` draw one segment with `ctx.globalAlpha = alpha` and restore alpha before drawing dots. Compare the link set against brute force including coincident points, diagonals and edges. Count `tested` and links separately. Expected work is proportional to n plus candidates; a dense single cell is still quadratic. A budget on drawn links alone doesn't bound searches: reduce density/radius, sample candidates or cap per-cell occupancy when an approximation is acceptable. Report the visual trade-off.
 
-Check these artifacts:
+**GPU points.** Put seeded positions, phase and speed in typed `BufferAttribute`s on `BufferGeometry`. One `Points` with `ShaderMaterial` needs only a time uniform for independent particles. Derive cyclic age with `fract(phase + u_time*speed)`, fade with `sin(3.14159*age)`, place the particle along its path and project. For a perspective camera clamp `gl_PointSize` using a positive denominator `max(-mv.z, .001)` and the actual `ALIASED_POINT_SIZE_RANGE`. In the fragment use `float r=length(gl_PointCoord-.5); float alpha=1.0-smoothstep(.35,.5,r);` and multiply by lifetime fade. Use `transparent:true`, `depthWrite:false`, `blending:THREE.AdditiveBlending` for light, not opaque flakes. Enlarge bounds for vertex displacement or test with culling off. For stateful GPU interactions read a previous position/velocity target and write the next one, then swap; don't read and write the same texture or pull every point back to the CPU.
 
-- A blank canvas is an init error. Read the console.
-- A particle that leaves the frame without a clamp or wrap.
-- NaN positions, which make everything vanish.
-- Particles bunched at the origin, which means the RNG is not wired.
-- No console, WebGL or CDN errors.
-
-**Routing detail.** Keep a stable ID, initial position, velocity, birth time and lifetime per particle. For deterministic bursts sample velocity once from a seeded generator, then evaluate position analytically from age. For a flow field integrate from the same seed with fixed steps. Use the grid above for local connections. Profile density before switching to a GPU point buffer; move age and seed to attributes, not per-frame geometry allocation.
-
-**Done when** the effect matches its brief at all three times; it replays identically with the same seed and the same `?t=N` gives the same pixels; no NaN, blank canvas or console errors appear; and, when it leaves the page, the loop is stopped and the GPU resources are disposed (geometry, material and renderer).
-
-**Reduced motion:** use fewer particles, or a static field, where the motion is decorative.
+**Deliver and check.** One HTML demo with inline canvas code or an approved pinned local Three.js import map. Support a static field or omit decorative motion under reduce. For recorded frames set `window.__ready = true` after drawing; see `runtime/media.md`. On a reviewed local file use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1.5`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.5.png`. Check first, peak and settle, seek backward, repeat the seed, and test two DPRs. If blank, check sizes, emission, finite positions, alpha, clipping, load/console and shader status. Verify stable allocation, no leftover RAF, listeners or owned GL buffers after leaving.
 
 ## Write fragment shaders
 
-**Triage a black frame before tuning the palette.** Suspect a GLSL compile or parse error first, not the colour stops. Read the console with shader diagnostics enabled. For a raw WebGL reproduction inspect `COMPILE_STATUS` and `getShaderInfoLog` for both stages, then `LINK_STATUS` and `getProgramInfoLog`. Fix the first diagnostic at its generated source line. If the logs are clean, substitute an opaque constant fragment colour to separate geometry or camera problems from uniforms, precision and non-finite shader math. Restore the effect one term at a time.
-
-**Diagnose bright or corrupt pixels.** A NaN can spread from a single invalid `pow`, `log` or division through the colour pipeline. Explain the failure chain when checking frozen frames: a negative input to `log` or a negative base to `pow` can produce NaN and then white blow-outs, black flecks or garbage colours; output is implementation dependent. In a WebGL 2 diagnostic pass flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Fix the source operation, then remove the marker and compare the same frames.
-
-Guard the domain as well as the divisor. Negative bases to `pow` and negative arguments to `log` can yield NaN or undefined results; clamp the base when nonnegative values are intended and keep logarithm arguments strictly positive. Test zero and negative inputs explicitly.
-
-A fragment shader computes one pixel's colour, and every pixel runs in parallel. Use it for generative backgrounds, image transitions, distortion and post-processing. Route here when the request names a fragment shader, a GLSL gradient, noise or plasma, an image transition, an SDF shape or a `ShaderMaterial`.
-
-**Build the shader**
-
-1. Normalise the coordinates: `uv = gl_FragCoord.xy / u_resolution`, `p = uv * 2 − 1`, then correct the aspect with `p.x *= u_resolution.x / u_resolution.y`.
-2. For an animated gradient, use an IQ cosine palette: `a + b * cos(2π * (c * t + d))`, with `a`, `b`, `c` and `d` as tunable vectors.
-3. Use `smoothstep` and `mix` for the basic blocks. Antialias an SDF edge by one pixel: `px = fwidth(d)`, `mask = 1.0 - smoothstep(-px, px, d)`. An SDF is negative inside its shape and positive outside. Combine shapes with `min` (union), `max` (intersection) and `max(a, -b)` (subtraction). Round a shape by subtracting a radius: `sdBox(p, b) - r`.
-4. Build organic texture with hash-based value noise and fractal noise (fbm). Keep fbm to five or six octaves. Domain warping, which feeds noise into noise, gives marbled, fluid looks.
-5. For an image transition, sample both textures and blend them by the `u_progress` uniform from 0 to 1:
-   - Dissolve: threshold noise against the progress value, and use the result as the mask.
-   - Displacement: offset each UV by a displacement map scaled by the progress.
-   - Glitch: shift each row by a row-hash value, and offset the red and blue channels in opposite directions.
-6. Wire it into Three.js with a `ShaderMaterial` that has `u_time`, `u_resolution` and `u_mouse` uniforms. Draw a full-screen `PlaneGeometry(2, 2)` whose vertex shader outputs `vec4(position, 1.0)`, with a plain `Camera`. For a shader on real geometry, pass the UV through: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`.
-
-**GLSL ES rules**
-
-- Loop bounds must be constant.
-- Use `mix`, `step` and `smoothstep` in hot paths rather than branches. Minimise texture reads.
-- On mobile, use `mediump` where `highp` is not needed. Large coordinates and deep fbm need `highp`.
-- Keep the shader a pure function of its uniforms. Drive everything from `u_time` (and `u_progress`). Derive randomness from `uv`, not from the wall clock.
-- For WebGL 2, declare `#version 300 es`, write `in`, `out vec4 fragColor`, and use `texture`, `texelFetch` and `textureLod`. Migrating from GLSL ES 1.00 means replacing `gl_FragColor` and `texture2D`.
-
-**Performance.** Cap the pixel ratio with `renderer.setPixelRatio(Math.min(devicePixelRatio, 2))`. For a heavy shader, render at a lower resolution (a pixel ratio of 1, or a smaller render target) and let CSS scale the canvas up. Avoid dependent texture reads where possible.
-
-**Deliver one HTML file.** For a self-contained shader (a gradient, noise background, transition or generative loop), the deliverable is one HTML file that opens in a browser with no build step. An importmap pins `three` to one CDN version, and one inline module script holds the GLSL string, the `ShaderMaterial`, the full-screen quad and the render loop:
-
-```html
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
-</script>
-<script type="module"> /* GLSL string, ShaderMaterial, full-screen quad, render loop */ </script>
-```
-
-**Seek harness.** `?t=N` sets `u_time` (and `u_progress` for a transition) to N, renders one frame, sets `window.__ready = true` and stops the loop. Without `t`, the page runs the normal animation loop:
+**Isolate a black frame before changing the art.** Black is a symptom, not a diagnosis. Check canvas and drawing-buffer size, context loss, console and asset readiness. Inspect shader compilation and program linking separately. On raw WebGL call this after compiling both stages and attempting `gl.linkProgram(program)`; on Three.js keep shader diagnostics enabled and inspect the generated sources and logs in the renderer's shader error callback. Match diagnostic line numbers to generated source, including injected prefixes. A warning alone does not mean compilation failed.
 
 ```js
-const t = new URLSearchParams(location.search).get("t");
-function frame(time) {
-  uniforms.u_time.value = time;
-  uniforms.u_progress.value = Math.min(time, 1);   // transitions only
-  renderer.render(scene, camera);
+function checkProgram(gl, vertex, fragment, program) {
+  const errors = [];
+  for (const [label, stage] of [['vertex', vertex], ['fragment', fragment]]) {
+    if (!gl.getShaderParameter(stage, gl.COMPILE_STATUS))
+      errors.push(label + ': ' + (gl.getShaderInfoLog(stage) || 'compile failed'));
+  }
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    errors.push('link: ' + (gl.getProgramInfoLog(program) || 'link failed'));
+  if (errors.length) throw new Error(errors.join('\n'));
 }
-if (t !== null) { frame(parseFloat(t)); window.__ready = true; }
-else renderer.setAnimationLoop(() => frame(clock.getElapsedTime()));
 ```
 
-**Verify the frames.** Freeze at the start, the middle and the end (for a transition, progress 0, 0.5 and 1). Screenshot each frozen frame with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/shader.html?t=2.0" frame-mid.png`. Check the fidelity against the brief and these artifacts:
+If both pass, output opaque magenta in the fragment shader. Still blank? Check draw call, bound framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays. If magenta works, try UV as colour, then one known pixel texture, then restore one uniform and effect term at a time. Verify texture units, source decoding, range and coordinate orientation. Avoid diagnosing by colour alone.
 
-- A black or blank canvas is a shader compile or parse error. Read the GLSL log in the console.
-- Banding in gradients.
-- NaN blow-out, which shows as white or garbage pixels from `pow` or `log` of a negative number.
-- A 404 on a texture or CDN script.
+**A complete full-screen field.** Use an approved local `three` module via the project's import map in a standalone HTML file with a `<canvas>` sized by CSS, e.g. `display:block;width:100vw;height:100vh`. Use one renderer, a plain Camera and a 2×2 PlaneGeometry. Write clip-space position directly rather than projecting a plane through a camera at the same depth. The code below uses Three's ShaderMaterial GLSL1-style inputs; the fragment outputs linear colours and applies the renderer output conversion once.
 
-Also check reproducibility: the same N must give the same pixels, and `u_time` must be the only clock. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
+```js
+import * as THREE from 'three';
+const canvas = document.querySelector('canvas');
+const renderer = new THREE.WebGLRenderer({canvas});
+const scene = new THREE.Scene(), camera = new THREE.Camera();
+const uniforms = {u_resolution:{value:new THREE.Vector2()}, u_time:{value:0}};
+const material = new THREE.ShaderMaterial({
+  uniforms, depthTest:false, depthWrite:false,
+  vertexShader:`void main(){ gl_Position = vec4(position, 1.0); }`,
+  fragmentShader:`
+    uniform vec2 u_resolution;
+    uniform float u_time;
+    void main() {
+      vec2 p = (2.0*gl_FragCoord.xy - u_resolution) / u_resolution.y;
+      float ridge = p.y - 0.19*sin(3.0*p.x + u_time);
+      float light = exp(-5.0*abs(ridge));
+      vec3 hue = 0.5 + 0.5*cos(6.2831853*(0.12*p.x + 0.06*u_time + vec3(.1,.7,.5)));
+      gl_FragColor = vec4(vec3(.008,.014,.025) + .82*light*hue, 1.0);
+      #include <colorspace_fragment>
+    }`
+});
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2), material);
+quad.frustumCulled = false;
+scene.add(quad);
+const q = new URLSearchParams(location.search);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+function draw(seconds) {
+  uniforms.u_time.value = seconds;
+  renderer.render(scene,camera);
+}
+function reset() {
+  renderer.setAnimationLoop(null);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(w,h,false);
+  renderer.getDrawingBufferSize(uniforms.u_resolution.value);
+  const seconds = Number(q.get('t'));
+  if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('time');
+  draw(seconds);
+  window.__ready = true;
+  if (!q.has('t') && !reduce.matches) renderer.setAnimationLoop(ms => draw(ms/1000));
+}
+window.addEventListener('resize',reset);
+reduce.addEventListener('change',reset);
+reset();
+function dispose() {
+  window.removeEventListener('resize',reset); reduce.removeEventListener('change',reset);
+  renderer.setAnimationLoop(null); quad.removeFromParent();
+  quad.geometry.dispose(); material.dispose(); renderer.dispose();
+}
+```
 
-**More primitives.** Build more complex effects one primitive at a time. Debug distance fields by drawing the zero contour; combine with `min(a,b)` for union, `max(a,b)` for intersection and `max(a,-b)` for subtraction. For WebGL 2 put `#version 300 es` first and declare a fragment output instead of writing `gl_FragColor`. Recheck shader and link logs before adding texture inputs.
+In an SPA call `dispose()` when the owning scene leaves. `__ready` signals a draw, **not** proof of correct pixels. For a texture shader await all `TextureLoader.loadAsync` results before that draw; report failures and keep a fallback. Supply `u_mouse` in the same units as the shader: subtract canvas rect origin, divide by CSS dimensions, flip Y when needed, then scale by drawing-buffer dimensions. For actual 3D geometry pass `vUv=uv` and use `projectionMatrix * modelViewMatrix * vec4(position,1.0)` instead of the clip-space shortcut.
 
-**Done when** the frozen frames match the brief with no black canvas, banding or NaN; the console shows no shader, CDN or texture errors; the same N reproduces the same pixels; and the shader is disposed when it leaves an SPA.
+**Compose the effect.** `runtime/media/shader-glsl/references/glsl-cookbook.md` provides local implementations of palette, value, gradient and simplex noise, fbm, domain warp, distance functions and texture transitions. Include each dependency once; a single fragment must have just one `main`. Use the following contracts when combining them:
 
-**Reduced motion:** freeze `u_time`, or slow it, where the motion is decorative.
+- IQ-style cosine palette `a + b*cos(2π*(c*t+d))`: RGB vectors `a,b,c,d` control offset, amplitude, repetition and phase. For an aurora feed a slow band displaced by multi-scale noise; for plasma sum waves of different spatial axes before colouring. Keep one pinned `u_time`.
+- Value noise interpolates four hashed cell values with `f*f*(3.0-2.0*f)` for local fraction `f`. Gradient noise interpolates dot products of gradient directions and corner offsets; simplex uses weighted triangle corners. Normalize signed noise before thresholding. Build fbm by accumulating several octaves (double frequency, halve amplitude, divide by weight sum); profile starting at three. For marble compute two offset fields, then sample `fbm(p + amount*vec2(nx,ny))`. Hash spatial coordinates, not wall time.
+- SDFs are negative inside: circle `length(p)-r`, segment distance to the clamped projection (guard zero-length segments), rounded box `sdBox(p,b-r)-r` for outer half-extents `b`. Union = `min(a,b)`, intersection = `max(a,b)`, A minus B = `max(a,-b)`; check the helper's operand order. For smooth union use a strictly positive blend width. Inspect the zero contour then fill with `float w=max(.5*fwidth(d),.00001); float mask=1.0-smoothstep(-w,w,d);`. Never reverse `smoothstep` edges.
+
+**Transitions with exact endpoints.** Load approved images, set the colour textures to `THREE.SRGBColorSpace` if authored as sRGB, leave displacement/noise data linear and convert output exactly once. Fit both images with an explicit cover/contain UV mapping. Use `p = clamp(u_progress,0.0,1.0)` driven by seconds/duration or scroll, never both. Pass `varying vec2 vUv` from vertex to fragment or divide `gl_FragCoord.xy` by drawing-buffer resolution. Verify p=0 and p=1 match the undistorted originals.
+
+```glsl
+// n is a normalized noise sample. edge travels past both ends of the range.
+vec4 dissolve(sampler2D a, sampler2D b, vec2 uv, float p, float n) {
+  float edge = mix(-0.06, 1.06, clamp(p,0.0,1.0));
+  float amount = smoothstep(n-0.05, n+0.05, edge);
+  return mix(texture2D(a,uv), texture2D(b,uv), amount);
+}
+```
+
+For a wipe use UV.x instead of noise. For displacement sample `u_disp.r-.5` and shift A by `p*offset`, B by `-(1.0-p)*offset` before mixing. For a ripple use a radial wave along `v/max(length(v),.0001)` from the pointer. For glitch hash `floor(uv.y*rows)` and a quantized time, shift selected rows, sample R and B on opposite sides of G, and mix **both** images; the companion's single-image glitch is just the distortion stage. Multiply all aberration offsets by `4.0*p*(1.0-p)` so entrance and exit remain clean. For postprocessing render the scene to a separate target and sample that texture, never the currently bound destination.
+
+**Precision, portability and cost.**
+
+- WebGL 1 / GLSL ES 1.00 has restrictive loop/index rules: use constant bounded loops for portability. Acquire `OES_standard_derivatives` and enable `#extension GL_OES_standard_derivatives : enable` before code for `fwidth` or supply a resolution-based edge. Non-power-of-two textures there require clamp-to-edge wrapping and non-mipmapped minification. This is **not** a blanket WebGL 2 restriction.
+- Raw WebGL 2 / GLSL ES 3.00: put `#version 300 es` first, supply float precision, change vertex `attribute` to `in`, `varying` to paired `out`/`in`, `texture2D` to `texture`, and declare `out vec4 fragColor` instead of `gl_FragColor`. Dynamic loops, `texelFetch`, `textureLod` and integer operations are available; still bound cost. For Three.js `glslVersion: THREE.GLSL3` lets Three insert the version; don't insert it twice. Check the installed shader chunks before migrating.
+- Request `highp` for large domains, time and noise. If unavailable, keep coordinates near zero and use a simpler fallback. Check gradient banding at actual precision. For heavy shaders test lower DPR, fewer samples/octaves, avoiding dependent reads or a half-size render target; update `u_resolution` for that target. Measure rather than assuming `mix` always beats a branch.
+- Negative bases to `pow`, nonpositive inputs to `log`, zero divisors and invalid normalization can yield undefined results, NaN or infinity. Depending on the pipeline this can produce white blow-out, garbage colours, black flecks or no obvious sign. In GLSL ES 3.00 temporarily mark `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard inputs according to the intended math; don't merely clamp a poisoned result. Test zero and both signs.
+
+**Verify.** For a reviewed offline HTML file, follow `runtime/media.md`. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" shader.html 0 0.5 1` for a one-second transition and `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Compare progress 0, 0.5 and 1, repeated times, a narrow aspect, reduced motion and a missing texture. Check actual pixels as well as console and logs. Dispose owned maps, targets, geometry and materials, and only retire the renderer if this view owns it.
 
 ## Run and dispose Three.js scenes
 
-Use these rules for a scene that runs in a page: a hero, a WebGL background or a micro-scene. Route here when the request names a Three.js or React Three Fiber scene, GLTF clips, a camera move or scroll link, `InstancedMesh`, or a leak-free teardown.
+**Choose one renderer and one clock.** For a hero or product viewer supply a sized host, a poster fallback and an approved local import map resolving `three` and `three/addons/` from the same release. A standalone demo can keep the setup in a single inline module. This scene takes its size from the container. `setAnimationLoop` provides a timestamp in milliseconds. Derive a single delta in seconds, not one clock read per object. If the installed project uses `clock.getDelta()`, call it once per frame instead. Cap long gaps and suspend nonessential work when hidden; don't assume the API handles every tab or XR lifecycle.
 
-**Set up and animate**
+```js
+import * as THREE from 'three';
+function mountScene(host) {
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42,1,.1,100);
+  camera.position.z = 5;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial());
+  scene.add(mesh);
+  host.append(renderer.domElement);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const query = new URLSearchParams(location.search);
+  let elapsed = 0, last;
+  function paint(t) { mesh.rotation.y = .7*t; renderer.render(scene,camera); }
+  function frame(ms) {
+    const dt = last == null ? 0 : Math.min(.05,(ms-last)/1000);
+    last = ms; elapsed += dt; paint(elapsed);
+  }
+  function resize() {
+    renderer.setAnimationLoop(null); last = undefined;
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w/h; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h);
+    if (query.has('t')) elapsed = Number(query.get('t'));
+    paint(elapsed); window.__ready = true;
+    if (!query.has('t') && !reduce.matches && !document.hidden) renderer.setAnimationLoop(frame);
+  }
+  const observer = new ResizeObserver(resize); observer.observe(host);
+  reduce.addEventListener('change',resize); document.addEventListener('visibilitychange',resize);
+  resize();
+  return () => {
+    renderer.setAnimationLoop(null); observer.disconnect();
+    reduce.removeEventListener('change',resize); document.removeEventListener('visibilitychange',resize);
+    mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose();
+    renderer.dispose(); renderer.domElement.remove();
+  };
+}
+```
 
-1. Cap the pixel ratio: `setPixelRatio(Math.min(devicePixelRatio, 2))`. It is the biggest single saving on retina and mobile screens.
-2. Handle resize: on every resize, set `camera.aspect = innerWidth / innerHeight`, call `camera.updateProjectionMatrix()`, and call `renderer.setSize()`.
-3. Use `renderer.setAnimationLoop()` rather than a raw `requestAnimationFrame`. Multiply every rate by `clock.getDelta()` so motion does not depend on the frame rate.
-4. Damp the camera frame-rate-independently: `current.lerp(goal, 1 − Math.exp(−lambda × dt))`, with lambda between 3 and 8. Link scroll to the camera by mapping `scrollY / (scrollHeight − innerHeight)` to a goal position. For a curved fly-through, use `CatmullRomCurve3.getPointAt(p)`.
-5. Load a GLTF model with `GLTFLoader` (from `three/addons/loaders/GLTFLoader.js`), then build an `AnimationMixer` from `gltf.scene` and its clips. Update the mixer with delta time every frame.
-6. Crossfade between two clips: reset the incoming action, set its weight to 1 and play it, then fade the outgoing one. The helper is `from.crossFadeTo(to, duration, false)` (`warping=false` gives a linear weight ramp). For a one-shot clip such as a jump, set `LoopOnce` and `clampWhenFinished = true`, then listen for the mixer's `finished` event.
-7. For many identical objects, use `InstancedMesh`: call `setMatrixAt()` for each instance and set `instanceMatrix.needsUpdate`. If you update every frame, call `setUsage(DynamicDrawUsage)`. For a per-instance colour, call `setColorAt(i, color)` and set `instanceColor.needsUpdate = true`.
-8. Prefer material motion, such as a pulsing emissive, to moving many geometries. Use matcaps or baked lighting in place of many real-time lights, because each shadow-casting light is expensive. Merge static geometry.
-9. In React Three Fiber, drive motion with `useFrame((state, delta) => …)` and cap the pixel ratio with `dpr={[1, 2]}`. Load models with drei's `useGLTF` and play clips with `useAnimations`. Use `@react-spring/three` for springs, and drei's `ScrollControls` with `useScroll` for scroll.
+Call `const stop = mountScene(host)` after layout; call `stop()` when leaving. Give the host independent CSS width/height, not dimensions derived from the child canvas. `MeshNormalMaterial` makes the first geometry test independent of lights. For a lit GLTF use `MeshStandardMaterial` with a key light and environment, or baked lighting/matcaps to reduce shadow passes. Check object scale, camera near/far, bounds, colour management and asset errors before replacing a black scene.
 
-**Dispose and leak-test.** The GPU keeps what JavaScript garbage collection cannot free.
+**GLTF clip lifecycle.** Load via `GLTFLoader` from `three/addons/loaders/GLTFLoader.js`, e.g. `await new GLTFLoader().loadAsync(url)` inside a guarded async setup. Show a poster on failure. If the component has gone away when loading finishes, release the unused result according to cache ownership; do not attach it to a stale scene. Add `gltf.scene` and create one mixer per independent animated root. `gltf.animations` is an array: inspect names, durations and tracks before selecting Idle/Walk. Avoid guessing a missing clip or silently overwriting duplicate names.
 
-- `scene.remove(mesh)` only detaches the object. Its geometry, material and textures stay in video memory until you dispose them.
-- Dispose each geometry and each material. `material.dispose()` does not dispose its textures, so loop over the material's properties and dispose every texture, including those in arrays.
-- Teardown order: `setAnimationLoop(null)`, traverse and dispose, then `renderer.dispose()`.
-- Do not dispose meshes, groups, scenes, vectors, matrices, colours, lights or cameras. They are plain JavaScript. Shadow-map render targets are the exception.
-- In R3F, resources declared in JSX are disposed on unmount. Resources created with `new THREE.X()` are not: create them with `useMemo` and dispose them in a `useEffect` cleanup. For a shared resource reused across mounts, set `dispose={null}` on the JSX object and dispose it only at app shutdown.
-- Test for leaks: mount and unmount ten times, then compare `renderer.info.memory` (in R3F, `useThree().gl.info.memory`). Geometries and textures must return to their baseline.
+```js
+function clips(THREE, gltf) {
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const actions = new Map();
+  for (const clip of gltf.animations) {
+    if (actions.has(clip.name)) throw new Error('Duplicate clip: '+clip.name);
+    actions.set(clip.name, mixer.clipAction(clip));
+  }
+  let active, returnTo;
+  function play(name, next = null) {
+    const target = actions.get(name);
+    if (!target || (next !== null && !actions.has(next))) throw new Error('Missing clip');
+    if (active === target && !target.paused && returnTo === next) return;
+    const previous = active;
+    returnTo = next; active = target;
+    target.reset().setEffectiveTimeScale(1).setEffectiveWeight(1);
+    target.setLoop(next === null ? THREE.LoopRepeat : THREE.LoopOnce, next === null ? Infinity : 1);
+    target.clampWhenFinished = next !== null;
+    target.play();
+    if (previous && previous !== target) previous.crossFadeTo(target,.24,false);
+  }
+  function finished(event) {
+    if (event.action === active && returnTo !== null) play(returnTo);
+  }
+  mixer.addEventListener('finished',finished);
+  return {mixer, play, dispose() {
+    mixer.removeEventListener('finished',finished); mixer.stopAllAction();
+    mixer.uncacheRoot(gltf.scene);
+  }};
+}
+```
 
-**Deliver one HTML file.** For a self-contained scene, the deliverable is one HTML file that opens in a browser, with Three.js from a CDN through an importmap that pins `three` and `three/addons` to one version. One inline module script holds the scene and the render loop. No build step is needed.
+Call `rig.play('Idle')` at load, `rig.play('Walk')` on change and `rig.play('Jump','Idle')` for a one-shot. In the **existing** loop call `rig.mixer.update(dt)` before rendering, never pass elapsed time. Serialize rapid commands or explicitly cancel superseded fades. For a partial-body layer filter tracks to the intended bones first, then set effective weights on simultaneously playing actions; weighting alone is not a body mask. Extract a frame range with `THREE.AnimationUtils.subclip(clip,name,startFrame,endFrame,fps)`. On teardown run `rig.dispose()` before releasing the root. For a frozen single clip start a fresh action and use `mixer.setTime(seconds)`; for blends, physics or a damped camera replay the same transition events and fixed deltas from reset instead.
 
-**Seek harness.** `?t=N` sets the elapsed time to N seconds, advances the scene to that instant, renders once, sets `window.__ready = true` and stops the loop. For a clip, call `mixer.setTime(t)`. Seed any randomness, such as instance placement, from a fixed seed so frames reproduce. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
+**Camera and instances.** Clamp `scrollY / Math.max(1, scrollHeight-innerHeight)` to 0–1. Store this goal on scroll, not layout reads per object. Use `camera.position.lerp(goal,1-Math.exp(-5*dt))` and `camera.lookAt(focus)`, or evaluate a `CatmullRomCurve3` via `curve.getPointAt(progress, goal)`. Use a static framing under reduce. For a forest share one mesh/material pair per compatible geometry/material group. Merge static compatible geometry with `BufferGeometryUtils.mergeGeometries` or use `InstancedMesh` for repeated geometry. Reuse one transform and colour; `positions` contains seeded Vector3s:
 
-**Verify the frames.** Screenshot at start, middle and end with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/scene.html?t=1.5" frame-mid.png`. Check the fidelity against the brief, then check for these artifacts:
+```js
+const forest = new THREE.InstancedMesh(geometry, material, positions.length);
+const pose = new THREE.Object3D(), tint = new THREE.Color();
+forest.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+function place(t) {
+  positions.forEach((point, i) => {
+    pose.position.copy(point); pose.rotation.z = .03*Math.sin(t+i);
+    pose.updateMatrix(); forest.setMatrixAt(i,pose.matrix);
+    forest.setColorAt(i,tint.setHSL(.27,.5,.33+.05*Math.sin(t+i)));
+  });
+  forest.instanceMatrix.needsUpdate = true;
+  if (forest.instanceColor) forest.instanceColor.needsUpdate = true;
+}
+place(0); forest.computeBoundingSphere(); scene.add(forest);
+```
 
-- A black canvas is an init or parse error. Read the console.
-- Clipped or off-frame geometry.
-- NaN positions, which make objects vanish.
-- A model or texture that fails to load, or a CDN 404.
-- Console and WebGL errors.
+Set dynamic usage before first upload only for changing data. For a static forest run once. For animation call `place(t)` before rendering and recompute or conservatively expand bounds when motion changes the envelope. Profile `renderer.info.render.calls`, triangles and fill rate separately; a draw-call reduction cannot fix every fragment bottleneck.
 
-**Done when** the canvas renders with no console, WebGL or CDN errors; the start, middle and end frames match the brief; the same time renders the same frame; and memory returns to its baseline after ten remounts.
+**React Three Fiber.** Use `<Canvas dpr={[1,2]}>`, declarative meshes and `useFrame` inside Canvas. Mutate refs with delta, not `setState` per frame. Negative callback priorities order work without taking over rendering; a positive priority requires someone to render. With drei, `useGLTF(url)` may share an object; clone independently animated skinned instances with `SkeletonUtils.clone` and keep shared maps alive. Bind `useAnimations(animations, group)` to the rendered root and fade actions on state changes; it already updates its mixer. Don't add a second mixer loop.
 
-**Reduced motion:** slow or halt rotation and autoplay where they are decorative.
+```jsx
+function Rail({curve}) {
+  const scroll = useScroll();
+  useFrame(({camera}) => {
+    curve.getPointAt(scroll.offset, camera.position);
+    camera.lookAt(0, -scroll.range(.2,.5)*2, 0);
+  });
+  return null;
+}
+// Inside Canvas: <ScrollControls pages={3} damping={.18}><Rail curve={curve}/></ScrollControls>
+```
+
+Use `scroll.curve(start,length)` for a bell-shaped fade and `<Scroll html>` for accompanying DOM content. Don't combine camera controls that fight for the same transform. Under reduced motion avoid the moving rail. For costly scenes start with a measured DPR cap, compare 1 vs 2, then use drei `PerformanceMonitor` callbacks to lower or raise Canvas DPR with bounds and hysteresis. Avoid reacting to a single slow frame.
+
+**Postprocessing.** For Three's addons instantiate `EffectComposer(renderer)`, add `new RenderPass(scene,camera)`, then `new UnrealBloomPass(new THREE.Vector2(w,h),.7,.3,.9)`, optional `new BokehPass(scene,camera,{focus:5,aperture:.0002,maxblur:.01})` and a final `OutputPass` for output conversion. Render with `composer.render(dt)` **instead of** `renderer.render`. On resize sync `composer.setPixelRatio(renderer.getPixelRatio())` and `composer.setSize(w,h)`. Use HDR emissive values above the bloom threshold and verify focus against the camera distance. In R3F the corresponding `@react-three/postprocessing` pipeline nests `<Bloom luminanceThreshold={.9} intensity={.7}/>` and `<DepthOfField focusDistance={.05} focalLength={.03} bokehScale={2}/>` inside its `<EffectComposer>`. The parameters aren't interchangeable between libraries. Compare passes one at a time at target resolution.
+
+**Dispose by ownership, not by reachability.** `scene.remove(mesh)` only detaches it. `material.dispose()` doesn't free texture maps. Record **exclusively owned** objects when acquiring them; a set deduplicates shared slots, not consumers. Never infer exclusive ownership just because a node is reachable. For a privately loaded scene record geometries, materials, texture maps (including shader uniform textures), skeletons and any instanced meshes in `owned`. For shared or cached resources use leases/reference counts outside this set. A render target owns its attachments: don't separately register its texture. This traversal covers ordinary materials and uniform arrays; release external resources separately.
+
+```js
+function releaseRoot(root, owned) {
+  function release(resource) {
+    if (resource && owned.delete(resource)) resource.dispose();
+  }
+  function texture(value) {
+    if (Array.isArray(value)) value.forEach(texture);
+    else if (value?.isTexture) release(value);
+  }
+  root.removeFromParent();
+  root.traverse(node => {
+    release(node.geometry);
+    for (const mat of [node.material].flat()) {
+      if (!mat) continue;
+      Object.values(mat).forEach(texture);
+      for (const uniform of Object.values(mat.uniforms || {})) texture(uniform?.value);
+      release(mat);
+    }
+    release(node.skeleton);
+    if (node.isInstancedMesh) release(node);
+  });
+}
+```
+
+1. Stop your loop (`setAnimationLoop(null)` for a dedicated renderer), unsubscribe input, resize, timers, observers and controls, and stop/uncache mixer actions. Guard late loader results. Don't stop a shared Canvas for one component.
+2. Detach and release owned roots. Ordinary Object3D, Mesh, Group, Scene, cameras and math objects generally need no disposal. InstancedMesh buffers, skeleton bone textures (via `skeleton.dispose()`), light shadows, helpers and specialized objects can require it. Check `scene.environment`, `background`, custom uniform structs, depth materials, loaders and owned ImageBitmap sources not reachable through the main material. Close exclusive bitmaps after their final consumer.
+3. Dispose independent render targets and owned passes (`pass.dispose?.()`), then `composer.dispose()` for its internal targets; avoid double-freeing attachments. Release remaining owned resources and inspect unexpected leftovers. On final retirement only, `renderer.dispose()` and remove its canvas. `forceContextLoss()` is optional for a permanently discarded private context, **not** routine shared-view teardown.
+4. R3F usually disposes attached declarative resources. A borrowed `<primitive object={scene}/>` and imperative allocations outside its tree need an owner. Prefer effect-owned creation/cleanup for disposable work; if using `useMemo` to stabilize a private geometry, pair `useEffect(() => () => geometry.dispose(), [geometry])` with that exact instance. For ref-owned resources capture the actual object in setup instead of reading a later `ref.current` on cleanup. `dispose={null}` disables automatic subtree disposal, so assign a final owner. Use `useGLTF.clear(url)` or `useLoader.clear(GLTFLoader,url)` only after all consumers release; evicting a cache is **not** GPU disposal. Test development remounts and dependency changes.
+
+**Leak test and delivery.** On the **same** live renderer, warm up, record `renderer.info.memory` (R3F `useThree().gl.info.memory` inside Canvas), mount, render the loaded scene, unmount, allow pending disposals and render again. Repeat ten times and compare geometry/texture counts, programs, canvas count, listeners and frame callbacks to the warmed baseline. Persistent caches can leave a nonzero plateau; investigate a rising trend rather than promising zero or comparing brand-new renderers. Check that another consumer still renders the same shared model after its sibling leaves.
+
+For a reviewed local standalone scene wait for assets and actual render before `window.__ready = true`. Follow `runtime/media.md`: `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Check seeded replay, clipping, resize, reduced motion and missing asset fallback. Capture a real clip crossfade and verify disposal; three frozen frames alone do not demonstrate a leak-free live scene.
