@@ -3,68 +3,78 @@
 
 ## Rig and ease keyframes in After Effects
 
-**Choose a base before adding secondary motion.** An enabled expression supplies the property’s result, so a constant or an oscillation by itself masks the keyed motion. `value` reads the pre-expression value at this time. Start the bounce at that value, add a bounded displacement only for the first lobe after the last key, then return exactly `value`. Scrub a frame before, at, and beyond the last key to catch snaps or an accidental permanent offset. For an endless keyed slide, apply `loopOut("cycle")` to the keyed property instead. A cycle uses the original keys; do not add `value` again and double the motion.
+Decide who owns the property. Alt/Option-click its stopwatch and use the pick whip to get exact local names. An expression's final result overrides keyframes unless it incorporates the underlying animation. `value` is the pre-expression value now, `time` is composition time in seconds. For a relative change start with `value`; for an absolute driver return the control itself. A sampling method like `loopOut("cycle")` already reads the keys: adding `value` doubles the motion. Use one expression per property, not a stack of unrelated snippets.
 
-An expression replaces the underlying keyframed result unless it reads or incorporates it. Add offsets to `value` rather than a hard-coded position. A timing loop samples the underlying keys itself; do not add a second copy of the base motion.
+### One overshoot after the final key
 
-Expressions are JavaScript on the property they sit on. `value` is the property's current value, `time` is comp time in seconds, and `index`, `thisLayer` and `thisComp` are in scope. A slider-only expression replaces the keyed opacity. To preserve that property’s keyframes use `value` as the baseline: for a 0–100 master fade multiply `value` by the sampled slider percentage divided by 100. For absolute control return the slider reading instead. Keyframe-aware methods such as `loopOut()` already sample the property; adding `value` again doubles the motion.
-
-### Inertial bounce
-
-Use this after the last keyframe. Tune `amp` from 0.05 (subtle) to 0.2 (bouncy), `freq` in wobbles per second, and `decay` for how fast it settles.
+Paste both parts together on numeric Position, Rotation or Scale with the JavaScript expression engine. The first function adds a single damped half-wave in the incoming direction. This is not a repeating bounce on every intermediate key.
 
 ```js
-amp = 0.10; freq = 3.0; decay = 5.0;
-n = 0;
-if (numKeys > 0) { n = nearestKey(time).index; if (key(n).time > time) n--; }
-if (n === 0) { value; } else {
-  t = time - key(n).time;
-  v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);
-  value + v * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t);
+function settle(base, speed, elapsed) {
+  var amp = 0.065, freq = 3, decay = 6;
+  if (elapsed <= 0 || elapsed >= 0.5 / freq) return base;
+  var gain = amp * Math.sin(2 * Math.PI * freq * elapsed) * Math.exp(-decay * elapsed);
+  if (typeof base === 'number') return base + gain * speed;
+  return base.map(function (x, axis) { return x + gain * speed[axis]; });
 }
 ```
 
-### Loops
+```js
+var result = value;
+if (numKeys >= 2) {
+  var end = key(numKeys).time;
+  var before = Math.min(thisComp.frameDuration / 4, (end - key(numKeys - 1).time) / 2);
+  if (time > end) result = settle(value, velocityAtTime(end - before), time - end);
+}
+result;
+```
 
-- `loopOut("cycle")` repeats the keyframes; `"pingpong"` bounces back and forth.
-- `"offset"` keeps accumulating, for conveyor motion; `"continue"` extends the final velocity with no loop.
-- `loopOut("cycle", 3)` loops only the last three keyframes; `loopOutDuration("cycle", 2)` loops the last two seconds.
-- `loopIn` gives the mirror before the first keyframe.
+`amp` scales the displacement in proportion to the approach speed. Halve it for restraint; greater `decay` damps sooner. With `freq = 3` it returns to base after 1/6 s; lowering the frequency stretches that interval. If the approach already eases to a stop, there may be almost no velocity to carry through. Hand-key the overshoot rather than arbitrarily amplifying a nearly zero sample. Check the frame before each key, the peak and the first frame back at rest. Do not overshoot bounded quantities like opacity or exact figures.
 
-### Wiggle and randomness
+### Repetition, procedural movement and source time
 
-`wiggle(2, 30)` gives noise at 2 per second with amplitude 30 in property units. The full form is `wiggle(freq, amp, octaves, amp_mult, t)`. Call `seedRandom(index, true)` before `random()` or `wiggle()`, so each layer differs but stays constant between renders. Use `seedRandom(index, false)` only for flicker. Wiggle is not loopable; for a seamless loop, use sin and cos over a period.
+- On a keyed slide, `loopOut("cycle")` repeats the range; match its endpoint and slope to the start. Use `"pingpong"` to reverse, `"offset"` to accumulate the displacement each cycle, or `"continue"` to extend the end velocity without repeating. `loopIn` extends before the first key. `loopOut("cycle", 2)` goes back **two intervals** from the last key, involving three keys; `loopOutDuration("cycle", 2)` refers to seconds instead.
+- For only vertical noise on 2D Position use `var w = wiggle(1.5, 8, 2, 0.4); [value[0], w[1]];`. The extra octave adds smaller detail. For a closed 3 s orbit use `var a = 2*Math.PI*(time-inPoint)/3; [value[0]+6*Math.cos(a), value[1]+2*Math.sin(a)];`. Wiggle alone does not promise a seam.
+- For a different but stable scale multiplier per tile, add a unique numeric Slot slider and use `seedRandom(Math.round(effect("Slot")("Slider")), true); value * random(0.96, 1.04);`. Timeless affects random draws, not the clock driving wiggle. Use a time-varying seed only for deliberate flicker.
+- Echo a Lead's position in the **same parent space** with `thisComp.layer("Lead").transform.position.valueAtTime(time - framesToTime(4));`. For a 2D follower with another parent, sample the leader's anchor at the delayed time, convert it to comp coordinates there, then into the follower parent's space **now**:
 
-### Echo and time offset
+```js
+var lead = thisComp.layer("Lead");
+var at = time - framesToTime(4);
+var screen = lead.toComp(lead.anchorPoint.valueAtTime(at), at);
+hasParent ? parent.fromComp(screen) : screen;
+```
 
-Sample a lead layer in the past with `thisComp.layer("Lead").transform.position.valueAtTime(time - delay)`, with `delay = 0.08 × (index − 1)` for a trailing stagger. Convert with `framesToTime(n)` and `timeToFrames(t)`.
+- For footage with Time Remapping enabled, map two timeline seconds to the usable source range: `linear(time, inPoint, inPoint + 2, 0, Math.max(0, thisLayer.source.duration - thisLayer.source.frameDuration));`. This assumes an untrimmed movie. Substitute the actual source in and last readable frame for a trim. Check the last frame for a blank and the next frame for a hold, not an extra source frame.
 
-### Rig with controls
+### One control, multiple followers
 
-Add a Controls null with Slider, Checkbox, Color, Angle or Point effects, and read them by name. `ctrl.effect("Intensity")("Slider")` returns a number; a Checkbox returns 1 or 0; a Color returns `[r,g,b,a]` from 0 to 1. Parent layers to a null so one move drives many. Stagger one master slider across N layers with `valueAtTime(time - framesToTime(per × (index − 1)))`. Convert between spaces with `toComp()` and `fromComp()` whenever layers are parented or in nested comps.
+Create a null named **Controls**, add a Slider Control named **Reveal**, key it from 0 to 100, and add a **Slot** slider to each follower (0, 1, 2…). Paste on each Opacity. Change the master timing once to move the entire reveal:
 
-### Shape keys in the Graph Editor
+```js
+var master = thisComp.layer("Controls").effect("Reveal")("Slider");
+var per = 3;
+var rank = Math.max(0, Math.round(effect("Slot")("Slider")));
+var amount = master.valueAtTime(time - framesToTime(per * rank));
+value * clamp(amount, 0, 100) / 100;
+```
 
-`F9` (Easy Ease) is only a symmetric 33% starting point. Open the Speed Graph and make the move asymmetric. Set exact values with right-click → Keyframe Velocity.
+For contiguous followers beginning at layer 1, `rank = index - 1` is enough: `master.valueAtTime(time - framesToTime(per * (index - 1)))`. But `index` changes when layers move. Named layers and explicit slots survive reordering. At 30 fps slot 2 trails by six frames; a keyed opacity of 70 with a sampled master of 50 should give 35, not 50. Pick-whip a Checkbox for a 0/1 gate, a Color Control for RGBA, Angle for degrees, Point for a 2D target. Parent shared transforms once; do not also add the null's position. Troubleshoot an expression warning by matching layer/effect names, property dimensions, engine and parent space, then checking for circular references.
 
-- **Snappy UI:** outgoing influence 15 to 25% on the first key; incoming influence 80 to 90% on the last key; velocity 0 at both stops.
-- **Smooth float:** 50 to 65% on both sides.
-- **Overshoot:** add a key 6 to 10 frames before the final one with the value past the target (100% to 112%), then return to 100%. Use incoming influence 85 to 95% on the settle.
-- **Anticipation:** a small reverse move before the main key, then a fast move with low outgoing influence.
-- **Bounce, hand-keyed:** impacts at 0, then peaks that shrink and come closer together, for example 0 to −200 to 0 to −90 to 0 to −35 to 0 to −12 to 0. Three or four decaying bounces read as natural.
+### Hand-shape a move
 
-### Expose controls for editors (MOGRT)
+Select keys, apply Easy Ease (`F9`), open Graph Editor and choose the graph type deliberately. **Value Graph** height is the property value; slope shows direction and rate. **Speed Graph** height shows rate, not which side of the target Position occupies. Edit the spatial arc in the comp viewer separately. Lengthen a temporal handle for influence, change its speed for the stop. In Keyframe Velocity enter exact per-side numbers; keep important beats pinned rather than using roving keys.
 
-In Window → Essential Graphics, expose the sliders, checkboxes, colours and text sources. Group and rename them, then Export Motion Graphics Template. Keep the driving expressions pointed at the exposed controls, so editors touch only those.
+| Goal | Key treatment | Check |
+|---|---|---|
+| Decisive arrival | First outgoing influence 15–25%, last incoming 80–90%, velocity 0 at both stops | Early speed peak with a long approach, not the default symmetric ~33% |
+| Float | 50–65% on both sides | Smooth hill, no flat spot in the middle |
+| Anticipation | Brief reverse key before launch, short outgoing handle | Small dip in value, not a detour in the spatial path |
+| Overshoot | Insert a key 6–10 frames before the final key, e.g. scale to 112% then settle at 100% with 85–95% incoming influence | No clipping at maximum; don't add the expression as well |
+| Repeated impacts | Put zero speed at each apex; split the incoming/outgoing slopes at contact and reduce both height and flight time after each hit | A sharp reversal at the floor, never an eased pause there |
 
-### Gotchas
+### Editable vs portable delivery
 
-- An expression error disables it with a yellow banner. Check effect names exactly.
-- `index` changes when layers are reordered; prefer named lookups in a stable rig.
-- Position has a spatial path and a temporal speed curve. A floaty arc may be a spatial-handle problem.
-- Auto-Bezier roving smooths across keys but removes per-key timing.
-- Overshoot needs room past the target, or clamping hides it.
+**Premiere template:** In Window → Essential Graphics pick the master comp. Expose only supported properties: Source Text, bounded sliders, colors, switches and eligible Media Replacement footage. Name groups for editor tasks, document units and aspect limits, and protect intro/outro regions if the template must stretch. Hide internal rig layers without removing dependencies. Export Motion Graphics Template to a fresh local `.mogrt`. In the intended Premiere version, import it, substitute long text and a differently shaped asset, change duration, scrub both extremes and render. Report required fonts/plugins and licensing; do not assume fonts are embedded.
 
-### Done when
-
-Each move has a named curve or a recorded influence value, every expression reads its controls by exact name, and a frame at each major keyframe has been checked for overshoot, arc and hold.
+**Lottie:** Prefer shape groups, simple transforms, opacity and Trim Paths. On a separate export comp bake unsupported expressions to keyframes and simplify redundant samples. Test masks, gradients, mattes and repeaters in the specific target renderer; replace unsupported effects, 3D cameras, adjustment layers and remaps rather than trusting the preview. With a reviewed local Bodymovin extension, select the comp, choose a new destination, decide text vs glyphs and linked vs embedded images, then render JSON. Open it offline with its assets on the intended web/native player. Compare frame count, first/peak/settle, lettering, matte edges and loop seam against AE; missing parity calls for a simpler rig or a disclosed raster fallback, not a silent format change.

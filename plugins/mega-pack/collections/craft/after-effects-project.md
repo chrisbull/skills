@@ -36,23 +36,38 @@ AE references footage by file path, so a moved file shows as missing.
 
 ### Hand off with Collect Files
 
-Before you move or share a project, run File → Dependencies → Collect Files with Source Files set to All. Tick Reduce Project first to drop unused items. Consolidate All Footage and Remove Unused Footage slim the project further. Hand off the collected folder, never a bare `.aep`. Reduce Project is destructive to unused items, so save first.
+Run File → Dependencies → Collect Files with Source Files set to All into a fresh private folder **after checking which assets may travel**. For a limited handoff choose only the intended comps and their dependencies. Generate the report; inventory fonts, plugins, external files referenced from expressions, proxies and linked projects separately. Never assume licenses or dependencies travel with the project. Open the collected `.aep` without access to the original paths, run the missing-item checks again and compare a representative render. Hand off the entire collected folder, not just the project file.
+
+Do not reduce the working project. Only if a slim delivery is requested, work on the delivery project: Consolidate All Footage merges duplicate imports, Remove Unused Footage drops unused sources and Reduce Project keeps selected comps and dependencies. Check alternate cuts and expressions that look up items by name before removing anything. Reopen and test the slim version too.
 
 ### Script batches with ExtendScript
 
-Run `.jsx` scripts from File → Scripts → Run Script File, or dock one as a panel from the ScriptUI Panels folder. Wrap every batch in `app.beginUndoGroup("name")` and `app.endUndoGroup()`, so one Undo reverts it. Apply effects by matchName (for example `"ADBE Gaussian Blur 2"`), not by display name, which changes between language versions. Scripts that save or render need Preferences → Scripting & Expressions → Allow Scripts to Write Files and Access Network.
+Read the kit guide `runtime/media.md` first. `$media` is the absolute kit root, **not** a folder beside incoming footage. Inspect the chosen `.jsx`, confirm the active comp and selection, then use File → Scripts → Run Script File on that reviewed file. These are one-shot commands, not dockable panels. Test on a small editable selection first. Customize a working script, never the installed plugin.
+
+| File | Controls and acceptance check |
+|---|---|
+| `$media/after-effects/scripts/batch-rename.jsx` | Set `BASE_NAME`, `START_INDEX` and `PAD`. Check for collisions and expression references before renaming. Three selected layers with base `Tile`, start 8 and width 2 should become `Tile_08` through `Tile_10`. |
+| `$media/after-effects/scripts/sequential-offset.jsx` | Select at least two layers. Set `OFFSET_FRAMES`; `ORDER_BY_SELECTION` false sorts by current start time. Check actual returned order if true. At 25 fps an offset of 3 makes starts at 1, 1.12 and 1.24 s from a base of 1 s. This moves layer start times, not necessarily trimmed visible in-points. |
+| `$media/after-effects/scripts/apply-effect-to-layers.jsx` | Set `EFFECT_MATCHNAME` to a stable internal ID such as `ADBE Gaussian Blur 2`, not localized display text. Verify the effect stack and parameters; adding a default blur need not visibly change pixels. Ineligible layers are skipped. Don't run twice blindly. |
+
+None of these selection edits needs **Allow Scripts to Write Files and Access Network**. That setting is relevant to external file writes or network access. Don't enable it for ordinary layer operations or assume it is mandatory for every render. Stop if a script requests unexpected privileges.
+
+For a custom batch, guard `app.project.activeItem instanceof CompItem` and a nonempty selection before starting. Iterate the captured selection, not every layer. Close the undo group in `finally` even when an intermediate layer fails. A group enables one Undo; it doesn't roll back a partial operation by itself.
 
 ```javascript
-app.beginUndoGroup("My Batch Op");
-var comp = app.project.activeItem;
-if (comp && comp instanceof CompItem) {
-  var sel = comp.selectedLayers;
-  for (var i = 0; i < sel.length; i++) { /* operate on sel[i] */ }
-}
-app.endUndoGroup();
+(function () {
+  var comp = app.project && app.project.activeItem;
+  if (!(comp instanceof CompItem)) return;
+  var layers = comp.selectedLayers;
+  if (!layers.length) return;
+  app.beginUndoGroup("Label selected review layers");
+  try {
+    for (var i = 0; i < layers.length; i++) {
+      if (!layers[i].locked) layers[i].label = 2;
+    }
+  } finally { app.endUndoGroup(); }
+}());
 ```
-
-The original batch scripts (rename with an increment, sequential offset, and apply an effect to selected layers) are not carried into this collection. Write a small script with the pattern above when you need one of those jobs.
 
 ### Done when
 

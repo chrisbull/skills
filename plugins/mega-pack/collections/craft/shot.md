@@ -18,7 +18,7 @@ Done when the frame has one focal point, every element has a depth layer and par
 
 ### 2. Set the grid
 
-Default to 12 columns for landscape web or video, with an 8 px baseline. Keep spacing on multiples of 8 (4, 8, 16, 24, 32, 48, 64, 96) and type on the scale (16, 20, 24, 32, 48, 64, 96).
+Default to 12 columns for landscape web or video, with an 8 px baseline. Keep spacing on multiples of 8 (8, 16, 24, 32, 48, 64, 96) and type on the scale (16, 20, 24, 32, 48, 64, 96). For portrait 1080×1920 try six columns, 48 px margins and 16 px gutters: `(1080 − 96 − 80)/6 = 150.67 px` per column, `650.67 px` for four. Retain fractional edges until rasterization. A grid margin is not a safe area: inset critical content further around controls.
 
 - content_width = frame_width − 2 × margin
 - column_width = (content_width − (cols − 1) × gutter) ÷ cols
@@ -44,7 +44,7 @@ Each layer takes a motion tier and a parallax speed that follow its role.
 | Midground | Secondary | 0.5–0.7× | Mid; supports the subject | Subject's environment, supporting elements |
 | Foreground | Primary | 1.0–1.5× (above 1.0 reads as very close) | Sharp on the subject; blur props as they cross | Hero subject, closest props |
 
-Never give two layers competing primary motion. For code, use CSS scroll-driven `translate` with `calc(var(--speed) × 200px)`, or pointer parallax with a shift of −x × depth × 30 px. In Three.js, place planes at z −8, −2 and 1.5 with the camera at z 5.
+Never give two layers competing primary motion. For code, use scroll-driven translation by a depth-scaled distance, or pointer parallax with a shift of −x × depth × 30 px. In Three.js, place planes at z −8, −2 and 1.5 with the camera at z 5.
 
 ### 5. Pick one camera move per beat
 
@@ -63,6 +63,17 @@ Starting values:
 - Pan: translateX 0 → −300 px over 1500 ms, ease-in-out.
 - Orbit (3D): radius 6, sweep 0 → 45° over 2000 ms, camera at (sin a × r, y, cos a × r), looking at the target.
 - Dolly-zoom: distance 8 → 4 over about 2000 ms, ease-in-out, with fov = 2 × atan(tan(35°/2) × 8 ÷ distance) so the subject keeps its size and the background warps. Use it for unsettling beats.
+
+For a perspective camera that expects vertical degrees, keep `distance × tan(fov/2)` constant for the focal plane. Ease the distance only, then compute the angle; interpolating both independently lets the subject breathe in size. Move along the view axis and update the projection matrix after changing `camera.fov`.
+
+```js
+function dollyFov(distance) {
+  if (!Number.isFinite(distance) || distance <= 0) throw new RangeError('Stay in front of the plane');
+  return 360 / Math.PI * Math.atan(8 * Math.tan(35 * Math.PI / 360) / distance);
+}
+```
+
+**Parallax implementation:** for pointer input inside a rect, `u = 2 * (clientX - rect.left) / rect.width - 1` (same for `v` and height). Limit each to ±1. Set each plane's pixel translation to `[-30*u*depth, -30*v*depth]` from the *original* transform, not accumulated deltas. For scroll use normalized section progress instead of pointer input, e.g. `y = (progress - 0.5) * 200 * depth`. Overscan by at least the maximum shift on each exposed side. Reset on pointer leave, remove listeners on teardown, and keep the static framing for reduced motion. Test both extremes, not only the center.
 
 ### 6. Direct entries and exits
 
