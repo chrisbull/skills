@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.15.0 — Mattpocock shaping sections re-scored; addyosmani and iart-family fixes
+
+- Rewrite the `shaping` sections from mattpocock/skills so every scored skill covers its original's capabilities on one judge (13 skills, all at or above 0.82). Changed: `people`, `decisions`, `drafts`, `intake`, `model`, `trials`.
+- Earlier merges without an entry, now recorded: the `lifecycle` (addyosmani) fixes and the `motion`, `craft` and `webmotion` fixes from the iart-ai pack. Their behaviour changed, so they belong in this version.
+- Stale grade records for the changed sections are removed, so trials are rerun before they count as verified.
+
 ## 0.14.0 — Remove ECC
 
 - Remove ECC from MegaPack. The `stacks` collection (its runtime book, release key, three plain-language aliases, tests and benchmark scores) is deleted. So are the seven ECC agents, four ECC commands, four ECC guard hooks, the `MEGAPACK_GUARDS` switch and its documentation, the ECC licence, the ECC source in the skill catalog generator, and every ECC row in [credits](CREDITS.md).
