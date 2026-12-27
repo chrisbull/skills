@@ -3,7 +3,7 @@
 
 ## Mockup: the idea as running code
 
-**Decide from the interaction.** Before writing `MOCKUP.md`, inspect the desktop and phone screenshots and try the real gesture. A screenshot plan is not evidence. Use `HX` for the trusted absolute bundled `toolkit/hundredx` directory and `PLAYWRIGHT` for the reviewed absolute package directory.
+**Decide from the interaction.** Before writing `MOCKUP.md`, run `python3 -IB "$HX/100x.py" shots` with the arguments below, inspect 390x844@3 and 1440x900@1, and try the real gesture. For an untransformed canvas prototype, add `["fits","board"]` as the last step for `id="board"`. A clipped board can fail even if the page itself never scrolls. Passing that check does not prove the gesture worked. A screenshot plan is not evidence. Use `HX` for the trusted absolute bundled `toolkit/hundredx` directory and `PLAYWRIGHT` for the reviewed absolute package directory.
 
 For “mock it up” or “just show me”, test one moment, not the whole product. Work alone. No deployment, helpers, comparing versions, judging rounds or background reminders. Aim for 15 minutes, stop by 30 or an earlier agreed deadline. Do not stretch the run to fill time. State any known model or effort mismatch without switching or waiting. Only the key interaction has to work; make clear what is fake. Code quality is not the verdict on a disposable idea.
 
@@ -21,7 +21,13 @@ MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots index.html --matrix mockup
 
    Read `USAGE.md` for the approved Playwright path and step schema. The operator uses bundled `shots.mjs`. Check the plan for sizes `390x844`, `1440x900` and scales `[3,1]`. **Before writing `MOCKUP.md` open the actual images** in each set: `shot-390x844.png` (390x844@3, 1170×2532 pixels, touch) and `shot-1440x900.png` (1440x900@1, desktop). Labels are metadata, not file prefixes. Match `shots.json` receipts to file, viewport, `deviceScaleFactor`, overflow and, on replay, `verifiedSteps` and the reviewed steps digest. Exit 2 with a published overflow receipt needs inspection; a refused command or missing output means incomplete, not an overflow measurement. Even exit 0 requires visual review. Offline mode is not a sandbox. A click is not a swipe: use an approved host browser for real gestures and unsupported states or mark those unverified. Fix blank, clipped or broken content once, then inspect fresh captures. No polish loop.
 5. With both sizes inspected, write `MOCKUP.md` with the brief, moment, timing, question, verdict below, one reason, local run instruction (e.g. `open index.html` on macOS), screenshots, three checks, fakes, assets and licences, what must be replaced and a paragraph for a real build. Record the evidence for each request or why it was dropped. Mark **UNREVIEWED** with “mockup mode, no judges by design” and zero polish passes. Stop any server you started. Commit only if authorized, never include private receipts. If blocked by the cutoff, record the blocker and stop rather than pretending success.
-6. Use `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as “Needs work”) when the idea does not hold. Ship here describes the idea; it never authorizes publishing. Put the verdict word, **why** and the **real screenshot path** in the last line of the mockup log. For example: `done | ship | Swipe landed in the gesture test | after/shot-390x844.png | UNREVIEWED`. This replaces the historical `log done` row for this disposable path. It is not a production finish. If there is no shot or gesture evidence, say so instead of claiming it landed. Where a private decision receipt is useful, record the actual comparison once as `core`, not the production seal `done`. For example, only if observed:
+6. Use `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as “Needs work”) when the idea does not hold. Ship here describes the idea; it never authorizes publishing. Record **why** and the **real screenshot path** with the verdict. In the reviewed interactive capture directory use the bundled `log done --mockup` form below, never a production `log done`. Example only if you inspected both final images and tried the swipe:
+
+```sh
+python3 -IB "$HX/100x.py" log done --mockup ship --why 'Swipe landed in the gesture test' --inspected
+```
+
+This saves `mockup-verdict.json` once. Check `scope: mockup`, `review: UNREVIEWED`, verdict, reason and the two actual paths and hashes. The command requires an intact `--matrix mockup` image pair and `shots.json`; missing, altered or overflowing final images block recording. The command cannot inspect the images or try the gesture for you. Mark unavailable evidence explicitly. If maintaining a separate human log, use the same decision, e.g. `done | ship | Swipe landed in the gesture test | after/shot-390x844.png | UNREVIEWED`. No production finish. Where a private decision receipt is useful, record the actual comparison once as `core`, not the production seal `done`. For example, only if observed:
 
 ```sh
 python3 -IB "$HX/receipts.py" decision core 'ship' 'fine' 'Swipe landed in gesture test' 'Prototype only' 'measured. Inspected after/shot-390x844.png and desktop; gesture checked separately' keep
@@ -33,13 +39,13 @@ python3 -IB "$HX/receipts.py" decision core 'ship' 'fine' 'Swipe landed in gestu
 python3 -IB "$HX/receipts.py" decision core 'fine' 'dud' 'Swipe worked but needed a hint' 'Keep as a prototype' 'measured. Gesture completed; after/shot-390x844.png showed no confirmation' keep
 ```
 
-Use one actual verdict, not both examples. Keep the final line in the existing private mockup log, or a new `mockup.log` in this run’s own approved folder if there is none. Read back the last entry before retrying; preserve earlier evidence and do not append a duplicate. If you kept a structured receipt too, verify it in that same folder:
+Use one actual verdict, not both examples. Use the saved verdict as the log if there is no existing human log. Read back any prior entry before retrying; do not overwrite or append a duplicate. If you kept a separate `core` receipt too, verify it in that receipt’s folder:
 
 ```sh
 python3 -IB "$HX/receipts.py" report
 ```
 
-Match the `core` event’s `choice`, `rationale` and `evidence` to the verdict word, why and inspected screenshot path on the mockup log’s final line. The event’s `result: keep` is **not** the verdict. The screenshot must still open and the recorded look must match it. `decisions_closed` stays false: do not issue a production seal to imitate a disposable mockup’s `done` line. A receipt cannot prove a gesture.
+Match the `core` event’s `choice`, `rationale` and `evidence` to the verdict word, why and inspected screenshot path in the mockup log. The event’s `result: keep` is **not** the verdict. The screenshot must still open and the recorded look must match it. `decisions_closed` stays false: do not issue a production seal to imitate a disposable mockup’s `done` line. A receipt cannot prove a gesture.
 
 Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
 

@@ -120,6 +120,81 @@ test('reviewed pilot captures the open sheet before Escape, then records the ver
   for (const name of ['matrix.json','matrix.md']) assert.equal(fs.statSync(file(name)).mode & 0o777,0o600);
 });
 
+test('a literal shop label and reviewed ID must agree; save both in the replay', chrome, t => {
+  const plan = pathSteps.map(row => row[0] === 'click' ? ['click','text=Upgrade','more'] : row);
+  const page = sheet.replace('Details','<span>Upgrade</span>');
+  const {matrix, file} = fixture(t, page, JSON.stringify(plan));
+  const r = matrix('pilot','--steps','steps.json','--playwright',engine);
+  assert.equal(r.status, 0, r.stderr);
+  const replay = JSON.parse(fs.readFileSync(file('matrix.json')));
+  assert.deepEqual(replay.steps, plan);
+  assert.match(fs.readFileSync(file('matrix.md'),'utf8'), /2\. click text=Upgrade more\n/);
+  assert.deepEqual(replay.receipts.map(x => x.verifiedSteps), [4,8]);
+  for (const wrong of ['Upgrade now', 'upgrade', '<span hidden>Upgrade</span>Delete']) {
+    const bad = fixture(t, sheet.replace('Details',wrong) + '<button type="button">Upgrade</button>', JSON.stringify(plan));
+    const failed = bad.matrix('pilot','--steps','steps.json','--playwright',engine);
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /stepFailed at 390x844: Step 2: expected button label/);
+    noOutput(bad.cwd);
+  }
+});
+
+test('IDs must match exactly even on quirks-mode pages with case-insensitive CSS IDs', chrome, t => {
+  const wrong = ui.replace('<!doctype html>', '').replace('id="more"', 'id="MORE"')
+    .replace("querySelector('#more')", "querySelector('button')");
+  for (const click of [['click','text=Details','more'],['click','more']]) {
+    const f = fixture(t, wrong, JSON.stringify([click,['visible','answer']]));
+    const r = f.matrix('pilot','--steps','steps.json','--playwright',engine);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /stepFailed at 390x844: Step 1: expected exact id/);
+    noOutput(f.cwd);
+  }
+});
+
+test('fits checks the clipping ancestor even with the entire canvas inside the viewport', chrome, t => {
+  for (const height of [200,300]) {
+    const f = fixture(t, `<!doctype html><div style="height:${height}px;overflow:hidden">
+      <canvas id="board" width="250" height="300" style="display:block"></canvas></div>`, '[["fits","board"]]');
+    const r = f.matrix('pilot','--steps','steps.json','--playwright',engine);
+    if (height === 300) assert.equal(r.status, 0, r.stderr);
+    else {
+      assert.equal(r.status, 1);
+      assert.match(r.stderr, /stepFailed at 390x844: Step 1: expected fit/);
+      noOutput(f.cwd);
+    }
+  }
+});
+
+test('a label never becomes an arbitrary selector or a substitute for an ID', t => {
+  for (const row of [['click','text=Upgrade'],['click','text=Upgrade','#more'],['click','text=Up\ngrade','more'],
+    ['click','text=/Upgrade/','more'],['click','text=Upgrade','more',1],['click','more','more'],
+    ['visible','text=Upgrade','more'],['fits','*'],['fits','answer','more']]) {
+    const {run, cwd} = fixture(t, ui, JSON.stringify([row,['visible','answer']]));
+    assert.match(run('--steps','steps.json').stderr, /Invalid step plan/);
+    noOutput(cwd);
+  }
+});
+
+test('fits catches a stale portrait canvas on live rotation even when the page hides overflow', chrome, t => {
+  const canvas = `<!doctype html><style>*{margin:0}main{height:100vh;overflow:hidden}canvas{display:block}</style>
+    <main><canvas id="board"></canvas></main><script>
+      function layout(){board.width=innerWidth;board.height=innerHeight}layout();
+    </script>`;
+  const steps = JSON.stringify([['fits','board']]);
+  const broken = fixture(t, canvas, steps);
+  const args = ['all-rotate','--steps','steps.json','--playwright',engine];
+  const bad = broken.matrix(...args);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /stepFailed at rotated: Step 1: expected fit/);
+  noOutput(broken.cwd);
+  const repaired = fixture(t, canvas.replace('</script>', 'addEventListener("resize",layout)</script>'), steps);
+  const good = repaired.matrix(...args);
+  assert.equal(good.status, 0, good.stderr);
+  const rows = JSON.parse(good.stdout).receipts;
+  assert.equal(rows.length, 16);
+  assert.deepEqual(rows.filter(r => r.width === 844 && r.height === 390).map(r => r.recheckedOnly), [true,false]);
+});
+
 test('inserting a checkpoint does not finish a pending transition to unlock Escape', chrome, t => {
   const guarded = sheet.replace('document.onkeydown = e => {', `
     const btn = document.querySelector('#more');
@@ -170,6 +245,56 @@ test('mockup verifies the interaction at phone 3x and desktop 1x without changin
     const png = fs.readFileSync(file(row.file));
     return [row.width, row.height, row.deviceScaleFactor, png.readUInt32BE(16), png.readUInt32BE(20), row.verifiedSteps];
   }), [[390,844,3,1170,2532,4], [1440,900,1,1440,900,4]]);
+});
+
+test('log done --mockup binds both inspected screenshots without sealing a production run', chrome, t => {
+  const {cwd,matrix,file} = fixture(t);
+  const capture = matrix('mockup','--steps','steps.json','--playwright',engine);
+  assert.equal(capture.status,0,capture.stderr);
+  const cli = path.join(path.dirname(script),'100x.py');
+  const run = (...args) => spawnSync('python3', ['-IB',cli,'log','done','--mockup',...args], {
+    cwd, encoding:'utf8', timeout:10000, env:{PATH:process.env.PATH,HOME:cwd,TMPDIR:cwd}
+  });
+  const before = fs.readdirSync(cwd).sort();
+  const why = 'Swipe needed a second try';
+  const write = verdict => run(verdict,'--why',why,'--inspected');
+  assert.notEqual(run('fine','--why',why).status,0);
+  assert.notEqual(write('done').status,0);
+  const png = file('shot-390x844.png');
+  const original = fs.readFileSync(png);
+  fs.appendFileSync(png, 'altered');
+  assert.notEqual(write('fine').status,0);
+  fs.writeFileSync(png,original);
+  const shots = file('shots.json');
+  const raw = fs.readFileSync(shots);
+  for (const i of [0,1]) {
+    const changed = JSON.parse(raw);
+    const row = changed.receipts[i];
+    row.sha256 = (row.sha256[0] === 'a' ? 'b' : 'a') + row.sha256.slice(1);
+    fs.writeFileSync(shots, JSON.stringify(changed,null,2)+'\n');
+    assert.notEqual(write('fine').status,0);
+  }
+  const record = JSON.parse(raw);
+  record.receipts.pop();
+  fs.writeFileSync(shots, JSON.stringify(record,null,2)+'\n');
+  assert.notEqual(write('fine').status,0);
+  fs.writeFileSync(shots,raw);
+  for (const sep of ['\u2028','\u2029']) {
+    assert.notEqual(run('fine','--why',`Works${sep}Needs polish`,'--inspected').status,0);
+  }
+  assert.deepEqual(fs.readdirSync(cwd).sort(),before);
+  const r = write('fine');
+  assert.equal(r.status,0,r.stderr);
+  const log = file('mockup-verdict.json');
+  assert.equal(fs.statSync(log).mode & 0o777,0o600);
+  const result = JSON.parse(fs.readFileSync(log));
+  assert.deepEqual(result, JSON.parse(r.stdout));
+  assert.deepEqual([result.verdict,result.why,result.review,result.scope],['fine',why,'UNREVIEWED','mockup']);
+  assert.equal(result.shotsSha256,digest(raw));
+  assert.deepEqual(result.images,['shot-390x844.png','shot-1440x900.png'].map(name => ({file:name,sha256:digest(fs.readFileSync(file(name)))})));
+  assert.notEqual(write('ship').status,0);
+  assert.deepEqual(JSON.parse(fs.readFileSync(log)),result);
+  assert.deepEqual(fs.readdirSync(cwd).sort(),[...before,'mockup-verdict.json'].sort());
 });
 
 test('real offline clicks must reach the same verified state on each viewport', chrome, t => {

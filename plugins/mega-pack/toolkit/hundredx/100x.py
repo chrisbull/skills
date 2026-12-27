@@ -56,6 +56,14 @@ class Options(argparse.ArgumentParser):
 
 
 def decision(args):
+    if args[:2] == ['done', '--mockup']:
+        parser = Options('log done --mockup')
+        parser.add_argument('verdict', choices=['ship', 'fine', 'dud'])
+        parser.add_argument('--why', required=True)
+        parser.add_argument('--inspected', action='store_true', required=True)
+        a = parser.parse(args[2:])
+        # A prototype outcome is not a closing event in the production ledger.
+        run_shots('--mockup-verdict', a.verdict, a.why, '--inspected')
     if args in (['status'], ['report']):
         native('receipts.py', *args)
     parser = Options('log')
@@ -169,12 +177,16 @@ def shots(args):
     for name in ('label', 'steps', 'seed', 'slides', 'playwright'):
         if (value := getattr(a, name)) is not None:
             flags.extend(['--' + name, value])
+    run_shots(a.page or '--plan', a.matrix, *flags)
+
+
+def run_shots(*args):
     # Never use PATH: package runners can prepend absolute project-local bins.
     node = next(filter(None, map(resolve_node, NODE_PATHS)), None)
     if not node:
         refuse('shots requires a trusted system or Homebrew Node installation')
     env = {k: v for k, v in os.environ.items() if k not in ('NODE_OPTIONS', 'NODE_PATH')}
-    os.execve(node, [node, helper('shots.mjs'), a.page or '--plan', a.matrix, *flags], env)
+    os.execve(node, [node, helper('shots.mjs'), *args], env)
 
 
 def night(args):

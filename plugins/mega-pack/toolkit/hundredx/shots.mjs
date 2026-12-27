@@ -1,5 +1,6 @@
 // Inspect a reviewed, local, static page in a fresh browser. Offline mode is not a sandbox.
-import {replay, reviewedSource, slideFit, stepPlan, storageFixture} from './evidence.mjs';
+import {mockupVerdict, replay, reviewedSource, slideFit, stepPlan, storageFixture} from './evidence.mjs';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {basename, isAbsolute} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -26,6 +27,14 @@ async function bounded(operation, label, timeout = 10000) {
 }
 
 async function main([input, matrix = 'standard', ...extra]) {
+  if (input === '--mockup-verdict') {
+    if (extra.length !== 2 || extra[1] !== '--inspected') throw new Error('Inspect both final images first.');
+    const result = mockupVerdict(matrix,extra[0]);
+    const name = 'mockup-verdict.json', batch = stage([name]);
+    writeFileSync(batch.file(name), JSON.stringify(result,null,2)+'\n', {flag:'wx',mode:0o600});
+    batch.publish();
+    return result;
+  }
   const usage = 'Usage: shots.mjs --plan|PAGE.html [quick|pilot|mockup|phone|tablet|desktop|standard|all|all-rotate] [--label NAME] [--steps STEPS.json [--seed SEED.json] | --slides COUNT] [--playwright ABSOLUTE_PACKAGE_DIRECTORY]';
   if (!input || !Object.hasOwn(matrices, matrix) || extra.length % 2) throw new Error(usage);
   const flags = new Map();
@@ -119,7 +128,8 @@ async function main([input, matrix = 'standard', ...extra]) {
         }
         chmodSync(batch.file(name), 0o600);
         receipts.push({file: name, width: w, height: h, touch: layout.touch, overflow: Math.max(0, layout.scroll - layout.client),
-          ...(mockup && {deviceScaleFactor}), ...(slides && {slide:index+1,fit}), ...steps});
+          ...(mockup && {deviceScaleFactor}), ...(matrix === 'mockup' && {sha256:createHash('sha256').update(png).digest('hex')}),
+          ...(slides && {slide:index+1,fit}), ...steps});
       };
       const inspect = async (label, w, h) => {
         const recheckedOnly = label === 'rotated';
@@ -159,7 +169,7 @@ async function main([input, matrix = 'standard', ...extra]) {
   const result = {matrix, receipts, visualReview: 'required', ...(label && {label}), ...(source && {sourceSha256:source.sha}),
     ...(plan && {stepsSha256:plan.sha}), ...(seed && {seedSha256:seed.sha})};
   if (multi) {
-    const lines = ['# Screen replay', '', '```', ...plan.rows.map(([op,arg],i) => `${i+1}. ${op} ${arg}`), '```', '',
+    const lines = ['# Screen replay', '', '```', ...plan.rows.map((row,i) => `${i+1}. ${row.join(' ')}`), '```', '',
       ...receipts.map(row => `- ${row.file}: ${row.recheckedOnly ? 'rotated; trailing checks' : 'through step'} ${row.verifiedSteps}`)];
     writeFileSync(batch.file('matrix.md'), lines.join('\n') + '\n', {flag:'wx', mode:0o600});
     writeFileSync(batch.file('matrix.json'), JSON.stringify({...result, steps:plan.rows},null,2) + '\n', {flag:'wx', mode:0o600});

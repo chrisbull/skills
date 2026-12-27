@@ -90,13 +90,17 @@ MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html standard --steps steps.json
 MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" slides.html quick --slides 2
 ```
 
-A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 pairs. End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, expressions or URLs.
+A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 steps (pairs, except for a click with a checked label). End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, expressions or URLs.
 
 ```json
 [["hidden","answer"],["click","more"],["expanded","more"],["visible","answer"]]
 ```
 
 `click` requires an enabled `button` with explicit `type="button"`. `visible` and `hidden` use Playwright visibility; a missing ID fails both. `expanded` and `collapsed` check a visible element’s `aria-expanded` value. Use deterministic updates. Target attachment waits at most 10 seconds, click actionability at most two seconds. State assertions are immediate. Only the **final** state is captured unless you add named checkpoints. Rotation rechecks the trailing assertions without clicking again. Its `recheckedOnly` receipt counts just those assertions, not earlier actions. Missing targets and failed actions produce `stepFailed`; never use an incomplete run. Compare `stepsSha256`, viewport lists and `verifiedSteps` across passes; use `sourceSha256` to identify the actual HTML bytes. Record omissions, not a pass for a different state.
+
+**Checked labels.** `["click","text=Upgrade","upgrade"]` checks the rendered `innerText` of the unique `id="upgrade"` button before clicking that element. It never looks up a control by text alone. Match case exactly; whitespace is trimmed and collapsed. Use 1–64 Unicode letters, marks, numbers, hyphens or single spaces, starting with a letter or number. Labels appear in both replay files. Keep them synthetic and non-sensitive. Check stable pages only; this is not an atomic check against scripts changing a control mid-click.
+
+**Geometry.** `["fits","board"]` checks a visible HTML element by ID in the current viewport, without scrolling. Put it last to repeat it on live rotation. Use a standards-mode page with no transforms or CSS zoom on the measured chain. Like slide fit, it checks the box intersection and scroll overflow, rounded to CSS pixels, with at most 4096 descendants. It does not detect wrong pixels inside a canvas, occlusion by a sibling, or a broken hit area. Check these separately.
 
 **Checkpoints.** Pilot at `--matrix pilot` through the Python entry point (or positional `pilot` in Node): 390×844 at 3x. Example for an open/close check:
 

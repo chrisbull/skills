@@ -18,7 +18,36 @@ function snapshot(path, limit) {
   } finally { closeSync(fd); }
 }
 
-const isAssertion = op => ['visible','hidden','expanded','collapsed'].includes(op);
+// Compare a private capture with the bytes the operator inspected. Not proof of authorship,
+// a human gesture or an independent review. Only read the two fixed final image paths.
+export function mockupVerdict(verdict, why) {
+  if (!['ship','fine','dud'].includes(verdict) || !why?.trim() || why.length > 1000 || /[\p{Cc}\p{Cs}\p{Zl}\p{Zp}]/u.test(why)) {
+    throw new Error('Expected a prototype verdict and a single-line reason.');
+  }
+  try {
+    const {raw,sha} = snapshot('shots.json', 1 << 20);
+    const doc = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+    if (!raw.equals(Buffer.from(JSON.stringify(doc,null,2)+'\n')) || doc.matrix !== 'mockup' ||
+        doc.visualReview !== 'required' || !Array.isArray(doc.receipts)) throw new Error();
+    const final = doc.receipts.filter(row => !Object.hasOwn(row,'checkpoint'));
+    if (final.length !== 2) throw new Error();
+    const images = [[390,844,3],[1440,900,1]].map(([w,h,scale],i) => {
+      const file = `shot-${w}x${h}.png`;
+      const row = final[i];
+      if (row.file !== file || row.width !== w || row.height !== h || row.deviceScaleFactor !== scale ||
+          row.overflow !== 0 || row.touch !== (i === 0)) throw new Error();
+      const png = snapshot(file, 32 << 20);
+      if (png.sha !== row.sha256 || png.raw.toString('hex',0,16) !== '89504e470d0a1a0a0000000d49484452' ||
+          png.raw.readUInt32BE(16) !== w*scale || png.raw.readUInt32BE(20) !== h*scale ||
+          png.raw.subarray(-12).toString('hex') !== '0000000049454e44ae426082') throw new Error();
+      return {file,sha256:png.sha};
+    });
+    return {scope:'mockup',review:'UNREVIEWED',verdict,why,shotsSha256:sha,images};
+  } catch { throw new Error('Check the mockup capture, both final PNGs and their hashes before logging a verdict.'); }
+}
+
+const isAssertion = op => ['visible','hidden','expanded','collapsed','fits'].includes(op);
+const validId = id => typeof id === 'string' && /^[a-zA-Z][\w-]{0,63}$/.test(id);
 
 export function stepPlan(name) {
   try {
@@ -29,9 +58,14 @@ export function stepPlan(name) {
     const checkpoints = new Set();
     let checked = false, wait = 0;
     for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== 2) throw new Error();
-      const [op,arg] = row;
-      if (op === 'wait') {
+      if (!Array.isArray(row)) throw new Error();
+      const [op,arg,id] = row;
+      if (op === 'click' && row.length === 3) {
+        // An extra literal check, never a selector. Permit simple labels in replay Markdown.
+        if (!validId(id) || typeof arg !== 'string' || !/^text=[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{0,63}$/u.test(arg) ||
+            arg.endsWith(' ') || arg.includes('  ')) throw new Error();
+      } else if (row.length !== 2) throw new Error();
+      else if (op === 'wait') {
         if (!Number.isInteger(arg) || arg < 1 || arg > 2500 || (wait += arg) > 5000) throw new Error();
       } else if (op === 'press') {
         if (arg !== 'Escape') throw new Error();
@@ -39,13 +73,12 @@ export function stepPlan(name) {
         if (!checked || typeof arg !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(arg) ||
             checkpoints.size >= 4 || checkpoints.has(arg)) throw new Error();
         checkpoints.add(arg);
-      } else if (!['click','visible','hidden','expanded','collapsed'].includes(op) ||
-          typeof arg !== 'string' || !/^[a-zA-Z][\w-]{0,63}$/.test(arg)) throw new Error();
+      } else if (!(op === 'click' || isAssertion(op)) || !validId(arg)) throw new Error();
       checked = isAssertion(op);
     }
     if (!checked) throw new Error();
     return {rows, sha, checkpoints:[...checkpoints]};
-  } catch { throw new Error('Invalid step plan. Use 1–16 reviewed [action,argument] pairs ending in an assertion.'); }
+  } catch { throw new Error('Invalid step plan. Use 1–16 reviewed steps ending in an assertion.'); }
 }
 
 // Data only. Never accept an init script, live storage dump, or a browser profile.
@@ -101,18 +134,34 @@ export function reviewedSource(input) {
 export async function replay(page, rows, rotated = false, checkpoint) {
   const start = rotated ? rows.findLastIndex(([op]) => !isAssertion(op)) + 1 : 0;
   for (let i = start; i < rows.length; ++i) {
-    const [op,id] = rows[i];
+    const [op,arg,id = arg] = rows[i];
     if (op === 'shot') { await checkpoint(id, i); continue; }
     if (op === 'wait') { await new Promise(done => setTimeout(done, id)); continue; }
     if (op === 'press') { await page.keyboard.press('Escape'); continue; }
     const el = page.locator(`#${id}`);
     await el.first().waitFor({state:'attached', timeout:10000}).catch(() => { throw new Error(`Step ${i+1}: missing target.`); });
     if (await el.count() !== 1) throw new Error(`Step ${i+1}: expected one target.`);
+    // In quirks mode CSS #id matching can ignore case. Never treat a near match as evidence.
+    if (await el.getAttribute('id') !== id) throw new Error(`Step ${i+1}: expected exact id.`);
     let passed;
     if (op === 'click') {
       const button = page.locator(`button[type="button"]#${id}:enabled`);
       if (await button.count() !== 1) throw new Error(`Step ${i+1}: expected an enabled, non-submit button.`);
-      await button.click({timeout:2000});
+      // Pin the checked element; a DOM replacement must not redirect the click.
+      const target = await button.elementHandle({timeout:2000});
+      try {
+        if (await target.getAttribute('id') !== id) throw new Error(`Step ${i+1}: expected exact id.`);
+        if (rows[i].length === 3 && (!await target.isVisible() ||
+            (await target.innerText()).trim().replace(/\s+/gu, ' ') !== arg.slice(5))) {
+          throw new Error(`Step ${i+1}: expected button label.`);
+        }
+        await target.click({timeout:2000});
+      } finally { await target.dispose(); }
+      continue;
+    }
+    if (op === 'fits') {
+      const fit = await page.evaluate(slideFit, {target:id});
+      if (fit.x || fit.y) throw new Error(`Step ${i+1}: expected fit.`);
       continue;
     }
     if (op === 'hidden' || op === 'visible') passed = await el.isVisible() === (op === 'visible');
@@ -122,14 +171,15 @@ export async function replay(page, rows, rotated = false, checkpoint) {
   return rows.length - start;
 }
 
-// Called in the page. A fit is the entire slide box in one viewport, including its scrollable content.
-export async function slideFit({index, count, scroll}) {
+// Called in the page. Named target assertions check the current view without scrolling.
+export async function slideFit({index, count, scroll, target}) {
   if (window.__packBlocked || document.querySelector('frame,iframe,object,embed')) throw new Error('Not self-contained.');
-  if (!count) return null;
+  if (!count && !target) return null;
   if (document.compatMode !== 'CSS1Compat') throw new Error('Use standards mode for slide fit.');
-  const slides = document.querySelectorAll('section.slide');
-  const el = slides[index];
-  if (slides.length !== count || !el || el.parentElement.closest('section.slide') || !el.checkVisibility({opacityProperty:true, visibilityProperty:true})) {
+  const slides = document.querySelectorAll(target ? `#${target}` : 'section.slide');
+  const el = slides[target ? 0 : index];
+  if (slides.length !== (target ? 1 : count) || !(el instanceof HTMLElement) || (!target && el.parentElement.closest('section.slide')) ||
+      !el.checkVisibility({opacityProperty:true, visibilityProperty:true})) {
     throw new Error('Check the number, nesting and visibility of slides.');
   }
   // Client and scroll extents are layout pixels; transformed viewport rectangles are not.

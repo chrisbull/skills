@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.30.0 — Screen replay and canvas clipping · 2026-12-27
+
+- Record a mockup verdict with the hashes of both inspected final screenshots. Keep it separate from production decisions and reject changed evidence.
+- Check the button’s label against its reviewed ID before clicking. Save both in the JSON and Markdown replay records. Plain ID-only steps still work.
+- Check whether a canvas fits after a live rotation. A stale portrait canvas can now fail the run even when its wrapper hides the overflow. This checks geometry, not the artwork inside the canvas.
+
 ## 0.29.0 — One-shot Cursor reviews and workflow checks · 2026-12-27
 
 - Supply the other end of the local review channel. The optional Node adapter calls the operator’s Cursor SDK for one approved, text-only review. Reject substituted profiles, repeat sessions and incomplete results. No provider runs on startup or during verification.
