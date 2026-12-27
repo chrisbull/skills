@@ -3,7 +3,9 @@ import argparse
 from datetime import date
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
+import re
 import sys
 from xml.etree import ElementTree as ET
 
@@ -92,7 +94,7 @@ def choices(spec, low=2, high=12):
     return result
 
 
-def decision(parent, spec, options=None):
+def decision(parent, spec, options=None, answer=None):
     if options is None:
         fields(spec, 'id question options', 'multi suggested')
         options = choices(spec)
@@ -106,6 +108,9 @@ def decision(parent, spec, options=None):
     if 'suggested' in spec:
         require(not spec.get('multi') and isinstance(suggested, str) and suggested in options,
                 'suggested must be an existing option ID on a single-choice decision')
+    if answer is not None:
+        require(not spec.get('multi') and answer in options, 'answer must identify a single-choice option')
+        suggested = answer
     for key, label in options.items():
         option = add(ask, 've-opt', label, value=key)
         if key == suggested:
@@ -117,7 +122,11 @@ def evidence(parent, spec, comparison=False):
         fields(spec, 'unknown')
         add(parent, 'p', 'Unknown: ' + text(spec['unknown'], 'unknown'), **{'class': 'eyebrow'})
         return False
-    fields(spec, 'fact source date' + (' impact' if comparison else ''))
+    fields(spec, 'fact source date' + (' impact' if comparison else ''), 'status' if comparison else '')
+    if 'status' in spec:
+        status = spec['status']
+        require(status in ('ok', 'warn', 'risk'), 'status must be ok, warn or risk')
+        add(parent, 'span', 'OK' if status == 'ok' else status.title(), **{'class': 'chip ' + status})
     when = text(spec['date'], 'date')
     require(date.fromisoformat(when).isoformat() == when, 'expected date YYYY-MM-DD')
     add(parent, 'p', 'Observed: ' + text(spec['fact'], 'fact'))
@@ -129,6 +138,14 @@ def evidence(parent, spec, comparison=False):
 
 def compare(main, spec):
     options = choices(spec, 2, 2)
+    if 'figures' in spec:
+        charts = spec['figures']
+        require(isinstance(charts, dict) and charts.keys() == options.keys(), 'figures must match both option IDs')
+        pair = add(main, 'div', **{'class': 'visual-pair'})
+        for key, label in options.items():
+            option = add(pair, 'section')
+            add(option, 'h2', label)
+            figure(option, charts[key])
     table = add(add(main, 'div', **{'class': 've-table'}), 'table')
     header = add(add(table, 'thead'), 'tr')
     for label in options.values():
@@ -144,13 +161,42 @@ def compare(main, spec):
         checked = [evidence(add(tr, 'td'), cells[key], True) for key in options]
         verified |= all(checked)
     require(verified, 'supply verified evidence for both options on at least one criterion')
+    if 'recommendation' in spec:
+        rec, ask = spec['recommendation'], spec.get('decision')
+        fields(rec, 'reason reverse')
+        key = ask.get('suggested') if isinstance(ask, dict) else None
+        require(isinstance(key, str) and key in options, 'a recommendation needs a valid decision.suggested ID')
+        add(main, 'h2', 'Recommend: ' + options[key])
+        add(main, 'p', text(rec['reason'], 'reason'))
+        add(main, 'p', 'Reconsider if ' + text(rec['reverse'], 'reverse'))
     if 'decision' in spec:
         decision(main, spec['decision'], options)
 
 
+def revision(item, claim):
+    # A reviewed, structured edit, never a parser for pasted instructions or defaults.
+    change = claim['revision']
+    fields(change, 'number previous reason', 'answer')
+    number = change['number']
+    require(type(number) is int and number >= 2, 'revision number must be an integer starting at 2')
+    before = text(change['previous'], 'previous').strip()
+    after = text(claim['proposal'], 'proposal').strip()
+    require(before != after and not re.fullmatch(r'(?:✎\s*)?\(?was:.*|\((?:not opened; default kept|kept as proposed)\)',
+                                                 after, re.I | re.S), 'revision needs a new proposal, not a reply marker')
+    item.set('rev', str(number))
+    note = add(item, 've-revision', v=str(number))
+    add(note, 'p', f'Revision {number}: {before} → {after}')
+    add(note, 'p', 'Reason: ' + text(change['reason'], 'reason'))
+    if 'answer' in change:
+        require('decision' in claim, 'answer needs a single-choice decision')
+        key = text(change['answer'], 'answer')
+        add(note, 'p', f'Prior answer: {key}. Not approval to implement.')
+        return key
+
+
 def build(mode, spec):
     required = {'page': 'figure', 'compare': 'options rows', 'plan': 'claims', 'deck': 'slides'}
-    optional = {'page': 'text', 'compare': 'decision', 'plan': 'figure', 'deck': ''}
+    optional = {'page': 'text', 'compare': 'decision figures recommendation', 'plan': 'figure', 'deck': ''}
     fields(spec, 'title ' + required[mode], 'register ' + optional[mode])
     title = text(spec['title'], 'title')
     root = ET.Element('html', {'lang': 'en', 'data-register': text(spec.get('register', 'instrument'), 'register')})
@@ -166,17 +212,22 @@ def build(mode, spec):
         compare(main, spec)
     elif mode == 'plan':
         for claim in items(spec, 'claims', 1, 32):
-            fields(claim, 'id proposal check evidence', 'decision')
+            fields(claim, 'id proposal check evidence', 'decision revision')
             item = add(main, 've-claim', id=ident(claim))
             add(item, 'h2', 'Proposed: ' + text(claim['proposal'], 'proposal'))
             evidence(item, claim['evidence'])
             add(item, 'p', 'Check: ' + text(claim['check'], 'check'))
+            answer = revision(item, claim) if 'revision' in claim else None
             if 'decision' in claim:
-                decision(item, claim['decision'])
+                decision(item, claim['decision'], answer=answer)
     elif mode == 'deck':
         for i, slide in enumerate(items(spec, 'slides', 1, 200), 1):
-            fields(slide, 'title', 'text figure')
-            section = add(main, 'section', **{'class': 'slide'})
+            fields(slide, 'title', 'text figure layout')
+            layout = slide.get('layout', 'standard')
+            require(layout in ('standard', 'statement', 'split'), 'unknown slide layout')
+            require(layout != 'split' or 'figure' in slide, 'split layout requires a figure')
+            require(layout != 'statement' or 'figure' not in slide, 'statement layout takes no figure')
+            section = add(main, 'section', **{'class': 'slide' if layout == 'standard' else 'slide ' + layout})
             add(section, 'h1' if i == 1 else 'h2', text(slide['title'], 'title'))
             if 'text' in slide:
                 add(section, 'p', text(slide['text'], 'text'))
@@ -196,13 +247,20 @@ def build(mode, spec):
 
 
 if __name__ == '__main__':
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument('mode', choices=['page', 'compare', 'plan', 'deck'])
-    mode = cli.parse_args().mode
+    cli.add_argument('--source', help='write a new local .src.html filename instead of stdout')
+    args = cli.parse_args()
     try:
         data = sys.stdin.buffer.read(LIMIT + 1)
         require(len(data) <= LIMIT, 'JSON exceeds 1 MiB')
         spec = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_float=Decimal)
-        sys.stdout.buffer.write(build(mode, spec))
+        source = build(args.mode, spec)
+        if args.source is None:
+            sys.stdout.buffer.write(source)
+        else:
+            require(re.fullmatch(r'[\w][\w. -]*\.src\.html', args.source), 'expected a local .src.html filename')
+            with os.fdopen(os.open(args.source, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as stream:
+                stream.write(source)
     except (OSError, ValueError, ArithmeticError, RecursionError) as error:
         sys.exit(f'Error: {error}')

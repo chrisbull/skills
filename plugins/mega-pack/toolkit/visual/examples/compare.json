@@ -1,0 +1,21 @@
+{
+  "title": "Which export keeps the diagram editable?",
+  "options": [{"id":"plain","label":"Text only"},{"id":"native","label":"Native shapes"}],
+  "figures": {
+    "native": {"label":"Chart converted to native shapes","nodes":[{"id":"chart","label":"Chart"},{"id":"shapes","label":"Shapes"}],"edges":["draw"],"caption":"A supported figure becomes editable objects."},
+    "plain": {"label":"Text extracted without figures","nodes":[{"id":"slide","label":"Slide"},{"id":"text","label":"Text"}],"edges":["extract"],"caption":"Only the claim outside the figure travels."}
+  },
+  "rows": [
+    {"criterion":"Editable bars","cells":{
+      "plain":{"status":"risk","fact":"Figures are skipped.","source":"deck.py:27–32","date":"2026-12-27","impact":"The slide loses the chart."},
+      "native":{"status":"ok","fact":"Bars are drawn as shapes.","source":"deck.py:135–148","date":"2026-12-27","impact":"Each bar can be edited."}
+    }},
+    {"criterion":"Raw SVG","cells":{
+      "plain":{"status":"warn","fact":"SVG is omitted.","source":"deck.py:27–32","date":"2026-12-27","impact":"Keep the diagram in HTML."},
+      "native":{"status":"risk","fact":"SVG blocks export.","source":"deck.py:90–91","date":"2026-12-27","impact":"Use a supported chart or retain HTML."}
+    }},
+    {"criterion":"Reader fit","cells":{"plain":{"unknown":"Open the text slide in the target reader."},"native":{"unknown":"Check labels after editing a bar."}}}
+  ],
+  "recommendation":{"reason":"Choose this for a supported chart when editable values matter.","reverse":"the reader needs only an outline or the diagram is an unsupported SVG."},
+  "decision":{"id":"export","question":"Which PowerPoint path should we review?","suggested":"native"}
+}
