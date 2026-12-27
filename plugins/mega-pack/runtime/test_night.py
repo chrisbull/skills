@@ -2,6 +2,7 @@
 import concurrent.futures
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -121,6 +122,58 @@ class Night(unittest.TestCase):
         self.assertEqual([j['attempt'] for j in report['jobs']], [1, 0, 0])
         self.assertEqual(self.cli('end'), report)
         self.assertEqual(self.cli('status'), report)
+
+    def test_null_end_timestamp_is_rejected_as_an_invalid_record(self):
+        self.init()
+        night = runpy.run_path(CLI)
+        queue = night['Queue'](json.loads((self.root / 'state.json').read_text())[0])
+        with self.assertRaises(night['Invalid']):
+            queue.apply({'op': 'end', 'at': None}, 1)
+
+    def test_invalid_timestamps_or_backdated_events_never_reopen_a_queue(self):
+        self.init()
+        self.now += 10
+        self.claim('a')
+        self.now += 10
+        self.cli('end')
+        path = self.root / 'state.json'
+        original = path.read_text()
+        invalid = (None, True, False, float('nan'), float('inf'), float('-inf'))
+        cases = [(index, key, value) for index, key in ((-1, 'at'), (1, 'at'), (0, 'until'), (0, 'at'))
+                 for value in invalid]
+        cases += [(0, 'at', DEADLINE), (1, 'at', self.now - 21), (2, 'at', self.now - 11),
+                  (2, 'at', DEADLINE), (-1, 'at', self.now - 11)]
+        for index, key, value in cases:
+            with self.subTest(index=index, field=key, value=value):
+                events = json.loads(original)
+                events[index][key] = value
+                corrupt = json.dumps(events)
+                path.write_text(corrupt)
+                self.cli('next', ok=False)
+                self.assertEqual(path.read_text(), corrupt)
+
+    def test_clock_rollback_cannot_revive_an_expired_reservation_or_reopen_at_deadline(self):
+        self.init()
+        worker = self.claim('a')
+        reservation = self.cli('next')
+        self.now = DEADLINE - 3600
+        self.assertEqual(self.cli('status')['jobs'][1]['state'], 'not_started')
+        self.now -= 300
+        self.cli('claim', reservation['work'], 'b', ok=False)
+        self.assertEqual(self.cli('next')['reason'], 'final_hour')
+        self.now = DEADLINE
+        self.assertEqual(self.cli('next')['reason'], 'deadline')
+        self.now -= 7200
+        self.assertEqual(self.cli('report')['closed'], 'deadline')
+        self.cli('receipt', worker['work'], 'a', 'done', data='late', ok=False)
+
+    def test_refused_claim_also_remembers_the_final_hour(self):
+        self.init()
+        reservation = self.cli('next')
+        self.now = DEADLINE - 3600
+        self.cli('claim', reservation['work'], 'a', ok=False)
+        self.now -= 1
+        self.cli('claim', reservation['work'], 'a', ok=False)
 
     def test_early_end_is_durable_and_does_not_pass_pending_jobs(self):
         self.init()

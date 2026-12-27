@@ -89,9 +89,15 @@ def digest(value):
     return hashlib.sha256(value.encode('utf-8')).hexdigest()
 
 
+def timestamp(value):
+    # Finite Unix seconds through year 9999. JSON booleans are not timestamps.
+    require(type(value) in (int, float) and 0 <= value < 253402300800, 'invalid timestamp')
+    return value
+
+
 def initial(args):
     deadline = datetime.fromisoformat(args.until.replace('Z', '+00:00'))
-    require(deadline.tzinfo and deadline.timestamp() > time.time(), 'expected future deadline with UTC offset')
+    require(deadline.tzinfo, 'expected deadline with UTC offset')
     rows = json.loads(read(sys.stdin.buffer, 256 * 1024), object_pairs_hook=unique)
     require(isinstance(rows, list) and 1 <= len(rows) <= 32, 'expected 1 to 32 reviewed briefs')
     briefs = {}
@@ -100,7 +106,7 @@ def initial(args):
         text(row['brief'], MAX_BRIEF)
         require(row['slug'] not in briefs, 'duplicate slug')
         briefs[row['slug']] = row['brief']
-    header = dict(until=deadline.timestamp(), parallel=args.parallel,
+    header = dict(at=time.time(), until=deadline.timestamp(), parallel=args.parallel,
                   briefs={slug: digest(brief) for slug, brief in briefs.items()})
     queue = Queue(header)
     os.mkdir(ROOT, 0o700)  # Exclusive: never adopt or reset an existing run.
@@ -110,12 +116,14 @@ def initial(args):
             with private(slug, root, directory=True) as folder:
                 create(folder, 'brief.txt', brief.encode('utf-8'))
         save(root, [header])
-    return queue.report(time.time())
+    return queue.report(queue.at)
 
 
 class Queue:
     def __init__(self, header):
-        self.until, self.parallel, self.briefs = header['until'], header['parallel'], header['briefs']
+        self.at, self.until = timestamp(header['at']), timestamp(header['until'])
+        require(self.at < self.until, 'expected deadline after initialisation')
+        self.parallel, self.briefs = header['parallel'], header['briefs']
         require(type(self.parallel) is int and 1 <= self.parallel <= 32, 'parallel must be 1 to 32')
         require(isinstance(self.briefs, dict) and 1 <= len(self.briefs) <= 32)
         self.deadline = datetime.fromtimestamp(self.until, timezone.utc).isoformat()
@@ -149,16 +157,21 @@ class Queue:
 
     def apply(self, event, index):
         # Replay and live commands follow exactly the same transition checks.
-        op, now = event['op'], event['at']
+        op, now = event['op'], timestamp(event['at'])
+        require(self.ended is None and now >= self.at, 'closed night or out-of-order event')
+        if op == 'cutoff':
+            require(self.at < self.until - 3600 <= now < self.until)
+            self.at = now
+            return
+        self.at = now
         if op == 'end':
-            require(self.ended is None)
             self.ended = now
             return self.report(now)
-        closed = self.closed(now)
+        require(now < self.until, 'night closed')
         if op == 'next':
             job, reason = self.pick(now)
-            if closed or job is None:
-                return dict(work=None, reason=closed or reason)
+            if job is None:
+                return dict(work=None, reason=reason)
             work = event['work']
             require(re.fullmatch('[0-9a-f]{32}', work) and work not in self.works)
             require(len(self.works) < 1024, 'reservation limit reached')
@@ -167,7 +180,6 @@ class Queue:
             job.update(state='reserved', work=work, mode=mode, child=None, started_at=None,
                        attempt=job['attempt'] + (mode != 'resume'))
             return dict(job, until=self.deadline)
-        require(not closed, 'night closed')
         job = next((j for j in self.jobs.values() if j.get('work') == event['work']), None)
         require(job is not None, 'unknown or stale work')
         child = event['child']
@@ -224,11 +236,20 @@ def dispatch(args):
         queue = Queue(events[0])
         for index, past in enumerate(events[1:], 1):
             applied = queue.apply(past, index)
-            if past['op'] != 'end':
+            if past['op'] not in ('cutoff', 'end'):
                 require(applied['slug'] == past['slug'], 'inconsistent brief assignment')
-        now = time.time()
+        now = max(queue.at, timestamp(time.time()))
+        # Observe each boundary once, even on status, no work or a refused claim.
+        # Otherwise a clock rollback can resurrect an expired slot after restart.
+        if queue.ended is None and (now >= queue.until or queue.at < queue.until - 3600 <= now):
+            marker = dict(op='end' if now >= queue.until else 'cutoff', at=now)
+            queue.apply(marker, len(events))
+            events.append(marker)
+            save(root, events)
         if args.op in ('status', 'report') or (args.op == 'end' and queue.ended is not None):
             return queue.report(now)
+        if args.op == 'next' and queue.ended is not None:
+            return dict(work=None, reason=queue.closed(now))
         event['at'] = now
         result = queue.apply(event, len(events))
         if args.op == 'next' and not result['work']:

@@ -45,6 +45,6 @@ python3 -IB "$HX/night.py" next
 
 ## Close and report
 
-`status` and `report` are read-only snapshots. `end` permanently closes the queue, even early, and returns the final report; repeated `end` is safe. It does **not** stop external work. At closure every row is `done`, `blocked`, `unfinished` or `not_started`. `all_done` means every brief has a host-reported `done` receipt, not independent verification, a ranking or a shipping verdict. Include outstanding work and block reasons in the handoff.
+`status` and `report` show snapshots without claiming or completing work. The first command to observe the last hour or deadline records that boundary, even a status check or refused claim. A clock rollback cannot then revive an expired reservation or reopen the queue. This requires write access at the boundary; no clock is monitored between calls. `end` permanently closes the queue, even early, and returns the final report; repeated `end` is safe. It does **not** stop external work. At closure every row is `done`, `blocked`, `unfinished` or `not_started`. `all_done` means every brief has a host-reported `done` receipt, not independent verification, a ranking or a shipping verdict. Include outstanding work and block reasons in the handoff.
 
 Mutations lock the private directory and atomically replace the event list. A damaged queue, changed reviewed brief or interrupted initialisation needs local inspection; do not edit history, blindly retry work or infer success. Use a new directory for a separately reviewed run.
