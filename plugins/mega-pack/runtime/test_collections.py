@@ -70,7 +70,8 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock', UNTRIED, 'gstack') + NO_TRIALS
+        # taste: sections rewritten for the parity fix; their short trials are not rerun yet (see benchmarks/README.md).
+        allowed = ('superpowers', 'mattpocock', 'taste', UNTRIED, 'gstack') + NO_TRIALS
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
         for family, count in [('ecc', 365), ('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
