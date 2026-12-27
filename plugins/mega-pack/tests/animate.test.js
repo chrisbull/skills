@@ -45,7 +45,7 @@ test('requires explicit trust, local inputs, a bounded clock and an unused desti
   run({ pkg: './playwright-core', error: /absolute/i });
   run({ input: 'https://invalid.test/scene.html', error: /local/i });
   run({ output: 'pipe:out.mp4', error: /local/i });
-  for (const frames of ['1', '2.5', '1801', 'NaN']) run({ frames, error: /frames/i });
+  for (const frames of ['1', '2.5', '3601', 'NaN']) run({ frames, error: /frames/i });
   for (const size of ['127x64', '0x64', '10000x10000']) run({ size, error: /size/i });
   run({ extra: ['--audio', 'https://invalid.test/audio.wav'], error: /local/i });
   fs.symlinkSync('scene.html', file('link.html'));
@@ -54,7 +54,7 @@ test('requires explicit trust, local inputs, a bounded clock and an unused desti
   run({ error: /size/i });
   fs.writeFileSync(file('scene.html'), movie);
   fs.symlinkSync('missing', file('film.mp4'));
-  run({ error: /overwrite|exists/i });
+  run({ frames: '3600', error: /overwrite|exists/i });
   assert.equal(fs.readlinkSync(file('film.mp4')), 'missing');
 });
 
@@ -80,14 +80,30 @@ test('seeks and awaits each frame, then decodes the moving square at the exact e
   assert.deepEqual(fs.readFileSync(output), before);
 });
 
-test('a short authorized silent WAV is padded to the video clock', real, t => {
-  const { file, run } = fixture(t);
-  const wav = Buffer.alloc(44 + 1600); // 100 ms of mono 8 kHz PCM silence
+function silentWav(samples) {
+  const wav = Buffer.alloc(44 + samples * 2); // mono 8 kHz PCM silence
   wav.write('RIFF'); wav.writeUInt32LE(wav.length - 8, 4); wav.write('WAVEfmt ', 8);
   wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
   wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28); wav.writeUInt16LE(2, 32);
   wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(wav.length - 44, 40);
-  fs.writeFileSync(file('silence.wav'), wav);
+  return wav;
+}
+
+test('rejects narration one sample too long before loading the browser, including at 120 seconds', real, t => {
+  const { file, run } = fixture(t);
+  const pkg = file('playwright-core');
+  fs.mkdirSync(pkg); // No browser or module here: the WAV check must happen first.
+  for (const frames of [3, 3600]) {
+    fs.writeFileSync(file('long.wav'), silentWav(frames * 8000 / 30 + 1));
+    run({ pkg, frames: String(frames), extra: ['--audio', 'long.wav'], error: /longer than|too long/i });
+    assert.equal(fs.existsSync(file('film.mp4')), false);
+  }
+});
+
+test('accepts an exact-length WAV and pads shorter audio to the video clock', real, t => {
+  const { file, run } = fixture(t);
+  fs.writeFileSync(file('silence.wav'), silentWav(800));
+  run({ frames: '3', output: 'exact.mp4', extra: ['--audio', 'silence.wav'] });
   run({ extra: ['--audio', 'silence.wav'] });
   const { streams } = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', file('film.mp4')]));
   assert.deepEqual(streams.map(s => s.codec_name), ['h264', 'aac']);

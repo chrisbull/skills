@@ -35,7 +35,7 @@ function options() {
   if (!playwright || !isAbsolute(playwright) || playwright.startsWith('//') || !['playwright', 'playwright-core'].includes(basename(playwright))) {
     throw new Error('Pass --playwright with an absolute path to a trusted playwright or playwright-core directory.');
   }
-  if (!/^\d+$/.test(values.frames) || frames < 2 || frames > 1800) throw new Error('Expected --frames 2 to 1800.');
+  if (!/^\d+$/.test(values.frames) || frames < 2 || frames > 3600) throw new Error('Expected --frames 2 to 3600.');
   const [width, height] = size.split('x').map(Number);
   if (!/^\d+x\d+$/.test(size) || [width, height].some(n => n < 16 || n > 1920 || n % 2)) {
     throw new Error('Expected --size WIDTHxHEIGHT with even dimensions from 16 to 1920.');
@@ -109,13 +109,28 @@ async function* capture(browser, {page: file, frames, width, height}) {
   if (!changed) throw new Error('Static scene: seek produced no changing frames.');
 }
 
+async function checkAudio({audio, frames}, env) {
+  const {stdout} = await exec('ffprobe', ['-v', 'error', '-protocol_whitelist', 'file', '-f', 'wav',
+    '-show_entries', 'stream=codec_name,sample_rate,time_base,duration_ts', '-of', 'json', audio],
+  {env, timeout, killSignal: 'SIGKILL'});
+  const {streams} = JSON.parse(stdout), [track] = streams;
+  // Compare integer samples rather than ffprobe's rounded duration in seconds.
+  if (streams.length !== 1 || !/^pcm_/.test(track.codec_name) || !/^[1-9]\d*$/.test(track.sample_rate) ||
+      track.time_base !== `1/${track.sample_rate}` || !Number.isSafeInteger(track.duration_ts) || track.duration_ts < 1) {
+    throw new Error('Expected a PCM WAV with a known sample count.');
+  }
+  if (track.duration_ts * fps > frames * Number(track.sample_rate)) {
+    throw new Error('WAV is longer than the video. Increase --frames or supply a shorter authorized recording.');
+  }
+}
+
 async function encode(browser, options, target, env) {
   const {frames, audio} = options;
   const job = exec('ffmpeg', ['-v', 'error', '-xerror', '-nostdin', '-n', '-protocol_whitelist', 'pipe',
     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', 'pipe:0',
     ...(audio ? ['-protocol_whitelist', 'file', '-f', 'wav', '-i', audio] : []),
     '-map', '0:v:0', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-threads', '2', '-crf', '16',
-    ...(audio ? ['-map', '1:a:0', '-c:a', 'aac', '-af', `aresample=48000,apad,atrim=end_sample=${frames * 1600}`] : []),
+    ...(audio ? ['-map', '1:a:0', '-c:a', 'aac', '-af', `aresample=48000,apad=whole_len=${frames * 1600}`] : []),
     '-map_metadata', '-1', '-map_chapters', '-1', '-movflags', '+faststart', target],
   {env, timeout: 600000, killSignal: 'SIGKILL'});
   try {
@@ -149,6 +164,7 @@ async function main() {
   try {
     process.env.TMPDIR = dir;
     const env = {PATH: process.env.PATH, TMPDIR: dir, HOME: dir};
+    if (config.audio) await checkAudio(config, env);
     const {chromium} = createRequire(import.meta.url)(config.playwright + sep);
     const launch = {env, timeout, args: ['--disable-background-networking', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND']};
     const browser = await chromium.launch({...launch, channel: 'chrome'}).catch(() => chromium.launch(launch));
