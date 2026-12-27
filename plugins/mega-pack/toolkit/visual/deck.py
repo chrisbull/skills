@@ -86,14 +86,16 @@ def theme():
             '</a:fmtScheme></a:themeElements></a:theme>')
 
 
-def sections(node):
+def sections(node, inside_slide=False):
     if node.tag in EXCLUDED:
         return
     if node.tag == 'section' and 'slide' in node.get('class', '').split():
+        if inside_slide:
+            raise ValueError('nested slides are not supported')
         yield node
-        return
+        inside_slide = True
     for child in node:
-        yield from sections(child)
+        yield from sections(child, inside_slide)
 
 
 def export(root):

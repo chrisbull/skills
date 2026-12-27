@@ -69,7 +69,8 @@ class Source(HTMLParser):
             if key == 'href' and tag != 'link':
                 require(value.startswith('#'), 'only fragment links allowed')
             if key in ('fill', 'stroke', 'filter', 'clip-path', 'mask', 'cursor') or key.startswith('marker'):
-                require(not re.search(r'url|\\\\|/\*', value, re.I) or re.fullmatch(r'url\(#[\w.-]+\)', value),
+                require(('\\' not in value and '/*' not in value and 'url' not in value.lower()) or
+                        re.fullmatch(r'url\(#[\w.-]+\)', value),
                         'external CSS references are not supported')
             if key == 'id':
                 require(value and value not in self.ids and value != 've-ah' and not value.startswith('mp-state-'),
@@ -132,7 +133,7 @@ def walk(node):
     require(start in states and all(TOKEN.fullmatch(key) for key in states), 'unknown start or invalid state id')
     transitions = {key: {} for key in states}
     for edge in node.findall('ve-edge'):
-        event = edge.get('label', '').strip()
+        event = ' '.join(edge.get('label', '').split())
         choices = transitions[edge.get('from')]
         require(event and event not in choices, 'missing or duplicate state event')
         choices[event] = edge.get('to')

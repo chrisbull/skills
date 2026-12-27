@@ -147,6 +147,28 @@ const interactive = source.replace('<ve-flow ', '<ve-flow start="a" ').replace('
   .replace('</main>', `<ve-ask id="ttl" q="Lifetime?"><ve-opt value="60">60 s</ve-opt><ve-opt value="300" default>5 min</ve-opt></ve-ask>
   <ve-ask id="scope" q="Include?" multi><ve-opt value="read">Read</ve-opt><ve-opt value="write">Write</ve-opt></ve-ask></main>`);
 
+test('reject a single CSS escape in SVG paint references', t => {
+  const { tool, cwd } = fixture(t);
+  const svg = String.raw`<svg><rect fill="u\72l(https://example.invalid/image.svg#x)"/></svg>`;
+  assert.match(tool('visual/render.py', ['paint.html'], source.replace('</main>', svg + '</main>'), false), /external CSS/);
+  assert.equal(fs.existsSync(path.join(cwd, 'paint.html')), false);
+});
+
+test('reject nested PPTX slides even across intermediate containers', t => {
+  const { tool, cwd } = fixture(t);
+  const nested = '<section class="slide"><h1>First</h1><div><section class="slide"><h1>Second</h1></section></div></section>';
+  assert.match(tool('visual/render.py', ['nested.pptx'], nested, false), /nested slide/i);
+  assert.equal(fs.existsSync(path.join(cwd, 'nested.pptx')), false);
+});
+
+test('reject indistinguishable event names after collapsing whitespace', t => {
+  const { tool, cwd } = fixture(t);
+  const ambiguous = interactive.replace('label="read"/>', 'label="Save now"/>' +
+    '<ve-node id="c" at="2 0" terminal>Cache</ve-node><ve-edge from="a" to="c" label="Save  now"/>');
+  assert.match(tool('visual/render.py', ['ambiguous.html'], ambiguous, false), /duplicate state event/);
+  assert.equal(fs.existsSync(path.join(cwd, 'ambiguous.html')), false);
+});
+
 test('explicit state steps and questions use native local controls, never scripts or automatic answers', t => {
   const { tool, cwd } = fixture(t);
   tool('visual/render.py', ['flow.html'], interactive);
