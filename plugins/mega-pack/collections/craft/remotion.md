@@ -3,7 +3,7 @@
 
 ## Build a React composition and render it to video
 
-**Render gate.** Before encoding, render the shipped props at frames 0, `Math.floor(durationInFrames/2)` and `durationInFrames - 1`. Render a middle frame again out of order. If it differs, remove `Math.random()`, `Date.now()` and timers: derive motion from frame, fps and seeded inputs only. Flag more than about one second of identical frames as a stuck render unless a static hold was explicitly requested. Check that a landed logo still breathes, e.g. through a barely moving paper texture rather than an unstable wordmark.
+**Render gate.** Before encoding, render the shipped props at frames 0, `Math.floor(durationInFrames/2)` and `durationInFrames - 1`. Render a middle frame again out of order. If it differs, remove `Math.random()`, `Date.now()` and timers: derive motion from frame, fps and seeded inputs only. Flag more than about one second of identical frames as a stuck render unless a static hold was explicitly requested. After a logo lands, keep the mark itself moving: for example, ease the camera from 100% to 102% across the remaining frames with the entire lockup in view. Moving only the background can mask a frozen logo; check the subject as well as the frame.
 
 Use this for MP4, GIF or WebM made from code: templated or data-driven videos (one composition, many outputs from props), motion graphics that must be versioned and rendered in CI, and output that must carry exact numbers or text. For a lightweight web animation, deliver standalone HTML instead.
 
@@ -18,19 +18,29 @@ Use this for MP4, GIF or WebM made from code: templated or data-driven videos (o
 ### Animate from the frame
 
 - **Derive every value from `useCurrentFrame()`.** Never use `setState`, `requestAnimationFrame` or timers.
-- **Clamp every `interpolate`:** `interpolate(frame, [0, 30], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})`. Input ranges must strictly increase. Unclamped, values run past their range, so opacity goes above 1 or below 0. Use multi-stop ranges for keyframes and `extrapolate: 'wrap'` for loops.
+- **Clamp every `interpolate`:** `interpolate(frame, [0, 30], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})`. Input ranges must strictly increase. Unclamped, values run past their range, so opacity goes above 1 or below 0. Use multi-stop ranges for keyframes. For a loop of `period` positive whole frames, sample `frame % period` on a nonnegative timeline and verify the seam from `period - 1` to zero.
 - **Pick a spring by feel.** Smooth `{damping: 200}`; gentle bounce `{damping: 12, stiffness: 100, mass: 1}`; snappy UI pop `{damping: 20, stiffness: 200, mass: 0.6}`; heavy `{mass: 3, damping: 40, stiffness: 80}`. Use `from`/`to` to remap, `durationInFrames` to fit a window, `delay` to postpone, and `measureSpring` to size a sequence.
-- **Schedule with `Sequence` or `Series`.** Inside a sequence, `useCurrentFrame()` starts at 0; use `useVideoConfig().durationInFrames` for absolute timing. Use `layout="none"` for inline text. Crossfade Series segments with a negative `offset` and a fade.
+- **Schedule with `Sequence` or `Series`.** `useCurrentFrame()` inside a sequence is relative to its start. For a continuous camera or shared clock, call it at the top of the composition and pass `absoluteFrame` down. A sequence starting at 45 sees local frame 5 at composition frame 50. `useVideoConfig().durationInFrames` is a length, not a clock, and can reflect an enclosing sequence. Use `layout="none"` for inline text. Crossfade Series segments with a negative `offset` and a fade.
 
 ### Register and parameterise
 
 - **Register a `<Composition>`** with `id`, `component`, `durationInFrames`, `fps`, `width`, `height`, a zod `schema` and `defaultProps`. Use `zColor()` for colour fields. Read the duration and fps back with `./node_modules/.bin/remotion compositions` to pick the last frame.
 
+For one film per data row, pass **one validated record** as `inputProps`. The batch size determines how many files to write, not how long any one file should play. In this 30 fps example, `schema` validates a nonempty display name, the exact formatted figure as a string, and an `accent` via `zColor()`. Use the actual displayed strings to budget reading time: a one-second entrance, at least two seconds of reading at about 12 characters per second, then a half-second exit. Share `framesFor` with the component so the exit starts at `framesFor(props) - 15`.
+
 ```tsx
-<Composition id="Title" component={Title} durationInFrames={150} fps={30} width={1920} height={1080}
-  schema={schema} defaultProps={defaults} />
+const framesFor = ({name, figure}: {name: string; figure: string}) => {
+  const chars = Array.from(`${name} ${figure}`).length;
+  return 30 + Math.max(60, Math.ceil(chars * 30 / 12)) + 15;
+};
+
+// Inside the registration component, with validated defaults:
+<Composition id="Title" component={Title} fps={30} width={1080} height={1080}
+  schema={schema} defaultProps={defaults} durationInFrames={framesFor(defaults)}
+  calculateMetadata={({props}) => ({durationInFrames: framesFor(props)})} />
 ```
-- **Derive duration from data** with `calculateMetadata`, for example `durationInFrames: 30 + rows.length * 20`. Never hand-compute it.
+
+A 12-character display gets 105 frames; 36 characters get 135. Check both through `selectComposition` before the batch. Calibrate reading speed for the language, check actual typeset widths, and preserve exact source values, including zeroes. Reject duplicate output IDs and never use a raw display name for a path.
 
 ### Sync to audio
 

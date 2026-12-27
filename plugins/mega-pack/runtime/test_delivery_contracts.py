@@ -6,6 +6,16 @@ import pack
 
 @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
 class DeliveryContracts(unittest.TestCase):
+    def test_templated_video_uses_row_timing_and_the_right_frame_clock(self, _):
+        body = pack.playbook('craft:remotion-video', show=True)['content']
+        self.assertNotIn('use `useVideoConfig().durationInFrames` for absolute timing', body)
+        self.assertIn('absoluteFrame', body)
+        self.assertIn('calculateMetadata={({props})', body)
+        self.assertIn('durationInFrames: framesFor(props)', body)
+        self.assertNotIn('rows.length', body)
+        self.assertNotIn('durationInFrames={150}', body)
+        self.assertNotIn("`extrapolate: 'wrap'`", body)
+
     def test_supplement_matches_the_untested_aliases_exactly(self, _):
         direct = pack.decode(pack.read(pack.BASE, 'benchmarks/direct-cases.json'))
         results = pack.decode(pack.read(pack.BASE, 'benchmarks/direct-results.json'))
