@@ -137,7 +137,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
   },
   "references.plans.md": {
     "domain": "design",

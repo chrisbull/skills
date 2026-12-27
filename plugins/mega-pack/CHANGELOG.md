@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.23.1 — Video exports and workflow corrections · 2026-12-27
+
+- Fix lower-third, B-roll and JavaScript animation exports on FFmpeg versions that interpret a bare stdin marker as a file descriptor. Select `pipe:0` explicitly without widening protocol access. Test all three renderers by decoding actual output frames.
+- Separate ad deliverables from controlled experiments, protect whole subjects in vertical crops, and give speaker labels a dedicated handoff with inclusive frame numbers. Calculate each templated film’s length from its own record and distinguish local scene time from the full timeline.
+- Distinguish closing a run from delivering its result, preserve unfinished edits during recovery and report inconclusive comparisons without inventing a winner. Clarify how to revise a plan and what the bundled slide and video exporters preserve.
+
 ## 0.23.0 — Local source starters and evidence receipts · 2026-12-27
 
 - Turn reviewed JSON into passive page, comparison, plan or slide source without a separate template installation. Check the result with the existing renderer and editable figure exporter. Mark one suggested option on a single-choice decision without preselecting it or recording a reply.

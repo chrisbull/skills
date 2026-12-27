@@ -3,15 +3,19 @@
 <!-- Changed from iart-ai/youtube-video-skills@56115b5 (MIT) -->
 # Captions, voiceover clips and channel bumpers
 
+## Hand off speaker names and roles to the maintained lower thirds
+
+Tell the requester where the work belongs: “Name lower thirds are not covered by this caption section. The deprecated duplicate was skipped. MegaPack’s maintained speaker overlay is `craft:lower-thirds` in the craft collection.” Speech captions cannot establish a speaker’s identity.
+
+Prepare one handoff row per confirmed appearance, including returns: `speakerId,exactName,role,fps,firstFrame,lastFrameInclusive`. Use the delivery timeline and exact frame rate. At constant 30 fps a label visible from 2 s up to but not including 5 s occupies frames 60–149, not frame 150. For variable-rate footage map the source timestamps to the delivery timeline before numbering frames. Ask for missing names, roles or cues rather than guessing.
+
+If tools are not permitted, return the handoff and mark the renderer **not checked**, not missing. Otherwise, from the trusted plugin root use `python3 -IB runtime/pack.py playbook --show -- 'craft:lower-thirds'`. If the result is disabled, excluded or unavailable, stop and report it. Never bypass policy with a direct path. On a permitted match, follow that guide. Check the longest name, entrances, holds, exits and caption clearance over the real background; stagger overlapping labels or position them separately.
+
 ## Caption or wave a voiceover clip for a muted feed
-
-**Speaker names are a different deliverable.** Name-and-role lower thirds are not covered by this caption procedure. Use the maintained `craft:lower-thirds` procedure and its bundled renderer, not the deprecated duplicate. Caption cues transcribe speech; they do not establish a speaker’s identity. Build the overlay schedule from confirmed speaker IDs, exact spellings, roles and appearance ranges. Inspect entrances, holds, exits and overlap with captions on the real background, including when the speaker returns.
-
-**Speaker IDs vs speech.** For a name and role, give the maintained `craft:lower-thirds` route immediately and note that the deprecated duplicate was skipped. Create one timing record per speaker appearance (stable ID, displayed name, role, first and last visible frames). Verify the longest real name, caption clearance and the first frame after each exit. If two speakers overlap, plan separate readable positions or stagger the IDs; never silently replace the active speaker’s label. Continue below only for spoken captions or a waveform.
 
 Use this for a captioned clip of a voiceover, podcast soundbite or quote for Reels, TikTok, Shorts or a feed. Choose word-by-word or karaoke captions on a 9:16 short, open captions burned onto audio from a transcript, or an audiogram: a moving waveform or equaliser with captions, cover art, a title and a progress bar. Most feed video plays muted, so the captions must carry the message.
 
-Name lower thirds (speaker name and role) are not covered here. The deprecated duplicate was skipped; use `craft:lower-thirds` and its maintained template instead.
+Captions transcribe speech; they do not establish identity. For speaker names and roles, use the separate lower-thirds handoff only if permitted.
 
 **Two rules for captions.** First, use word-level timing, never line-level. Transcribe to word timestamps, and transcribe again if only sentence cues exist, because an even split drifts at once. Second, readability beats style: bold sans, a heavy stroke or shadow, and high contrast first.
 

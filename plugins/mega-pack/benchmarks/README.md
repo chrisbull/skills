@@ -15,16 +15,18 @@ Routing, answering a scenario and completing a real task are different checks. A
 | Taste | 21/21 | 64/64 | 0 | 0 |
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
-| motion | 44/47 | 180/183 | 3 | 0 |
-| craft | 46/57 | 233/247 | 8 | 0 |
+| motion | 47/47 | 183/183 | 0 | 0 |
+| craft | 48/57 | 235/247 | 7 | 0 |
 | webmotion | 27/33 | 124/132 | 6 | 0 |
-| 100x | 70/110 | 372/449 | 34 | 1 |
-| visual | 23/31 | 110/122 | 7 | 10 |
-| **Total** | 346/414 | 1422/1536 | 58 | 14 |
+| 100x | 73/110 | 381/449 | 31 | 1 |
+| visual | 21/31 | 108/122 | 8 | 10 |
+| **Total** | 352/414 | 1434/1536 | 52 | 14 |
 
-**83.6% of original scenarios passed in full; 92.6% of individual assertions passed.** The 68 incomplete scenarios affect 58 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+**85.0% of original scenarios passed in full; 93.4% of individual assertions passed.** The 62 incomplete scenarios affect 52 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
 
-**0.23.0:** Reran all 179 changed original scenarios, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists. The 0.22.0 baseline was 338/414 cases and 1419/1536 assertions. Do not use a change in guide-only answers as proof of runtime behavior.
+**0.23.1:** Reran all 26 original scenarios with changed guide inputs, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists.
+
+**0.23.0:** Reran 179 original scenarios with changed guide inputs. The result was 346/414 cases and 1422/1536 assertions, against the 0.22.0 baseline of 338/414 cases and 1419/1536 assertions. Do not use a change in guide-only answers as proof of runtime behavior.
 
 **Supplement:** [Direct cases](direct-cases.json) and [results](direct-results.json) cover all 14 previously shared-only aliases: 14/14 complete, 42/42 assertions. They follow the same uncapped method and fingerprint format. These cases were authored separately; they are **not** added to the original denominator. Every incomplete alias in either set carries a warning and retention flag. A successful supplemental trial does not cancel an existing hold. No host scheduling, paid provider, production deployment or independent source retirement is implied.
 
