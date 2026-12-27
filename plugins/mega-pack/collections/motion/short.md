@@ -42,7 +42,7 @@ Use this for a 9:16 short of 7–60 seconds for Reels, TikTok or YouTube Shorts:
 
 Per-platform safe zones differ, so check the zone for the target platform before export. Keep the bottom 320 px empty even when it looks blank in the editor, because the platform paints its own captions and buttons there.
 
-**Build it as a Remotion composition.** Register it with `<Composition>`, a zod `schema` and `defaultProps`, with the topic as the props. Drive every cut, punch and interrupt from the frame number and a list of uneven cut times in seconds, with no timers or randomness. Deliver the `out/*.mp4` plus the project, so each topic can be re-rendered. The upstream runnable reference (frame scheduler, PunchIn, hook overlay, safe-area overlay and loop seam) gives the full code, if present.
+**Build it as a Remotion composition.** Register it with `<Composition>`, a zod `schema` and `defaultProps`, with the topic as the props. Drive every cut, punch and interrupt from the frame number and a list of uneven cut times in seconds, with no timers or randomness. Deliver the `out/*.mp4` plus the project, so each topic can be re-rendered. Use a single list of rounded cumulative cut frames for the punch-ins and hook overlay. Keep the safe-area overlay on during setup and off for delivery. Compare the last visible frame with frame zero, including the caption position.
 
 **Verify with stills**
 
@@ -50,7 +50,7 @@ Per-platform safe zones differ, so check the zone for the target platform before
 2. Check the hook: the line is on screen as text, the strongest visual is already up, and there is no fade-up.
 3. Compare the first and last frames for the loop seam: the same composition, position and colour.
 4. Check that the hook, the subject and the captions sit inside the centre 900×1400 box, and that nothing falls in the top, bottom or right zones.
-5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only after the stills pass with `./node_modules/.bin/remotion render Short out/short.mp4 --props=topic.json`, and add `--codec=gif` for an optional README proof clip. Verify one topic before rendering the batch.
+5. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Encode only after the stills pass with `./node_modules/.bin/remotion render Short out/short.mp4 --props=topic.json`, and add `--codec=gif` for an optional README proof clip. Verify one topic before rendering the batch.
 
 **Retention debugging.** When the analytics show the second where viewers drop, render the still at that frame, find the beat that stalls, and cut or tighten it before re-rendering.
 
@@ -72,7 +72,7 @@ Use this for a countdown video: a "starting soon" stream screen with a five- to 
 
 For a fixed date, store the target as an ISO 8601 timestamp with its timezone (for example `2027-01-01T00:00:00+11:00`), and compare absolute timestamps, so every viewer sees the same zero.
 
-**Build the render.** Register the timer as a Remotion `<Composition>` with a zod `schema` and `defaultProps`. In the frame-driven composition, compute the remaining seconds as the total minus the elapsed time, clamp at zero, and round up (ceiling), so each number shows for its full second. Take the total duration as a prop, not a constant, so one composition can make a five-minute timer or a thirty-second one. Set the composition's length to duration × fps, and use no timers, `Date.now()` or `Math.random()`.
+**Build the render.** Register the timer as a Remotion `<Composition>` with a zod `schema` and `defaultProps`. In the frame-driven composition, compute the remaining seconds as the total minus the elapsed time, clamp at zero, and round up (ceiling), so each number shows for its full second. Take the total duration as a prop, not a constant, so one composition can make a five-minute timer or a thirty-second one. Set the countdown span to duration × fps frames, add only an explicitly requested end hold, and use no timers, `Date.now()` or `Math.random()`.
 
 **Build the web timer.** On a live page, run a requestAnimationFrame loop from `performance.now()`, and repaint only when the displayed second changes. For a fixed date, use the target minus `Date.now()`, clamped at zero.
 
@@ -98,8 +98,8 @@ Use tabular figures or a monospace digit face, so the digits keep equal width an
 
 1. Read the frame count and fps with `./node_modules/.bin/remotion compositions`, then render stills at the start, a middle frame and the last frame, using the real duration you will ship: `./node_modules/.bin/remotion still Countdown out/f-mid.png --frame=4500 --props=timer.json`.
 2. At frame N, the displayed value must equal the ceiling of the duration minus N ÷ fps. For example, a 300-second timer at 30 fps shows 02:30 at frame 4500. Check this at several frames.
-3. The last frame must read 00:00, or the end-state hold, with no drift and no off-by-one second.
+3. Do not special-case the final frame. Use `Math.max(0, Math.ceil(duration - frame / fps))` throughout. At five minutes and 30 fps: 0 → 05:00, 4500 → 02:30, 8999 → 00:01, 9000 → 00:00. A 9,000-frame file ends at 8999. For visible zero, append a hold starting at 9000 (e.g. 30 extra frames for one second) or let the following scene show zero. Never steal time from 00:01.
 4. Check that the layout does not shift as the digits change, and that the timer and brand block sit clear of the top, bottom and right platform UI.
-5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Encode only once the digits are verified: `./node_modules/.bin/remotion render Countdown out/countdown.mp4 --props=timer.json`. For a proof clip, add `--codec=gif`. Confirm the shipped duration renders, not only the defaults.
+5. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Encode only once the digits are verified: `./node_modules/.bin/remotion render Countdown out/countdown.mp4 --props=timer.json`. For a proof clip, add `--codec=gif`. Confirm the shipped duration renders, not only the defaults.
 
-**Done means** the remaining time is recomputed from the clock each frame, with no interval; the timer reads 00:00 on the intended frame; the duration is a prop; the digits use tabular figures and the format fits the span; the loop period divides the timeline evenly with no seam; and the composition length is exactly duration × fps.
+**Done means** the remaining time is recomputed from the clock each frame, with no interval; the first zero is at the boundary, visible only if included; the duration is a prop; the digits use tabular figures and the format fits the span; the loop period divides the timeline evenly with no seam; and the composition length is exactly the countdown span plus any agreed hold.

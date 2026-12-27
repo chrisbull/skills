@@ -3,6 +3,10 @@
 
 ## Clock, fill and variants
 
+**Keep or revert is a measurement decision.** A working build alone is not evidence that a change helped. Compare the same fixture, environment and metric against the best revision. A loss, tie or inconclusive result cannot replace the best. Return to the verified state without discarding anyone else’s work, log “tried, no gain” with both measurements or the missing evidence, then spend remaining time on a different improvement within scope. A losing round does not end the clock.
+
+**Account for early termination.** Before a fill round compare the best verified revision with the candidate on the same evidence. Never retain a change whose benefit cannot be demonstrated. While useful time remains, try a different lens; never invent work to consume time. If the owner stops the run or an actual blocker ends it early, record the reason and timestamp with `run.py log NOTE`, stop dispatch, reconcile workers and cancel only confirmed owned reminders. For a live clock, `python3 -IB "$HX/control.py" clock stop owner-stop` seals the local budget. Use `blocked` or `safety` instead of `owner-stop` for those actual reasons. Check the `stopped` receipt, zero remaining review budget and reminder status. Only the matching host can cancel an active job. The stop does not close an overnight queue or the build journal.
+
 ### Fill: use all the time
 
 Use `toolkit/hundredx/CONTROL.md`. A deadline means finish **by** a time; an explicit duration such as “work for ten hours” asks for the full useful interval. Resolve a timezone-aware deadline, recording the owner’s words and the start. In the approved run directory set it once: `python3 -IB "$HX/control.py" clock set fill DEADLINE` or `normal` for a deadline alone. `control.py clock` reports remaining seconds and reserves, not a timer. An ordinary run wraps up for its last fifth. A fill run without a working version also wraps up then. With a confirmed working version, protect at least five minutes for wrap-up. Stop at expiry. No automatic scheduling, resetting, spending or extending.

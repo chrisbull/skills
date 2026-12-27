@@ -3,6 +3,8 @@
 
 ## Choose a drawing technique and set its parameters
 
+**Separate technique history from this render.** Ink line work has been used across full films, not only still illustrations. That precedent does not verify a new sequence. In the delivery note name the technique and record the actual stroke width, wobble, seed and draw-on timing. Inspect one stroke at onset, halfway and completion; seek backward and compare the same frames to catch accumulating path jitter. Distinguish an inspected film from a proposed treatment.
+
 **Delivery record (required):** “Technique: [name]. Fixed settings: [stroke, fill, shadow and texture]. Driven by: [time variable]. Checked: [stills, short motion test or full sequence].” Include the technique name even when only one image is requested. For a mixed style keep the provenance precise: the source reports flat plus blueprint in one full film, with other uses of that combination in stills. A still establishes the look only. Test the construction line appearing, crossing the silhouette and fading away, then seek backward and verify that it is restored.
 
 Naming the technique in the delivery note is required. Distinguish documented use from your own tests: the source reports full films for ink and illustration, one full film for flat plus blueprint, and stills only for the remaining techniques. This history is not proof of a new export.

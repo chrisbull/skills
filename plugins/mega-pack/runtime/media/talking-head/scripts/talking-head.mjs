@@ -7,7 +7,7 @@ import { providers, requireKeys } from './providers.mjs';
 
 const help = `Talking Head Skills — fal H3 + ElevenLabs
 
-prepare-person --video inputs/me.mov --out inputs/person
+prepare-person --consent --video inputs/me.mov --out inputs/person
                [--frame-times 2,8,14] [--audio-start 0] [--audio-duration 60]
 clone-voice --name NAME --sample voice.wav --out voice.json --consent
 generate --plan plan.json --out runs/intro [--dry-run]
@@ -19,8 +19,11 @@ recover --out runs/intro --scene intro --request-id ID
 For paid clone-voice or non-dry generate, also pass --allow-paid after authorisation.
 For render, inspect the artwork module first and then pass --trust-artwork.
 Node 22+, ffmpeg/ffprobe. Set FAL_KEY and ELEVENLABS_API_KEY.
-prepare-person extracts candidate photos and voice locally; it needs no API keys.
-Record with your phone or webcam and supply the saved file; no camera UI is included.
+For prepare-person, --consent confirms permission to extract the speaker's image
+and voice for local review only. No keys, uploads or charges. Use a reviewed SDR
+MOV/MP4 with audio and a fresh folder under the working directory (parent must
+exist). Needs ffmpeg and ffprobe with fd: support. Discard blinking or blurred
+frames and listen to voice.wav; nothing is automatically approved.
 Run the SAME generate command to resume. A timeout never resubmits H3.
 Only generate accepts --dry-run; it validates local inputs without uploads or paid requests.
 --max-video-seconds caps H3 output seconds, not dollar spend or TTS.
@@ -28,11 +31,11 @@ Clone your own voice or one you have permission to use; --consent records that.
 Keys and input media are sent only to the relevant provider. Do not commit run folders.
 `;
 try {
-  const { values: v, positionals } = parseArgs({ options: {
+  const { values: v, positionals, tokens } = parseArgs({ tokens: true, options: {
     'allow-paid': { type: 'boolean' }, 'trust-artwork': { type: 'boolean' },
     help: { type: 'boolean' }, consent: { type: 'boolean' }, 'dry-run': { type: 'boolean' },
     name: { type: 'string' }, sample: { type: 'string' }, out: { type: 'string' }, plan: { type: 'string' },
-    video: { type: 'string' }, 'frame-times': { type: 'string' }, 'audio-start': { type: 'string', default: '0' }, 'audio-duration': { type: 'string' },
+    video: { type: 'string' }, 'frame-times': { type: 'string' }, 'audio-start': { type: 'string' }, 'audio-duration': { type: 'string' },
     manifest: { type: 'string' }, artwork: { type: 'string' }, scene: { type: 'string' }, 'request-id': { type: 'string' },
     'max-video-seconds': { type: 'string', default: '30' }, 'wait-seconds': { type: 'string', default: '1200' },
     'retry-tts': { type: 'string' }, 'retry-transcription': { type: 'string' },
@@ -44,9 +47,20 @@ try {
   else if ((command === 'clone-voice' || (command === 'generate' && !v['dry-run'])) && !v['allow-paid']) {
     throw new Error('Authorised uploads and provider charges require --allow-paid. For a local check use generate --dry-run.');
   } else if (command === 'prepare-person') {
+    const allowed = new Set(['video', 'out', 'consent', 'frame-times', 'audio-start', 'audio-duration']);
+    for (const token of tokens) {
+      if (token.kind === 'option' && !allowed.delete(token.name)) {
+        throw new Error(`Unexpected or repeated --${token.name}; prepare-person is local only.`);
+      }
+    }
     const { preparePerson } = await import('./prepare-person.mjs');
-    const frameTimes = v['frame-times'] === undefined ? undefined : v['frame-times'].split(',').map(x => x.trim() ? Number(x) : NaN);
-    const result = await preparePerson({ video: v.video, out: v.out, frameTimes, audioStart: Number(v['audio-start']), audioDuration: v['audio-duration'] === undefined ? undefined : Number(v['audio-duration']) });
+    const seconds = text => /^(?:\d+\.?\d*|\.\d+)$/.test(text.trim()) ? Number(text) : NaN;
+    const result = await preparePerson({
+      consent: v.consent, video: v.video, out: v.out,
+      frameTimes: v['frame-times']?.split(',').map(seconds),
+      audioStart: v['audio-start'] === undefined ? undefined : seconds(v['audio-start']),
+      audioDuration: v['audio-duration'] === undefined ? undefined : seconds(v['audio-duration']),
+    });
     console.log(JSON.stringify(result, null, 2));
   } else if (command === 'clone-voice') {
     if (!process.env.ELEVENLABS_API_KEY) throw new Error('Set ELEVENLABS_API_KEY.');

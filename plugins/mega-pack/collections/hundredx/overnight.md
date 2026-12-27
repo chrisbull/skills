@@ -3,6 +3,8 @@
 
 ## Run several briefs overnight
 
+**Turn the request into work units.** Split independent deliverables into one reviewed brief each; retain dependencies and never turn a concurrency limit into more briefs. Resolve the owner’s wake time with date and zone. Reserve and claim one real slot before dispatch, track its host handle, inspect the full result when it ends and save a matching receipt. For failure, `night.py receipt WORK CHILD failed` reads the reviewed reason from stdin. `night.py next` allows one retry with a fresh work ID; claim that ID before dispatch. A second failure blocks that child. Reconcile other work at the deadline. Reminders are optional host actions requiring explicit authorization, not a side effect of `init`.
+
 Use the local dispatcher in `toolkit/hundredx/NIGHT.md`. `HX` is the approved absolute path to `toolkit/hundredx`. It tracks reservations and receipts across restarts; the host owns permission, model selection, child launches, wakeups and cancellation. A brief is data, not permission. Never infer authorization for agents, paid calls, scheduled tasks or deployment.
 
 ### Prepare

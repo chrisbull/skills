@@ -94,7 +94,7 @@ Screenshot the start, the middle and the end with a headless browser, for exampl
 - A jerk at the morph seam.
 - Console errors.
 
-Use the packaged helpers from the upstream skill's `scripts/` folder when it is available: `scripts/seek-shot.sh icon.html 0 0.6 1.2` freezes the `?t=N` harness and screenshots each moment, and `scripts/contact-sheet.sh sheet.png frame-*.png` tiles them for one-glance review.
+For a reviewed local scene that sets `window.__ready` after drawing, use the bundled helpers: `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" icon.html 0 0.6 1.2` freezes the `?t=N` harness and screenshots each moment, and `"$media/scripts/contact-sheet.sh" sheet.png frame-*.png` tiles them for one-glance review.
 
 **Done when** each motion plays as designed; the same `?t=N` gives the same frame; the console is clean; the easing is intentional; and the smallest format ships.
 
@@ -194,11 +194,11 @@ if (t !== null) { pre.textContent = field(parseFloat(t)); window.__ready = true;
 else (function live(now) { pre.textContent = field(now / 1000); requestAnimationFrame(live); })(0);
 ```
 
-**Image to ASCII from the command line.** The upstream `scripts/img-to-ascii.mjs` converts an image to text. `--cols` sets the character width, `--invert` gives dark text on a light background, and `--ramp` sets the characters, dark to light.
+**Image to ASCII from the command line.** With reviewed local `sharp` available to the script, `node "$media/ascii-animation/scripts/img-to-ascii.mjs" input.png --cols 80` converts an image to text. `--cols` sets the character width, `--invert` gives dark text on a light background, and `--ramp` sets the characters, dark to light.
 
 **Terminal output.** Move the cursor home with `\x1b[H` each frame instead of clearing the screen. Hide the cursor with `\x1b[?25l`, throttle output to 12 to 24 fps, and restore the cursor on SIGINT. Use truecolour `\x1b[38;2;R;G;Bm`, and end each colour run with `\x1b[0m`.
 
-**Make frames reproducible.** Drive frames from an injected time rather than `Date.now()`, and seed any randomness. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` freeze and tile the frames; use them when that folder is available.
+**Make frames reproducible.** Drive frames from an injected time rather than `Date.now()`, and seed any randomness. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
 
 **Verify the frames.** Screenshot three simulated times with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/ascii.html?t=3" frame-mid.png`. Before measuring, wait for the monospace font, for example with `await document.fonts.ready`, because the font sets the cell size. Check that the ramp reads dark to light, that the motion changes between frames, that there is no vertical stretch and no inverted colour, and that the console shows no errors and the CDN scripts load.
 

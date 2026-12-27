@@ -39,28 +39,28 @@
     "file": "page-source-render.md",
     "heading": "Kit markup for pages and figures",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Code the model only needs to know exists: renderer, CSS, JS, fonts, SVG defs and the look checker that lists ✗ marks. Needs the visual-explainer package; the section gives the fallback."
+    "reason": "Code the model only needs to know exists: renderer, CSS, JS, fonts, SVG defs and the look checker that lists ✗ marks. Needs the visual-explainer package; the section gives the fallback."
   },
   "templates.page.html": {
     "domain": "design",
     "file": "page-source-render.md",
     "heading": "Write the page source, render it and fix what it flags",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Page template the skill says not to read or copy; the kit mirrors its look, so the section keeps the rules and drops the file."
+    "reason": "Page template the skill says not to read or copy; the kit mirrors its look, so the section keeps the rules and drops the file."
   },
   "extension.ts": {
     "domain": "design",
     "file": "page-source-render.md",
     "heading": "Write the page source, render it and fix what it flags",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Skipped: host-specific Pi extension (host commands and editor setup). The section keeps the render steps it implements."
+    "reason": "Skipped: host-specific Pi extension (host commands and editor setup). The section keeps the render steps it implements."
   },
   "mcp": {
     "domain": "design",
     "file": "page-source-render.md",
     "heading": "Write the page source, render it and fix what it flags",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Skipped: host-specific stdio MCP server with its own path and model-run settings. The section names the render tool it exposes."
+    "reason": "Skipped: host-specific stdio MCP server with its own path and model-run settings. The section names the render tool it exposes."
   },
   "references.diagrams.md": {
     "domain": "design",
@@ -80,15 +80,15 @@
     "domain": "design",
     "file": "figures.md",
     "heading": "Animate figures: steppers, replays, live figures and 3D",
-    "retain": false,
-    "reason": "Steppers, replays, flow dots, live figures and three.js rules, condensed."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Steppers, replays, flow dots, live figures and three.js rules, condensed."
   },
   "visual-explainer.animate": {
     "domain": "design",
     "file": "figures.md",
     "heading": "Animate figures: steppers, replays, live figures and 3D",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. SKILL.md's Animate part: which motion to add unasked. Its video half is in the decks-and-video section."
+    "reason": "SKILL.md's Animate part: which motion to add unasked. Its video half is in the decks-and-video section."
   },
   "visual-explainer.words-look": {
     "domain": "design",
@@ -137,7 +137,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
+    "reason": "Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
   },
   "references.plans.md": {
     "domain": "design",
@@ -151,21 +151,21 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Sample plan source for a made-up app. The tag contract in plans.md is kept instead, so the file is not carried."
+    "reason": "Sample plan source for a made-up app. The tag contract in plans.md is kept instead, so the file is not carried."
   },
   "plan": {
     "domain": "design",
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Code the model only needs to know exists: the plan renderer and its runtime. Needs the visual-explainer package; the section gives the response format."
+    "reason": "Code the model only needs to know exists: the plan renderer and its runtime. Needs the visual-explainer package; the section gives the response format."
   },
   "diff-review": {
     "domain": "review",
     "file": "review.md",
     "heading": "Check a diff, plan or page against the code, with each fix to accept",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Command with the diff gathering list, the review section table, colours and the rule for applying fixes."
+    "reason": "Command with the diff gathering list, the review section table, colours and the rule for applying fixes."
   },
   "plan-review": {
     "domain": "review",
@@ -200,14 +200,14 @@
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Template the deck copies: its ENGINE, CHROME and DELIVERY CHECK blocks must stay intact, and only the rest is restyled."
+    "reason": "Template the deck copies: its ENGINE, CHROME and DELIVERY CHECK blocks must stay intact, and only the rest is restyled."
   },
   "pptx": {
     "domain": "media",
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Code the model only needs to know exists: the best-effort PPTX exporter. Needs the visual-explainer package; the section says what it drops and the fallback."
+    "reason": "Code the model only needs to know exists: the best-effort PPTX exporter. Needs the visual-explainer package; the section says what it drops and the fallback."
   },
   "generate-video": {
     "domain": "media",
@@ -228,6 +228,6 @@
     "file": "decks-and-video.md",
     "heading": "Make a narrated video from a source",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Code the model only needs to know exists: the video renderer, the browser driver and the media helper. Needs the visual-explainer package; the section gives the fallback."
+    "reason": "Code the model only needs to know exists: the video renderer, the browser driver and the media helper. Needs the visual-explainer package; the section gives the fallback."
   }
 }

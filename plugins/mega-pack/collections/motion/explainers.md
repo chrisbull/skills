@@ -41,7 +41,7 @@ Use this for a 30–90 second narrated product, how-it-works, onboarding or conc
 
 **Verify**
 
-1. Render a still inside every beat, at least eight across the film, and tile them into a contact sheet (the upstream `contact-sheet.sh` does this, and `probe-mp4.sh` asserts the encode, if present). Look at the sheet as a whole.
+1. Render a still inside every beat, at least eight across the film, and tile them into a contact sheet (use `"$media/scripts/contact-sheet.sh"` for the sheet and `"$media/scripts/probe-mp4.sh"` for the encode). Look at the sheet as a whole.
 2. Render the shipped props at frame 0, inside each scene's settled hold, and at the last frame (duration in frames minus 1).
 3. At each frame, check that the narration and captions match the visual, and that text is exact, inside the safe area and not clipped.
 4. Encode the MP4 with the narration baked in, only after the stills are right, and check that it plays with sound.
@@ -134,9 +134,9 @@ export const theme = {
 ./node_modules/.bin/remotion still Deck out/f-end.png --frame=899 --props='{"slides":[...]}'
 ```
 
-2. Tile the stills into one sheet with `scripts/contact-sheet.sh` from the bundled kit. Check at each frame that the slide text is exact, the narration line matches the visual, and nothing is clipped or outside the centre 90%.
+2. Tile the stills into one sheet with `"$media/scripts/contact-sheet.sh"` from the bundled kit. Check at each frame that the slide text is exact, the narration line matches the visual, and nothing is clipped or outside the centre 90%.
 3. For a batch of decks, verify one representative deck via stills before rendering every variant.
-4. Encode only after the stills are right: `./node_modules/.bin/remotion render Deck out/deck.mp4 --props=...`, then assert the encode with `scripts/probe-mp4.sh` and check that it plays with sound. For a README demo, `./node_modules/.bin/remotion render Deck out/demo.gif --codec=gif`.
+4. Encode only after the stills are right: `./node_modules/.bin/remotion render Deck out/deck.mp4 --props=...`, then assert the encode with `"$media/scripts/probe-mp4.sh"` and check that it plays with sound. For a README demo, `./node_modules/.bin/remotion render Deck out/demo.gif --codec=gif`.
 
 **Before you finish**
 

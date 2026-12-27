@@ -4,6 +4,8 @@
 
 ## Turn a vague ask into a sign-off brief
 
+**Make sign-off falsifiable.** Write one audience, one promise, its proof and one action. Park secondary messages outside that sentence. Every tone adjective needs a “but not” guardrail, e.g. “assured but not smug”; add a sample line on each side of the boundary. Agree that pair before storyboarding to prevent subjective tone revisions. Do not describe an unverified audience number as evidence.
+
 **Brief acceptance test.** Ask a viewer for the one sentence they remember. Treat a second competing promise as a separate cut or a backlog item, not an extra closing card. Tie supporting evidence to that one promise and withhold unsupported customer counts. Write a two-sided tone rule (“plainspoken, never smug”), one accepted example and one rejected example before the storyboard. Have the reviewer approve the contrast so most tone arguments can be settled before animation, not as late revisions. Do not invent a measured reduction.
 
 Keep two separate documents. The working notes rank all proposed claims and park the runners-up for later assets. The sign-off brief contains only the single winning message, its evidence and the action it should cause. Do not sneak runners-up back in as a supporting line. Add a tone boundary such as “confident but not boastful” before sign-off to prevent subjective revision rounds.
@@ -93,7 +95,7 @@ Approved by / title / date.
 
 > The fee covers [N] revision rounds. Each round addresses one consolidated document of agreed stakeholder notes. Revisions include timing, pacing, agreed palette colours, approved copy edits and fixes within the brief and storyboard. New scenes, longer runtime, alternative concepts, added formats or aspect ratios, new assets and reversals of approved decisions require separate quotes and scheduling. Additional rounds are billed at [day rate] per day. Late or separately submitted notes move to the next round.
 
-Lock the brief, storyboard, first animation and final delivery in writing before advancing. Reopening a locked stage is new work. When the upstream references are available, consult `references/sow-clauses.md` for round variants and sign-off wording, `references/feedback-translator.md` for more targeted questions and `references/email-templates.md` for correspondence. Follow the agreed SOW, not an unagreed stricter cap.
+Lock the brief, storyboard, first animation and final delivery in writing before advancing. Reopening a locked stage is new work. Ask for one consolidated, time-coded list from the agreed approver: “At which second does it lose you, and what should the viewer notice instead?” Record the version, approved scope and remaining rounds. For a change outside scope, quote impact and wait for written agreement before reopening it. Follow the agreed SOW, not an unagreed stricter cap.
 
 **Stop before opening the project.** If feedback is scattered, request consolidation first. Do not adjudicate conflicts yourself.
 
@@ -114,6 +116,8 @@ Lock the brief, storyboard, first animation and final delivery in writing before
 **Final check:** confirm the SOW cap, round definition and scope split; one conflict-free document; each note classified and vague ones translated and rechecked; costed, scheduled change orders approved before work; round number logged for both sides; written gates intact; and a constructive choice in every email.
 
 ## Price a motion project
+
+**Separate making the film from buying usage.** Giving paid broadcast rights away at the organic social rate loses the licensing margin. Ask for territory, media, term, exclusivity and renewal conditions; quote broadcast as a separate, time-limited line. Price compressed production against actual extra staff or overtime, then calculate rights on the agreed base, not on the rush-loaded total unless the contract says so. State the assumptions and what happens after expiry. A rush fee does not purchase broader rights.
 
 **Reconcile the quote.** Show ordinary production, rush, change in usage rights, external licences and tax separately. Example: at a £10,000 base and +30% rush, the production subtotal is £13,000. If a separately agreed broadcast fee is 40% of the original base, show another £4,000 and £17,000 before licences and tax. Never imply that 40% is a rate card or compound the rush and rights unless agreed. Quoting broadcast at the organic rate loses money when the broader licence and clearances fall on you. Confirm media, territory, exclusivity and duration in writing before booking. Rebuild the schedule: more money cannot make a dependency parallel.
 

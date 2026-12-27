@@ -1,4 +1,5 @@
 """Plan one session-local cache ping from a host snapshot. No I/O beyond stdin/stdout."""
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import time
 
 LABEL = '[mega-pack:keep-warm'
 ON = ['on', '--allow-one-turn']
+FIRE_FIELDS = {'next_fire_at', 'next_fire_at_ms', 'next_fire_at_iso'}
 
 
 class Refusal(ValueError):
@@ -33,7 +35,7 @@ def ping(session, cron):
             'Follow governing policy. No tools or other actions. If permitted, reply only: warm.')
 
 
-def proposal(session, issued):
+def proposal(session, issued, durability):
     fire = issued - issued % 60 + 40 * 60
     # The host can run one-shots at :00 and :30 early. Avoid ambiguous local times too.
     if time.localtime(fire).tm_min in (0, 30):
@@ -42,20 +44,47 @@ def proposal(session, issued):
     require(time.localtime(issued - 3600).tm_isdst == due.tm_isdst == time.localtime(issued + 7200).tm_isdst,
             'near a clock change; cannot verify one-shot timing')
     cron = f'{due.tm_min} {due.tm_hour} {due.tm_mday} {due.tm_mon} *'
-    return {'action': 'propose', 'issued_at': issued, 'expires_at': issued + 60, 'fire_at': fire,
-            'job': {'cron': cron, 'prompt': ping(session, cron), 'recurring': False, 'durable': False}}
+    job = {'cron': cron, 'prompt': ping(session, cron), 'recurring': False}
+    if durability != 'session-only':
+        job['durable'] = False
+    result = {'action': 'propose', 'issued_at': issued, 'expires_at': issued + 60,
+              'fire_at': fire, 'job': job}
+    if durability is not None:  # Bind the native contract; preserve old receipts verbatim.
+        result['durability'] = durability
+    return result
 
 
-def original(snapshot, session, now):
+def original(saved, session, now, durability):
     # Rebuild the entire proposal, including the year omitted from the cron expression.
-    saved = snapshot.get('proposal')
     issued = saved.get('issued_at') if isinstance(saved, dict) else None
     require(type(issued) is int and 0 < issued <= now, 'missing or invalid original proposal')
-    expected = proposal(session, issued)
+    expected = proposal(session, issued, durability)
     require(json.dumps(saved, sort_keys=True) == json.dumps(expected, sort_keys=True),
             'proposal does not match this session and schedule')
     require(now < expected['fire_at'], 'original fire time has passed')
     return expected
+
+
+def check_fire_times(sources, fire, required):
+    # Compare every observation. Never truncate milliseconds, discard a conflicting
+    # timestamp, or supply the missing year/offset from the planned cron.
+    found = False
+    for source in sources:
+        for key in FIRE_FIELDS.intersection(source):
+            value = source[key]
+            if key == 'next_fire_at_iso':
+                require(isinstance(value, str) and not value.endswith('-00:00') and re.fullmatch(
+                    r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
+                    r'(?:\.0{1,9})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])', value),
+                    'need an exact host timestamp with date and zone')
+                observed = datetime.fromisoformat(re.sub(r'\.0+', '', value).replace('Z', '+00:00'))
+                matches = observed == datetime.fromtimestamp(fire, timezone.utc)
+            else:
+                scale = 1000 if key == 'next_fire_at_ms' else 1
+                matches = type(value) is int and value == fire * scale
+            require(matches, 'host next fire time different')
+            found = True
+    require(found or not required, 'host next fire time missing')
 
 
 def plan(args, snapshot):
@@ -68,6 +97,18 @@ def plan(args, snapshot):
     tools, jobs = snapshot.get('tools'), snapshot.get('jobs')
     require(isinstance(tools, list) and 'CronList' in tools and isinstance(jobs, list),
             'need a complete current-session CronList snapshot')
+    # Native evidence is normalized by the skill, not inferred from missing fields.
+    # Legacy receipts can still be checked or cancelled, never used for activation.
+    durability = None
+    if args == ON or 'native' in snapshot:
+        native = snapshot.get('native')
+        require(isinstance(native, dict) and native.get('durability') in ('explicit', 'session-only'),
+                'unknown native durability contract')
+        durability = native['durability']
+        if args == ON:
+            require(native.get('reports_next_fire') is True, 'need exact next fire reporting')
+    if 'receipt' in snapshot:
+        require(durability and args[0] in ('off', 'verify'), 'unexpected creation receipt')
     if args == ON:
         require(snapshot.get('cache_minutes') == 60, 'need a confirmed one-hour cache')
         require(not os.environ.get('SKIP_KEEP_WARM') and not os.environ.get('CLAUDE_CODE_DISABLE_CRON'),
@@ -85,32 +126,39 @@ def plan(args, snapshot):
         if not prompt.strip().lower().startswith((LABEL, '[keep-warm')):
             continue
         cron = job.get('cron')
+        local = job.get('durable') is False or (durability == 'session-only' and 'durable' not in job)
         require(active is None and isinstance(cron, str) and re.fullmatch(r'[0-9]{1,2}( [0-9]{1,2}){3} \*', cron)
-                and job.get('recurring') is False and job.get('durable') is False
+                and job.get('recurring') is False and local
                 and prompt == ping(session, cron), 'ambiguous, legacy or unverified keep-warm job')
-        active = {'action': 'active', 'id': job['id'], 'cron': cron}
+        active = job
 
     now = int(time.time())
     if args == ON and not active:
         if 'proposal' not in snapshot:
-            return proposal(session, now)
-        saved = original(snapshot, session, now)
+            return proposal(session, now, durability)
+        saved = original(snapshot['proposal'], session, now, durability)
         require(now < saved['expires_at'], 'expired proposal; do not create or retry')
         return {**saved, 'action': 'create'}
     if not active:
         require(args[0] != 'verify', 'created job not found')
         return {'action': 'inactive'}
+    summary = {'action': 'active', 'id': active['id'], 'cron': active['cron']}
     if args[0] in ('verify', 'off'):
-        saved = original(snapshot, session, now)
+        receipt = snapshot
+        if durability is not None:
+            receipt = snapshot.get('receipt')
+            require(isinstance(receipt, dict) and receipt.get('id') == active['id']
+                    and 'proposal' not in snapshot and FIRE_FIELDS.isdisjoint(snapshot),
+                    'need the original ID-bound creation receipt')
+        saved = original(receipt.get('proposal'), session, now, durability)
         require(args[1:] == [active['id']] and active['cron'] == saved['job']['cron'],
                 'original job ID and schedule required')
-        if args[0] == 'verify' or 'next_fire_at' in snapshot:
-            require(snapshot.get('next_fire_at') == saved['fire_at'], 'host next fire time missing or different')
+        check_fire_times((receipt, active), saved['fire_at'], required=args[0] == 'verify')
         if args[0] == 'verify':
-            return {**active, 'action': 'verified', 'fire_at': saved['fire_at']}
+            return {**summary, 'action': 'verified', 'fire_at': saved['fire_at']}
         require('CronDelete' in tools, 'need cancel support')
         return {'action': 'delete', 'id': active['id']}
-    return active
+    return summary
 
 
 if __name__ == '__main__':

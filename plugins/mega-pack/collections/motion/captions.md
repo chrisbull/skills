@@ -5,6 +5,8 @@
 
 ## Caption or wave a voiceover clip for a muted feed
 
+**Speaker names are a different deliverable.** Name-and-role lower thirds are not covered by this caption procedure. Use the maintained `craft:lower-thirds` procedure and its bundled renderer, not the deprecated duplicate. Caption cues transcribe speech; they do not establish a speaker’s identity. Build the overlay schedule from confirmed speaker IDs, exact spellings, roles and appearance ranges. Inspect entrances, holds, exits and overlap with captions on the real background, including when the speaker returns.
+
 **Speaker IDs vs speech.** For a name and role, give the maintained `craft:lower-thirds` route immediately and note that the deprecated duplicate was skipped. Create one timing record per speaker appearance (stable ID, displayed name, role, first and last visible frames). Verify the longest real name, caption clearance and the first frame after each exit. If two speakers overlap, plan separate readable positions or stagger the IDs; never silently replace the active speaker’s label. Continue below only for spoken captions or a waveform.
 
 Use this for a captioned clip of a voiceover, podcast soundbite or quote for Reels, TikTok, Shorts or a feed. Choose word-by-word or karaoke captions on a 9:16 short, open captions burned onto audio from a transcript, or an audiogram: a moving waveform or equaliser with captions, cover art, a title and a progress bar. Most feed video plays muted, so the captions must carry the message.
@@ -62,7 +64,7 @@ const bars = visualizeAudio({ audioData, frame: useCurrentFrame(), fps, numberOf
 - `./node_modules/.bin/remotion still Audiogram out/f-mid.png --frame=N --props=./props.json` renders a frame with the shipped props; use `./node_modules/.bin/remotion compositions` to read `durationInFrames` and `fps`, and pick the last frame as `durationInFrames - 1`.
 - `./node_modules/.bin/remotion render Audiogram out/audiogram.mp4 --props=./props.json` encodes once the stills check out.
 - For a README demo, `./node_modules/.bin/remotion render Audiogram out/demo.gif --codec=gif`.
-- The bundled `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode's dimensions and fps.
+- The bundled `"$media/scripts/contact-sheet.sh"` tiles the stills and `"$media/scripts/probe-mp4.sh"` asserts the encode's dimensions and fps.
 
 **Before you finish**
 
@@ -118,7 +120,7 @@ Use this for a chat or text-story video for TikTok, Reels or Shorts: an iMessage
 2. At a typing frame, check that the indicator shows on the received side and the real bubble has not yet appeared.
 3. Check that each bubble has the right side, colour and tail, and that receipts, timestamps and tapbacks sit where expected.
 4. Check that the newest bubble is in the lower third and inside the safe band, and that the header is pinned under the status bar.
-5. The bundled `scripts/contact-sheet.sh` tiles the stills and `scripts/probe-mp4.sh` asserts the encode. Then run `./node_modules/.bin/remotion render TextThread out/thread.mp4 --props='{"threadSrc":"thread.json"}'`, and for a README proof clip, `--codec=gif`.
+5. The bundled `"$media/scripts/contact-sheet.sh"` tiles the stills and `"$media/scripts/probe-mp4.sh"` asserts the encode. Then run `./node_modules/.bin/remotion render TextThread out/thread.mp4 --props='{"threadSrc":"thread.json"}'`, and for a README proof clip, `--codec=gif`.
 6. For a batch, verify one representative thread before rendering all of them with `@remotion/renderer` from the same template.
 
 **Done means** one array drives the whole film; timestamps are derived, not placed by hand; each message runs read-gap, then typing (received only), then pop; the chrome matches one app; the thread stays in the safe band with the newest bubble in view; each message has one sound on the timeline; the duration comes from the script; and nothing renders from timers or `Math.random()`.
@@ -203,6 +205,6 @@ done
 
 2. On the impact frame, check that the logo is full size and legible and the flash fires. The sting must land on that frame, not near it.
 3. In the outro, check that the branding sits in the left third only, the right two thirds are empty, and nothing sits in the bottom band or within about 10% of an edge.
-4. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 1920x1080 30`. Encode both plates with the sting muxed in, `./node_modules/.bin/remotion render Intro out/intro.mp4 --props=./brand.json`, and add `--codec=gif` for a README demo.
+4. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh" sheet.png f-hook.png f-mid.png f-end.png`, then assert the encode with `"$media/scripts/probe-mp4.sh" out.mp4 1920x1080 30`. Encode both plates with the sting muxed in, `./node_modules/.bin/remotion render Intro out/intro.mp4 --props=./brand.json`, and add `--codec=gif` for a README demo.
 
 **Done means** the intro runs 3–5 seconds, with the logo hit on its impact frame; the outro holds at least 20 seconds, and the whole video runs at least 25 seconds; branding sits in the left third, the right two thirds stay quiet, and no more than four end-screen elements are planned; every text, colour, logo and sound comes from the brand object; and both MP4s play.

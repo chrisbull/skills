@@ -3,6 +3,8 @@
 
 ## Unsure asks, stage order and always checks
 
+**Start with the brief.** Both build and overnight intake start with the same no-brief rule (historically `grind.md` step 1 and `overnight.md` step 1). With neither a brief nor an existing run, ask one line only: “What should I build?” Do not initialize or start helpers on that path. With supplied briefs, keep each goal intact; a numeric worker limit is an upper bound, not a request to manufacture extra work. Check the active host limit and local budget before any child starts. At a reversible taste fork, pick the better option for the intended audience and mention the alternative in the report. A needs-work result returns to the responsible stage for repair and recheck.
+
 With no brief and no active run, ask for the brief in one line and stop, as in step 1 of both grind and overnight. With two viable aesthetic choices, pick the better one and name the rejected alternative in the report. Do not implement both unless variants were requested.
 
 ### Asks

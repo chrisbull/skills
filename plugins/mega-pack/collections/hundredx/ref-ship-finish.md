@@ -3,6 +3,8 @@
 
 ## Ship
 
+**Separate a preview from publication.** If the owner authorized a Vercel preview, verify the linked project, scope and proposed upload first. Use the approved `vercel` CLI without `--prod`; check the returned preview URL, main path and failure state. A deployment file is configuration, not consent: unlike the historical automatic preview default, the local path does not publish by default. If permission, project identity or access is absent, provide local reproduction, never a guessed URL.
+
 The original preview policy defaults to `deploy.preview=auto`: a deploy file makes an authorized preview eligible. Configuration is not consent. Check the project target and permission first, never infer production approval and record a skip if authorization is missing.
 
 The historic `auto` setting deployed a preview automatically when a deploy file existed, `ask` or `off` skipped it. In MegaPack establish actual approval independently of that setting. Without it, test locally and record the reason for no preview. Do not create a target to test this flow.
@@ -10,6 +12,8 @@ The historic `auto` setting deployed a preview automatically when a deploy file 
 For an authorized preview, check the verified revision, approved target and non-production mode. Prefer the project's existing release command. Verify the returned URL on a phone-sized viewport using a permitted live browser and the actual critical interaction. A page that fails to render is a finding. Local file captures never validate a served URL. Production needs its own clear request, a tested preview and an explicit rollback plan. Verify the real deployment and record both URLs without private query data. In the run journal, `run.py stage ship EVIDENCE` records the verified destination or why shipping did not happen; it does not publish anything.
 
 ## Finish and close the run
+
+**Close once.** Inspect `run.py status` and `receipts.py status`, resolve open blockers, and close the build with `run.py finish SUMMARY`. Save the exact finish output locally. Where a decision log exists, add its final `receipts.py decision done` row with the verdict, meaningful alternative, rationale, what was closed, measured finish evidence and result `done`. No second close on a retry. Show the actual result and preserve any “Look first.” link verbatim after checking it for private material. The journal’s machine JSON is not a polished chat reply.
 
 Use `run.py status` and `run.py report` in the approved journal directory. No controller is needed. Inspect the real revision and each check below. The local journal checks recorded coverage, order and stale results. It does not run tests, verify images, create a gallery or prove independent review.
 

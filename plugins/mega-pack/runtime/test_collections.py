@@ -102,7 +102,8 @@ class Release(unittest.TestCase):
                         self.assertTrue(any(r[0] == case['source'] and 'F' in r[1] for r in records))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_shared_sections_warn_about_untried_aliases(self, _):
+    def test_shared_sections_disclose_the_supplemental_outcome(self, _):
+        supplemental, records = pack.supplemental_trials()
         for family, folder in pack.BOOKS.items():
             prefix = 'collections/' + folder + '/'
             cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
@@ -111,7 +112,11 @@ class Release(unittest.TestCase):
                 if item['id'].split(':', 1)[1] not in tested:
                     with self.subTest(key=item['id']):
                         match = pack.playbook(item['id'], show=True)['matches'][0]
-                        self.assertIn('no scenario for this alias', match.get('note', ''))
+                        alias = item['id'].split(':', 1)[1]
+                        result = next(r for r in records[family] if r[0] == alias)
+                        self.assertNotIn('no scenario for this alias', match.get('note', ''))
+                        self.assertEqual('F' in result[1], match.get('note') == pack.PARTIAL)
+                        self.assertIn(alias, {case['source'] for case in supplemental[family]})
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_lookup_discloses_partial_trials(self, _):

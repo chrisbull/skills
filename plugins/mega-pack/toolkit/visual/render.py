@@ -42,8 +42,8 @@ figure{margin:2rem 0}figcaption{padding:.5rem 0}pre,.frame,.ve-table{overflow:au
 .walk,fieldset{margin:1rem 0;border:1px solid var(--accent);border-radius:.4rem;padding:1rem;min-width:0}
 .walk a{display:inline-block;padding:.55rem .75rem}.walk article:target{outline:2px solid var(--accent);outline-offset:4px}
 @supports selector(:has(*)){@media screen{.walk article:not(:first-child):not(:target),.walk:has(:target) article:first-child:not(:target){display:none}}}
-fieldset label{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.65rem;cursor:pointer}fieldset code{user-select:all;color:var(--accent)}
-input{width:1.2rem;height:1.2rem;accent-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+fieldset label{display:grid;grid-template-columns:1.2rem minmax(0,1fr);align-items:start;column-gap:.65rem;padding:.65rem;cursor:pointer}fieldset code{grid-column:2;user-select:all;color:var(--accent)}
+fieldset input{width:1.2rem;height:1.2rem;font:inherit;margin:calc((1lh - 1.2rem)/2) 0 0;accent-color:var(--accent)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 body>svg[width="0"][height="0"]{position:absolute}
 @media screen and (max-height:480px) and (orientation:landscape){body{padding-block:.5rem}.slide h1{margin-block:.3em;font-size:1.6rem}.slide p,.slide figure{margin-block:.65rem}}
 @media print{.slide{min-height:auto}figure,pre{break-inside:avoid}}

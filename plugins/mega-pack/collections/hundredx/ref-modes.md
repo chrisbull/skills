@@ -3,6 +3,8 @@
 
 ## Fix a bug
 
+**Start before editing.** Use `python3 -IB "$HX/receipts.py" proof start fix TARGET 'complaint verbatim' 'expected behavior'` with a non-sensitive stable target. Run the reproduction against the original. Wrong output with exit zero needs an assertion on the expected output; prove that assertion fails for this bug, not setup. Record `proof before TARGET fail REVISION OBSERVATION`. Repeat unchanged after the fix with `proof after TARGET pass REVISION OBSERVATION` only if it passes. An alternate `proof pair` imports a reviewed `local_checks.py proof` JSON report; do not mix methods. Close with `proof done REVIEW NOT_CHECKED` or `proof drop REASON`. A drop is never a pass. See `toolkit/hundredx/RECEIPTS.md`.
+
 Fix one wrong behaviour in an existing project. No pipeline, setup questionnaire or second controller. Follow the project’s rules and preserve unrelated edits. Start a private receipt with the bug in the owner’s own words and exact conditions. Keep the expected result distinct from the observed one. Record `git status` and the base revision, then inspect the failing path.
 
 1. **Show the failure first.** Reproduce with the owner’s version, data shape and entry point. Add a failing test for that exact defect. Confirm that it fails for the right reason, not a typo, missing dependency or startup error. Do not guess a fix when you cannot reproduce it. Request only the input that would distinguish the remaining explanations.
@@ -16,6 +18,8 @@ For comparison with existing receipts, `100x proof start` captured the original 
 Lead with the fault and whether the same steps work now. Give actual results, independent review if any, and what did not run. Inspect the receipt for private material. End with at most one line about related issues left alone. If the original CLI is missing, there is no original receipt. A local check or honest manual record is enough; do not fetch an executable or invent its output.
 
 ## Add a feature
+
+**Exercise the change as a user.** Before changing code, start `receipts.py proof start feature TARGET CURRENT EXPECTED` and record the original observable gap. Run `run.py cover PATH` for every changed file, bind missing properties, and mark affected paths with `run.py changed PATH`. Run the real checks and reconcile their results with `run.py status`. Exercise the complete feature via its actual interface with success, error and neighboring states. Record matching before and after observations with distinct revision IDs; review the diff independently and close with `receipts.py proof done REVIEW NOT_CHECKED` only after the final successful check. A build alone proves neither the path nor its properties.
 
 One new behaviour in an existing project. No separate pipeline, setup or full report. If it is really several features or a rewrite, resolve scope first. Read local rules, `git status` and the closest feature; preserve unrelated edits and follow its files, naming, states, errors, components, tests and data flow. A new library needs a specific reason.
 

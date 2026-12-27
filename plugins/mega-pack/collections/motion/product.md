@@ -5,6 +5,8 @@
 
 ## Cut a launch film from a product drop
 
+**Use a benefit ledger for the montage.** For each feature shot write “visible proof → one benefit”. A close-up of tread biting into gravel can say “Grip on loose ground”; it cannot prove a medical claim. Cut repeated benefits. Put exhortations, the date, URL and CTA on the end card only. Recheck product claims against the brief before export.
+
 Use this for a 15–60 second launch film for a product drop, feature announcement, trailer or landing-page hero. Do not use it for a single-offer sale (use the sale spot section), a narrated explainer (use the explainer section) or a film made from a software repository (use the repository section).
 
 **Reframe proof.** Before batch export make one combined contact sheet: rows are every beat, columns are the master and every requested crop, with the same source time across a row. Separate sheets obscure cross-crop losses. Include the whole hero and title, price and action inside each platform’s safe area. Mark failures and retest each corrected row.
@@ -45,7 +47,7 @@ For an interactive preview, build the tease and reveal on `const tl = gsap.timel
 1. Merge `aspect` into the shipped props for each layout (`--props-merge` only if supported, otherwise write `props/16x9.json`, `props/9x16.json` and `props/1x1.json`). Set the composition dimensions from that value. Never judge defaults alone.
 2. Sample every beat in **each** aspect before encoding any: `./node_modules/.bin/remotion still Launch out/hook-16x9.png --frame=24 --props=props/16x9.json`. Include the exact drop frame, the frame after the flash clears and the final hold. Keep stills named `<beat>-<aspect>.png`. Tile each aspect separately so heights match. Use a fresh sheet directory outside the input glob: `mkdir sheets && for ar in 16x9 9x16 1x1; do "$media/scripts/contact-sheet.sh" "sheets/$ar.png" out/*-"$ar".png || exit 1; done`. Compare all three sheets.
 3. Check the first two seconds name the product, the correct logo snaps on the drop and the tagline, CTA and brand colours match exactly. Reject stuck flashes, missing fonts, overflow, off-canvas elements or a portrait CTA in the bottom third. Redesign slides and check legibility at half size. Recheck all reframes after fixes.
-4. Once clean, run `for ar in 16x9 9x16 1x1; do ./node_modules/.bin/remotion render Launch "out/launch-$ar.mp4" --props="props/$ar.json" || exit 1; done`. Play every MP4 and assert each size and fps with the upstream `scripts/probe-mp4.sh out/launch-16x9.mp4 1920x1080 30` (adjust per export) or `ffprobe`.
+4. Once clean, run `for ar in 16x9 9x16 1x1; do ./node_modules/.bin/remotion render Launch "out/launch-$ar.mp4" --props="props/$ar.json" || exit 1; done`. Play every MP4 and assert each size and fps with the bundled `"$media/scripts/probe-mp4.sh" out/launch-16x9.mp4 1920x1080 30` (adjust per export) or `ffprobe`.
 5. Deliver all three MP4s and the project. Optional README preview: `./node_modules/.bin/remotion render Launch out/launch.gif --codec=gif --props=props/16x9.json`; aim for 960 px wide, 12–15 fps and under 5 MB.
 
 ## Cut a launch film from a repository
@@ -126,7 +128,7 @@ Striking through and counting at the same instant reads as a glitch. Use no CSS 
 
 **Make the urgency honest.** Show a real deadline ("Ends Sun 11:59pm") or a countdown derived from the deadline prop, computed per frame. Never show a fake timer. Give the deadline at least 2 s on screen, and keep the countdown on its own line near the code, not competing with the price.
 
-**Build it as a Remotion composition.** Register it with a zod `schema` and `defaultProps`, so the offer is the output contract. Load the product image with `staticFile()`, gated by `delayRender`/`continueRender`, so the hero shot and font are present before any frame renders. The upstream promo reference holds runnable badge, code-reveal, countdown and CTA components; if it is absent, build those four pieces from the arc above.
+**Build it as a Remotion composition.** Register it with a zod `schema` and `defaultProps`, so the offer is the output contract. Load the product image with `staticFile()`, gated by `delayRender`/`continueRender`, so the hero shot and font are present before any frame renders. Build the badge, code reveal, countdown and CTA from the validated offer. Compute each from the current frame, not wall time. Test missing optional code, an expired end date and the longest valid price before batching.
 
 **Batch offers safely.** Make the offer an input prop and hardcode nothing. Keep colours, fonts and the CTA in one theme object. Validate each row before rendering: `now` must be less than `was`, the code must be present and the product image must exist. A bad row must fail loudly rather than ship a wrong price. Render one template across every row with a shell loop:
 
@@ -142,12 +144,14 @@ done
 1. Render stills with the shipped offer props, not the defaults: the discount (about frame 60, the "40% OFF" lands), the price (about frame 120, the old price struck and the new price settled) and the CTA end card (about frame 270, the code, deadline and CTA). Read the frame count with `./node_modules/.bin/remotion compositions`.
 2. Check fidelity: `was`, `now` and the percentage are exact; the strike sits over the old price; the code is spelled right; the product image is the right one.
 3. Check artifacts: a blank or unloaded image, digits jittering or wrong, price overflow, a strike on the wrong line, the code or CTA outside the title-safe area, or a letterboxed aspect.
-4. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Then render the MP4, and a GIF with `--codec=gif` for the README, and check that the MP4 plays.
+4. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Then render the MP4, and a GIF with `--codec=gif` for the README, and check that the MP4 plays.
 5. For a batch, verify one representative offer through stills before rendering the whole catalogue.
 
 **Done means** the percentage and new price are computed, rounded and formatted; the strike draws before the new price drops; one offer, one code and one CTA are on screen; the deadline is real and held for at least 2 s; every row passed validation; and the shipped offer's props render correctly.
 
 ## Demo a product from screenshots
+
+**Prove the crop before the final encode.** Keep one shot manifest (`demo.json`) with the shipped 2× screenshot paths, the source pixel rectangle, the focus point, the benefit caption and the actual settle, click and zoom frame numbers. For a crop `(left, top, width, height)` placed at `(x, y)` with scale `s`, a source point `(u, v)` lands at `(x + (u−left)·s, y + (v−top)·s)`. Apply the same transform to the cursor, cutout and spotlight. Render those three stills with that manifest, never the sample props. Inspect individually: full context before motion, cursor/ripple at the target on the changed frame, chart labels and safe caption at the held zoom. No interaction in the brief? Mark the click check inapplicable and inspect the focus onset instead of inventing a click. Use the same manifest for the approved export.
 
 **Shot record.** Give each shot its source crop, focal point, caption interval and three exact inspection frames: interaction or focus onset, peak zoom, settled hold. At 30 fps, 15 seconds is frames 0–449. One passive example: establish 0–59, ease in 60–104, hold on evidence 105–329, ease out 330–374, close 375–449. Check the full phone crop at 60, 104 and 105 plus the last frame. For a genuine click demonstration replace onset with the recorded click frame and compare the UI immediately before and after it. Never invent a press to justify the camera move.
 
@@ -228,6 +232,6 @@ const [handle] = useState(() => delayRender("Loading screenshot"));
 
 2. Check fidelity: the correct screenshot is loaded; the cursor is on the exact pixel; the ripple and state change share a frame; the caption text is right.
 3. Check artifacts: a blank or unloaded image, an off-canvas screen, a pixelated or overshooting zoom, a caption outside the title-safe lower third, or a letterboxed aspect.
-4. Render the MP4 only after the stills are clean: `./node_modules/.bin/remotion render ProductDemo out/demo.mp4 --props=demo.json`. For the README first screen, add `--codec=gif`. The bundled `scripts/contact-sheet.sh` and `scripts/probe-mp4.sh` tile and check the frames. For a batch of products, verify one product through stills before rendering the catalogue.
+4. Render the MP4 only after the stills are clean: `./node_modules/.bin/remotion render ProductDemo out/demo.mp4 --props=demo.json`. For the README first screen, add `--codec=gif`. The bundled `"$media/scripts/contact-sheet.sh"` and `"$media/scripts/probe-mp4.sh"` tile and check the frames. For a batch of products, verify one product through stills before rendering the catalogue.
 
 **Done means** the screenshots are captured at 2× and loaded, not blank; the cursor lands on the exact target with the ripple and state change on one frame; the zoom stays at or under about 2× and is held 2–4 s; each caption is one benefit in the title-safe lower third; every transition uses the same language; and motion comes only from the frame number.

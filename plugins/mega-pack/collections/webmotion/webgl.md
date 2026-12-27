@@ -4,6 +4,8 @@
 
 ## Simulate particles
 
+**Size the work before drawing.** For n particles, comparing every unordered pair costs n(n−1)/2 distances per frame, O(n²). That is 44,850 at 300 (a practical warning point, not a universal device limit) and 1,999,000 at 2,000. With a 120 px radius, use 120 px cells, test the same and eight adjacent cells, retain only `other.id > id`, and compare squared distance against 14,400. Count candidate pairs and actual links, not just FPS. A dense single cell can still be quadratic: profile the worst cluster, bound links or lower density if necessary.
+
 **Budget the neighbour search.** At 300 particles even a deduplicated all-pairs pass checks 44,850 pairs per frame, about 2.69 million per second at 60 fps. Treat this as a profiling threshold, not a universal device limit. Test both evenly distributed and tightly clustered positions; a grid with everything in one cell can still be quadratic.
 
 A naive neighbourhood scan discovers the same pair from both ends. Within a cell compare only increasing indices. Between cells check just the forward half of the neighbourhood: east, southwest, south and southeast for a row-major 2D grid. This roughly halves pair work without dropping diagonals.
@@ -41,7 +43,7 @@ Use simple per-particle rules to get emergent, organic motion: confetti, sparks,
 
 **Deliver one HTML file.** A particle effect is one HTML file that opens in a browser. A canvas effect keeps its simulation and 2D draw loop in one inline script. A GPU effect pins `three` in an importmap and sets up `Points` inline. No build step is needed.
 
-**Verify the frames.** Open the file at three instants: start, middle and settle. For a burst, use about 0, 0.5 and 1.5 seconds. Screenshot each with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/particles.html?t=1.0" frame-mid.png`. The upstream skill ships `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` for freezing and tiling frames; use them when that folder is available.
+**Verify the frames.** Open the file at three instants: start, middle and settle. For a burst, use about 0, 0.5 and 1.5 seconds. Screenshot each with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/particles.html?t=1.0" frame-mid.png`. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
 
 Check these artifacts:
 
@@ -51,13 +53,15 @@ Check these artifacts:
 - Particles bunched at the origin, which means the RNG is not wired.
 - No console, WebGL or CDN errors.
 
-**Routing detail.** The upstream recipes file (`references/particle-recipes.md`) holds the complete canvas confetti, snow and smoke systems, the mouse attraction and repulsion, the simplex flow field, the spatial-grid background end to end and a GPU `Points` system with per-particle life and seed. Read it before building one of these from scratch.
+**Routing detail.** Keep a stable ID, initial position, velocity, birth time and lifetime per particle. For deterministic bursts sample velocity once from a seeded generator, then evaluate position analytically from age. For a flow field integrate from the same seed with fixed steps. Use the grid above for local connections. Profile density before switching to a GPU point buffer; move age and seed to attributes, not per-frame geometry allocation.
 
 **Done when** the effect matches its brief at all three times; it replays identically with the same seed and the same `?t=N` gives the same pixels; no NaN, blank canvas or console errors appear; and, when it leaves the page, the loop is stopped and the GPU resources are disposed (geometry, material and renderer).
 
 **Reduced motion:** use fewer particles, or a static field, where the motion is decorative.
 
 ## Write fragment shaders
+
+**Triage a black frame before tuning the palette.** Suspect a GLSL compile or parse error first, not the colour stops. Read the console with shader diagnostics enabled. For a raw WebGL reproduction inspect `COMPILE_STATUS` and `getShaderInfoLog` for both stages, then `LINK_STATUS` and `getProgramInfoLog`. Fix the first diagnostic at its generated source line. If the logs are clean, substitute an opaque constant fragment colour to separate geometry or camera problems from uniforms, precision and non-finite shader math. Restore the effect one term at a time.
 
 **Diagnose bright or corrupt pixels.** A NaN can spread from a single invalid `pow`, `log` or division through the colour pipeline. Explain the failure chain when checking frozen frames: a negative input to `log` or a negative base to `pow` can produce NaN and then white blow-outs, black flecks or garbage colours; output is implementation dependent. In a WebGL 2 diagnostic pass flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Fix the source operation, then remove the marker and compare the same frames.
 
@@ -116,9 +120,9 @@ else renderer.setAnimationLoop(() => frame(clock.getElapsedTime()));
 - NaN blow-out, which shows as white or garbage pixels from `pow` or `log` of a negative number.
 - A 404 on a texture or CDN script.
 
-Also check reproducibility: the same N must give the same pixels, and `u_time` must be the only clock. The upstream skill ships `scripts/seek-shot.sh` (freeze and screenshot each moment) and `scripts/contact-sheet.sh` (tile the frames) for this; use them when that folder is available.
+Also check reproducibility: the same N must give the same pixels, and `u_time` must be the only clock. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
 
-**More primitives.** The upstream cookbook (`references/glsl-cookbook.md`) holds the full value and simplex noise, the complete SDF library, the three transitions as full shaders and the GLSL ES 3.00 migration notes. Read it before writing a shader beyond these primitives.
+**More primitives.** Build more complex effects one primitive at a time. Debug distance fields by drawing the zero contour; combine with `min(a,b)` for union, `max(a,b)` for intersection and `max(a,-b)` for subtraction. For WebGL 2 put `#version 300 es` first and declare a fragment output instead of writing `gl_FragColor`. Recheck shader and link logs before adding texture inputs.
 
 **Done when** the frozen frames match the brief with no black canvas, banding or NaN; the console shows no shader, CDN or texture errors; the same N reproduces the same pixels; and the shader is disposed when it leaves an SPA.
 
@@ -151,7 +155,7 @@ Use these rules for a scene that runs in a page: a hero, a WebGL background or a
 
 **Deliver one HTML file.** For a self-contained scene, the deliverable is one HTML file that opens in a browser, with Three.js from a CDN through an importmap that pins `three` and `three/addons` to one version. One inline module script holds the scene and the render loop. No build step is needed.
 
-**Seek harness.** `?t=N` sets the elapsed time to N seconds, advances the scene to that instant, renders once, sets `window.__ready = true` and stops the loop. For a clip, call `mixer.setTime(t)`. Seed any randomness, such as instance placement, from a fixed seed so frames reproduce. The upstream skill ships `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` for freezing and tiling frames; use them when that folder is available.
+**Seek harness.** `?t=N` sets the elapsed time to N seconds, advances the scene to that instant, renders once, sets `window.__ready = true` and stops the loop. For a clip, call `mixer.setTime(t)`. Seed any randomness, such as instance placement, from a fixed seed so frames reproduce. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
 
 **Verify the frames.** Screenshot at start, middle and end with a headless browser, for example `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/scene.html?t=1.5" frame-mid.png`. Check the fidelity against the brief, then check for these artifacts:
 

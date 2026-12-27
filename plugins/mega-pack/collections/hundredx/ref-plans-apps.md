@@ -3,6 +3,8 @@
 
 ## Plans and agent apps
 
+**Preflight the actual launcher.** Compare requested ID, context and effort with what the host can actually launch. A settings string or a different CLI’s model list is not a receipt. For historical helper output, exit code 3 means another model ran; void that result and stop, rather than relabeling it as independent review. For a native host compare the returned model identity and task handle directly. Unknown identity means unverified, not a substitute model.
+
 Copy model IDs exactly from the active host inventory (the legacy `100x helper models` listing in an existing run). Preserve every suffix, including capability qualifiers. If no matching ID is available, report the limitation. Do not infer permission to switch models.
 
 100x is skill folders plus one command line tool, so it runs in any app that loads `SKILL.md` folders and runs shell commands. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows; never carry ids between apps.

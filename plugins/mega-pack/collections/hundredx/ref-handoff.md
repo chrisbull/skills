@@ -3,6 +3,10 @@
 
 ## Handoff at a stage boundary
 
+**Separate a refusal from a pending state.** On refusal, read the saved handoff status; never assume a note exists. Repair only the invalid metadata, for example by rewriting Stage as one plain line, no backticks, at most 120 characters. Recheck the revision and boundary. Once a handoff is pending, the current chat stops. Every later watchdog tick must check for that state first: disarm its own task through the host, verify and clear the matching ID, then stop. No wake-up, retry or continuation in the old chat. If the task cannot be matched or cancelled, report it as outstanding and stop anyway.
+
+**End at a clean boundary.** Compare the recorded full commit, status and first action. `python3 -IB "$runtime/release_check.py" handoff "$expected_commit" < packet.json` refuses dirty or mismatched revisions. If blocked, protect unrelated edits, do not stash or reset them to force a receipt. On success, disarm the matching authorized reminder at the host, confirm cancellation, clear the local record, send one short resume instruction and end this turn. Consume the pending ID only in the fresh session. A handoff is not a finished build.
+
 A handoff stops at a real boundary. It does not create a session, reset context, schedule anything or grant access. Before enabling an automatic threshold, confirm a fresh session can actually take over. A watchdog tick that discovers a pending handoff must disarm its **own** scheduled task and stop immediately, never restart the work.
 
 ### Trigger only once

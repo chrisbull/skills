@@ -10,6 +10,10 @@ python3 -IB "$VISUAL/render.py" slides.pptx < slides.src.html
 
 No original skill, npm, browser, network or MCP service is needed. The renderer validates before creating a file, refuses overwrites, and never opens the result. On failure fix the reported source, then retry. A successful render does **not** mean layout, citations or accuracy passed review.
 
+## Start a source
+
+See [START.md](START.md) for `start.py page`, `compare`, `plan` and `deck`. Each reads reviewed JSON from stdin, validates the generated source and writes it to stdout. Use an empty approved directory and no-clobber redirection. Check the exit status before rendering, and keep the source for future edits. Evidence and dates come from you, not from the generator. Unanswered choices authorize nothing.
+
 ## Source contract
 
 Flows switch to a labelled list of connections when the drawing cannot fit. Check both views, especially long labels. Use explicitly closed tags, unique IDs, short labels, fragment links and a title. Limit: 1 MiB. For a deck use one `section.slide` per scene.

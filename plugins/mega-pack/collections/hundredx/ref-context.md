@@ -3,6 +3,8 @@
 
 ## Reading a thread's context use
 
+**Unknown is not zero.** Host documentation describes available interfaces, not an observation of what a live model read. Verify the effective window, current usage and scope independently. With no reliable count, omit `USED` from `control.py handoff check COMMIT STAGE ROWS [USED]`; use observed stage boundaries or an explicit `control.py handoff request`. Do not estimate tokens from elapsed time, use a plan maximum as actual usage or claim a token-triggered handoff.
+
 Label app rows as documentation claims. They do not measure how much a model actually read in a live session. Keep observed counts separate and do not infer a remaining budget from an undocumented window.
 
 A handoff can be triggered by a token number only if the thread can see one. Most apps do not give their model a usable count, so use `context.handoffAfter` (a count of boundaries) or an owner request (`100x handoff request`) instead. What is known, from the vendor pages named below and the app's own documentation, on 2026-12-21:

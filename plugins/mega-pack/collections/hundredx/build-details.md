@@ -3,6 +3,8 @@
 
 ## Modes, the app folder, the install fallback and loop finishes
 
+**Protect existing work before starting.** Verify which directory, checkout and branch the owner authorized. A directory with only a brief may still be inside an existing repository. Use the project’s branch and worktree rules. Run `run.py status` before any initialization; resume existing state or choose a fresh owned directory. `run.py init GOAL` refuses to overwrite the old journal. No automatic archival, forced fresh start or assumption that main is writable.
+
 For a new standalone job in a folder containing only the brief, stay there. The upstream default branch is main; existing worktree and branch rules take precedence. Reuse one slug of up to four lowercase hyphen-separated words for folder, branch suffix and log ID. Never overwrite an earlier run to implement this convention.
 
 ### Modes

@@ -53,7 +53,7 @@
     "file": "background.md",
     "heading": "Put a slow, seamless motion layer behind readable text",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
+    "reason": "Kept as its own section: an animated layer behind a message is a different job from palette and colour management; drops HTML packaging, helper scripts and trigger text."
   },
   "motion-art-direction": {
     "domain": "media",
@@ -95,7 +95,7 @@
     "file": "illustration.md",
     "heading": "Animate generated illustration as separate, meaningful parts",
     "retain": true,
-    "reason": "Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
   },
   "javascript-animation": {
     "domain": "frontend",
@@ -116,7 +116,7 @@
     "file": "canvas-techniques.md",
     "heading": "Choose a drawing technique and set its parameters",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
+    "reason": "Drawing techniques and motion blocks from the javascript-animation techniques reference, kept as ingredients with their parameters."
   },
   "javascript-animation-review": {
     "domain": "frontend",
@@ -129,14 +129,14 @@
     "domain": "media",
     "file": "remotion.md",
     "heading": "Build a React composition and render it to video",
-    "retain": false,
-    "reason": "Frame-driven Remotion compositions, props and zod, beat props, batch and still checks; skips worked prompt examples and the quick-reference table."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Frame-driven Remotion compositions, props and zod, beat props, batch and still checks; skips worked prompt examples and the quick-reference table."
   },
   "soundtrack": {
     "domain": "media",
     "file": "soundtrack.md",
     "heading": "Score the picture so every cut lands on the beat",
-    "retain": false,
-    "reason": "Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; skips sync-check code and ready-made score templates."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; skips sync-check code and ready-made score templates."
   }
 }

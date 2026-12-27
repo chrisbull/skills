@@ -1,5 +1,14 @@
 # MegaPack changelog
 
+## 0.23.0 — Local source starters and evidence receipts · 2026-12-27
+
+- Turn reviewed JSON into passive page, comparison, plan or slide source without a separate template installation. Check the result with the existing renderer and editable figure exporter. Mark one suggested option on a single-choice decision without preselecting it or recording a reply.
+- Add private decision and proof receipts, including optional before/after screen counts and reviewed probe imports. Score paired blind ballots locally and record terminal clock stops without cancelling host work. These tools neither launch workers nor authenticate observations.
+- Let an installed media helper use a reviewed local Playwright package via `MEGAPACK_PLAYWRIGHT`, without copying dependencies into the plugin cache. Point motion, craft and web animation guides to the bundled helpers.
+- Require explicit presenter permission before local frame and audio extraction. Restrict decoding to supported local recordings and validate the files before publishing the manifest. Respect delayed tracks and movie-relative times, and keep recorded source paths relative to the manifest. No provider calls are needed for preparation.
+- Require a known native scheduling contract and exact next-fire reporting before a one-turn proposal or activation. Preserve cancellation of matching older receipts. No recurring task or startup guard is enabled.
+- Add a separate direct case for each of the 14 aliases missing from the original scenario inventory. Keep historical criteria separate and re-evaluate every changed section without an answer length limit.
+
 ## 0.22.0 — Reproducible interaction and slide checks · 2026-12-27
 
 - Replay reviewed local button interactions with explicit assertions in the existing viewport matrix. Record the source and plan digests so a reviewer can compare the same steps before and after a change.

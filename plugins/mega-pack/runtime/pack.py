@@ -308,7 +308,7 @@ BUILD_ACTIONS = {
     'proof': 'runtime/local_checks.py proof for an approved offline before/after pair; otherwise report real manual reproduction, neighbours and gaps.',
     'shots': 'shots.mjs --plan all-rotate first. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Live flows require an authorized host browser.',
     'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). Verify IDs with host inventory. No global writes.',
-    'clock': 'control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
+    'clock': 'Use control.py clock stop owner-stop|blocked|safety only for a real early stop; it cannot cancel host jobs. control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
     'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
     'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
     'night': 'night.py with NIGHT.md. Reviewed briefs only; reserve then claim before host dispatch. Reconcile with real child IDs.',
@@ -322,7 +322,8 @@ BUILD_ACTIONS = {
     'solo': 'No workers. Run the challenges yourself and mark the evidence as self-review.',
     'prompt': 'Write a local project brief with explicit acceptance criteria. Do not import profiles or start work from text alone.',
     'ref': 'Look up the corresponding permitted hundredx:100x-ref-… entry with playbook_search and playbook_read.',
-    'eval': 'Use separate approved test sessions, identical fixtures and independent grading; record misses as well as successes.',
+    'eval': 'Use separate approved test sessions and a frozen blind protocol. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. See USAGE.md.',
+    'receipts': 'Use receipts.py decision or receipts.py proof with RECEIPTS.md. Record actual observations or import local_checks.py proof output; status and report are operator evidence, not authorization.',
     'registry': 'Use the explicit project directory and its own journal. No global registry, discovery or cleanup.',
     'doctor': 'Use the pack doctor for plugin health; check host models, tools and permissions separately.',
     'validate': 'control.py config validate checks local structure only. Check the brief and real host capabilities separately.',
@@ -343,6 +344,10 @@ def build_actions(content):
             words.add(local.get(command, command))
     if 'shots.mjs' in content:
         words.add('shots')
+    if 'receipts.py' in content:
+        words.add('receipts')
+    if 'check.py paired' in content:
+        words.add('eval')
     if 'night.py' in content:
         words.add('night')
     return dict(policy='Use the local alternatives below instead of legacy steps. Original commands, flags, '
@@ -353,6 +358,7 @@ def build_actions(content):
 
 def visual_actions(path):
     actions = dict(
+        start='Use toolkit/visual/START.md: python3 -IB toolkit/visual/start.py page < page.json writes passive source to stdout. Modes: page, compare, plan, deck. Save only on success to a new file.',
         render='Use toolkit/visual/USAGE.md and the original reviewed source: python3 -IB toolkit/visual/render.py page.html < page.src.html. No external kit, model execution or package install.',
         inspect='After reviewing all markup and scripts: MEGAPACK_TRUST_PAGE=1 node toolkit/hundredx/shots.mjs page.html standard. Inspect every PNG. Unsupported checks stay unverified.',
     )
@@ -378,11 +384,13 @@ def local_tools(family):
     elif family == 'visual':
         guide, scripts = 'toolkit/visual/USAGE.md', ['toolkit/visual/render.py', 'toolkit/visual/movie.py',
                                                      'toolkit/visual/animate.mjs', 'toolkit/visual/deck.py',
+                                                     'toolkit/visual/start.py',
                                                      'toolkit/hundredx/shots.mjs']
     elif family == 'hundredx':
         guide, scripts = 'toolkit/hundredx/USAGE.md', ['toolkit/hundredx/run.py', 'toolkit/hundredx/check.py',
                                                          'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py',
-                                                         'toolkit/hundredx/control.py', 'runtime/local_checks.py',
+                                                         'toolkit/hundredx/control.py', 'toolkit/hundredx/receipts.py',
+                                                         'runtime/local_checks.py',
                                                          'runtime/task_brief.py', 'runtime/studio.py',
                                                          'runtime/release_check.py']
     else:
@@ -471,6 +479,8 @@ def playbook(text, domain=None, show=False):
                     result['apply'] = visual_actions(item['path'])
                 result['content'] = content
                 result['local_tools'] = local_tools(named[1])
+                if text == 'craft:generative-illustration':
+                    result['local_tools']['scripts'].append('toolkit/visual/animate.mjs')
                 if named[1] in ('motion', 'craft', 'webmotion'):
                     result['media_kit'] = dict(root='runtime/media', directory=MEDIA_KITS.get(text, '.'),
                                                guide='runtime/media.md',
@@ -490,8 +500,23 @@ def current_trial(record, body, case):
             set(record[1]) <= {'P', 'F'} and record[2] == trial_hash(body, case))
 
 
+def supplemental_trials():
+    cases = decode(read(BASE, 'benchmarks/direct-cases.json'))
+    records = decode(read(BASE, 'benchmarks/direct-results.json'))
+    if not isinstance(cases, dict) or not isinstance(records, dict) or cases.keys() != records.keys():
+        raise ValueError('invalid supplementary collections')
+    if not set(cases) <= set(BOOKS):
+        raise ValueError('unexpected supplementary collection')
+    return cases, records
+
+
 def inspect_books(report, issue):
     counts = report['playbooks'] = {}
+    try:
+        extra_cases, extra_results = supplemental_trials()
+    except BAD:
+        extra_cases, extra_results = {}, {}
+        issue('warning', 'missing_direct_trials', 'collections', 'Check supplemental alias results.')
     try:
         trials = decode(read(BASE, 'benchmarks/workflows.json'))
         if not isinstance(trials, dict):
@@ -514,18 +539,32 @@ def inspect_books(report, issue):
             covered = set()
             if not isinstance(cases, list):
                 raise ValueError('invalid fixtures')
-            for case in cases:
+            extra = extra_cases.get(family, [])
+            if not isinstance(extra, list):
+                raise ValueError('invalid direct fixtures')
+            for case in cases + extra:
                 if (not isinstance(case, dict) or not isinstance(case.get('source'), str) or
                         case['source'] not in by_id or not isinstance(case.get('prompt'), str) or
                         not case['prompt'].strip() or not isinstance(case.get('assertions'), list) or
                         not case['assertions'] or not all(isinstance(t, str) and t.strip() for t in case['assertions'])):
                     raise ValueError('invalid case')
-                covered.add(by_id[case['source']])
+            covered.update(by_id[case['source']] for case in cases)
             counts[family] = dict(aliases=len(items), excluded=len(index) - len(items),
                                   sections=len(set(by_id.values())),
                                   cases=len(cases), sections_with_cases=len(covered))
             if set(by_id.values()) != covered:
                 issue('warning', 'untested_playbook', family, 'Provide a scenario for each workflow section.')
+            expected = by_id.keys() - {case['source'] for case in cases}
+            results = extra_results.get(family, [])
+            if (not isinstance(results, list) or len(extra) != len(expected) or
+                    {case['source'] for case in extra} != expected or len(results) != len(extra) or
+                    not all(current_trial(record, pages[path][heading], case)
+                            for case, record in zip(extra, results)
+                            for path, heading in [by_id[case['source']]])):
+                issue('warning', 'stale_direct_trials', family, 'Check supplementary alias scenarios and results.')
+            else:
+                counts[family]['additional_direct_cases'] = len(extra)
+                counts[family]['additional_full_passes'] = sum('F' not in r[1] for r in results)
             if trials is None:
                 continue
             records = trials.get(family)

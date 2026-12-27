@@ -52,6 +52,10 @@ Only set a clock for a user-declared deadline. Substitute `fill` for `normal` on
 
 Only `budget` indicates enough time: at least 900 seconds, capped by timeout and review window. `insufficient-time`, `wrap-up`, `expired`, `pending`, `disabled` and `complete` are not passes. `complete` closes the budget even if findings remain. Record actual results, omitted rounds and reasons with `run.py log`; only the host can authorize and verify independent review. No grind or loop automation.
 
+### End a live budget early
+
+`python3 -IB "$HX/control.py" clock stop owner-stop` records the observed time and one reason: `owner-stop` for a direct request, `blocked` for an actual blocker, or `safety` for a safety stop. Preserve the specific non-sensitive explanation with `run.py log NOTE`. A stop closes only this clock: it latches expiry, zeroes the remaining review budget, and marks any recorded reminder for disarm. It does not close the journal, cancel host work, end an overnight queue or grant permission. Reconcile those separately. No resetting, replacing or silently extending the clock. `clock` returns the original deadline and the stop receipt.
+
 ## Reminder receipts (no scheduler)
 
 Only for a specifically approved same-session reminder, in a private run directory with the user's actual clock. An open night may use that night's exact declared deadline; verify `night.py status` independently before every action, including that it is still open. Do not manufacture an end. The control file does not read the queue or journal.
