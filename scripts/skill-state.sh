@@ -106,5 +106,5 @@ Next:
   1. Move its README lines $where:
      ${readme#./}
   2. scripts/check.sh
-  3. skillshare sync
+  3. After publishing, update the Claude Code plugin and restart Claude Code.
 EOF

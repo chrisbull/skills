@@ -1,13 +1,22 @@
 ---
 name: release-changelog
-description: >
-  Generate the stable Paperclip release changelog at releases/vYYYY.MDD.P.md by
-  reading commits, changesets, and merged PR context since the last stable tag.
+description: Use when writing a user-facing changelog from a verified release range, commits, changesets and merged pull requests.
+
 ---
+<!-- Changed from paperclipai/paperclip@c2a74d9 (MIT): make workflow portable and respect the requested scope. -->
 
 # Release Changelog Skill
 
-Generate the user-facing changelog for the **stable** Paperclip release.
+## Default: any repository
+
+1. Read the actual release policy, package versions, previous notes and tag conventions. Pin the target SHA and previous stable ancestor. Exclude prereleases unless explicitly requested. If no stable tag exists, treat it as an initial release and state the baseline. Confirm questionable boundaries rather than inferring them from dates alone.
+2. Review the range with `git log --first-parent <base>..<target>` and `git diff --stat <base>..<target>`. Replace placeholders with verified IDs. Check individual commits, changesets and available merged PR context for breaking changes, migrations, fixes, deprecations and security impact. Reconcile reverts and duplicates. Never invent links, names or version numbers. Do not publish private details.
+3. Follow the repository’s version scheme, output path and format. If absent, draft Markdown with version and date, breaking changes and migration steps, highlights, improvements, fixes and contributors. State the visible change, affected users and required action for each item. Check each claim against the diff. Use actual remote links only if appropriate.
+4. Return a draft by default. Update existing notes in place only when authorized, preserving manual edits. No publication, issue writes, release automation, branch creation or tags without authority. If the range is empty, say so. Stop here for all projects except the specific workflow below.
+
+## Optional project-specific example
+
+Only use the remaining example in a matching project with its own verified scripts, version model and release policy. If anything is absent, use the default workflow. The commands below belong to that repository, not this plugin. Review scripts before running them. External writes still require permission.
 
 ## Versioning Model
 
@@ -262,65 +271,9 @@ List contributors in alphabetical order by GitHub username (case-insensitive).
 
 If there are no contributors left after exclusions, then just skip this section and don't mention it.
 
-## Step 5b — Upsert The Release Case
+## Step 5b — Optional release tracking
 
-After writing `releases/vYYYY.MDD.P.md`, emit or refresh the top-level release
-case when the run has Paperclip API context. Use `skills/paperclip/references/cases.md`
-as the API contract. If the API returns `403 Cases are disabled`, report that
-Cases must be enabled and continue with the changelog file only.
-
-Request:
-
-```http
-POST /api/companies/:companyId/cases
-{
-  "caseType": "release",
-  "key": "paperclip-release:vYYYY.MDD.P",
-  "title": "Paperclip vYYYY.MDD.P release",
-  "summary": "Stable Paperclip release notes for vYYYY.MDD.P.",
-  "status": "in_progress",
-  "fields": {
-    "schema_version": 1,
-    "version": "vYYYY.MDD.P",
-    "release_date": "YYYY-MM-DD",
-    "release_patch": 0,
-    "stable": true,
-    "channels": ["changelog", "blog_post", "tweet_storm"],
-    "artifacts": {
-      "changelog_path": "releases/vYYYY.MDD.P.md",
-      "github_release_url": null
-    },
-    "verification": {
-      "typecheck": "unknown",
-      "tests": "unknown",
-      "build": "unknown",
-      "smoke": "unknown"
-    },
-    "notes": null
-  }
-}
-```
-
-This fields schema deliberately exercises every generic field value type:
-string, number, boolean, array, object, and null. Keep the keys stable across
-runs and send the full object on every upsert because fields are replaced, not
-deep-merged.
-
-Then write the changelog into the case body document:
-
-```http
-PUT /api/cases/:releaseCaseId/documents/body
-{
-  "title": "Paperclip vYYYY.MDD.P changelog",
-  "format": "markdown",
-  "body": "<contents of releases/vYYYY.MDD.P.md>",
-  "changeSummary": "Initial stable changelog"
-}
-```
-
-If updating an existing body document, fetch the case first and pass the latest
-`baseRevisionId`. On `409 stale_base_revision`, refetch, merge intentionally,
-and retry once.
+When explicitly requested and an authorized case tracker is available, identify the existing release by project and version before updating. Preserve unrelated fields and reuse the same key on retries. Otherwise provide the release summary and links as a draft. Never make case tracking a prerequisite for notes.
 
 ## Step 6 — Review Before Release
 

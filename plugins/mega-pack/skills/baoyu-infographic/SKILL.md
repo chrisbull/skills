@@ -10,10 +10,11 @@ metadata:
     tags: [infographic, visual-summary, creative, image-generation]
     homepage: https://github.com/JimLiu/baoyu-skills#baoyu-infographic
 ---
+<!-- Changed from NousResearch/hermes-agent@5eea878 (MIT): make workflow portable and respect the requested scope. -->
 
 # Infographic Generator
 
-Adapted from [baoyu-infographic](https://github.com/JimLiu/baoyu-skills) for Hermes Agent's tool ecosystem.
+Adapted from [baoyu-infographic](https://github.com/JimLiu/baoyu-skills). Resolve `references/` relative to this skill. Work inside the approved project area. For a draft-only request, return content in chat. For files, use a new output folder or inspect existing files and edit only within the approved scope.
 
 Two dimensions: **layout** (information structure) × **style** (visual aesthetics). Freely combine any layout with any style.
 
@@ -142,17 +143,17 @@ Slug: 2-4 words kebab-case from topic. Conflict: append `-YYYYMMDD-HHMMSS`.
 
 ## Workflow
 
+**Draft only:** keep all steps in the response, write no files and skip image generation. File names below are section labels in this mode. For an image request, write only approved outputs.
+
 ### Step 1: Analyze Content
 
 **Load references**: Read `references/analysis-framework.md` from this skill.
 
-1. Save source content (file path or paste → `source.md` using `write_file`)
-   - **Backup rule**: If `source.md` exists, rename to `source-backup-YYYYMMDD-HHMMSS.md`
+1. Extract the approved source content; only save `source.md` for a requested file workflow.
 2. Analyze: topic, data type, complexity, tone, audience
 3. Detect source language and user language
 4. Extract design instructions from user input
-5. Save analysis to `analysis.md`
-   - **Backup rule**: If `analysis.md` exists, rename to `analysis-backup-YYYYMMDD-HHMMSS.md`
+5. Present the analysis; save `analysis.md` only in file mode.
 
 See `references/analysis-framework.md` for detailed format.
 
@@ -180,17 +181,16 @@ See `references/structured-content-template.md` for detailed format.
 
 ### Step 4: Confirm Options
 
-Use the `clarify` tool to confirm options with the user. Put the independent questions below in one `questions` array (up to 5); ask separately any question whose options depend on an earlier answer:
+Only resolve choices the brief leaves open. Use project defaults for reversible decisions. If a decision genuinely needs the user, ask one question at a time.
 
-**Q1 — Combination**: Present 3+ layout×style combos with rationale. Ask user to pick one.
+**Q1 — Combination**: Use a specified combination or recommend one matching the audience. Offer three options with rationale only when a choice is requested.
 
-**Q2 — Aspect**: Ask for aspect ratio preference (landscape/portrait/square or custom W:H).
+**Q2 — Aspect**: Use the target channel or a supplied W:H ratio.
 
-**Q3 — Language** (only if source ≠ user language): Ask which language the text content should use.
+**Q3 — Language** (only if source ≠ user language): Honor the requested output language; ask only if ambiguous.
 
 ### Step 5: Generate Prompt → `prompts/infographic.md`
 
-**Backup rule**: If `prompts/infographic.md` exists, rename to `prompts/infographic-backup-YYYYMMDD-HHMMSS.md`
 
 **Load references**: Read the selected layout from `references/layouts/<layout>.md` and style from `references/styles/<style>.md`.
 
@@ -205,16 +205,11 @@ Combine:
 - Named presets → ratio string: landscape→`16:9`, portrait→`9:16`, square→`1:1`
 - Custom W:H ratios → use as-is (e.g., `3:4`, `4:3`, `2.35:1`)
 
-Save the assembled prompt to `prompts/infographic.md` using `write_file`.
+In file mode save `prompts/infographic.md`. For a draft return the assembled prompt in chat.
 
-### Step 6: Generate Image
+### Step 6: Generate Image (only for a requested render)
 
-Use the `image_generate` tool with the assembled prompt from Step 5.
-
-- Map aspect ratio to image_generate's format: `16:9` → `landscape`, `9:16` → `portrait`, `1:1` → `square`
-- For custom ratios, pick the closest named aspect
-- On failure, auto-retry once
-- Save the resulting image URL/path to the output directory
+Use an available, authorized image tool for the assembled prompt and agreed ratio. If no suitable renderer is available, produce an original local SVG with editable text and the selected layout and palette when that meets the brief. Otherwise deliver the assembled prompt and state what was not rendered. Do not send private material to an external renderer or retry a paid operation without authorization. Verify the rendered labels, figures, edges, reading order and export size. Save only verified results.
 
 ### Step 7: Output Summary
 
@@ -234,4 +229,4 @@ Report: topic, layout, style, aspect, language, output path, files created.
 2. **Strip secrets** — always scan source content for API keys, tokens, or credentials before including in any output file.
 3. **One message per section** — each infographic section should convey one clear concept. Overloading sections reduces readability.
 4. **Style consistency** — the style definition from the references file must be applied consistently across the entire infographic. Don't mix styles.
-5. **image_generate aspect ratios** — the tool only supports `landscape`, `portrait`, and `square`. Custom ratios like `3:4` should map to the nearest option (portrait in that case).
+5. **Aspect ratio** — preserve the requested dimensions. If the renderer cannot meet them, reflow the layout or disclose the limitation rather than silently cropping data.

@@ -1,8 +1,8 @@
 ---
 name: project-guidelines-example
 description: "Example project-specific skill template based on a real production application."
-origin: ECC
 ---
+<!-- Changed from affaan-m/ECC@2f0a40a (MIT): standalone operation and metadata. -->
 
 # Project Guidelines Skill (Example)
 
