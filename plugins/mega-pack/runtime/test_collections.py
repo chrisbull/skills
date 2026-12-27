@@ -151,6 +151,31 @@ class Release(unittest.TestCase):
         self.assertIn('runtime/local_checks.py', result['local_tools']['scripts'])
         self.assertNotIn('apply', pack.playbook('hundredx:not-a-real-alias', show=True))
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_exact_visual_delivery_uses_local_tools_only_after_permission(self, _):
+        for entry in pack.book_entries('visual'):
+            alias = entry['id']
+            with self.subTest(alias=alias):
+                self.assertNotIn('apply', pack.playbook(alias))
+                with patch.object(pack, 'policy', return_value=(set(), set(), {'visual'}, set())):
+                    self.assertNotIn('apply', pack.playbook(alias, show=True))
+                result = pack.playbook(alias, show=True)
+                self.assertIn('not executable', result['apply']['policy'])
+                self.assertIn('toolkit/hundredx/shots.mjs', result['local_tools']['scripts'])
+                actions = result['apply']['alternatives']
+                self.assertIn('render.py page.html < page.src.html', actions['render'])
+                self.assertIn('MEGAPACK_TRUST_PAGE=1', actions['inspect'])
+                if alias in ('visual:pptx', 'visual:templates.slide-deck.html'):
+                    self.assertIn('deck.py --figures', actions['slides'])
+                    self.assertIn('--slides', actions['slides'])
+                if alias == 'visual:video':
+                    self.assertIn('animate.mjs', actions['video'])
+                    self.assertIn('movie.py', actions['video'])
+        self.assertNotIn('apply', pack.playbook('visual:not-real', show=True))
+        details = pack.playbook('hundredx:100x-ref-polish', show=True)['apply']['alternatives']['shots']
+        self.assertIn('--steps', details)
+        self.assertIn('stepsSha256', details)
+
     def test_local_guides_do_not_send_readers_to_missing_installers(self):
         for family in ('visual', 'hundredx'):
             for guide in (pack.BASE / 'collections' / family).glob('*.md'):

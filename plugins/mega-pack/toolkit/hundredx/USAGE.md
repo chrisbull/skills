@@ -45,6 +45,27 @@ If the package is not installed above the kit, append `--playwright /absolute/pa
 
 Read every PNG and `shots.json`. Exit 0 means captured without document-level horizontal overflow, **not** a visual pass. Exit 2 preserves overflow evidence. Exit 1 is an error; do not rely on partial results. Inspect nested scrollers, text, interactions, focus, contrast and clipping separately. This does not simulate real browser zoom, prove a real phone layout or run an app’s live matrix.
 
+### Replay or check slides
+
+Optional modes for **reviewed, self-contained UTF-8 HTML only** (up to 8 MiB). Use a trusted, private fixture folder, never a live app, sign-in or consequential action. Inspect the page, its inline code, every proposed action and the browser package before granting trust. The modes serve one snapshot in memory on an offline `.invalid` origin with restrictive CSP; this is **not** a sandbox. No external or sibling assets, frames or navigation. Use a fresh output directory per run. Neither mode is on by default. Append `--playwright` with the trusted absolute package directory if needed.
+
+```sh
+# From the before or after fixture directory, with the same reviewed steps.json:
+MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html standard --steps steps.json
+# Or, for exactly two section.slide elements, in a different directory:
+MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" slides.html quick --slides 2
+```
+
+A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 pairs. End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, waits, expressions or URLs.
+
+```json
+[["hidden","answer"],["click","more"],["expanded","more"],["visible","answer"]]
+```
+
+`click` requires an enabled `button` with explicit `type="button"`. `visible` and `hidden` use Playwright visibility; a missing ID fails both. `expanded` and `collapsed` check a visible element’s `aria-expanded` value. Use deterministic immediate updates. Only the **final** state is captured. Rotation rechecks the trailing assertions without clicking again. Its `recheckedOnly` receipt counts just those assertions, not earlier actions. To capture intermediate states use shorter plans in separate runs. Compare `stepsSha256`, viewport lists and `verifiedSteps` across passes; use `sourceSha256` to identify the actual HTML bytes. Record omissions, not a pass for a different state.
+
+`--slides COUNT` (1–32, instead of steps) scrolls each `section.slide` into view, capturing a viewport PNG per slide and size. Limit 256 captures and 240 million pixels per batch. Use smaller matrices or split large decks. Use standards mode (`<!doctype html>`) without CSS transforms or zoom on slides, their ancestors or their HTML content. Quirks mode, unsupported geometry and missing, nested, hidden or extra slides invalidate the capture. `fit.x` and `fit.y` are the largest measured CSS-pixel excesses on each axis (rounded): the slide’s total width or height outside the browser-reported visible intersection, or HTML scroll extent exceeding a box. Deliberately scrollable regions can also be flagged. Exit 2 retains PNGs and JSON for overflow. Exit 1 indicates invalid or incomplete evidence. Check the actual images for occlusion, internal SVG content, contrast, readability and focus. No automatic visual approval.
+
 ## Validate local evidence (read-only)
 
 ```sh

@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.22.0 — Reproducible interaction and slide checks · 2026-12-27
+
+- Replay reviewed local button interactions with explicit assertions in the existing viewport matrix. Record the source and plan digests so a reviewer can compare the same steps before and after a change.
+- Capture every expected HTML slide at each selected size. Record slide fit and retain the PNGs on overflow. This is not a PowerPoint layout check.
+- Return offline rendering and inspection alternatives on permitted exact visual reads, not searches. Keep the guide-only benchmark results and warnings separate from the new execution checks.
+
 ## 0.21.0 — Local build controls and editable figures · 2026-12-27
 
 - Return local alternatives to historical build commands on permitted exact reads. Document real build, delivery, review and recovery steps, including jobs only an authorized host can perform.
