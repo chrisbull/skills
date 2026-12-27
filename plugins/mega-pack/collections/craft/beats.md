@@ -9,7 +9,7 @@
 
 **Edit decision record:** list the incoming and outgoing image, beat frame, sound onset, cut type and reason. Start with a hard cut. For every exception require motivation: a J-cut lets the next voice interrupt a reaction; an L-cut lets the outgoing words land on the response. If the answer is only “it matches the beat”, keep the hard cut. Compare both versions muted, then check the approved audio at speed.
 
-Start with a hard cut. Depart from it only for a named change in time, location, attention or emotion. Specify the reason next to each transition, not just the preset name.
+Keep the approved master clock unchanged. Use supplied timing marks or authorized local media only. With no source, provide a provisional picture plan from the given timestamps, not a claim that sync was checked. For variable tempo or a live performance, use confirmed onsets as anchors and interpolate only inside a measured steady segment. Re-anchor when the residual grows; a constant offset at every marker suggests a start-time error, while a growing offset suggests rate or tempo drift.
 
 Editing is temporal design: when a cut lands matters as much as what is on screen. Turn the music and the story into cut points, transitions and retimes, then express them as frame numbers so the plan works in an NLE, Remotion or After Effects.
 
@@ -48,7 +48,19 @@ Specify J and L offsets in frames in the plan.
 
 A speed ramp adds impact. Example at 30 fps with the drop on frame 28: frames 0 to 20 at 100%; frames 20 to 28 ease down to 25%; frame 28 is the impact on the beat; frames 28 to 34 ease back up; 34 onward at 100%. Land the slowest frame on the beat.
 
-Use smooth Bezier interpolation on the time-remap keyframes; linear ramps look mechanical. For sub-100% speed enable optical flow or frame blending so slow motion does not strobe, and keep the motion-blur shutter consistent across the ramp (a constant 180° for synthetic motion). In After Effects, enable time remapping, keyframe the source time, ease the keys and set frame blending to Pixel Motion. In Remotion, drive the source time with an eased `interpolate`.
+Speed is the **slope** of source time. Don't multiply the current timeline frame by a changing playback rate; the image may run backwards. Integrate a smooth Bezier speed change (`3u² − 2u³`) over each interval. This example takes an output frame relative to the shot start and returns a fractional source position at the same fps:
+
+```js
+function sourceFrame(f) {
+  const travel = (length, u, a, b) => length * (a*u + (b-a)*(u**3 - u**4/2));
+  if (f < 20) return f;
+  if (f < 28) return 20 + travel(8, (f-20)/8, 1, 0.25);
+  if (f < 34) return 25 + travel(6, (f-28)/6, 0.25, 1);
+  return 28.75 + (f-34);
+}
+```
+
+For the desired action at source frame 90, start at `90 − sourceFrame(28) = 65`. The hit is at output frame 28, not at the beginning of the ramp. For different rates scale the traveled distance by `sourceFps / outputFps` before adding the source in-point. Check both ends for available handles. In After Effects set Time Remap values in source seconds and match incoming/outgoing slopes; in code sample the mapped time, not a CSS ease on the player. Test optical flow (Pixel Motion) against frame blending around crossings, edges and text at 25% speed. Reject warping; use higher-rate source or a gentler ramp if neither works. Keep synthetic shutter angle consistent, e.g. 180°. Do not retime dialogue with the picture.
 
 ### 5. Shape the arc
 
@@ -74,7 +86,16 @@ Every cut, transition and retime must be a frame number so it ports between tool
 - **Retimes:** each ramp as eased time-remap keys (from % to %, frames, optical flow on).
 - **Beat markers:** the on-beat and eighth-grid frame array, for verification.
 
-Map it by tool: a clip is `from` plus `durationInFrames` in Remotion, or in and out points in an NLE or After Effects; a back-to-back shot is `<Series>` in Remotion or adjacent clips in an NLE; a J or L cut is `<Audio from>` set apart from its picture sequence, or an offset audio layer in After Effects; a beat marker is `frame / fps` checked against detected beat seconds.
+**Example decision list** at 30 fps with supplied onset at 0.2 s, 120 BPM: markers `6, 21, 36, 51, 66, …`. Use half-open ranges; convert an exclusive end to an inclusive last frame only if the editor requires it.
+
+| Picture span | Action on first frame | Separate sound or source instruction |
+|---|---|---|
+| `[6,66)` | Establish for four intervals | Keep the master in place |
+| `[66,96)` | Hard cut on action, no effect | For an incoming explanation, J-cut the voice to frame 58 (−8); require eight frames of usable head |
+| `[96,126)` | Align a circular detail to the previous shot's dial; cut on matching speed and direction | Let the earlier explanation finish at 112 (L-cut, +16) only if it won't mask the next line |
+| `[126,186)` | Hard cut to the result, hold for recognition | Check the final displayed frame 185, not 186 |
+
+For `[a,b)` set picture `from=a` and `durationInFrames=b-a` in a Remotion Sequence; put audio in a **separate Sequence** starting at its timeline position. An audio source trim is not a timeline start. In an NLE or After Effects split picture and sound edits, then recheck handles and relink intentionally. A dissolve of D frames requires D frames of overlap and usable handles: two 60-frame clips overlapped by 8 occupy 112 frames, not 120. For one transparent fade over an opaque outgoing clip, fade the incoming layer only to avoid a luminance dip. Keep the hard cut when no story reason survives the comparison.
 
 ### Common mistakes
 
@@ -93,5 +114,5 @@ Map it by tool: a clip is `from` plus `durationInFrames` in Remotion, or in and 
 - The arc has four phases, and shot length shortens toward the climax.
 - Hard cuts are the default, and each other transition has a reason.
 - Speed ramps land their slowest frame on the beat, with interpolation on.
-- Audio sync is verified: `frame / fps` matches the detected beat seconds (or the audio sits on a frame-accurate guide track in an NLE).
+- With actual media, compare `frame / fps` to the supplied or detected cue; nearest-frame quantization allows up to `0.5 / fps` seconds. Check both the first and final anchor against the decoded result and note any deliberate lead or trail. Without media, report sync as unverified.
 - Every cut, transition and retime is expressed as a frame number or a from-and-duration pair.

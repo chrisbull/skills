@@ -30,6 +30,20 @@ Per element: hover or tap highlight 100 to 150 ms (easeOutQuad); toggle 150 to 2
 
 Never reveal a list or grid in one frame. Use 40 to 80 ms between list items and 20 to 40 ms in dense grids. Check `total = (count − 1) × offset + per_item_duration`, and keep it under about 600 to 800 ms. If it runs longer, shrink the offset or stagger by distance from a focal origin. Stagger in the direction the eye travels: top to bottom, or radiating from the focal point.
 
+For a fixed deadline solve for the largest usable whole-millisecond step first. This returns **spacing**, not duration. If it approaches zero, split the group into waves or reveal rows together, not a blur of barely staggered items.
+
+```js
+function cascade(count, duration, preferredStep, deadline) {
+  if (!Number.isInteger(count) || count < 1 ||
+      ![duration, preferredStep, deadline].every(x => Number.isFinite(x) && x >= 0) ||
+      duration > deadline) throw new RangeError('Change the reveal budget');
+  if (count === 1) return 0;
+  return Math.floor(Math.min(preferredStep, (deadline - duration) / (count - 1)));
+}
+```
+
+Five 240 ms reveals starting 60 ms apart finish at 480 ms. With a 600 ms cap and 21 items the step falls to 18 ms. For radial order, group equal-distance items into rings and use the **ring count**. Round absolute start and end times to frame boundaries only once. For reduced motion show the resolved state immediately; never delay interaction until a cascade finishes.
+
 ### Apply the two one-third rules
 
 - **Distance:** no element travels more than about a third of the screen without an intermediate keyframe or a scale or opacity change.
@@ -47,7 +61,9 @@ Land impact keyframes on the beat, not between beats. At 120 BPM a beat is 500 m
 
 ### Pick spring or duration on purpose
 
-Use a spring (stiffness, damping, mass) for interactive, interruptible motion such as drag-and-release. Use duration and easing for timeline-locked sequences. Snappy default: stiffness 300, damping 30, mass 1. Bouncy: 400 and 17. Gentle, for large elements: 120 and 20. Stiff and critically damped: 500 and 50. More damping means less bounce; more mass means more sluggish.
+Use a spring (stiffness, damping, mass) for interactive, interruptible motion such as drag-and-release. Use duration and easing for timeline-locked sequences. In a physical spring model at mass 1, try stiffness/damping 300/30 for fast, 400/17 for lively and 120/20 for gentle. Critical damping is `2 × sqrt(stiffness × mass)`; at 500 it's about 44.7, so 50 is overdamped. Carry the current position **and velocity** into an interrupted spring instead of restarting from rest. If a platform exposes tension/friction or response/damping ratio, don't transfer raw values by name. Match the measured first peak and time to stay within 1% of the target, or choose a fixed curve when the deadline matters.
+
+For hand keys, inspect the Speed Graph: use a short outgoing handle then a long incoming handle for an early peak and controlled stop. In `craft:after-effects-rigging` the same move has a Keyframe Velocity recipe. For cubic Bézier controls `(x1,y1,x2,y2)`, x is normalized time and must lie in [0,1]; y may overshoot. Keep opacity bounded even when scale overshoots.
 
 ### Diagnose the failure
 
@@ -59,6 +75,10 @@ Use a spring (stiffness, damping, mass) for interactive, interruptible motion su
 ### Use the twelve principles with restraint
 
 Slow-in and slow-out, timing, follow-through, anticipation, staging and arcs deliver most of the quality in screen motion. Squash and stretch, exaggeration and secondary action add personality where the brand calls for it. For squash and stretch, keep the product of the scales near 1: scaleY 1.2 with scaleX 0.85 at the apex; scaleY 0.8 with scaleX 1.15 on landing.
+
+- **Pose-to-pose or straight-ahead:** block anticipation, contact and rest first for a precisely timed reveal. For smoke or particles, advance a seeded simulation step by step; cache states or replay fixed steps so a seek matches playback.
+- **Solid drawing:** check the pivot, foreshortening and contact shadow in the least flattering in-between. A rotating card should keep its hinge attached and cast a shadow on the same plane.
+- **Appeal:** silhouette-test the key poses at thumbnail size. If the response needs trails and glow to be legible, fix its spacing or rhythm before adding effects.
 
 ### Done when
 
