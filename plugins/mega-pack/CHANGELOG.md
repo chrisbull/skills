@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.21.0 — Local build controls and editable figures · 2026-12-27
+
+- Return local alternatives to historical build commands on permitted exact reads. Document real build, delivery, review and recovery steps, including jobs only an authorized host can perform.
+- Record per-run settings, time limits, review budgets, matching reminder IDs and single-use handoffs. Check the supplied handoff note against a clean Git revision. These helpers neither start nor cancel host jobs.
+- Compare a failing fixture with the fix and challenge a passing suite with independent in-memory mutations. Detect cycles and terminals that can avoid a declared goal in a finite model.
+- Export short flows, arrows and proportional bars as editable PowerPoint shapes using `deck.py --figures`. Keep the ordinary text export unchanged.
+- Expand the motion and visual review examples. Regrade changed sections without a word cap and keep warnings for incomplete or untested procedures. See the [results and limits](benchmarks/README.md).
+
 ## 0.20.0 — Local media tools and build checks
 
 - Show bundled helpers and usage notes on permitted playbook reads. Add motion templates, frame and sync checks, offline browser capture and a presenter dry run. Require approval for paid work and stop on ambiguous job history.

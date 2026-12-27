@@ -1,4 +1,4 @@
-"""Check local Git ancestry, supplied CI evidence, stage receipts or simulator inventory. Never publish."""
+"""Check local Git ancestry, handoff notes, supplied CI evidence, stage receipts or simulator inventory. Never publish."""
 import argparse
 import json
 import os
@@ -33,10 +33,10 @@ def revision(value):
     return value
 
 
-def local_range(base, head):
-    revision(base)
+def clean_head(head, base=None):
     revision(head)
-    require(len(base) == len(head))
+    if base is not None:
+        require(len(revision(base)) == len(head))
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     env.update(GIT_OPTIONAL_LOCKS='0', GIT_NO_LAZY_FETCH='1', GIT_NO_REPLACE_OBJECTS='1')
 
@@ -46,9 +46,10 @@ def local_range(base, head):
 
     if base == head or git('rev-parse', '--verify', 'HEAD').strip() != head.encode():
         raise Blocked
-    if git('cat-file', '-t', base).strip() != b'commit':
-        raise Blocked
-    git('merge-base', '--is-ancestor', base, head)
+    if base is not None:
+        if git('cat-file', '-t', base).strip() != b'commit':
+            raise Blocked
+        git('merge-base', '--is-ancestor', base, head)
     # Only ordinary tracked entries; reject sparse and assume-unchanged flags.
     entries = git('ls-files', '-v', '-z', '--', ':/').split(b'\0')
     if any(row and not row.startswith(b'H ') for row in entries):
@@ -57,7 +58,51 @@ def local_range(base, head):
         raise Blocked
     if git('rev-parse', '--verify', 'HEAD').strip() != head.encode():
         raise Blocked
+
+
+def local_range(base, head):
+    clean_head(head, base)
     return {'base': base, 'head': head, 'clean': True}
+
+
+def handoff(head):
+    """Validate reported boundary and note against actual Git status. Never interpret note commands."""
+    revision(head)
+    doc = json.loads(read_input(), object_pairs_hook=unique)
+    require(isinstance(doc, dict) and doc.keys() == {'pending', 'state', 'note'})
+    record = doc['pending']
+    require(isinstance(record, dict) and record.keys() == {'commit', 'stage', 'reason', 'id', 'rows'})
+    require(type(record['id']) is int and 1 <= record['id'] <= 1024 and
+            type(record['rows']) is int and 1 <= record['rows'] <= 10**9)
+    require(record['reason'] in ('request', 'tokens', 'boundaries'))
+    stage = record['stage']
+    require(stage in ('core', 'build', 'depth', 'polish', 'must-not-break', 'review', 'ship'))
+    if revision(record['commit']) != head:
+        raise Blocked
+    for text in (doc['state'], doc['note']):
+        require(isinstance(text, str) and len(text) <= 65536 and
+                all(ch == '\n' or ch.isprintable() for ch in text))
+    state = doc['state'].splitlines()
+    note = doc['note'].splitlines()
+    require(len(state) == 3 and note[:3] == state and state[0] == 'Stage: ' + stage)
+    for line, prefix in zip(state, ('Stage: ', 'Next: ', 'Open risks: ')):
+        require(line.startswith(prefix) and line[len(prefix):].strip() and not re.search(r'<[^>]*>', line))
+    headings = ['## What changed', '## First action', '## Read first', '## Tried and failed', '## Evidence']
+    sections = []
+    for line in note[3:]:
+        if not line.strip():
+            continue
+        if line.lstrip().startswith('#'):
+            require(len(sections) < len(headings) and line == headings[len(sections)])
+            sections.append([])
+        else:
+            require(sections and not re.fullmatch(r'\s*<[^>]*>\s*', line))
+            sections[-1].append(line)
+    require(len(sections) == 5 and all(sections) and len(sections[2]) <= 5 and len(sections[1]) == 1)
+    action = sections[1][0]
+    require('<' not in action and '>' not in action and action.count('`') == 2 and action.split('`')[1].strip())
+    clean_head(head)
+    return {'clean': True, 'head': head, 'id': record['id']}
 
 
 def ci(head, required):
@@ -112,7 +157,8 @@ def simulator(runtime, udid):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True)
-    for name, fn, fields in [('range', local_range, ['base', 'head']), ('ci', ci, ['head', 'required']),
+    for name, fn, fields in [('range', local_range, ['base', 'head']), ('handoff', handoff, ['head']),
+                             ('ci', ci, ['head', 'required']),
                              ('resume', resume, ['head', 'target', 'stages']), ('simulator', simulator, ['runtime', 'udid'])]:
         cmd = commands.add_parser(name)
         cmd.set_defaults(handler=fn)

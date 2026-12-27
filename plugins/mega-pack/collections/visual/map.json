@@ -136,15 +136,15 @@
     "domain": "design",
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
-    "retain": false,
-    "reason": "Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Plan steps: research, level-1 claims, hero, decisions, render, and status after the build."
   },
   "references.plans.md": {
     "domain": "design",
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
-    "retain": false,
-    "reason": "Plan page tags, the claim tree, decisions, the response format and revision rules, condensed."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Plan page tags, the claim tree, decisions, the response format and revision rules, condensed."
   },
   "templates.plan.html": {
     "domain": "design",
@@ -172,7 +172,7 @@
     "file": "review.md",
     "heading": "Check a diff, plan or page against the code, with each fix to accept",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Command with the plan-check list, the plan-page review shape and the accept or reject decisions."
+    "reason": "Command with the plan-check list, the plan-page review shape and the accept or reject decisions."
   },
   "fact-check": {
     "domain": "review",

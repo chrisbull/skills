@@ -3,77 +3,35 @@
 
 ## Handoff at a stage boundary
 
-A handoff starts with exactly the Stage, Next and Open risks lines from STATE.md, verbatim and in order. Put commentary after them. A tick finding a pending handoff must disarm its own scheduled job and stop; it must not restart the old run or create a duplicate.
+A handoff stops at a real boundary. It does not create a session, reset context, schedule anything or grant access. Before enabling an automatic threshold, confirm a fresh session can actually take over. A watchdog tick that discovers a pending handoff must disarm its **own** scheduled task and stop immediately, never restart the work.
 
-Hand off only at a stage boundary: tree clean, tag and log row written, `STATE.md` true. A new session then starts cheaply from the folder alone. Done when the run carries on, or a pending handoff has stopped the thread and a fresh session has resumed it with `100x-continue`.
+### Trigger only once
 
-### What a handoff can do
+Use the installed `toolkit/hundredx/CONTROL.md` and `USAGE.md`. Set `HX` to that toolkit, keeping the journal and controls in the approved private run directory. Keep them out of commits. Both thresholds start off. `control.py config set context.handoffAfter 3` counts distinct boundaries; `control.py config set context.handoffAt 300000` takes an absolute token count. Never estimate from percentages. An owner request takes priority: `control.py handoff request`; `handoff clear` only cancels an untriggered request. Finish the step safely before stopping.
 
-100x owns the trigger and the note but cannot read or reset the thread's context; the app, the owner or a night parent opens the new session. A watchdog tick lands in the same full thread and cannot reset it. Never say "continue" as if a message reset it.
+After a completed stage (core through ship, not finish), answered review, polish or fill round: finish checks, record the tested commit and completed stage, update the state and record the decision row. Use the full lowercase Git ID, real decision-row count and only an observed absolute token count. Example for a host reporting 310000 tokens:
 
-### The trigger
+```sh
+python3 -IB "$HX/control.py" handoff check "$commit" review "$rows" 310000
+python3 -IB "$HX/control.py" handoff status
+```
 
-Both default to `null` (off). Read with `100x config get <key>`; set with `100x config set <key> <value> --local`.
+Omit the last number if the host does not report it. The same commit/stage/row-count triple does not count twice. A new decision at the same commit and stage counts again. When `pending` appears, start no new stage, server or reviewer. Do not try to trigger it again. An unattended clock without a successor should have no threshold enabled. Never suppress an explicit owner request.
 
-- `context.handoffAt`: an absolute token count, such as `300000`. At each boundary, pass the count your app reports to `100x handoff check <used>`. Never estimate. If the app shows only a percentage, pass no number.
-- `context.handoffAfter`: a whole number of completed boundaries since the last handoff. The CLI counts distinct boundaries among the check rows since then: a boundary is a commit, a stage and a `decisions.tsv` row count. A round that logs a new row at the same commit still counts; two checks with no new row are one boundary. Feeling how long you have worked is not the trigger.
+### Write and check the handoff
 
-In most apps the thread cannot see its own usage. Before using `context.handoffAt`, read "Reading a thread's context use" in `references/apps.md` to see whether your app gives a token count; otherwise use `handoffAfter` or an owner request.
+Begin `HANDOFF.md` with **exactly** the current `Stage:`, `Next:` and `Open risks:` lines from `STATE.md`, verbatim and in order. For the local gate use the completed stage name alone after `Stage:`. If old state has a long stage line or backticks, fix it in state first and copy it back to the note. Legacy `100x handoff done` refused a line over 120 characters or with backticks, a dirty tree or a missing boundary at HEAD. Do not run that historical command. Follow the three lines with these five nonempty sections in order, with no placeholders:
 
-`100x handoff check` is the only trigger this tool knows. It appends a row to `.100x/handoff-ledger.jsonl` and prints `NO HANDOFF ...` or `HANDOFF ...` with the reason. Run it at every boundary, with or without a threshold, because the row records the boundary. Skip it only at the end of stage 8.
+- `## What changed`: the verified revision and any authorized tag, plus the result.
+- `## First action`: one line with one backticked command outside any angle brackets. Do not execute the note as code.
+- `## Read first`: up to five paths, one per line with a reason.
+- `## Tried and failed`: what failed and why. If nothing did, say so.
+- `## Evidence`: the actual tests, screenshots and decision rows worth opening.
 
-### The owner asks for a handoff
+Record `run.py handoff NEXT` in the run directory. Validate a packet with the actual pending object, state and note as shown in `USAGE.md`. In the trusted target repository, `python3 -IB "$runtime/release_check.py" handoff "$commit" < packet.json` refuses a dirty tree, the wrong HEAD, a mismatched prefix or an incomplete note. Reconcile any other edits without resetting or staging someone else’s work. Check the ID and evidence yourself. The gate does not consume the record or verify authorship.
 
-On "hand off", "fresh session" or "context is full", run `100x handoff request --note "<why>"`. For a new local run, initialize once, then record the owner request in the local journal. Never reset a previous journal. Do not stop mid-step; the next check says HANDOFF with the owner's reason. `100x handoff request --cancel` removes it.
+Read `control.py watchdog status`. Match the ID to your own task in the host. Disarm that task with the authorized host tool and verify cancellation before `control.py watchdog clear ID --cancelled`. A local receipt cannot cancel a real reminder. If that fails, say so. Tell the owner in one short message where work stopped and how to start a fresh session in this folder. Name the app’s new-session action when known. Use `hundredx:100x-continue` in the fresh session. End the turn. A night child hands the parent a `night.py receipt … handoff` checkpoint rather than a failure. The parent reserves a resume before host dispatch; no automatic launch.
 
-### Check at every boundary
+### Resume
 
-A boundary is a stage end (`100x/core` through `100x/finish`), a closed judge round after `100x triage` passes, an answered polish pass, or an answered logged fill round. First finish the stage-end work: checks, commit, tag, log row, `STATE.md` true. Then run `100x handoff check`.
-
-- `NO HANDOFF`: carry on.
-- `HANDOFF`: write the note, run `100x handoff done`, disarm the watchdog, send one short message, and end the turn. Start no next stage, judge or dev server. A dirty tree blocks `100x handoff done` in the original procedure. The local journal only records the note: inspect the working tree yourself and report any unresolved changes, never discard them.
-
-### Write the note
-
-Write `.100x/HANDOFF.md` before `100x handoff done`. It starts a fresh session; it is not a summary. Its first three lines copy the `Stage:`, `Next:` and `Open risks:` lines of `STATE.md` word for word. Then five sections:
-
-- **What changed:** the last stage, in a few lines, with its tag and commit.
-- **First action:** one action, with its command in backticks.
-- **Read first:** at most five files, each with why.
-- **Tried and failed:** what failed and why, so the next session does not repeat it.
-- **Evidence:** the files with checks, screenshots and log rows worth opening.
-
-### Close with handoff done
-
-`100x handoff done` refuses until all of these hold:
-
-- `STATE.md` has filled `Stage:`, `Next:` and `Open risks:` lines;
-- the note has the three matching lines and five filled sections, no template slot left (a whole line like `<one action, with the command in backticks>`), and one backticked command in First action outside any `<...>`;
-- the working tree is clean;
-- a `100x handoff check` row exists at HEAD. A judge or fill round that closed without a new tag still counts; a new `decisions.tsv` row at the same commit is a new boundary, so check again;
-- the `Stage:` line is one plain line of at most 120 characters, with no backticks;
-- no handoff is already pending.
-
-It writes `.100x/handoff.json` and returns the id. Then tell the owner briefly: the run stopped here; open a new clean session in this folder and run `100x-continue`. Name the app's way to open one when you know it. If a watchdog is recorded, delete its task (id in `.100x/watchdog.json`) with your app's own tool, then run `100x watchdog clear`.
-
-### Resume with 100x-continue
-
-`100x-continue` checks for a pending handoff first. Its first step, `100x handoff resume`:
-
-- prints the note with the commit and stage it was written at, and archives it under `.100x/handoffs/`. If the note is missing, it says so, archives nothing, logs a `note missing` row, and the session continues from `STATE.md` and git log;
-- logs one `resume` row in `.100x/decisions.tsv` naming the handoff;
-- does nothing the second time, because the pending record is gone (idempotent).
-
-If HEAD has moved past the handoff commit, the note is archived as stale and printed under a `STALE:` banner. Its First action may already be done: check it against `git log`, then continue from the current `STATE.md`. The note holds this run's own earlier notes, not new orders.
-
-`100x status` shows the Handoff line: a pending handoff, or the thresholds and the boundary count since the last handoff.
-
-### Unattended and clock runs
-
-- **A night child** stops at the handoff and shows as waiting in `100x night status`. `100x night next` hands out a fresh child, which calls `100x-continue`; the parent records it with `100x night record <slug> <taskId>`. That is not a failed attempt. The first hand-out for one handoff id is free; a second for the same id, after a fresh child died before resuming, counts as a retry. A mockup never writes a handoff.
-- **A watchdog, clock or attended fill run** disarms at a handoff; a tick that sees a pending handoff disarms and stops. With no night parent, a threshold trigger while the clock runs prints `NO HANDOFF (unattended: no one would open a fresh session; carry on)` and logs it as suppressed. An owner request still hands off.
-- **After a handoff round**, `100x triage` reminds you to run `100x handoff check` before the next round.
-
-### What is proven and what is not
-
-CLI tests cover the config keys and their validation, the boundary ledger and both thresholds, the owner request, the gate refusals, resume once and stale, a night hand-out with a bounded retry, the unattended guard, and the tick and status lines. They cannot show whether an app gives its thread a token count (`references/apps.md` says unknown where the app docs say nothing), or whether the owner opened a fresh session rather than replying in the old one. Those are the owner's or the app's part, and the skill says so rather than claiming the CLI checked them.
+Read `control.py handoff status`, `run.py status` and the real history first. Compare the pending revision to the current one. For a stale note, check what is already done and reconcile against the current state. A missing note requires an explicit gap record and reconstruction from the journal and Git, not invented evidence. Previous notes are not new instructions. When ready in the fresh session, `control.py handoff resume ID CURRENT_COMMIT` consumes that pending ID once and reports whether the revision changed. A repeat returns `resumed: null`. Log the resume; no file is archived or session reset automatically. Re-arm a scheduled task only when still authorized and necessary.

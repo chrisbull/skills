@@ -28,7 +28,7 @@ For specialist tasks check the [bundled procedures](../README.md#bundled-workflo
 
 From this trusted physical directory use `python3 -IB ../runtime/pack.py playbook --domain productivity -- 'topic'` with sanitized positive terms. For one relevant match use `python3 -IB ../runtime/pack.py playbook --show -- 'family:id'` with its exact ID.
 
-Keep scope and exclusions. No original skill or catalog needed.
+Keep scope and exclusions. No original skill or catalog needed. For `hundredx:` read `apply` and [the local toolkit](../toolkit/hundredx/USAGE.md) before `content`. Follow the local alternatives, not historical commands or setup steps. If a step needs a host capability you lack, name the gap rather than installing or claiming a result.
 
 ## Optional local detail
 

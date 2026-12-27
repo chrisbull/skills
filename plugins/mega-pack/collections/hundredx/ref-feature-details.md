@@ -8,20 +8,20 @@ Use the nearest existing feature as a template for the new files, naming, states
 ### What a feature is
 
 - One thing to add or change in a project that exists. It should look as if the people who wrote the project had added it, and it should work when someone uses it.
-- Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
+- Use `toolkit/hundredx/USAGE.md` and the actual browser, request or test result. For a reviewed offline pair, use `runtime/local_checks.py proof`. Missing original program means no original receipt; report the actual evidence instead.
 
 ### Steps, the parts the short form leaves out
 
-- Step 1: There is no `project.md` and no decisions log here: follow the rules you find, and what you decided on your own goes in the reply. `git status` says which files the owner has open. Leave those edits alone.
+- Step 1: inspect rules and the nearest feature before coding. `git status` reports edits, not ownership. Protect unrelated work. Put decisions in the reply, without starting a separate project or full run.
 - Step 3: Two readings that build different things: ask that one question first.
 - Step 4: Then the states real use brings: nothing there yet, wrong input, slow, failed, a long name, a phone when it has a screen.
 - Step 5: Reuse what the project has: its components, its colours, its way to fetch and save. A new library needs a reason you can say in one line.
 - Step 6: Tests follow the project's habit.
 - Step 7: Click it in a real browser, call it, run it. A short browser script that clicks through and exits 1 when something is missing is a good command.
-- Step 8: The same model with fresh eyes counts here. Another company's model catches more, so say which one looked with `--judge "<model>"` in the step that runs `100x proof done`, and "same model as the builder" when it is. The section "Waiting and closed runs" says how to wait.
-- Step 10: Commit only the files you changed, on the branch you are on, unless the owner's rules say otherwise. Never push.
+- Step 8: get an authorized independent look with reproduction steps. A fresh session of the same model may check it; label that “same model as the builder”. A different model may catch different errors, not necessarily more. Name the actual reviewer or explain why no second look occurred. Re-run affected tests after every accepted correction.
+- Step 10: Follow the owner’s branch and delivery rules. Commit only authorized paths, after reviewing the staged diff. Do not push unless the owner’s instructions explicitly authorize that delivery step.
 
 ### Reply
 
-- Read the receipt first: it shows the last line of each command, so nothing private may be in it.
+- Reply with the new action and where to find it first. Then give a privacy-checked receipt: what was tried, what happened, who checked it, and what did not run. Preserve actual failures.
 - Then at most three likely next asks, one line each. Build none of them.

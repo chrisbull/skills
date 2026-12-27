@@ -52,8 +52,8 @@
     "domain": "agents",
     "file": "resume.md",
     "heading": "Resume a stopped run",
-    "retain": false,
-    "reason": "Merges the resume steps, the mode check per run type and the stash-on-stuck rule under the resume job."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the resume steps, the mode check per run type and the stash-on-stuck rule under the resume job."
   },
   "100x-mockup": {
     "domain": "agents",
@@ -73,8 +73,8 @@
     "domain": "agents",
     "file": "cook-wrapup.md",
     "heading": "Cook: one sentence to a finished product",
-    "retain": false,
-    "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
   },
   "100x-wrapup": {
     "domain": "agents",
@@ -122,15 +122,15 @@
     "domain": "agents",
     "file": "ref-polish.md",
     "heading": "Polish passes",
-    "retain": false,
-    "reason": "One polish pass: before and after shots, decide, implement, log, tag and the handoff boundary; what to fix; real art; the no-screen variant."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. One polish pass: before and after shots, decide, implement, log, tag and the handoff boundary; what to fix; real art; the no-screen variant."
   },
   "100x-ref-polish-full": {
     "domain": "agents",
     "file": "ref-polish.md",
     "heading": "Polish passes",
-    "retain": false,
-    "reason": "Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
   },
   "100x-ref-ship": {
     "domain": "agents",
@@ -143,22 +143,22 @@
     "domain": "agents",
     "file": "ref-ship-finish.md",
     "heading": "Finish and close the run",
-    "retain": false,
-    "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
   },
   "100x-ref-must-not-break": {
     "domain": "agents",
     "file": "ref-must-not-break.md",
     "heading": "Must-not-break check",
-    "retain": false,
-    "reason": "Stage 5 check: name the one thing, the five steps (write, save, break, fix, record), the eight kinds with their checks and done lines, depth budget and skip rules."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 5 check: name the one thing, the five steps (write, save, break, fix, record), the eight kinds with their checks and done lines, depth budget and skip rules."
   },
   "100x-ref-kinds": {
     "domain": "agents",
     "file": "ref-must-not-break.md",
     "heading": "Must-not-break kinds",
-    "retain": false,
-    "reason": "Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
   },
   "100x-ref-properties": {
     "domain": "agents",
@@ -248,8 +248,8 @@
     "domain": "agents",
     "file": "ref-modes.md",
     "heading": "Fix a bug",
-    "retain": false,
-    "reason": "Keeps the fix steps, the proof and verify commands, the three-failure stop and the reply rule. Wording tails are in 100x-ref-fix-details and 100x-ref-fix-reply."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the fix steps, the proof and verify commands, the three-failure stop and the reply rule. Wording tails are in 100x-ref-fix-details and 100x-ref-fix-reply."
   },
   "100x-ref-feature": {
     "domain": "agents",
@@ -444,8 +444,8 @@
     "domain": "agents",
     "file": "ref-clock.md",
     "heading": "Clock, fill and variants",
-    "retain": false,
-    "reason": "Fill clock: use all the work time, the round procedure with judge and boundary check, the screen and no-screen lens lists, and the last stretch."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Fill clock: use all the work time, the round procedure with judge and boundary check, the screen and no-screen lens lists, and the last stretch."
   },
   "100x-ref-variants": {
     "domain": "agents",
@@ -479,8 +479,8 @@
     "domain": "agents",
     "file": "ref-solo-challenges.md",
     "heading": "Solo challenge steps and fixes",
-    "retain": false,
-    "reason": "Stage-to-challenge map, property attack, loop and round challenges, the never list and the owner report; second half of solo.md, split for length (solo.md is 2925 words)."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage-to-challenge map, property attack, loop and round challenges, the never list and the owner report; second half of solo.md, split for length (solo.md is 2925 words)."
   },
   "100x-ref-voice": {
     "domain": "agents",

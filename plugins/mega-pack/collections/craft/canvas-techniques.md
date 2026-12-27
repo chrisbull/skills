@@ -3,6 +3,8 @@
 
 ## Choose a drawing technique and set its parameters
 
+**Delivery record (required):** “Technique: [name]. Fixed settings: [stroke, fill, shadow and texture]. Driven by: [time variable]. Checked: [stills, short motion test or full sequence].” Include the technique name even when only one image is requested. For a mixed style keep the provenance precise: the source reports flat plus blueprint in one full film, with other uses of that combination in stills. A still establishes the look only. Test the construction line appearing, crossing the silhouette and fading away, then seek backward and verify that it is restored.
+
 Naming the technique in the delivery note is required. Distinguish documented use from your own tests: the source reports full films for ink and illustration, one full film for flat plus blueprint, and stills only for the remaining techniques. This history is not proof of a new export.
 
 Choose one technique per film, or per scene where the look changes, and set its parameters before you draw. Say which technique you used in the delivery note.

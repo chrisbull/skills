@@ -30,7 +30,7 @@ From this trusted physical directory use `python3 -IB ../runtime/pack.py playboo
 
 Keep scope and exclusions. No original skill or catalog needed.
 
-For `visual:` slides, use the [offline HTML and editable PPTX exporter](../toolkit/visual/USAGE.md) instead of upstream package or install commands. Check the layout separately. For requested still-based MP4s, assemble reviewed opaque PNGs and optional approved WAV clips with the bundled `toolkit/visual/movie.py`. For a trusted self-contained page with `window.seek(seconds)`, use the separate [animated MP4 exporter](../toolkit/visual/ANIMATE.md). Ordinary deck HTML is not seekable. For other animation use the [local media kits](../runtime/media.md), not the still assembler.
+For `visual:` slides, use the [offline HTML and editable PPTX exporter](../toolkit/visual/USAGE.md) instead of upstream package or install commands. For simple flows and bar charts use [editable native shapes](../toolkit/visual/DECK.md), not the default text export. Check the layout separately. For requested still-based MP4s, assemble reviewed opaque PNGs and optional approved WAV clips with the bundled `toolkit/visual/movie.py`. For a trusted self-contained page with `window.seek(seconds)`, use the separate [animated MP4 exporter](../toolkit/visual/ANIMATE.md). Ordinary deck HTML is not seekable. For other animation use the [local media kits](../runtime/media.md), not the still assembler.
 
 ## Optional local detail
 

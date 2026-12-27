@@ -3,58 +3,28 @@
 
 ## Fix a bug
 
-Done when `100x proof done` prints the receipt, or you say what you could not show and why. No `100x init`, pipeline or judge. Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
+Fix one wrong behaviour in an existing project. No pipeline, setup questionnaire or second controller. Follow the project’s rules and preserve unrelated edits. Start a private receipt with the bug in the owner’s own words and exact conditions. Keep the expected result distinct from the observed one. Record `git status` and the base revision, then inspect the failing path.
 
-1. Read the owner's rules (section "The owner's rules") and only the code the bug runs through. Run `git status` and leave alone any file the owner has open.
-2. `100x proof start fix "<the bug, in the owner's words>"`.
-3. Reproduce the bug the way the owner met it: in a browser, a terminal or a request, with whatever they used. It must fail on the old code.
-   - A command: `100x proof try "<steps>" --before --run "<command>"`. If exit 0 shows the wrong thing, add `--expect "<right text>"`. Check that it fails because of this bug, not a typo in your command.
-   - A server bug: one command that starts it on a free port, waits, makes the request and stops it, identical on old and new code.
-   - A visual bug: `--shot <file> --before`. Keep the picture outside the project or under `.100x/`.
-   - Project tests: write the test for this bug now.
-   - It will not fail: do not guess a fix. Try the owner's inputs, data and version, then ask the one question that would show it.
-4. Name the root cause in one sentence, saying why it happened, not what happened. Look for the same mistake beside it.
-5. Fix the cause with the smallest change that follows the project's habits. No clean-up, new library or renames.
-6. Only if `verify/ledger.tsv` exists: `100x verify cover <file>`, `100x verify run`, `100x verify sync`. `NO RULE` asks nothing.
-7. Rerun without `--before`, then the neighbour your change could break, then `--check`.
-8. Commit only your changed files, on the branch you are on. Never push.
-9. `100x proof done --not-checked "<what you did not try>"`. If refused, do what it names. After file-only changes, `100x proof again`.
+1. **Show the failure first.** Reproduce with the owner’s version, data shape and entry point. Add a failing test for that exact defect. Confirm that it fails for the right reason, not a typo, missing dependency or startup error. Do not guess a fix when you cannot reproduce it. Request only the input that would distinguish the remaining explanations.
+2. **Use one probe on both revisions.** For an offline text fixture, review the executable and both inputs. `python3 -IB "$runtime/local_checks.py" proof --approved /absolute/adapter expiredSession old.txt new.txt` checks a target plus its neighbours. Write the adapter against the project’s real function, never the expected answer. For a server, use the same trusted command to launch on a free port, wait for readiness, make the request, assert its status and body, and stop only that instance even on failure. For a visual bug replay the exact interaction at the same viewport, capture before/after PNGs and inspect both. A zero exit without checking the value is not proof. When a command succeeds but gives the wrong value, assert the expected value explicitly and record the failing comparison before changing the code.
+3. **Explain why.** Trace the first broken assumption. “It crashed on null” is the symptom; explain how null reached code that required a session. Look for the same mistake in neighbouring paths. Fix the cause with the smallest project-consistent change. No unrelated refactor or dependency.
+4. **Recheck.** Repeat the original steps, a neighboring regression and the project suite. If a local journal exists, check path coverage, record edits with `run.py changed PATH`, rerun the affected properties and report results. Respect the repository’s branch, review and delivery policy. Only commit authorized files. No push unless explicitly required by the owner’s delivery instructions. Preserve both the failing and passing output against their exact revisions.
+5. **Stop after three fixes that did not hold.** Discard the failed hypothesis, not the evidence. Describe the unsuccessful checks and reconsider the architecture before any fourth attempt. Never silently declare success.
 
-Three fixes that did not hold: stop, say what you know, and `100x proof drop "<why>"`.
+For comparison with existing receipts, `100x proof start` captured the original complaint, `100x proof try --before --expect` recorded the failure even on a zero exit, and `100x proof done --not-checked` listed gaps. These are field meanings, not steps to run. Keep that same evidence locally.
 
-Reply: line 1, what was wrong and that it works now. Check the receipt for private content first: it shows the last line of each command. Then the receipt as `100x proof done` printed it, and at most one line on the same mistake or anything else you left alone.
+Lead with the fault and whether the same steps work now. Give actual results, independent review if any, and what did not run. Inspect the receipt for private material. End with at most one line about related issues left alone. If the original CLI is missing, there is no original receipt. A local check or honest manual record is enough; do not fetch an executable or invent its output.
 
 ## Add a feature
 
-One thing added to or changed in a project that already exists. It must look as if the people who wrote the project had added it, and it must work when someone uses it. Done when `100x proof done` prints the receipt, or you say plainly in the reply what you could not show and why.
+One new behaviour in an existing project. No separate pipeline, setup or full report. If it is really several features or a rewrite, resolve scope first. Read local rules, `git status` and the closest feature; preserve unrelated edits and follow its files, naming, states, errors, components, tests and data flow. A new library needs a specific reason.
 
-No `100x init`, no pipeline and no report page here. When the ask turns out to be several features or a rewrite, say so and take the full run in "Start and run a build". Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
+1. In at most five lines give the action, two to four observable acceptance checks, exclusions and assumptions. Only ask when the two readings lead to materially different builds. Do not invent additional features.
+2. Build the thinnest end-to-end path. Exercise empty data, invalid input, loading, failure, long labels and mobile layout as applicable. Follow the project’s test conventions. For money, permissions, sign-in or risk of data loss define an explicit property with a failing control first. Inspect existing coverage (`run.py cover PATH`), declare changed paths and rerun matching checks. Never treat the journal as the test runner. For every changed rule, run its real command, read the changed implementation and record fresh evidence and a review note. This replaces the old `100x verify run` and `100x verify sync` steps; no automatic hash refresh.
+3. Use the feature like its owner. Click through in a real browser, make the request or run the command for each acceptance criterion. Check the actual returned value or downloaded file; a success toast is insufficient. For exports inspect headings, encoding, row contents, date boundaries, authorization and empty periods. Test the neighbour and the project’s own checks. For approved offline fixtures `runtime/local_checks.py proof` can compare one expected behavioural change against an unchanged neighbouring test. For visuals recapture the same states and inspect the PNGs.
+4. Ask the configured reviewer through the authorized host, otherwise one permitted fresh reviewer with the brief and reproduction steps. Record the actual model and identify the same model as the builder when applicable. A different family can find different errors but cannot override host policy. Answer every finding with evidence. If a second look is forbidden or unavailable, say why. Re-test after the last edit and recapture affected screens. Commit only authorized paths according to project policy.
 
-1. Read the owner's rules, as "The owner's rules" says. There is no `project.md` and no decisions log for this run: follow the rules you find, and put what you decided on your own in the reply. Find the feature in this project most like the one asked for. Its files, names, states, tests and error messages are your pattern. Run `git status` and leave alone any file the owner has open.
-2. Start the proof record: `100x proof start feature "<the ask, in the owner's words>"`.
-3. Send at most five lines, then keep working: what you will build, what done looks like (two to four things someone can do once it is there), what you leave out, and what you assumed. If the request has two readings that would build different things, ask that one question first.
-4. Build the thinnest version that works end to end. Then the states real use brings: nothing there yet, wrong input, slow, failed, a long name, and a phone when the feature has a screen.
-5. Reuse what the project already has: its components, its colours, its way to fetch and save data. A new library needs a reason you can state in one line.
-6. Tests follow the project's habit, then the ledger rules:
-   - With a `verify/ledger.tsv`, run `100x verify cover <file>` on each changed file. A covered file gets `100x verify run`, a read of what changed, and `100x verify sync`.
-   - New logic that moves money, signs people in, decides who may see or do what, or can lose data gets a property, as "Properties: prove the logic" says, and one line about it in the reply.
-   - Everything else goes on without one. The tool prints `NO RULE` for it and names a longer procedure, which belongs to a full run.
-7. Use the feature the way its user will, once for each thing from step 3: click it in a real browser, call it, or run it.
-   - `100x proof try "<what you did>" --run "<command>"`, with `--expect "<text>"` when exit 0 is not enough. A short browser script that clicks through and exits 1 when something is missing is a good command.
-   - `100x proof try "<what you looked at>" --shot <file.png>` for how it looks. Open the picture yourself. Keep it outside the project or under `.100x/`.
-   - The thing next to your change that it could break, and the project's own checks with `--check`.
-8. One second look: `100x proof review "<how to run it>"` writes the ask and says how to start the judge.
-   - The owner chose a judge: `100x review-call --loop <id>` starts that one.
-   - None chosen: start one fresh subagent with the line the command printed and nothing else. The same model with fresh eyes counts here. Another company's model catches more, so name the model that looked with `--judge "<model>"` in step 11, and write "same model as the builder" when it is.
-   - `100x ref apps waiting` says how to wait. Fix what is right, and answer every finding in `answers.md`.
-   - If your app can start no second agent, or the owner's rules forbid it, use `--no-review "<why>"` in step 11. The receipt then says nobody else looked.
-9. Run `100x proof again` after the last edit, and take each picture again.
-10. Commit only the files you changed, on the branch you are on, unless the owner's rules say otherwise. Never push.
-11. `100x proof done --not-checked "<what you did not try>"`. If it refuses, do what it names.
-
-Check the result against "The finished product" below.
-
-Reply: line 1 says what they can do now and where to click or what to run. Then the receipt exactly as `100x proof done` printed it. Read it first: it shows the last line of each command, so nothing private may be in it. Then at most three likely next asks, one line each. Refuse to build an unlisted feature: add it as a next ask instead.
+Lead with what the owner can now do and where to click or what to run. Follow with a privacy-checked receipt: tests, output, reviewer, limitations. If the original tool is missing, no original receipt exists; show real local results instead, never claim an unrun check. List at most three likely next asks, one per line, and build none of them.
 
 ## Working principles
 

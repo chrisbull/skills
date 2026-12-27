@@ -32,7 +32,40 @@ def fresh(data, args):
     print(f'pass: {len(rows)} timestamps')
 
 
+def progress(states, rule):
+    """All paths from the trigger must hit a goal, with no implicit fairness."""
+    require(isinstance(rule, dict) and set(rule) == {'from', 'reach'}, 'invalid progress rule')
+    source, goals = rule['from'], rule['reach']
+    require(isinstance(source, str) and source in states and isinstance(goals, list) and goals and
+            all(isinstance(g, str) and g in states for g in goals) and len(set(goals)) == len(goals),
+            'expected a known trigger and distinct goal states')
+    # Stop traversing a branch at its first goal. Iterative DFS keeps long chains bounded.
+    safe = set(goals)
+    if source in safe:
+        return
+    path = [source]
+    active = {source: iter(states[source]['next'])}
+    while path:
+        key = path[-1]
+        if states[key].get('terminal'):
+            raise ValueError(' -> '.join(path) + ': terminal before goal')
+        dest = next(active[key], None)
+        if dest is None:
+            safe.add(key)
+            del active[key]
+            path.pop()
+        elif dest in active:
+            raise ValueError(' -> '.join([*path, dest]) + ': cycle can avoid the goal')
+        elif dest not in safe:
+            path.append(dest)
+            active[dest] = iter(states[dest]['next'])
+
+
 def model(data):
+    require(set(data) <= {'states', 'start', 'progress'}, 'unknown model field')
+    rules = data.get('progress', [])
+    if 'progress' in data:
+        require(isinstance(rules, list) and 1 <= len(rules) <= 32, 'expected 1–32 progress rules')
     states, start = data.get('states'), data.get('start')
     require(isinstance(states, dict) and 1 <= len(states) <= 2000, 'expected 1–2000 states')
     require(isinstance(start, str) and start in states, 'missing start state')
@@ -62,7 +95,9 @@ def model(data):
                 parent[dest] = key
                 queue.append(dest)
     require(len(parent) == len(states), f'{len(states)-len(parent)} unreachable states')
-    print(f'pass: {len(parent)} reachable states, no marked failures or deadlocks')
+    for rule in rules:
+        progress(states, rule)
+    print(f'pass: {len(parent)} reachable states, no marked failures or deadlocks, {len(rules)} progress rules')
 
 
 def review(data):

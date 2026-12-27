@@ -3,6 +3,8 @@
 
 ## Design characters and forms that hold across scenes
 
+**Pose sheet first.** Sketch the same pose in front, profile and three-quarter view without fine detail, then compare at the final display size. An infant in tummy time can resemble a caterpillar from the side and read as a person from the front. On a prop pose, keep enough negative space to distinguish hand, handle and face and check the silhouette midway through the action. For a familiar person use observed colours, clothing and gestures with deliberately simplified facial geometry. Near-realism that is just wrong can look uncanny to someone who knows them.
+
 For a portrait use descriptions for development and defer any offer of local photo comparison to delivery with the user present. Include a side and front pose check: for example, tummy time can look caterpillar-like in profile but clearly human from the front. Pick the view that communicates the action.
 
 Apply this section only when a character appears in more than one scene. For a single shot, draw the figure as part of the scene and skip the character steps.

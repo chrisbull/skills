@@ -8,21 +8,21 @@ Route first. A full cook takes an idea in and gives a finished product out. A on
 
 Build all a finished product needs; stop only when a fresh judge says ready to ship.
 
-Done when every ask in `.100x/project.md` has evidence, `100x triage` said Green light and `100x finish` accepted the run. Or it stopped (stall, round limit or owner's time), and the final message says which and what is missing.
+Done when every in-scope ask has evidence, a fresh reviewer has explicitly found the current revision ready, and the journal is closed. Otherwise state the stopping condition (stall, limit, deadline or unavailable review) and the missing evidence.
 
 1. Ask one short question only when two readings would build different products. With no idea and no project, ask what to make and create nothing. With no idea but an unfinished project in the working directory, read what exists, keep what works, and let the inventory find what is missing.
-2. Follow the build's open steps, changed: Modifiers `Mode: cook` and `Grind: yes`; `100x config set review.grind true --local`, `100x config preset full --local --keep-mine`, `100x config set depth.max 0 --local` unless extras were asked. The product list is the scope; build nothing past it. An owner's time is a limit: `100x clock set <when>` (no `--fill`), watchdog as "Watchdog: the scheduled tick" says. No time, no clock.
+2. Use `hundredx:100x` to open. Record `Mode: cook`, `Grind: yes` and depth zero in the brief unless extras were requested. Keep the product list as the scope. With an owner deadline set `control.py clock set normal DEADLINE` once, otherwise no clock. An optional reminder is a separate decision: `hundredx:100x-ref-watchdog`.
 3. Go through every item of "The finished product": fitting items become asks, after the owner's, each with a check; the rest go under Assumptions with reasons. Order asks as a user meets them, main job first, roughly 10 to 25 asks.
 4. Send the pre-flight. No end time: the cook stops when a judge says ready, after three ship tests in a row that bring nothing better, or at 15 rounds. Decide as "Unattended runs" and "The owner's rules" say.
-5. Build in thin end-to-end slices: main job first, then one ask at a time. After each, use the product as a stranger would from a fresh start, close an ask only with evidence from the running product, and commit. Keep `STATE.md`'s `Next:` line current so a cook survives a context reset.
+5. Build in thin end-to-end slices: main job first, then one ask at a time. Exercise each as a stranger would from a fresh start. Close asks only against real evidence. Keep `Next:` current and commit only where authorized.
 6. Then polish and the must-not-break check (build stages 4-5), including the empty, wrong and failed states.
-7. Stranger test before the first judge: copy the project as git has it into an empty folder, follow the README word for word, and do the main job. Anything the README leaves out is a bug.
+7. Before review, use an approved clean checkout of the tested revision under the repository’s ignored `.worktrees/`. Follow the README exactly with authorized inputs. Anything the README leaves out is a bug. Stop only your processes; inspect and remove the clean test worktree.
 8. Judge and fix again, as steps 4 to 8 of "Grind until a fresh judge says ready to ship" say. Add to Judge focus in `project.md`: "Could a stranger use this today with nobody to help? What would they get stuck on?" A gap in the product list becomes a new ask.
-9. Finish as the build section says; turn the grind off as its step 6 says. Nothing goes live without the owner's words.
+9. Follow `hundredx:100x-ref-finish`. Mark the review series ended in the decision log. Nothing goes live without separate approval.
 
-If the owner must supply something (a paid key, a domain, a store account), build around it and never stop the cook.
+If a paid service, domain or store account blocks one step, build and test the remaining paths with labelled local fixtures. Report the unverified integration. Do not create accounts, spend or read secrets.
 
-Reply: one line above the `100x finish` output: "It's ready. A fresh judge said ship after N rounds." If stopped: "Not ready yet. Stopped after N rounds, <why>. Missing: <what>." Never call a stopped cook finished; its closing line ends the reply.
+Reply with the verdict and number of real completed rounds. Say a fresh judge approved only when that is true. If stopped, name why and what is missing. Never call a stopped cook finished.
 
 ## Wrapup: a path that works by the deadline
 
@@ -30,20 +30,20 @@ For an authorized wrap-up in a clean checkout use `git switch -c 100x/wrapup-<yy
 
 Working beats finished: by the deadline one path runs from a clean start, the rest is hidden or removed, and a short note says what is what.
 
-Done when a fresh checkout installs and starts with its written command, the path ran once with output kept, `WRAPUP.md` is written, and the work is committed and tagged `100x/wrapup` with 10 percent time to spare.
+Done when a clean checkout starts with its written command, the path ran once with evidence, and `WRAPUP.md` records the result. Aim to reserve the final 10 percent for verification and delivery. Commit and tag only under the project’s rules.
 
-Write the deadline in digits: "by five" is `by 5pm`. With none, use 60 minutes, say so, and log `100x log frame "no deadline given, 60 minutes" "<why>"`. Never ask. Run `100x init` if there is no `.100x`, then `100x clock set "<deadline>"`.
+Resolve “by five” against local time, date and offset and record the deadline in digits. With none, plan for 60 minutes, state the assumption and log it. Use `run.py init GOAL` only for a new private journal. Use `control.py clock set normal DEADLINE` only for a real user-declared deadline. An assumed budget never authorizes a timer.
 
-1. Run `100x config target quick`. If it names another model, say so in one line.
+1. Check the actual host model and any requested target. Never silently change either.
 2. Confirm the authorized task branch from the opening step. Stage only explicit paths with `git add -- <paths>`.
 3. Name the one path in a sentence of verbs ("A user signs in, adds an item, sees the total"), taken from `project.md`, the README, commits and routes. Log it with the reason.
 4. Inventory by running: mark each feature works, half, broken or not started in `STATE.md`. Run the tests once; keep the output.
-5. Cut what is off the path and what is half, broken or not started. Prefer one flag or route comment, which is cheap to bring back. Remove dead buttons, empty pages and half migrations. Write each cut and how to restore it.
-6. Make the path work: fix only what blocks it; stop at the first version that runs end to end. No refactors, upgrades or polish unless they hide the path. A fix taking over a quarter of the time left becomes a labelled stub, never an unlabelled fake. Check `100x clock` at each boundary; at the 50 percent mark, still broken, stub the part and say so in `WRAPUP.md`.
-7. Verify from clean. Use only a reviewed commit; where authorized, commit your selected changes first. At the repository root choose a new path under its ignored `.worktrees/` and run `git worktree add --detach .worktrees/wrapup-check HEAD`. Install reviewed dependencies, build, start and exercise the path there. For reviewed local HTML use the bundled `shots.mjs` quick matrix at 390×844 and 1440×900 (1×), inspecting both. For a live app or 3× phone check use an approved host driver instead. Keep private results outside the disposable worktree. Stop the test server, inspect changes, remove only your test outputs and use `git worktree remove .worktrees/wrapup-check` only when clean. Never force removal. Any later fix returns to step 6, then a new commit and a new clean verification. Do not add a new feature during wrap-up.
+5. Cut what is off the path and what is half, broken or not started. Prefer one flag or route comment, which is cheap to bring back. Hide dead buttons and empty pages; flag incomplete migrations rather than changing them. Write each cut and how to restore it.
+6. Fix only what blocks the path; stop at the first end-to-end success. No unrelated changes. Check `control.py clock` or elapsed time at each boundary. If a fix takes more than a quarter of remaining time or the path is still blocked at halfway, use an explicitly labelled stub where useful and disclose it in `WRAPUP.md`. Never pretend a stub is live.
+7. Verify from clean. Use only a reviewed commit; where authorized, commit your selected changes first. At the repository root choose a new path under its ignored `.worktrees/` and run `git worktree add --detach .worktrees/wrapup-check HEAD`. Install reviewed dependencies, build, start and exercise the path there. Under a private `wrapup` evidence label for reviewed local HTML, run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html quick --playwright /absolute/path/to/playwright-core`. Inspect both 390×844 and 1440×900 captures (1×) and preserve the generated directory with `shots.json`. For a live app or 3× phone check use an approved host driver instead. Keep private results outside the disposable worktree. Stop the test server, inspect changes, remove only your test outputs and use `git worktree remove .worktrees/wrapup-check` only when clean. Never force removal. Any later fix returns to step 6, then a new commit and a new clean verification. Do not add a new feature during wrap-up.
 8. Write `WRAPUP.md`: Works (path, run command, evidence); Cut (each, and how to turn it back on); Known problems; Left to do (in order); Time (finished at, minutes to spare).
 9. Stop your test servers. Commit `WRAPUP.md` and tag `100x/wrapup` only when authorized, never moving a prior tag. Keep screenshots private unless approved for inclusion. Record what worked and the path evidence in the local journal.
 
-Rules: no new features, dependency upgrades, or schema and data changes. No deploy without the owner's words, and never production. If the path cannot work in time, say so at the halfway mark in `WRAPUP.md`. Mute every browser.
+Rules: no new features, dependency upgrades, or schema and data changes. Hide incomplete screens via reversible flags; do not remove migrations or stored data. No deploy without the owner's words, and never production. If the path cannot work in time, say so at the halfway mark in `WRAPUP.md`. Mute every browser.
 
 Reply: eight lines at most: whether it works, the run command, what was cut, known problems. Its closing line does not count.

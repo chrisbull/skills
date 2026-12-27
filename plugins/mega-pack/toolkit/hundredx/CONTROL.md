@@ -46,11 +46,28 @@ python3 -IB "$HX/control.py" review
 python3 -IB "$HX/control.py" review clean findings
 ```
 
-Only set a clock for a user-declared deadline. Substitute `fill` for `normal` only if requested. Set once, starting now; no resets, extensions, timers or wakeups. Use a future `YYYY-MM-DDTHH:MM[:SS]` with `Z` or `±HH:MM`, not an ambiguous local time or `-00:00`. Without a clock, remaining time is `null`. `remaining_seconds` never goes negative. `review_seconds` excludes the last fifth (rounded up) for normal or five minutes for fill. Without a confirmed working version, fill reviews must also finish before the final fifth: `review` caps the budget at the smaller of `review_seconds` and `until_final_fifth_seconds`. Use `review --working ...` only after confirming a working version; it still reserves five minutes. At expiry stop, even with a working version. Clock setup checks the deadline again after syncing the temporary file, immediately before replacing the local record. If already expired at that check, the previous record stays intact. Time can still pass between the check and replacement; read `clock` again before acting. An existing expired clock does not block other updates.
+Only set a clock for a user-declared deadline. Substitute `fill` for `normal` only if requested. Set once, starting now; no resets, extensions, timers or wakeups. When `clock`, `review` or a recorded reminder’s `watchdog status` successfully observes expiry, it persists a stop marker. Review budgets stay closed after clock rollback, even if there is no reminder or its ID is subsequently cleared. Use a future `YYYY-MM-DDTHH:MM[:SS]` with `Z` or `±HH:MM`, not an ambiguous local time or `-00:00`. Without a clock, remaining time is `null`. `remaining_seconds` never goes negative. `review_seconds` excludes the last fifth (rounded up) for normal or five minutes for fill. Without a confirmed working version, fill reviews must also finish before the final fifth: `review` caps the budget at the smaller of `review_seconds` and `until_final_fifth_seconds`. Use `review --working ...` only after confirming a working version; it still reserves five minutes. At expiry stop, even with a working version. Clock setup checks the deadline again after syncing the temporary file, immediately before replacing the local record. If already expired at that check, the previous record stays intact. Time can still pass between the check and replacement; read `clock` again before acting. An existing expired clock does not block other updates.
 
-`review [--working] [clean|findings ...]` is read-only. Pass **all completed outcomes in order** from the journal every time, keeping the same round plan. Do not count skipped or timed-out reviews. For 1–2 slots, review everything (`ship`). For 3+, split all but the last slot between code and UI, giving code the odd extra slot, then run the ship test. A clean result skips only the remaining slots of that lens. With five slots, `clean findings` means clean code, then UI findings; UI is next. Excess or invalid outcomes are refused even during a pending handoff.
+`review [--working] [clean|findings ...]` does not store review outcomes. As with `clock` it can persist expiry and mark a reminder for disarming. Pass **all completed outcomes in order** from the journal every time, keeping the same round plan. Do not count skipped or timed-out reviews. For 1–2 slots, review everything (`ship`). For 3+, split all but the last slot between code and UI, giving code the odd extra slot, then run the ship test. A clean result skips only the remaining slots of that lens. With five slots, `clean findings` means clean code, then UI findings; UI is next. Excess or invalid outcomes are refused even during a pending handoff.
 
 Only `budget` indicates enough time: at least 900 seconds, capped by timeout and review window. `insufficient-time`, `wrap-up`, `expired`, `pending`, `disabled` and `complete` are not passes. `complete` closes the budget even if findings remain. Record actual results, omitted rounds and reasons with `run.py log`; only the host can authorize and verify independent review. No grind or loop automation.
+
+## Reminder receipts (no scheduler)
+
+Only for a specifically approved same-session reminder, in a private run directory with the user's actual clock. An open night may use that night's exact declared deadline; verify `night.py status` independently before every action, including that it is still open. Do not manufacture an end. The control file does not read the queue or journal.
+
+```sh
+python3 -IB "$HX/control.py" watchdog status
+python3 -IB "$HX/control.py" watchdog prompt --approved
+# Only after the host returned an ID:
+python3 -IB "$HX/control.py" watchdog record "$task" --approved
+# Only after verifying ownership, cancelling in the host and checking cancellation:
+python3 -IB "$HX/control.py" watchdog clear "$task" --cancelled
+```
+
+No command schedules, restarts or cancels anything. `--approved` and `--cancelled` are operator attestations, not proof. A prompt is not a reservation. One operator at a time: reconcile any existing host reminder before creating one, even when no ID is recorded. Use an opaque non-secret ID of 1–128 ASCII letters, digits, `.`, `_`, `:` or `-`, starting with a letter or digit. Record at most one ID per run. Creation requires a live end within seven days, no pending handoff and no existing ID. If recording fails, check what actually persisted and cancel only the task you just created; verify the result before clearing a matching ID. Never delete tasks based on a file alone.
+
+`status` reports the ID until explicitly cleared. A pending handoff or a successful `clock`, `review` or `watchdog status` observation of expiry or time before recording latches `disarm: true`; observing that condition can write the marker. Rewinding time or resuming does not re-enable that record. Also disarm at finish, night closure or revoked consent, even if `disarm` is false. Do not re-arm following clock anomalies without reconciling the end with the owner. Nothing replaces an actual host-side stop time.
 
 ## Handoff at a real boundary
 

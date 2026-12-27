@@ -46,7 +46,7 @@
     "file": "explainers.md",
     "heading": "Make a narrated explainer video",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the explainer-video skill: story and script first, narration-owned timing, one stage, captions and frame-driven builds."
+    "reason": "Condensed the explainer-video skill: story and script first, narration-owned timing, one stage, captions and frame-driven builds."
   },
   "presentation-video": {
     "domain": "media",

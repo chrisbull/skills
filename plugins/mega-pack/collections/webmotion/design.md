@@ -5,6 +5,8 @@
 
 ## Build glass surfaces that stay legible
 
+**Implementation and measurement.** Use one filtering surface. On hover hold the blur radius fixed, translate the control slightly and change its background tint and shadow (prefer cross-fading a prepainted shadow). Remove movement for reduced motion. Give reduced transparency and unsupported filters an opaque, contrasting background. Compare frames on the same phone with blur on and off over the same photo. Repeated backdrop filtering is usually the most expensive part here. Nesting can re-filter earlier surfaces, so test one layer and then two. Do not infer a universal quadratic stacking law from a naive blur kernel or assume shadows are free.
+
 **Cost check.** A direct two-dimensional blur samples roughly `(2r + 1)²` neighbours per pixel: doubling the radius approaches four times the samples. Separable passes and browser caching can change the measured cost, so profile rather than promising a fixed multiplier. Keep blur static and avoid nesting glass; test scrolling on the slowest target device.
 
 Treat animating the backdrop blur radius as the most expensive part of this effect: surrounding pixels must be sampled and filtered repeatedly. Hold blur constant and move a composited layer instead. Compare frame timings on the slow target device.

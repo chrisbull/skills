@@ -5,6 +5,8 @@
 
 ## Caption or wave a voiceover clip for a muted feed
 
+**Speaker IDs vs speech.** For a name and role, give the maintained `craft:lower-thirds` route immediately and note that the deprecated duplicate was skipped. Create one timing record per speaker appearance (stable ID, displayed name, role, first and last visible frames). Verify the longest real name, caption clearance and the first frame after each exit. If two speakers overlap, plan separate readable positions or stagger the IDs; never silently replace the active speaker’s label. Continue below only for spoken captions or a waveform.
+
 Use this for a captioned clip of a voiceover, podcast soundbite or quote for Reels, TikTok, Shorts or a feed. Choose word-by-word or karaoke captions on a 9:16 short, open captions burned onto audio from a transcript, or an audiogram: a moving waveform or equaliser with captions, cover art, a title and a progress bar. Most feed video plays muted, so the captions must carry the message.
 
 Name lower thirds (speaker name and role) are not covered here. The deprecated duplicate was skipped; use `craft:lower-thirds` and its maintained template instead.

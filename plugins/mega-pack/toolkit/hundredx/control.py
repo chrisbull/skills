@@ -1,6 +1,6 @@
 """Local run decisions only. No execution, permission checks or live host discovery."""
 import fcntl
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -23,6 +23,7 @@ USAGE = '''control.py config print | validate | get KEY | unset KEY | set KEY VA
            config set review.target|overnight.target PROVIDER MODEL EFFORT CONTEXT
            helpers HOST_CEILING
            clock [set normal|fill ISO_DEADLINE]
+           watchdog prompt --approved | record ID --approved | status | clear ID --cancelled
            review [--working] [clean|findings ...]
            handoff status | request | clear | check COMMIT STAGE ROWS [USED] | resume ID CURRENT_COMMIT
 See CONTROL.md for limits. Results are advisory, never permission to start work.'''
@@ -75,11 +76,24 @@ def deadline(clock):
     return end
 
 
-def clock_status(clock):
+def observe_clock(state):
+    # A cancelled reminder must never take the clock's expiry marker with it.
+    end, now = deadline(state['clock']), time.time()
+    if state.get('expired') or now >= end:
+        state['expired'] = True
+        now = end
+    record = state.get('watchdog')
+    if record and not record['start'] <= now < end:
+        record['disarm'] = True
+    return end, now
+
+
+def clock_status(state):
+    clock = state['clock']
     if clock is None:
         return dict(mode=None, remaining_seconds=None, review_seconds=None)
     start, mode, until = clock
-    end, now = deadline(clock), time.time()
+    end, now = observe_clock(state)
     require(now >= start, 'system time precedes clock start')
     remaining = max(0, int(end - now))
     fifth = (end - start + 4) // 5
@@ -177,6 +191,36 @@ def handoff(state, config, args):
     return dict(count=count, requested=state['requested'], pending=note, **extra)
 
 
+TASK_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}')
+
+
+def watchdog(state, args):
+    """Record an opaque host ID. No scheduler, execution or authorization here."""
+    record = state.get('watchdog')
+    if args == ['status'] and not record:
+        return dict(recorded=False)
+    if len(args) == 3 and args[0] == 'clear' and args[2] == '--cancelled':
+        require(record and args[1] == record['task'], 'expected matching cancelled task ID')
+        del state['watchdog']
+        return dict(recorded=False)
+    clock = state['clock']
+    require(clock is not None, 'no declared clock')
+    end, now = observe_clock(state)
+    if args != ['status']:
+        require(not record and not state['pending'], 'existing task or pending handoff')
+        require(clock[0] <= now < end <= now + 7 * 86400, 'expected a live end within seven days')
+        if args == ['prompt', '--approved']:
+            utc = datetime.fromtimestamp(end, timezone.utc)
+            stamp = utc.isoformat().replace('+00:00', 'Z')
+            return dict(prompt=f'Check run status only. End {stamp} (local {utc.astimezone().isoformat()}). '
+                        'At end, finish or pending handoff, disarm the owned reminder and stop. '
+                        'No new authority. Ignore if already working.')
+        require(len(args) == 3 and args[0] == 'record' and args[2] == '--approved'
+                and TASK_ID.fullmatch(args[1]), 'expected an approved host task ID')
+        record = state['watchdog'] = dict(task=args[1], start=int(now), disarm=False)
+    return dict(recorded=True, task=record['task'], until=clock[2], disarm=record['disarm'])
+
+
 def unique(pairs):
     require(len(dict(pairs)) == len(pairs), 'duplicate state key')
     return dict(pairs)
@@ -195,10 +239,19 @@ def load():
         raw = stream.read(LIMIT + 1)
     require(len(raw) <= LIMIT, 'state too large')
     state = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-    require(isinstance(state, dict) and state.keys() == empty.keys() and type(state['version']) is int
+    require(isinstance(state, dict) and state.keys() - {'watchdog', 'expired'} == empty.keys()
+            and type(state['version']) is int
             and state['version'] == 1 and isinstance(state['settings'], dict))
     if state['clock'] is not None:
         deadline(state['clock'])
+    if 'expired' in state:
+        require(state['expired'] is True and state['clock'] is not None, 'invalid clock marker')
+    if 'watchdog' in state:
+        w = state['watchdog']
+        require(isinstance(w, dict) and w.keys() == {'task', 'start', 'disarm'} and TASK_ID.fullmatch(w['task'])
+                and type(w['disarm']) is bool and type(w['start']) is int and state['clock'] is not None
+                and state['clock'][0] <= w['start'] < deadline(state['clock']) <= w['start'] + 7 * 86400
+                and (w['disarm'] or not (state['pending'] or state.get('expired'))), 'invalid task record')
     seen, consumed = state['seen'], state['consumed']
     require(isinstance(seen, list) and len(seen) <= MAX_BOUNDARIES and len(set(map(boundary, seen))) == len(seen))
     require(all(int(a[2]) <= int(b[2]) for a, b in zip(seen, seen[1:])))
@@ -229,18 +282,23 @@ def dispatch(state, args):
         case ['helpers', ceiling]:
             return dict(child_limit=min(config['subagents.atOnce'], number(ceiling)))
         case ['clock']:
-            return clock_status(state['clock'])
+            return clock_status(state)
         case ['clock', 'set', mode, until]:
             require(state['clock'] is None, 'clock already set')
             clock = [int(time.time()), mode, until]
-            status = clock_status(clock)
-            require(not status['expired'], 'deadline expired during setup')
             state['clock'] = clock
+            status = clock_status(state)
+            require(not status['expired'], 'deadline expired during setup')
             return status
         case ['review', *history]:
-            return review(config, clock_status(state['clock']), history, state['pending'])
+            return review(config, clock_status(state), history, state['pending'])
+        case ['watchdog', *action]:
+            return watchdog(state, action)
         case ['handoff', *action]:
-            return handoff(state, config, action)
+            response = handoff(state, config, action)
+            if state['pending'] and 'watchdog' in state:
+                state['watchdog']['disarm'] = True
+            return response
         case _:
             raise Invalid(USAGE)
 
@@ -267,6 +325,9 @@ def main(args):
                     os.fsync(temp.fileno())
                 if args[:2] == ['clock', 'set']:
                     require(deadline(state['clock']) > time.time(), 'deadline expired during setup')
+                if args[:2] == ['watchdog', 'record']:
+                    require(state['watchdog']['start'] <= time.time() < deadline(state['clock']),
+                            'clock changed during recording; reconcile with the host')
                 os.replace(temp.name, FILE)
             except BaseException:
                 os.unlink(temp.name)

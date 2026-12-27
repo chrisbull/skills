@@ -35,7 +35,7 @@ None: where `helper.only` is set this never happens: with no judge model set, `1
 
 ### Checking the model that ran
 
-For an SDK helper, the `ran` line of `100x helper run` is the record, and exit code 3 means another model ran. For a Task helper, `100x review-verify --requested <model>` reads the app's own record of the helper it started and prints `ok`, `mismatch` or `unknown`. A model name in a note is only what someone wrote. `mismatch` means the app ran another model: stop that helper, the round does not count as a review by the model you chose, and the next judge starts another way (`100x review-run`, or an app that honors the model). `unknown` means the app keeps no record. Write "model not verified by the app" in the review note, and `100x review-verify --setup` prints the one hook that makes Cursor keep it.
+For an SDK helper the actual `ran` record matters; legacy exit code 3 indicates a model mismatch. Never apply a Task hook to an SDK dispatch. For a host subagent compare the requested ID with the actual recorded ID. Do not install a verification hook or edit settings. A name in a note is not verification. On mismatch, stop that owned helper and count no round. If identity is unknown record “model not verified by the app”. Do not declare independent verification on that basis.
 
 ### Waiting for the result
 

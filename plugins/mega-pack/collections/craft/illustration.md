@@ -3,6 +3,8 @@
 
 ## Animate generated illustration as separate, meaningful parts
 
+**Two failure checks before generating frames.** First use a three-panel mechanism test: show the original object, the exact cause and the resulting change. Reject a generic tree or sprout for “growth” if it would work unchanged for any subject. Second, compare the source alpha silhouette with the isolated drawing. A full-frame bounding box is not background: the source reports losing an entire tree canopy that way. Keep any real full-width artwork. Recheck a dark detail touching all four bounds and white details within the subject before accepting a fill-based removal. Work only on reviewed local art.
+
 Do not replace the mechanism with a stock growth metaphor such as a sprout or tree. A generic symbol cannot show the rule changing one object into many. Read the complete contact sheet without playback: can a reader follow the concept, not just spot blank frames and collisions?
 
 Use this for an animated illustration, a motion poem, a visual metaphor, or a brand piece where an illustrated scene moves with intent. Use it when AI-made visuals meet code-driven motion. Do not use it for data charts, pure headline text, or 3D and heavy particle work.

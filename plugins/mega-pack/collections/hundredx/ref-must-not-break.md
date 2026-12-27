@@ -3,11 +3,11 @@
 
 ## Must-not-break check
 
-Run in Stage 5 of every normal build, or when the owner asks to test the one thing hard. Done when `.100x/must-not-break/` holds a check shown to fail, then pass, its `<kind>.txt` output, and the `mustNotBreak` record in `run.json`.
+At stage 5, or on request, choose the one failure that would make the owner stop using the product. Retain evidence of a seeded failure, a passing recheck and the real output. Use `toolkit/hundredx/USAGE.md`; no original controller is required. In a legacy report the equivalent fields are `.100x/must-not-break/` and `run.json` → `mustNotBreak`.
 
 ### Step 1. Name the one thing
 
-Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wrong, the owner stops using it." Pick one kind, two at most, and read its detail with `100x ref kinds <kind>` (or `kinds.md`, `properties.md`, `shots.md`) before running the check:
+Write one sentence in the brief: “If X is wrong, the owner stops using it.” Pick one kind, two at most, and read `hundredx:100x-ref-kinds` before running it. For numbers, binary floats for money are the first finding. Use integer minor units or decimal money. Move rounding out of screen code into a pure input-only function before writing the check.
 
 - `screen-sizes`: apps you touch, games, canvas.
 - `numbers`: money, scores, tax, units, contracts.
@@ -22,32 +22,32 @@ Each kind's check and done criterion:
 
 | Kind | Use for | Check | Done when |
 | --- | --- | --- | --- |
-| `screen-sizes` | apps you touch, games, canvas | `100x shots <url> --label must-not-break --matrix all-rotate --resize-test`, with `--steps` for each important state; read `contact-sheet.png` | 0 broken elements; every weak line fixed or explained |
-| `numbers` | money, scores, tax, units, contracts | `assets/money-checks.test.mjs` with the project's real functions | a hand-worked planted case fails; a clean case passes |
-| `properties` | workflows, permissions, state machines, parsers | the six properties in plain sentences; `100x verify mutate <id>` on copies; `100x verify status` | each property fails on a seeded defect; each row states its level (exhaustive, bounded, sampled) |
-| `game-economy` | idle and incremental games | `assets/economy-simulator.mjs`, rules shared with the simulator; a late save via `--init-script`; the time between buys rises | the numbers match the rules |
-| `fresh-data` | fetched or saved data | `node assets/fresh-data-check.mjs <url> --field updated_at --max-age-hours 24 --array items`; empty, error and offline screens | fails on old data, naming the field and the age |
-| `assets` | art, sound or models | `node assets/asset-check.mjs <assets folder>`; every asset in use | no empty, corrupt, over-budget or duplicate files; no asset looks like a different maker's |
-| `text` | lots of words, docs | `100x text lint texts.txt`; `100x shots <app> --label words` saves the strings; read them as a stranger | no lint findings |
-| `main-flow` | nothing else fits | `100x shots --steps` at phone and desktop sizes, one `shot` per stage; the unhappy path (invalid input, refresh mid-flow, back button) | the flow runs start to end, console clean |
+| `screen-sizes` | interactive apps, games and canvas | use `shots.mjs` all-rotate on each reviewed offline state, plus authorized host interaction tests for a live app | 0 broken elements; every weak line fixed or explained |
+| `numbers` | money, scores, tax, units, contracts | project tests importing the actual pure functions | a hand-worked planted case fails; a clean case passes |
+| `properties` | workflows, permissions, state machines, parsers | six plain statements; `check.py model` on exported transitions, `local_checks.py mutate` on reviewed fixtures | planted defects detected; report exhaustive, bounded or sampled |
+| `game-economy` | idle and incremental games | drive the actual rules with a deterministic clock and a synthetic late save | gaps rise gradually, no stalls or numeric errors |
+| `fresh-data` | fetched or saved data | `check.py fresh --array items --field updated_at --max-age-hours 24 < snapshot.json`, plus empty/error/offline screens | old data fails with field and age |
+| `assets` | art, sound or models | `runtime/studio.py assets` on supported images and fonts, project decoders for integrity and unsupported formats, inspect every asset in use | no empty, corrupt, over-budget, duplicate or mismatched assets |
+| `text` | interfaces and documentation | collect strings from every state and read as a stranger | no ambiguous labels or unactionable errors |
+| `main-flow` | nothing else fits | use the authorized host driver at phone and desktop sizes, capturing each stage, failure and recovery | no failed step or console error |
 
 A check that flips between pass and fail is a finding: fix it, or remove the check and say which.
 
-`test.budget` sets how much runs: `after-polish` by default; `quick-only` skips the check with a `skipped` record; `full` adds `main-flow`. Keep sound off in `100x shots` unless the owner chooses `--sound`.
+Use the agreed budget: `after-polish` by default; `quick-only` records skipped checks and why, never a pass; `full` adds the main flow. Keep sound off.
 
 ### Steps 2 to 5
 
-- **Write** the check against the real functions, in the project's test folder or `.100x/must-not-break/`. Start from the kind's template in `assets/` (`money-checks.test.mjs`, `economy-simulator.mjs`, `seed-localstorage.js`, `fresh-data-check.mjs`, `asset-check.mjs`, `property-checker.mjs`). Templates prove nothing until replaced. Move screen-code rules into input-only functions first.
-- **Save** with `| tee .100x/must-not-break/<kind>.txt`. Failing runs go to `<kind>-red.txt`; `100x finish` refuses a pass with a `FAIL` line. `screen-sizes` uses its `all-rotate` shots run; typed words do not count.
-- **Break it** on a throwaway copy of `git archive HEAD` (copy any `.100x/` check in by hand). Plant one real defect, check it fails naming it, then undo. Still green means it does not test the project: log it. Add a test that bad input exits 1. For `properties`, plant defects with `100x verify mutate <id>` in copies and read the survivors.
+- **Write** the check in the project’s test folder. Move screen-code rules into input-only functions first. Exercise the actual functions, not a duplicate implementation. There is no external template requirement.
+- **Save** the exact command, output, revision and exit status for each run. Keep failures separate from passes. Use a private evidence directory; never overwrite earlier results. For each important state use the all-rotate matrix and inspect individual captures. Legacy reports call this `100x shots <url> --label must-not-break --matrix all-rotate --resize-test` with `--steps`. A layout computed only at load breaks on rotation. Use an actual live resize and check the reflow, not just the static landscape size. View `contact-sheet.png` if provided, never instead of the individual images.
+- **Break it** in a disposable reviewed fixture: plant one real defect, require failure naming it, then undo. Green on the broken input means the check does not test the project. Use the approved `runtime/local_checks.py mutate` adapter for in-memory single edits; examine all survivors and reject invalid runs.
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
-- **Record** with `100x log must-not-break "<kind>. <result in numbers>" "<why>" "<command and counts>"` and `100x run push mustNotBreak '{"kind":"screen-sizes","status":"pass","summary":"0 broken of 212 elements"}'`, two checks at most. Status is `pass`, `fail` (exact failure) or `skipped` (reason). Counts need totals.
+- **Record** the check with `run.py log NOTE` and `run.py verify ID fail|pass EVIDENCE` for each registered rule. Store the type, why, command, status and summary. Always put counts **and totals in the summary**, e.g. “2 failures of 20 examples”. For existing compatible reports the two fields correspond to `100x log must-not-break` and `100x run push mustNotBreak` with status `pass`, `fail` (exact failure) or `skipped` (reason). Never mark a skip green.
 
 ## Must-not-break kinds
 
 ### screen-sizes
 
-Run `100x shots <url> --label must-not-break --matrix all-rotate --resize-test`, with `--steps` for each important state. Fix:
+Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/shots.mjs" --plan all-rotate`. For each reviewed, self-contained state, in a fresh directory run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate --playwright /absolute/path/to/playwright-core`. For live apps use the approved host driver. Repeat each important interaction and resize without a reload. Preserve comparable labels and evidence when replacing the historical `100x shots <url> --label must-not-break --matrix all-rotate --resize-test --steps <states>` notation. Fix:
 
 - No viewport meta (`width=device-width, initial-scale=1`): 980 px layout, `zoomedOut`.
 - Fixed pixel sizes: prefer `min()`, `clamp()`, container units, `aspect-ratio`.
@@ -58,13 +58,13 @@ Run `100x shots <url> --label must-not-break --matrix all-rotate --resize-test`,
 - Phone text under 12 px; tap targets under 44 px.
 - Headers or footers that eat a landscape phone (844x390).
 - Big numbers (1.234e45, long currency): compact notation; test the longest value.
-- Layout computed at load breaks on rotation; `--resize-test` catches it.
+- Layout computed only at load: the no-reload rotation (the old `--resize-test`) exposes stale sizes. Verify canvas pixels and pointer coordinates, not just overflow.
 
-Show it can fail: remove the viewport meta, or fix one width in pixels, and watch the finding appear. Done: 0 broken, every weak line decided, `contact-sheet.png` viewed.
+Plant a real fixed-width defect, require a failure naming it, then undo. Require zero broken and a decision for every weak line. Where the legacy evidence includes `contact-sheet.png`, view it. The local runner returns individual PNGs and `shots.json`; inspect every image, including before and after rotation. Zero document overflow alone is not a pass.
 
 ### numbers
 
-Start from `assets/money-checks.test.mjs`, with the project's real functions in place of its examples.
+Use the project’s real functions and verify independent, hand-calculated expected results before testing broad ranges.
 
 1. Money as integer minor units or a decimal type. Floats are the first finding.
 2. Math in input-only functions: no screen, clock or network.
@@ -80,12 +80,12 @@ Done: every rule holds for 2000 random cases and every known answer matches. Sho
 For workflows, permissions, state machines, parsers, protocols and money flows. Write the six properties (state, transitions, preconditions, postconditions, invariants, liveness under named assumptions) in plain sentences, using the repo's names. [properties.md](properties.md) has the table and the procedure.
 
 1. Pull the well-defined part into functions that only use their inputs.
-2. Start from `assets/property-checker.mjs`. Replace its implementation block with imports of the project's functions, and its model block with the properties. It visits every reachable state and prints `pass` or `FAIL` for each invariant, each step's guard and postcondition, deadlock, coverage and liveness line, with the shortest steps to a failure.
+2. Export actual transitions from the project functions, with explicit guards, postconditions and failed states. Use `python3 -IB "$HX/check.py" model < states.json` for reachable states, deadlocks and optional `progress` obligations. It cannot infer omitted transitions, validate source guards or assume fairness for you.
 3. Try zero, a negative, a fraction and a value past each limit. Say how a refusal fails. Pin every field a step changes.
-4. Record each property with `100x verify add` and `100x verify run`. Keep `verify/ledger.tsv` with a level on every row: `exhaustive`, `bounded` or `sampled`.
-5. Run `100x verify mutate <id>`. It plants single-edit defects in copies, so the project is untouched, and keeps the first one caught as `verify/red/<id>.txt`. Read every survivor it lists.
+4. Register each rule with `run.py rule ID KIND PROPERTY LEVEL CHECK PATH...`. Label exhaustive, bounded or sampled, and name limits. Execute the approved project tests separately; `run.py` never executes ledger text.
+5. Use `runtime/local_checks.py mutate` with a reviewed fixture to plant single edits in memory. Record the actual failures and inspect survivors. Never count an invalid candidate or a timeout as detection.
 
-Done: every property holds at its ledger level; `100x verify status` shows no stale, broken or unproven row; the output says whether the search was exhaustive. `FAIL guard:pay` means the code and the spec disagree on when a step is allowed. `FAIL live:...` gives the steps into a state the run never leaves.
+Done: no failed, stale, untested or uncovered property. Recheck the real revision. Report the actual search level. Explain guard mismatches and any terminal or cyclic path that misses its progress goal.
 
 ### game-economy
 
@@ -93,14 +93,14 @@ Done: every property holds at its ledger level; `100x verify status` shows no st
 - Use real numbers. For a prestige or reset loop, run `PRESTIGE=1` or play the loop with the game's own rules.
 - Greedy play for `HOURS`. Fail on NaN or Infinity, a slow first purchase, a first-hour buy waiting over five minutes, a stall past `STALL_MINUTES`, or offline progress unlike the same play time. The `runs` check goes red under three minutes.
 - Read the milestone table: a curve with a rising gap, not a cliff or a flat line.
-- Seed a late save with `assets/seed-localstorage.js`, then `100x shots` on the phone matrix at 1e15, 1e60 and 1e300. Open every sheet, since hand-formatted counts break first. Check prestige flows and loads with missing or broken fields.
+- Seed an isolated test profile with a synthetic late save through the project’s test driver. Check phone layouts at 1e15, 1e60 and 1e300, prestige, missing fields and damaged saves. Inspect each screenshot for truncated counts.
 - Show it can fail: run with `TAPS=0` (dead start) or a growth rate of 2 (stall).
 
 Done: simulator checks pass; no late-game finding is broken.
 
 ### fresh-data
 
-Per source, run `node assets/fresh-data-check.mjs <url> --field updated_at --max-age-hours 24 --array items`. Show it can fail by pointing it at a test file with old data: it must fail, naming the field and the age.
+For each authorized local JSON snapshot, run `python3 -IB "$HX/check.py" fresh --field updated_at --max-age-hours 24 --array items < snapshot.json`. An old fixture must fail naming the field and age. Check the source and acquisition time separately; this tool performs no requests.
 
 Try empty, failing, slow, offline and hours-old states. Each needs a clear screen, never an endless spinner, and every state goes in `100x shots`. Check that the page shows when its data was last updated, that time zones are right, and what happens at each source's limits.
 
@@ -108,8 +108,8 @@ Done: fresh data passes; old data fails naming the field and age; every state is
 
 ### assets
 
-1. `node assets/asset-check.mjs <assets folder>` catches empty or corrupt files, over-budget files, duplicate bytes under two names, wrong-size frames and too-small images.
-2. View each asset at its used size: `100x shots` the screen that uses it, then open `contact-sheet.png`. Render a grid for art that is off-screen.
+1. `python3 -IB "$runtime/studio.py" assets icon.png body.woff2` checks local supported headers, sizes and dimensions. Compare actual dimensions and byte totals with budgets, check duplicate content and fully decode each file with trusted local tools. A readable header is not a decode.
+2. View each asset at its actual displayed size. Inspect individual screenshots and a grid of items normally off-screen.
 3. Judge the set, not each piece, with your own eyes: one style, palette, light direction, detail and loudness. The odd one out is the finding.
 4. Read the edges: halos, seams, clipped borders, blurry upscales, sprites off their pivot, clicking loops.
 5. Record the license of every asset not made here.
@@ -118,15 +118,15 @@ Done: script passes, every asset was seen in use, and the set looks hand-made.
 
 ### text
 
-- `100x shots <app> --label words` saves shown strings to `.100x/shots/words/texts.txt`. Reach every state with `--steps` first.
-- `100x text lint <that file> --profile ui`. Use `docs`, `article`, `message`, `marketing` or `narrative` for those forms; lint source files only if they are plain prose.
+- Exercise every state, collect the actual visible strings and match each to its context. No automatic extraction is assumed.
+- Use the bundled writing workflow and the project’s approved linter if present. Distinguish UI, documentation, article, message, marketing and narrative. Lint only plain prose as prose.
 - Read every shown string once as a stranger. Vague labels, padded sentences, generic empty states and errors that blame the user are findings. Check numbers and names against their data.
 
-Done: lint passes at the chosen level and a stranger read finds nothing vague.
+Done: actual copy checked in context, any available lint passes, and a stranger read finds nothing vague. Identify any omitted check.
 
 ### main-flow
 
-Write the flow as `100x shots --steps`, a `shot` per stage, at `--matrix standard`. Add the unhappy path once: invalid input, a refresh mid-flow, the back button.
+Use the approved host driver for a staged walkthrough on phone, tablet and desktop, with a capture per stage. Include invalid input, a refresh mid-flow and the back button. The offline screenshot tool is not a click driver.
 
 Done: the flow finishes at phone and desktop sizes, with no console error and no failed step.
 

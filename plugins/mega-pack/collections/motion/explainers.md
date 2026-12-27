@@ -4,6 +4,8 @@
 
 ## Make a narrated explainer video
 
+**Delivery check.** Distinguish a muted player from a film with no narration track. Muted playback of a narrated film still needs the full timed captions. Inspect each rendered cue: one or two lines, ≤42 characters per line including punctuation and spaces, ≥1 second visible. At 30 fps, frames 12–41 inclusive meet the minimum; frames 12–40 do not. For the no-narration variant remove both cues and the caption bar, reclaim its space, and check that no empty background strip survives.
+
 Use this for a 30–90 second narrated product, how-it-works, onboarding or concept video made from a raw idea or feature. Any request for an N-second explainer is a video, even without the word. For a narrated deck, use the deck section. For one web scene with no voiceover, a standalone HTML file is simpler.
 
 **Decide the story before the pipeline.** Write one core idea, a sentence the viewer can repeat. Cut scope until it fits one line, before any pipeline step. Write the voiceover first and time it, because cutting a sentence costs far less than rebuilding a scene. Make the viewer feel the cost before the mechanism.

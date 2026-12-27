@@ -15,14 +15,16 @@ Routing, answering a scenario and completing a real task are different checks. A
 | Taste | 21/21 | 64/64 | 0 | 0 |
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
-| motion | 43/47 | 179/183 | 4 | 0 |
-| craft | 44/57 | 232/247 | 8 | 0 |
+| motion | 44/47 | 180/183 | 3 | 0 |
+| craft | 47/57 | 236/247 | 7 | 0 |
 | webmotion | 26/33 | 124/132 | 7 | 0 |
-| 100x | 73/110 | 400/449 | 29 | 1 |
-| visual | 22/31 | 110/122 | 7 | 10 |
-| **Total** | 344/414 | 1448/1536 | 55 | 14 |
+| 100x | 64/110 | 367/449 | 39 | 1 |
+| visual | 21/31 | 109/122 | 8 | 10 |
+| **Total** | 338/414 | 1419/1536 | 64 | 14 |
 
-**83.1% of scenarios passed in full; 94.3% of individual assertions passed.** The 70 incomplete scenarios affect 55 aliases. Another 14 included aliases share a tested section but lack a direct case. Both groups carry lookup warnings and are excluded from removal proposals. This is not a percentage of upstream features replaced.
+**81.6% of scenarios passed in full; 92.4% of individual assertions passed.** The 76 incomplete scenarios affect 64 aliases. Another 14 included aliases share a tested section but lack a direct case. Both groups carry lookup warnings and are excluded from removal proposals. This is not a percentage of upstream features replaced.
+
+**0.21.0:** Regraded all 77 cases with changed sections, including previously passing cases. Unchanged cases retain their original results. The 0.20.0 baseline was 344/414 cases and 1448/1536 assertions. The largest decline is in 100x (73/110 to 64/110). Some assertions call for original commands or automatic actions that are no longer recommended; other answers missed details. No failures were waived. These trials see the section alone, not the local replacement guidance in `apply`, the actual scripts or their separate test results.
 
 **gstack, 2026-12-27:** All 77 sections have matching records. We reran the 61 missing trials. The first complete set passed 53/77 scenarios. After revising the 24 misses, we made a further pass on 13 inconsistent cases plus the merge-train and PR readiness scenarios. For those 15 final texts, each of three independent samples passed all three assertions. The file stores the third sample, not a best-of-three mask. Oversized or empty responses were invalid, not graded. These are regression cases used during editing, not unseen tests. The iOS scenario tests choosing a target for the plan, not discovery of an installed build. The signed-in QA workflow uses an isolated session or direct user sign-in, not profile import.
 

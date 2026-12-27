@@ -28,7 +28,7 @@ Code rows are enforced in code; the others rely on text. Unattended, start none 
 - `100x helper setup` and `login`: only for a Cursor judge or bake-off the owner asked for. The SDK is pinned; the login needs the owner's click.
 - `review.command`: only when the owner sets it with `--global`. Code: never read from a project file.
 - `100x verify run`: runs ledger commands through a shell, in the project folder, with a time limit. Only when whoever opened the project has read `verify/ledger.tsv`.
-- `100x verify mutate`: the same reading. It runs ledger commands on temp copies, each with one planted edit; the copies are removed unless `--keep`, and keep the project's own files as they were. They are not a sandbox: the command runs with the account's permissions.
+- Mutations: review the offline adapter, source and every proposed single edit before `runtime/local_checks.py mutate --approved`. The program changes only in-memory input, but the adapter still has your account’s permissions. Do not execute ledger text.
 - `100x run set runCmd`: a dev server a judge starts once after reading it, or the Run button. Code: `100x finish` refuses a command naming a missing script or file. A pipe or `cd` is not judged.
 - Global installs (`npm install -g` and the like): only when the owner asked. Production deploys: only when the brief says "deploy to production" in words.
 - Preview deploy: only with a deploy setup, `deploy.preview` allowing it, and the platform signed in. A custom `deploy.previewCommand` comes only from global config. No account is made and no token is pasted.
@@ -64,7 +64,7 @@ Never read, store or print `CURSOR_API_KEY`: the SDK reads it from the environme
 - Know what install touches and that uninstall removes only links it made.
 - Leave running the pinned release install chain and its checksum enforcement to the owner.
 - Know that `review.command` is a shell command that runs as a judge with the owner's permissions.
-- Use `100x verify mutate` on one ledger command or on every one with `--all`.
+- Scope each mutation batch to one approved local fixture and one adapter. Never infer approval for another executable or an entire project.
 - Know that `verify mutate` has a time limit and writes a report, a failing run and a history line under `verify/`.
 - In an unattended run, build what can be built without the skipped step.
 

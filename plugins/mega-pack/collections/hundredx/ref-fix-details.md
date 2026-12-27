@@ -9,20 +9,20 @@ Three fixes that did not hold mean the proposed cause is in the wrong place. Tra
 
 - Something in a project that exists is wrong. Show it going wrong, change as little as fixes the cause, and show the same steps working.
 - No pre-flight. There is no `project.md` and no decisions log here: follow the rules you find, and what you decided on your own goes in the reply.
-- Use the bundled evidence guide `toolkit/hundredx/USAGE.md`. Show actual checks and their results. Never claim an upstream receipt.
+- No upstream executable is required. If an imported procedure needs it and it is missing, no upstream receipt exists. Do not install it or search private directories. Use `runtime/local_checks.py proof --approved /absolute/adapter target old.txt new.txt` on reviewed offline fixtures, or report actual manual before/after observations, never a fictional tool pass.
 
 ### Steps, the parts the short form leaves out
 
-- Step 1: `git status` says which files the owner has open. Leave those edits alone.
+- Step 1: inspect `git status` and the diff before editing. It shows changes, not who owns them. Preserve unrelated edits.
 - Step 3: Show the bug on the old code, the way the owner met it: in a browser, a terminal, a request, whatever they used.
 - Step 3: A server: one command that starts it on a free port, waits until it answers, makes the request and stops it, so the same line works on the old code and the new.
 - Step 3: Read the output: it has to fail because of this bug, not a typo in your command.
-- Step 3: Something you can only see: take a PNG and record it with `--shot <file> --before`. Keep it outside the project or under `.100x/`.
+- Step 3: for visual failures, record reviewed before and after PNGs under a private project scratch directory using the same size and state. Inspect both. Use `toolkit/hundredx/shots.mjs` for reviewed offline pages, the host for live pages.
 - Step 4: Find the cause and say it in one sentence. "It crashed on null" is what happened, not why. Look for the same mistake beside it, and name it in the reply if you leave it.
-- Step 6: A covered file gets `100x verify run`, a read of what changed, and `100x verify sync`. `NO RULE` asks for nothing here. The test from step 3 is enough for a fix, and the longer procedure the tool names belongs to a full run.
-- Step 8: Commit only the files you changed, on the branch you are on, unless the owner's rules say otherwise. Never push.
+- Step 6: inspect any existing property with `run.py cover PATH`; record `changed PATH` for each edit and rerun the real check before recording new evidence. A quick fix without a journal still needs a regression test and a neighbouring check.
+- Step 8: Follow the owner’s branch and delivery rules. Commit only authorized paths, after reviewing the staged diff. Do not push unless the owner’s instructions explicitly authorize that delivery step.
 
 ### Stop rule and reply
 
-- Three fixes that did not hold means the cause is somewhere else. Stop, say what you know now, and drop the proof with `100x proof drop "<why>"`.
-- Read the receipt first: it shows the last line of each command, so nothing private may be in it. Then the reply's line 1 says what was wrong and that it works now.
+- Three unsuccessful fixes: stop patching. Drop the unproved hypothesis, name what failed and why the evidence points to a different boundary, and report what you now know. Do not mark the issue fixed.
+- Review evidence for private content first, especially the last line of every command, which older receipts expose. For success, say what was wrong and that the same steps now work. For failure, name the unresolved behaviour first. Give the actual before/after evidence, untested areas and at most one line on related issues left alone.

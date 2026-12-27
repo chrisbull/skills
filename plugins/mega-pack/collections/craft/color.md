@@ -3,6 +3,8 @@
 
 ## Build, animate and grade a palette, then keep the render true
 
+**Separate immutable art from palette tokens.** Label a supplied brand plate `fixed`, not `neutral-1`. For example, keep a navy plate at its specified hue while deriving *both* ink and surface from a teal primary: `oklch(0.21 0.015 190)` and `oklch(0.96 0.008 190)`. Check actual composited contrast over the brightest and darkest frame, not just the two swatches. Preview a slow full cycle, compare it to a static frame, and disable drift for reduced motion. A fast loop reads as a screensaver and competes with the product. A quick feedback transition on a button is a separate clock.
+
 Separate a fixed backdrop from your neutral ramp. For each new neutral keep the hue of the primary (not the backdrop), and lower chroma to 0.005–0.02. For a control that changes colour, register the actual colour token with `@property --fill { syntax: "<color>"; inherits: false; initial-value: #234; }`. Apply `background: var(--fill); transition: --fill 200ms ease` on the button and change `--fill` on focus and hover. Keep hero drift slow; fast drift looks like a screensaver.
 
 Use this for a palette, gradient, color transition, grade, or a render whose color looks wrong. Deliver exact OKLCH and hex values, gradient CSS and transition timings.

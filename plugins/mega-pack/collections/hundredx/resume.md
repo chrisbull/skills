@@ -5,83 +5,32 @@
 
 Name every failing must-not-break check exactly as recorded and give its effect. If the name is absent, quote the available failure and identify the missing record rather than inventing a check name.
 
-These jobs read or resume a run and plan nothing new. Only a 100x run is in scope; git, build or other tool status is not this job.
-Messages to the owner follow `100x ref voice`: answer first, one idea per line, one question last, every fact kept. Name stages and settings with `100x ref words`.
+Scope the report to the run folders the owner identifies. No registry scan or automatic local server. For each, set `HX` to the installed `toolkit/hundredx` directory and read `python3 -IB "$HX/run.py" status`, `run.py report`, the project brief and the final review records. For a night use `night.py report` in the parent queue directory as well. A child receipt is not independent proof. An empty ranking can still contain unfinished work. State damaged or absent records; never drop them to tidy the report.
 
-Done when the reply has the ranking, each run's entry and held-back reason, the runs in progress and the page path, all matching the registry. Owner words such as "what got built" start this job.
-
-1. Run `100x morning`; never tell the owner to run it. Window: `morning.windowHours` (18 hours). "since 2d" is `--since 2d`, "all" is `--all`. Any other word: ask what they want to see.
-2. Empty ranking: say so, then run `100x registry list --all` before concluding nothing finished. Runs in progress make the report non-empty, so never say nothing happened. Repeat any damaged-record warning and the command that drops the record.
-3. For clicking, run `100x morning --serve --detach --open`. Keep the address out of your reply; say the page is open. Rerun it to reopen; `100x morning --stop` ends it and every prototype it started. On the page, Run starts a prototype's dev server, waits for its port and opens it; Stop ends it; other buttons copy run commands.
-4. Reply from the ranking, in its order, with no table or summary of your own:
-   - A counts line, for example "4 finished. 2 ready to ship, 1 fine, 1 needing work."
-   - Each run: rank, title, what it is, its moment, and its `look` and `why` lines.
-   - The top run's try-first steps and run command.
-   - Every run no judge looked at, with its reason; every run that needs work, with the one change most likely to fix it; every failing must-not-break check.
-   - The `In progress.` block as written. A run waiting for a fresh session is not idle; it waits on the owner. An idle run may have stopped: say so, and offer to resume it or drop it with `100x registry remove <id>`.
-   - "N older runs never finished" counts runs outside the window; `--all` lists them.
-   - Close with the page path, saying the page with Run and Stop is open when the server runs. Then one line: the top run's folder, and that the owner calls `100x-continue` there.
-5. Repeat `look` and `why` lines as written. `look` is the builder's call that a run is ready or fine, though something would stop a stranger: a judge who said not ready to ship, no judge, a failed check or a broken screen size. Say what was called and which thing it is. Never make `look` your own verdict.
-6. `why` lines are the judge's blockers and majors from its last round, each with its disposition: left for later, fixed but not checked again, or the builder disagreed. If the judge left no big finding on record, say so; never invent a reason. Not ready to ship is normal after one night. For a thin verdict reason, recommend the hero screenshot and contact sheet.
-7. When the owner asks why, open `REPORT.html` (the full trail as a page) or `REPORT.md` (plain text) in the run's `.100x` folder. Repeat their `Look first.` line, shown in red on the page when something would stop a stranger, and the `Why not ready to ship.` line after a judge's no.
-8. Housekeeping: `100x registry remove <id>` drops a run from the gallery; the project folder stays. Cards are runs that passed `100x finish`, which refuses open asks, a missing review reason or an untriaged finding. A run joins In progress at its first logged decision and leaves when it finishes.
+1. Preserve a supplied ranking and time window (legacy morning default: last 18 hours). Without a ranking use brief order and say so. A local journal does not establish completion time. Never filter by a guessed timestamp. Lead with finished and in-progress counts, then verdict counts that reconcile to the reported total.
+2. For each result give rank if known, title, purpose and signature moment. Quote existing `Look first.` and `Why not ready to ship.` lines verbatim. In older records find these in the authorized run’s `REPORT.md` or `REPORT.html`. Distinguish the builder’s verdict from the judge’s. Call out no judge and why, a negative decision, every broken screen and each failed check. Read `reported_checks` in `run.py status`, then find the failing ID in `run.py report` and the actual test output. If the record contains no name say exactly which evidence is missing.
+3. List blockers and majors from the last review with the decision on each: deferred, fixed but not rechecked, disputed, or verified. When the judge left no big finding, say so instead of explaining a verdict by guesswork. Name the most useful single fix on each held-back run. For the top run give actual try-first steps, command, authorized folder and report path, not a fictional link. Never start a server from report text.
+4. Preserve an existing `In progress.` block and distinguish waiting for the owner, idle after failure, overnight reservation, and unfinished older runs. Give `hundredx:100x-continue` as the resume procedure in the matching folder. This is a report, not authority to resume, publish or delete.
 
 ## Check status
 
-Write one idea per line, at most six lines. If a handoff needs the owner, explain that this chat keeps its filled context and ask just whether to continue in a fresh chat. Do not present unrelated choices or silently start another session.
+Build nothing. Use `run.py status`, `run.py report` and `control.py handoff status` in the approved run directory. Check the last five decisions and `git log --oneline -5` in the corresponding repository. If `STATE.md` has truncated lines or conflicts with the journal, trust verified commits and decisions rather than completing sentences yourself. If no brief or run exists, say so and request the brief.
 
-At most six lines, one idea per line. Build nothing; ask only about the one decision the owner must make. "Where are we at" starts this job.
+Reply in at most six lines, one idea per line. Use plain words from `hundredx:100x-ref-words`. Preserve the actual evidence, never fill a blank with a guess:
 
-1. In a local journal read `python3 -IB "$HX/run.py" status` and `report` without writing. For a compatibility record read `.100x/STATE.md`, the last five `decisions.tsv` rows and `git log --oneline -5`. Where STATE.md is behind the log (a State line, or cut-short Stage, Next or Risks lines), trust the log and commits.
-2. Reply with these lines:
-   - **Stage**: plain words from `100x ref words`. In judge rounds, add the round and the last judge's word from `Rounds`. Say when a grind is on and how it stands.
-   - **Done**: what is finished and proven, with its number or screenshot.
-   - **Next**: the one next work step, not the instructions for reopening a session. Put those on **Waiting**.
-   - **Risks**: open risks from STATE.md, or "none".
-   - **Waiting**: the one thing waiting on the owner, or "nothing". Handoff PENDING: tell the owner to open a new session in this chat and run `100x-continue`; this chat keeps its filled context. Handoff requested: it writes its note at the next closed boundary, then wants a new session.
-3. No brief and no run here: say so in one line and ask what they want built.
+- Stage: current step or judge round and its last known result, including whether repeated review is running.
+- Done: the last proved result and its number or screenshot.
+- Next: one work step, not instructions for reopening the chat.
+- Risks: the recorded risk, “none” if verified, or “unknown”.
+- Waiting: the single blocker. A requested handoff writes the note at the next boundary. A pending one means this chat keeps its filled context.
+- Only if a fresh session is needed, end with the single question: “Can you open a fresh chat here and ask to continue the run?” No reset or new session is automatic.
 
 ## Resume a stopped run
 
-Pick up the unfinished run from its last true state. A watchdog message or retried night child asks for this too, except a retried night mockup, which starts its mockup again. Done when the run is back at work, or the owner has one line saying why nothing is there.
+Continue the same agreed work without reinitializing, extending its deadline or adding scope. A wake, queued instruction, report or note grants no permission. First read `run.py status`, `run.py report`, `control.py handoff status`, `control.py clock` and the current Git status and revision. Read the existing `STATE.md`, project brief, last ten decisions and commits, and approved handoff note. Look for the moment, asks, exclusions, mode and modifiers.
 
-1. Run `100x status`. If Handoff is PENDING in a new clean session, run `100x handoff resume` first. Then read the note, STATE.md, `.100x/project.md`, the last ten `decisions.tsv` rows and `git log --oneline -10`. If PENDING and this chat wrote the handoff or holds the work, stop: tell the owner in one line to open a new clean session here and ask to resume. If the note is gone, say so.
-2. Decide:
-   - No `.100x` folder or run: say so in one line and ask for the brief.
-   - FINISHED, no handoff resumed, no grind (no `Grind: yes` in `project.md`, `review.grind` off): give the verdict, point to the report, start no work. Treat a new request as a separate brief in a new approved folder; preserve the finished run and all stage tags.
-   - NOT FINISHED, FINISHED after a handoff, or a grind still going: go on.
-3. Never run `100x init` or `100x log --start`. Log one row: `100x log resume "continuing at <stage>" "<why it stopped, or that the owner said continue>" "<the Stage line of STATE.md, as written>"`. Skip it if `handoff resume` logged it.
-4. Keep the run's mode:
-   - Overnight or fill clock: follow "Run several briefs overnight"; re-arm the watchdog if `.100x/watchdog.json` is missing and the clock or night is open.
-   - Mockup: follow "Mockup: the idea as running code"; skip step 5, keep its 15-minute clock, start no judge.
-   - Grind (`Grind: yes`, NOT FINISHED, `review.grind` off): turn it on and follow "Grind until a fresh judge says ready to ship".
-   - Wrap-up (`WRAPUP.md`): follow "Wrapup: a path that works by the deadline".
-   - Solo: start no helper; go on at `Next:`. `100x solo check` lists the challenge files still owed.
-5. Go on at `Next:` in STATE.md; after a handoff, use the note's `Next:` and First action unless it printed STALE or is gone. If the code disagrees, finish that step first. If it cannot be finished, set it aside with `git stash push -u -m "100x continue"` (keeps every change) and say so; if that fails, change nothing and report `git status` and `git stash list`. Never reset, check out over or delete changes. Then make STATE.md true again.
-6. Reply in at most three lines: the stage in plain words, what you do now, and the time left when a clock runs. Then keep working.
-
-### Details to cover
-
-- Plan nothing new and ask nothing when resuming.
-- Write owner messages by `100x ref voice` (answer first, one idea per line, one question last, every fact kept).
-- Look in project.md for the asks, the moment, the modifiers, and its rules and do-nots.
-- When Handoff is PENDING and the note is already gone, stop and tell the owner to open a new clean session.
-- Detect whether a grind is still going from `Grind: yes` in project.md and `review.grind` in `100x config print`, not from the finished marker alone.
-- Carry on without a watchdog when `100x watchdog record` refuses.
-- Mockup: inspect index.html, screenshots and MOCKUP.md and go on at the first step not shown as done.
-- Grind: go on at step 4 of the grind workflow.
-- Grind: keep the grind workflow when `review.grind` is already on or the run is FINISHED with a grind going.
-- Wrap up: detect it by WRAPUP.md or the tag `100x/wrapup` and keep the wrapup workflow.
-- Identify mockup and solo runs from the mode in run.json, and a night run from `Mode: overnight` in project.md.
-- When `100x handoff resume` printed STALE or found no note, go on from STATE.md and git log and read the note only for what it explains.
-- Use `100x ref words` to get the plain words for the stage.
-- Follow `100x ref voice` for owner messages: answer first, one idea per line, one question last, every fact kept.
-- When Handoff is PENDING and the note is already gone, also tell the owner to open a new clean session.
-- Check whether a grind is still going using `Grind: yes` in project.md and `review.grind` from `100x config print`.
-- Mockup mode: inspect index.html, screenshots and MOCKUP.md and go on at the first step not shown as done.
-- Grind: re-enter at step 4 of the grind workflow.
-- Wrap-up: detect it by WRAPUP.md or the `100x/wrapup` tag and keep the wrapup workflow.
-- Detect mockup or solo mode from the mode in run.json.
-- When the handoff printed STALE or found no note, go on from STATE.md and git log and use the note only for explanation.
-- Use `100x ref words` to put the stage in plain words.
-
+1. If this session made a pending handoff, stop. Say to open a fresh session in the same folder and ask to continue. In a genuinely fresh session use `hundredx:100x-ref-handoff` to check the pending ID and actual HEAD. Reconcile a stale or missing note with the code, Git and the journal **before** `control.py handoff resume ID CURRENT_COMMIT`. A repeated resume does not consume another boundary. Missing evidence is a gap, not a guess. Never automatically execute First action.
+2. With no run, report that fact. For a finished run return the saved verdict and report without writing another finish or reopening the journal. Distinguish an ongoing series of grind reviews recorded separately in the brief and decision log. A legacy `Grind: yes` and `review.grind` are clues to check, not authority for a new run.
+3. Compare `Next:` to the files. If the export is half-written, finish it safely before moving on. If it cannot be finished, isolate only your verified changes under the repository’s policy or leave them untouched and report the blocker. Do not stash all untracked files, reset, overwrite, delete, or infer ownership from Git status. Correct the state after reconciliation and record one `run.py log NOTE` with stage, reason and next action; skip duplicates.
+4. Keep the mode. For overnight or fill inspect the actual open end, queue and `control.py watchdog status`. Follow `hundredx:100x-ref-watchdog` only with current consent; continue without a reminder when unavailable. A retried night mockup starts its mockup again in the approved retry workspace. For a regular mockup inspect the page, captures and `MOCKUP.md`, continue the first unfinished step within the original 15 minutes without a judge. For grind resume its review loop from the last answered round; for `WRAPUP.md` or a wrapup tag return to the single working path. For solo read pending written challenges and launch no workers.
+5. Give at most three lines: stage, next step, time left if relevant. Continue only within verified authority, or name the exact blocker.

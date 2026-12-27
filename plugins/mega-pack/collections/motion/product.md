@@ -149,6 +149,8 @@ done
 
 ## Demo a product from screenshots
 
+**Shot record.** Give each shot its source crop, focal point, caption interval and three exact inspection frames: interaction or focus onset, peak zoom, settled hold. At 30 fps, 15 seconds is frames 0–449. One passive example: establish 0–59, ease in 60–104, hold on evidence 105–329, ease out 330–374, close 375–449. Check the full phone crop at 60, 104 and 105 plus the last frame. For a genuine click demonstration replace onset with the recorded click frame and compare the UI immediately before and after it. Never invent a press to justify the camera move.
+
 Use this for an app or SaaS demo, a feature announcement, an onboarding walkthrough (15–90 s), a click path through a UI you have only as screenshots or designs, or a zoom into one focal region of a dense dashboard. Work from static screenshots, not screen recordings: the cursor path and zoom are code, so every frame is deterministic and re-renders when a screenshot changes.
 
 **Why screenshots beat recordings.** A recorded cursor drifts, overshoots and jitters; a code cursor follows an eased path to an exact pixel. Re-recording a take fixes one step only by redoing the whole take, while a screenshot swap re-renders the same code. Capture every screen at twice the display size (device scale factor 2), so a 2× zoom stays sharp:

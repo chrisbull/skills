@@ -3,7 +3,7 @@
 
 ## Write the page source, render it and fix what it flags
 
-**Tools.** Use `toolkit/visual/USAGE.md` and the bundled `render.py` with the supported source contract. For presentation export keep the HTML as the source. Use text-only PPTX or a timed sequence of stills only when requested. If Python or the renderer is unavailable, deliver the `.src.html`, name the missing dependency and report that neither rendering nor visual checking ran. Never fetch a missing renderer.
+**Tools.** Use `toolkit/visual/USAGE.md` and the bundled `render.py` with the supported source contract. For presentation export keep the HTML as the source. Export other formats only when requested. Default PPTX is editable text; use `toolkit/visual/deck.py --figures` on the passive source for supported short linear flows and bar charts (see `DECK.md`). Preserve HTML for complex evidence. A still sequence cannot capture interactive motion. If Python or the renderer is unavailable, deliver the `.src.html`, name the missing dependency and report that neither rendering nor visual checking ran. Never fetch a missing renderer.
 
 **Source.** Name it `<descriptive-name>.src.html` in the output folder: the authorized project output directory. Ask before preparing output unless a visual was asked for. Write no comments, no Markdown companion unless asked for AI-readable output, and no `templates/page.html`. Add only this page's CSS, in one `<style>`; load CDN files only for libraries. Do not read the kit's CSS, JS or `.mjs` to build a page.
 

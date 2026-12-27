@@ -4,6 +4,8 @@
 
 ## Turn a vague ask into a sign-off brief
 
+**Brief acceptance test.** Ask a viewer for the one sentence they remember. Treat a second competing promise as a separate cut or a backlog item, not an extra closing card. Tie supporting evidence to that one promise and withhold unsupported customer counts. Write a two-sided tone rule (“plainspoken, never smug”), one accepted example and one rejected example before the storyboard. Have the reviewer approve the contrast so most tone arguments can be settled before animation, not as late revisions. Do not invent a measured reduction.
+
 Keep two separate documents. The working notes rank all proposed claims and park the runners-up for later assets. The sign-off brief contains only the single winning message, its evidence and the action it should cause. Do not sneak runners-up back in as a supporting line. Add a tone boundary such as “confident but not boastful” before sign-off to prevent subjective revision rounds.
 
 Agree a concrete tone guardrail at sign-off: one positive reference, one thing to avoid and why. For example, “calm and precise, no rubbery overshoot”. This prevents a revision round being spent on a different interpretation of the mood.
@@ -112,6 +114,8 @@ Lock the brief, storyboard, first animation and final delivery in writing before
 **Final check:** confirm the SOW cap, round definition and scope split; one conflict-free document; each note classified and vague ones translated and rechecked; costed, scheduled change orders approved before work; round number logged for both sides; written gates intact; and a constructive choice in every email.
 
 ## Price a motion project
+
+**Reconcile the quote.** Show ordinary production, rush, change in usage rights, external licences and tax separately. Example: at a £10,000 base and +30% rush, the production subtotal is £13,000. If a separately agreed broadcast fee is 40% of the original base, show another £4,000 and £17,000 before licences and tax. Never imply that 40% is a rate card or compound the rush and rights unless agreed. Quoting broadcast at the organic rate loses money when the broader licence and clearances fall on you. Confirm media, territory, exclusivity and duration in writing before booking. Rebuild the schedule: more money cannot make a dependency parallel.
 
 **Separate internal maths from the client’s copy.** Label a private estimate and a sendable quote separately. Keep day counts, effort assumptions and day rates out of every line of a fixed-fee quote, including its rationale. A client line can read “Production, two consolidated rounds, agreed placements and term: [fixed fee]. Additional usage or revisions by written change order.” Paid broadcast at an organic-only price loses licensing revenue. Price the revised rights and rush schedule separately in your calculation before quoting a new total.
 

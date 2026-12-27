@@ -3,6 +3,8 @@
 
 ## Compare options or plan a change the reader answers in place
 
+**Evidence gate.** Before making a table, mockup or recommendation, collect one row per differentiator: option, observed fact, source location and verification date. Read the relevant project configuration or primary reference first. A link to inspect later is not an observation. If the sources are missing, deliver a short evidence request and distinguish what the supplied brief already establishes. Do not draw the winner or assign numerical scores pending verification. Once evidence is available, turn only checked differences into exhibits and tie each question to one decision.
+
 For each distinguishing claim use an evidence row: **option → observed difference → exact source → decision impact**. Cite each row beside the claim, not merely in a shared bibliography. A proposal is not an observation. Mark missing local facts unknown; never manufacture a path. For example, a service’s published delivery semantics need its named documentation; a claim that the project already deduplicates needs the actual implementation location and test.
 
 For a plan, write and freeze the level-1 claims before choosing a design, proposing tasks or writing markup. Pair each observable behaviour with its proof. A later scope change requires an explicit revision of that claim and its check, not an unannounced change to the diagram.

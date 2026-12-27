@@ -19,7 +19,7 @@ Run it at stage 5 once the ledger has rows, and in every code and ship round. Tr
 1. For each row, read the code, not the model. Write an input or steps that break the sentence, and run them against the real function. A hit is a finding: amend the row with `100x verify amend`, or fix the code.
 2. Write five things that must always hold and no row states: conservation, order, doing it twice, bounds, who may do it. Add each with `100x verify add`, or waive it with `100x verify waive` and a reason.
 3. For each row, read what its model leaves out. Widen one bound or add the missing case, and run again. A pass holding only at the smallest size is level `bounded`, and the row says what is uncovered.
-4. Re-run the red check for a property a fix touched, with `100x verify mutate <id>`, so it fails on a planted defect. Read the survivors it lists.
+4. Re-run the red check for each property a fix touched. The local replacement for a legacy `100x verify mutate <id>` challenge is `python3 -IB "$runtime/local_checks.py" mutate --approved /absolute/adapter fixture.json --replace MATCH REPLACEMENT` on explicitly reviewed inputs. Read every survivor. A timeout or broken adapter is inconclusive, not a caught defect. For unsupported inputs plant a single defect in a disposable test fixture, require the named failure and restore the fixture.
 5. `100x verify status` must say every row holds before the round closes.
 
 ### Loop challenge

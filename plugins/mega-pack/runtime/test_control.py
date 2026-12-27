@@ -42,6 +42,109 @@ class Control(unittest.TestCase):
         self.assertTrue(result.stderr)
         self.assertFalse(result.stdout)
 
+    def test_watchdog_records_the_one_host_id_but_never_arms_a_task(self):
+        watch = 'watchdog'
+        self.assertEqual(self.cli(watch, 'status'), {'recorded': False})
+        self.cli(watch, 'prompt', '--approved', ok=False)
+        self.assertFalse(self.state.exists())
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.cli(watch, 'prompt', ok=False)
+        prompt = self.cli(watch, 'prompt', '--approved')['prompt']
+        self.assertIn('2030-01-01T00:00:00Z', prompt)
+        self.assertIn('local', prompt)
+        self.assertNotIn('watchdog', json.loads(self.state.read_text()))
+        self.cli(watch, 'record', 'job-9', ok=False)
+        self.cli(watch, 'record', 'private-example;bad', '--approved', ok=False)
+        receipt = self.cli(watch, 'record', 'job-9', '--approved')
+        self.assertEqual(receipt['task'], 'job-9')
+        self.assertFalse(receipt['disarm'])
+        self.cli(watch, 'record', 'job-10', '--approved', ok=False)
+        self.cli(watch, 'prompt', '--approved', ok=False)
+        self.cli(watch, 'clear', 'job-10', '--cancelled', ok=False)
+        self.cli(watch, 'clear', 'job-9', ok=False)
+        self.assertEqual(self.cli(watch, 'status'), receipt)
+        self.cli('handoff', 'request')
+        self.cli('handoff', 'check', REV, 'review', '2')
+        self.assertTrue(self.cli(watch, 'status')['disarm'])
+        self.cli('handoff', 'resume', '1', REV)
+        self.assertTrue(self.cli(watch, 'status')['disarm'])
+        self.assertEqual(self.cli(watch, 'clear', 'job-9', '--cancelled'), {'recorded': False})
+        self.assertEqual(self.cli(watch, 'record', 'job-10', '--approved')['task'], 'job-10')
+
+    def test_expiry_locks_review_without_any_reminder(self):
+        self.cli('clock', 'set', 'normal', UNTIL)
+        self.now = END
+        self.assertTrue(self.cli('clock')['expired'])
+        self.now -= 3300
+        self.assertEqual(self.cli('review')['decision'], 'expired')
+        self.assertEqual(self.cli('clock')['remaining_seconds'], 0)
+        self.cli('watchdog', 'prompt', '--approved', ok=False)
+        self.cli('watchdog', 'record', 'late', '--approved', ok=False)
+
+    def test_expiry_survives_host_task_cancellation(self):
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.cli('watchdog', 'record', 'job', '--approved')
+        self.now = END
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+        self.cli('watchdog', 'clear', 'job', '--cancelled')
+        self.now -= 3300
+        self.assertEqual(self.cli('review', '--working')['decision'], 'expired')
+        self.assertTrue(self.cli('clock')['expired'])
+
+    def test_expiry_seen_by_review_prevents_reopened_budgets(self):
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.cli('watchdog', 'record', 'job', '--approved')
+        self.now = END
+        self.assertEqual(self.cli('review')['decision'], 'expired')
+        self.now -= 3300
+        self.assertEqual(self.cli('review', '--working')['decision'], 'expired')
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+
+    def test_reminder_disarms_on_time_before_recording(self):
+        self.cli('clock', 'set', 'normal', UNTIL)
+        self.now += 10
+        self.cli('watchdog', 'record', 'job', '--approved')
+        self.now -= 1
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+        self.now += 2
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+
+    def test_clock_latches_reminder_expiry_before_wall_clock_rollback(self):
+        self.observed_expiry('clock', 'expired', True)
+
+    def test_review_latches_reminder_expiry_before_wall_clock_rollback(self):
+        self.observed_expiry('review', 'decision', 'expired')
+
+    def observed_expiry(self, command, field, expected):
+        self.cli('clock', 'set', 'normal', UNTIL)
+        self.cli('watchdog', 'record', 'job', '--approved')
+        self.now = END
+        self.assertEqual(self.cli(command)[field], expected)
+        self.now -= 15
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+
+    def test_watchdog_refuses_expiry_and_more_than_seven_days(self):
+        self.now = END - 7 * 86400 - 1
+        self.cli('clock', 'set', 'normal', UNTIL)
+        self.cli('watchdog', 'prompt', '--approved', ok=False)
+        self.cli('watchdog', 'record', 'job', '--approved', ok=False)
+        self.now += 1
+        self.cli('watchdog', 'record', 'job', '--approved')
+        self.now = END
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+        self.now -= 15
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+        self.cli('watchdog', 'clear', 'job', '--cancelled')
+        self.cli('watchdog', 'record', 'another', '--approved', ok=False)
+
+    def test_reminder_cannot_cross_deadline_during_recording(self):
+        self.cli('clock', 'set', 'normal', UNTIL)
+        self.now = f'{END-1},{END+1}'
+        self.cli('watchdog', 'record', 'another', '--approved', ok=False)
+        self.now = END
+        self.assertFalse(self.cli('watchdog', 'status')['recorded'])
+        self.cli('watchdog', 'record', 'late', '--approved', ok=False)
+
     def test_settings_are_local_typed_and_read_only_by_default(self):
         self.assertEqual(self.cli('config', 'get', 'review.rounds'), 2)
         self.assertIsNone(self.cli('clock')['remaining_seconds'])

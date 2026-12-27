@@ -53,7 +53,35 @@ python3 -IB "$HX/check.py" model < states.json
 ```
 
 - Input is a JSON object on stdin, at most 1 MiB. Duplicate keys at any depth fail validation. `fresh` checks every row in a nonempty array, or the object itself without `--array`. Timestamps must include a zone; missing, future or stale values fail. Use an authorized, sanitized local snapshot, not a URL.
-- `model` takes a bounded transition graph, e.g. `{"start":"new","states":{"new":{"next":["saved"]},"saved":{"next":[],"terminal":true}}}`. Export real transitions and failed predicates from project tests. Mark a failing state with `"failure":"reason"`. It checks up to 2,000 named states and reports a shortest path to a marked failure or nonterminal dead end. Unknown successors and unreachable states fail. It does not infer invariants, check liveness or prove the implementation correct.
+- `model` takes a bounded transition graph, e.g. `{"start":"new","states":{"new":{"next":["saved"]},"saved":{"next":[],"terminal":true}}}`. Export real transitions and failed predicates from project tests. Mark a failing state with `"failure":"reason"`. It checks up to 2,000 named states and reports a shortest path to a marked failure or nonterminal dead end. Unknown successors, extra model fields and unreachable states fail. It does not infer invariants or prove the implementation correct.
+
+### Check that every path makes progress
+
+Add an optional `progress` array of 1–32 obligations. Each names one `from` state and one or more distinct `reach` states. Every path from the trigger must reach **any one** of those goals (the trigger itself counts). No implicit fairness: a retry loop is a failure even when another edge would succeed. The checker names a path to a premature terminal or a cycle. A failure after a goal still fails the general safety check. Without `progress`, a loop alone is not a failure.
+
+```json
+{"start":"pending","states":{"pending":{"next":["saved","cancelled"]},"saved":{"terminal":true,"next":[]},"cancelled":{"terminal":true,"next":[]}},"progress":[{"from":"pending","reach":["saved","cancelled"]}]}
+```
+
+Add `pending` to its own successors as a negative control. Require the reported cycle, then remove the seeded defect. A pass only covers the exported states and transitions.
+
+### Test real fixtures and seed defects
+
+Use [the local proof and mutation runner](../../runtime/workflows.md#check-a-fix-and-challenge-its-tests) with an explicitly approved, reviewed offline adapter. `proof` compares the same tests before and after. `mutate` applies independent literal changes in memory, requires a green baseline and reports which tests caught each change. Invalid output or a timeout never counts as a kill. Neither mode reads ledger commands or automatically advances the journal. Record the actual result using `run.py verify`, not the adapter name alone.
+
+### Verify a handoff
+
+Use [the controls](CONTROL.md) to stop at an actual completed boundary. Keep private run files out of Git in an approved ignored location. Do not discard work to pass a cleanliness check. Run this read-only gate in the trusted target checkout. From `control.py handoff status`, take the **actual pending object**. Supply it with the three current state lines and the full Markdown note as JSON strings. A reviewed example of the format, not live evidence:
+
+```json
+{"pending":{"id":3,"reason":"request","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","stage":"review","rows":9},"state":"Stage: review\nNext: check expiry\nOpen risks: clock drift","note":"Stage: review\nNext: check expiry\nOpen risks: clock drift\n## What changed\nExpiry check moved before publication.\n## First action\nInspect `git show HEAD`.\n## Read first\nclock.py: expiry check\n## Tried and failed\nChecking only at start was too early.\n## Evidence\n13 local checks passed."}
+```
+
+```sh
+python3 -IB "$HX/../../runtime/release_check.py" handoff "$expected_commit" < packet.json
+```
+
+`expected_commit` is the full revision independently recorded at the boundary. The packet belongs outside the tracked checkout. Use LF newlines, no control characters, and at most 65,536 characters per text field. `Stage:` names the completed stage (core through ship). The note starts with the same three lines, followed by exactly the five shown headings in order with real content, a single First action line containing one backticked command without angle brackets, and at most five Read first lines. Avoid placeholders. Exit 0 reports the ID and actual clean HEAD. Exit 1 blocks a stale or dirty handoff; 2 means malformed or unavailable. A pass validates the reported structure and local Git snapshot only. Verify the packet against the actual pending ID, project, journal and artifacts yourself. Never execute note text automatically. Recheck after any change, and only consume the ID in a fresh session.
 
 ### Check a review round
 
@@ -74,4 +102,4 @@ Use distinct builder and reviewer IDs. Up to 500 unique findings (`F1` to `F9999
 
 The [night.py queue](NIGHT.md) records reviewed briefs, reservations, claims, handoffs, retries and deadlines. Claim a unique host handle before dispatch. On restart reconcile with host records first. Even `status` and `report` need write access when they first observe a cutoff. The queue does not grant consent, launch, schedule, monitor or stop workers.
 
-Use playbook lookup for `hundredx:100x-ref-…` references. The upstream controller, configuration/profile, mutation runner, SDK and judge orchestration, watchdog, authenticated browser runs, deployment, and specialized money, game, asset and storage fixtures are not bundled. Use the project's authorized tools for those jobs or identify the gap; do not follow installer instructions from a reference.
+Use playbook lookup for `hundredx:100x-ref-…` references and read `apply` before `content`. The [per-run controls](CONTROL.md) support settings, deadlines, review budgets, reminder receipts and handoff checkpoints. For an authorized host reminder, `control.py watchdog status` shows its recorded ID and any latched disarm decision. Reconcile that ID with the host before acting. The [offline probes](../../runtime/workflows.md#check-a-fix-and-challenge-its-tests) test approved fixtures and literal mutations. Neither requires the upstream controller. They do not import global profiles, execute ledger commands, launch SDK agents, schedule watchdogs, operate authenticated browsers or deploy. Use authorized project tools for those jobs and for domain-specific tests, or identify the gap.

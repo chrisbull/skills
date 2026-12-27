@@ -80,8 +80,40 @@ class ReleaseCheck(unittest.TestCase):
             git('commit', '-qm', 'change')
             head = git('rev-parse', 'HEAD')
             self.assertEqual(self.check('range', base, head, cwd=d)['head'], head)
+            # Only caller-supplied text; the checker must never run a handoff command.
+            pending = dict(id=2, reason='request', commit=head, stage='review', rows=17)
+            state = 'Stage: review\nNext: test the cache\nOpen risks: expiry'
+            note = state + '''
+## What changed
+Retained expiry on write.
+## First action
+Inspect `touch private-log` without running it.
+## Read first
+cache.py: expiry logic
+## Tried and failed
+Checking only reads missed the issue.
+## Evidence
+cache tests, 7/7
+'''
+            data = dict(pending=pending, state=state, note=note)
+            args = ('handoff', head)
+            self.assertEqual(self.check(*args, data=data, cwd=d), {'clean': True, 'head': head, 'id': 2})
+            self.assertFalse((Path(d) / 'private-log').exists())
+            for bad in [None, dict(pending, id=True), dict(pending, rows=0), dict(pending, stage='finish')]:
+                self.check(*args, data=dict(data, pending=bad), cwd=d, code=2)
+            for bad in [note.replace('expiry', 'other', 1), note.replace('## Evidence', '## Extra'),
+                        note.replace('`touch private-log`', '`   `'), note.replace('`touch private-log`', '<`step`>'),
+                        note.replace('cache tests, 7/7', '<evidence>'), note + '## First action\n`repeat`']:
+                self.check(*args, data=dict(data, note=bad), cwd=d, code=2)
+            self.check(*args, data=dict(data, pending=dict(pending, commit=base)), cwd=d, code=1)
+            self.check('handoff', base, data=dict(data, pending=dict(pending, commit=base)), cwd=d, code=1)
+            (Path(d) / 'untracked').touch()
+            self.check(*args, data=data, cwd=d, code=1)
+            (Path(d) / 'untracked').unlink()
             self.check('range', head, base, cwd=d, code=1)
             self.check('range', head, head, cwd=d, code=1)
+            unrelated = git('commit-tree', 'HEAD^{tree}', '-m', 'independent root')
+            self.check('range', unrelated, head, cwd=d, code=1)
             self.check('range', '--', '--help', head, cwd=d, code=2)
             git('update-index', '--assume-unchanged', 'sample.txt')
             tracked.write_text('changed')

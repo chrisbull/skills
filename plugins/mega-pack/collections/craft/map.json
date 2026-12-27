@@ -95,7 +95,7 @@
     "file": "illustration.md",
     "heading": "Animate generated illustration as separate, meaningful parts",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
+    "reason": "Merges SKILL.md with craft.md, asset-pipeline.md and render-harness.md; background-strip and capture code condensed to stated rules; packaging skipped."
   },
   "javascript-animation": {
     "domain": "frontend",

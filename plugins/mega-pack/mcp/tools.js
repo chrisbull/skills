@@ -255,7 +255,7 @@ const TOOLS = [
   },
   {
     name: 'playbook_read',
-    description: 'Read one bundled MegaPack procedure by its exact id.',
+    description: 'Read one bundled MegaPack procedure by exact id. Follow apply and local_tools before content: use local replacements, not legacy commands.',
     properties: {
       id: { type: 'string', minLength: 1, maxLength: 200, description: 'An id from playbook_search, such as "superpowers:systematic-debugging".' },
     },

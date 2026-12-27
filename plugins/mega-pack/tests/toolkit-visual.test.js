@@ -280,6 +280,44 @@ test('refuse a linked journal and a malformed journal', t => {
   assert.doesNotMatch(tool('hundredx/run.py', ['status'], '', false), /Traceback/);
 });
 
+test('every allowed path must meet a declared progress goal, not just one path', t => {
+  const { tool } = fixture(t);
+  const graph = {start:'cart', states:{cart:{next:['paid','cancelled']},paid:{next:['shipped']},
+    shipped:{terminal:true,next:[]},cancelled:{terminal:true,next:[]}},
+    progress:[{from:'paid', reach:['shipped']}, {from:'cart',reach:['cancelled','shipped']}]};
+  const check = ok => tool('hundredx/check.py', ['model'], JSON.stringify(graph), ok);
+  graph.states.paid.next.push('paid');
+  assert.match(check(false), /paid -> paid.*cycle/);
+  graph.states.paid.next = ['shipped','cancelled'];
+  assert.match(check(false), /paid -> cancelled.*terminal/);
+  graph.states.paid.next = ['shipped'];
+  assert.match(check(true), /2 progress/);
+  graph.progress = [{from:'paid',reach:['paid']}];
+  assert.match(check(true), /1 progress/);
+  for (const bad of [null, [], [{}], [{from:'paid',reach:[]}], [{from:'missing',reach:['paid']}],
+    [{from:'paid',reach:['missing']}], [{from:'paid',reach:['paid','paid']}], [{from:'paid',reach:['paid'],fair:true}]]) {
+    graph.progress = bad;
+    assert.doesNotMatch(check(false), /Traceback/);
+  }
+  delete graph.progress;
+  graph.progres = [{from:'paid',reach:['paid']}];
+  assert.match(check(false), /unknown model field/);
+});
+
+test('progress handles long converging paths without recursion or repeated expansion', t => {
+  const { tool } = fixture(t);
+  const states = {'1999': {terminal:true, next:[]}};
+  for (let i=0; i<1999; i++) {
+    states[i] = {next:[String(i+1)]};
+    if (i<1998) states[i].next.push(String(i+2));
+  }
+  const progress = Array.from({length:32}, (_,i) => ({from:String(i),reach:['1999']}));
+  const check = ok => tool('hundredx/check.py', ['model'], JSON.stringify({start:'0',states,progress}), ok);
+  assert.match(check(true), /2000 reachable states.*32 progress/);
+  progress.push(progress[0]);
+  assert.match(check(false), /progress rules/);
+});
+
 test('offline checks reject stale records and return shortest failing state path', t => {
   const { tool } = fixture(t);
   const data = ['fresh', '--field', 'updated_at', '--array', 'items', '--max-age-hours', '24'];

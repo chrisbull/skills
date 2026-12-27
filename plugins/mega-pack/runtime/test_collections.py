@@ -1,5 +1,6 @@
 """Validate the bundled release, not any machine's source catalog or activations."""
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -122,6 +123,34 @@ class Release(unittest.TestCase):
                     item = pack.playbook(alias, show=True)['matches'][0]
                     self.assertIn('incomplete scenario', item.get('note', ''))
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_build_command_alternatives_only_appear_on_authorized_reads(self, _):
+        for entry in pack.book_entries('hundredx'):
+            alias = entry['id']
+            with self.subTest(alias=alias):
+                self.assertNotIn('apply', pack.playbook(alias))
+                result = pack.playbook(alias, show=True)
+                instructions = result['apply']
+                self.assertIn('not executable', instructions['policy'])
+                self.assertIn('local', instructions['policy'])
+                for command in re.findall(r'`100x ([a-z][a-z-]*)\b', result['content']):
+                    self.assertIn(command, instructions['alternatives'])
+                with patch.object(pack, 'policy', return_value=(set(), set(), {'hundredx'}, set())):
+                    self.assertNotIn('apply', pack.playbook(alias, show=True))
+        result = pack.playbook('hundredx:100x', show=True)
+        self.assertIn('local_checks.py', result['apply']['alternatives']['proof'])
+        self.assertIn('control.py', result['apply']['alternatives']['config'])
+        advice = result['apply']['alternatives']['handoff']
+        self.assertIn('runtime/release_check.py handoff "$expected_commit" < packet.json', advice)
+        self.assertIn('full lowercase', advice)
+        self.assertIn('runtime/release_check.py', result['local_tools']['scripts'])
+        self.assertIn('control.py', pack.build_actions('control.py review')['alternatives']['review-call'])
+        self.assertIn('check.py model', pack.build_actions('check.py model')['alternatives']['verify'])
+        self.assertIn('control.py watchdog', pack.build_actions('control.py watchdog status')['alternatives']['watchdog'])
+        self.assertNotIn('config', pack.build_actions('100x-ref-config private')['alternatives'])
+        self.assertIn('runtime/local_checks.py', result['local_tools']['scripts'])
+        self.assertNotIn('apply', pack.playbook('hundredx:not-a-real-alias', show=True))
+
     def test_local_guides_do_not_send_readers_to_missing_installers(self):
         for family in ('visual', 'hundredx'):
             for guide in (pack.BASE / 'collections' / family).glob('*.md'):
@@ -164,8 +193,12 @@ class Release(unittest.TestCase):
                 self.assertTrue(tools['usage'])
                 if family == 'visual':
                     self.assertIn('toolkit/visual/animate.mjs', tools['scripts'])
+                    self.assertIn('toolkit/visual/deck.py', tools['scripts'])
                 if family == 'hundredx':
                     self.assertIn('toolkit/hundredx/night.py', tools['scripts'])
+                    self.assertIn('toolkit/hundredx/control.py', tools['scripts'])
+                    for name in ('config', 'handoff', 'clock', 'review-call', 'helper'):
+                        self.assertIn('control.py', pack.BUILD_ACTIONS[name])
                 for name in [tools['guide'], *tools['scripts']]:
                     self.assertFalse(Path(name).is_absolute() or '..' in Path(name).parts)
                     self.assertTrue((pack.BASE / name).is_file(), name)

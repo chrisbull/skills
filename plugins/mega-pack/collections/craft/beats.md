@@ -3,6 +3,8 @@
 
 ## Cut and build an arc to the beat
 
+**Edit decision record:** list the incoming and outgoing image, beat frame, sound onset, cut type and reason. Start with a hard cut. For every exception require motivation: a J-cut lets the next voice interrupt a reaction; an L-cut lets the outgoing words land on the response. If the answer is only “it matches the beat”, keep the hard cut. Compare both versions muted, then check the approved audio at speed.
+
 Start with a hard cut. Depart from it only for a named change in time, location, attention or emotion. Specify the reason next to each transition, not just the preset name.
 
 Editing is temporal design: when a cut lands matters as much as what is on screen. Turn the music and the story into cut points, transitions and retimes, then express them as frame numbers so the plan works in an NLE, Remotion or After Effects.
