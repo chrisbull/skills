@@ -59,7 +59,7 @@ Register the walkthrough as a Remotion `<Composition>` with a zod `schema` and `
 2. Spot-check a known city's pin against its latitude and longitude, and check that each route joins the right cities, the highlight is the intended region and the labels are spelled correctly.
 3. Render two adjacent frames inside a camera move. The overlay should be identical on both, while the base camera has advanced.
 4. Check for labels off-canvas or clipped, a pin drifting off its coordinate, a route overshooting, missing tiles or fonts, and a projection cut-off at the antimeridian.
-5. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Then render with `./node_modules/.bin/remotion render MapWalk out/map.mp4 --props=beats.json`, and add `--codec=gif` for a GIF. For a batch of datasets, verify one beats array first.
+5. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Then render with `./node_modules/.bin/remotion render MapWalk out/map.mp4 --props=beats.json`, and add `--codec=gif` for a GIF. For a batch of datasets, verify one beats array first.
 
 **Imagery path (Google Earth Studio and After Effects)**
 
@@ -67,6 +67,6 @@ Register the walkthrough as a Remotion `<Composition>` with a zod `schema` and `
 2. Export the frames as an image sequence with the 3D camera export option enabled, which also ships a camera script and track-point files.
 3. In After Effects, import the sequence and run the camera script. It builds a comp with a 3D camera and null layers whose keys match the move frame for frame.
 4. Parent the pin and label nulls to the track nulls, so they stay on their locations.
-5. Apply the 12 fps stutter to the overlay pre-comp only, grade the base footage, then render. Verify by scrubbing the master composition, not by stills from a code render. The upstream reference notes (earth-studio-to-AE and vector-maps) hold the exact keyframe and export settings, if present.
+5. Apply the 12 fps stutter to the overlay pre-comp only, grade the base footage, then render. Verify by scrubbing the master composition, not by stills from a code render. For a camera export, match frame rate, resolution, frame range and projection before importing the track points. For vectors, verify the map registration at both extremes of the zoom and at the cut; do not hand-adjust a pin in just one frame.
 
 **Done means** every pin, route and label sits on its projected coordinate; the camera moves slowly on eased keyframes; the overlay steps at 12 fps while the base camera runs at full rate; routes draw in reading order; highlights use focus and context; labels are legible; and the sequence runs from one beats array with a duration computed from its holds.

@@ -3,6 +3,14 @@
 
 ## Write the page source, render it and fix what it flags
 
+**Offline delivery.** A read-only MCP client can use `playbook_search` then `playbook_read` for `visual:templates.page.html`; it does not render or approve anything. Do not import a helper extension, install another plugin or open an unreviewed page. Set `VISUAL` to the installed plugin’s `toolkit/visual` directory. In an approved new directory, the bundled `start.py page` accepts a reviewed JSON object like this:
+
+```json
+{"title":"Median lookup time","figure":{"caption":"One sample, not a service guarantee","max":20,"unit":"ms","bars":[{"label":"Before","value":18},{"label":"After","value":5}]}}
+```
+
+Use actual supplied data instead of the example. With new filenames and shell no-clobber enabled, `python3 -IB "$VISUAL/start.py" page < sample.json > page.src.html` writes passive source. Check success before rendering. For reviewed existing source skip that step. `python3 -IB "$VISUAL/render.py" page.html < page.src.html` produces offline HTML; inspect that output before using any browser. Use the adjacent `hundredx/shots.mjs` with per-command trust for reviewed output, then open the phone and desktop captures individually and compare labels, clipped descendants, contrast and values with the source. If rendering is unavailable give the source, identify the missing local prerequisite and mark render and visual inspection unverified. Never claim a page, screenshot or check that does not exist.
+
 **Tools.** Use `toolkit/visual/USAGE.md` and the bundled `render.py` with the supported source contract. For presentation export keep the HTML as the source. Export other formats only when requested. Default PPTX is editable text; use `toolkit/visual/deck.py --figures` on the passive source for supported short linear flows and bar charts (see `DECK.md`). Preserve HTML for complex evidence. A still sequence cannot capture interactive motion. If Python or the renderer is unavailable, deliver the `.src.html`, name the missing dependency and report that neither rendering nor visual checking ran. Never fetch a missing renderer.
 
 **Source.** Name it `<descriptive-name>.src.html` in the output folder: the authorized project output directory. Ask before preparing output unless a visual was asked for. Write no comments, no Markdown companion unless asked for AI-readable output, and no `templates/page.html`. Add only this page's CSS, in one `<style>`; load CDN files only for libraries. Do not read the kit's CSS, JS or `.mjs` to build a page.
@@ -16,6 +24,8 @@
 **Done when:** the render lists no ✗, no Page-line problem is open, and you act only on answers the reader actually gave.
 
 ## Kit markup for pages and figures
+
+**Portable figure recipe.** Use `python3 -IB "$VISUAL/start.py" page` with reviewed JSON on stdin and an unused destination for stdout. For example `{"title":"Read path","figure":{"label":"A client reads a stored record","nodes":[{"id":"client","label":"Client"},{"id":"store","label":"Store"}],"edges":["reads"],"caption":"The client sends a read to the store."}}` declares direction with node order, an action per edge, an accessible label and a visible equivalent. Validate and render that source with `render.py` offline. Inspect the diagram and narrow text fallback, not just the arrows. The extended markup below describes design options; check `toolkit/visual/USAGE.md` for accepted elements. No remote kit is needed.
 
 - **Page.** `<html data-register="instrument|blueprint|paper|editorial">` (instrument is the default; `style-guide.md` explains each). `<link rel="stylesheet" href="kit.css" data-ve-kit>` in the head; the renderer inlines tokens, fonts, figure CSS, SVG defs (`#ve-ah`, `#ve-node`, `#ve-w-on`, `#ve-w-off`) and script. Use tokens as `var(--accent)` and `var(--s-4)`; a page's own `:root` overrides the kit. The kit already styles plain HTML (paragraphs and lists at 65ch, `<pre>`, bare lists, section gaps): add none of it, and a page's own rule always wins.
 - **Sections.** Each heading states the takeaway. A section opens with `div.sec-head`: `p.ve-label.caps`, an `h2`, with `p.eyebrow`, `p.lead` and `meta`. Four or more sections get `<nav class="ve-toc" aria-label="Sections">` before `<main>`; `data-layout="side"` makes a left column on a wide screen, and `<a class="sub">` after a section's link adds an indented subsection.

@@ -33,10 +33,10 @@ Use this when the subject of a short film is a set of figures: a bar-chart race 
 
 **Verify with stills before encoding.** The film carries exact numbers, so a wrong digit is not forgivable.
 
-1. Read the frame count and fps with `./node_modules/.bin/remotion compositions`. Render a still inside every beat, at least eight across the film, with the shipped props, and tile them with `scripts/contact-sheet.sh` from the bundled kit. Look at the sheet as a whole, and rebuild any beat that would work as a static slide.
+1. Read the frame count and fps with `./node_modules/.bin/remotion compositions`. Render a still inside every beat, at least eight across the film, with the shipped props, and tile them with `"$media/scripts/contact-sheet.sh"` from the bundled kit. Look at the sheet as a whole, and rebuild any beat that would work as a static slide.
 2. Check that axis labels, years, ranks and units are exact, and that bars and labels stay inside the frame.
 3. For a batch, verify one representative dataset through stills before rendering every file: a height-scale or column-mapping bug caught once beats finding it in fifty MP4s.
-4. Encode only after the stills are right, assert the dimensions and fps with `scripts/probe-mp4.sh` if present, and check that the MP4 plays. For a README demo, add `--codec=gif`.
+4. Encode only after the stills are right, assert the dimensions and fps with `"$media/scripts/probe-mp4.sh"` if present, and check that the MP4 plays. For a README demo, add `--codec=gif`.
 
 **Done means** every value is a function of the frame number; numbers are rounded, formatted and tabular; race bars have stable keys and glide through interpolated ranks; labels are set once and move with their values; the duration comes from the row count; and one template renders every row.
 
@@ -65,7 +65,7 @@ const pop = spring({ frame: local, fps, config: { damping: 10, stiffness: 180, m
 
 **Make the duration data-driven.** For N items, the duration is N × the per-item budget, plus the title and the final hold. Compute it in `calculateMetadata`, not by hand.
 
-**Build it as a Remotion composition.** Register the scene with `<Composition>`, a zod `schema` and `defaultProps`, and drive every icon pop, counter and connector from `useCurrentFrame()`. Use no timers, `Date.now()` or `Math.random()`, so frames are deterministic in CI. Deliver the MP4 plus the project, so the user can re-render with new stats or icons. For a non-Remotion use, the upstream dependency-free inline-SVG variant follows the same beats.
+**Build it as a Remotion composition.** Register the scene with `<Composition>`, a zod `schema` and `defaultProps`, and drive every icon pop, counter and connector from `useCurrentFrame()`. Use no timers, `Date.now()` or `Math.random()`, so frames are deterministic in CI. Deliver the MP4 plus the project, so the user can re-render with new stats or icons. For inline SVG, use the same beat table: compute progress from a supplied frame and reveal each icon by changing its opacity, without timers or network imports.
 
 **Verify with stills before encoding.** The infographic carries key numbers, so a wrong stat is not forgivable.
 
@@ -80,7 +80,7 @@ const pop = spring({ frame: local, fps, config: { damping: 10, stiffness: 180, m
 The final hold must look intentional, not caught mid-cascade. Read the frame count with `./node_modules/.bin/remotion compositions`.
 
 2. Check that every stat, icon and connector target is exact, that text stays inside the safe area, and that no icon is off-canvas.
-3. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh sheet.png f-start.png f-mid.png f-end.png`, then assert the encode with `scripts/probe-mp4.sh out.mp4 1920x1080 30`.
+3. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh" sheet.png f-start.png f-mid.png f-end.png`, then assert the encode with `"$media/scripts/probe-mp4.sh" out.mp4 1920x1080 30`.
 4. For a batch, validate one representative props set through stills before rendering the data-driven variants. Encode only after the stills are right, with `./node_modules/.bin/remotion render Infographic out/infographic.mp4 --props=./infographic.json`, and check that the MP4 plays. For a README demo, add `--codec=gif`.
 
 **Done means** one central insight with 3–5 data points; the still is complete before any keyframe; the reveal follows title, icon, number, label, then connector; one number moves at a time; connectors land in the gaps; the duration derives from the item count; the final hold is settled; and nothing renders from timers, `Date.now()` or `Math.random()`.
@@ -125,11 +125,13 @@ Without React, the FFmpeg `zoompan` filter gives the same per-photo Ken Burns mo
 
 **Batch the folders.** Render one MP4 per folder with the folder's manifest as props, and check the first one through stills before the rest.
 
-**Verify with stills.** Render the intro (about frame 15), a middle slide mid-Ken-Burns (about frame 200) and the outro (about frame 500) with the real manifest and the shipped props. Check that each photo is the right one, loaded and undistorted, with its caption in the zone and no empty edge from a pan. Read the frame count with `./node_modules/.bin/remotion compositions`, and tile the stills with `scripts/contact-sheet.sh` from the bundled kit. Then encode one representative MP4 with `./node_modules/.bin/remotion render Montage out/montage.mp4 --props=montage.json`, check that it plays, and add `--codec=gif` for a README demo.
+**Verify with stills.** Render the intro (about frame 15), a middle slide mid-Ken-Burns (about frame 200) and the outro (about frame 500) with the real manifest and the shipped props. Check that each photo is the right one, loaded and undistorted, with its caption in the zone and no empty edge from a pan. Read the frame count with `./node_modules/.bin/remotion compositions`, and tile the stills with `"$media/scripts/contact-sheet.sh"` from the bundled kit. Then encode one representative MP4 with `./node_modules/.bin/remotion render Montage out/montage.mp4 --props=montage.json`, check that it plays, and add `--codec=gif` for a README demo.
 
 **Done means** every visible string and photo comes from the input; neighbouring photos move differently, and each motion is seeded by index; one transition is used throughout, with slide changes on beats; mixed shapes are blurred-padded and nothing is stretched; every hold lands on a beat; the theme holds every colour, font and duration; and the outro holds for at least 2 s.
 
 ## Turn a data row into a recap
+
+**Read the finished copy aloud as a letter.** Start with the viewer’s supplied name (a placeholder until confirmed). Write every line, including chart labels and the share card, directly to that viewer in second person: “You spent …”, “Your favourite …”. Keep pronouns out of the numeric tween: animate only the value, then hold the exact formatted final number. Use a private test row, not someone’s real listening history, in public examples.
 
 Use this for a personalised recap rendered once per data row, such as a Wrapped-style year in fitness, reading, spending, gaming or sales. One template renders every row. Without a data table or per-record stats, choose a different workflow instead of inventing personal details.
 
@@ -150,8 +152,8 @@ Use this for a personalised recap rendered once per data row, such as a Wrapped-
 **Prove one real row before scaling.**
 
 1. Run `./node_modules/.bin/remotion compositions --props=row.json` to get `durationInFrames` and fps. Identify the counter's settle frame from the scene start and spring length. Run `./node_modules/.bin/remotion still Wrapped out/start.png --props=row.json --frame=0`; repeat for the middle, settle, ranked list and last frame (`durationInFrames - 1`) with separate filenames.
-2. Use the upstream `scripts/contact-sheet.sh sheet.png out/*.png` if present, otherwise compare side by side. Check fonts, safe zones, all names and numbers, the exact settled value and every rank, label and value against this row.
-3. Encode `./node_modules/.bin/remotion render Wrapped out/sample.mp4 --props=row.json`. Play it and check H.264, size and fps using `scripts/probe-mp4.sh out/sample.mp4 1080x1920 30` (substitute actual fps) or `ffprobe`. Fix and repeat before batching.
+2. Tile equal-height stills in timeline order with the bundled `"$media/scripts/contact-sheet.sh" sheet.png out/*.png` (use zero-padded file names and an otherwise empty output folder). Check fonts, safe zones, all names and numbers, the exact settled value and every rank, label and value against this row.
+3. Encode `./node_modules/.bin/remotion render Wrapped out/sample.mp4 --props=row.json`. Play it and check H.264, size and fps using `"$media/scripts/probe-mp4.sh" out/sample.mp4 1080x1920 30` (substitute actual fps) or `ffprobe`. Fix and repeat before batching.
 
 **Batch the rows.** In `render-all.ts`, call `bundle` once for the entry point. For each validated row set `inputProps` to the row, then call `selectComposition({serveUrl, id: 'Wrapped', inputProps})` and pass that composition, URL and the same props to `renderMedia` with `codec: 'h264'` and `outputLocation` set to `out/wrapped-<id>.mp4`. Run `./node_modules/.bin/tsx render-all.ts`. For thousands of jobs, deduplicate identical render props and fan out to workers or Lambda, preserving a file per ID. Deliver the MP4s and project. Optional README GIF: `./node_modules/.bin/remotion render Wrapped out/demo.gif --codec=gif --props=row.json` with a cleared example row.
 

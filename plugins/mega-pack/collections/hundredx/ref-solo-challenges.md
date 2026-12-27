@@ -3,6 +3,8 @@
 
 ## Solo challenge steps and fixes
 
+**Recheck each touched property.** Invalidate stale evidence with `run.py changed PATH`, identify the rule via `run.py cover PATH`, then prove the red check again. For a reviewed text adapter use `local_checks.py mutate --approved RUNNER FIXTURE --replace OLD NEW` and require a green baseline plus a targeted failure for the independent mutation. An invalid probe, missing coverage or surviving variant is not a kill. Restore the real input, run the ordinary check, compare neighbors and record actual results. Never corrupt live data for a control.
+
 Run these after the challenge files in "Solo challenges in files" are in place.
 
 ### Where each challenge happens

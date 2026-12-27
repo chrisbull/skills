@@ -3,6 +3,8 @@
 
 ## Fix mode details
 
+**Check ownership before writing.** Inspect the project’s rules, diff, worktree and `git status`; status describes changed files, not who owns them or which editors are open. Leave unrelated work untouched. Start a local `receipts.py proof start fix TARGET COMPLAINT EXPECTED` before the baseline. After three failed fixes stop, state what is known and `receipts.py proof drop REASON`. No receipt if the tool is unavailable. If verified, lead with what was wrong and that the same steps now work; otherwise say it remains broken, without implying success. Give the observation and the next bounded check.
+
 Three fixes that did not hold mean the proposed cause is in the wrong place. Trace the next boundary before another change. After a successful reproduction test, open with what was wrong and that it now works. If the test still fails, lead with the remaining failure instead.
 
 ### What a fix is

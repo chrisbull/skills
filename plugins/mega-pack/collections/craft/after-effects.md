@@ -3,6 +3,8 @@
 
 ## Work in After Effects: rig, export, speed up and organize
 
+**One master, two deliverables.** Make a Render Queue master first. Use ProRes 4444 for a grading handoff or RGB + alpha, or ProRes 422 HQ for editorial without alpha. Neither is mathematically lossless; ask the colourist to confirm a true lossless codec or image sequence if bit-exact recovery is required. Feed that master to Adobe Media Encoder for H.264 MP4, not an earlier H.264 delivery file. Avoid a second lossy generation. Check frame rate, aspect, colour and the transparent file over a contrasting plate. Older After Effects versions removed Render Queue H.264; modern versions can offer it. Do not misdiagnose a working exporter as missing.
+
 Make the mezzanine master first in Render Queue, normally ProRes 4444 for a grading handoff or alpha. It is a high-quality intermediate, **not** mathematically lossless. Agree a true lossless format with the colourist if exact preservation is required. Feed the master to AME once for the upload, never re-encode a review MP4.
 
 After Effects is GUI software, so this section gives ready-to-paste expressions, rig setups, export checklists, diagnostic flows, naming schemes and ExtendScript. Route the request first:

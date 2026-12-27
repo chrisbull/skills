@@ -3,6 +3,10 @@
 
 ## Cut and build an arc to the beat
 
+**Mark the downbeat before numbering.** Record each cue as elapsed time, number of completed intervals, frame and optional musical label. When someone says “beat 32”, distinguish the production grid marker at 32 beats elapsed (at 128 BPM, 30 fps and offset zero: 15 s → frame 450) from the one-based 32nd onset (31 intervals → frame 436). Listen for the actual drop, use its timestamp if it differs, and state which convention the edit follows. Never align a cut by repeatedly adding a rounded frame count.
+
+**Diagnose the cut rhythm before changing the music.** A strip of identical shot lengths gives every beat the same weight; mechanical uniform pacing is often what makes a reveal feel flat. Mark the reveal as a fixed sync point. Cut a second version with longer establishing shots, shorter cuts building toward the marker, a brief moment of space before it and a longer read immediately after. Compare both versions muted, then with the approved track. Reject a recut that hits the beat but makes the product unreadable.
+
 **Edit decision record:** list the incoming and outgoing image, beat frame, sound onset, cut type and reason. Start with a hard cut. For every exception require motivation: a J-cut lets the next voice interrupt a reaction; an L-cut lets the outgoing words land on the response. If the answer is only “it matches the beat”, keep the hard cut. Compare both versions muted, then check the approved audio at speed.
 
 Start with a hard cut. Depart from it only for a named change in time, location, attention or emotion. Specify the reason next to each transition, not just the preset name.
@@ -19,7 +23,7 @@ frames_per_beat = (60 / BPM) × fps
 
 At 120 BPM and 30 fps that is 15 frames per beat (500 ms). Cut on phrases, every 2, 4 or 8 beats, not every beat. Subdivisions give accents without leaving the grid: a half beat is 7.5 frames at 30 fps, and a bar of four beats is 60 frames. Accents go on the eighth grid sparingly; structural cuts stay on the beat or bar.
 
-Round each cumulative beat, not each step, so fractional frames do not drift: `cut(i) = Math.round(i × (60 / bpm) × fps)`. At 128 BPM and 30 fps a beat is 14.06 frames, so round at the end.
+Round each cumulative beat, not each step, so fractional frames do not drift: `cut(i) = Math.round((offsetSeconds + i * 60 / bpm) * fps)` where i counts **elapsed intervals**. At 128 BPM and 30 fps one beat is 14.0625 frames. With offset zero a drop 32 intervals in is frame 450 (15 s). If the editor labels the first onset “beat 1”, the 32nd onset is instead i=31, frame 436. State both readings if the cue sheet is ambiguous. Compare `frame / fps` with the detected timestamp before locking the cut; do not move the audio to fit the numbering.
 
 Choose the cut interval by energy. Frantic or climax: 1 to 2 beats. Energetic: 4 beats. Moderate: 8 beats. Calm or establishing: 16 beats.
 

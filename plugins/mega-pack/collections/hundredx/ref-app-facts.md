@@ -3,6 +3,8 @@
 
 ## Agent app and model facts
 
+**Use the host’s real evidence.** For a Cursor SDK job the native SDK result and its run/model identifiers are the record. Do not call the old review-verify helper on it, fabricate a receipt, or read secrets to diagnose access. Resolve the active host’s registered invocation from its listing. In this plugin use the read-only `playbook_read` lookup for the exact permitted ID and the advertised local paths, not an assumed global skill folder. An unavailable SDK leaves the run unverified.
+
 For a Cursor helper, the SDK result itself is the record. Never apply the separate `100x review-verify` protocol to it. Preserve the result status and mark missing or incomplete evidence as unverified.
 
 100x is skill folders plus one command line tool, so any app that loads `SKILL.md` folders and runs shell commands can use it. Three things differ per app: how a skill is called, where models are listed, and how the judge starts. Write the model ids the app's own list shows, and never carry ids between apps.

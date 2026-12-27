@@ -3,6 +3,8 @@
 
 ## Must-not-break check
 
+**Close the evidence loop.** Record every affected path with `run.py changed PATH`. Use `run.py cover PATH`, then execute the real check; `cover` is not execution. For each rule preserve the first failure, repair, repeat the same check and record the actual result via `run.py verify RULE fail|pass EVIDENCE`. A skipped check needs a separate reason and remaining risk, not a synthetic pass. Compare `run.py status` with the affected files and real results before `run.py stage must-not-break EVIDENCE`. No green summary with uncovered files, stale or unbound checks.
+
 At stage 5, or on request, choose the one failure that would make the owner stop using the product. Retain evidence of a seeded failure, a passing recheck and the real output. Use `toolkit/hundredx/USAGE.md`; no original controller is required. In a legacy report the equivalent fields are `.100x/must-not-break/` and `run.json` → `mustNotBreak`.
 
 ### Step 1. Name the one thing
@@ -44,6 +46,8 @@ Use the agreed budget: `after-polish` by default; `quick-only` records skipped c
 - **Record** the check with `run.py log NOTE` and `run.py verify ID fail|pass EVIDENCE` for each registered rule. Store the type, why, command, status and summary. Always put counts **and totals in the summary**, e.g. “2 failures of 20 examples”. For existing compatible reports the two fields correspond to `100x log must-not-break` and `100x run push mustNotBreak` with status `pass`, `fail` (exact failure) or `skipped` (reason). Never mark a skip green.
 
 ## Must-not-break kinds
+
+**Rotation is a transition.** A layout measured once at load can pass two independent viewport screenshots yet keep portrait offsets after rotation. For reviewed self-contained pages run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate --steps steps.json` with a checked action list. Compare the no-reload rotated capture with direct landscape and recheck the trailing assertions. For other apps rotate the real host without resetting state. Inspect a contact sheet as an index if present and every individual capture at native size. Zero broken, every weak item decided, and evidence for the actual state are all required.
 
 ### screen-sizes
 

@@ -3,6 +3,8 @@
 
 ## Design characters and forms that hold across scenes
 
+**Build a recognition sheet from the supplied references.** Sample the actual palette and list characteristic objects, hair shapes, posture and proportions rather than inventing generic substitutes. For a familiar person keep those cues but stylize the face: a nearly realistic likeness with slightly wrong eyes or mouth reads as uncanny. Try front, side and three-quarter silhouettes before detailing a pose. A baby in tummy time needs the belly-to-ground relationship and raised head visible, often clearer in profile than head-on. Choose the angle that explains the weight, hand contact and gesture; then check the filled silhouette at final viewing size.
+
 **Pose sheet first.** Sketch the same pose in front, profile and three-quarter view without fine detail, then compare at the final display size. An infant in tummy time can resemble a caterpillar from the side and read as a person from the front. On a prop pose, keep enough negative space to distinguish hand, handle and face and check the silhouette midway through the action. For a familiar person use observed colours, clothing and gestures with deliberately simplified facial geometry. Near-realism that is just wrong can look uncanny to someone who knows them.
 
 For a portrait use descriptions for development and defer any offer of local photo comparison to delivery with the user present. Include a side and front pose check: for example, tummy time can look caterpillar-like in profile but clearly human from the front. Pick the view that communicates the action.
@@ -17,9 +19,9 @@ Put every expression and pose the storyboard needs on one sheet. Check the sheet
 
 Write the character as one function with options, for example `hero(cx, cy, r, {eyes, mouth, lookX, lookY, rot, sway})`. Expose anchors such as `mouthOf(cx, cy, r, rot)`, and attach every prop to one of them. A lantern held by a hedgehog then follows the paw anchor in every scene instead of fixed coordinates.
 
-### Work from photos, only if given
+### Optional private comparison at delivery only
 
-- Select three to five distinctive features. For each, write an observed detail, how to exaggerate it in silhouette and what to simplify. For instance, enlarge the arc of an observed bun rather than tracing every strand. Never invent details from unseen photos.
+- Only for a real-person piece, offer this once at delivery with the user present. Until then work from descriptions and pose sheets, even if files were attached. With permission at delivery, select three to five distinctive features. For each, write an observed detail, how to exaggerate it in silhouette and what to simplify. For instance, enlarge the arc of an observed bun rather than tracing every strand. Never invent details from unseen photos.
 - Use real colours and objects from the photos.
 - Stay stylized. Near-realism of someone the viewer knows reads as uncanny.
 - Tell adults apart by hair, glasses, clothing or what they hold.

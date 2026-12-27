@@ -3,6 +3,8 @@
 
 ## Start and run a build
 
+**Order matters.** Settle the owner’s rules before writing any project brief or `project.md`. For a material disagreement ask one question if the owner is available. Otherwise use the stricter compatible rule, record the uncertainty and pause any affected action that requires permission. Fit ordinary choices around it. When filling an agreed duration, continue useful improvement rounds after stage 7. Stage 8 waits until the wrap-up reserve, an explicit stop or a documented blocker; do not end early because one review came back clean. Recheck the clock and evidence at each boundary.
+
 Before project.md, resolve each material rule conflict with one question at a time when the owner is available; otherwise follow the stricter rule and log it. End every stage with Stage, Next and Open risks in the run state, close satisfied asks with evidence and log the result. For an existing controller that state is `.100x/STATE.md`; in MegaPack use `run.py stage`, `log` and `handoff` from `toolkit/hundredx/USAGE.md`.
 
 For a brief: a fix, a feature or an app. A message starting "100x" is a brief, even with a mode name in it. Use the bundled journal; upstream command names below describe operations, not required executables. Messages: answer on line 1, one idea per line, three points at most, one question last. Cut words, never facts or checks.

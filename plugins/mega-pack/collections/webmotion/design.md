@@ -5,6 +5,8 @@
 
 ## Build glass surfaces that stay legible
 
+**Budget a single filtering pass.** In the usual hover treatment changing the backdrop blur radius is the most expensive part. Keep it fixed; change transform, background tint and shadow instead (profile paint for the last two). Never stack backdrop filters: rendering a filtered layer over already filtered pixels can repeat capture and filtering work. Flatten nested glass cards into solid or translucent fills. Compare frame times and contrast over the brightest and darkest parts of the photograph, then verify an opaque reduced-transparency alternative.
+
 **Implementation and measurement.** Use one filtering surface. On hover hold the blur radius fixed, translate the control slightly and change its background tint and shadow (prefer cross-fading a prepainted shadow). Remove movement for reduced motion. Give reduced transparency and unsupported filters an opaque, contrasting background. Compare frames on the same phone with blur on and off over the same photo. Repeated backdrop filtering is usually the most expensive part here. Nesting can re-filter earlier surfaces, so test one layer and then two. Do not infer a universal quadratic stacking law from a naive blur kernel or assume shadows are free.
 
 **Cost check.** A direct two-dimensional blur samples roughly `(2r + 1)²` neighbours per pixel: doubling the radius approaches four times the samples. Separable passes and browser caching can change the measured cost, so profile rather than promising a fixed multiplier. Keep blur static and avoid nesting glass; test scrolling on the slowest target device.
@@ -110,7 +112,7 @@ Over photos, put a scrim under the text. Body text needs 4.5 to 1 contrast and l
 ./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/glass.html?t=2" loop.png
 ```
 
-The upstream `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same across several moments. Check that the blur and edge highlight are visible, that the grain stops banding, and that text contrast holds. Watch for these artifacts: a flat box because the backdrop is not busy, banding, and text lost against bright areas. To check the fallback, emulate `prefers-reduced-transparency` in Playwright and confirm the panel is solid and readable.
+For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Check that the blur and edge highlight are visible, that the grain stops banding, and that text contrast holds. Watch for these artifacts: a flat box because the backdrop is not busy, banding, and text lost against bright areas. To check the fallback, emulate `prefers-reduced-transparency` in Playwright and confirm the panel is solid and readable.
 
 | Need | Approach |
 |---|---|

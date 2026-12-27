@@ -66,7 +66,7 @@
     "file": "model.md",
     "heading": "Put more behavior behind a smaller interface",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Shares the interface section, including where to look first. The illustrated HTML report stays with the original."
+    "reason": "Shares the interface section, including where to look first. The illustrated HTML report stays with the original."
   },
   "loop-me": {
     "retain": true,
@@ -178,7 +178,7 @@
     "file": "drafts.md",
     "heading": "Grow an article from raw notes without losing the reader",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. This adds interviewing, choosing an opening and building only on ideas the reader has. The build stage covers this draft skill, without its step-by-step choice game."
+    "reason": "This adds interviewing, choosing an opening and building only on ideas the reader has. The build stage covers this draft skill, without its step-by-step choice game."
   },
   "writing-for-agents": {
     "retain": true,
@@ -189,7 +189,7 @@
     "file": "drafts.md",
     "heading": "Grow an article from raw notes without losing the reader",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. This adds interviewing, choosing an opening and building only on ideas the reader has. The collecting stage covers this draft skill."
+    "reason": "This adds interviewing, choosing an opening and building only on ideas the reader has. The collecting stage covers this draft skill."
   },
   "writing-shape": {
     "domain": "writing",

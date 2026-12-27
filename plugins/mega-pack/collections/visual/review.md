@@ -3,6 +3,8 @@
 
 ## Check a diff, plan or page against the code, with each fix to accept
 
+**Establish what changed before drawing.** Identify both exact revisions and their merge base. For a local branch against main, use `git diff --stat main...HEAD`, `git diff --name-status main...HEAD` and `git diff --no-ext-diff --no-textconv main...HEAD` scoped to reviewed non-sensitive paths. Inspect the complete affected files on both sides, callers, tests and changed execution paths. Never open credentials. Separate worktree and staged edits from committed changes. Cite each claim with a path or `file:line`, describe the trigger, observed effect and focused test, and flag unverified behavior. If a file cannot be inspected, name the gap rather than inventing a finding. Give each finding an explicit choice. Only on an authorized user-owned branch apply the selected fixes, retest, then check the resulting diff. On another person’s PR give proposed changes only, without writing to that branch, posting or merging.
+
 **Choose one output contract.** Without a readable patch or source, request the missing base, diff or file first. Do not fabricate line numbers or present hypothetical bugs as findings. For a verified diff use a one-to-one register: risk ID → observed file:line → consequence → smallest fix → separate Fix/Leave decision → test. For two distinct fixes, give two real questions, never a single blanket approval. On the user’s own branch apply only explicitly selected fixes, inspect the resulting diff and rerun the named tests. On a contributor’s branch return the selected comments as unposted drafts. For a plan, place the handoff instructions and any unresolved evidence **before** the final `aux="scope"` section. The scope section ends the review, with no additional closing paragraph.
 
 The evidence rule applies to every factual statement, including the summary, unchanged behaviour and coupling: attach the actual path or file:line, not just a reference on high-risk findings. A proposed fix is not a verified observation. Decide ownership before acting: on the user’s own branch apply only explicitly selected fixes. For a contributor’s PR, return unposted draft comments instead. A displayed default is never a selection.
@@ -27,7 +29,7 @@ Before drawing, collect the diff stat and name-status, then read whole files and
 | Fixes | each risk worth acting on: `<ve-ask id="r1" q="…">` (then `r2`, …) with `<ve-opt value="fix" default>` and `<ve-opt value="leave">`; name the risk in a few words |
 
 - Colours: red = removed or before; green = added or after; amber = risk; blue = context.
-- **When the reply comes.** On a branch the user owns, apply only the fixes the reader picked; a question they left alone is not a yes. On someone else's PR, draft review comments for the author and do not post them.
+- **When the reply comes.** Check current ownership, revision and each selected ID. On a user-owned branch apply only the explicitly selected fixes within the authorized scope, then recheck and cite the changed paths. On another person’s PR, draft review comments for the author and do not post or edit. State which of those two paths applies and what would change on the other. Blank, suggested and unanswered are not yes. If the revision moved, reconcile each observation before relying on it.
 
 ### Plan review
 
@@ -43,7 +45,7 @@ Before drawing, collect the diff stat and name-status, then read whole files and
 
 ### Fact-check a generated page
 
-Check a generated document against the actual code and git history. With no path given, use the newest HTML page in the output folder, excluding `.src.html` files. The output folder is the host's; elsewhere, use a non-blank `VISUAL_EXPLAINER_OUTPUT_DIR` (relative to the working directory), or else `~/.agents/diagrams/`.
+Check the supplied document against the actual source and Git history. If a folder was explicitly authorized instead, select its newest rendered HTML page, excluding `.src.html` files, and identify the selected revision. If more than one candidate is plausible, request the specific artifact. Never search unrelated folders.
 
 1. **Extract** every verifiable claim: paths, names, behaviour, data flow, APIs, commands, dependencies, tests, numbers and git history. Skip opinions.
 2. **Check** each claim against the source or `git show`. Mark it verified, corrected, unsupported or unverifiable.

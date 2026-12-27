@@ -47,9 +47,12 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have [414 regression scenarios](benchmarks/README.md). The first three groups used short responses; the remaining seven used uncapped responses. A lookup flags an alias with a failed assertion or only shared-section coverage. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have [414 original regression scenarios and 14 additional direct cases](benchmarks/README.md). The first three groups used short responses; the remaining seven used uncapped responses. The supplement covers every alias previously tested only through a shared section. A lookup flags an alias with a failed assertion in either set. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Included tools
+
+- [Visual starters](toolkit/visual/START.md): use reviewed JSON to prepare an offline page, compare two options, propose a plan with explicit choices or start a slide deck. Check the rendered result before sharing.
+- [Decision and proof receipts](toolkit/hundredx/RECEIPTS.md): preserve meaningful alternatives, before/after observations and untested areas. [Paired scoring](toolkit/hundredx/USAGE.md#compare-two-versions-blind) checks ballot counts and the sign test separately from gathering actual evidence.
 
 Resolve paths from the installed plugin, not a checkout of the original skill. `playbook --show` returns instructions and a `local_tools` list of bundled scripts and their guide. It never runs a tool. Use these local equivalents when a section describes upstream CLI examples:
 
@@ -57,7 +60,7 @@ Resolve paths from the installed plugin, not a checkout of the original skill. `
 - [Release checks](runtime/workflows.md#release-checks): Git ranges, exact-head CI, resume receipts and iOS simulator selection. Publication and live device operation still require authorized host tooling.
 - [Studio tools](docs/studio-tools.md): direction, responsive starters, type, data, local assets, five specialist validators and a browser probe. These are not upstream gate certification or copies of the original asset libraries.
 - [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and editable text PPTX. Use [native PowerPoint shapes](toolkit/visual/DECK.md) for simple flows and proportional bars. Make a 30 fps MP4 from reviewed PNGs, or use [the animation exporter](toolkit/visual/ANIMATE.md) for trusted, self-contained HTML with a seek function. Both accept optional local WAV audio. PPTX does not preserve the exact visual layout.
-- [Motion tools](runtime/media.md): capture and inspect frames, assemble overlays, check sync and plan presenter jobs. Paid calls require separate approval. No credentials are needed for the offline checks.
+- [Motion tools](runtime/media.md): capture and inspect frames, assemble overlays, check sync and extract presenter portraits and audio locally with explicit consent. Paid calls require separate approval. No credentials are needed for the offline checks.
 - [Build journal](toolkit/hundredx/USAGE.md): local checkpoints, handoffs, property coverage, invalidation, review receipts, transitions and freshness. Capture a Chrome viewport matrix on reviewed pages, [replay button steps or check each HTML slide](toolkit/hundredx/USAGE.md#replay-or-check-slides). The [overnight queue](toolkit/hundredx/NIGHT.md) records reservations and retries; the host must launch and stop workers. Use [run controls](toolkit/hundredx/CONTROL.md) for deadlines, review budgets, host reminder receipts and handoffs. [Check handoff notes](toolkit/hundredx/USAGE.md#verify-a-handoff) against the actual clean Git revision and [test fixes or seed defects](runtime/workflows.md#check-a-fix-and-challenge-its-tests) with an approved offline adapter. No unattended controller.
 
 ## Commands

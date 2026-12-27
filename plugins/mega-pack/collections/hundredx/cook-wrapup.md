@@ -3,6 +3,8 @@
 
 ## Cook: one sentence to a finished product
 
+**Turn the sentence into a walkthrough.** Review every applicable finished-product criterion. List observable asks in the order a user meets them, primary job first, then failure, recovery and repeat use. A real product often has 10–25 checks; never invent features to reach a quota. Distinguish the user’s asks, necessary inferences and optional stretch ideas. Tie each to evidence and cut scope before cutting verification.
+
 Messages to the owner follow "Voice and plain words".
 Route first. A full cook takes an idea in and gives a finished product out. A one-bug or one-feature request is a plain run ("Fix" or "Feature" in the build section). A grind works on built work that already exists. Route accordingly. A solo run cannot cook: say so in one line and stop.
 
@@ -25,6 +27,8 @@ If a paid service, domain or store account blocks one step, build and test the r
 Reply with the verdict and number of real completed rounds. Say a fresh judge approved only when that is true. If stopped, name why and what is missing. Never call a stopped cook finished.
 
 ## Wrapup: a path that works by the deadline
+
+**Prove the path by the deadline.** Convert a stated deadline (“by 5pm”) to the correct dated instant and zone. Check feasibility, then use `control.py clock set normal` with that absolute deadline. Keep unrelated work untouched. Stage only owned changes on a project-compliant task branch, commit when authorized and test that exact revision in a clean detached worktree under the repository’s ignored `.worktrees/`. Run the documented install, build and start there, exercise the main path and verify the actual response. For a visual path inspect at least phone and desktop. Record failures and remove the clean verification worktree when done. Never substitute a sibling checkout outside the repo.
 
 For an authorized wrap-up in a clean checkout use `git switch -c 100x/wrapup-<yyyymmdd>` unless a project branch policy overrides it. Stage only the files you changed, using explicit paths. Review the staged diff before any authorized commit.
 

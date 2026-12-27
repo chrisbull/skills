@@ -3,6 +3,8 @@
 
 ## Polish passes
 
+**Reproduce the same state.** In separate fresh `pass-1-before` and `pass-1` folders, run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html standard --steps steps.json` only after reviewing both self-contained fixtures and the steps. Require matching `stepsSha256`, labels, sizes and final assertions; record both source digests. For live flows use the same authorized host actions twice instead. View every capture at native size. Create `answers.md` with one line per finding: ID, fixing commit or reason it stays, before/after evidence. Check that every weak finding is decided, broken after is zero and the changed state is actually better. A finish warning is not a gate: roll back only your own failed change or repeat this pass. Record one actual decision via `receipts.py decision polish CHOICE ALTERNATE WHY CHANGE 'measured. evidence' keep --screens 1 BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER`. Never count rows as passes.
+
 ### One pass
 
 Done when there is evidence for the final revision, before and after counts and zero broken screens. Record the requested polish pass count and review policy in the brief. For multiple passes see `hundredx:100x-ref-polish-full`.
@@ -48,7 +50,7 @@ For several passes or a judged pass, record count and criteria in the brief befo
 With `polish.judge` on, after the commit and before the boundary. Self-grading does not count, except in a solo run, where the challenge in "Solo challenges in files" judges.
 
 1. **Judge.** Write `loops/pass-N/ask.md` with theme, moment, rules, scope, exclusions, start command and address, main flow, links to individual before and after images and changes. Check the clock, authorized host and reviewer availability. Allow 20 minutes unless the agreed bound is shorter. Never claim a missing judge. Read the full reviewer output in `judge.md`, not just a notification.
-2. **Answer.** Resolve all blockers and majors now. Write `loops/pass-N/answers.md` with each decision, fixing commit or reason, and proof. Complete the recheck. `Drifting: yes` requires correction at the start of the next pass. If a judge cannot see the images, mark the visual review incomplete. Use a backup only with authorization, never for solo. `Better: no` requires a correction before counting the pass. Record that too.
+2. **Answer.** Resolve all blockers and majors now. Write `loops/pass-N/answers.md` with exactly one line per finding: `ID | decision | fixing commit or reason it stays | before → after evidence`. Count unique IDs against the judge file before the next pass; a missing or duplicate ID is unresolved. Complete the recheck. `Drifting: yes` requires correction at the start of the next pass. If a judge cannot see the images, mark the visual review incomplete. Use a backup only with authorization, never for solo. `Better: no` requires a correction before counting the pass. Record that too.
 
 ### Art, screens and stops
 

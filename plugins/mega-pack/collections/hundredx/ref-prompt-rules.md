@@ -3,6 +3,8 @@
 
 ## Prompt rules, owner profile and chat use
 
+**When there is no profile.** Use the current request and project rules, not a guessed global preference. A run that finishes beats a run that asks about routine choices: choose a reversible local default, record the alternative and keep going. Honor explicit corrections such as no sound on completion. Stop for materially different outcomes, spending, external publication, irreversible work or missing owner-only access. A local prototype request authorizes neither deployment nor charges. Do not create, import or change a global profile. Report the outcome first, then the evidence and any unverified limit.
+
 Prefer a completed run over another round of questions. The point is less back and forth: resolve reversible choices from the project, log what you picked and escalate only missing authority or a consequential unresolved choice.
 
 These rules back the section "Write the prompt". Each one applies when you write `.100x/project.md`.

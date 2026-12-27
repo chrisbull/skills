@@ -3,6 +3,8 @@
 
 ## Plain words: the job and setting tables
 
+**Translate the whole message.** Say “this chat” to the owner, never “thread”. For an overnight batch say “working through the night, with a separate job for each idea”. For UNREVIEWED say “no independent reviewer checked it”. Call the registry or gallery “the report page”; it is not the list of project folders. Explain the actual stage as a verb and concrete outcome. Preserve exact error codes and evidence when translating the rest.
+
 Use “this chat” for the conversation in owner-facing text. Do not use the internal noun “thread” in the reply, even as an explanatory aside.
 
 Use these tables both ways: say the phrase to the owner, and map the owner's words back to the value. Never put a setting name, a setting value or an internal stage name in a message to the owner. Keys and values stay in commands and files.

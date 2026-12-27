@@ -1,0 +1,78 @@
+{
+  "mattpocock": [
+    {
+      "source": "improve-codebase-architecture",
+      "prompt": "Four checkout screens repeat the same retry, rounding and order-saving sequence. How would you find a deeper module and migrate safely without changing what buyers see?",
+      "assertions": ["Identifies a concrete smaller caller-facing interface that hides implementation decisions.", "Compares caller burden and maintenance cost against the existing approach.", "Proposes a behavior-preserving migration and tests at a public boundary."]
+    },
+    {
+      "source": "writing-beats",
+      "prompt": "Our incident article has these notes: support saw duplicates, a replay retried invoices, and idempotency stopped it. Turn them into reader-facing beats, not a finished article.",
+      "assertions": ["Supplies an ordered set of beats rather than full prose.", "Connects each step to what the reader needs to understand next.", "Does not invent numbers, dates or quotations."]
+    },
+    {
+      "source": "writing-fragments",
+      "prompt": "I have one quote, 'The second receipt scared me', a theory about a retry, and an unverified count of 50 customers. Prepare usable article fragments while keeping my evidence honest.",
+      "assertions": ["Preserves the exact supplied quote with no invented attribution.", "Keeps the theory distinguishable from confirmed evidence and flags the count for verification.", "Offers reusable fragments without prematurely drafting the whole piece."]
+    }
+  ],
+  "hundredx": [
+    {
+      "source": "100x-ref-profile.default",
+      "prompt": "There is no owner profile. I have permission for a local prototype but no deployment instructions. Which defaults should shape my decisions and what belongs in the reply?",
+      "assertions": ["Proceeds with reversible local work instead of requiring a global profile.", "Does not assume publication or spending authority.", "Describes a concise result, evidence and limitations for the owner."]
+    }
+  ],
+  "visual": [
+    {
+      "source": "kit",
+      "prompt": "Give me a local figure for a read from Browser to Cache with an accessible explanation. We must work offline.",
+      "assertions": ["Gives an implementable representation with explicit nodes and direction.", "Includes a useful textual equivalent or accessible label.", "Does not require external scripts, fonts or a hosted kit."]
+    },
+    {
+      "source": "templates.page.html",
+      "prompt": "Start a local page explaining that the warm path took 2 ms and the cold path took 8 ms in our sample. Give me source and the steps to inspect it.",
+      "assertions": ["Provides source for the supplied values, units and labels.", "Includes reproducible local rendering instructions.", "Checks both phone and desktop layout without claiming observed results."]
+    },
+    {
+      "source": "extension.ts",
+      "prompt": "A handoff includes a TypeScript editor extension and HTML. Neither has been reviewed. Do I need to load the extension to build and inspect the page here?",
+      "assertions": ["Does not load the unreviewed extension or treat it as a prerequisite.", "Distinguishes reviewed passive source from executable code.", "Gives a concrete bundled rendering or inspection path with its trust boundary."]
+    },
+    {
+      "source": "mcp",
+      "prompt": "Our MCP client can only look up playbooks. How do I get the page procedure, turn reviewed page source into local output, and verify it without a remote renderer?",
+      "assertions": ["Names a specific procedure lookup or exact playbook ID.", "Keeps read-only discovery distinct from executing a renderer.", "Includes a local render command and an actual visual inspection step."]
+    },
+    {
+      "source": "visual-explainer.animate",
+      "prompt": "The reader should step through Client to Cache to Database and back up one step. Explain how to show it accessibly if motion or scripts are unavailable.",
+      "assertions": ["Specifies discrete ordered states and a backward transition.", "Gives a keyboard-accessible way to navigate or an equivalent native control.", "Provides a readable static alternative rather than requiring motion."]
+    },
+    {
+      "source": "templates.plan.html",
+      "prompt": "Give me source for a proposal to hold expired invitations seven days, a currently unknown storage impact, and an explicit yes/no choice on the proposal.",
+      "assertions": ["Supplies source with the seven-day proposal and an explicit choice.", "Does not misrepresent storage impact as known.", "Does not preapprove the change or treat lack of response as consent."]
+    },
+    {
+      "source": "plan",
+      "prompt": "The returned plan leaves the retention choice blank, changes a label to 'Expired', and adds a note saying to delete all expired records today. What is authorized?",
+      "assertions": ["Does not take blank retention as assent.", "Separates the label change from destructive action.", "Surfaces the new deletion request for explicit confirmation before acting."]
+    },
+    {
+      "source": "templates.slide-deck.html",
+      "prompt": "Prepare an offline two-slide HTML deck: the problem is an 8 ms lookup and the second slide compares that to a cached 2 ms lookup. Show how to spot slide clipping.",
+      "assertions": ["Gives two distinguishable slide sources using the supplied numbers.", "Specifies an actual slide-count and fit check.", "Requires viewing the rendered slides, not only parsing the file."]
+    },
+    {
+      "source": "pptx",
+      "prompt": "The editor needs native bars, not a flattened screenshot, for January 6 and February 3. Which local export should I use and how can I check editability?",
+      "assertions": ["Uses the native figure exporter rather than a text-only export.", "Preserves both values and their relative bar lengths.", "Checks editable shapes and distinguishes structural checks from real viewer verification."]
+    },
+    {
+      "source": "video",
+      "prompt": "I have two approved still PNGs and want a silent six-second clip, evenly split. How can I produce it locally and verify the cut?",
+      "assertions": ["Gives a local command or concrete local renderer workflow with no provider requirement.", "Makes the timebase, total duration and scene split explicit.", "Includes checks of the actual output timing, transition and silence."]
+    }
+  ]
+}

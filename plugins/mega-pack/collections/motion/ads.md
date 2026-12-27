@@ -3,6 +3,8 @@
 
 ## Build one ad template and render every variant
 
+**Count creative variants separately from exports.** For a Reels and Feed package without a narrower delivery list, deliver all three reframes per row: 9:16, 4:5 and 1:1. Keep the message inside the centre square, then check the platform overlays on each. A hook and CTA that must match form one test cell, not two independent variables. Five such pairs make five creative cells and fifteen files, not a five-by-five experiment. Compare results within placements.
+
 Use this for performance video ads: 15–30 second spots that stop the scroll and are tested in batches. Do not use it for sale or discount countdowns (use the sale spot section) or for review-led ads (use the testimonial section). Your goal is one template that a performance marketer can re-render across dozens of variants without the brand drifting.
 
 **Two rules make variants worth running**
@@ -54,10 +56,10 @@ Use H.264 MP4. Aim for 6–15 s on Meta Feed, 8–15 s on Meta Reels/Stories and
 
 **Verify before you batch**
 
-1. Use `./node_modules/.bin/remotion still AdTemplate out/hook.png --frame=12 --props=props/v1-9x16.json` with a real row. Repeat with distinct filenames at the benefit or proof and the CTA hold. Tile the three frames with `scripts/contact-sheet.sh out/sheet.png out/hook.png out/mid.png out/cta.png` if the upstream helpers are present, otherwise compare them side by side.
+1. Use `./node_modules/.bin/remotion still AdTemplate out/hook.png --frame=12 --props=props/v1-9x16.json` with a real row. Repeat with distinct filenames at the benefit or proof and the CTA hold. Tile the three frames with `"$media/scripts/contact-sheet.sh" out/sheet.png out/hook.png out/mid.png out/cta.png`. Inspect each full-size still as well as the sheet.
 2. Inspect each still for fidelity: hook, offer, proof and CTA text exact; background and accent colours right. Then inspect for artifacts: text overflow, off-canvas elements, CTA inside the 9:16 bottom third, a missing font, or a row bound to the wrong field.
 3. Use this same stress-test row for all three still layouts (9:16, 4:5 and 1:1), plus any requested 16:9. Include 4:5 as a template check even when delivery is only tall and square; batch only the ordered outputs. Fix defects across all layouts before starting the batch.
-4. Loop over this batch's props in a clean output directory: `for f in props/*.json; do ./node_modules/.bin/remotion render AdTemplate "out/$(basename "$f" .json).mp4" --props="$f" || exit 1; done`. Play each file and verify its dimensions and fps against the target, e.g. `scripts/probe-mp4.sh out/v1-9x16.mp4 1080x1920 30` if available, or use `ffprobe`.
+4. Loop over this batch's props in a clean output directory: `for f in props/*.json; do ./node_modules/.bin/remotion render AdTemplate "out/$(basename "$f" .json).mp4" --props="$f" || exit 1; done`. Play each file and verify its dimensions and fps against the target, e.g. `"$media/scripts/probe-mp4.sh" out/v1-9x16.mp4 1080x1920 30` if available, or use `ffprobe`.
 
 **Done means**
 
@@ -125,6 +127,6 @@ Fill left to right after the quote has been read. Never animate the stars before
 
 2. Check fidelity: the quote is verbatim with exactly one emphasised span; the star fill matches the rating; name, role and company are exact.
 3. Check artifacts: text overflow, orphan words on the last line, off-canvas elements, the author block inside the 9:16 bottom third, a missing font, or a broken avatar.
-4. Use the bundled helpers: tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Render each review with `./node_modules/.bin/remotion render Testimonial out/<id>.mp4 --props=<id>.json`. Check that the MP4s play, and that the `aria-label` carries the real rating. For a README demo, add `--codec=gif`.
+4. Use the bundled helpers: tile the stills with `"$media/scripts/contact-sheet.sh"` and assert the encode with `"$media/scripts/probe-mp4.sh"`. Render each review with `./node_modules/.bin/remotion render Testimonial out/<id>.mp4 --props=<id>.json`. Check that the MP4s play, and that the `aria-label` carries the real rating. For a README demo, add `--codec=gif`.
 
 **Done means** the reveal runs in reading order with one consistent motion; the quote is verbatim with one emphasis and no orphan; the stars fill to the real score after the quote; the author block signs off last and holds still; every animated value comes from the frame number; every review parses to the schema; and every field is a prop, so one template renders every review.

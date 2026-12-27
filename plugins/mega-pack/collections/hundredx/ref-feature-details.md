@@ -3,6 +3,8 @@
 
 ## Feature mode details
 
+**Trace a sibling end to end.** Follow the nearest comparable feature from entry through validation, storage, failure, recovery and tests. Reuse its conventions rather than copying latent bugs. Identify differences with user-visible consequences; ask only where the choice matters or requires authority. A fresh, independent reviewer on the same model can supply fresh eyes; a different family may find other blind spots but is not guaranteed better. Name the actual reviewer and what they verified, or disclose the missing check.
+
 Use the nearest existing feature as a template for the new files, naming, states, tests and error messages. An independent fresh session of the same model can check the work; a different model family may catch different errors only if authorized. Begin the reply with what the owner can now do and exactly where to click or what to run.
 
 ### What a feature is

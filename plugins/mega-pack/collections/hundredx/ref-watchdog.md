@@ -3,6 +3,8 @@
 
 ## Watchdog: the scheduled tick
 
+**After a handoff.** Reconcile the old reminder ID and actual host cancellation before considering a new reminder. A fresh session may arm its own only if the explicit authority still applies to that session, a real approved end remains, its host supports the operation and there is no duplicate. A queue deadline alone is not a control clock; do not create a substitute clock, renew automatically or convert the reminder into permission to act.
+
 A watchdog is an optional host reminder in the same session. The bundled `control.py watchdog` commands only prepare text and track a receipt. They never set a timer, restart a session, grant authority or cancel a task. Work without a watchdog unless the user explicitly authorized one and the host can enforce its end.
 
 ### Before scheduling

@@ -109,7 +109,7 @@
     "file": "business.md",
     "heading": "Price a motion project",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the pricing models, day-rate maths, cost drivers, quote structure and anchors; the quote-template and rate-card references were not read."
+    "reason": "Keeps the pricing models, day-rate maths, cost drivers, quote structure and anchors; the quote-template and rate-card references were not read."
   },
   "video-delivery-specs": {
     "domain": "media",

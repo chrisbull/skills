@@ -3,6 +3,10 @@
 
 ## Put a slow, seamless motion layer behind readable text
 
+**Size the neighbour search before drawing.** Direct all-pairs is a reasonable baseline up to about 120 dots (7,140 distinct distance checks per frame); this is a profiling guide, not a universal hardware limit. At 300, start with a uniform spatial hash. Compare both implementations on the same seeded scene: the set of linked index pairs must match even on a cell boundary. Measure frame time on a phone before increasing density.
+
+**Test the repeat length, not just the duration.** If sampling a tiled field with repeat length L cells, the net translation after a period must be an integer multiple of L. For a one-cell tile, 0.37 cells leaves a 0.37-cell jump at the seam; one whole cell per period closes it. A whole cell alone does not fix nonperiodic noise. In that case use a circular sampling path in phase for every octave. Compare t=0 and t=T at the same resolution and seed, then inspect the final encoded frame into the first; do not encode the duplicate endpoint.
+
 Where a CSS gradient suffices, deliver the CSS-only version first, without script. Separate any optional visibility adapter. Pause in hidden tabs and offscreen; explain when the host must supply that state rather than promising that CSS alone detects visibility. For a shader, freeze `uTime` at the requested time in seconds, derive the phase inside the shader and test both ends of a full period.
 
 Use this for an ambient animated background behind a hero, a section, a login page or an empty state. The text must stay readable. Deliver one background layer, with a sample of foreground text on top to check contrast. A motion background ships as one `.html` file that opens directly in a browser, with its markup, background and any Three.js or canvas code inline.
@@ -65,7 +69,7 @@ loop();
 
 The Three.js module is imported from a CDN, pinned to one version, so the file stays standalone.
 
-**Build the canvas constellation.** Use 80 to 120 dots, each a 2×2 px square in `#9db4ff`, drifting about ±0.15 px per frame on each axis and bouncing off the edges. Draw a line between dots closer than about 120 px, with alpha `1 - d / 120`. Repel dots within about 100 px of the cursor, and offset the layer by the mouse for parallax. Testing every pair is fine to about 120 dots. Above that, hash dots into grid cells the size of the link distance, and test only the nine neighbouring cells.
+**Build the canvas constellation.** Use 80 to 120 dots, each a 2×2 px square in `#9db4ff`, drifting about ±0.15 px per frame on each axis and bouncing off the edges. Draw a line between dots closer than about 120 px, with alpha `1 - d / 120`. Repel dots within about 100 px of the cursor, and offset the layer by the mouse for parallax. As a rule of thumb, all-pairs is fine through about 120 dots (7,140 checks), but for 300 (44,850 checks) use a spatial hash. Rebuild buckets keyed by `floor(x / LINK),floor(y / LINK)` per frame. For each dot inspect just its cell plus its eight neighbours. Compare only larger point IDs and reject squared distances at or above `LINK * LINK` before the square root. Test two dots across a cell boundary and check for duplicate lines; a dense clump can still be quadratic.
 
 ```js
 const COUNT = 80, LINK = 120;
@@ -79,7 +83,7 @@ const pts = Array.from({ length: COUNT }, () => ({
 
 - Canvas or JS: `phase = (t % PERIOD) / PERIOD * 2π`. Build motion only from `sin` or `cos` of the phase, so time wraps with no jump.
 - Shader: pass `uPhase` and move the noise sample around a closed circle, `vec2(cos(phase), sin(phase)) * 0.6`.
-- Noise scrolled in one direction: advance by a whole number of noise cells per period, because a fraction makes the seam jump.
+- Noise scrolled in one direction: advance by a whole tile repeat length, not an arbitrary integer cell. If the noise is not periodic, use the closed-circle method.
 - CSS: the first and last keyframes must match exactly.
 
 **Handle reduced motion and hidden or offscreen states.** If `prefers-reduced-motion: reduce` matches, stop the loop and render one static frame, and watch the media query so the layer updates without a reload. Pause when the tab is hidden (`visibilitychange`) and when the canvas leaves the viewport (`IntersectionObserver`). Without the offscreen pause, the layer drains mobile batteries even when nobody sees it. While paused, skip rendering but keep the loop alive, so it resumes when conditions change.
@@ -89,7 +93,7 @@ const pts = Array.from({ length: COUNT }, () => ({
 **Verify frames**
 
 1. Open the file frozen at the start, the middle and the end of one period: `bg.html?t=0`, `?t=<period/2>` and `?t=<period>`.
-2. Screenshot each frozen frame with a headless browser: `./node_modules/.bin/playwright screenshot --wait-for-timeout=600 "file://$PWD/bg.html?t=12" frame-mid.png`. If the upstream `scripts/` folder is present, `seek-shot.sh` does this for each moment and `contact-sheet.sh` tiles the frames. The upstream `background-recipes.md` holds fuller drop-in versions, including a multi-blob mesh and a grid-hashed constellation with mouse repulsion.
+2. For a reviewed page with this time harness, run `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" bg.html 0 6 12` for a 12-second period. Tile equal-height frames with `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-6.png frame-12.png`. Inspect each frame separately, too.
 3. Check that the text stays readable in every frame, that gradients show no banding, that the t = 0 and t = period seam is invisible, and that the console shows no errors, including WebGL.
 
 **Before you finish**

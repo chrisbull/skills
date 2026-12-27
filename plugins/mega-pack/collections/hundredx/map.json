@@ -39,7 +39,7 @@
     "file": "resume.md",
     "heading": "Report what finished",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the morning ranking, reading look and why lines, and the page commands under the report job."
+    "reason": "Merges the morning ranking, reading look and why lines, and the page commands under the report job."
   },
   "100x-status": {
     "domain": "agents",
@@ -130,7 +130,7 @@
     "file": "ref-polish.md",
     "heading": "Polish passes",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
+    "reason": "Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
   },
   "100x-ref-ship": {
     "domain": "agents",
@@ -186,7 +186,7 @@
     "file": "ref-looks.md",
     "heading": "Named visual looks",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The thirteen named looks as one entry each (use, core, palette), plus the how-to-use steps and contrast limits; type stacks and secondary shape details dropped to fit the length cap."
+    "reason": "The thirteen named looks as one entry each (use, core, palette), plus the how-to-use steps and contrast limits; type stacks and secondary shape details dropped to fit the length cap."
   },
   "100x-ref-open": {
     "domain": "agents",
@@ -207,7 +207,7 @@
     "file": "ref-prompt-rules.md",
     "heading": "Prompt rules, owner profile and chat use",
     "retain": true,
-    "reason": "Shared section only; no scenario for this alias. Owner profile: observations, iteration axes, repeat corrections and a good morning (see the section \"Prompt rules, owner profile and chat use\")."
+    "reason": "Owner profile: observations, iteration axes, repeat corrections and a good morning (see the section \"Prompt rules, owner profile and chat use\")."
   },
   "100x-ref-prompt-example": {
     "domain": "agents",
@@ -304,8 +304,8 @@
     "domain": "agents",
     "file": "ref-plan-notes.md",
     "heading": "Plan notes and limits",
-    "retain": false,
-    "reason": "Keeps the suggestions-not-limits rule, the nearest-model rule, the Fable override, the full setting notes (built-in defaults, builder record) and the one-line owner notes for Max and every row."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the suggestions-not-limits rule, the nearest-model rule, the Fable override, the full setting notes (built-in defaults, builder record) and the one-line owner notes for Max and every row."
   },
   "100x-ref-openai-notes": {
     "domain": "agents",
@@ -354,7 +354,7 @@
     "file": "ref-context.md",
     "heading": "Reading a thread's context use",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the intro on token counts and handoffs, the unknown-is-not-no rule, the absolute-count command, and the note that the rows are documentation, not live readings."
+    "reason": "Keeps the intro on token counts and handoffs, the unknown-is-not-no rule, the absolute-count command, and the note that the rows are documentation, not live readings."
   },
   "100x-ref-fix-details": {
     "domain": "agents",
@@ -389,7 +389,7 @@
     "file": "ref-principle-details.md",
     "heading": "Working principle details",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
+    "reason": "Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
   },
   "100x-ref-principle-tails": {
     "domain": "agents",
@@ -445,7 +445,7 @@
     "file": "ref-clock.md",
     "heading": "Clock, fill and variants",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Fill clock: use all the work time, the round procedure with judge and boundary check, the screen and no-screen lens lists, and the last stretch."
+    "reason": "Fill clock: use all the work time, the round procedure with judge and boundary check, the screen and no-screen lens lists, and the last stretch."
   },
   "100x-ref-variants": {
     "domain": "agents",

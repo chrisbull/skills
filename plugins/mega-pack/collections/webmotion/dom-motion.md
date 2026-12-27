@@ -4,6 +4,8 @@
 
 ## Keep page motion on transform and opacity
 
+**Start from the final card layout.** For a size change use transform scale rather than interpolating width and height. A 300→320 px hover has a horizontal ratio of 1.0667; scaling the whole card also stretches glyphs and icons. For sharp content use FLIP: measure the first and last boxes, commit the real final layout once, invert the shell to the first box and animate back to identity. Keep the actual text outside that scale or counter-scale it continuously. Compare the endpoints and mid-frame at normal text size; profile layout work rather than declaring 60 fps from CSS alone.
+
 Animating width and height forces layout and paint on each frame. Warn explicitly that directly scaling a text-bearing card stretches glyphs. For sharp copy, use FLIP on the shell and translate the inner text or compensate the scale at every frame; FLIP alone is not a text correction. For resizing sharp text, measure the first and last boxes, invert the position change and play the transform back to identity (FLIP). Keep the content crisp with a separate, unscaled inner layer or counter-scale it. Do not stretch glyphs to fit.
 
 Use this to find and remove the cause of janky web motion: a property that forces the browser to redo layout or paint every frame. Route here when an animation stutters, a hover or scroll effect feels heavy, a size, position or shadow must animate, a layout change (a card moving to a new grid slot) must animate, `height: auto` must animate, or the request asks for 60 fps.
@@ -62,7 +64,7 @@ if (t !== null) {
 }
 ```
 
-Open the file at `?t=0`, the middle and the end, and screenshot each one. Check that the text is not stretched, that FLIP lands on the real layout, and that the shadow and height transitions look right, for example with `./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=0.3" frame.png`. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do this across moments and tile the result.
+Open the file at `?t=0`, the middle and the end, and screenshot each one. Check that the text is not stretched, that FLIP lands on the real layout, and that the shadow and height transitions look right, for example with `./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=0.3" frame.png`. For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` after drawing. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1` with the actual file and times, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`.
 
 **Confirm the frames are compositor-only.** This is the point of the skill, so check it in two ways:
 
@@ -78,7 +80,7 @@ await page.waitForTimeout(1500);                                  // the animati
 console.log("LayoutCount delta:", (await count()).LayoutCount - before.LayoutCount);   // expect 0
 ```
 
-**Patterns and examples.** The upstream `references/patterns-and-profiling.md` has runnable accordion, reorder-list and parallax examples, a fuller DevTools walkthrough, reduced-motion patterns and a property-cost cheat sheet.
+**Patterns and examples.** Profile a real accordion or list reorder with CPU throttling. Record first and last rectangles once, invert deltas, then animate back to identity. Inspect the timeline for layout work on every frame. Test variable-height text, focus order and reversal mid-transition with and without reduced motion.
 
 **Done when**
 
@@ -141,7 +143,7 @@ Capture both paths at the same mid-animation instant, early enough to see the sh
 ./node_modules/.bin/playwright screenshot --reduced-motion=reduce --wait-for-timeout=500 "file://$PWD/demo.html?t=0.08&reduce=1" reduced.png
 ```
 
-If the CLI lacks that flag, use Playwright `page.emulateMedia({reducedMotion: 'reduce'})` before navigation; the URL alone cannot change the CSS query. With the upstream helpers, sample additional frozen times via `scripts/seek-shot.sh demo.html 0 0.08 0.2`, then tile with `scripts/contact-sheet.sh sheet.png normal.png reduced.png frame-*.png`.
+If the CLI lacks that flag, use Playwright `page.emulateMedia({reducedMotion: 'reduce'})` before navigation; the URL alone cannot change the CSS query. With the reviewed local page ready at each requested time, sample additional frozen times via `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" demo.html 0 0.08 0.2`, then tile with `"$media/scripts/contact-sheet.sh" sheet.png normal.png reduced.png frame-*.png`.
 
 Compare the frames and toggle the preference during playback without reloading. Tier 1 must disappear, Tier 2 must fade in ≤200 ms without teleporting, and Tier 3 must survive. Check easing and duration in both paths; reject unintended linear motion and test the pause control.
 
@@ -224,6 +226,8 @@ Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the
 **Reduced motion:** skip Lenis and let the browser scroll natively, and shorten or skip the timeline.
 
 ## Move between routes in the Next.js App Router
+
+**Test the lifetime of the boundary.** Log mount and unmount while navigating siblings and back. An `AnimatePresence` inside the departing page cannot observe its own removal. Place the client presence wrapper under a shared persistent layout and key the direct motion child by the routing unit. A Next.js `app/template.tsx` remounts on its segment change: use it for entry transitions, not as the sole persistent exit boundary. Verify the outgoing content actually remains through its exit; otherwise use an entry-only transition or a supported snapshot transition and say which behavior is missing.
 
 Check the lifecycle before choosing a wrapper. `app/template.tsx` remounts on navigation through its segment, useful for entry motion, but a remounting boundary cannot itself wait for a departing child. Keep the presence owner in a persistent client wrapper in the shared layout when the template is replaced. Key its direct child on the pathname. Check a real navigation and prefer the supported transition API over private router internals.
 
@@ -339,7 +343,7 @@ Use View Transitions for simple fades, morphs and shared elements. Use Framer Mo
 </script>
 ```
 
-Screenshot the source, the middle and the destination (`?view=a`, `?phase=exit`, `?view=b`) with `./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/transition.html?view=b" dest.png`. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` freeze and tile the phases. Check the fidelity: the exit runs, and its direction matches the brief. Check the artifacts: the outgoing page flashing new content, a double mount, a flash of unstyled content and jank. With View Transitions, screenshot the end state, because the snapshots are transient.
+Screenshot the source, the middle and the destination (`?view=a`, `?phase=exit`, `?view=b`) with `./node_modules/.bin/playwright screenshot --wait-for-timeout=500 "file://$PWD/transition.html?view=b" dest.png`. Use `"$media/scripts/contact-sheet.sh" sheet.png source.png exit.png dest.png` with your actual phase filenames. The time sampler cannot select arbitrary named views. Check the fidelity: the exit runs, and its direction matches the brief. Check the artifacts: the outgoing page flashing new content, a double mount, a flash of unstyled content and jank. With View Transitions, screenshot the end state, because the snapshots are transient.
 
 **Before you finish.** The file opens with no console errors, and any CDN `motion` or React module resolves. `startViewTransition` is guarded. The `?view=` freeze lands a deterministic phase. The source, middle and destination match the brief, with no content flash or skipped exit. Entrances ease out, exits ease in, and durations are about 0.2 to 0.4 s, so `mode="wait"` does not feel laggy. Reduced motion turns the slide into a short crossfade.
 
@@ -390,7 +394,7 @@ Micro-interactions are small motions that give feedback and continuity: a press,
 
 Deliver a single HTML file with no bundler. Pure-CSS interactions ship as they are. For a Framer Motion demo, load React and `motion` from a CDN (esm.sh) into one inline module.
 
-**Verify.** Open each state (`?state=idle`, `?state=hover`, `?state=open`) and screenshot it with `./node_modules/.bin/playwright screenshot --wait-for-timeout=400 "file://$PWD/demo.html?state=open" open.png`. Check the fidelity: press feedback reads as instant, and an exit finishes before the element unmounts. Check the artifacts: `layout` distorting the radius or text, a toast holding space after it leaves, and a flash of unstyled content. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same for a set of states.
+**Verify.** Open each state (`?state=idle`, `?state=hover`, `?state=open`) and screenshot it with `./node_modules/.bin/playwright screenshot --wait-for-timeout=400 "file://$PWD/demo.html?state=open" open.png`. Check the fidelity: press feedback reads as instant, and an exit finishes before the element unmounts. Check the artifacts: `layout` distorting the radius or text, a toast holding space after it leaves, and a flash of unstyled content. Capture named states individually, then tile the equal-height stills with `"$media/scripts/contact-sheet.sh" sheet.png idle.png hover.png open.png`. A numeric time is not a named state.
 
 **Before you finish.** The file opens with no console errors, and any CDN module resolves. The `?state=` freeze lands a deterministic, settled state. Every interaction has a visible state.
 

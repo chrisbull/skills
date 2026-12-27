@@ -4,6 +4,8 @@
 
 ## Score the picture so every cut lands on the beat
 
+**Check a cut on its own first.** Compare a second on each side, then audition again with the accent muted. Even a normal downbeat accent can stack with the decaying previous bar and take the jump over +6 dB. Keep the chord change, remove the extra transient, measure again and check the narration is still intelligible. For a cleared local bed on silent picture, start at 0.8 gain, trim to the exact picture length and fade in 1 s and out 1.5 s. Only use `-shortest` after verifying audio covers the picture; otherwise it can truncate the film. Copy the video stream when compatible. Where speech already exists, retain it in the mix and duck the bed under it instead of replacing it.
+
 ### Write the score for this film
 
 - **Write it in Web Audio, from nothing.** Set `window.SCORE = ac => { … }` in the page, built from oscillators, noise, filters, envelopes and delays. Its instruments, rhythm and harmony belong to this film; no two films should share a template or sound alike. Only if the user asks for a ready-made template, use `templates/groove.js` for a fixed tempo or `templates/score.js` to fit whole bars between cuts. These bundled `runtime/media/soundtrack` templates provide timing and test pulses, not prewritten songs. Replace the pulses with this film’s own instruments.
@@ -26,7 +28,7 @@
 ### When the music is not yours
 
 - **The picture follows the music.** Render, mux, run the check, move the scene boundaries in the page's `SCENES` table by the reported offsets, and re-render. Each scene receives local time (0 at its start), so moving a boundary never touches scene code.
-- **AI music (only when asked).** Call OpenRouter with the model `google/lyria-3-clip-preview` and `stream: true`; audio arrives base64 in `delta.audio.data`. Put the tempo in the prompt (for example "80 bpm"). Take the key from the environment and never print it. Decode to an MP3, then mix with ffmpeg: trim to the film length, fade in 1 s and out 1.5 s, volume 0.8, copy the video, `-shortest`. Leave `window.SCORE` undefined so the render adds no second score. Then run the check and move the picture.
+- **An original generated track (only when requested).** Agree on tempo, duration, mood, allowed service and budget first. Use the host's approved original music workflow. Do not obtain credentials, fetch a protected track or assume that generation grants usage rights. If no approved source is available, leave the video silent and report why. For an authorized local bed, confirm its duration, try a 1 s fade in and 1.5 s fade out, then audition the mix. Write a new output, preserve the original and check the full video duration. Leave `window.SCORE` undefined so the render adds no second score. Then run the check and move the picture.
 - **Your own track:** mux it with ffmpeg, then align the picture the same way.
 
 ### Check it every time

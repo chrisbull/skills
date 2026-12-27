@@ -3,9 +3,11 @@
 
 ## Rig and ease keyframes in After Effects
 
+**Choose a base before adding secondary motion.** An enabled expression supplies the property’s result, so a constant or an oscillation by itself masks the keyed motion. `value` reads the pre-expression value at this time. Start the bounce at that value, add a bounded displacement only for the first lobe after the last key, then return exactly `value`. Scrub a frame before, at, and beyond the last key to catch snaps or an accidental permanent offset. For an endless keyed slide, apply `loopOut("cycle")` to the keyed property instead. A cycle uses the original keys; do not add `value` again and double the motion.
+
 An expression replaces the underlying keyframed result unless it reads or incorporates it. Add offsets to `value` rather than a hard-coded position. A timing loop samples the underlying keys itself; do not add a second copy of the base motion.
 
-Expressions are JavaScript on the property they sit on. `value` is the property's current value, `time` is comp time in seconds, and `index`, `thisLayer` and `thisComp` are in scope. An expression overrides keyframes unless it uses `value`, so start from `value`.
+Expressions are JavaScript on the property they sit on. `value` is the property's current value, `time` is comp time in seconds, and `index`, `thisLayer` and `thisComp` are in scope. A slider-only expression replaces the keyed opacity. To preserve that property’s keyframes use `value` as the baseline: for a 0–100 master fade multiply `value` by the sampled slider percentage divided by 100. For absolute control return the slider reading instead. Keyframe-aware methods such as `loopOut()` already sample the property; adding `value` again doubles the motion.
 
 ### Inertial bounce
 

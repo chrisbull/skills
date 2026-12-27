@@ -8,7 +8,7 @@ Routing, answering a scenario and completing a real task are different checks. A
 
 **Protocols.** The first three collections (113 cases) retain historical short-response results with a 200-word maximum. The other seven collections (301 cases) used full responses without a word limit in batches of up to five. The totals combine these protocols for inventory tracking, not as a head-to-head test. These are authored cases used while editing, not blind holdouts, human scores or executions. Some misses concern omitted details; others ask for unsupported upstream commands, unsafe actions or behavior that conflicts with the host. A stored key, for example, does not authorize a paid recording. No score overrides those boundaries.
 
-| Collection | Fully passing cases | Passing assertions | Aliases with misses | No direct case |
+| Collection | Fully passing cases | Passing assertions | Aliases with misses | Supplementary cases |
 | --- | ---: | ---: | ---: | ---: |
 | Superpowers | 15/15 | 37/37 | 0 | 0 |
 | gstack | 77/77 | 231/231 | 0 | 0 |
@@ -16,13 +16,17 @@ Routing, answering a scenario and completing a real task are different checks. A
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
 | motion | 44/47 | 180/183 | 3 | 0 |
-| craft | 47/57 | 236/247 | 7 | 0 |
-| webmotion | 26/33 | 124/132 | 7 | 0 |
-| 100x | 64/110 | 367/449 | 39 | 1 |
-| visual | 21/31 | 109/122 | 8 | 10 |
-| **Total** | 338/414 | 1419/1536 | 64 | 14 |
+| craft | 46/57 | 233/247 | 8 | 0 |
+| webmotion | 27/33 | 124/132 | 6 | 0 |
+| 100x | 70/110 | 372/449 | 34 | 1 |
+| visual | 23/31 | 110/122 | 7 | 10 |
+| **Total** | 346/414 | 1422/1536 | 58 | 14 |
 
-**81.6% of scenarios passed in full; 92.4% of individual assertions passed.** The 76 incomplete scenarios affect 64 aliases. Another 14 included aliases share a tested section but lack a direct case. Both groups carry lookup warnings and are excluded from removal proposals. This is not a percentage of upstream features replaced.
+**83.6% of original scenarios passed in full; 92.6% of individual assertions passed.** The 68 incomplete scenarios affect 58 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+
+**0.23.0:** Reran all 179 changed original scenarios, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists. The 0.22.0 baseline was 338/414 cases and 1419/1536 assertions. Do not use a change in guide-only answers as proof of runtime behavior.
+
+**Supplement:** [Direct cases](direct-cases.json) and [results](direct-results.json) cover all 14 previously shared-only aliases: 14/14 complete, 42/42 assertions. They follow the same uncapped method and fingerprint format. These cases were authored separately; they are **not** added to the original denominator. Every incomplete alias in either set carries a warning and retention flag. A successful supplemental trial does not cancel an existing hold. No host scheduling, paid provider, production deployment or independent source retirement is implied.
 
 **0.21.0:** Regraded all 77 cases with changed sections, including previously passing cases. Unchanged cases retain their original results. The 0.20.0 baseline was 344/414 cases and 1448/1536 assertions. The largest decline is in 100x (73/110 to 64/110). Some assertions call for original commands or automatic actions that are no longer recommended; other answers missed details. No failures were waived. These trials see the section alone, not the local replacement guidance in `apply`, the actual scripts or their separate test results.
 
