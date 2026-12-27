@@ -46,7 +46,7 @@
     "file": "resume.md",
     "heading": "Check status",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges into the status job: the six-line shape and the Handoff line meanings."
+    "reason": "Merges into the status job: the six-line shape and the Handoff line meanings."
   },
   "100x-continue": {
     "domain": "agents",
@@ -137,14 +137,14 @@
     "file": "ref-ship-finish.md",
     "heading": "Ship",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
+    "reason": "Stage 7 ship: when to deploy a preview, platform commands, the login rule, recording ship, production only on request, and the never rules."
   },
   "100x-ref-finish": {
     "domain": "agents",
     "file": "ref-ship-finish.md",
     "heading": "Finish and close the run",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
+    "reason": "Stage 8 finish: what finish checks, recording run facts, the closing steps and the rules after the run is closed."
   },
   "100x-ref-must-not-break": {
     "domain": "agents",

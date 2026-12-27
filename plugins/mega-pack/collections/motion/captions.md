@@ -5,9 +5,11 @@
 
 ## Hand off speaker names and roles to the maintained lower thirds
 
-Name lower thirds (speaker name and role) are not covered by the caption section. The deprecated duplicate was skipped. For MegaPack’s maintained guidance in the craft collection, use this exact lookup only if permitted, from the trusted plugin root: `python3 -IB runtime/pack.py playbook --show -- 'craft:lower-thirds'`. If disabled, excluded or unavailable, stop and report the limitation. Never bypass it by opening files or running tools directly.
+Tell the requester where the work belongs: “Name lower thirds are not covered by this caption section. The deprecated duplicate was skipped. MegaPack’s maintained speaker overlay is `craft:lower-thirds` in the craft collection.” Speech captions cannot establish a speaker’s identity.
 
-For a permitted match, hand over each appearance’s confirmed speaker ID, exact name, role and first and last visible frames, including returns. Check the longest name, entrances, holds, exits and caption clearance on the actual background. Stagger overlapping labels or position them separately.
+Prepare one handoff row per confirmed appearance, including returns: `speakerId,exactName,role,fps,firstFrame,lastFrameInclusive`. Use the delivery timeline and exact frame rate. At constant 30 fps a label visible from 2 s up to but not including 5 s occupies frames 60–149, not frame 150. For variable-rate footage map the source timestamps to the delivery timeline before numbering frames. Ask for missing names, roles or cues rather than guessing.
+
+If tools are not permitted, return the handoff and mark the renderer **not checked**, not missing. Otherwise, from the trusted plugin root use `python3 -IB runtime/pack.py playbook --show -- 'craft:lower-thirds'`. If the result is disabled, excluded or unavailable, stop and report it. Never bypass policy with a direct path. On a permitted match, follow that guide. Check the longest name, entrances, holds, exits and caption clearance over the real background; stagger overlapping labels or position them separately.
 
 ## Caption or wave a voiceover clip for a muted feed
 

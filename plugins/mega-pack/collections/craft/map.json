@@ -81,7 +81,7 @@
     "file": "lower-third.md",
     "heading": "Build a lower third that survives the edit",
     "retain": false,
-    "reason": "Merges SKILL.md with references/delivery.md (editor, OBS and Safari outputs); drops install steps, plugin paths and trigger text; render.mjs, template, examples and showcase skipped."
+    "reason": "Covers editor and streaming delivery with the bundled offline renderer and template, plus a frame-driven roster for social clips. Does not include the original showcase."
   },
   "kinetic-typography": {
     "domain": "media",
@@ -129,14 +129,14 @@
     "domain": "media",
     "file": "remotion.md",
     "heading": "Build a React composition and render it to video",
-    "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Frame-driven Remotion compositions, props and zod, beat props, batch and still checks; skips worked prompt examples and the quick-reference table."
+    "retain": false,
+    "reason": "Frame-driven Remotion compositions, props and zod, beat props, batch and still checks; skips worked prompt examples and the quick-reference table."
   },
   "soundtrack": {
     "domain": "media",
     "file": "soundtrack.md",
     "heading": "Score the picture so every cut lands on the beat",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; skips sync-check code and ready-made score templates."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Web Audio score, cut-to-harmony rules, sync-check thresholds and the optional AI-music route; includes the bundled sync checker but not ready-made score templates."
   }
 }

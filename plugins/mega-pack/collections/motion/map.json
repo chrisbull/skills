@@ -3,8 +3,8 @@
     "domain": "media",
     "file": "ads.md",
     "heading": "Build one ad template and render every variant",
-    "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the ad-creative skill: one template, data-driven variants, one-variable tests and multi-aspect export. Skipped sale and review-led ads, which the other sections cover."
+    "retain": false,
+    "reason": "Condensed the ad-creative skill: one template, data-driven variants, one-variable tests and multi-aspect export. Skipped sale and review-led ads, which the other sections cover."
   },
   "testimonial-video": {
     "domain": "media",
@@ -17,8 +17,8 @@
     "domain": "media",
     "file": "product.md",
     "heading": "Cut a launch film from a product drop",
-    "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Condensed the launch-video skill: sound-led beat arc, reveal on the drop frame, one-stage direction and a checked export."
+    "retain": false,
+    "reason": "Condensed the launch-video skill: sound-led beat arc, reveal on the drop frame, one-stage direction and a checked export."
   },
   "repo-launch-video": {
     "domain": "media",
@@ -122,8 +122,8 @@
     "domain": "media",
     "file": "captions.md",
     "heading": "Hand off speaker names and roles to the maintained lower thirds",
-    "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Skipped: deprecated copy of lower-thirds, which points to the maintained lower-thirds guidance in MegaPack's craft collection. This section does not cover name bands."
+    "retain": false,
+    "reason": "The deprecated duplicate was skipped. Speaker appearances have a dedicated handoff to the maintained craft:lower-thirds overlay, separate from speech captions."
   },
   "text-message-animation": {
     "domain": "media",

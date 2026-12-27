@@ -100,6 +100,9 @@ class DeliveryContracts(unittest.TestCase):
         for term in ('name lower thirds', 'not covered', 'deprecated duplicate was skipped', 'maintained',
                      "playbook --show -- 'craft:lower-thirds'", 'disabled', 'stop'):
             self.assertIn(term, body.lower())
+        self.assertIn('not checked', body)
+        self.assertIn('firstFrame,lastFrameInclusive', body)
+        self.assertIn('60–149', body)
         entry = handoff['matches'][0]
         section = (entry['path'], entry['heading'])
         with patch.object(pack, 'policy', return_value=(set(), set(), set(), {section})):
