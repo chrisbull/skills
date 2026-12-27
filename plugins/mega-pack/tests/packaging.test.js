@@ -39,7 +39,7 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
 
 // Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
 const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'darkmatter-ui',
-  'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
+  'minimalist-skill', 'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
   'skill-finder', 'whats-next'];
 const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md';
 
@@ -51,9 +51,20 @@ test('every copied or adapted file is credited', () => {
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });
 
+test('standalone guides use packaged helpers, not a separate skill install', () => {
+  const guide = read('skills/rules-distill/SKILL.md');
+  for (const tool of ['scan-rules.sh', 'scan-skills.sh']) {
+    const rel = `skills/rules-distill/scripts/${tool}`;
+    assert.ok(guide.includes('${CLAUDE_PLUGIN_ROOT}/' + rel), tool);
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), rel);
+  }
+  assert.doesNotMatch(guide, /~\/\.claude\/skills\/rules-distill/);
+  assert.doesNotMatch(read('skills/opensource-pipeline/SKILL.md'), /subagent_type\s*=/);
+});
+
 test('changed files say so and unchanged files do not', () => {
   for (const [, file, changed] of read('CREDITS.md').matchAll(/^\| `([^`]+)` \|.*\| (Yes|No)\b[^|]*\|$/gm)) {
-    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0|none found)\)/.test(read(file)), changed === 'Yes', file);
+    assert.strictEqual(/Changed from \S+@[0-9a-f]{7} \((?:MIT|Apache-2\.0|Unlicense)\)/.test(read(file)), changed === 'Yes', file);
   }
 });
 

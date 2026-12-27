@@ -2,6 +2,7 @@
 name: improve-animations
 description: Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained implementation plans for other agents (or cheaper models) to execute. Read-only on source code — it plans improvements, it does not apply them. Use when the user asks to "improve the animations", "audit the motion", "make this app feel better", or wants a roadmap of animation fixes rather than a review of a single diff.
 ---
+<!-- Changed from emilkowalski/skills@8191efe (MIT): use local motion and review guidance. -->
 
 # Improving Animations
 
@@ -105,7 +106,7 @@ Finish by creating or updating `README.md` in the plan directory: a table of pla
 | `quick` / `deep` | Adjust audit effort (see table); composes with a focus |
 | a category focus (`performance`, `accessibility`, `easing`…) | Recon + audit that category only |
 | `plan <description>` | Skip the audit; recon just enough to specify, then write a single plan for the described improvement |
-| `execute <plan>` | Dispatch an executor subagent to implement the plan in an isolated worktree, then review its diff against `../review-animations/STANDARDS.md` and render a verdict |
+| `execute <plan>` | For authorized execution only, have an available executor implement the plan in an isolated worktree. Review the diff against the bundled `AUDIT.md` and plan acceptance checks. Verify the render, input responsiveness and reduced motion before a verdict. Without an executor, return the plan for handoff. |
 | `reconcile` | Re-check the plan directory against the current code: mark done plans DONE, refresh stale file:line references, retire fixed findings |
 
 ## Tone

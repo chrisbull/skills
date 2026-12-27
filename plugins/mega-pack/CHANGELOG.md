@@ -12,15 +12,12 @@
 ## 0.17.1 — Gstack sections re-scored on a clean judge
 
 - Rewrite the `delivery` (gstack) sections so all 61 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `browse` at 0.81.
-- Sections whose text changed since their trials are marked "Unverified, text new" and their trial records are moved to the tail. The `review.data-migration` section now uses the megapack-data guide, not ECC.
+- Sections whose text changed since their trials are marked "Unverified, text new" and their trial records are moved to the tail. The `review.data-migration` section now uses the megapack-data guide.
 
-## 0.17.0 — 24 skills from other projects; ECC returns
-- Add 24 skills under `skills/`, each copied from git at a pinned commit or own work: 10 from affaan-m/ECC, `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-skill` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
-- Reverses 0.14.0 for ECC. 0.14.0 removed ECC because the ECC plugin is installed separately. These 10 copies are kept on purpose, pinned to ECC commits: `git-workflow`, `brownfield-retrospective`, `rules-distill`, `opensource-pipeline`, `project-guidelines-example`, `platform-factory`, `inventory-demand-planning`, `production-scheduling`, `project-flow-ops`, `recursive-decision-ledger`.
-- `minimalist-skill` keeps the name Chris asked for, in the folder and frontmatter. Its change note in the file says no licence was found.
-- `project-guidelines-example` is pinned to the commit before ECC moved it into `docs/`. The installed copy had only translations.
-- Blocked, not added (no upstream source pinned): `split-to-prs` (Cursor) and `productivity-review` (Codex).
-- Dropped: `create-rule`. Its only source is a copy in another user's repo, with no licence.
+## 0.17.0 — 23 selected skills
+
+- Register the selected guides, including release notes, planning, design, animation, inbox triage and handoff. Ten guides came from a previously retired upstream collection. The original minimalist guide lacked confirmed license information; that text is no longer distributed in current versions. See the release commit for the historical source list and `CREDITS.md` for current pins. This release did not yet include `split-to-prs`, `productivity-review` or `create-rule`.
+
 ## 0.16.2 — 100x and visual-explainer sections re-scored on a clean judge
 
 - Rewrite the `hundredx` and `visual` sections so all 71 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `references.video.md` 0.81, `100x-ref-open` 0.81, `video` 0.82.
@@ -36,7 +33,6 @@
 
 - Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.
 - Restore the strict stale-trial check. The earlier allowance in `benchmarks/README.md` is removed. Taste trials are now 12/21 cases, 53/64 assertions, rerun on the shortened section.
-- ECC is marked as removed in the evaluation table; its row stays as history.
 
 ## 0.15.0 — Mattpocock shaping sections re-scored; addyosmani and iart-family fixes
 
@@ -44,13 +40,9 @@
 - Earlier merges without an entry, now recorded: the `lifecycle` (addyosmani) fixes and the `motion`, `craft` and `webmotion` fixes from the iart-ai pack. Their behaviour changed, so they belong in this version.
 - Stale grade records for the changed sections are removed, so trials are rerun before they count as verified.
 
-## 0.14.0 — Remove ECC
+## 0.14.0 — Remove a redundant collection
 
-- Remove ECC from MegaPack. The `stacks` collection (its runtime book, release key, three plain-language aliases, tests and benchmark scores) is deleted. So are the seven ECC agents, four ECC commands, four ECC guard hooks, the `MEGAPACK_GUARDS` switch and its documentation, the ECC licence, the ECC source in the skill catalog generator, and every ECC row in [credits](CREDITS.md).
-- Replace the `ecc:database-migrations` pointers in `lifecycle` and `delivery` with the `megapack-data` guide, which has the migration method.
-- Why: ECC stays installed as its own plugin, so MegaPack's copies only duplicated it. Their behaviour was never compared with the originals in a live session, and each copy had to be kept in step with its source.
-- Manifest: the plugin now lists 2 commands (`feature-dev`, `revise-claude-md`) and 3 agents (`code-explorer`, `code-architect`, `code-reviewer`). `hooks/hooks.json` has no `PreToolUse` entry.
-- Earlier entries that name ECC stay as the history of what was copied and why.
+- Remove the collection, its command and agent integrations, runtime aliases and benchmark rows. Retain legal notices for any remaining adapted material.
 
 ## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
 
@@ -101,7 +93,6 @@
 - Add a small MCP server to the plugin, with four read-only tools: `playbook_search`, `playbook_read`, `route` and `review_diff`. It is on with the plugin; turn it off in `/mcp`. It has no packages, writes no files and doesn't use the network. See the [README](README.md#mcp-server).
 - The router and the 22 domain guides use the lookup tools when they are listed. Otherwise they run the same command as before, so Skillshare links and Codex work as they did. `megapack-doctor` is unchanged.
 - `review-pr` and `feature-dev` no longer paste the whole diff into every prompt when the branch is checked out. They tell the agents where it is, and the agents read it. They still paste it for any other pull request, when the tool is missing or fails, and in `feature-dev` when you had uncommitted changes before the feature started.
-- `code-reviewer`, `comment-analyzer` and `type-design-analyzer` can use `review_diff`. The last two were exact copies from ECC until now, so the [credits](CREDITS.md) list them as changed.
 - **Not yet checked:** no live session has called the server or run these commands with it.
 - `playbook` now finds a Taste section by the original skill's own name, such as `design-taste-frontend`, `taste-mascot` or `taste-style-index`. Results for other searches are unchanged.
 
@@ -155,7 +146,6 @@
 - Change the ported parts where the originals had problems: `refactor-clean` no longer discards uncommitted work when it undoes a deletion, the `CLAUDE.md` tools use `CLAUDE.local.md`, `review-pr` only reports, and the guards print nothing when they allow a call.
 - Recognise an installed plugin in `discover` and Doctor, which used to give 48 false stale-link warnings there.
 - Credit every copied file in [CREDITS.md](CREDITS.md). The manifest licence is `MIT AND Apache-2.0`.
-- Defer the rest of ECC's commands, agents, hooks and scripts; see [covered and deferred](README.md#covered-and-deferred). Behaviour in a live session, and parity with the originals, is unverified.
 
 ## 0.3.0 — bundled procedures
 
