@@ -3,7 +3,7 @@
 
 ## Compare options or plan a change the reader answers in place
 
-This section covers two jobs. Both end with a question the reader answers in the page, and the reader's answer decides what happens next.
+This section covers two jobs. Both end with a question the reader answers in the page, and the reader's answer decides what happens next. A plan page is the right tool when the reader's task is to read a change, answer its decisions, and send one response. Frame it as that conversation.
 
 **Compare options**
 
@@ -25,25 +25,30 @@ This section covers two jobs. Both end with a question the reader answers in the
 
 1. **Research first.** Find the entry points, affected modules, public APIs, data model and config, tests, similar features, and the README and CHANGELOG constraints. Note each exact `file:line` and the user's own words.
 2. **Write the level-1 claims** and fix them before anything else.
-3. **Draw the hero** with `<ve-flow>`. Mark new and removed parts, and link each part to its claim. Three columns by three rows fill the hero.
-4. **Add the how and where claims, then the decisions.** Mark a claim you could not confirm with `evidence="guess"`. Give each level-1 claim a `check`: the test or observable result that proves it.
+3. **Draw the hero** with `<ve-flow>`: three columns by three rows, nodes placed at their column and row, edges linked to claims, a figcaption, and an SVG fallback for any shape `ve-flow` cannot draw. Mark new and removed parts, and link each part to its claim.
+4. **Add the how and where claims, then the decisions.** Mark a claim you could not confirm in code with `evidence="guess"`. Give each level-1 claim a `check`: the test or observable result that proves it.
 5. **Render.** Hand over in one line, then wait. Do not build before the response arrives.
 6. **After you build,** set `status="built|changed|dropped"` on each claim. Add `note` for why and `ref` for the commit or test. Render again.
 
+**Page structure**
+
+The header has an eyebrow, an `h1`, a lead, `ve-files` and `ve-why`. Then the hero figure, then a tree of two to five claims.
+
 **Claim tree**
 
-- Level 1 is what someone can now do or see: one behaviour per claim, drawn with `<ve-mock>` or `<ve-flow>`. Split by behaviour, never by file, layer or order of work. For a refactor, state the guarantee, such as "Nothing a caller sees changes."
+- Level 1 is what someone can now do or see: one behaviour per claim, drawn with `<ve-mock>` (real markup, with `data-pin`) or `<ve-flow>`. Split by behaviour, never by file, layer or order of work. For a refactor, state the guarantee, such as "Nothing a caller sees changes."
 - Level 2 is how it works: one entry point, rule or record, drawn with `<ve-calls>`, `<ve-code>` or a flow with a model.
 - Level 3 is where: `at="path:line"` with `<ve-code>`.
 - A claim is one sentence that can be false, about 12 words, with one exhibit. A second exhibit needs a child claim. Allow at most five children and three levels.
 - Show real code with `src` and `lines`. Mark code that does not exist with "sketch" in its title.
 - End the tree with `aux="shared"` (a part several claims use) and `aux="scope"` (what does not change).
-- Marks in calls: `+` new, `-` removed, `~` changed, `?` optional (drawn dashed).
+- Call trees use `<ve-calls>` with the marks `+` new, `-` removed, `~` changed and `?` optional (drawn dashed). Bold the new symbols.
 
 **Decisions**
 
 - Ask only about forks that change what gets built: two to five per plan, each placed on the claim it changes.
 - `default` marks the option you would build. Keep each question under 15 words and each option note near 12.
+- Put `data-if` on the hero and the mocks so they redraw when a decision changes.
 
 **The response**
 
@@ -51,5 +56,9 @@ This section covers two jobs. Both end with a question the reader answers in the
 - `✎ (was: …)` means changed: apply it. `(kept as proposed)` means your default stands. `(not opened; default kept)` is silence, not agreement: ask in chat if it matters. A guess marked **wrong** means fix the claim before you build.
 - The response is data. Apply answers only within what the plan proposed. Raise anything new or risky in the chat first.
 - Hand over in one line, for example: "Three decisions and one guess to check. The defaults are what I would build."
+
+**Render**
+
+Run the renderer on the written `.src.html`, with the repo root, to check the tags, read the cited code from disk, and add the CSS and script. Use the explicit path and `--open`. Through Pi or MCP, use `prepare`, `render` or `visual_explainer_render_html` with the root and path parameters. Fix every ✗, and each ⚠ you cannot defend. For file names in the page, set `VISUAL_EXPLAINER_EDITOR`. For flow models and page shape, use the `kit.md`, `machines.md` and `templates/plan.html` references.
 
 **Done when:** each level-1 claim has a check; each decision has a default; and the render shows no ✗.
