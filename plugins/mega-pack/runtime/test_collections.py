@@ -18,7 +18,8 @@ UNTRIED = 'addyosmani'
 # their model trials, by the owner's decision. The map marks each one "Unverified, text new".
 # After a rerun, remove the section here and its mark in the map.
 UNVERIFIED = {'brainstorming', 'diagnosing-superpowers', 'executing-plans', 'subagent-driven-development',
-              'systematic-debugging', 'writing-plans', 'writing-skills'}
+              'systematic-debugging', 'writing-plans', 'writing-skills', 'finishing-a-development-branch',
+              'test-driven-development', 'using-git-worktrees', 'using-superpowers'}
 
 
 class Release(unittest.TestCase):
