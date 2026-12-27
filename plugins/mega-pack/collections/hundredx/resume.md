@@ -7,7 +7,29 @@
 
 For a legacy morning summary, quote the `look` line verbatim, even when its two halves seem contradictory. It is not your own verdict. Quote `why` separately. “No big finding on record” can mean the judge named none **or** the review files are gone. Inspect the final review before distinguishing the two. Never turn missing evidence into approval or invent a reason for the hold. If a check name is absent, quote the available failure and identify the missing record rather than inventing a check name.
 
-Scope the report to the run folders the owner identifies. No registry scan or automatic local server. For each, set `HX` to the installed `toolkit/hundredx` directory and read `python3 -IB "$HX/run.py" status`, `run.py report`, the project brief and the final review records. For a night use `night.py report` in the parent queue directory as well. A child receipt is not independent proof. An empty ranking can still contain unfinished work. State damaged or absent records; never drop them to tidy the report.
+Scope the report to the run folders the owner identifies. No registry scan or automatic local server. In each, set `HX` to the trusted absolute `toolkit/hundredx` directory. Read the brief, final review and these local records:
+
+```sh
+python3 -IB "$HX/100x.py" recover
+python3 -IB "$HX/run.py" report
+```
+
+Use `recover` for structured fields; do not split report lines at `|` because evidence may contain it. For **each** ID in `reported_checks` with `fail`, join `rules[ID].property`, `evidence[ID].note` and any `passed`/`total` to the actual failing output at that revision. `observations` includes intentional red controls and previous passes. Neither a past failure now fixed nor a stale pass is a current test result. Check `review_jobs` and the actual findings file separately. Do not infer delivery from `next: finished` or readiness from a closed review.
+
+Example with a recorded `month` failure confirmed in the export fixture:
+
+> Built a March invoice export.
+> Look: “ready to ship, but a must-not-break check failed”
+> Why: “the judge left no big finding on record”
+> Failed: month — an April invoice appeared in the March export. Recheck the date boundary first.
+
+Keep the quoted lines even when only the summary survives. Preserve every surviving check name or ID, observed symptom, count and impact exactly as reported. Attribute them to the summary, not to a rerun. Missing underlying evidence does **not** imply the check was unnamed. For example, if the summary supplies both the name and symptom:
+
+> Summary only: month — an April invoice appeared in the March export. The underlying test output is unavailable.
+
+If only the name survives, give it and say the failure detail is missing. Say “The failing check wasn’t named” only when the surviving records give no name; still retain any reported failure details. Never substitute the example for missing facts.
+
+For a night compare the parent queue report with each child. `night.py report` can persist a final-hour or expiry marker. Under a strictly read-only instruction use an existing authorized snapshot and state its age, or report it missing. A child receipt is not independent proof. An empty ranking can still contain unfinished work. State damaged or absent records; never drop them to tidy the report.
 
 1. Preserve a supplied ranking and time window (legacy morning default: last 18 hours). Without a ranking use brief order and say so. A local journal does not establish completion time. Never filter by a guessed timestamp. Lead with finished and in-progress counts, then verdict counts that reconcile to the reported total.
 2. For each result give rank if known, title, purpose and signature moment. Quote existing `Look first.` and `Why not ready to ship.` lines verbatim. In older records find these in the authorized run’s `REPORT.md` or `REPORT.html`. Distinguish the builder’s verdict from the judge’s. Call out no judge and why, a negative decision, every broken screen and each failed check. Read `reported_checks` in `run.py status`, then find the failing ID in `run.py report` and the actual test output. If the record contains no name say exactly which evidence is missing.
@@ -68,7 +90,7 @@ python3 -IB "$HX/run.py" resume "$interruption" "$commit" 'Build: partial export
 python3 -IB "$HX/run.py" recover
 ```
 
-Check `resumes` for that one ID before continuing. Use the actual action and any stash reference instead of this sample where different. Never run init or start another log.
+Check `resumes[interruption]` for the exact commit and note **before and after** the write. If the response is lost, read back first: an existing match needs no write, and a conflict needs reconciliation, not a new ID. A structured `receipts.py decision resume` instead appears in `receipts.py report`, not `resumes`; include the interruption ID in that decision and check manually for it. Its duplicate guard compares the whole decision, not the ID. Neither log consumes a pending handoff or changes Git. Use the actual action and any verified stash reference instead of this sample where different. Never run init or start another log.
 
 ### Owner update
 

@@ -20,19 +20,21 @@ python3 -IB "$HX/control.py" watchdog status
 python3 -IB "$HX/control.py" handoff status
 python3 -IB "$HX/control.py" config preset full --keep-mine --preview
 python3 -IB "$HX/control.py" config preset full --keep-mine
-python3 -IB "$HX/control.py" config set variants.count 3
+python3 -IB "$HX/100x.py" config set variants.count 3 --local
 python3 -IB "$HX/control.py" config validate
 python3 -IB "$HX/control.py" config print
 ```
 
-Check the before/after values and `kept`: full supplies three polish passes with judging, five ordinary review rounds and depth five **only where unset**. Preserve explicit false and zero. Verify three versions, not three helpers. These replace the historical `100x config preset full --local --keep-mine` and `100x config set variants.count 3 --local` without touching host settings.
+Inspect the preview before applying the preset. Check the before/after values and `kept`: full supplies three polish passes with judging, five ordinary review rounds and depth five **only where unset**. Preserve explicit false and zero. Verify three versions, not three helpers. Use `control.py` for the preset; the bundled `100x.py` operator accepts `config set variants.count 3 --local` and writes the same local record. Neither changes host settings.
 
 Resolve the historical `100x clock set "for 10 hours" --fill` to the agreed start plus ten elapsed hours (08:00 UTC to 18:00 UTC, for example). Set `deadline` to that verified future ISO instant including offset. For a new clock only:
 
 ```sh
-python3 -IB "$HX/control.py" clock set fill "$deadline"
-python3 -IB "$HX/control.py" clock
+python3 -IB "$HX/100x.py" clock set "$deadline" --fill
+python3 -IB "$HX/100x.py" clock
 ```
+
+Read back `mode: fill`, the intended `deadline` and `expired: false`. The local operator accepts the absolute time, not the words “for 10 hours”. It shares the same record as `control.py clock set fill "$deadline"`; do not run both. If interrupted, inspect `clock` first. Reuse a matching live clock, never extend it by recalculating from the restart time. A conflicting or ended clock needs reconciliation, not a second setup.
 
 Then arm the watchdog **only** with authorization and a real scheduler. For an active approved overnight queue, check `python3 -IB "$HX/night.py" status` and match its end to the clock. Run `python3 -IB "$HX/control.py" watchdog prompt --night --approved`. Create the reminder once in the host; use its real task ID in `python3 -IB "$HX/control.py" watchdog record "$id" --night --approved`, then verify `python3 -IB "$HX/control.py" watchdog status` against the host. For a clock-only job omit `--night` from both calls. If recording fails, cancel the exact task and confirm. Without a scheduler or permission report “No reminder armed.” A clock is not a queue; a prompt is not a scheduled task.
 

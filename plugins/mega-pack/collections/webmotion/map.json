@@ -74,7 +74,7 @@
     "file": "webgl.md",
     "heading": "Run and dispose Three.js scenes",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local Three.js integration with one render clock, texture handling and cleanup rules. Supply the project library and assets."
+    "reason": "Local Three.js integration with one render clock, texture handling and cleanup rules. Supply the project library and assets."
   },
   "glassmorphism": {
     "domain": "design",

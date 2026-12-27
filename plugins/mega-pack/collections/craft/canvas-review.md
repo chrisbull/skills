@@ -36,4 +36,53 @@ MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html direction.jpg --sheet .5
 1. **Storyboard, 1 fps:** open the whole sheet and full-size details. Match shot order, camera, action, legible copy and factual sources. Reject blanks, overlaps, drifting grips, floating feet and broken screen direction. Example: if the handle jumps on a cut, compare the adjacent stills and anchor it to the moving wrist, not the camera.
 2. **Director, 2 fps:** inspect the whole sheet and play the delivery file at speed. The subject should fill most of the still: aim for two thirds of frame height in visible ink, or 60–70% width for a wordmark. For adults reject habitual outlines on every shape, equally saturated colours, flat front-on staging and constant centring. Drop redundant outlines, reserve saturation for the change and vary framing from an off-centre wide view to an angled insert. Check pacing, holds and seams. For every action, play its matching sound against the contact frame or confirm a deliberate rest. A missing cue is not a rest.
 
-Fix defects, re-export, rerun the gates and inspect changed moments plus both complete passes again. Check narrow and wide live views, keyboard, pause, replay without double audio and reduced motion. The starter's one-shot click alone is not a full player. Return requested files, editable shot rows, technique, settings, controls and checked exceptions. If you cannot see or hear the result, say what remains unverified.
+### Match the picture and sound, not just the labels
+
+**For an adult film, require both varied framing and a sound decision for every action.** In a sound brief pair each action with its intended audible cue, then listen at the actual contact, not merely the nearest cut. Don't substitute silence for missing sound. Record an intentional rest only where the brief or approved cue sheet calls for one. Redraw a centred front view as an off-axis wide setup, cut to an insert on contact, then widen on the consequence. Keep the object's direction and grip. Change the view or scale, not just its label. Measure visible subject ink against the frame, not an invisible bounding box. Use shadow planes instead of outlining every edge; mute supporting colours and spend the accent on the change.
+
+Use a row per shot: `beat`, `framing`, `camera`, `action`, `blocking`, `transition`, and `hits` containing `[absolute beat, unique action name, sound ID or 'rest']` for the cut and all subsequent actions. `EVENTS` is the corresponding ordered `[seconds,name]` list. For **each** opened output log observations independently, in order. Example: `{name:'lift', framing:'insert', frame:105, heard:'tap', soundFrame:105}`. For an audible check listen and locate the transient in the decoded audio, converting seconds to the nearest frame. For a confirmed rest use `heard:'rest', soundFrame:null`. Missing observations fail; never fill them from the plan. Keep sound IDs descriptive, not track files.
+
+```js
+function checkDirection(board,cues,fps,seen){
+  const {BPM,SHOTS,EVENTS}=board;
+  if(![fps,BPM].every(n=>Number.isFinite(n) && n>0)) throw Error('invalid FPS or BPM');
+  const label=s=>typeof s==='string' && s.trim().length>0;
+  const secondsTolerance=1e-6;
+  function chronological(values,field,tolerance=0){
+    let latest=0;
+    for(const n of values){
+      if(!Number.isFinite(n) || n<0 || latest-n>tolerance) throw Error('invalid or out-of-order '+field);
+      latest=Math.max(latest,n); // Rounding at a simultaneous hit must not accumulate into drift.
+    }
+  }
+  chronological(SHOTS.map(s=>s.beat),'shot beat');
+  const hits=SHOTS.flatMap(shot=>{
+    if(!shot.hits.length || shot.hits[0][0]!==shot.beat) throw Error('missing cut');
+    return shot.hits.map(([beat,name,sound])=>({beat,time:beat*60/BPM,name,sound,framing:shot.framing}));
+  });
+  if(!hits.length || hits.length!==seen.length || hits.length!==EVENTS.length) throw Error('action count');
+  chronological(hits.map(h=>h.beat),'action beat');
+  chronological(EVENTS.map(e=>e[0]),'event time',secondsTolerance);
+  chronological(cues,'cue time',secondsTolerance);
+  if(new Set(hits.map(h=>h.name)).size!==hits.length) throw Error('duplicate action name');
+  const times=[...new Set(hits.map(h=>h.time))];
+  if(times.length!==cues.length || times.some((t,i)=>Math.abs(t-cues[i])>secondsTolerance))
+    throw Error('missing or displaced cue');
+  const frames=new Set();
+  hits.forEach(({time,name,sound,framing},i)=>{
+    const row=seen[i], contact=Math.round(time*fps);
+    if(![name,EVENTS[i][1],row.name].every(label)) throw Error('missing action name');
+    if(Math.abs(EVENTS[i][0]-time)>secondsTolerance || EVENTS[i][1]!==name || row.name!==name ||
+       !Number.isSafeInteger(contact) || row.frame!==contact) throw Error('picture contact: '+name);
+    if(!label(framing) || row.framing!==framing) throw Error('framing: '+name);
+    frames.add(row.framing);
+    if(!label(sound) || row.heard!==sound || row.soundFrame!==(sound==='rest'?null:contact))
+      throw Error('sound: '+name);
+  });
+  if(SHOTS.length>1 && frames.size<2) throw Error('no framing variety');
+}
+```
+
+For straight on-beat cuts, call `checkDirection(window.STORYBOARD, window.CUES, window.FPS, observations)` on the reviewed revision. A lead, lag or designed sound bridge needs a documented offset and a separate timing check, not a rubber stamp. This comparison cannot see cuts, detect extra unlogged actions or hear audio. Review actual images and listen; it does not replace the gates.
+
+Fix defects, re-export, rerun the gates and inspect changed moments plus both complete passes again. Check narrow and wide live views, keyboard, pause, replay without double audio and reduced motion. The starter's one-shot click alone is not a full player. Return requested files, editable shot rows, technique, settings and controls. Include source and licence credits for adapted material, a per-revision log of checks, contact frames, observed shot changes and sound matches, failures, fixes and remaining exceptions. If you cannot see or hear the result, say what remains unverified.

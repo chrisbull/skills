@@ -90,7 +90,7 @@ Use the bundled offline visual workflow to make a visual explanation of the topi
 2. Run `git status --short --branch --untracked-files=all` and `git branch -vv`. Separate staged, unstaged and untracked paths; count a file changed in both columns once. Compare branch tips with the project's known integration branch using `git branch --no-merged <base>`. Unmerged local tips are not necessarily open reviews. Do not switch branches, fetch or discard work.
 3. Use `TZ=UTC git log "$TIP" --since-as-filter="$START" --until="$END" --date=iso-strict-local --format='%h %cd %s' --name-only`. Filter and display **committer** time (`%cd`), not author time. Plain `--since` can stop at an older commit and miss in-window ancestors with out-of-order timestamps. If `--since-as-filter` is unsupported, walk the full history with both date filters removed and retain each commit and its paths only when its UTC `%cd` falls within the same bounds.
 4. Inspect relevant changes with `git show --stat <sha>`. Group commits by what changed for the reader, not by author or day. Count distinct commits touching each module for the activity bars; a commit can touch two modules. This covers history reachable from the local tip, not unmerged work or a release timeline. Check `git rev-parse --is-shallow-repository` and label shallow or incomplete history as partial. Rewrites and clock skew can shift commit dates. Never infer risk, velocity or release status from churn alone.
-5. Keep a short evidence key **on the page**: each claim, figure and proposed next step points to a `file:line` at the recorded revision, or a command plus the relevant result (e.g. a commit ID and the path it changed). Cite supplied facts as “brief”, separately from observations. If access is missing, make a partial recap from those facts, name the outstanding checks and ask for sanitized excerpts. Never invent filenames, test outcomes, citations or momentum.
+5. Keep a short evidence key **on the page**: each claim, figure and proposed next step points to a `file:line` at the recorded revision, or a command plus the relevant result (e.g. a commit ID and the path it changed). Cite supplied facts as “brief”, separately from observations. For a modified file distinguish `worktree` from `TIP` and check the committed version with `git show "${TIP}:path/to/file"` before attributing a change to history. If access is missing, make a partial recap from those facts, name the outstanding checks and ask for sanitized excerpts. Never invent filenames, test outcomes, citations or momentum.
 
 **Sections.** Typical sections; merge, reorder, drop or add as the content needs. Build the fixed set: what this is, architecture, recent activity, current state, hot spots, commands and files, and next.
 
@@ -105,6 +105,21 @@ Use the bundled offline visual workflow to make a visual explanation of the topi
 | Next | `<ve-ask id="next" q="Where do we start?">` with one `<ve-opt>` per evidence-based next step; the best one carries `default` |
 
 **Check the distinctions.** In Current state reconcile the file and branch totals with their cited lists. If only totals were supplied, show those as reported, not independently counted. In Hot spots write `hot` visibly beside the identified module and say why, citing the risk report or brief. The passive meter ignores bar highlight flags. Without measured churn use a labelled finding instead of invented bars.
+
+**Worked evidence key.** This passive `<main>` fragment uses illustrative inputs only. Replace the IDs, window, paths and findings with the inspected snapshot. Count distinct commits per module, not files: the first commit below counts once for each module. Follow every evidence link back to the named result before delivery.
+
+```html
+<section><h2>Queue changed more often; Lexer needs review</h2>
+<p>Two files have local changes. <a href="#working">Status</a></p>
+<figure aria-label="Commits per module"><ve-bars max="2">
+<ve-bar value="2">Queue</ve-bar><ve-bar value="1" hot>Lexer hot</ve-bar></ve-bars>
+<figcaption><a href="#history">Two commits</a> touched Queue, one touched Lexer. The <a href="#risk">brief</a> flags Lexer for review.</figcaption></figure>
+<h3>Evidence</h3><ul>
+<li id="working"><code>git status --short</code>: <code>MM queue.ts</code> and <code>?? notes.md</code>. Queue has staged and unstaged edits.</li>
+<li id="history"><code>git log</code> at b234567, 1–14 May 2026 UTC: a123456 changed queue.ts and lexer.ts; b234567 changed queue.ts.</li>
+<li id="risk">Brief: Lexer accepts unchecked input. Not independently confirmed.</li>
+</ul></section>
+```
 
 **Only one supported next step?** Give one choice, not invented alternatives. For example, cite the failing auth test result and the commit that last touched the module. Put this directly in the passive recap source, not the JSON starter:
 

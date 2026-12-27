@@ -5,10 +5,78 @@
 
 Pick a material, light source and focal action. Derive the ground and dominant colour from the subject; spend one contrasting accent on the change. A loose pen suits a travel diary; machine parts need clean planes and registration marks, not a wobbling outline on every edge. Make one representative still before committing to motion.
 
-**Delivery note:** name the technique, settings and what you inspected on this job. Separate prior use from current verification. The original `references/techniques.md` at `iart-ai/javascript-animation-skills@096fc18` records two full ink films and one picture-book film. Flat plus blueprint ran in one full film (“fix one line”); otherwise the evidence was stills. Spot print, engraving, type and gouache had still evidence only.
+**Required delivery credit, for a still as well as a film:** name the technique in the handoff itself. Give settings, prior evidence with attribution, the checks actually performed on this output and the untested remainder. Do not turn a reference author's report into your own render history. Source for the following usage notes: `iart-ai/javascript-animation-skills@096fc18`, `references/techniques.md` (status table). It also reports one picture-book film and stills only for spot print, engraving, type and gouache.
 
-- Film note: “Ink, two pen passes, 1.6 px wobble, hatching every 9 px at 0.3 alpha. Playback checked at [size/rate]; [remaining issues].” Fill in only performed checks.
-- Still note: “Flat plus blueprint, unoutlined shadow and dashed guide. Still inspected at [size]; fade and readability in motion unverified.”
+- **Ink film:** “Hand-drawn ink · two pen passes, 1.6 px wobble, 9 px hatch gap at 0.3 alpha. Prior use: the reference reports two full ink films. This delivery: [inspected frames, size, speed, playback result and gaps].”
+- **Blueprint still:** “Flat plus blueprint · unoutlined flat shadow and fading dashed guide. Prior use: one full film (‘fix one line’) is documented; treat other still demonstrations as stills only. This delivery: [inspected frame and size]; motion unverified unless played.”
+
+### Make a still or seek through the strokes without the kit
+
+Save the complete block as `marks.html`. The left study draws a pen contour by distance, then hatches inside the finished shape. The right study replaces a dashed construction line with two flat planes, **no outline**. Drag the labelled frame control or use the arrow keys. Pause at frame 75 and save the canvas as a PNG for a still. For motion, use the same `draw(frame)` and change the points, colour and start/end beats per stroke. A scrubbed study is not a full-film check.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two ways to draw a fold</title>
+<style>
+body{max-width:800px;margin:auto;background:#fff9ed;color:#283947;font:16px system-ui}
+canvas{display:block;width:100%;height:auto}label{display:flex;align-items:center;gap:14px;padding:12px}
+input{flex:1;min-width:0;min-height:44px;accent-color:#285c59}:focus-visible{outline:3px solid #1649ad;outline-offset:2px}
+</style>
+<canvas width="800" height="320" role="img" aria-label="The same folded sheet in ink with hatching, and solid teal with a shadow."></canvas>
+<label>Frame <input type="range" aria-label="Study frame" value="45"><output>45</output></label>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true}), FPS=30, FRAMES=90;
+const sheet=[[62,226],[127,77],[318,50],[347,204],[124,272],[62,226]];
+const fold=[[62,226],[163,180],[318,50]], ink='#293b46';
+function path(pts){
+  ctx.beginPath(); ctx.moveTo(...pts[0]); for(const point of pts.slice(1)) ctx.lineTo(...point);
+}
+function drawOn(pts,p,{amp=1.6,passes=2,seed=31}={}){
+  const lengths=pts.slice(1).map(([x,y],i)=>Math.hypot(x-pts[i][0],y-pts[i][1]));
+  const budget=lengths.reduce((a,b)=>a+b,0)*Math.min(1,Math.max(p,0));
+  if(!budget) return;
+  ctx.strokeStyle=ink; ctx.lineJoin=ctx.lineCap='round'; ctx.lineWidth=3;
+  for(let pass=0;pass<passes;pass++){
+    let left=budget;
+    ctx.beginPath(); ctx.moveTo(...pts[0]);
+    for(let i=0;i<lengths.length && left>0;i++){
+      const len=lengths[i]; if(!len) continue;
+      const [x,y]=pts[i], dx=pts[i+1][0]-x, dy=pts[i+1][1]-y;
+      const stop=Math.min(left,len);
+      for(let d=0;d<stop;d+=3){
+        const u=Math.min(d+3,stop)/len;
+        const offset=amp*Math.sin(seed+pass*5+i*17+u*len*.16)*Math.sin(Math.PI*u);
+        ctx.lineTo(x+u*dx-offset*dy/len,y+u*dy+offset*dx/len);
+      }
+      left-=len;
+    }
+    ctx.stroke();
+  }
+}
+function draw(frame){
+  const p=Math.max(0,Math.min(1,(frame-15)/60));
+  ctx.save(); ctx.fillStyle='#fff9ed'; ctx.fillRect(0,0,800,320);
+  drawOn(sheet,p); drawOn(fold,p,{seed:71});
+  if(p===1){
+    ctx.save(); path(sheet); ctx.clip(); ctx.globalAlpha=.3; ctx.lineWidth=2;
+    for(let x=-110;x<360;x+=9){path([[x,0],[x+160,320]]); ctx.stroke();}
+    ctx.restore();
+  }
+  ctx.translate(400,0); ctx.save(); ctx.setLineDash([14,10]); ctx.globalAlpha=1-p;
+  ctx.strokeStyle=ink; ctx.lineWidth=5; path(sheet); ctx.stroke(); ctx.restore();
+  ctx.globalAlpha=p; ctx.fillStyle='#629b91'; path(sheet); ctx.fill();
+  ctx.fillStyle='#477b76'; path(fold); ctx.fill(); ctx.restore();
+  window.LAYOUT=[{id:'pen',kind:'keep',x:57,y:45,w:295,h:232},
+                 {id:'flat',kind:'keep',x:457,y:45,w:295,h:232}];
+}
+const slider=document.querySelector('input'); slider.max=FRAMES-1;
+slider.oninput=()=>{document.querySelector('output').value=slider.value; draw(+slider.value);};
+Object.assign(window,{draw,FPS,FRAMES}); draw(+slider.value);
+</script></html>
+```
+
+At 30 fps, inspect frames 15, 45 and 75: hidden pen with guide alone, half-length pen with crossfade, then full pen with hatching and only flat colour on the right. Repeat 45 after 75: same ink, no leaked dash or mask. If a final hatch snaps on too hard for the film, reveal its clipped lines in sequence or ramp the alpha over a beat. For a separate stroke set `p = clamp((frame-start)/(end-start))` with a positive interval and clamp to 0…1. The example fixes wobble in local space; never re-roll noise on a seek.
 
 ### Build the mark
 

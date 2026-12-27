@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.27.0 — Portable tools and working examples · 2026-12-27
+
+- Diagnose missing tools, templates and imports in an installation. Deliver the permitted parent kit on Canvas and After Effects companion reads. Include the shared files needed to run exported screenshot and media commands.
+- Draw seeded SVG parts and a textured wash offline, then animate them. Add three complete Canvas pages, a shot and sound review, and working browser motion, particle and shader examples.
+- Import cleared local audio from one complete stream. Reject ambiguous records, malformed UTF-8, duplicate keys, linked files and truncated media. Use bare filenames in a private working directory. No network requests or provider setup.
+- Work through build decisions, proof, review and handoff with local receipts. Trace visual claims to source and slide, keep revisions separate, and check what was actually exported.
+- See the [workflow trials](benchmarks/README.md) for incomplete cases and regressions. A passing document comparison does not authorize removal of an entire source.
+
 ## 0.26.0 — Local role checks and blind comparisons · 2026-12-27
 
 - Prepare a private three-brief pilot or twenty-brief comparison from reviewed inputs. Check cost arithmetic and Git revision, issue one anonymous job at a time, verify reported model and job details, and quarantine compromised judgments. The caller still controls the host, isolation and budget.

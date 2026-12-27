@@ -7,7 +7,7 @@ Respect intentional silence. For a separate mix **leave `window.SCORE` undefined
 
 ### Choose the source
 
-- **Requested original score:** prefer Sound (`audiogen:generate-audio`) when available and permitted. Brief it from the picture, e.g. “40 s original instrumental, warm and unhurried, 90 BPM, sparse beneath narration, gentle ending.” Don't upload private media or imitate an existing tune. Verify the actual timing; a tempo request is not a beat map.
+- **Requested original score:** prefer Sound (`audiogen:generate-audio`) when available and permitted. Brief it from the picture, e.g. “40 s original instrumental, warm and unhurried, 80 BPM, sparse beneath narration, gentle ending.” Don't upload private media or imitate an existing tune. A brief is not approval to spend, upload or publish. A tempo request is not a beat map: measure the return.
 - **Direct composition:** when Sound is unavailable or the project specifies a direct workflow, use original procedural scoring. For the offline instrumental set `kit="$media/soundtrack"`. If installed, use `python3 -IB "$kit/scripts/bed.py" --seconds 40 --bpm 90 --output bed.wav`; omit `--output bed.wav` to plan without rendering. Match duration to picture. Use the new WAV in place of `take.mp3` below.
 - **Existing recording:** edit only authorized local material. Confirm permission to edit, embed and distribute as needed; note credits and source. Never fetch or reconstruct missing music, request keys, replay API calls or substitute an external provider. If no permitted sound is available, deliver silent picture and cue plan.
 
@@ -23,24 +23,36 @@ Map every cut and visible action to seconds, frame and sound or deliberate rest.
 
 ### Import only if the supplied file is a saved stream
 
-**A provider key is neither a track nor permission.** This is an offline importer, not a generation client. For an authorized saved OpenRouter response (for example, a prior `google/lyria-3-clip-preview` take recorded with `stream: true`), accept only the header-free SSE body. No credentials, request logs or network calls. `--authorized` records confirmed rights, not a new clearance. If all you have is a key, use the permitted original-score path above or request the cleared audio export. Skip import for a normal file.
+**A provider key is neither a track nor permission.** This is offline ingest, not generation. For a previously saved response (e.g. an operator's authorized OpenRouter `google/lyria-3-clip-preview` export with `stream: true`), take only a header-free SSE body. Never inspect environment files, keys, request headers or logs; never replay or send a request. If only a key is offered, ask for a cleared local export. Skip extraction for an ordinary MP3 or WAV.
+
+Confirm that the operator supplied the take and approved extraction and the intended edit. Record source, usage rights, credits and any distribution limits separately. `--authorized` is an acknowledgement, not permission or a licence. Work in a private directory with a trusted local ffmpeg; use simple, nonhidden filenames only, no directories or links. Keep the original untouched.
 
 ```sh
 node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized
-ffprobe -v error -protocol_whitelist file -show_entries stream=codec_name,channels,sample_rate,duration -of json take.mp3
+ffprobe -v error -protocol_whitelist file -show_entries stream=codec_name,channels,sample_rate,start_time,duration -of json take.mp3
 ```
 
-One JSON object per `data:` line, one choice, one recording. Concatenate ordered `choices[0].delta.audio.data` base64 fragments and decode once: a split may be inside a quartet. Only for documented independent encodings use `--separate` to decode each part and join **bytes** in order. Require `finish_reason: "stop"` then `data: [DONE]`. Reject errors, mixed IDs, invalid encoding, mismatched MP3/WAV type, partial frames or failed decode. The importer validates a capture up to 32 MiB and preserves decoded file bytes, not a transcode. Never join different takes to patch gaps.
+**Input contract.** UTF-8 `.sse`, at most 32 MiB and 100,000 audio chunks. One JSON `data:` line per blank-line-terminated event (LF or CRLF), one recording and choice 0. Require `finish_reason: "stop"`, optional usage record, then `data: [DONE]` and its blank line. Concatenate ordered `choices[0].delta.audio.data` base64 fragments and decode once: a split may be inside a quartet. Only for documented independent encodings use `--separate` to decode each part and join **bytes** in order. Select `.wav` instead for a complete RIFF/WAVE take.
+
+**Read the result before mixing.** A successful run reports format, bytes and chunk count, preserving the encoded file without transcoding. Compare with the operator's inventory if available. Check actual codec, channels, sample rate, start and decoded duration against the cut. A valid frame boundary cannot prove a whole chunk wasn't lost. Don't report a finished track from counts alone.
+
+- UTF-8, duplicate JSON, unexpected fields, mixed IDs, error or missing terminator: stop and request one complete, clean body. Never concatenate takes, invent a stop event or print response contents.
+- Base64 failure: confirm how boundaries were encoded. Don't discard padding or guess the mode. Partial MP3 frame, mismatched WAV header or short duration: obtain a complete matching export. A missing decoder or failed full decode is not a pass. Local ffmpeg validation is limited to 30 seconds of processing and 32 MiB of mono 8 kHz, 16-bit test output; that is not the delivered audio format.
+- Bad path or existing file: use a new local name in the private directory. Never replace the source or a previous mix. On any failure, don't proceed to the next command.
 
 ### Choose one delivery path
 
-**Existing MP4.** Probe all streams. Substitute the actual input (e.g. `explainer.mp4`) for **one** picture filename below. Require aligned starts, a 40 s picture and a cleared bed covering all 40 s. If the take is short, stop for a full-length source; `-shortest` can silently cut off picture. When rendering an external mix from HTML, leave `window.SCORE` undefined.
-
-1. **Silent picture:** first command only. Trim to 40 s, fade in 1 s, fade out from 38.5 s for 1.5 s, start at 0.8 gain and copy the video. This replaces all audio.
-2. **Keep narration:** use the second command instead. Confirm the selected track is the voice; duck the bed beneath it. For a separate WAV, first align it and mux it with silent picture: `ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i narration.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac narrated.mp4`. Check the voice fits the picture and preserve any other required streams explicitly.
+**Existing MP4.** Probe all streams and listen before choosing a path. For `explainer.mp4`, require aligned starts, a 40 s picture and a cleared bed covering all 40 s. If the take is short, stop for a full-length source; `-shortest` can silently cut off picture. If speech and music are baked together, get a clean voice stem or retain the existing track by agreement. Don't stack a second bed. For external mixes from HTML, leave `window.SCORE` undefined.
 
 ```sh
-ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i take.mp3 \
+ffprobe -v error -protocol_whitelist file -count_frames -show_entries stream=index,codec_type,codec_name,start_time,duration,nb_read_frames,sample_rate -of json explainer.mp4
+```
+
+1. **Silent picture:** first command only. Trim to 40 s, fade in 1 s, fade out from 38.5 s for 1.5 s, start at 0.8 gain and copy the video. This replaces all audio.
+2. **Keep narration:** use the second command instead. For an already narrated explainer, replace `narrated.mp4` with `explainer.mp4` in that command. Confirm the selected track is the isolated voice; duck the bed beneath it. For a separate WAV, first align it and mux it with silent picture: `ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -protocol_whitelist file -i narration.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac narrated.mp4`. Check the voice fits the picture and preserve any other required streams explicitly.
+
+```sh
+ffmpeg -nostdin -n -v error -protocol_whitelist file -i explainer.mp4 -protocol_whitelist file -i take.mp3 \
   -filter_complex '[1:a:0]atrim=duration=40,asetpts=PTS-STARTPTS,afade=t=in:d=1,afade=t=out:st=38.5:d=1.5,volume=0.8[bed]' \
   -map 0:v:0 -map '[bed]' -c:v copy -c:a aac -shortest -movflags +faststart final.mp4
 
@@ -80,6 +92,12 @@ window.SCORE = ac => buildGroove(ac, {
 Embedding audio means the page is no longer zero-asset. Test click or keyboard Start from zero, pause and replay without doubling. The starter's single click doesn't implement all controls. Full export renders a peak-normalized stereo WAV (≤5 min); compare it with live playback.
 
 ### Verify the final mux
+
+Repeat the frame-count probe on the actual output. Require the original full picture length and frame count, one intended audio mix and a complete final fade. Decode the **whole** delivery, not just a preview, then play it end to end. Check the first syllable, every narration entrance and release, rests and the final frame against the cue sheet. Listen for masking, pumping, clicks, doubled music and clipping; a clean decode doesn't measure these.
+
+```sh
+ffmpeg -nostdin -v error -xerror -protocol_whitelist file -i final.mp4 -map 0:v:0 -map 0:a:0 -f null -
+```
 
 Use a JSON array of actual cue seconds, not just scene cuts. For the starter set `window.CUES = cueTimes(EVENTS)` and inspect the exported sidecar. For an existing MP4 transcribe the edit's actual hit times into a fresh cue file. Run `node "$media/soundtrack/scripts/sync-check.mjs" final.mp4 --cues-file proof.cues.json`, substituting the actual delivery file and cue list. If the onset is +150 ms late, move the editable picture hit toward it (about 4–5 frames later at 30 fps), not the music. Re-export the picture, regenerate cues and remix; stream copy alone cannot retime a cut.
 

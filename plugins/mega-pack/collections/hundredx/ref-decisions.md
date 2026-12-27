@@ -34,7 +34,18 @@ python3 -IB "$HX/100x.py" log ops 'Use demo pricing' 'No live pricing key availa
   --alternate 'Wait for live pricing' --change 'Selected a labelled fixture; live pricing untested'
 ```
 
-The bundled `100x log` accepts the same five positional fields **plus** the alternative and the change. Supply real, reviewed one-line values. This example requires a measured comparison; a missing observation is not a measured result.
+The bundled `100x log` accepts the same five positional fields **plus** the alternative and the change. Use distinct choices and reviewed, unpadded single lines (1–512 characters each). The evidence prefix includes a period **and a space** before its basis. For a numeric result use a plain decimal, e.g. `-0.25`, not `-25%` or a unit; put units in the evidence.
+
+**After a write or an uncertain retry**, inspect the private record in the same directory:
+
+```sh
+python3 -IB "$HX/100x.py" log status
+python3 -IB "$HX/100x.py" log report
+```
+
+Match the `decision` event’s stage, choice, alternate, rationale, change, evidence and result. If it is already present, do not resubmit it; a case-only duplicate is refused. If absent, correct only the rejected fields before retrying. An unreadable record is a blocker, not an empty log. `decision_rows` counts accepted choices, not every event. A later resolution is a new decision, not an edit to the earlier `open` row.
+
+**A pivot needs its own basis.** This example requires a measured comparison; a missing observation is not a measured result.
 
 ```sh
 python3 -IB "$HX/100x.py" log pivot 'Use a static dashboard' 'First view needs no interaction' "measured. $comparison" keep --alternate 'Retain hydration' --change 'Removed the client bootstrap'

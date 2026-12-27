@@ -48,6 +48,17 @@ Read the owner’s rules first at stage 0, before creating a work area or writin
 - **Owner here:** before step 5, ask one question per major difference, one at a time: the rule, its file, what the run would do, and your best guess. Build nothing until answered. Record the answer under Rules in `project.md` and once in the decision log (`decisions.tsv` in a legacy run). Reuse that decision only within its original scope.
 - **Owner away** (`100x-overnight`, fill clock): never ask. Take the stricter reading. Log a `guess.` row with the basis and state the conflict and your response first in the report. If all other models are forbidden, the historical `100x run set mode solo` meant one chat and written self-challenges. For a new local run use `hundredx:100x-solo` and `hundredx:100x-ref-solo`, record solo at intake and disclose self-review. Never relabel a run that already used helpers. If independent review cannot run, record UNREVIEWED and why. A required review remains an open gate. Only for an authorized review opt-out use `python3 -IB "$HX/100x.py" config set review.enabled false --local` (`HX` = trusted absolute `toolkit/hundredx` directory). Never switch it off to evade a refusal or infer from finish that every pass was judged.
 
+**Example: overnight, no other models allowed.** The ban is a fact; the guess is how to continue within it. There is no native `run set mode` switch. At intake note “Solo execution: no other models” under Rules, keep the overnight modifier and deadline, and record the choice once from the private run folder. Substitute the actual rule and consequence:
+
+```sh
+python3 -IB "$HX/100x.py" log start 'Continue solo' \
+  'Owner forbids all other models, including subagents' \
+  'guess. Owner is away; reversible work can proceed in this chat' open \
+  --alternate 'Pause until the owner returns' --change 'No helper or judge requested; independent review outstanding'
+```
+
+Lead the report with the conflict and the missing review. The row does not disable review, authorize a waiver or prevent a host from dispatching; enforce the restriction yourself. If the only remaining work needs another model, stop. With an ordinary clock, check `python3 -IB "$HX/100x.py" clock` for `final_fifth` and switch to wrap-up when true. No fill clock does not mean no deadline: if only the host tracks time, compare the remaining time with one fifth of the agreed duration.
+
 Never edit the owner’s rule files or weaken a rule to make the run easier. Count regular judges, polish judges and overnight children as helpers when checking a ban. A no-commit rule conflicting with stage commits is also major. With the owner present, offer only compliant alternatives: a separately authorized command reviewer **only if** the rule permits it, solo self-review, or explicitly waived review with UNREVIEWED status. Changing launchers does not bypass a no-delegation rule.
 
 ## Unattended runs

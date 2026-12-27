@@ -17,7 +17,17 @@
 6. **Match every editable neutral to the primary hue** with chroma 0.005–0.02. Include the background, surfaces, borders and text, not just the light end. Change lightness for separation. With a 190° primary, try ground `oklch(21% 0.015 190)`, surface `oklch(32% 0.012 190)` and text `oklch(96% 0.008 190)`.
 7. **Already supplied a background?** Preserve it. For example, `neutral([.25,.08,240],165)` proposes `[.25,.02,165]` without altering the original. Check contrast against the actual plate throughout the motion.
 
-**Teal on locked navy:** keep `oklch(0.16 0.02 264)` (`#090d16`). Use teal `oklch(0.62 0.10 190)` (`#209993`), warm amber `oklch(0.80 0.14 80)` (`#edb345`) and text `oklch(0.96 0.008 190)` (`#ecf4f3`). Amber is 110° from teal; keep its chroma moderate and restrict it to the focal detail. If the ground is editable, offer `oklch(0.16 0.015 190)` (`#060f0f`) instead. This tints both neutrals toward teal without quietly recoloring a locked plate.
+**Teal product intro, 15 seconds.** First distinguish a supplied plate from an editable palette. Choose **one** ground below. Do not layer both, silently retint a locked navy or claim that 264° is a 190° neutral.
+
+| Role | OKLCH and rounded sRGB | Use |
+|---|---|---|
+| Primary | `oklch(0.62 0.10 190)` (`#209993`) | Product and principal shapes |
+| Accent | `oklch(0.80 0.14 80)` (`#edb345`) | Small amber detail, 110° from teal |
+| Text | `oklch(0.96 0.008 190)` (`#ecf4f3`) | Slightly teal, not stark white |
+| Background, as supplied | `oklch(0.16 0.02 264)` (`#090d16`) | Keep the specified navy unless a change is approved |
+| Background, editable alternative | `oklch(0.16 0.015 190)` (`#060f0f`) | Same L; now **both** neutrals share the primary's hue |
+
+Hold the product against the ground, bring in amber for the feature beat and reserve quiet ground for the closing copy. Don't run thin amber edges directly across teal: they separate by only about 1.84:1 in luminance. Leave a dark gap and keep the accent at moderate chroma rather than pushing saturation. Check small text on the actual composite through the transition, not just on the final still.
 
 Starters (OKLCH; primary / accent / background / text):
 - Midnight product: `oklch(0.62 0.19 264)` / `oklch(0.78 0.14 50)` / `oklch(0.16 0.02 264)` / `oklch(0.97 0.005 264)`
@@ -31,8 +41,20 @@ Use an existing color-managed converter or this opaque OKLCH → sRGB check. `L`
 ```js
 const palette = [
   [0.62, 0.10, 190, '#209993'], [0.80, 0.14, 80, '#edb345'],
-  [0.21, 0.015, 190, '#101b1a'], [0.96, 0.008, 190, '#ecf4f3']
+  [0.16, 0.015, 190, '#060f0f'], [0.96, 0.008, 190, '#ecf4f3']
 ];
+function contrast(first, second) {
+  function luminance(hex) {
+    if (!/^#[a-f0-9]{6}$/i.test(hex)) throw new Error('Expected opaque #RRGGBB');
+    const [r,g,b] = hex.slice(1).match(/../g).map(pair => {
+      const x = parseInt(pair,16) / 255;
+      return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
+    });
+    return .2126*r + .7152*g + .0722*b;
+  }
+  const a = luminance(first), b = luminance(second);
+  return (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
+}
 function neutral([L,C], primaryHue) {
   return [L, Math.max(.005, Math.min(.02,C)), primaryHue];
 }
@@ -56,26 +78,30 @@ For a nine-step ramp try `L = .16 + .1*i` and `C = .01 + .09*sin(π*i/8)` for `i
 
 ### Give input and background motion separate clocks
 
-- **Hover or focus:** register a typed color with `@property` so the value can interpolate. A plain custom property jumps. Use 150–300 ms ease-out (220 ms here) for local feedback; allow 400–800 ms for a theme change. Support keyboard focus as well as hover.
-- **Hero wash:** move the gradient over 8–20 seconds per leg, `ease-in-out infinite alternate`. Fast drift looks like a screensaver and competes with the headline. Lengthen each leg or reduce travel. Disable decorative drift for reduced motion.
-- **Muddy midpoint:** try OKLCH or Lab rather than raw sRGB. Choose `shorter hue` for the direct arc or `longer hue` for a broader sweep. If blue and orange still gray out or clip, sample the midpoint and add an in-gamut chromatic stop. For explicit frame colors use a reviewed interpolator such as `interpolateLab`.
+- **Muddy midpoint:** mixing `#2b6cff` and `#ffb02e` halfway in encoded sRGB gives roughly `#958e97`, a grayish middle. An OKLCH gradient can retain chroma by following the shorter hue arc instead. Sample the midpoint again; if the arc clips, lower chroma there or insert an in-gamut stop.
+- **Hover or focus:** register a typed color with `@property` so it can interpolate. A plain custom property jumps. Use 150–300 ms ease-out (200 ms here) for feedback; allow 400–800 ms for a theme change. The gradient's color space doesn't control the button.
+- **Hero wash:** move the gradient over 8–20 seconds per leg, `ease-in-out infinite alternate`. Fast drift looks like a screensaver and competes with the headline. Lengthen each leg or reduce travel. Give viewers a pause control and disable decorative drift for reduced motion.
+
+On a `.wash` hero with a `.action` button, use the following CSS. Have the pause control toggle `data-paused` on the hero.
 
 ```css
-@property --ink { syntax: "<color>"; inherits: false; initial-value: #209993; }
-.action { color:#071110; background-color:#209993; background-color:var(--ink,#209993);
-  transition:--ink 220ms cubic-bezier(.16,1,.3,1) }
-.action:is(:hover,:focus-visible) { --ink:#edb345 }
+@property --ink { syntax: "<color>"; inherits: false; initial-value: #2b6cff; }
+.action { color:#000; background-color:var(--ink,#2b6cff);
+  padding:.75em 1em; max-width:100%; overflow-wrap:anywhere;
+  transition:--ink 200ms ease-out }
+.action:is(:hover,:focus-visible) { --ink:#ffb02e }
 .action:focus-visible { outline:2px solid currentColor; outline-offset:-4px }
 .wash {
-  background:#101b1a;
-  background-image:linear-gradient(110deg in oklch shorter hue, #209993, #edb345);
+  background:#2b6cff;
+  background-image:linear-gradient(110deg in oklch shorter hue, #2b6cff, #ffb02e);
   background-size:180% 100%; animation:pan 12s ease-in-out infinite alternate;
 }
+.wash[data-paused] { animation-play-state:paused }
 @keyframes pan { from { background-position:0% 50% } to { background-position:100% 50% } }
 @media (prefers-reduced-motion:reduce) { .wash { animation:none } .action { transition:none } }
 ```
 
-**Blue → amber:** substitute `#2b6cff` for teal everywhere (including registration and fallback) and `#ffb02e` for amber. Set the button transition to 200 ms; without registration transition `background-color` directly. Try black text (4.69:1 on the blue). Check the whole fade and focus ring; the wash's OKLCH setting doesn't control the button.
+Without registration, transition `background-color` itself instead of `--ink`. For black text, `contrast('#000000','#2b6cff')` gives 4.69:1. Sample the rendered button at 0, 100 and 200 ms; require at least 4.5:1 for ordinary text and a visible focus ring. Check the reverse change too.
 
 A 12 s **leg** makes a 24 s round trip. Check the scrim and headline at both extremes and halfway. If the gradient bands, overlay fixed fine grain at **3–5% opacity** below the text and compare at delivery bitrate. For a mesh, layer three or four transparent radial gradients over a fixed base. For a conic sweep, match first and last stops: `conic-gradient(from 90deg in oklch, #209993, #edb345, #209993)`.
 

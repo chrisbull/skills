@@ -6,8 +6,8 @@
 **Choose the action first.** For a moved asset use Replace Footage; for handoff use Collect Files. For a batch, inspect the JSX and selection before running it. Check what the script writes:
 
 - **Selection only:** the blur needs no file or network permission. Test on a disposable duplicate comp: select 12 eligible layers, run the batch and verify one Undo removes all 12 new effects. Discard the test comp. Reselect the intended layers in the original, apply once and verify all 12 effects are present. Undo does not reverse file writes.
-- **Scripted save or render:** before running, inspect every output, including logs and sidecars. For direct file writes (`File.open` in write mode), Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** must be on. If off, stop or use a reviewed selection-only variant. Never change it automatically or treat it as upload consent.
-- **Native save or Render Queue:** adding a queue item is not itself a script file write. Check OS access, free space and a fresh destination; verify the movie and any script-written report independently.
+- **Scripted save or render:** trace each write, including logs, sidecars and temporary files. A JSX that saves its own file (`File.open` in write or append mode) needs Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** enabled. That's a combined grant, not a per-file exception. If off, stop before editing, omit optional writes or use a native save. Never switch it on automatically. Only the operator should authorize a reviewed writer and restore the prior setting afterward. File approval isn't network consent.
+- **Native save or Render Queue:** adding a queue item is not itself a script file write. Don't prescribe broader scripting access just because a workflow ends in a save or render. Check the host operation on that AE version, OS access, free space and a fresh destination. For example, a queue render and a JSX-written CSV have different access paths: verify the movie and the report separately. If either fails, inspect which operation failed before rerunning.
 
 ### Folders
 
@@ -52,7 +52,7 @@ Read the kit guide `runtime/media.md` first. `$media` is the absolute kit root, 
 | `$media/after-effects/scripts/sequential-offset.jsx` | Select at least two layers. Set `OFFSET_FRAMES`; `ORDER_BY_SELECTION` false sorts by current start time. Check actual returned order if true. At 25 fps an offset of 3 makes starts at 1, 1.12 and 1.24 s from a base of 1 s. This moves layer start times, not necessarily trimmed visible in-points. |
 | `$media/after-effects/scripts/apply-effect-to-layers.jsx` | Set `EFFECT_MATCHNAME` to a stable internal ID such as `ADBE Gaussian Blur 2`, not localized display text. Verify the effect stack and parameters; adding a default blur need not visibly change pixels. Ineligible layers are skipped. Don't run twice blindly. |
 
-**Custom effect batch:** put this function in a reviewed JSX, followed by `applySelected(app.project && app.project.activeItem, "ADBE Gaussian Blur 2");`. Use a matchName, not a translated label. Capture the selection before edits; start with two layers in the disposable test comp and check Undo there before scaling up.
+**Custom effect batch:** put both blocks in one reviewed `.jsx`. Select the intended layers in the active comp, not items in the Project panel. This example adds a new Gaussian Blur to each eligible layer and sets Blurriness to 12, rather than leaving a zero-strength effect. It uses internal match names for both the effect and control, not translated labels. It doesn't save files, queue a render or use the network.
 
 ```js
 function applySelected(comp, matchName) {
@@ -64,13 +64,23 @@ function applySelected(comp, matchName) {
     for (var i = 0; i < layers.length; i++) {
       if (layers[i].locked) continue;
       var stack = layers[i].property("ADBE Effect Parade");
-      if (stack && stack.canAddProperty(matchName)) stack.addProperty(matchName);
+      if (!stack || !stack.canAddProperty(matchName)) continue;
+      var effect = stack.addProperty(matchName);
+      if (matchName === "ADBE Gaussian Blur 2") {
+        var amount = effect.property("ADBE Gaussian Blur 2-0001");
+        if (!amount) throw new Error("Check the Blurriness control in this AE build");
+        amount.setValue(12);
+      }
     }
   } finally { app.endUndoGroup(); }
 }
 ```
 
-For labels instead, replace the stack lookup and insertion with `layers[i].label = 2;`. One Undo reverts a partial batch; `finally` closes the group but does not roll back errors. Count eligible layers and inspect their effect parameters before another run.
+```jsx
+applySelected(app.project && app.project.activeItem, "ADBE Gaussian Blur 2");
+```
+
+Count **new** instances and inspect Blurriness on each one. Locked layers and layers without a compatible Effects group are skipped. If fewer than 12 qualify, report the shortfall, not 12 successes. One Undo reverts a partial batch; `finally` closes the group but does not roll back errors. Undo the partial run before retrying or it will stack more effects. For labels instead, replace the entire stack lookup, insertion and parameter edit with `layers[i].label = 2;`.
 
 ### Done when
 

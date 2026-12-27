@@ -16,13 +16,15 @@ Routing, answering a scenario and completing a real task are different checks. A
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
 | motion | 47/47 | 183/183 | 0 | 0 |
-| craft | 42/57 | 227/247 | 11 | 0 |
-| webmotion | 23/33 | 116/132 | 8 | 0 |
-| 100x | 75/110 | 388/449 | 31 | 1 |
-| visual | 23/31 | 110/122 | 7 | 10 |
-| **Total** | 346/414 | 1427/1536 | 57 | 14 |
+| craft | 43/57 | 230/247 | 10 | 0 |
+| webmotion | 26/33 | 121/132 | 7 | 0 |
+| 100x | 75/110 | 393/449 | 31 | 1 |
+| visual | 23/31 | 109/122 | 7 | 10 |
+| **Total** | 350/414 | 1439/1536 | 55 | 14 |
 
-**83.6% of original scenarios passed in full; 92.9% of individual assertions passed.** The 68 incomplete scenarios affect 57 aliases. Neither measure counts features replaced.
+**84.5% of original scenarios passed in full; 93.7% of individual assertions passed.** The 64 incomplete scenarios affect 55 aliases. Neither measure counts features replaced.
+
+**0.27.0:** Reassessed all 97 changed historical and 4 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.26.0 (346/414 cases, 1427/1536 assertions), 9 historical cases reached a full pass; 5 regressed. Regressions by zero-based index: craft-51, craft-55, webmotion-0, hundredx-33, hundredx-92. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
 
 **0.26.0:** Reassessed all 143 changed historical and 9 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.25.0 (331/414 cases, 1412/1536 assertions), 22 historical cases reached a full pass; 7 regressed. Regressions by zero-based index: webmotion-20, hundredx-47, hundredx-50, hundredx-74, hundredx-75, hundredx-83, hundredx-88. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
 
@@ -48,7 +50,26 @@ Routing, answering a scenario and completing a real task are different checks. A
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
-## Media documentation comparison · 0.26.0
+## Where the section-only answers fell short · 0.27.0
+
+This index covers every incomplete historical case by zero-based position in its collection. The last column gives follow-up checks, not new grades. A miss may be an omission, an older command, or a conflict with current constraints. Consult the original assertion and its `F` position before relying on that part of a procedure.
+
+| Collection | Case indices | What to check |
+| --- | --- | --- |
+| craft | 2, 6, 49 | Adobe expressions, codec availability and script permissions depend on the operation and installed version. Run the project in the actual application before relying on the result. |
+| craft | 9, 10, 23 | Check the supplied vs editable palette, gradient speed, logo timing, loop seam and reduced-motion brief. A seamless sampled loop need not repeat its endpoint. |
+| craft | 30, 31, 32, 40 | Check the distinctive visual idea and approved layers. The stream importer validates supplied audio; it does not create a provider job or spend against a key. |
+| craft | 51, 52, 53, 55 | Check pose and expression coverage, the still command, technique credit and both delivery formats. Test gesture-start sound when requested; keep intentional silence. |
+| webmotion | 0, 11 | Look for the sharp-text resize path and the exact standalone morph API, not just the names of techniques. |
+| webmotion | 2, 6, 15, 17, 22 | Check accessible completion and supported navigation. Do not assume a universal particle cutoff, one cause of black output, or a fixed cost law for layered blur. |
+| hundredx | 2, 6, 7, 11, 24, 50, 51, 66, 86, 88, 92 | Verify the boundary record, property evidence, screenshot target, handoff, intake fallback and exact verdict against the run. Local receipt commands differ from older examples. |
+| hundredx | 17, 31, 32, 33, 40, 47, 52, 61, 69, 74, 75, 76, 83 | Check the actual owner rules, clock, helper capacity, reviewer identity and stop evidence. A wake time or model preference alone does not authorize an external job or changing a global override. |
+| hundredx | 38, 39, 79, 90, 93, 95, 96, 106 | Check failure and recovery evidence, working-copy ownership, fresh verification, triage and closeout. Do not discard existing work, run arbitrary proof strings or fall back to an original binary. |
+| hundredx | 100, 101, 102 | Check pilot scope, real arm starts, disclosure and scoring. Preparing jobs is not executing them. Preserve invalid ballots for audit. |
+| visual | 2, 18, 20, 25, 27 | Require the actual source, citations, carried decisions, storyboard and saveable deck. Do not invent unavailable facts or claim a native export from an HTML file. |
+| visual | 7, 28, 30 | Check the renderer clock, HTML fallback and delivered files. Do not require the original installation. |
+
+## Media documentation comparison · 0.27.0
 
 The [paired ledger](media-comparison.json) covers 84 existing requests across 29 primary procedures and six related entries. Each row uses the zero-based family case index; values are `[original, bundled]`. For each primary procedure a separate read-only judge received its requests, the pinned upstream guide and Markdown references, and the bundled guide sections, scoped handbook and kit file list. Packet order was randomized, not fully anonymous. Provider setup and external links were filtered. No commands, scripts or host applications were run by the judge. A `full` rating requires concrete professional steps, constraints and failure handling, not a plan to build a tool. The packet ID hashes the instructions, source, guide and requests before filtering. Unchanged packets retain their judgments. `bundled` fingerprints the bundled text packet and prompts, verified locally alongside all six full revision IDs. Original packet hashes require the pinned source material and grading prompt, which are not shipped. The hashes do not attest to runtime behavior.
 
@@ -58,23 +79,23 @@ This compares documentation, not generated outputs, and is not a blind holdout. 
 | --- | ---: | ---: | ---: |
 | freelance-motion | 4/10 | 10/10 | 10/10 |
 | generative-illustration | 0/3 | 3/3 | 0/3 |
-| javascript-animation | 7/12 | 10/12 | 6/12 |
-| motion-design | 18/36 | 36/36 | 30/36 |
-| web-animation | 6/17 | 17/17 | 12/17 |
-| webgl-animation | 2/6 | 6/6 | 1/6 |
+| javascript-animation | 6/12 | 11/12 | 7/12 |
+| motion-design | 17/36 | 36/36 | 30/36 |
+| web-animation | 7/17 | 17/17 | 12/17 |
+| webgl-animation | 2/6 | 6/6 | 4/6 |
 
 **Read the remaining gaps alongside the execution evidence.** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. See the [whole-source audit](media-source-audit.md) for separate operational evidence. No original is automatically cleared by this comparison.
 
-## Build and visual documentation comparison · 0.26.0
+## Build and visual documentation comparison · 0.27.0
 
 The [guide comparison](guide-comparison.json) uses 48 pinned build Markdown files and 23 pinned visual Markdown files. The 56 comparisons cover entire delivered guide files rather than only one retrieved heading. Each uses its credited sources, with the related MCP and presentation READMEs included for the two applicable visual guides. The 152 requests include 11 from the direct supplement (`s-`); they are not 152 additional trials. Results are `[original, bundled]` with the same randomized ordering and limitations as the media documentation comparison. Revision, blob IDs and packet fingerprints identify each comparison. Source files shared across comparisons are counted once in the 71-file inventory. These results do not test upstream executables, reviewer hosts, editor integrations or live accounts.
 
 | Guides | Original full | Bundled full | Lower rating for bundle | Incomplete in bundle |
 | --- | ---: | ---: | --- | --- |
-| hundredx | 89/111 | 107/111 | hundredx-19, hundredx-74, hundredx-100 | hundredx-19, hundredx-23, hundredx-74, hundredx-100 |
-| visual | 17/41 | 41/41 | None | None |
+| hundredx | 88/111 | 107/111 | hundredx-19, hundredx-74, hundredx-100 | hundredx-19, hundredx-23, hundredx-74, hundredx-100 |
+| visual | 20/41 | 41/41 | None | None |
 
-The local tools check explicit evidence. They do not launch an external judge or transfer live run instructions across chats. Inspect these boundaries before substituting for an installed workflow. No source was retired on the strength of a documentation rating.
+The local tools check explicit evidence. A refused live prompt can be carried as inert quoted data only after review. The toolkit checks judge identities, selects local preferences and prepares comparison jobs. It does not launch a host judge, change global reviewer overrides or start comparison arms. These differences matter even when the local checks pass. Inspect these boundaries before substituting for an installed workflow. No source was retired on the strength of a documentation rating.
 
 ## Command and agent comparison
 

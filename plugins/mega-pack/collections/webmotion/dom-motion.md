@@ -27,56 +27,59 @@
 
 **Check the actual interaction in DevTools Performance.** Record hover and reorder separately. Look for Composite Layers without repeated Layout/Paint after setup. Compare dropped frames, long tasks, paint flashing and layer memory against a motion-off run. At 60 Hz the whole page shares 16.7 ms; at 120 Hz, 8.3 ms. Transforms and opacity often composite; verify rather than assuming. Replace offsets with `translate` (percentages refer to the moving box); pan a clipped child instead of changing background position. Keep blur fixed.
 
-**Layer lifetime.** Only if profiling shows a startup hitch, apply `will-change: transform` just before a move, ideally on an earlier frame when intent is known. Restore the prior value as soon as the element is idle. Don't promote a whole grid or use this to speed up layout. For CSS clean up on `transitionend`, `transitioncancel`, abandoned intent and teardown. For Web Animations call `promotions.get(node)?.stop()` on unmount or preference change. The helper also restores the hint if the cancel event arrives late:
+**FLIP a reorder, not an accordion.** **First** read every visible bounding rect, including any in-flight transform. Stop only the animations you own. Commit the new DOM order once. **Last** read every destination rect before writing even one style. **Invert** the position deltas into translations, then **Play** back to identity with the Web Animations API. Reading one box, writing its transform, then reading the next can force repeated layout. Pass the surviving elements (stable IDs, not indexes) on otherwise untransformed wrappers. In React put the two batches of reads on opposite sides of the actual commit, with the second in a layout effect.
+
+**When to use `will-change`.** Start without it. If a recording shows a first-frame hitch, apply `will-change: transform` just before animating the affected tile, ideally one frame earlier when intent is known. Remove it at idle, restoring any prior inline value. That includes finish, cancel, supersession, abandoned intent, a motion-preference change and teardown. A permanent hint on every list item can exhaust layer memory; it cannot make grid layout compositor-only. For CSS listen for `transitionend` and `transitioncancel` on the intended element and property, with an explicit release if no transition starts. For Web Animations the optional fourth argument below picks **one** profiled target.
 
 ```js
-const promotions = new WeakMap();
-function hintedMove(node, offset) {
-  promotions.get(node)?.stop();
-  const previous = node.style.willChange;
-  let restored = false;
-  function restore() {
-    if (restored) return;
-    restored = true;
-    promotions.delete(node);
-    node.style.willChange = previous;
+const moves = new WeakMap();
+function hintedMove(node, x, y = 0, hint = true) {
+  moves.get(node)?.stop();
+  const style = hint && node.style;
+  const prior = style && style.willChange;
+  const priority = style && style.getPropertyPriority?.('will-change');
+  let animation;
+  const owner = {stop() {
+    if (moves.get(node) !== owner) return;
+    animation?.cancel();
+    release(); // Don't wait for a queued cancel event.
+  }};
+  function release() {
+    if (moves.get(node) !== owner) return;
+    moves.delete(node);
+    if (priority) style.setProperty('will-change', prior, priority);
+    else if (style) style.willChange = prior;
   }
-  node.style.willChange = 'transform';
+  moves.set(node, owner);
   try {
-    const move = node.animate([{transform:`translateX(${offset}px)`}, {transform:'none'}], 180);
-    move.onfinish = move.oncancel = restore;
-    promotions.set(node, {stop() { move.cancel(); restore(); }});
-    return move;
-  } catch (error) { restore(); throw error; }
+    if (style) style.willChange = 'transform';
+    animation = node.animate([{transform:`translate(${x}px, ${y}px)`}, {transform:'none'}],
+      {duration:240, easing:'cubic-bezier(.2,.7,.25,1)'});
+    animation.onfinish = animation.oncancel = release;
+    return animation;
+  } catch (error) { release(); throw error; }
 }
-```
-
-For one tile, measure the visual position before cancelling any owned animation: `const oldLeft = tile.getBoundingClientRect().left; promotions.get(tile)?.stop(); commitLayout(); const target = tile.getBoundingClientRect().left; if (!reduce) hintedMove(tile, oldLeft - target);`. The destination must be measured without the old transform. Cancel even when motion is reduced. Use the returned animation for playback controls. On early teardown `promotions.get(tile)?.stop()` cancels the current move and restores its previous inline hint immediately. For a group, batch all reads as below; don't promote every row.
-
-A full-box FLIP using `scale(first.width / last.width, first.height / last.height)` also scales descendants. Check mid-frame glyph widths; if text must share that transform, counter-scale it by the **current** reciprocal scale on each frame.
-
-**FLIP a reorder.** First, read all visible boxes, including an interrupted animation's current transform. Cancel only your own animations. Commit the new order synchronously, then read all Last boxes before any style writes. Invert each position difference and Play it to identity with the Web Animations API. Pass surviving nodes on otherwise untransformed wrappers, not a live collection indexed by the new order. For React, split the two reads around the real React commit using a layout effect.
-
-```js
-const moving = new WeakMap();
-function reorder(nodes, change, reduce) {
-  const items = Array.from(nodes);
+function reorder(nodes, change, reduce, target = null) {
+  const items = Array.from(nodes), stops = [];
   const read = () => items.map(node => node.getBoundingClientRect());
   const first = reduce ? null : read();
-  for (const node of items) moving.get(node)?.cancel();
+  for (const node of items) moves.get(node)?.stop();
   change();
-  if (reduce) return;
+  if (reduce) return () => {};
   const last = read();
   items.forEach((node, i) => {
     const x = first[i].left - last[i].left, y = first[i].top - last[i].top;
-    if (!x && !y) return;
-    const a = node.animate([{transform:`translate(${x}px, ${y}px)`}, {transform:'none'}],
-      {duration:240, easing:'cubic-bezier(.2,.7,.25,1)'});
-    moving.set(node, a);
-    a.onfinish = a.oncancel = () => { if (moving.get(node) === a) moving.delete(node); };
+    if ((!x && !y) || !node.animate) return;
+    hintedMove(node, x, y, node === target);
+    stops.push(moves.get(node).stop);
   });
+  return () => stops.forEach(stop => stop());
 }
 ```
+
+For an ordered list `list`, try `const row = list.firstElementChild; const stop = reorder(list.children, () => list.append(row), media.matches, row);` where `media = matchMedia('(prefers-reduced-motion: reduce)')`. Omit the last argument unless measured. Call `stop()` on teardown or when `media` changes to reduce. Reorder again **without** stopping first to start from the current visual position. Confirm the DOM order changes even without WAAPI; the returned cleanup cancels movement, not the data change. Separately handle entering/deleted items, move focus before deleting a focused item, and verify keyboard order afterwards.
+
+For one horizontal move `hintedMove(tile, oldLeft - newLeft)` returns the animation; `moves.get(tile)?.stop()` releases it immediately. Measure `oldLeft` before stopping a previous move, `newLeft` after the layout commit. A full-box FLIP using `scale(first.width / last.width, first.height / last.height)` also scales descendants. Check mid-frame glyph widths; if text must share that transform, counter-scale it by the **current** reciprocal scale on each frame.
 
 **Accordion:** cross-browser default: transition the wrapper's `grid-template-rows` from `0fr` to `1fr` so content below moves to its real position. Give its single direct child `min-height: 0; overflow: hidden`; put padding on a grandchild. Unsupported interpolation should snap open, not clip content. If supported, scoped `interpolate-size: allow-keywords` with `height: 0` to `auto` is an alternative, not a second animation.
 
@@ -125,7 +128,7 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 
 ## Tier motion for reduced-motion users
 
-**Classify the function separately from its movement.** For a landing page under `prefers-reduced-motion: reduce`:
+**Classify the function separately from its movement.** Under `prefers-reduced-motion: reduce`, keep the headline fade and loading indicator in Tier 3. Neither requires travel or a loop. Drop the parallax and automatic slide changes (Tier 1), not the hero content or manual controls. These tiers are design choices, not WCAG levels.
 
 | Effect | Tier | Result to verify |
 |---|---|---|
@@ -150,7 +153,9 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 }
 ```
 
-**Why 0.01ms instead of 0s?** The tiny nonzero duration preserves a chance for legacy event handlers to run. With zero duration and delay a transition never starts and `transitionend` won't fire. A zero-duration CSS animation **can** still fire `animationend`; cancellation, removal or `animation:none` can suppress it. Commit visibility, focus and busy state from the action itself. Test by switching preference mid-action; completion must not require either event.
+**Why 0.01ms instead of 0s?** Use the tiny nonzero global safety net for legacy code expecting end events, not as the state machine. Changing a transition to `0s` with zero delay means it never starts, so `transitionend` is lost. A zero-duration CSS **animation** can still fire `animationend` for valid keyframes. Removing the node, cancelling the effect or setting `animation: none` can prevent completion. Neither duration guarantees an event. Reset delays and infinite iteration counts too. This CSS does not stop JS timers, Web Animations or SVG timelines.
+
+**Prove the distinction.** Start with two mounted elements at opacity 1. Set `transition-property: opacity` on both, override the duration to `0s` on one, and flush the starting style before changing both to `.5`. With the reset active look for `transitionend` only on the tiny transition. Apply a named, single-run keyframe animation at the same time and log `animationend` separately. Never make a button usable, move focus or clear a loading label only in those listeners. Test cancelled and no-op changes as well as normal completion.
 
 **Keep loading status functional.** Put a `role="status"` label outside the busy region and make the optional spinner `aria-hidden="true"`. Update at request start, completion and preference change. Publish errors explicitly.
 
@@ -211,7 +216,59 @@ media.addEventListener('change', render); render();
 // On teardown: remove both listeners and cancel the track animation.
 ```
 
-For a carousel stop its timer too, retain Previous/Next, pause on focus or hover and don't restart after user interaction without explicit intent. For repeating text hide duplicate copies from assistive technology. Check keyboard and accessible names.
+**A carousel that works before JS, during autoplay and after cancellation.** Keep all quotes readable and the controls hidden until setup. A single timer owns automatic rotation. Stop it on hover, focus entry, manual navigation or a live change to reduce. Don't silently restart when the pointer leaves, focus moves away or the OS preference flips back. Keep the Play button focusable but announce and enforce its unavailable state under reduce. This is plain text; for slides with links, move focus out of an outgoing slide before hiding it.
+
+```html
+<section data-quotes aria-label="Field notes">
+  <div hidden>
+    <button type="button" data-play>Play</button>
+    <button type="button" data-pause>Pause</button>
+    <button type="button" data-prev>Previous</button>
+    <button type="button" data-next>Next</button>
+  </div>
+  <blockquote>Take the upper trail at low tide.</blockquote>
+  <blockquote>The ferry returns before sunset.</blockquote>
+</section>
+```
+
+```js
+function mountQuotes(root, media, delay = 6000) {
+  const slides = [...root.querySelectorAll('blockquote')];
+  if (slides.length < 2) return () => {};
+  const play = root.querySelector('[data-play]'), controls = play.parentElement;
+  const listeners = new AbortController();
+  const on = (node, event, fn) => node.addEventListener(event, fn, {signal:listeners.signal});
+  let timer, index = 0;
+  function show(step) {
+    index = (index + step + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.hidden = i !== index; });
+  }
+  function stop() { clearInterval(timer); timer = undefined; }
+  function start() {
+    if (!media.matches && timer === undefined) timer = setInterval(() => show(1), delay);
+  }
+  function preference() {
+    if (media.matches) stop();
+    play.setAttribute('aria-disabled', String(media.matches));
+    play.textContent = media.matches ? 'Play (motion off)' : 'Play';
+  }
+  on(play, 'click', start);
+  on(root.querySelector('[data-pause]'), 'click', stop);
+  on(root.querySelector('[data-prev]'), 'click', () => { stop(); show(-1); });
+  on(root.querySelector('[data-next]'), 'click', () => { stop(); show(1); });
+  on(root, 'pointerenter', stop);
+  on(root, 'focusin', stop);
+  on(media, 'change', preference);
+  controls.hidden = false;
+  show(0); preference(); start();
+  return () => {
+    stop(); listeners.abort(); controls.hidden = true;
+    slides.forEach(slide => { slide.hidden = false; });
+  };
+}
+```
+
+After the section mounts, call `const dispose = mountQuotes(document.querySelector('[data-quotes]'), matchMedia('(prefers-reduced-motion: reduce)'))`. Call `dispose()` before replacing it. In a product, name the controls for their region and announce manual changes with a polite, dedicated status, not a live feed of autoplay. For repeating text hide duplicate copies from assistive technology. Check keyboard and accessible names.
 
 **Verify both branches.** In a standalone HTML demo make `?reduce=1` an extra JS override, never a substitute for the CSS query. In a reviewed local browser call `page.emulateMedia({reducedMotion:'reduce'})` before navigation, then repeat with `no-preference`. Freeze `?t=0`, `?t=0.08` and `?t=0.2` after fonts load by pausing CSS/WAAPI at milliseconds and seeking JS timelines at seconds; mark `window.__ready = true` after drawing. Tile equal-height stills with `"$media/scripts/contact-sheet.sh" sheet.png normal.png reduced.png` (see `runtime/media.md`). Check that travel disappears but feedback survives. In a separate **live** run switch the OS preference both ways, pause manually, tab away and return; look for leaked listeners, duplicate loops, displaced focus, or an action still waiting for an animation event.
 
@@ -320,6 +377,8 @@ function driveScroll(lenis, ticker, update) {
 2. **Owner stays, no removal:** key its direct motion child by pathname (`usePathname()`) or the changing segment, not the owner. Verify one key leaves as another arrives. Use the `Stage` pattern below for app-owned content.
 3. **Old wrapper shows the new heading:** stop attempting to animate the mutable router slot. Use a supported snapshot transition, immutable app-owned preview or entry-only motion. Don't pin private router context to simulate persistence.
 
+**Choose the contract before writing a wrapper.** A shared layout persists across sibling navigations below it; a template gets a new instance when its own route key changes. Presence **inside** that discarded instance cannot notice a child leaving. A React key tells the surviving owner *which child* left; it cannot freeze the data that child reads. Put a stable client boundary alongside or around the changing slot in the shared layout. For a real outgoing page image use a supported snapshot integration. For a title or product preview keep an explicit copy of the previous public display data. If neither is possible, use an entrance in the remounting template and a normal link; don't delay navigation on an event that may never arrive.
+
 **Simple crossfade and product morph: use View Transitions, not a Framer Motion exit.** Give the selected image the same unique `view-transition-name` on each page. Use a supported integration that waits for the destination DOM commit. For a programmatic client action, `router` is the ordinary App Router; `enhanced` is an optional commit-aware transition router already supported by the project. Use plain navigation if either support or motion preference rules it out:
 
 ```js
@@ -400,6 +459,61 @@ export function Stage({path, order, view}: {path:string; order:string[]; view:Re
 ```
 
 Use `custom` on presence so the departing child also sees the new direction. `order` defines hierarchy, not browser history; unknown pairs get a fade. For simultaneous crossfade use `mode="sync"`, a grid parent and `grid-area:1 / 1` on both motion children, with no translation. Prevent clicks or tab stops in the departing view (`useIsPresent` plus inert); after commit restore focus to the main heading if the router hasn't already done so. Preserve scroll restoration and avoid duplicate IDs. `mode="wait"` needs one child and postpones the incoming view.
+
+**A working exit without a router hook into navigation.** For a section caption in a persistent masthead, keep the last *displayed* label, not a reference to the live page. On a committed pathname change fade out that label, then paint the latest one. The new route and its accessible heading are already usable. This exit is for a noninteractive visual preview only; it does not retain a live page. Don't clone forms, IDs, secrets or content that must disappear on logout. Use this **instead of** `Stage` for a small text-only transition; it needs no motion library.
+
+```js
+function routePreview(slot, media) {
+  let shown, next, active;
+  function stop() {
+    const prior = active;
+    active = null;
+    prior?.cancel();
+  }
+  function settle() {
+    stop();
+    shown = next;
+    slot.textContent = shown.label;
+  }
+  function preference() { if (media.matches && active) settle(); }
+  media.addEventListener('change', preference);
+  function commit(path, label) {
+    next = {path, label};
+    if (!shown || shown.path === path || !label || !shown.label || media.matches || !slot.animate) {
+      settle(); return;
+    }
+    if (active) return; // Only replace next. Restarting would flash the old caption back to opacity 1.
+    const exit = slot.animate([{opacity:1}, {opacity:0}], {duration:140, easing:'ease-in'});
+    active = exit;
+    const finish = () => { if (active === exit) settle(); };
+    exit.finished.then(finish, finish); // Cancellation of the current effect must not strand old text.
+  }
+  return {commit, dispose() { stop(); media.removeEventListener('change', preference); }};
+}
+```
+
+Put that function in the following client file (below the imports). Render `<RouteCaption />` once in `app/layout.tsx` next to `{children}`, not in `page.tsx` or inside a keyed template. Only this effect writes into the empty span. For richer content pass a stable view model into `Stage` instead; the exiting child must not call `usePathname()` to reconstruct its old props.
+
+```jsx
+'use client';
+import { useLayoutEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+
+const captions = new Map([['/trails', 'Trails'], ['/crossings', 'Crossings']]);
+export function RouteCaption() {
+  const path = usePathname();
+  const slot = useRef(null), stage = useRef(null);
+  useLayoutEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    stage.current = routePreview(slot.current, media);
+    return () => stage.current.dispose();
+  }, []);
+  useLayoutEffect(() => { stage.current.commit(path, captions.get(path) ?? ''); }, [path]);
+  return <span ref={slot} aria-hidden="true" />;
+}
+```
+
+Keep ordinary links and browser history. On A→B→C during A's exit, update only the pending destination. A must continue fading at the same opacity and on the same clock; when that exit ends show C, never a late B. To check, pause the A→B fade halfway and commit C. The old animation and opacity must be unchanged. Finish it and check that C is fully visible. Returning to A, clearing the caption or enabling reduced motion must settle immediately. A query-only change deliberately doesn't animate. If the title comes from data, subscribe to the **committed title and its associated key** together rather than pairing a pending response with the latest pathname.
 
 **Interruptions and fallback navigation.** For an app-owned forward action that must finish an exit **before** routing, keep the old route mounted until the exit resolves. Use one owner across intents and invalidate stale completions. This is an alternative to snapshot transitions, not an extra click handler on a link that already navigates. Pass trusted internal destinations only. Preserve native links, modified clicks, download and history behaviour.
 

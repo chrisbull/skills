@@ -3,9 +3,12 @@
 
 ## Rig and ease keyframes in After Effects
 
-Alt/Option-click the property stopwatch. **Start both expressions from `value`**, the keyed result before the expression at comp `time` in seconds. The return value overrides the keys, so returning only an offset loses the pose. Use the pick whip for exact names. Put the one-shot settle below on the logo's keyed Scale and the cycle on Position, not two expressions on the same property.
+Alt/Option-click each property stopwatch. **Start both expressions from `value`**, the property's pre-expression value at the current comp time, including its interpolated keyframes. The last evaluated result **overrides** the keyed output; it doesn't erase the keys. Returning an offset alone replaces the animation. Put the cycle on Position and the bounce on Scale. They use that baseline differently:
 
-**Repeat a two-second slide:** key Position at 0 and 2 s. Paste this function followed by `repeatKeys();` on Position. Return `value` through 2 s and for a single key; after 2 s replace it with the sampled cycle. At 2.5 s the result must match 0.5 s, not that pose plus the end position.
+- **Position:** return `value` through the last key, then **replace** it with the repeated keyed pose. `loopOut` already samples the keys. Adding `value` to it would translate the whole repeat by the final position.
+- **Scale:** keep `value` throughout and **add** only the brief overshoot after the last key. If there's no incoming motion, the original scale should not change.
+
+**Repeat a two-second slide:** set just two linear Position keys, `[40,80]` at 0 s and `[100,80]` at 2 s. Paste the function and its call together on Position.
 
 ```js
 function repeatKeys() {
@@ -15,7 +18,11 @@ function repeatKeys() {
 }
 ```
 
-Short form for an already keyed range: `loopOut("cycle")` alone reads the keys; never add `value` again. If the slide jumps at reset, match position and direction, hide the reset offscreen or choose `"pingpong"` to reverse.
+```js
+repeatKeys();
+```
+
+Check 0.5, 2.5 and 4.5 s: all should read `[55,80]`. The last key at 2 s stays `[100,80]`. `loopOut("cycle")` alone also reads the keys; `value` is not a syntactic requirement. The example deliberately resets from right to left. For a seamless repeat match position and direction, hide the reset offscreen or choose `"pingpong"` to reverse. A cycle spans the keyed range, not necessarily the layer or comp duration.
 
 ### One overshoot after the final key
 

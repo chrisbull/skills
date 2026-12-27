@@ -12,11 +12,18 @@
 
 **Only an outline or counts available?** Request the document. Return the known allocation, any mapped items and the specific gaps. Counts support a capacity estimate, not fabricated decisions, headings or a claim of complete coverage.
 
-**Worked source:** the figure below joins a circle (D1) and a square (D2) with a line (D3); the line has no arrowhead (D4). Inventory: D1, D2, D3 → slide 1; D3, D4 → slide 2. All four items are accounted for.
+**Worked source:** a sketch joins a circle and a square with a line and shows no arrowhead. Keep the source inventory separate from the storyboard. Count an ID on every slide that uses it, including captions, labelled edges and exceptions in notes. Here the first caption already makes the point developed on slide 2.
+
+| ID | Source detail and constraint | Slides |
+|---|---|---|
+| D1 | Sketch, left endpoint: circle | 1 |
+| D2 | Sketch, right endpoint: square | 1 |
+| D3 | Sketch, line: the endpoints are connected | 1, 2 |
+| D4 | Sketch, neither end has an arrowhead: no direction can be inferred | 1, 2 |
 
 | Slide / anchor | Source IDs | Actual heading | Composition | Evidence |
 |---|---|---|---|---|
-| 1 / drawing | D1, D2, D3 | The circle and square are connected | Diagram with caption | Both ends meet a shape |
+| 1 / drawing | D1, D2, D3, D4 | The circle and square are connected | Diagram with caption | Both ends meet a shape; the line has no arrowhead |
 | 2 / review | D3, D4 | The line does not specify a direction | Left-aligned claim and implication | Neither end has an arrowhead |
 
 **No tools or attachments:** for an HTML request, supply one complete saveable block using the supplied material, not ellipses, an outline, a future command or a filename. If the actual deck is inaccessible, ask for it; a reconstruction from supplied content must be labelled as such. Never substitute a demonstration for the user's missing deck. This standalone example corresponds to the worked source above. Save as `slides.src.html` and open locally.

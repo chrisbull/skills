@@ -9,7 +9,124 @@ Keep a private, offline reference log, not a photo album. Reconcile the row coun
 
 Run a separate local release review. Inspect the pose sheet, HTML and network log for photo links, embedded bytes, names and metadata. Check each visible detail against the reference log and obtain approval of the stylized result for its actual audience. Missing approval means use the fictional draft or withhold the page. Deliver the page, not the photos or private mapping.
 
-For a working picture-book scene, request the permitted `craft:javascript-animation` kit and open `templates/explainer.html`. Its baker and cat are invented, not based on anyone's photos. The local `baker(time,shot)` and `cat(time,shot)` functions expose their silhouettes, signature accessories and reactions. Customize only approved details, with distinct poses on the pose sheet. Keep photos out of the HTML and obtain permission for online likeness use before replacing fictional placeholders. Deliver a reviewed local file, not a publishing action.
+**Deliver a complete working page even when the only safe draft is fictional.** In a text handoff give the whole adapted HTML, not a kit path, private reference log or promise to draw later. Say exactly what was and wasn't used. If six authorized images are eventually available, reconcile all six rows locally; do not invent six observations. Take actual palette samples and a familiar object from permitted material only. The invented scene below makes no claim of likeness. It needs no photos, fonts, imports or companion files.
+
+### A stand-alone picture-book scene
+
+Save this as `tea.html`. Open **Poses** before staging: compare front, three-quarter and profile at thumbnail size, not just flipped copies. Watch the brim over the eyes, the bun beyond it, the curved hair tips on the neck and the cup outside the chin. View is part of the action: the front shows the smile, three-quarter separates wrist and face, profile puts the gaze on the cat. Change the angle or move the grip if two features merge. Keep the four signatures (bun, swept brim, teal apron and red cup) across the cuts.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tea for one?</title>
+<style>
+body{margin:auto;max-width:900px;background:#fff4da;font:16px system-ui}
+canvas{display:block;width:100%;height:auto}div{display:flex;align-items:center;gap:12px;padding:12px}
+button,input{font:inherit;min-height:44px}button{min-width:72px}input{min-width:0;flex:1;accent-color:#205b58}
+:focus-visible{outline:3px solid #1649ad;outline-offset:2px}
+</style>
+<canvas width="900" height="450" role="img" aria-label="An invented cook lifts a red cup and turns to a curious cat in a sunny kitchen."></canvas>
+<div><button id="play">Play</button><button id="sheet">Poses</button><input type="range" aria-label="Story frame" value="0"></div>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true});
+const ink='#353933', skin='#efa96e', red='#c84129', teal='#256c62';
+function oval(x,y,w,h,color,angle=0){
+  ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(x,y,w,h,angle,0,Math.PI*2); ctx.fill();
+}
+function curve(x,y,u,v,a,b,width,color){
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(u,v,a,b);
+  ctx.lineCap='round'; ctx.lineWidth=width; ctx.strokeStyle=color; ctx.stroke();
+}
+const poses=[{view:0,reach:0,tilt:0,smile:9},{view:.55,reach:1,tilt:-.12,smile:3},
+             {view:1,reach:.35,tilt:.12,smile:14}];
+function cook(x,y,k,{view,reach,tilt,smile}){
+  ctx.save(); ctx.translate(x,y); ctx.scale(k,k);
+  oval(-70,-226,38,33,ink);                            // bun beyond brim
+  oval(0,-66,90-16*view,86,teal); oval(0,-138,25,39,skin);
+  ctx.save(); ctx.translate(0,-193); ctx.rotate(tilt);
+  oval(-10,0,70,67,ink); oval(view*12,4,55,58,skin);
+  for(const [a,b] of [[-60,44],[-46,28],[-32,10]]){   // curved locks taper to different tips
+    ctx.beginPath(); ctx.moveTo(a,-40); ctx.quadraticCurveTo(a-12,2,a+3,b);
+    ctx.quadraticCurveTo(a,2,a+28,-42); ctx.fillStyle=ink; ctx.fill();
+  }
+  oval(0,-59,57,40,'#d39b42'); oval(8,-38,94,12,'#efbf54',-.09);
+  const nose=5+59*view;
+  if(view<1) oval(27+25*view,-2,5,7,ink);
+  oval(-13+51*view,-2,5,7,ink); oval(nose,9,10,7,'#da8156');
+  curve(nose-17,25,nose-9,25+smile,nose+1,24,4,ink);
+  ctx.restore();
+  const palm=[95+12*view,-52-63*reach];
+  curve(52,-96,62,-44,...palm,31,teal);
+  ctx.translate(...palm);                              // palm → handle → cup → thumb
+  oval(0,0,19,15,skin); curve(22,-9,-12,-8,22,12,8,red);
+  ctx.beginPath(); ctx.roundRect(16,-19,52,47,10); ctx.fillStyle=red; ctx.fill();
+  oval(42,-17,25,6,ink); oval(7,-5,13,7,skin,-.4);
+  ctx.restore();
+}
+function cat(x,y,look){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(-.18*look);
+  oval(0,34,60,62,ink); oval(-38,-35,18,41,ink,-.45); oval(38,-35,18,41,ink,.45);
+  oval(0,0,61,53,ink);
+  for(const dx of [-22,22]){oval(dx,-4,11,14,'#ffda6e'); oval(dx-5,-5-4*look,4,8,ink);}
+  oval(0,12,6,4,skin); ctx.restore();
+}
+const FPS=30, BPM=120, SECTIONS=[], seconds=beat=>beat*60/BPM, FRAMES=seconds(12)*FPS;
+const SHOTS=[
+  {beat:0, framing:'wide', camera:'locked', blocking:'cook left, cat right', action:'face front',
+   hits:[[0,'greet','rest']], transition:'cut on grip'},
+  {beat:4, framing:'medium', camera:'locked', blocking:'wrist beside chin', action:'lift cup in three-quarter view',
+   hits:[[4,'lift','rest'],[7,'settle','rest']], transition:'match cup'},
+  {beat:8, framing:'wide', camera:'locked', blocking:'turn to cat', action:'lower cup, cat looks up',
+   hits:[[8,'turn','rest'],[11,'hold','rest']], transition:'hold'}
+];
+const EVENTS=SHOTS.flatMap(s=>s.hits.map(([beat,name])=>[seconds(beat),name]));
+Object.assign(window,{STORYBOARD:{BPM,SECTIONS,SHOTS,EVENTS},CUES:EVENTS.map(e=>e[0])});
+function draw(frame){
+  const f=Math.max(0,Math.min(FRAMES-1,Math.round(frame)));
+  const beat=f*BPM/(60*FPS), i=SHOTS.findLastIndex(s=>beat>=s.beat);
+  const p=Math.min(1,(beat-SHOTS[i].beat)/3), pose=poses[i];
+  ctx.fillStyle='#fff4da'; ctx.fillRect(0,0,900,450);
+  ctx.fillStyle='#f4d696'; ctx.fillRect(0,0,900,65);
+  ctx.fillStyle='#c5dfcf'; ctx.fillRect(492,88,286,203);
+  ctx.fillStyle='#fff4da'; ctx.fillRect(628,88,14,203); ctx.fillRect(492,180,286,14);
+  cook(i===1?327:270,368,i===1?1.17:1,{...pose,reach:i===1?p:i===2?1-.65*p:0});
+  cat(668,304,i===2?p:0);
+  ctx.fillStyle='#bd774b'; ctx.fillRect(0,372,900,78);
+  window.LAYOUT=[{id:'cook and cup',kind:'keep',x:150,y:20,w:390,h:352},
+                 {id:'cat',kind:'keep',x:580,y:213,w:176,h:159}];
+}
+function sheet(){
+  ctx.fillStyle='#fff4da'; ctx.fillRect(0,0,900,450);
+  poses.forEach((pose,i)=>cook(120+300*i,354,.93,pose));
+}
+const play=document.querySelector('#play'), toggle=document.querySelector('#sheet'), slider=document.querySelector('input');
+const description=ctx.canvas.getAttribute('aria-label');
+slider.max=FRAMES-1;
+let timer;
+function stop(){cancelAnimationFrame(timer); timer=0; play.textContent=+slider.value===FRAMES-1?'Replay':'Play';}
+play.onclick=()=>{
+  if(timer) return stop();
+  if(+slider.value===FRAMES-1) slider.value=0;
+  const origin=performance.now()-slider.value*1000/FPS;
+  play.textContent='Pause';
+  function tick(now){
+    slider.value=Math.floor((now-origin)*FPS/1000); draw(+slider.value);
+    if(+slider.value===FRAMES-1) stop(); else timer=requestAnimationFrame(tick);
+  }
+  timer=requestAnimationFrame(tick);
+};
+slider.oninput=()=>{stop(); draw(+slider.value);};
+if(toggle) toggle.onclick=()=>{
+  stop(); play.disabled=slider.disabled=!slider.disabled;
+  toggle.textContent=slider.disabled?'Film':'Poses';
+  ctx.canvas.setAttribute('aria-label',slider.disabled?'Front, three-quarter and profile cup poses.':description);
+  if(slider.disabled) sheet(); else draw(+slider.value);
+};
+Object.assign(window,{FPS,FRAMES,draw}); draw(0);
+</script></html>
+```
+
+The silent six-second version cuts at 0, 60 and 120, holding the last pose from 165 through 179. Inspect both sides of each cut, seek backward, then check the grip again. **Film** restores the same frame; save a still from the canvas while paused. For a story-only page remove the `#sheet` button and `function sheet()`; keep the `poses` data used by the film. The optional binding is guarded. Reopen that version, play, seek to 179 and back to 0, and confirm `window.draw` also works under `?render`. Deliver the editable HTML, the requested still, original/adapted credits, grip and pose checks, and any unverified permissions. Publishing is separate.
 
 For a returning character, make **one actor function and one isolated contact sheet of every pose and expression** before building scenes. A background extra can be drawn in place.
 

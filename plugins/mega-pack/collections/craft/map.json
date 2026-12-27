@@ -102,7 +102,7 @@
     "file": "code.md",
     "heading": "Draw every frame on a canvas, with no assets",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Canvas starter, frame and asset checks, asynchronous drawing, timing and numbered frame export. Review local pages before execution."
+    "reason": "Canvas starter, frame and asset checks, asynchronous drawing, timing and numbered frame export. Review local pages before execution."
   },
   "javascript-animation-characters": {
     "domain": "frontend",

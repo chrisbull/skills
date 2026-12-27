@@ -34,6 +34,63 @@ function setup(t) {
 }
 function ok(r) { assert.equal(r.status, 0, r.stderr.toString() + r.stdout.toString().slice(0, 250)); return r.stdout; }
 
+test('inline three-stroke hero draws in order, then settles to the static SVG on motion reduction', {skip:!engine}, async t => {
+  const guide = fs.readFileSync(path.join(media, '../../collections/craft/logo.md'), 'utf8');
+  const markup = guide.match(/```svg\n(<svg class="mp-trace"[\s\S]*?<\/svg>)\n```/);
+  assert.ok(markup, 'missing self-contained stroke reveal');
+  const browser = await require(engine).chromium.launch({channel:'chrome',chromiumSandbox:true});
+  t.after(() => browser.close());
+  for (const width of [320,1280]) {
+    const page = await browser.newPage({viewport:{width,height:200},offline:true,serviceWorkers:'block',reducedMotion:'no-preference'});
+    await page.route('**/*', r => r.abort());
+    await page.setContent(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">${markup[1]}`);
+    const paths = page.locator('.mp-trace path');
+    assert.equal(await paths.count(),3);
+    const offsets = () => paths.evaluateAll(nodes => nodes.map(n=>parseFloat(getComputedStyle(n).strokeDashoffset)));
+    const timing = await paths.evaluateAll(nodes=>nodes.map(n=>{
+      const [a] = n.getAnimations(); a.pause(); a.currentTime=550;
+      const {duration,delay}=a.effect.getTiming();
+      return [n.pathLength.baseVal,getComputedStyle(n).stroke,duration,delay];
+    }));
+    assert.deepEqual(timing,[0,100,200].map(d=>[1,'rgb(10, 132, 255)',1100,d]));
+    const [a,b,c] = await offsets(); assert.ok(a>0 && a<b && b<c && c<1);
+    const svg = page.locator('.mp-trace');
+    const painted = async time => {
+      await paths.evaluateAll((nodes,t)=>nodes.forEach(n=>{n.getAnimations()[0].currentTime=t;}),time);
+      return svg.screenshot();
+    };
+    const mid = await painted(550), start = await painted(0), end = await painted(1300);
+    assert.ok(!start.equals(mid) && !mid.equals(end) && !start.equals(end),'strokes must change the painted frame');
+    for (let index=0; index<3; index++) {
+      await paths.evaluateAll((nodes,i)=>nodes.forEach((n,j)=>{n.style.visibility=i===j?'visible':'hidden';}),index);
+      const partial = await painted(index*100+550), complete = await painted(1300);
+      assert.ok((await painted(0)).equals(start),`unexpected initial ink on stroke ${index}`);
+      await paths.nth(index).evaluate(n=>{n.style.visibility='hidden';});
+      assert.ok((await svg.screenshot()).equals(start),'all strokes must start hidden');
+      assert.ok(!partial.equals(start) && !complete.equals(start) && !partial.equals(complete),`stroke ${index} did not draw`);
+    }
+    await paths.evaluateAll(nodes=>nodes.forEach(n=>n.style.removeProperty('visibility')));
+    assert.match(guide,/remove both the `mp-trace` class and the `style` element/i);
+    const fallback = markup[1].replace(' class="mp-trace"','').replace(/<style>[\s\S]*?<\/style>/,'');
+    await page.locator('body').evaluate((body,code)=>body.insertAdjacentHTML('beforeend',code),fallback);
+    const poster = page.locator('svg:not(.mp-trace)');
+    assert.equal(await poster.evaluate(n=>n.getAnimations({subtree:true}).length),0);
+    assert.ok(end.equals(await poster.screenshot()),'final reveal differs from the adjacent fallback');
+    await poster.evaluate(n=>n.remove());
+    assert.ok(mid.equals(await painted(550)));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.deepEqual(await offsets(),[0,0,0]);
+    assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+    const still = await svg.screenshot();
+    assert.ok(still.equals(end),'motion changed the settled mark');
+    await svg.locator('style').evaluate(el=>el.remove());
+    assert.ok(still.equals(await svg.screenshot()),'static fallback differs');
+    await paths.last().evaluate(n=>n.setAttribute('visibility','hidden'));
+    assert.ok(!still.equals(await svg.screenshot()),'missing stroke escaped the paint check');
+    await page.close();
+  }
+});
+
 test('inspect literal near-white paint; remove only a confirmed sprite shape, never the full-width silhouette or highlights', t => {
   const {sprite, file, put} = setup(t);
   const candidates = JSON.parse(ok(sprite('inspect', 'art.svg')));

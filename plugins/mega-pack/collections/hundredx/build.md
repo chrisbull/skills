@@ -114,7 +114,21 @@ Read the appropriate `hundredx:100x-ref-…` section on entry. Keep the tested r
 7. **Ship.** Require both approval and configuration for a preview. Verify the result or record the reason for none. Production needs specific authority.
 8. **Finish.** On fill, stage 8 waits while work time remains. After stage 7 continue measured improvements with `hundredx:100x-ref-fill`; preserve the best tested version. `run.py finish SUMMARY` checks the control file in this directory and refuses closure before the five-minute reserve unless the clock has genuinely stopped. For a blocker, safety issue or explicit owner stop, log the facts and use the corresponding `control.py clock stop` reason. Verify the final revision and follow `hundredx:100x-ref-finish`. Closure records a summary, not proof of delivery.
 
-**Example: four hours left on a ten-hour fill.** Stage 7 is a boundary, not permission to finish. Record it as below, then check `hx clock`: with a working version and four hours remaining there are 3 h 55 min of work before the five-minute reserve. Continue measured fill rounds, with a before/after, a judgment and a keep/revert decision each time. Never advance `ship` twice. If an edit invalidates a rule, repeat the gates shown by `hx recover` for the changed revision. Do not start stage 8 or call finish to test the clock. The operator rejects an early close while fill work time remains.
+### Ten-hour fill: four hours left at ship
+
+Suppose the owner requested ten hours of useful work, 08:00–18:00 UTC. The working version reaches stage 7 at 14:00. **Stage 7 ends like every stage**: update `.100x/STATE.md` with Stage, Next and Open risks, close satisfied asks with evidence and log the boundary once. Use the ship example below. Check the live private run directory, not a different checkout without its controller:
+
+```sh
+python3 -IB "$HX/control.py" clock
+python3 -IB "$HX/run.py" recover
+```
+
+- **14:00:** expect `mode: fill`, `remaining_seconds: 14400`, `reserve_seconds: 300`, `review_seconds: 14100`. `boundary.stage: ship` and `next: finish` describe the journal, **not** permission to close. Stage 8 waits. With a working build there are 3 h 55 min of useful fill time, then five minutes reserved for closure. `review_seconds` is not a reviewer allocation. An ordinary deadline protects the last fifth (from 16:00 here); without a working version protect that time for recovery even on fill.
+- **Until 17:55:** absent a pending transfer or genuine stop, continue bounded fill rounds after stage 7. For example, measure whether the phone export fits, try one in-scope change and repeat the same measurement. Record before/after, judgment, answers and keep/revert decision. Keep the best verified revision, try a different lens after no gain and allow time to recheck. Do not add a `ship` row per round. A late failure or `run.py changed PATH` can rewind to `must-not-break`; repeat the indicated gates through ship on that revision. Never sleep, poll, manufacture work or arrange an automatic launch to fill time.
+- **What an early finish does:** on an otherwise eligible run with that live fill clock, even at 17:54:59 the native finish exits nonzero with `Error: fill work time remains; inspect the clock before closing`. It appends no finish row, queues nothing and leaves `next: finish` with `finish_summary: null`. Do not probe by calling finish. If refused, inspect the actual error and read back the journal and clock; other gates may have refused first.
+- **17:55:** the last 300 seconds are the wrap reserve, not another round. The time guard alone now permits stage 8. It does not run finish or certify anything. Check all evidence and the live clock again before the one close below. A missing or mismatched controller cannot prove that the requested work time elapsed.
+
+**Early stop is exceptional.** For an explicit owner stop, actual blocker ending useful work or safety issue, stop affected activity immediately and log the reason, timestamp, work completed and omissions with `run.py log NOTE`. For a still-live clock use `hx clock stop owner-stop`, `hx clock stop blocked` or `hx clock stop safety` only as applicable. Verify `stopped.reason` and `expired: true`; this is a terminal local budget, not proof the full interval was worked. Reconcile real jobs and owned reminders separately. Never stop just because ship was reached or a review was clean. A stopped clock waives no ask, test, review or handoff gate. Report a blocked run rather than inventing closure.
 
 ### End of every stage
 
@@ -127,7 +141,62 @@ python3 -IB "$HX/100x.py" stage ship 'Export retested locally; preview not autho
 python3 -IB "$HX/100x.py" recover
 ```
 
-3. Compare `boundary`, `open_asks` and review IDs with the files. `next: finish` is the journal order, not a clock override. Use `control.py handoff check COMMIT STAGE ROWS [USED]` on real core-through-ship boundaries with observed counts only. A pending handoff stops the thread; follow `hundredx:100x-ref-handoff`. `control.py handoff request` requests one; it never resets context. Stage 8 uses `finish` once, **not** `stage finish`. Seal a decision log with its final `done` row only after closure succeeds.
+3. Check each result before continuing. `stage` records the boundary, **not** the Markdown. Match the three lines to `recover.boundary` (`stage`, `next`, `risks`), check `open_asks` and reconcile review IDs. The top-level `next: finish` is journal order, not a clock override. After an interruption, read back first: if the ask was closed but the stage was refused, repair the blocker without closing the ask again. A blank boundary after a rewind is not permission to replay an old stage.
+4. Where transfer is supported, run journal, clock and controller commands in the **live private run directory**, not a checkout chosen for its clean status. Check `hx handoff status` first. A request is not a transfer; a non-null `pending` stops new work. Never issue a new check to replace a pending record. Otherwise check each real core-through-ship boundary with the tested checkout’s full lowercase commit and actual positive decision count (`decision_rows` from `receipts.py status` for that log). No count or revision: disclose the missing check, never invent one. For the ship example:
+
+```sh
+python3 -IB "$HX/100x.py" handoff check "$commit" ship "$rows"
+```
+
+Only if pending, verify the ID, commit, stage and row count. Disarm this run’s owned watchdog through the host and confirm cancellation before clearing its receipt. Preserve the actual next action with `run.py handoff NEXT` in the live journal. Start the private handoff note with the exact three state lines. Example for the results above:
+
+```text
+Stage: ship
+Next: Run phone fill round
+Open risks: Live service unverified
+
+## What changed
+March invoices export locally. No preview deployed.
+## First action
+Check remaining fill time with `hx clock` before starting the phone round.
+## Read first
+.100x/project.md
+## Tried and failed
+The first date filter included April rows.
+## Evidence
+Export check: two March rows, no April rows after the fix.
+```
+
+Set `private` to the verified **absolute** private packet directory outside the checkout. In `packet.json` put exactly `pending` (the entire live pending object, not the status wrapper), `state` (three lines) and `note` (whole note). Confirm the intended checkout’s root and full HEAD against the boundary. Do not copy controls, move the journal, hide edits or create another run to pass a gate.
+
+**Live run folder inside the intended checkout.** Run the combined gate **from that folder**. It reads the local pending record before and after the Git check. Untracked run files can block the clean check.
+
+```sh
+python3 -IB "$HX/100x.py" handoff done < "$private/packet.json"
+```
+
+**Separate private run folder and checkout.** The combined gate cannot see both. Run these steps individually in the indicated directories. Compare the **entire** live `pending` object with the packet before and after the standalone gate, including ID, reason, stage, commit and rows. If either comparison fails, stop. The standalone check alone knows nothing about the live journal.
+
+```sh
+# In the live private run directory, before validating:
+python3 -IB "$HX/100x.py" handoff status
+# Only on a match, in the intended clean checkout, using the pending commit:
+python3 -IB "$HX/../../runtime/release_check.py" handoff "$commit" < "$private/packet.json"
+# Back in the same private run directory, even if validation failed:
+python3 -IB "$HX/100x.py" handoff status
+```
+
+Require a successful gate, `clean:true`, matching full `head` and `id`, unchanged pending record and confirmed disarm. On refusal, missing status or a race, stop and reconcile; never consume, clear or recreate the pending ID to force success. Neither gate certifies the evidence or starts a session. Only after success give one fresh-session instruction identifying the live run folder and target checkout, then stop. Follow `hundredx:100x-ref-handoff`; only the fresh session consumes the matching ID.
+
+### Stage 8: close once
+
+Reconcile the final asks, clock, pending jobs, transfer and revision first. Only when eligible, set `summary` to the verified outcome including any stop or limits. In the live run directory `hx finish "$summary"` means this **one** operation, not both forms and never `stage finish`:
+
+```sh
+python3 -IB "$HX/run.py" finish "$summary"
+```
+
+That is the last journal row. Confirm `hx recover` shows `next: finished` and the saved `finish_summary` before marking state finished or sealing a separate decision log with `done`. A refusal does not write a new finish. For an uncertain result inspect recovery first; if already closed use `hx finish --show` to read the summary, not a second finish.
 
 ### Always
 

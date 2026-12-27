@@ -1,12 +1,75 @@
 #!/usr/bin/env node
 // Extract one already authorized, local SSE capture. No network, provider or player.
-import {readFileSync, statSync, writeFileSync} from 'node:fs';
+import {closeSync, constants, fstatSync, lstatSync, openSync, readSync, writeFileSync} from 'node:fs';
 import {extname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {localFile, stage} from '../../local.mjs';
 
+class InvalidCapture extends Error {}
 function requireThat(ok, reason) {
-  if (!ok) throw new Error(reason);
+  if (!ok) throw new InvalidCapture(reason);
+}
+
+function readCapture(name) {
+  const file = localFile(name), before = lstatSync(file);
+  requireThat(constants.O_NOFOLLOW && before.isFile() && before.nlink === 1 && before.size > 0 && before.size <= (32 << 20),
+    'Expected one unlinked, nonempty capture of at most 32 MiB.');
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  try {
+    // Read only the checked descriptor and cap the read even if the file grows.
+    const unchanged = () => {
+      const s = fstatSync(fd);
+      requireThat(s.isFile() && s.nlink === 1 && s.dev === before.dev && s.ino === before.ino &&
+        s.size === before.size && s.ctimeMs === before.ctimeMs, 'Capture changed during import.');
+    };
+    unchanged();
+    const raw = Buffer.alloc(before.size);
+    for (let offset = 0; offset < raw.length;) {
+      const n = readSync(fd, raw, offset, raw.length - offset);
+      requireThat(n, 'Incomplete capture.');
+      offset += n;
+    }
+    unchanged();
+    try { return new TextDecoder('utf-8', {fatal: true}).decode(raw); }
+    catch { throw new InvalidCapture('Invalid UTF-8 capture.'); }
+  } finally { closeSync(fd); }
+}
+
+function parseRecord(body) {
+  // JSON.parse keeps only the last duplicate. Count source members outside strings
+  // and compare with the parsed tree; this catches escaped key aliases too.
+  let quoted = false, members = 0, depth = 0, separators = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (quoted && c === '\\') i++;
+    else if (c === '"') quoted = !quoted;
+    else if (!quoted) {
+      if (c === ':') members++;
+      if (c === '{' || c === '[') depth++;
+      if (c === '}' || c === ']') depth--;
+      if (c === ',') separators++;
+      requireThat(depth <= 12 && separators <= 512, 'JSON record exceeds structural limits.');
+    }
+  }
+  let row;
+  try {
+    row = JSON.parse(body, (_, value) => {
+      if (value && typeof value === 'object' && !Array.isArray(value)) members -= Object.keys(value).length;
+      return value;
+    });
+  } catch { throw new InvalidCapture('Invalid JSON record.'); }
+  requireThat(!members, 'Duplicate JSON member.');
+  return row;
+}
+
+function fields(obj, allowed) {
+  return obj && typeof obj === 'object' && !Array.isArray(obj) && Object.keys(obj).every(k => allowed.includes(k));
+}
+
+function accounting(obj) {
+  return obj && typeof obj === 'object' && !Array.isArray(obj) && Object.entries(obj).every(([key, value]) =>
+    !['error','errors','choices','audio','data'].includes(key) &&
+    (value == null || typeof value === 'boolean' || Number.isFinite(value) || accounting(value)));
 }
 
 function decode(text) {
@@ -16,53 +79,84 @@ function decode(text) {
   return data;
 }
 
-function extract(text, separate) {
+function extract(text, separate, format) {
   const parts = [];
-  let ended = false, stopped = false, responseId, audioId;
-  for (const line of text.split(/\r\n?|\n/)) {
-    if (!line.trim() || line.startsWith(':')) continue;
-    requireThat(!ended && line.startsWith('data:'), 'Expected one SSE data record per line and nothing after [DONE].');
-    const body = line.slice(5).trim();
+  let ended = false, stopped = false, pending = false, usage = false, responseId, audioId, model, provider;
+  // One forward pass, no array of lines. CRLF is a single SSE line ending.
+  for (let offset = 0; offset < text.length;) {
+    const start = offset;
+    while (offset < text.length && text[offset] !== '\r' && text[offset] !== '\n') offset++;
+    requireThat(offset < text.length, 'Incomplete SSE line.');
+    const line = text.slice(start, offset);
+    if (text[offset++] === '\r' && text[offset] === '\n') offset++;
+    if (!line) { pending = false; continue; }
+    requireThat(!ended, 'Unexpected SSE content or data after [DONE].');
+    if (line.startsWith(':')) continue;
+    requireThat(!pending && line.startsWith('data:'), 'Expected one data line per SSE event, separated by blank lines.');
+    pending = true;
+    const body = line.slice(line.startsWith('data: ') ? 6 : 5);
     if (body === '[DONE]') { ended = true; continue; }
-    let row;
-    try { row = JSON.parse(body); } catch { throw Error('Invalid JSON record.'); }
-    requireThat(row && !row.error && Array.isArray(row.choices) && row.choices.length <= 1, 'Failed or ambiguous response.');
-    if (row.id != null) {
+    const row = parseRecord(body);
+    requireThat(fields(row, ['id','object','created','model','provider','system_fingerprint','service_tier','choices','usage']) &&
+      (row.object === undefined || row.object === 'chat.completion.chunk') &&
+      (row.created === undefined || Number.isSafeInteger(row.created)) &&
+      [row.model,row.provider,row.system_fingerprint,row.service_tier].every(v => v == null || typeof v === 'string') &&
+      Array.isArray(row.choices) && row.choices.length <= 1, 'Failed or ambiguous response.');
+    model ??= row.model;
+    provider ??= row.provider;
+    requireThat((row.model == null || row.model === model) && (row.provider == null || row.provider === provider),
+      'Mixed response sources.');
+    if (row.id !== undefined) {
       responseId ??= row.id;
-      requireThat(typeof row.id === 'string' && row.id === responseId, 'Mixed response IDs.');
+      requireThat(typeof row.id === 'string' && row.id.trim() && row.id === responseId, 'Mixed or invalid response IDs.');
     }
-    if (!row.choices.length) continue; // accounting metadata, not audio
+    if (row.usage != null) {
+      requireThat(!usage && accounting(row.usage) && (stopped || row.choices[0]?.finish_reason === 'stop'),
+        'Expected one usage record at or after stop.');
+      usage = true;
+    }
+    if (!row.choices.length) {
+      requireThat(row.usage != null, 'Missing usage record.');
+      continue;
+    }
     const [choice] = row.choices;
-    requireThat(!stopped && choice && !choice.error && (choice.index === undefined || choice.index === 0), 'Expected a single ordered choice.');
-    requireThat(choice.finish_reason == null || choice.finish_reason === 'stop', 'The response did not finish normally.');
+    requireThat(!stopped && fields(choice, ['index','delta','finish_reason','native_finish_reason','logprobs']) &&
+      choice.logprobs == null && (choice.index === undefined || choice.index === 0), 'Expected a single ordered choice.');
     stopped = choice.finish_reason === 'stop';
+    requireThat((choice.finish_reason == null || stopped) && (choice.native_finish_reason == null ||
+      (stopped && ['STOP','stop'].includes(choice.native_finish_reason))), 'The response did not finish normally.');
     const {delta} = choice;
-    requireThat(delta && typeof delta === 'object' && !Array.isArray(delta) && !delta.error && !delta.refusal, 'Invalid response delta.');
+    requireThat(fields(delta, ['role','content','audio','refusal']) && delta.refusal == null &&
+      (delta.role === undefined || delta.role === 'assistant') && (delta.content == null || delta.content === ''), 'Invalid response delta.');
     if (delta.audio === undefined) continue;
     const {audio} = delta;
-    requireThat(audio && typeof audio === 'object' && !Array.isArray(audio) && !audio.error, 'Invalid audio record.');
-    if (audio.id != null) {
+    requireThat(fields(audio, ['id','data','transcript','expires_at','format']) &&
+      (audio.transcript === undefined || typeof audio.transcript === 'string') &&
+      (audio.expires_at === undefined || Number.isSafeInteger(audio.expires_at)), 'Invalid audio record.');
+    requireThat(audio.format === undefined || audio.format === format, 'Conflicting audio format.');
+    if (audio.id !== undefined) {
       audioId ??= audio.id;
-      requireThat(typeof audio.id === 'string' && audio.id === audioId, 'Mixed audio IDs.');
+      requireThat(typeof audio.id === 'string' && audio.id.trim() && audio.id === audioId, 'Mixed or invalid audio IDs.');
     }
     if (audio.data === undefined && (audio.id || typeof audio.transcript === 'string')) continue;
     requireThat(typeof audio.data === 'string' && audio.data.length && parts.length < 100000, 'Missing audio data or too many chunks.');
     parts.push(separate ? decode(audio.data) : audio.data);
   }
-  requireThat(ended && stopped && parts.length, 'Incomplete or empty capture.');
-  return separate ? Buffer.concat(parts) : decode(parts.join(''));
+  requireThat(!pending && ended && stopped && parts.length, 'Incomplete or empty capture.');
+  return {chunks: parts.length, bytes: separate ? Buffer.concat(parts) : decode(parts.join(''))};
 }
 
 function validate(bytes, format) {
   if (format === 'wav') {
-    requireThat(bytes.length >= 44 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WAVE' &&
+    requireThat(bytes.length >= 44 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WAVE' &&
       bytes.readUInt32LE(4) === bytes.length - 8, 'Expected a complete RIFF/WAVE file with a known length.');
   } else {
     // Check Layer III frame boundaries too: decoders can conceal a truncated trailing frame.
     let offset = 0, frames = 0;
-    if (bytes.toString('ascii', 0, 3) === 'ID3') {
+    if (bytes.toString('latin1', 0, 3) === 'ID3') {
       const size = bytes.subarray(6, 10);
-      requireThat(size.length === 4 && size.every(b => b < 128), 'Invalid ID3 header.');
+      requireThat([2,3,4].includes(bytes[3]) && bytes[4] !== 255 && size.length === 4 && size.every(b => b < 128),
+        'Invalid ID3 header.');
       offset = 10 + size.reduce((n,b) => n * 128 + b, 0);
     }
     while (offset + 4 <= bytes.length) {
@@ -87,17 +181,22 @@ function validate(bytes, format) {
 
 try {
   const [input, output, ...options] = process.argv.slice(2);
-  requireThat(input && output && options.includes('--authorized') && options.every(o => ['--authorized','--separate'].includes(o)),
+  requireThat(input && output && options.includes('--authorized') && new Set(options).size === options.length &&
+    options.every(o => ['--authorized','--separate'].includes(o)),
     'Usage: node import-audio.mjs capture.sse new.mp3|new.wav --authorized [--separate]');
-  const file = localFile(input), format = extname(output).slice(1).toLowerCase();
-  requireThat(['mp3','wav'].includes(format) && statSync(file).size <= 32 * 1024 * 1024, 'Expected MP3 or WAV output and a capture of at most 32 MiB.');
+  // Leaf names only: no unchecked parent directory can redirect a read or publish.
+  const leaf = name => /^[\p{L}\p{N}][\p{L}\p{N} ._-]*$/u.test(name);
+  const format = extname(output).slice(1).toLowerCase();
+  requireThat(leaf(input) && extname(input).toLowerCase() === '.sse' && leaf(output) && ['mp3','wav'].includes(format) &&
+    !/(^|[ ._-])(env|secrets?|credentials?|passwords?|tokens?|keys?)[ ._-]/i.test(input),
+    'Use a local capture.sse and a fresh .mp3 or .wav filename, without directories.');
   const batch = stage([output]);
-  const bytes = extract(readFileSync(file, 'utf8'), options.includes('--separate'));
+  const {bytes, chunks} = extract(readCapture(input), options.includes('--separate'), format);
   validate(bytes, format);
   writeFileSync(batch.file(output), bytes, {flag:'wx', mode:0o600});
   batch.publish();
-  console.log(`Verified ${format}: ${bytes.length} bytes.`);
+  console.log(`Verified ${format}: ${bytes.length} bytes from ${chunks} chunks.`);
 } catch (error) {
-  console.error(error.code ? 'Could not access fresh local paths or run the decoder.' : error.message);
+  console.error(error instanceof InvalidCapture ? error.message : 'Cannot open a regular local capture or publish a fresh output.');
   process.exitCode = 1;
 }
