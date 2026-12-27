@@ -4,38 +4,87 @@
 
 ## Keep page motion on transform and opacity
 
-Start by finding what the browser redoes each frame. It renders in three stages: layout, paint and composite. Animating `width`, `height`, `top`, `left`, `margin`, `padding`, `box-shadow` or `filter` re-runs layout or paint on every frame and blocks the main thread. Animating `transform` and `opacity` runs on the compositor and skips both, which is what holds 60 or 120 fps.
+Use this to find and remove the cause of janky web motion: a property that forces the browser to redo layout or paint every frame. Route here when an animation stutters, a hover or scroll effect feels heavy, a size, position or shadow must animate, a layout change (a card moving to a new grid slot) must animate, `height: auto` must animate, or the request asks for 60 fps.
 
-Replace each expensive property with a cheap one:
+The browser renders in three stages: layout, paint and composite. Animating `width`, `height`, `top`, `left`, `margin`, `padding`, `box-shadow` or `filter` re-runs layout or paint every frame, and blocks the main thread. Animating `transform` and `opacity` runs on the compositor and skips both. That is what holds 60 or 120 fps.
 
-- `width` or `height`: use `transform: scaleX()` or `scaleY()`. Scaling stretches text and children, so when the content must stay sharp, use FLIP instead.
-- `top`, `left`, `margin`: use `transform: translate()`.
-- `box-shadow`: paint the shadow once on a `::after` pseudo-element and animate that element's `opacity`.
-- `filter: blur()` and `backdrop-filter`: cross-fade two layers with `opacity`. Do not animate the blur radius; it re-blurs every frame.
-- `background-position`: move a child layer with `transform: translate()`.
+**Replace each expensive property**
 
-For a layout change, such as a card moving to a new grid slot, use FLIP:
+| Animating | Cheap replacement |
+|---|---|
+| `width` or `height` | `transform: scaleX()` or `scaleY()`. It stretches text, so use FLIP when content must stay sharp. |
+| `top`, `left`, `margin` | `transform: translate()` |
+| `box-shadow` | Paint the shadow once on a `::after` pseudo-element, and animate that element's `opacity` |
+| `filter: blur()` or `backdrop-filter` | Cross-fade two layers with `opacity`. Never animate the blur radius, which re-blurs every frame. |
+| `background-position` | `transform: translate()` on a child layer |
+
+For `height: auto`, animate the grid track: `grid-template-rows` from `0fr` to `1fr`, with the child set to `overflow: hidden; min-height: 0`. Add `interpolate-size: allow-keywords` where the target browsers support it.
+
+**FLIP for layout changes.** FLIP (First, Last, Invert, Play) animates a layout change with only `transform`:
 
 1. First: read `getBoundingClientRect()` for the element.
 2. Last: apply the DOM change, then read the rect again.
 3. Invert: set a `transform` that puts the element back at its old position and size.
 4. Play: animate that transform to `none` with `element.animate()`.
 
-Read every rect before you write any style. Interleaved reads and writes force a reflow on each iteration.
+**Batch reads before writes.** Reading a layout property such as `offsetWidth`, `getBoundingClientRect`, `scrollTop` or `getComputedStyle` after a write forces a synchronous reflow. Read every rect first, then write any style. For many elements, batch all the reads before any mutation.
 
-For `height: auto`, use the grid track as the default: animate `grid-template-rows` from `0fr` to `1fr`, with the child set to `overflow: hidden; min-height: 0`. Add `interpolate-size: allow-keywords` where the target browsers support it.
+**`will-change` just in time.** Set `will-change: transform` just before an animation starts, and remove it when the element goes idle. Layers left on cost GPU memory. Never blanket-apply it to many elements, and avoid a `translateZ(0)` hack, which is harder to undo.
 
-Set `will-change: transform` just before an animation starts, and remove it when the element goes idle. Layers left switched on cost GPU memory.
+**Gotchas**
 
-Freeze the animation at a known time (for example, `?t=0.3`) and screenshot the start, the middle and the end. Check that the text is not stretched and that FLIP lands on the real layout.
+- `transform` percentages are relative to the element's own box, not the parent. This differs from `left: %`.
+- Overusing `will-change` or `translateZ(0)` creates too many layers and hurts performance. Promote only what animates.
+- `filter` and `backdrop-filter` are still expensive. Fade their presence with `opacity` instead of animating the blur radius.
+- A grid `1fr` to `0fr` collapse needs `overflow: hidden` and `min-height: 0`, or it will not collapse.
 
-Reduced motion: wrap non-essential motion in `@media (prefers-reduced-motion: reduce)`. The next section sets the tiers.
+**Reduced motion.** Gate non-essential motion behind the media query, and keep the feedback itself:
 
-Done when:
-- Only `transform` and `opacity` change per frame. In DevTools Performance, each frame shows Composite Layers and no Layout or Paint.
+```css
+.reveal { transition: transform 300ms ease-out, opacity 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transition: opacity 300ms; transform: none; }
+}
+```
+
+**One HTML file with a freeze harness.** The deliverable is one self-contained `.html` that opens in a browser, with the markup, the CSS or JS animation and a freeze harness in one file. For CSS `@keyframes`, `?t=N` sets `el.style.animationDelay = (-N) + 's'` and `el.style.animationPlayState = 'paused'`. For a Web Animations API animation, keep the animation object and call `anim.pause(); anim.currentTime = N * 1000`:
+
+```js
+const t = new URLSearchParams(location.search).get("t");
+if (t !== null) {
+  for (const el of document.querySelectorAll(".reveal")) {
+    el.style.animationDelay = -parseFloat(t) + "s";
+    el.style.animationPlayState = "paused";
+  }
+  window.__ready = true;
+}
+```
+
+Open the file at `?t=0`, the middle and the end, and screenshot each one. Check that the text is not stretched, that FLIP lands on the real layout, and that the shadow and height transitions look right, for example with `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=0.3" frame.png`. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do this across moments and tile the result.
+
+**Confirm the frames are compositor-only.** This is the point of the skill, so check it in two ways:
+
+- In DevTools → Performance, record the animation. Each frame should show only Composite Layers, with no Layout or Paint band. The Frame Rendering Stats overlay should hold at 60 fps; dropped frames mean an expensive property slipped back in.
+- In a headless run, read the Chromium layout counter over the animation window through the DevTools protocol, and assert that it does not move:
+
+```js
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("Performance.enable");
+const count = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(m => [m.name, m.value]));
+const before = await count();
+await page.waitForTimeout(1500);                                  // the animation window
+console.log("LayoutCount delta:", (await count()).LayoutCount - before.LayoutCount);   // expect 0
+```
+
+**Patterns and examples.** The upstream `references/patterns-and-profiling.md` has runnable accordion, reorder-list and parallax examples, a fuller DevTools walkthrough, reduced-motion patterns and a property-cost cheat sheet.
+
+**Done when**
+
+- Only `transform` and `opacity` change per frame, with no Layout or Paint in the profile.
 - The motion holds 60 fps with no dropped frames.
-- The start, middle and end frames are correct.
-- No `will-change` is left on idle elements.
+- The start, middle and end frames are correct, with no stretched text or misplaced FLIP.
+- No `will-change` is left on an idle element.
+- Reduced motion is honoured.
 
 ## Tier motion for reduced-motion users
 
@@ -69,90 +118,251 @@ Done when both paths look deliberate and nothing teleports.
 
 ## Orchestrate scroll and timelines with GSAP
 
-Use GSAP 3.12 or later for code-driven motion: sequenced timelines, scroll-driven sections, text reveals and layout changes. All its plugins are free, including for commercial use.
+Use GSAP 3.12 or later for code-driven motion: sequenced timelines, scroll-driven sections, text reveals and layout changes. Every plugin is free, including for commercial use. Route here when the request names GSAP, ScrollTrigger, a pinned or scrubbed scroll section, SplitText, Flip, Lenis or Locomotive, or a standalone hero timeline.
+
+**Register and build one timeline**
 
 1. Register plugins once at app entry: `gsap.registerPlugin(ScrollTrigger, SplitText, Flip)`. An unregistered plugin silently does nothing.
-2. Build one master timeline rather than many separate tweens. Position overlaps with `"-=0.3"`, `"<"` (start of the previous tween), `">"` (end of it), or a label.
-3. Use `.from()` for entrances, `.to()` for exits, and `.fromTo()` when both ends must be explicit, because it is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, since it also sets `visibility: hidden` at zero.
-4. For scroll, use `scrub` with `ease: "none"` so progress tracks the scrollbar. `scrub: 1` adds a one-second catch-up. Use `pin: true` to freeze a section, and `end: "+=2000"` to set the scroll distance. Batch many reveals with `ScrollTrigger.batch()`.
-5. For pointer follow, use `gsap.quickTo()`.
-6. Split text only after `document.fonts.ready`. Call `split.revert()` before re-splitting and on unmount. Put `overflow: hidden` on the line wrapper for a mask reveal.
-7. For a layout change, capture with `Flip.getState()`, change the DOM, then call `Flip.from(state, { absolute: true })`.
+2. Build one master timeline rather than many separate tweens: `const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.6 } });`. Overlap with `"-=0.3"` (relative to the end), `"<"` (start of the previous tween), `">"` (its end), `"<0.2"`, or a label from `tl.addLabel()`.
+3. Use `.from()` for entrances, `.to()` for exits and `.fromTo()` when both ends must be explicit, which is the most robust on re-runs. Use `autoAlpha` instead of `opacity`, because it also sets `visibility: hidden` at zero. Use `gsap.quickTo()` for fast pointer follow.
 
-Lenis and ScrollTrigger run on separate clocks unless you join them. Use this wiring:
+**Scroll with ScrollTrigger**
+
+```js
+gsap.to(".panel", { xPercent: -100, ease: "none",
+  scrollTrigger: { trigger: ".wrap", start: "top top", end: "+=2000", pin: true, scrub: 1 } });
+```
+
+- `pin: true` freezes the section, and `end: "+=2000"` sets the scroll distance.
+- `scrub: true` locks progress to the scrollbar, and a number adds smoothing lag. Use `ease: "none"` on scrubbed tweens.
+- For non-scrubbed triggers, `toggleActions: "play pause resume reverse"` sets what happens on enter, leave, enter-back and leave-back.
+- Batch many reveals with `ScrollTrigger.batch()`, not one trigger per element. After a layout or viewport change, call `ScrollTrigger.refresh()`.
+
+**Smooth scroll: Lenis or Locomotive**
+
+Lenis and ScrollTrigger run on separate clocks unless you join them:
 
 ```js
 lenis.on("scroll", ScrollTrigger.update);
-gsap.ticker.add((t) => lenis.raf(t * 1000));
+gsap.ticker.add((t) => lenis.raf(t * 1000));     // GSAP passes seconds; Lenis takes milliseconds
 gsap.ticker.lagSmoothing(0);
 ```
 
-`gsap.ticker` passes seconds and `lenis.raf` takes milliseconds, so multiply by 1000. Do not add a second `requestAnimationFrame` loop. Do not set `scrollerProxy` under Lenis; only Locomotive needs it.
+Do not add a second `requestAnimationFrame` loop, and do not set `scrollerProxy` under Lenis. Locomotive is different: it needs `scrollerProxy`, `pinType` and `scroller:` on every trigger. Route anchor links through `lenis.scrollTo()`, and mark native scroll areas with `data-lenis-prevent`. In React, wire this in `useGSAP` or `useEffect`.
 
-Symptoms and causes:
-- Jitter: a leftover rAF loop, or `lagSmoothing(0)` missing.
-- Markers drift from their triggers: `ScrollTrigger.update` is not subscribed to Lenis.
-- Pins break: a `scrollerProxy` was set under Lenis.
-- Scroll stuck or direction flipped: the ×1000 conversion is missing, or two loops run out of order.
+Symptom fixes: jitter means a leftover rAF loop or a missing `lagSmoothing(0)`. Markers that drift mean `ScrollTrigger.update` is not subscribed to Lenis. Broken pins under Lenis mean a `scrollerProxy` was set. A stuck or reversed scroll means the × 1000 conversion is missing.
 
-Easing: `power3.out` for entrances, `power2.inOut` for moves between two on-screen states, `none` for scrubbed scroll tweens. Do not use `linear` on spatial motion by accident.
+**Easing**
 
-Clean up: wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
+- `power2.out` or `power3.out` for entrances, and `power2.inOut` for moves between two on-screen states.
+- `back.out(1.7)` for an overshoot pop, and `elastic.out(1, 0.3)` sparingly.
+- `steps(n)` for stepped sprite motion, `none` for scrubbed scroll, and `CustomEase.create("x", "M0,0 C0.2,0 0,1 1,1")` for a custom curve.
+- Avoid `linear` on spatial motion by accident.
 
-Reduced motion: skip Lenis and let the browser scroll natively. Shorten or skip the timeline.
+**Text and layout**
 
-Check: turn on markers in development and confirm each trigger sits where it should. Freeze the master timeline at its start, middle and end with `tl.pause()` and `tl.seek()`, and check for clipped text and flashes of unstyled text.
+```js
+document.fonts.ready.then(() => {
+  const split = SplitText.create(".headline", { type: "lines, words", linesClass: "line", autoSplit: true });
+  gsap.from(split.lines, { yPercent: 100, opacity: 0, stagger: 0.08, duration: 0.7 });
+});
+```
 
-Done when the scroll sync shows no drift, jitter or stuck pins, and the timeline is torn down on unmount.
+Split only after the fonts load. Put `overflow: hidden` on each line wrapper for a mask reveal. `autoSplit` (GSAP 3.13 or later) re-splits on font load and resize. Call `split.revert()` before re-splitting and on unmount. For a layout change, use Flip: `Flip.getState(".item")`, change the DOM, then `Flip.from(state, { absolute: true })`.
+
+**Performance.** Animate only `transform` (`x`, `y`, `xPercent`, `scale`, `rotation`) and `opacity`. Avoid `top`, `left`, `width` and `height`. Set `will-change: transform` on heavy or pinned elements, and remove it afterwards.
+
+**Clean up.** Wrap component code in `gsap.context()` (or `useGSAP`), and call `ctx.revert()` on unmount. In a single-page app, also remove the ticker callback and call `lenis.destroy()`, or the loops stack on every navigation.
+
+**Standalone file and seek harness.** The deliverable is one HTML file: GSAP and its plugins from a CDN, the markup, and one master timeline in an inline script. No build step is needed. The harness freezes any moment:
+
+```html
+<script>
+  // build the master timeline as `tl`
+  const t = new URLSearchParams(location.search).get("t");
+  if (t !== null) { tl.pause(); tl.seek(parseFloat(t)); }   // frozen at t seconds
+  window.__ready = true;
+  console.log("duration", tl.duration());
+</script>
+```
+
+Open `anim.html?t=0`, `?t=<dur/2>` and `?t=<dur>` (read `tl.duration()` from the console). Screenshot each with `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/anim.html?t=1.2" frame-mid.png`. Check the fidelity against the brief, then check for clipped text, elements off-canvas, a flash of unstyled text before the fonts load, and jank at the seams. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do this across moments and tile the result. Its `examples/hero-timeline.js` and `examples/standalone-template.html` are complete, runnable starting points.
+
+**Before you finish.** The file opens with no console errors and no missing CDN. All motion is on one master timeline, and `?t=N` freezes it correctly. The start, middle and end frames match the brief. `prefers-reduced-motion` skips the timeline or simplifies it, and Lenis is not loaded. The easing is intentional.
+
+**Done when** the scroll sync shows no drift, jitter or stuck pins, the frozen frames match the brief, and the timeline and Lenis are torn down on unmount.
+
+**Reduced motion:** skip Lenis and let the browser scroll natively, and shorten or skip the timeline.
 
 ## Move between routes in the Next.js App Router
 
-Framer Motion's `exit` prop never fires on App Router navigation. The router swaps the old page out almost at once. An `AnimatePresence` exit needs the outgoing element to stay mounted under a persistent wrapper, so the fix is structural.
+Use this for an animated page or route transition in the Next.js App Router, a crossfade between views, the View Transitions API, or an `AnimatePresence` exit that does not fire on navigation. Route here when the request names a route transition, a page crossfade or an App Router exit.
 
-Choose one approach:
+**Why the exit does not fire.** `AnimatePresence` animates an exit only when a direct keyed child is removed while the wrapper stays mounted. On App Router navigation, Next.js swaps the route almost at once, so the outgoing tree would render the new route's data. Three things fix this: a persistent wrapper, a key per route, and a frozen router context.
 
-- Framer Motion. Put `AnimatePresence` in `app/template.tsx`, not `layout.tsx`. A template remounts on every navigation; a layout persists. Set `mode="wait"` so the old page finishes its exit before the new one mounts (drop it for an overlapping crossfade). Key the motion element on `usePathname()`. Wrap the children in a FrozenRouter, which snapshots `LayoutRouterContext`, so the outgoing page keeps its own content during the exit. Keep exits to about 0.2 to 0.4 s; longer exits make `mode="wait"` feel laggy. `LayoutRouterContext` is a Next.js internal, so check its import path first after an upgrade.
-- View Transitions API. Set the CSS `::view-transition-old(root)` and `::view-transition-new(root)` animations, then wrap navigation: `document.startViewTransition(() => router.push(href))`. Always guard `document.startViewTransition`, and fall back to a plain `router.push`. For a shared element, give it a `view-transition-name`.
+**Solution A: template, keyed AnimatePresence and FrozenRouter**
 
-Pick View Transitions for simple cross-page fades and shared-element morphs. Pick Framer Motion when the exits must be staggered, orchestrated or interruptible.
+`app/template.tsx` remounts on every navigation, unlike `layout.tsx`, so use it for per-route motion:
 
-When an exit does not run, check these in order:
-1. The wrapper persists. `AnimatePresence` lives in `template.tsx` or a layout-level client component, not in the page that unmounts.
-2. The animated child has a `key` that changes per route (`key={pathname}`).
-3. The element with the `exit` prop is a `motion.*` element and a direct child of `AnimatePresence`.
+```tsx
+// app/template.tsx
+'use client';
+import { AnimatePresence } from 'framer-motion';
+import { usePathname } from 'next/navigation';
+import { FrozenRouter } from './frozen-router';
+import { PageTransition } from './page-transition';
+
+export default function Template({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <AnimatePresence mode="wait" initial={false}>   {/* initial={false}: no enter animation on first load */}
+      <PageTransition key={pathname}>               {/* a key per route: old removed, new added */}
+        <FrozenRouter>{children}</FrozenRouter>     {/* the outgoing page keeps its own content while it exits */}
+      </PageTransition>
+    </AnimatePresence>
+  );
+}
+```
+
+```tsx
+// app/page-transition.tsx
+'use client';
+import { motion } from 'framer-motion';
+
+export function PageTransition({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }}  // entrances ease out
+      exit={{ opacity: 0, y: -12, transition: { duration: 0.2, ease: 'easeIn' } }}            // exits ease in, and are shorter
+    >
+      {children}
+    </motion.div>
+  );
+}
+```
+
+```tsx
+// app/frozen-router.tsx
+'use client';
+import { useContext, useRef } from 'react';
+import { LayoutRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+
+// Snapshots the router context, so the exiting page keeps rendering its own content.
+export function FrozenRouter({ children }: { children: React.ReactNode }) {
+  const context = useContext(LayoutRouterContext ?? {});
+  const frozen = useRef(context).current;
+  return <LayoutRouterContext.Provider value={frozen}>{children}</LayoutRouterContext.Provider>;
+}
+```
+
+- `mode="wait"` finishes the exit before the new page mounts. Use the default mode if the enter and exit should overlap.
+- Without FrozenRouter, the exit either skips or shows the new route's content.
+- `LayoutRouterContext` is a Next.js internal, and its import path can change between versions. Check it first after an upgrade.
+
+**Solution B: the View Transitions API**
+
+The browser captures before and after snapshots, so no per-element exit components are needed:
+
+```css
+::view-transition-old(root) { animation: fade 0.25s both reverse; }
+::view-transition-new(root) { animation: fade 0.25s both; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+/* a shared element: give the same element the same name on both pages */
+.hero-image { view-transition-name: hero; }
+```
+
+```ts
+if (document.startViewTransition) document.startViewTransition(() => router.push(href));
+else router.push(href);   // the guard matters: support is uneven
+```
+
+For the App Router, the `next-view-transitions` library wraps this. Put `<ViewTransitions>` in the root layout, and use its `Link` in place of `next/link`:
+
+```tsx
+import { ViewTransitions, Link } from 'next-view-transitions';
+// app/layout.tsx: <ViewTransitions><html lang="en"><body>{children}</body></html></ViewTransitions>
+// <Link href="/about">About</Link>
+```
+
+Use View Transitions for simple fades, morphs and shared elements. Use Framer Motion when the exits must be interruptible, staggered or orchestrated.
+
+**Debug checklist**
+
+1. The wrapper stays mounted. `AnimatePresence` lives in `template.tsx` or a layout, not in the page that unmounts.
+2. The key changes. Use `key={pathname}`.
+3. The exiting element is a direct `motion.*` child of `AnimatePresence`.
 4. `mode="wait"` is set if the old and new pages must not overlap.
-5. FrozenRouter is present if the old page shows the new route's content during the exit.
-6. Every file that uses `AnimatePresence`, `usePathname` or `motion` starts with `'use client'`.
-7. Only one keyed child exists at a time under `mode="wait"`.
+5. FrozenRouter is present if the outgoing page shows new content.
+6. Every file that uses `AnimatePresence`, `usePathname` or motion starts with `'use client'`.
+7. Under `mode="wait"`, there is one keyed child at a time.
 
-Reduced motion: drop slides and translations, and keep a short crossfade.
+**Standalone harness and verify.** The real target is a Next.js app. To prove the transition shape (curve, direction, crossfade) first, ship one HTML file with two stub views and a toggle, animated with `motion` from a CDN or with `document.startViewTransition`. Then freeze a phase:
 
-Check: screenshot the source page, the outgoing page held mid-exit, and the destination. The exit must run, the direction must match the brief, and no new-page content may flash during the exit.
+```html
+<script>
+  const p = new URLSearchParams(location.search);
+  document.documentElement.dataset.view = p.get("view") || "a";   // CSS keys off this
+  // ?phase=exit holds the outgoing view mid-animation for a Framer Motion run
+  window.__ready = true;
+</script>
+```
 
-Done when the exit animates, nothing flashes, and the View Transitions path has a working fallback.
+Screenshot the source, the middle and the destination (`?view=a`, `?phase=exit`, `?view=b`) with `npx playwright screenshot --wait-for-timeout=500 "file://$PWD/transition.html?view=b" dest.png`. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` freeze and tile the phases. Check the fidelity: the exit runs, and its direction matches the brief. Check the artifacts: the outgoing page flashing new content, a double mount, a flash of unstyled content and jank. With View Transitions, screenshot the end state, because the snapshots are transient.
+
+**Before you finish.** The file opens with no console errors, and any CDN `motion` or React module resolves. `startViewTransition` is guarded. The `?view=` freeze lands a deterministic phase. The source, middle and destination match the brief, with no content flash or skipped exit. Entrances ease out, exits ease in, and durations are about 0.2 to 0.4 s, so `mode="wait"` does not feel laggy. Reduced motion turns the slide into a short crossfade.
+
+**Done when** the exit fires on every navigation, the outgoing page keeps its own content, and the frozen phases match the brief.
 
 ## Give feedback with micro-motion
 
-Micro-interactions are small motions that give feedback and continuity. Their job is to respond and to connect states, not to decorate.
+Micro-interactions are small motions that give feedback and continuity: a press, a toggle, a like button, a toast, a drawer or a list reorder. Their job is to respond and to connect states, not to decorate. Route here when the request names a hover or press effect, a toggle or switch, a like button, a toast, a drawer or modal, a list reorder, or a shared-element transition.
 
-Timing and easing rules:
+**Timing and easing**
+
 - Keep UI micro-interactions between 100 and 250 ms. Anything over about 400 ms feels laggy for a click.
 - Animate only `transform` and `opacity`. Use `scale` or layout animation instead of `width` or `height`.
 - Give press feedback at once: `scale: 0.96` on tap, with a fast spring.
-- Enter with ease-out and exit with ease-in, with the exit shorter.
-- Default curves: entrance `cubic-bezier(0.16, 1, 0.3, 1)`; standard move `cubic-bezier(0.4, 0, 0.2, 1)`; overshoot `cubic-bezier(0.34, 1.56, 0.64, 1)`, used sparingly.
+- Enter with ease-out and exit with ease-in, and make the exit shorter.
+- Curves: entrance `cubic-bezier(0.16, 1, 0.3, 1)`; standard move `cubic-bezier(0.4, 0, 0.2, 1)`; overshoot `cubic-bezier(0.34, 1.56, 0.64, 1)`, used sparingly.
 
-Framer Motion (`motion/react`):
-- Gestures and springs: `whileHover={{ scale: 1.03 }}`, `whileTap={{ scale: 0.96 }}`, and a spring of `stiffness: 400, damping: 30` as the snappy default. Lower the damping, to about 12, for a visible bounce.
+**Springs.** Higher `stiffness` is faster, and higher `damping` gives less bounce. `stiffness: 400, damping: 30` is the snappy UI default. Lower the damping to about 12 for a visible bounce.
+
+**Framer Motion (`motion/react`)**
+
+```jsx
+<motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} whileFocus={{ boxShadow: "0 0 0 3px rgba(59,130,246,.5)" }}
+  transition={{ type: "spring", stiffness: 400, damping: 30 }} />
+```
+
+- Focus styling: use `whileFocus`, so keyboard users see the same state as the pointer.
+- Variants and stagger: define `variants` with `hidden` and `show` states, and set `staggerChildren` on the parent, so children animate in sequence from one state change.
 - Enter and exit: wrap conditional children in `AnimatePresence`, give each a stable `key`, and set an `exit` prop. For toasts and lists, use `mode="popLayout"`, so a removed item stops holding space while it leaves.
-- Layout: the `layout` prop animates any change of position or size. For a magic move, give two elements the same `layoutId`. A plain `layout` element distorts `border-radius` and text when it scales, so add `layout` to the children that must counter-scale, or use `layout="position"`.
+- Layout: the `layout` prop animates any change of position or size. Use `<motion.li layout transition={{ type: "spring", stiffness: 500, damping: 40 }} />` for reordering, expanding cards and grid-to-list. For a magic move, give two elements the same `layoutId`. A plain `layout` element distorts `border-radius` and text when it scales, so add `layout` to the children that must counter-scale, or use `layout="position"`.
+- Reorder and drag: use `Reorder.Group` and `Reorder.Item` for drag-to-sort, and set `dragConstraints` to keep the item inside its list.
 
-Pure CSS: `@starting-style` defines the before-open values, and `transition-behavior: allow-discrete` lets `display` and dialog overlays take part, so an exit runs before the element is removed. Give older browsers a no-animation fallback.
+**Pure CSS.** `@starting-style` defines the before-open values, and `transition-behavior: allow-discrete` lets `display` and dialog overlays take part, so an exit runs before the element is removed. Give older browsers a no-animation fallback. For a keyframe spinner or toggle, animate a custom property registered with `@property`, so it can transition.
 
-States: a loading → success → error flow should morph one element, for example a spinner into a checkmark. Do not jump-cut it. Pair every state with text or an icon, never with colour or motion alone.
+**States.** A loading, success and error flow should morph one element, for example a spinner into a checkmark. Keep the element mounted and animate between states, so the eye tracks the same object. Do not jump-cut it. Pair every state with text or an icon, never with colour or motion alone.
 
-Reduced motion: keep opacity changes and the feedback itself, and drop large movement. Guard the CSS with `prefers-reduced-motion: reduce` and set the durations to 0.01 ms. In React, use `useReducedMotion`.
+**Pin a deterministic state for screenshots.** A micro-interaction's frames are its states: idle, hover, pressed and open. This harness applies a state from the query string, so a screenshot captures it settled:
 
-Check: screenshot each state (idle, hover, pressed, open). Press feedback must read as instant, an exit must finish before the element unmounts, no toast may hold space after it leaves, and `layout` must not distort the radius or the text.
+```html
+<script>
+  const s = new URLSearchParams(location.search).get("state");
+  if (s) document.documentElement.dataset.state = s;     // CSS keys off [data-state="open"]
+  // Framer Motion: set the controlled prop from `s`, e.g. useState(s === "open")
+  // For a CSS @keyframes loop, freeze it: el.style.animationDelay = (-N) + "s"; el.style.animationPlayState = "paused";
+  window.__ready = true;
+</script>
+```
 
-Done when every interaction has a visible state, stays within 250 ms, and respects reduced motion.
+Deliver a single HTML file with no bundler. Pure-CSS interactions ship as they are. For a Framer Motion demo, load React and `motion` from a CDN (esm.sh) into one inline module.
+
+**Verify.** Open each state (`?state=idle`, `?state=hover`, `?state=open`) and screenshot it with `npx playwright screenshot --wait-for-timeout=400 "file://$PWD/demo.html?state=open" open.png`. Check the fidelity: press feedback reads as instant, and an exit finishes before the element unmounts. Check the artifacts: `layout` distorting the radius or text, a toast holding space after it leaves, and a flash of unstyled content. The upstream skill's `scripts/seek-shot.sh` and `scripts/contact-sheet.sh` do the same for a set of states.
+
+**Before you finish.** The file opens with no console errors, and any CDN module resolves. The `?state=` freeze lands a deterministic, settled state. Every interaction has a visible state.
+
+**Done when** every interaction has a visible state, stays within 250 ms, has a deterministic frozen state, and respects reduced motion.
+
+**Reduced motion:** keep the opacity changes and the feedback itself, and drop large movement. Guard the CSS with `prefers-reduced-motion: reduce`, set the durations to 0.01 ms, and in React use `useReducedMotion`.
