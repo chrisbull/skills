@@ -155,6 +155,101 @@ test('verify requires the scheduled year and exact host fire time, not just the 
   blocked(['verify', 'ff112233'], view, { now });
 });
 
+// These are normalized host observations, not claims about any installed tool's output.
+const native = { durability: 'session-only', reports_next_fire: true };
+
+test('session-only contract omits the unsupported durable argument without assuming missing fields are false', t => {
+  const { plan, blocked } = fixture(t);
+  const view = { ...snapshot(), native };
+  const proposal = plan(consent, view, { now: start });
+  const pending = { ...view, proposal };
+  const ready = plan(consent, pending, { now: start + 59 });
+  assert.deepEqual(ready, { ...proposal, action: 'create' });
+  assert.deepEqual(Object.keys(ready.job).sort(), ['cron', 'prompt', 'recurring']);
+  assert.equal(ready.job.recurring, false);
+  blocked(consent, pending, { now: start + 60 });
+  blocked(consent, { ...pending, native: undefined }, { now: start + 1 });
+  const job = { ...ready.job, id: receipt };
+  const listed = { ...view, jobs: [job] };
+  const active = { action: 'active', id: receipt, cron: job.cron };
+  assert.deepEqual(plan(['status'], listed), active);
+  assert.deepEqual(plan(consent, listed), active);
+  for (const patch of [{ durable: true }, { durable: 0 }, { durable: null }, { recurring: undefined },
+    { recurring: true }, { prompt: job.prompt.slice(0, -1) }]) {
+    blocked(['status'], { ...listed, jobs: [{ ...job, ...patch }] });
+  }
+  const explicit = { ...native, durability: 'explicit' };
+  assert.equal(plan(consent, { ...view, native: explicit }, { now: start }).job.durable, false);
+  blocked(['status'], { ...listed, native: explicit });
+  blocked(consent, { ...pending, native: explicit }, { now: start + 1 });
+});
+
+test('native activation needs a known contract and exact fire reporting on both checks', t => {
+  const { plan, blocked } = fixture(t);
+  const view = { ...snapshot(), native };
+  const proposal = plan(consent, view, { now: start });
+  for (const unsupported of [null, {}, { ...native, durability: 'unknown' },
+    ...[undefined, false, 1, 'true'].map(reports_next_fire => ({ ...native, reports_next_fire }))]) {
+    blocked(consent, { ...view, native: unsupported }, { now: start });
+    blocked(consent, { ...view, native: unsupported, proposal }, { now: start + 1 });
+  }
+  blocked(consent, view, { CLAUDE_CODE_SESSION_ID: '' });
+  blocked(consent, view, { CLAUDE_CODE_SESSION_ID: peer });
+  blocked(consent, { ...view, cache_minutes: undefined });
+});
+
+test('a saved native create receipt permits only matching cancellation even if exact verification is unavailable', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, { ...snapshot(), native }, { now: start });
+  const job = { id: receipt, ...proposal.job };
+  const cancel = ['off', receipt];
+  const now = start + 120;
+  const live = { ...snapshot([job], ['CronList', 'CronDelete']), native: { durability: 'session-only' },
+    receipt: { id: receipt, proposal } };
+  assert.deepEqual(plan(cancel, live, { now }), { action: 'delete', id: receipt });
+  blocked(['verify', receipt], live, { now });
+  blocked(cancel, { ...live, proposal, receipt: undefined }, { now });
+  blocked(cancel, { ...live, receipt: { ...live.receipt, id: 'ff112233' } }, { now });
+  blocked(cancel, { ...live, jobs: [{ ...job, durable: true }] }, { now });
+  blocked(cancel, { ...live, tools: ['CronList'] }, { now });
+  blocked(cancel, live, { now: proposal.fire_at });
+  blocked(consent, { ...snapshot(), native, receipt: live.receipt }, { now });
+});
+
+test('exact fire evidence is ID-bound and must agree across create and list without rounding', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, { ...snapshot(), native }, { now: start });
+  const job = { id: receipt, ...proposal.job };
+  const issued = { id: receipt, proposal };
+  const created = { ...issued, next_fire_at_iso: '2027-01-01T08:07:00.000+08:00' };
+  const listed = { ...job, next_fire_at_ms: proposal.fire_at * 1000 };
+  const view = { ...snapshot([listed]), native, receipt: created };
+  const args = ['verify', receipt];
+  const now = start + 120;
+  for (const pending of [view, { ...view, jobs: [job] }, { ...view, receipt: issued },
+    { ...view, receipt: { ...issued, next_fire_at_iso: '2027-01-01T00:07:00Z' } }]) {
+    assert.equal(plan(args, pending, { now }).action, 'verified');
+  }
+  blocked(args, { ...view, receipt: issued, jobs: [job], next_fire_at: proposal.fire_at }, { now });
+  for (const bad of [{ ...view, jobs: [{ ...listed, next_fire_at_ms: listed.next_fire_at_ms + 1 }] },
+    { ...view, jobs: [{ ...listed, next_fire_at: proposal.fire_at + 60 }] },
+    { ...view, receipt: { ...created, id: 'ff112233' } },
+    ...['00:07', '2027-01-01T00:07:00', '2028-01-01T00:07:00Z', '2027-01-01T00:07:00.0000001Z',
+      '2027-01-01T00:07:00+00:60', 'fixture-secret', null]
+      .map(next_fire_at_iso => ({ ...view, receipt: { ...created, next_fire_at_iso } }))]) {
+    blocked(args, bad, { now });
+    blocked(['off', receipt], bad, { now });
+  }
+});
+
+test('a conflicting listed fire time cannot be hidden by a matching legacy top-level time', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, snapshot(), { now: start });
+  const job = { id: receipt, ...proposal.job, next_fire_at: proposal.fire_at + 60 };
+  const view = { ...snapshot([job]), proposal, next_fire_at: proposal.fire_at };
+  for (const mode of ['verify', 'off']) blocked([mode, receipt], view, { now: start + 10 });
+});
+
 test('no action on missing consent, dependencies, disabled host, invalid input or session mismatch', t => {
   const { blocked } = fixture(t);
   blocked(['on'], snapshot());
