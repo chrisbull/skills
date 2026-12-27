@@ -48,7 +48,9 @@ const info = await page.evaluate(async () => {
 });
 if (!info.hasDraw || !info.FRAMES || !info.FPS) { console.error('page must define window.draw(frame), window.FRAMES and window.FPS', errors); process.exit(1); }
 checkClock(info.FRAMES, info.FPS);
-if (!info.w || !info.h) throw new Error('Missing or empty canvas.');
+if (![info.w, info.h].every(n => Number.isSafeInteger(n) && n > 0 && n <= 8192) || info.w * info.h > 16777216) {
+  throw new Error('Invalid canvas dimensions: use 1–8192 pixels per side and at most 16,777,216 pixels.');
+}
 if (info.CUES !== undefined && (!Array.isArray(info.CUES) || info.CUES.some(t => !Number.isFinite(t) || t < 0 || t >= info.FRAMES / info.FPS))) {
   throw new Error('Expected finite cue times inside the film.');
 }
@@ -58,21 +60,44 @@ if (!stillsOrSheet && (info.w % 2 || info.h % 2)) { console.error(`canvas is ${i
 const requested = !stillsOrSheet && !parse(outArg).ext ? outArg + '.mp4' : outArg;
 const sidecar = ext => { const p = parse(requested); return format({ dir: p.dir, name: p.ext ? p.name : p.base, ext }); };
 
-const grab = f => page.evaluate(async ([frame, width, height, lossless]) => {
+// Use the same checks for frames, stills, time-stamped sheets and the repeat-seek probe.
+const grab = (f, stamp = false) => page.evaluate(async ([frame, width, height, lossless, stamp, fps]) => {
   await window.draw(frame);
-  const canvas = document.querySelector('canvas');
-  if (canvas.width !== width || canvas.height !== height) throw new Error('Unexpected canvas resize.');
-  return canvas.toDataURL(lossless ? 'image/png' : 'image/jpeg', 0.93).split(',')[1];
-}, [f, info.w, info.h, pngs]);
-const jpg = async f => Buffer.from(await grab(f), 'base64');
-// for contact sheets: stamp the timestamp in the browser (ffmpeg drawtext is missing from many builds)
-const stamped = async (f, fps) => Buffer.from(await page.evaluate(async ([f, fps]) => {
-  await window.draw(f); const src = document.querySelector('canvas'), c = document.createElement('canvas');
-  c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
-  const s = Math.round(src.width / 16); x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(0, 0, s * 3.1, s * 1.3);
-  x.fillStyle = '#fff'; x.font = `700 ${Math.round(s * .8)}px monospace`; x.textBaseline = 'middle'; x.fillText((f / fps).toFixed(2) + 's', s * .25, s * .66);
-  return c.toDataURL('image/jpeg', .9).split(',')[1];
-}, [f, fps]), 'base64');
+  const src = document.querySelector('canvas');
+  if (src?.width !== width || src.height !== height) throw new Error('Unexpected canvas resize.');
+  const canvas = stamp ? document.createElement('canvas') : src;
+  if (stamp) {
+    canvas.width = width; canvas.height = height;
+    const x = canvas.getContext('2d'); x.drawImage(src, 0, 0);
+    const s = Math.round(width / 16); x.fillStyle = 'rgba(0,0,0,.65)'; x.fillRect(0, 0, s * 3.1, s * 1.3);
+    x.fillStyle = '#fff'; x.font = `700 ${Math.round(s * .8)}px monospace`; x.textBaseline = 'middle';
+    x.fillText((frame / fps).toFixed(2) + 's', s * .25, s * .66);
+  }
+  const mime = lossless ? 'image/png' : 'image/jpeg', prefix = `data:${mime};base64,`;
+  const url = canvas.toDataURL(mime, stamp ? .9 : .93);
+  if (typeof url !== 'string' || !url.startsWith(prefix) || url.length > 8 * width * height + 65536) {
+    throw new Error(`Invalid canvas encoding at frame ${frame}.`);
+  }
+  const payload = url.slice(prefix.length);
+  try {
+    const data = atob(payload);
+    if (!data.length || btoa(data) !== payload) throw Error();
+    const validType = lossless
+      ? data.startsWith('\x89PNG\r\n\x1a\n') && data.endsWith('IEND\xaeB\x60\x82')
+      : data.startsWith('\xff\xd8\xff') && data.endsWith('\xff\xd9');
+    if (!validType) throw Error();
+    const bytes = new Uint8Array(data.length);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = data.charCodeAt(i);
+    const image = await createImageBitmap(new Blob([bytes], {type:mime}));
+    const matches = image.width === width && image.height === height;
+    image.close();
+    if (!matches) throw Error();
+  } catch {
+    throw new Error(`Invalid canvas payload: expected ${width}x${height} ${mime} at frame ${frame}.`);
+  }
+  return payload;
+}, [f, info.w, info.h, pngs, stamp, info.FPS]);
+const jpg = async (f, stamp = false) => Buffer.from(await grab(f, stamp), 'base64');
 
 
 const stills = opt('--stills') ? String(opt('--stills')).split(',').map(v => v.trim().endsWith('s') ? Math.round(parseFloat(v) * info.FPS) : Number(v)) : [];
@@ -116,7 +141,7 @@ if (pngs) {
     return Math.min(info.FRAMES - 1, Math.round((cue === undefined ? t : cue + .45) * info.FPS));
   });
   const dir = mkdtempSync(batch.file('sheet-'));
-  for (let i = 0; i < frames.length; i++) writeFileSync(join(dir, `f${String(i).padStart(4, '0')}.jpg`), await stamped(frames[i], info.FPS));
+  for (let i = 0; i < frames.length; i++) writeFileSync(join(dir, `f${String(i).padStart(4, '0')}.jpg`), await jpg(frames[i], true));
   const cols = Math.ceil(Math.sqrt(frames.length)), rows = Math.ceil(frames.length / cols), tw = 360;
   execFileSync('ffmpeg', ['-n', '-loglevel', 'error', '-protocol_whitelist', 'file', '-i', join(dir, 'f%04d.jpg'),
     '-vf', `scale=${tw}:-2,tile=${cols}x${rows}`,

@@ -4,6 +4,7 @@ import json
 import math
 import re
 import sys
+from bisect import bisect_left
 from collections import deque
 from datetime import datetime, timezone
 
@@ -196,8 +197,16 @@ MODIFIER = re.compile(r'\b(?:overnight|cook|grind|mock[- ]?up|solo|wrap[- ]?up|n
                       r'[0-9]+ +(?:versions?|rounds?|hours?|subagents?))\b', re.I)
 
 
-def modifiers(line):
-    return sorted({word.casefold() for word in MODIFIER.findall(line)})
+def modifier_hits(lines, first_line):
+    # Fold a single soft break, even in fences. Keep blank paragraph boundaries
+    # and replace one character with one so offsets still map to source lines.
+    text = '\n'.join(line.strip() for line in lines)
+    breaks = [m.start() for m in re.finditer('\n', text)]
+    folded = re.sub(r'(?<=\S)\n(?=\S)', ' ', text)
+    for match in MODIFIER.finditer(folded):
+        start = first_line + bisect_left(breaks, match.start())
+        end = first_line + bisect_left(breaks, match.end() - 1)
+        yield start, end, match[0].casefold()
 
 
 def prompt(raw, args):
@@ -207,7 +216,7 @@ def prompt(raw, args):
     if args.where is not None:
         require(re.fullmatch(r'(?:~/)?[A-Za-z0-9_./ -]{1,256}', args.where) and args.where.strip()
                 and '..' not in args.where and '.env' not in args.where.lower(), 'invalid destination label')
-    sections, counted, warnings = {}, {}, {}
+    sections, counted, first_lines = {}, {}, {}
     current = fence = None
     for n, line in enumerate(raw.decode('utf-8-sig').splitlines(), 1):
         require(len(line) <= 4096 and (not line or line.isprintable()), 'expected printable lines up to 4096 characters')
@@ -217,15 +226,12 @@ def prompt(raw, args):
             current = heading[1].strip().casefold()
             require(current in (*PROMPT, 'stack and run', 'modifiers', 'pre-flight') and current not in sections,
                     f'unknown or duplicate heading at line {n}')
-            sections[current], counted[current] = [line], []
+            sections[current], counted[current], first_lines[current] = [line], [], n
             continue
         if current is None:
             require(not body or body.startswith('# '), f'expected a section at line {n}')
             continue
         sections[current].append(line)
-        # Fences and subheadings still travel with their section at export.
-        if matches := modifiers(body):
-            warnings[n] = (current, matches)
         if fence:
             if len(body) >= len(fence) and not body.strip(fence[0]):
                 fence = None
@@ -251,16 +257,21 @@ def prompt(raw, args):
             require(len(lines) >= minimum, f'{key}: need at least {minimum} content lines')
     require(any('?' in line for line in counted['riskiest unknown']), 'riskiest unknown needs a question')
     if not args.export:
+        flagged = {n for key, lines in sections.items()
+                   for start, end, _ in modifier_hits(lines, first_lines[key]) for n in range(start, end + 1)}
         print(json.dumps(dict(counts={k: len(counted[k]) for k in PROMPT if k not in omitted},
-                              modifier_lines=list(warnings), omitted=sorted(omitted))))
+                              modifier_lines=sorted(flagged), omitted=sorted(omitted))))
         return
     if not args.with_brief:
         omitted.add('brief')
     selected = [key for key in sections if key in PROMPT and key not in omitted]
-    problems = [f'source line {n}: ' + ', '.join(words)
-                for n, (key, words) in warnings.items() if key in selected]
-    if args.where and (words := modifiers(args.where)):
-        problems.insert(0, '--where (output line 1): ' + ', '.join(words))
+    problems = []
+    if args.where and (words := sorted({word.casefold() for word in MODIFIER.findall(args.where)})):
+        problems.append('--where (output line 1): ' + ', '.join(words))
+    for key in selected:
+        for start, end, word in modifier_hits(sections[key], first_lines[key]):
+            span = str(start) if start == end else f'{start}-{end}'
+            problems.append(f'source line {span}: {word}')
     if problems:
         raise ValueError('resolve mode words before export:\n' + '\n'.join(problems))
     output = '\n\n'.join('\n'.join(sections[key]).rstrip() for key in selected)

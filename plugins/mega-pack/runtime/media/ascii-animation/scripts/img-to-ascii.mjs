@@ -3,9 +3,9 @@
 // Convert one reviewed local still to text using trusted system ffprobe and ffmpeg.
 import { spawnSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
-import { join } from 'node:path';
 
-const usage = 'Usage: node img-to-ascii.mjs <image> [--cols N] [--invert] [--ramp "..."]';
+const localInput = 'Use a bare filename for one reviewed PNG, JPEG or WebP in a fresh working directory, not a path or URL.';
+const usage = 'Usage: node img-to-ascii.mjs <image> [--cols N] [--invert] [--ramp "..."]\n' + localInput;
 const MiB = 1024 * 1024, maxPixels = 4096 * 4096;
 const system = { PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin' };
 
@@ -36,26 +36,18 @@ function parseArgs(argv) {
 }
 
 function readImage(file) {
-  // Check each component before joining: normalization must not hide a link or '..'.
-  const root = process.cwd();
-  const parts = (file.startsWith(`${root}/`) ? file.slice(root.length + 1) : file.replace(/^\.\//, '')).split('/');
-  if (parts.some(p => !p || p.startsWith('.') || /[:\\%?*\[\]|#\p{Cc}]/u.test(p) ||
-      /(^|[ ._-])(env|secrets?|credentials?|passwords?|tokens?|private[-_]?keys?)([ ._-]|$)/i.test(p))) {
-    throw new Error('Supply one ordinary local image path under the working directory.');
-  }
+  // Resolve only a leaf against the process's working directory. No parent can be
+  // swapped between validation and open; O_NOFOLLOW protects the leaf itself.
   const extension = /\.(png|jpe?g|webp)$/i.exec(file)?.[1].toLowerCase();
-  if (!extension) throw new Error('Use a local PNG, JPEG or WebP image.');
-  let path = root;
-  for (const part of parts.slice(0, -1)) {
-    path = join(path, part);
-    if (!lstatSync(path, {throwIfNoEntry: false})?.isDirectory()) throw new Error('Use local directories without links.');
+  if (!extension || file.startsWith('.') || /[:/\\%?*\[\]|#\p{Cc}]/u.test(file) ||
+      /(^|[ ._-])(env|secrets?|credentials?|passwords?|tokens?|private[-_]?keys?)([ ._-]|$)/i.test(file)) {
+    throw new Error(localInput);
   }
-  path = join(path, parts.at(-1));
-  const stat = lstatSync(path, {throwIfNoEntry: false});
+  const stat = lstatSync(file, {throwIfNoEntry: false});
   if (!stat?.isFile() || stat.nlink !== 1 || !stat.size || stat.size > 16 * MiB) {
     throw new Error('Use a non-empty regular image file without links, up to 16 MiB.');
   }
-  const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const current = fstatSync(fd);
     if (!current.isFile() || current.nlink !== 1 || current.dev !== stat.dev || current.ino !== stat.ino ||
@@ -104,7 +96,7 @@ function render({file, cols, invert, ramp}) {
   function media(tool, args, maxBuffer) {
     const result = spawnSync(tool, ['-v', 'error', '-max_alloc', String(128 * MiB), '-threads', '1',
       '-max_pixels', String(maxPixels), '-max_streams', '1', '-protocol_whitelist', 'pipe',
-      '-f', `${format}_pipe`, '-codec_whitelist', codec, '-c:v', codec, '-err_detect', 'crccheck+explode', ...args],
+      '-f', `${format}_pipe`, '-codec_whitelist', codec, '-err_detect', 'crccheck+explode', ...args],
       {env: system, input: bytes, timeout: 5000, killSignal: 'SIGKILL', maxBuffer});
     if (result.error || result.status !== 0 || result.stderr.length || !result.stdout.length) {
       throw new Error(`Cannot process image. Check the file and trusted local ${tool} installation.`);
@@ -121,7 +113,7 @@ function render({file, cols, invert, ramp}) {
   const rows = Math.max(1, Math.round(cols * (height / width) * 0.5)); // monospace cells are twice as tall as wide
   if (rows > 4096 || rows * cols > 1024 * 1024) throw new Error('Output grid too tall or large. Reduce --cols.');
   const length = rows * cols * 3;
-  const data = media('ffmpeg', ['-nostdin', '-xerror', '-filter_threads', '1', '-noautorotate', '-i', 'pipe:0',
+  const data = media('ffmpeg', ['-nostdin', '-xerror', '-filter_threads', '1', '-noautorotate', '-c:v', codec, '-i', 'pipe:0',
     '-map', '0:v:0', '-frames:v', '1', '-vf', `scale=${cols}:${rows}:flags=lanczos`,
     '-pix_fmt', 'rgb24', '-f', 'rawvideo', 'pipe:1'], Math.max(4096, length));
   if (data.length !== length) throw new Error('Incomplete RGB image.');

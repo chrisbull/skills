@@ -23,10 +23,50 @@ class WebRecipes(unittest.TestCase):
         blocks = re.findall(r'^```js\n(.*?)^```$', text, re.M | re.S)
         examples = [block for block in blocks if f'function {function}(' in block]
         self.assertEqual(len(examples), 1, f'{name}: missing or ambiguous {function} example')
-        script = '\n'.join(['const assert = require("node:assert/strict");', setup, examples[0], checks])
+        # A pending Promise alone does not keep Node alive. Require the checks to finish.
+        script = '\n'.join(['const assert = require("node:assert/strict");',
+                            'async function runChecks() {', setup, examples[0], checks, '}',
+                            'runChecks().then(() => console.log("CHECKS_COMPLETE"),',
+                            '  error => { console.error(error); process.exitCode = 1; });'])
         result = subprocess.run(['node', '-e', script], cwd=pack.BASE, timeout=10,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('CHECKS_COMPLETE', result.stdout.splitlines(), f'{name}: checks did not complete')
+
+    def test_unresolved_example_is_not_a_successful_node_exit(self):
+        with self.assertRaisesRegex(AssertionError, 'did not complete'):
+            self.exercise('page-transition-animation', 'exitNavigator', 'await new Promise(() => {});')
+
+    def test_accordion_uses_one_hiding_mechanism_and_restores_focus(self):
+        self.exercise('60fps-animation', 'wirePanel', '''
+          for (const supportsInert of [true, false]) {
+            let toggle, focused = false, expanded;
+            const button = {setAttribute(k,v){if (k==='aria-expanded') expanded=v},
+              addEventListener(k,f){toggle=f}, focus(){focused=true}};
+            const panel = {hidden:false, inertAttribute:true, contains(){return true},
+              removeAttribute(name){if (name==='inert') this.inertAttribute=false}};
+            if (supportsInert) panel.inert = true;
+            wirePanel(button,panel);
+            assert.equal(expanded,'false'); assert.equal(panel.hidden,!supportsInert);
+            if (!supportsInert) assert.equal(panel.inertAttribute,false);
+            toggle(); assert.equal(expanded,'true'); assert.equal(panel.hidden,false);
+            if (supportsInert) assert.equal(panel.inert,false);
+            focused=false; toggle(); assert(focused); assert.equal(expanded,'false');
+            assert.equal(panel.hidden,!supportsInert);
+            if (supportsInert) assert.equal(panel.inert,true);
+            else assert.equal('inert' in panel,false);
+          }
+        ''', setup='const document = {activeElement:{}};')
+        self.assertRegex(self.recipe('60fps-animation'), r'\.panel\[hidden\]\s*\{\s*display:\s*none')
+
+    def test_unknown_popover_selector_cannot_invalidate_dialog_open_or_start(self):
+        css = next(b for b in re.findall(r'^```css\n(.*?)^```$', self.recipe('micro-interaction'),
+                                        re.M | re.S) if ':popover-open' in b)
+        self.assertNotRegex(css, r'[^{}]*:popover-open[^{}]*,|,[^{}]*:popover-open')
+        self.assertRegex(css, r'dialog\[open\]\s*\{\s*opacity:\s*1')
+        for selector in ('dialog[open]', '[popover]:popover-open'):
+            self.assertRegex(css, r'@starting-style\s*\{\s*' + re.escape(selector) + r'\s*\{\s*opacity:\s*0')
+        self.assertIn('@supports selector(:popover-open)', css)
 
     def test_flip_reads_all_final_rects_before_play_and_does_not_scale_text(self):
         self.exercise('60fps-animation', 'reorder', '''
@@ -120,12 +160,39 @@ class WebRecipes(unittest.TestCase):
         self.exercise(name, 'swapView', '''
           const commits = [], done = Promise.resolve('committed');
           const commit = () => { commits.push(1); return done; };
-          const api = {startViewTransition(fn){ commits.push('snapshot'); return fn(); }};
-          assert.equal(swapView(api, false, commit), done);
+          let complete, observed=false;
+          const change = new Promise(r=>{complete=r});
+          const api = { startViewTransition(fn) {
+            commits.push('snapshot');
+            const updateCallbackDone = Promise.resolve().then(fn);
+            return {updateCallbackDone, finished:updateCallbackDone.then(()=>{})};
+          }};
+          const swapped=Promise.resolve(swapView(api,false,()=>{commits.push(1);return change})).then(()=>{observed=true});
+          await new Promise(r=>setImmediate(r)); assert.equal(observed,false);
+          complete();await swapped;assert.ok(observed);
           assert.equal(swapView(api, true, commit), done);
           assert.equal(swapView({}, false, commit), done);
           assert.deepEqual(commits, ['snapshot', 1, 1, 1]);
         ''')
+
+    def test_card_entrance_waits_for_the_preference_before_moving(self):
+        self.assertIn('mountCards(root.current, !allowTravel), [allowTravel]', self.recipe('gsap-web'))
+
+    def test_exit_holds_the_last_frame_until_commit_and_restores_on_failure(self):
+        self.exercise('page-transition-animation','exitNavigator','''
+          for (const outcome of ['commit','failure','cancel']) {
+            let resolve, reject, releases=0;
+            const pending = new Promise((res,rej)=>{resolve=res;reject=rej});
+            const nav = exitNavigator({push:()=>pending});
+            const go = nav.go('/later',()=>({finished:Promise.resolve(),cancel(){ releases++ }}));
+            await new Promise(r=>setImmediate(r)); assert.equal(releases,0);
+            if (outcome==='cancel') { nav.cancel(); assert.equal(releases,1); }
+            if (outcome==='failure') { reject(Error('not committed')); await assert.rejects(go,/not committed/); }
+            else { resolve(); await go; }
+            assert.equal(releases,1);
+          }
+        ''')
+        self.assertIn("fill:'forwards'", self.recipe('page-transition-animation'))
 
     def test_context_is_scoped_and_reverted_on_unmount(self):
         self.exercise('gsap-web', 'mountCards', '''
@@ -141,12 +208,11 @@ class WebRecipes(unittest.TestCase):
           let finish; const paths=[];
           const nav=exitNavigator({push:path => paths.push(path)});
           const pending=nav.go('/old', () => ({cancel(){},finished:new Promise(r => {finish=r})}));
-          nav.go('/new'); finish();
-          pending.then(async () => {
-            assert.deepEqual(paths,['/new']);
-            await nav.go('/plain', () => {throw new Error('no animation')});
-            assert.deepEqual(paths,['/new','/plain']);
-          }).catch(error => { console.error(error); process.exitCode=1; });
+          const latest = nav.go('/new'); finish();
+          await Promise.all([pending, latest]);
+          assert.deepEqual(paths,['/new']);
+          await nav.go('/plain', () => {throw new Error('no animation')});
+          assert.deepEqual(paths,['/new','/plain']);
         ''')
 
     def test_interpolation_is_optional_and_endpoints_are_exact(self):
@@ -261,13 +327,11 @@ class WebRecipes(unittest.TestCase):
             if (url==='bad') throw new Error('decode');
             return {colorSpace:'data',dispose(){freed.push(url)}};
           }};
-          (async () => {
-            const [a,b,disp] = await loadMaps(loader,['a','b','d'],'srgb');
-            assert.deepEqual([a.colorSpace,b.colorSpace,disp.colorSpace],['srgb','srgb','data']);
-            assert.deepEqual(freed,[]);
-            await assert.rejects(loadMaps(loader,['a','bad','d'],'srgb'),/decode/);
-            assert.deepEqual(freed.sort(),['a','d']);
-          })().catch(error => { console.error(error); process.exitCode=1; });
+          const [a,b,disp] = await loadMaps(loader,['a','b','d'],'srgb');
+          assert.deepEqual([a.colorSpace,b.colorSpace,disp.colorSpace],['srgb','srgb','data']);
+          assert.deepEqual(freed,[]);
+          await assert.rejects(loadMaps(loader,['a','bad','d'],'srgb'),/decode/);
+          assert.deepEqual(freed.sort(),['a','d']);
         ''', reference='glsl-cookbook')
 
     def test_shader_checks_stage_and_link_status_not_pixel_color_or_warning(self):

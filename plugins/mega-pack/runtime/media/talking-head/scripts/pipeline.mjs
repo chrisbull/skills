@@ -98,7 +98,7 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
   if (!Number.isFinite(maxVideoSeconds) || !Number.isFinite(waitSeconds) || !(maxVideoSeconds >= 5) || !(waitSeconds >= 0)) throw new Error('Invalid time limit.');
   if (retryTts !== undefined && retryTranscription !== undefined) throw new Error('Retry only one operation at a time.');
   const retry = retryTts !== undefined ? retryTts : retryTranscription;
-  if (retry !== undefined && !plan.scenes.some(s => s.id === retry)) throw new Error('Unknown retry scene.');
+  if (retry !== undefined && (dryRun || !plan.scenes.some(s => s.id === retry))) throw new Error('A retry requires a known scene and a non-dry run.');
   if (dryRun) return { scenes: plan.scenes.map(s => ({ id: s.id, kind: s.kind, text: s.text })), images: images.length, endpoint: ENDPOINT, tts_model: TTS_MODEL, maxVideoSeconds, paidRequests: 0 };
   const measure = runtime.probe || probe;
   const sleep = runtime.sleep || (ms => new Promise(r => setTimeout(r, ms)));
@@ -122,8 +122,13 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
       if (!Object.hasOwn(state.scenes, id) || !record(state.scenes[id])) throw new Error('Corrupt scene map. Check provider history before retrying.');
       checkProgress(scene, state.scenes[id], state.files);
     }
-    if (retry !== undefined && !state.scenes[retry][retryTts !== undefined ? 'tts' : 'transcription']) {
-      throw new Error('No such operation was started in this run. Check the original run before requesting a retry.');
+    if (retry !== undefined) {
+      const stage = retryTts !== undefined ? 'tts' : 'transcription';
+      const response = `${retry}.${stage === 'tts' ? 'tts' : 'transcript'}.json`;
+      // The response may already be on disk even if the next status write was interrupted.
+      if (state.scenes[retry][stage]?.status !== 'submitting' || Object.hasOwn(state.files, response) || entries.includes(response)) {
+        throw new Error('A retry requires one pending operation with no saved response. Check the original run and resume without retry flags.');
+      }
     }
     const verified = (path, digest = state.files[basename(path)]) => verifiedBytes(path, digest);
     // Never infer ownership from a filename. Check the complete run before further requests.

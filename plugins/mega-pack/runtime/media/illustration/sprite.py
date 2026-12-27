@@ -77,14 +77,20 @@ def save(path, suffix, data):
 
 
 def light(paint):
+    if len(paint) > 96:
+        return False
     value = paint.lower().strip()
     if value == 'white':
         return True
     if re.fullmatch(r'#[a-f0-9]{3}(?:[a-f0-9]{3})?', value):
         digits = value[1:]
         return all(channel >= 242 for channel in bytes.fromhex(''.join(c * 2 for c in digits) if len(digits) == 3 else digits))
-    rgb = re.fullmatch(r'rgb\(\s*(\d{1,3}(?:\.\d+)?)\s*(?:,\s*|\s+)(\d{1,3}(?:\.\d+)?)\s*(?:,\s*|\s+)(\d{1,3}(?:\.\d+)?)\s*\)', value)
-    return bool(rgb and all(242 <= float(c) <= 255 for c in rgb.groups()))
+    if not value.startswith('rgb(') or not value.endswith(')'):
+        return False
+    body = value[4:-1]
+    channels = [part.strip() for part in body.split(',')] if ',' in body else body.split()
+    return len(channels) == 3 and all(re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]+)?', c) and
+                                      242 <= float(c) <= 255 for c in channels)
 
 
 def vector(path):

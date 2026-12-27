@@ -59,14 +59,18 @@ For three approved single-contour strokes set `pathLength="1"`, `stroke-dasharra
 
 ```js
 function logoPose(seconds, count, frames, fps, reduced) {
-  if (!Number.isFinite(seconds) || !Number.isInteger(frames) || frames < 1 || !(fps > 0))
+  if (!Number.isFinite(seconds) || !Number.isInteger(frames) || frames < 1 || !Number.isFinite(fps) || !(fps > 0))
     throw new RangeError('Wait for valid timing metadata');
   const t = Math.max(0,seconds);
   const offsets = Array.from({length:count}, (_,i) => {
     const u = reduced ? 1 : Math.min(1,Math.max(0,(t - .1*i)/1.1));
     return 1 - u*u*(3 - 2*u);
   });
-  const frame = reduced ? frames - 1 : Math.min(frames - 1, Math.floor(t*fps));
+  // An exact seek such as 2.05 s at 60 fps can multiply back to 122.99999999999999.
+  const raw = Math.min(frames - 1, t * fps);
+  const nearest = Math.round(raw);
+  const exact = Math.abs(raw - nearest) <= 4 * Number.EPSILON * Math.max(1, raw);
+  const frame = reduced ? frames - 1 : exact ? nearest : Math.floor(raw);
   return {offsets,frame};
 }
 ```

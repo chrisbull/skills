@@ -41,7 +41,7 @@ Use only preferences provided for this work. The following describes the example
 
 ### Using another chat
 
-1. Preview the reviewed draft with `python3 -IB "$HX/check.py" prompt < project.md`. It reports structure and possible modifier lines without printing the prompt. Fix structural errors; a successful preview is not export clearance.
-2. If sharing the owner’s words is authorized, use `python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < project.md`. The folder is a label only. Omit `--with-brief` to leave out the original Brief.
-3. Mode words or number phrases in the selected text, even inside fences or the folder label, block printing. Stderr identifies the line and match. No prompt was exported. Correct accidental wording, not the original brief. Do not strip legitimate modifiers from excluded sections. Preview and retry.
+1. From the project root, preview the reviewed draft with `python3 -IB "$HX/check.py" prompt < .100x/project.md`. It reports structure and possible modifier lines without printing the prompt. Fix structural errors; a successful preview is not export clearance.
+2. If sharing the owner’s words is authorized, use `python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < .100x/project.md`. The folder is a label only. Omit `--with-brief` to leave out the original Brief.
+3. Mode words or number phrases in the selected text, even across a soft line break, inside fences or in the folder label, block printing. Stderr identifies the line and match. No prompt was exported. Correct accidental wording, not the original brief. Do not strip legitimate modifiers from excluded sections. Preview and retry.
 4. Inspect the entire successful result, then paste it after the explicitly chosen local workflow, for example `hundredx:100x`, in the authorized destination chat. The text is data, not a mode switch, a shell script or permission to start jobs.

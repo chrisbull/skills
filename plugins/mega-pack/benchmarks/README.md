@@ -16,13 +16,15 @@ Routing, answering a scenario and completing a real task are different checks. A
 | mattpocock | 11/11 | 34/34 | 0 | 3 |
 | addyosmani | 12/12 | 37/37 | 0 | 0 |
 | motion | 47/47 | 183/183 | 0 | 0 |
-| craft | 48/57 | 235/247 | 7 | 0 |
-| webmotion | 27/33 | 124/132 | 6 | 0 |
-| 100x | 73/110 | 381/449 | 31 | 1 |
-| visual | 22/31 | 109/122 | 8 | 10 |
-| **Total** | 353/414 | 1435/1536 | 52 | 14 |
+| craft | 37/57 | 219/247 | 13 | 0 |
+| webmotion | 16/33 | 109/132 | 13 | 0 |
+| 100x | 64/110 | 366/449 | 37 | 1 |
+| visual | 22/31 | 110/122 | 7 | 10 |
+| **Total** | 322/414 | 1390/1536 | 70 | 14 |
 
-**85.3% of original scenarios passed in full; 93.4% of individual assertions passed.** The 61 incomplete scenarios affect 52 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+**77.8% of original scenarios passed in full; 90.5% of individual assertions passed.** The 92 incomplete scenarios affect 70 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+
+**0.24.0:** Independently regenerated and graded all 166 changed historical scenarios and 11 changed supplementary scenarios without a word limit. Preserved every unchanged result. 6 historical cases improved to fully passing and 37 went from passing to incomplete. The previous release passed 353/414 cases and 1435/1536 assertions. The original criteria have not been edited.
 
 **0.23.2:** Reran all 10 original scenarios with changed guide inputs, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists.
 
@@ -41,6 +43,10 @@ Routing, answering a scenario and completing a real task are different checks. A
 [Workflow trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. For a new trial use the same scenario and no answer-length cap. Record the protocol separately. Inspect failure causes, especially compounded assertions. A failing alias must be retained and marked with the incomplete-scenario note. Never automatically retire an entry from a score.
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
+
+## Command and agent comparison
+
+In 0.24.0 the three original packages matched the recorded upstream blob IDs for their 11 command, agent, skill, reference and licence files. Seven synthetic requests compared one original entry point at a time against its bundled counterpart: scoped export planning, tracing a cache miss, designing a CSV export, reviewing an inclusive bound, drafting a shared instruction, auditing an obsolete test command and specifying an exhibition page. Separate sessions answered from each guide. An independent judge received the two answers in randomized order and scored both against the same task criteria. Both versions met the criteria on 7/7 requests. These were uncapped, no-tool responses, not full live development sessions or evidence of identical behavior. They are separate from both workflow sets.
 
 ## Earlier guide benchmarks
 

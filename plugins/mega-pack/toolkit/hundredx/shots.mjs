@@ -11,7 +11,8 @@ const phone = ['320x568', '360x640', '390x844', '430x932', '844x390', '640x360']
 const tablet = ['768x1024', '1024x768'];
 const desktop = ['1280x720', '1366x768', '1440x900', '1920x1080', '2560x1440', '3440x1440'];
 const all = ['280x653', ...phone, ...tablet, ...desktop];
-const matrices = {quick: ['390x844', '1440x900'], phone, tablet, desktop,
+const quick = ['390x844', '1440x900'];
+const matrices = {quick, mockup: quick, phone, tablet, desktop,
   standard: ['320x568', '390x844', '844x390', '768x1024', '1440x900', '1920x1080'], all, 'all-rotate': all};
 
 // Playwright's default action timeout does not cover evaluate or close.
@@ -25,7 +26,7 @@ async function bounded(operation, label) {
 }
 
 async function main([input, matrix = 'standard', ...extra]) {
-  const usage = 'Usage: shots.mjs --plan|PAGE.html [quick|phone|tablet|desktop|standard|all|all-rotate] [--steps STEPS.json | --slides COUNT] [--playwright ABSOLUTE_PACKAGE_DIRECTORY]';
+  const usage = 'Usage: shots.mjs --plan|PAGE.html [quick|mockup|phone|tablet|desktop|standard|all|all-rotate] [--steps STEPS.json | --slides COUNT] [--playwright ABSOLUTE_PACKAGE_DIRECTORY]';
   if (!input || !Object.hasOwn(matrices, matrix) || extra.length % 2 || (input === '--plan' && extra.length)) throw new Error(usage);
   const flags = new Map();
   for (let i=0; i<extra.length; i+=2) {
@@ -39,7 +40,10 @@ async function main([input, matrix = 'standard', ...extra]) {
   if (count && (flags.has('--steps') || !/^(?:[1-9]|[12][0-9]|3[0-2])$/.test(count))) throw new Error(usage);
   const slides = Number(count || 0);
   const sizes = matrices[matrix], rotate = matrix === 'all-rotate';
-  if (input === '--plan') return {sizes, rotate};
+  const mockup = matrix === 'mockup';
+  if (mockup && slides) throw new Error('Use quick, not mockup, for slide decks.');
+  const scale = size => mockup && size === '390x844' ? 3 : 1;
+  if (input === '--plan') return {sizes, rotate, ...(mockup && {scales:sizes.map(scale)})};
   if (!/\.html?$/i.test(input) || process.env.MEGAPACK_TRUST_PAGE !== '1') {
     throw new Error('Check the local HTML, dependencies and scripts first. Set MEGAPACK_TRUST_PAGE=1 only for this reviewed capture.');
   }
@@ -63,7 +67,8 @@ async function main([input, matrix = 'standard', ...extra]) {
     for (const size of sizes) {
       const [width, height] = size.split('x').map(Number);
       const touch = !desktop.includes(size);
-      const page = await bounded(browser.newPage({...pageOptions, viewport: {width, height}, deviceScaleFactor: 1,
+      const deviceScaleFactor = scale(size);
+      const page = await bounded(browser.newPage({...pageOptions, viewport: {width, height}, deviceScaleFactor,
         hasTouch: touch, reducedMotion: 'reduce', acceptDownloads: false}), 'Page creation');
       const errors = [];
       page.on('pageerror', () => errors.push('script error'));
@@ -97,12 +102,12 @@ async function main([input, matrix = 'standard', ...extra]) {
         if (plan) await bounded(replay(page, plan.rows, true), 'Final state');
         if (layout.badFont) throw new Error(`Font failed at ${w}x${h}.`);
         if (errors.length || page.url() !== url || layout.missingImage || layout.touch !== touch || layout.width !== w || layout.height !== h ||
-            png.readUInt32BE(16) !== w || png.readUInt32BE(20) !== h) {
+            png.readUInt32BE(16) !== w * deviceScaleFactor || png.readUInt32BE(20) !== h * deviceScaleFactor) {
           throw new Error(`Incomplete capture at ${w}x${h}; inspect scripts, images, navigation and viewport.`);
         }
         chmodSync(batch.file(name), 0o600);
         receipts.push({file: name, width: w, height: h, touch: layout.touch, overflow: Math.max(0, layout.scroll - layout.client),
-          ...(slides && {slide:index+1,fit}), ...steps});
+          ...(mockup && {deviceScaleFactor}), ...(slides && {slide:index+1,fit}), ...steps});
       };
       const inspect = async (label, w, h) => {
         const recheckedOnly = label === 'rotated';

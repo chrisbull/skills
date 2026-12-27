@@ -49,7 +49,7 @@ function extract(text, separate) {
     requireThat(typeof audio.data === 'string' && audio.data.length && parts.length < 100000, 'Missing audio data or too many chunks.');
     parts.push(separate ? decode(audio.data) : audio.data);
   }
-  requireThat(ended && parts.length, 'Incomplete or empty capture.');
+  requireThat(ended && stopped && parts.length, 'Incomplete or empty capture.');
   return separate ? Buffer.concat(parts) : decode(parts.join(''));
 }
 

@@ -1,6 +1,6 @@
 # MegaPack
 
-**Use bundled workflows first.** Keep the originals for anything listed as [deferred](#covered-and-deferred) and until the ported commands and agents have been compared with them in a live session. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints are off until you set their switch.
+**Use bundled workflows first.** Keep any original with [unresolved work](#covered-and-deferred) until the full package, callers, recovery path and replacement behavior have been checked. The private catalog maps sources to proposed destinations, not verified replacements. The local planner does not change what a host enables. The skill-suggest prompt hook is on by default; the session hints are off until you set their switch.
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
@@ -107,7 +107,7 @@ Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `revie
 | `route` | Suggests up to three guides for a task | `megapack-router` |
 | `review_diff` | Reads the changes on a checked-out branch, for agents that have no Bash | `code-reviewer`, when `feature-dev` asks |
 
-**Turn it off** in `/mcp`. Nothing else stops working: the guides run the same lookup as a command, and the two commands paste the diff instead.
+**Turn it off** in `/mcp`. The guides can use the equivalent local lookup command. For a review without Git access, supply a checked, redacted diff.
 
 **What it does not do:**
 
@@ -117,7 +117,7 @@ Only in the plugin, and on by default. It needs Node 18+ and Python 3.9+; `revie
 - Show files whose names look secret, such as `.env` or a private key. It names them instead. A secret inside an ordinary file still shows.
 - Diagnose the pack, browse the web, look up library docs or remember anything.
 
-These are limits in our own code, not a sandbox. No live session has called the server yet. [Where it fits in the lookup order](OPERATIONS.md#workflow-lookup) · [Design](https://github.com/chrisbull/skills/blob/main/docs/mega-pack-mcp-design.md)
+These are limits in our own code, not a sandbox. After an update restart Claude Code: an already running server can still return old procedures even when fresh lookups use the new files. [Where it fits in the lookup order](OPERATIONS.md#workflow-lookup) · [Design](https://github.com/chrisbull/skills/blob/main/docs/mega-pack-mcp-design.md)
 
 ## Tools
 
@@ -125,7 +125,7 @@ The guides load without any extra tools, but some of the work they describe need
 
 ## Covered and deferred
 
-**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. No live session has compared any of it with the originals, so matching behaviour is unproven.
+**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. Seven [paired exercises](benchmarks/README.md#command-and-agent-comparison) checked the two commands, three agents and two skills. This compared written responses, not native dispatch or permission prompts.
 
 **Superpowers and Taste:** All 36 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
 

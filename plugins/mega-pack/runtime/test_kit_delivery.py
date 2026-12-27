@@ -66,6 +66,24 @@ class KitDelivery(unittest.TestCase):
             with self.subTest(command=cmd):
                 self.assertIn(output, str(pack.build_actions(cmd)['alternatives']))
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_native_owner_handoffs_do_not_send_users_to_an_absent_launcher(self, _):
+        for key in ('100x-ref-words', '100x-ref-voice', '100x-mockup', '100x-ref-trust'):
+            with self.subTest(key=key):
+                result = pack.playbook('hundredx:' + key, show=True)
+                text = result['content']
+                self.assertNotRegex(text, r'[/\$]100x[-:]|100x (?:config|shots|finish|log|browsers|helper)\b')
+                if key == '100x-mockup':
+                    self.assertIn('shots.mjs', text)
+                    self.assertIn('--plan mockup', result['apply']['alternatives']['shots'])
+                elif key == '100x-ref-trust':
+                    self.assertIn('receipts.py', text)
+                    self.assertIn('receipts', result['apply']['alternatives'])
+                else:
+                    self.assertIn('hundredx:100x-report', text)
+                    self.assertIn('hundredx:100x-continue', text)
+        self.assertIn('blocks export', pack.build_actions('check.py prompt')['alternatives']['prompt'])
+
     def test_project_copy_with_only_advertised_presenter_files_runs_offline(self):
         import os
         import shutil

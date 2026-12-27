@@ -76,6 +76,7 @@ function reorder(nodes, change, reduce) {
 
 ```css
 .panel { display:grid; grid-template-rows:0fr; }
+.panel[hidden] { display:none; }
 .panel > div { min-height:0; overflow:hidden; }
 .panel:not([inert]) { grid-template-rows:1fr; }
 @media (prefers-reduced-motion: no-preference) {
@@ -83,7 +84,34 @@ function reorder(nodes, change, reduce) {
 }
 ```
 
-Start collapsed with `<button type="button" aria-controls="detail" aria-expanded="false">Details</button>` and `<div class="panel" id="detail" inert><div>…</div></div>`. On click set `const open = panel.inert; panel.inert = !open; button.setAttribute('aria-expanded', String(open))`. Return focus before programmatic collapse. Without inert support, toggle `hidden` instead and ensure `[hidden]` stays `display:none`. Test long text and reversing mid-flight.
+Start collapsed. On initialization choose **one** mechanism: with native inert, remove `hidden` and toggle `inert` to animate the grid. Otherwise remove the inert attribute once so the grid can expand and toggle `hidden` alone. The explicit `[hidden]` rule wins over `display:grid`; this fallback opens and closes instantly.
+
+```html
+<button id="details-toggle" type="button" aria-controls="detail" aria-expanded="false">Details</button>
+<div class="panel" id="detail" hidden inert><div><a href="#more">More</a></div></div>
+```
+
+```js
+function wirePanel(button, panel) {
+  const supportsInert = 'inert' in panel;
+  if (supportsInert) panel.hidden = false;
+  else panel.removeAttribute('inert');
+  let open = false;
+  function setOpen(next) {
+    if (!next && panel.contains(document.activeElement)) button.focus();
+    open = next;
+    if (supportsInert) panel.inert = !open;
+    else panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  }
+  const toggle = () => setOpen(!open);
+  setOpen(false);
+  button.addEventListener('click', toggle);
+  return {setOpen, dispose: () => button.removeEventListener('click', toggle)};
+}
+```
+
+After the markup loads call `const details = wirePanel(document.getElementById('details-toggle'), document.getElementById('detail'))`. Check long text, rapid reversal and `details.setOpen(false)` with focus on the link. Call `details.dispose()` on teardown. Prefer native `<details>` when expansion must work without JS.
 
 **Scroll without thrashing.** Cache layers and speeds. A passive scroll listener schedules at most one pending `requestAnimationFrame`; read `scrollY` once there, then write each `layer.style.transform = 'translateY(' + y * speed + 'px)'`. Don't interleave writes with `offsetWidth`, computed styles or rect reads. Run once initially. On teardown or reduced motion remove the listener, cancel the pending callback and restore the static styles.
 
@@ -166,7 +194,7 @@ For a carousel stop its timer too, retain Previous/Next, pause on focus or hover
 
 **Start with one owner.** Use approved local GSAP modules and check the installed version and licensing. Register the plugins you actually load (`gsap.registerPlugin(ScrollTrigger, SplitText, Flip)`). Give the component a root; `gsap.context(setup, root)` scopes work created inside setup. Return `ctx.revert()` on unmount, or use `useGSAP` with `scope` and `revertOnUpdate` when dependencies rebuild. Late callbacks need context binding or explicit cleanup. Avoid global `killAll` in a shared app.
 
-For a component-local entrance, pass the actual DOM node as scope. In React call `useEffect(() => mountCards(root.current, reduce), [reduce])` after the root mounts. The returned cleanup runs before a preference rebuild and on unmount, restoring inline styles and removing this context's GSAP work, not sibling timelines.
+For a component-local entrance, pass the actual DOM node as scope. In React take `const {allowTravel} = useMotionMode()` from the preference hook (`webmotion:accessible-animation`). Then call `useEffect(() => mountCards(root.current, !allowTravel), [allowTravel])`. Until the client reads the preference, leave the cards visible and still. The returned cleanup runs before a preference rebuild and on unmount, restoring inline styles and removing this context's GSAP work, not sibling timelines.
 
 ```js
 function mountCards(root, reduce) {
@@ -278,7 +306,10 @@ For a **controlled same-document swap**, `commit` must synchronously change the 
 ```js
 function swapView(doc, reduce, commit) {
   if (reduce || typeof doc.startViewTransition !== 'function') return commit();
-  return doc.startViewTransition(commit);
+  const transition = doc.startViewTransition(commit);
+  // A skipped animation need not mean a failed update. Report update errors once.
+  transition.finished.catch(() => {});
+  return transition.updateCallbackDone;
 }
 ```
 
@@ -344,14 +375,17 @@ function exitNavigator(router) {
       } catch { /* Cancelled or unavailable effect: only a current intent may proceed. */ }
     }
     if (mine !== request) return;
-    active = null;
-    router.push(href);
+    try {
+      await router.push(href); // adapter resolves only after the outgoing panel is replaced
+    } finally {
+      if (mine === request) cancel(); // also reveal the original panel after a failed commit
+    }
   }
   return {go, cancel};
 }
 ```
 
-Example: `nav.go('/cart', reduce || !panel.animate ? undefined : () => panel.animate([{opacity:1},{opacity:0}], 140))`. Without a supported effect, use plain `router.push(href)` immediately. Call `nav.cancel()` on unmount, back/forward or a competing route change. Use a finite animation without a persistent hidden fill, and test A→B→C while B is still exiting: only C should be pushed. In a snapshot integration don't push again if an animation is skipped after commit.
+Use `exitNavigator({push: commitRoute})` **only** with an app adapter that resolves after replacement, rejects on failure or timeout, and handles superseded routing requests. An ordinary App Router `push` returns void: use an immediate link or a supported router transition there, not a pre-exit. In the controlled case use `await nav.go('/cart', !allowTravel || !panel.animate ? undefined : () => panel.animate([{opacity:1},{opacity:0}], {duration:140,fill:'forwards'}))`. Keep the filled panel noninteractive and expose an accessible loading state outside it until replacement; on rejection restore input, focus and a visible error. Call `nav.cancel()` on unmount or back/forward. It releases the animation, not a navigation already sent. Test A→B→C while B is still exiting: only C should be pushed. Never retry a committed update just because its snapshot animation was skipped.
 
 **If the exiting view shows the new data:** verify identity with distinct text and a slow network. A historical FrozenRouter workaround snapshots private `LayoutRouterContext`; it can go stale, break across releases or interfere with nested routing and is not a public exit guarantee. Prefer a supported snapshot integration or preserve an app-owned immutable preview until exit. Otherwise ship entry-only motion and disclose the missing exit. Keep `loading.tsx` and Suspense fallbacks stable in the shared shell; avoid a second slide when data replaces a skeleton. Exercise error and interrupted routes too.
 
@@ -400,13 +434,24 @@ Size the switch track to contain both endpoints, mirror the travel for RTL and i
 
 ```css
 @media (prefers-reduced-motion:no-preference) {
-  [popover], dialog {
+  dialog {
     opacity:0; transform:translateY(6px);
     transition: opacity 150ms, transform 150ms, display 150ms, overlay 150ms;
     transition-behavior:allow-discrete;
   }
-  [popover]:popover-open, dialog[open] { opacity:1; transform:none; }
-  @starting-style { [popover]:popover-open, dialog[open] { opacity:0; transform:translateY(6px); } }
+  dialog[open] { opacity:1; transform:none; }
+  @starting-style { dialog[open] { opacity:0; transform:translateY(6px); } }
+
+  /* An unknown pseudo-class invalidates an entire selector list. Keep it separate. */
+  @supports selector(:popover-open) {
+    [popover] {
+      opacity:0; transform:translateY(6px);
+      transition: opacity 150ms, transform 150ms, display 150ms, overlay 150ms;
+      transition-behavior:allow-discrete;
+    }
+    [popover]:popover-open { opacity:1; transform:none; }
+    @starting-style { [popover]:popover-open { opacity:0; transform:translateY(6px); } }
+  }
 }
 ```
 

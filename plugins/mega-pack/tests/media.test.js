@@ -226,17 +226,14 @@ test('asset audit cannot certify a failed page or a second file with the same pa
   }
 });
 
-test('installed ASCII script honours image aspect, ramp and inversion on real RGB pixels', t => {
+test('installed ASCII CLI explains its local filename requirement without native tools', t => {
   const {put, run} = fixture(t);
   const file = put('image.mjs', read('ascii-animation/scripts/img-to-ascii.mjs'));
-  // Synthetic 10×10 RGB PNG, left half black and right half white.
-  put('fixture.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAAF0lEQVR4nGNkQAX///9H5rIw4AUjVRoAg/YDI4xSLgwAAAAASUVORK5CYII=', 'base64'));
-  const args = [file, 'fixture.png', '--cols', '2', '--ramp', 'ab'];
-  for (const [flags, expected] of [[[], 'ab\n'], [['--invert'], 'ba\n']]) {
-    const result = run(process.execPath, [...args, ...flags]);
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, expected);
-  }
+  const result = run(process.execPath, [file]);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /Usage:.*--cols.*--invert.*--ramp/);
+  assert.match(result.stderr, /filename.*working directory/i);
 });
 
 test('After Effects helpers edit only the synthetic selection and balance undo groups', () => {

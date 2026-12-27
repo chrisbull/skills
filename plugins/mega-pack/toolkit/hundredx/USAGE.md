@@ -47,16 +47,16 @@ The journal stores the label, never executes it. Inspect the project and use its
 
 ### Check or transfer a reviewed brief
 
-Use `python3 -IB "$HX/check.py" prompt < project.md` on reviewed non-sensitive Markdown (UTF-8, 1 MiB, up to 4096 printable characters per line). Use one `##` heading per section: Brief, Read first, Goal, Rules, Riskiest unknown, Asks, Scope, Test material, Do not, Assumptions, Properties, Must not break, Moment, Judge focus. The check requires at least three separate lines for rules, active asks and properties, two for judge focus, and a question in the riskiest unknown. Fences, subheadings and asks marked `(dropped)` do not count. Only Read first, Test material, Do not, Assumptions and Properties allow a single `none: reason`. This is a shape check: read for quality, omissions and conflicting instructions yourself.
+From the project root, use `python3 -IB "$HX/check.py" prompt < .100x/project.md` on reviewed non-sensitive Markdown (UTF-8, 1 MiB, up to 4096 printable characters per line). Use one `##` heading per section: Brief, Read first, Goal, Rules, Riskiest unknown, Asks, Scope, Test material, Do not, Assumptions, Properties, Must not break, Moment, Judge focus. The check requires at least three separate lines for rules, active asks and properties, two for judge focus, and a question in the riskiest unknown. Fences, subheadings and asks marked `(dropped)` do not count. Only Read first, Test material, Do not, Assumptions and Properties allow a single `none: reason`. This is a shape check: read for quality, omissions and conflicting instructions yourself.
 
 ```sh
 # Preview: counts, omissions and possible modifier line numbers, never the prompt.
-python3 -IB "$HX/check.py" prompt < project.md
+python3 -IB "$HX/check.py" prompt < .100x/project.md
 # Only after review and permission to include the owner's words:
-python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < project.md
+python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < .100x/project.md
 ```
 
-`--print` refuses unresolved mode words or number phrases such as “overnight” or “3 versions” in **exported** text, including fences, `--with-brief` content and the `--where` label. A refusal exits nonzero, identifies the matching source lines or label on stderr and writes no prompt to stdout. `--reviewed` does not bypass this check. The preview can flag excluded lines: leave legitimate terms in Modifiers, Stack and run, Pre-flight, omitted `none: reason` sections or an unexported Brief alone. If needed, omit `--with-brief` rather than rewriting the owner’s words. `--where` labels a folder without opening it.
+`--print` refuses unresolved mode words or number phrases such as “overnight” or “3 versions” in **exported** text, including phrases split across soft line breaks, fences, `--with-brief` content and the `--where` label. A refusal exits nonzero, identifies the matching source lines or label on stderr and writes no prompt to stdout. `--reviewed` does not bypass this check. The preview can flag excluded lines: leave legitimate terms in Modifiers, Stack and run, Pre-flight, omitted `none: reason` sections or an unexported Brief alone. If needed, omit `--with-brief` rather than rewriting the owner’s words. `--where` labels a folder without opening it.
 
 Inspect successful output in full. Paste it as data after an explicitly selected local workflow in an authorized chat. It cannot select a mode, grant permission, schedule anything or authorize execution. Never pipe it into a shell.
 
@@ -69,9 +69,13 @@ node "$HX/shots.mjs" --plan all-rotate
 MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" page.html all-rotate
 ```
 
-If the package is not installed above the kit, append `--playwright /absolute/path/to/node_modules/playwright-core` to the capture command. That directory contains executable code: choose it yourself, never from page content. Run in a fresh private directory. Use `quick`, `phone`, `tablet`, `desktop`, `standard`, `all` or `all-rotate` (15 viewports plus a no-reload resize). Each fresh context uses offline mode, blocked service workers, reduced motion and 1× scale. Pages and local files must be trusted. Offline mode is not isolation. No signed-in or live pages.
+If the package is not installed above the kit, append `--playwright /absolute/path/to/node_modules/playwright-core` to the capture command. That directory contains executable code: choose it yourself, never from page content. Run in a fresh private directory. Use `quick`, `phone`, `tablet`, `desktop`, `standard`, `all` or `all-rotate` (15 viewports plus a no-reload resize). Each fresh context uses offline mode, blocked service workers, reduced motion and 1× scale for those matrices. Pages and local files must be trusted. Offline mode is not isolation. No signed-in or live pages.
 
 Read every PNG and `shots.json`. Exit 0 means captured without document-level horizontal overflow, **not** a visual pass. Exit 2 preserves overflow evidence. Exit 1 is an error; do not rely on partial results. Inspect nested scrollers, text, interactions, focus, contrast and clipping separately. This does not simulate real browser zoom, prove a real phone layout or run an app’s live matrix.
+
+### Check a mockup
+
+`node "$HX/shots.mjs" --plan mockup` previews the two CSS sizes and scales. For a reviewed, self-contained local page, run `MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" index.html mockup` in a fresh output directory containing that file. You can add `--steps steps.json` as below. Unlike `quick` (both 1×), `mockup` captures 390×844 at 3× and 1440×900 at 1×. The PNGs must be 1170×2532 and 1440×900 pixels. Receipt `width` and `height` are CSS pixels; `deviceScaleFactor` records the multiplier. This is simulated density, not browser zoom or a physical device. For slide decks use the ordinary 1× matrices instead.
 
 ### Replay or check slides
 

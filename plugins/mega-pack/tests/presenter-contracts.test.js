@@ -82,6 +82,55 @@ test('a targeted retry cannot start a new billable run or target an unstarted op
   assert.deepEqual(p.calls, ['tts']);
 });
 
+test('a completed TTS retry cannot start uploads, H3 or another pending purchase', async t => {
+  const p = await offline(t);
+  p.control.duration = 5;
+  await assert.rejects(p.run({maxVideoSeconds: 5}), /exceeding/);
+  const before = p.json('run/state.json');
+  assert.equal(before.scenes.intro.tts.status, 'done');
+  await assert.rejects(p.run({retryTts: 'intro'}), /retry requires/i);
+  assert.deepEqual(p.calls, ['tts', 'tts']);
+  assert.deepEqual(p.json('run/state.json'), before);
+  await p.run();
+  const calls = [...p.calls];
+  await assert.rejects(p.run({retryTranscription: 'intro'}), /retry requires/i);
+  assert.deepEqual(p.calls, calls);
+});
+
+test('saved responses, even with a stale submitting marker, never authorize retries', async t => {
+  for (const stage of ['tts', 'transcription']) {
+    const p = await offline(t);
+    if (stage === 'tts') p.control.alignment = timestamps(' ');
+    else p.control.words = [];
+    await assert.rejects(p.run(), /timing|alignment/i);
+    const before = p.json('run/state.json'), calls = [...p.calls];
+    const flags = stage === 'tts' ? {retryTts: 'intro'} : {retryTranscription: 'intro'};
+    assert.equal(before.scenes.intro[stage].status, 'saved');
+    await assert.rejects(p.run(flags), /retry requires/i);
+    if (stage === 'tts') {
+      // Simulate interruption after recording the response but before processing its audio.
+      delete before.files['intro.mp3'];
+      fs.unlinkSync(p.file('run/intro.mp3'));
+    }
+    before.scenes.intro[stage].status = 'submitting';
+    p.put('run/state.json', JSON.stringify(before));
+    await assert.rejects(p.run(flags), /retry requires/i);
+    assert.deepEqual(p.json('run/state.json'), before);
+    assert.deepEqual(p.calls, calls);
+  }
+});
+
+test('the CLI refuses retry flags on cloning, H3 recovery, dry runs and ambiguous multiple targets', t => {
+  const p = fixture(t);
+  for (const args of [['clone-voice', '--allow-paid', '--consent'], ['recover'], ['generate', '--dry-run'],
+    ['generate', '--allow-paid', '--retry-transcription', 'intro'], ['generate', '--allow-paid', '--retry-tts', 'end']]) {
+    const result = spawnSync(process.execPath, [path.join(kit, 'scripts/talking-head.mjs'), ...args, '--retry-tts', 'intro'],
+      {cwd: p.dir, env: {PATH: tools}, encoding: 'utf8'});
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /retry/i);
+  }
+});
+
 test('only the expressly retried unfinished stage repeats; recovered jobs and completed runs never resubmit', async t => {
   const p = await offline(t);
   assert.equal((await p.run({dryRun: true})).paidRequests, 0);

@@ -169,7 +169,53 @@ function wave() {
 }
 const event = x => `data: ${JSON.stringify(x)}\r\n\r\n`;
 const part = data => event({choices:[{index:0,delta:{audio:{data}}}]});
-const done = 'data: [DONE]\r\n\r\n';
+const endMarker = 'data: [DONE]\r\n\r\n';
+const stop = event({choices:[{index:0, delta:{}, finish_reason:'stop'}]});
+const done = stop + endMarker;
+
+test('short narration does not discard the last fifteen seconds of an approved bed', {skip:!codecs}, t => {
+  const {run} = setup(t);
+  const guide = fs.readFileSync(path.resolve(media,'../../collections/craft/soundtrack.md'),'utf8');
+  const graph = guide.match(/-filter_complex '([^']*sidechaincompress[^']*)'/)[1];
+  assert.ok(!/movie|file|sendcmd|zmq|http|pipe/i.test(graph));
+  const samples = ok(run('ffmpeg', ['-v','error','-protocol_whitelist','pipe','-f','lavfi','-i','anullsrc=r=8000:cl=mono:d=25',
+    '-protocol_whitelist','pipe','-f','lavfi','-i','anoisesrc=r=8000:d=40:a=0.05:s=40',
+    '-filter_complex',graph,'-map','[mix]','-ac','1','-ar','8000','-f','s16le','pipe:1']));
+  assert.equal(samples.length, 40*16000);
+  const peak = sec => {
+    let max=0;
+    for (let i=Math.round(sec*8000);i<Math.round(sec*8000)+400;i++) max=Math.max(max, Math.abs(samples.readInt16LE(2*i)));
+    return max;
+  };
+  assert.ok(peak(38)>peak(39) && peak(39)>peak(39.94) && peak(39.94)>0);
+});
+
+test('a decodable audio file and a transport terminator do not prove a successful response', t => {
+  const {audio, put, file} = setup(t);
+  put('early.sse', part(wave().toString('base64')) + endMarker);
+  const r = audio('early.sse', 'short.wav', '--authorized');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr.toString(), /incomplete/i);
+  assert.ok(!fs.existsSync(file('short.wav')));
+});
+
+test('the documented contact sheets include a final off-second frame after the first 16 samples', {skip:!codecs}, t => {
+  const {run, file} = setup(t);
+  const guide = fs.readFileSync(path.resolve(media, '../../collections/craft/illustration.md'), 'utf8');
+  const line = guide.split('\n').find(l => l.startsWith('ffmpeg ') && l.includes('tile=4x4'));
+  assert.ok(line);
+  // Exercise the documented filter and output flags, not a shell or arbitrary command text.
+  const filter = line.match(/-vf '([^']+)'/)[1].replace('374','599');
+  assert.match(filter, /^select=not\(mod\(n\\,30\)\)\+eq\(n\\,599\),scale=270:-2,tile=4x4$/);
+  assert.ok(line.endsWith('-fps_mode passthrough review-%03d.png'));
+  ok(run('ffmpeg',['-v','error','-f','lavfi','-i',"color=black:s=32x32:r=30:d=20,drawbox=color=white:t=fill:enable='eq(n,599)'",
+    '-vf',filter,'-fps_mode','passthrough','review-%03d.png']));
+  assert.ok(fs.existsSync(file('review-001.png')) && fs.existsSync(file('review-002.png')));
+  assert.ok(!fs.existsSync(file('review-003.png')));
+  // Frame 599 lands in the fifth cell on the second sheet; every other cell is dark.
+  const pixels = ok(run('ffmpeg',['-v','error','-i','review-002.png','-vf','scale=4:4:flags=area','-pix_fmt','gray','-f','rawvideo','pipe:1']));
+  assert.deepEqual([...pixels].map(x => x > 128), Array.from({length:16}, (_,i) => i === 4));
+});
 
 test('authorized offline response import preserves byte identity across fragmented and individually padded chunks', {skip:!codecs}, t => {
   const {audio, file, put, run} = setup(t);
@@ -177,7 +223,7 @@ test('authorized offline response import preserves byte identity across fragment
   const mp3 = ok(run('ffmpeg', ['-v','error','-i','pipe:0','-f','mp3','pipe:1'], pcm));
   for (const [name, bytes] of [['clip.wav', pcm], ['clip.mp3', mp3]]) {
     const text = bytes.toString('base64');
-    put('stream.sse', ': heartbeat\r\n\r\n' + event({choices:[{delta:{role:'assistant'}}]}) + part(text.slice(0,7)) + part(text.slice(7)) + event({choices:[],usage:{}}) + done);
+    put('stream.sse', ': heartbeat\r\n\r\n' + event({choices:[{delta:{role:'assistant'}}]}) + part(text.slice(0,7)) + part(text.slice(7)) + stop + event({choices:[],usage:{}}) + endMarker);
     ok(audio('stream.sse', name, '--authorized'));
     assert.deepEqual(fs.readFileSync(file(name)), bytes);
     assert.notEqual(audio('stream.sse', name, '--authorized').status, 0);
@@ -285,4 +331,41 @@ test('real offline capture waits for setup and each async frame; lossless sequen
   assert.deepEqual([...rgb.subarray(0,3)],[255,0,0]);
   const collision = film('layout-check','late.html','--every','1');
   assert.equal(collision.status,1); assert.match(collision.stdout.toString(), /a × b/);
+});
+
+test('sprite RGB candidates accept bounded numeric channels, not mixed separators or excessive whitespace', t => {
+  const {put, sprite} = setup(t);
+  const colors = ['rgb(242 243.5 254)', 'RGB(255, 253, 252)', 'rgb(255, 250 250)',
+    `rgb(255${' '.repeat(300)}255 255)`, 'rgb(241 255 255)', 'rgb(256 255 255)'];
+  put('colors.svg', `<svg viewBox="0 0 10 10">${colors.map(fill=>`<rect width="5" height="5" fill="${fill}"/>`).join('')}</svg>`);
+  const found = JSON.parse(ok(sprite('inspect','colors.svg')));
+  assert.deepEqual(found.map(row => row.index), [0,1]);
+});
+
+test('offline canvas encoder rejects empty, corrupted, wrong-format and resized captures before publication', {skip:!engine}, t => {
+  const {put, film, file} = setup(t);
+  const cases = [
+    ['empty', ['empty','--stills','0'], `return 'data:,'`],
+    ['invalid', ['invalid','--pngs'], `return 'data:image/png;base64,YWJj'`],
+    ['wrongKind', ['wrongKind','--stills','0'], `return encode.call(this,'image/png').replace('image/png','image/jpeg')`],
+    ['wrongSize', ['wrongSize','--pngs'], `return encode.call(other,mime)`],
+    ['wrongJpeg', ['wrongJpeg','--stills','0'], `return encode.call(other,mime)`],
+    ['sheet', ['sheet.png','--sheet','.1'], `return 'data:,'`],
+    ['again', ['again','--pngs'], `return ++calls===3 ? 'data:,' : encode.call(this,mime)`],
+    ['oversized', ['oversized','--stills','0'], `return encode.call(other,mime)`, '32768'],
+  ];
+  for (const [name,args,body,width='32'] of cases) {
+    put('capture.html', `<canvas width="${width}" height="32"></canvas><script>
+      window.FRAMES=2;window.FPS=30;window.draw=()=>{};
+      const encode=HTMLCanvasElement.prototype.toDataURL, other=document.createElement('canvas');
+      other.width=8; other.height=12; let calls=0;
+      HTMLCanvasElement.prototype.toDataURL=function(mime){${body}};
+    </script>`);
+    const result = film('render','capture.html',...args);
+    assert.notEqual(result.status,0,name);
+    assert.match(result.stderr.toString(), name==='oversized' ? /canvas dimensions/i : /canvas (?:payload|encoding|image)/i, name);
+    assert.ok(!fs.existsSync(file(name+'-0000.jpg')) && !fs.existsSync(file(name+'.png')), name);
+    if (fs.existsSync(file(name))) assert.deepEqual(fs.readdirSync(file(name)),[],name);
+  }
+  assert.ok(!fs.readdirSync(file('.')).some(x=>x.startsWith('.media-')));
 });

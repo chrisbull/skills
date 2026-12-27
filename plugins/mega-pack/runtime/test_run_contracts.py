@@ -214,6 +214,10 @@ class Contracts(unittest.TestCase):
     def test_prompt_export_refuses_modifiers_before_writing_any_prompt(self):
         for fields, args, expected in [
             ({}, (), ('line 18', '3 versions', 'overnight')),
+            ({'Scope':'Build 3\nversions'}, (), ('line 18-19', '3 versions')),
+            ({'Scope':'Use no\nverification'}, (), ('line 18-19', 'no verification')),
+            ({'Scope':'Local\n```text\nprivate-example 3  \n  versions\n```'}, (), ('line 20-21', '3 versions')),
+            ({'Scope':'Local', 'Brief':'Use no\r\nverification'}, ('--with-brief',), ('line 2-3', 'no verification')),
             ({'Scope':'Local', 'Brief':'private-example SoLo'}, ('--where', 'apps/test', '--with-brief'),
              ('line 2', 'solo')),
             ({'Scope':'Local'}, ('--where', 'private-example/overnight', '--with-brief'),
@@ -231,6 +235,17 @@ class Contracts(unittest.TestCase):
                 for fragment in expected:
                     self.assertIn(fragment, result.stderr.lower())
         self.assertEqual(list(self.cwd.iterdir()), [])
+
+    def test_prompt_soft_breaks_preserve_source_lines_and_paragraph_boundaries(self):
+        source = self.brief_source({'Scope':'Build 3\nversions. Use no\nverification.'})
+        preview = self.cli('check', 'prompt', data=source)
+        self.assertEqual(preview['modifier_lines'], [18, 19, 20])
+        result = self.export({'Scope':'Step 3\n\nVersions to audit', 'Brief':'Build 3\nversions',
+                              'Modifiers':'Use no\nverification', 'Stack and run':'5\nrounds'})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Step 3\n\nVersions to audit', result.stdout)
+        self.assertNotIn('Build 3', result.stdout)
+        self.assertFalse(result.stderr)
 
     def test_prompt_export_ignores_modifiers_only_in_excluded_sections(self):
         fields = {'Scope':'Local', 'Brief':'private-example solo', 'Read first':'none: overnight imports disabled',

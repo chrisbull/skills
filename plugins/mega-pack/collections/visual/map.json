@@ -25,7 +25,7 @@
     "file": "page-source-render.md",
     "heading": "Write the page source, render it and fix what it flags",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. SKILL.md's Deliver and Before delivery parts: the source marker, the render loop, fixing ✗ marks, reader replies, and the package fallback."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Preserve the reviewed source, render locally, check the result and keep explicit reader replies separate from approval."
   },
   "references.kit.md": {
     "domain": "design",
@@ -39,7 +39,7 @@
     "file": "page-source-render.md",
     "heading": "Kit markup for pages and figures",
     "retain": true,
-    "reason": "Code the model only needs to know exists: renderer, CSS, JS, fonts, SVG defs and the look checker that lists ✗ marks. Needs the visual-explainer package; the section gives the fallback."
+    "reason": "Local passive HTML rendering, figure checks and responsive inspection. Not a drop-in substitute for arbitrary third-party page scripts."
   },
   "templates.page.html": {
     "domain": "design",
@@ -81,7 +81,7 @@
     "file": "figures.md",
     "heading": "Animate figures: steppers, replays, live figures and 3D",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Steppers, replays, flow dots, live figures and three.js rules, condensed."
+    "reason": "Steppers, replays, flow dots, live figures and three.js rules, condensed."
   },
   "visual-explainer.animate": {
     "domain": "design",
@@ -130,7 +130,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Comparison shape and the pick question; the command wrapper is dropped."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local comparison constructor with paired diagrams, evidence status, recommendation and reversal condition."
   },
   "generate-visual-plan": {
     "domain": "design",
@@ -158,7 +158,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "Code the model only needs to know exists: the plan renderer and its runtime. Needs the visual-explainer package; the section gives the response format."
+    "reason": "Local plan constructor, explicit revisions and response handling. Prior choices never authorise implementation."
   },
   "diff-review": {
     "domain": "review",
@@ -186,7 +186,7 @@
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Moved from writing to media so slide and video decks share one section. Command wrapper; the narrative and budget rules are kept."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local statement, split or standard deck, fit checks and a standalone HTML fallback."
   },
   "references.slides.md": {
     "domain": "media",
@@ -207,14 +207,14 @@
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
     "retain": true,
-    "reason": "Code the model only needs to know exists: the best-effort PPTX exporter. Needs the visual-explainer package; the section says what it drops and the fallback."
+    "reason": "Local text export or editable figures for supported diagrams. Check final formatting in PowerPoint."
   },
   "generate-video": {
     "domain": "media",
     "file": "decks-and-video.md",
     "heading": "Make a narrated video from a source",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Command wrapper that points to the video reference and the fact-gathering rule for narration numbers."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Review stills and timing before local export. Use the complete HTML deck as the fallback when encoding is unavailable."
   },
   "references.video.md": {
     "domain": "media",
@@ -228,6 +228,6 @@
     "file": "decks-and-video.md",
     "heading": "Make a narrated video from a source",
     "retain": true,
-    "reason": "Code the model only needs to know exists: the video renderer, the browser driver and the media helper. Needs the visual-explainer package; the section gives the fallback."
+    "reason": "Local still or seekable-page export with FFmpeg. Browser capture also requires a trusted Playwright installation. No hosted renderer required."
   }
 }

@@ -191,6 +191,12 @@ class CraftRecipes(unittest.TestCase):
     def test_logo_seek_preserves_stagger_and_never_indexes_past_last_frame(self):
         self.example('logo-animation', 'function logoPose', '''
           const middle = logoPose(0.5, 3, 42, 30, false);
+          assert.equal(logoPose(2.05,3,180,60,false).frame,123);
+          assert.equal(logoPose(2.05 - 1e-8,3,180,60,false).frame,122);
+          for (const fps of [24, 30, 60, 30000/1001]) {
+            for (let i=0; i<500; i++) assert.equal(logoPose(i/fps,3,500,fps,false).frame,i);
+          }
+          assert.throws(() => logoPose(0,3,42,Infinity,false));
           assert(middle.offsets[0] < middle.offsets[1] && middle.offsets[1] < middle.offsets[2]);
           assert.equal(middle.frame, 15);
           assert.deepEqual(logoPose(0,3,42,30,false).offsets, [1,1,1]);
