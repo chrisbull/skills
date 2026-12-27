@@ -119,7 +119,8 @@ def policy(include_books=False):
     return disabled, ids
 
 
-CURSOR_RULE = 'cursor (?:project )?rules?|rules? (?:for|in) cursor|mdc (?:project )?rules?|cursorrules|^(?:mega pack )?create rule$'
+CURSOR_RULE = ('(?<!css )(?<!mouse )(?<!pointer )cursor rules?|cursor project rules?|rules? (?:for|in) cursor|'
+               'mdc (?:project )?rules?|cursorrules|^(?:mega pack )?create rule$')
 KEEP_WARM = ('keep (?:(?:this|my|the) )?(?:session(?: s)? )?(?:prompt )?cache warm|(?:session|cache) keep alive timer|'
              '^(?:mega pack )?keep warm(?: on| off| status)?$|keep warm (?:timer|status)')
 

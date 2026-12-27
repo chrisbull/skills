@@ -131,6 +131,14 @@ class RoutingCoverage(unittest.TestCase):
                 misses.append((request, alias))
         self.assertEqual(misses, [])
 
+    def test_css_cursor_is_a_property_not_an_editor(self):
+        request = 'fix CSS cursor rules for disabled buttons'
+        output = subprocess.run([sys.executable, str(PACK), 'route', '--', request],
+                                capture_output=True, text=True, check=True).stdout
+        routed = json.loads(output)
+        self.assertNotIn('create-rule', routed['own_skills'])
+        self.assertEqual(routed['domains'], ['frontend'])
+
     def test_own_skill_near_misses(self):
         for text in ('fix cursor pagination', 'create a firewall rule', 'skip Cursor rules',
                      'distill these rules into a rule file', 'fix the HTTP keep-alive timer',

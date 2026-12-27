@@ -22,11 +22,16 @@ function fixture(t) {
   t.after(() => fs.rmSync(dir, { force: true, recursive: true }));
   const skill = path.join(dir, 'plugin copy', 'keep-warm');
   fs.cpSync(source, skill, { recursive: true });
-  const run = (args, input, env = {}) => spawnSync(python, ['-ISB', path.join(skill, 'scripts/plan.py'), ...args], {
-    cwd: dir, encoding: 'utf8', timeout: 3000,
-    env: { PATH: '', HOME: dir, TZ: 'UTC', CLAUDE_CODE_SESSION_ID: session, ...env },
-    input: typeof input === 'string' ? input : JSON.stringify(input),
-  });
+  const run = (args, input, { now, ...env } = {}) => {
+    // Exercise the unchanged CLI across year rollover and simulated approval delays.
+    const clock = now === undefined ? [] : ['-c',
+      'import runpy,sys,time; t=int(sys.argv[1]); sys.argv=sys.argv[2:]; time.time=lambda:t; runpy.run_path(sys.argv[0],run_name="__main__")', String(now)];
+    return spawnSync(python, ['-ISB', ...clock, path.join(skill, 'scripts/plan.py'), ...args], {
+      cwd: dir, encoding: 'utf8', timeout: 3000,
+      env: { PATH: '', HOME: dir, TZ: 'UTC', CLAUDE_CODE_SESSION_ID: session, ...env },
+      input: typeof input === 'string' ? input : JSON.stringify(input),
+    });
+  };
   return {
     plan(args, input, env) {
       const result = run(args, input, env);
@@ -57,7 +62,9 @@ test('one bounded proposal, read-only status, duplicate prevention and receipt-b
   const unrelated = { id: 'ff112233', prompt: 'fixture-secret', cron: '0 0 * * *', recurring: true, durable: true };
   const before = Date.now();
   const proposal = plan(consent, snapshot([unrelated]));
-  assert.equal(proposal.action, 'create');
+  assert.equal(proposal.action, 'propose');
+  const ready = plan(consent, { ...snapshot([unrelated]), proposal });
+  assert.deepEqual(ready, { ...proposal, action: 'create' });
   assert.equal(proposal.job.recurring, false);
   assert.equal(proposal.job.durable, false);
   assert.match(proposal.job.prompt, /no tools/i);
@@ -75,11 +82,59 @@ test('one bounded proposal, read-only status, duplicate prevention and receipt-b
   assert.deepEqual(plan(['status'], readOnly, { CLAUDE_CODE_DISABLE_CRON: '1' }), active);
   assert.deepEqual(plan(consent, snapshot([job])), active);
   blocked(['off'], snapshot([job]));
-  blocked(['off', 'ff112233'], snapshot([job, unrelated]));
-  assert.deepEqual(plan(['off', receipt], snapshot([unrelated, job], ['CronList', 'CronDelete'])),
+  blocked(['off', receipt], snapshot([job]));
+  blocked(['off', 'ff112233'], { ...snapshot([job, unrelated]), proposal });
+  assert.deepEqual(plan(['off', receipt], { ...snapshot([unrelated, job], ['CronList', 'CronDelete']), proposal }),
     { action: 'delete', id: receipt });
   assert.deepEqual(plan(['status'], snapshot([unrelated])), { action: 'inactive' });
   assert.deepEqual(plan(['off'], snapshot()), { action: 'inactive' });
+});
+
+const start = Date.UTC(2026, 11, 31, 23, 27) / 1000;
+
+test('same ID with a regenerated prompt and different valid schedule is not ours to cancel', t => {
+  const { plan, blocked } = fixture(t);
+  const original = plan(consent, snapshot(), { now: start });
+  const replacement = plan(consent, snapshot(), { now: start + 120 });
+  assert.notEqual(original.job.cron, replacement.job.cron);
+  const job = { id: receipt, ...replacement.job };
+  const view = { ...snapshot([job]), proposal: original };
+  blocked(['off', receipt], view, { now: start + 121 });
+  const matching = { ...view, proposal: replacement };
+  assert.equal(plan(['off', receipt], matching, { now: start + 200 }).action, 'delete');
+  blocked(['off', receipt], { ...matching, next_fire_at: replacement.fire_at + 60 }, { now: start + 200 });
+  blocked(['off', receipt], matching, { now: replacement.fire_at + 365 * 86400 });
+});
+
+test('an old proposal must not be usable after an approval delay or after its fire minute', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, snapshot(), { now: start });
+  for (const now of [start - 1, start + 60, start + 41 * 60]) {
+    blocked(consent, { ...snapshot(), proposal }, { now });
+  }
+  assert.equal(proposal.expires_at, start + 60);
+  assert.equal(proposal.fire_at, Date.UTC(2027, 0, 1, 0, 7) / 1000);
+  assert.equal(plan(consent, { ...snapshot(), proposal }, { now: start + 59 }).action, 'create');
+  for (const bad of [null, {}, { ...proposal, expires_at: start + 3600 }, { ...proposal, fire_at: start },
+    { ...proposal, job: { ...proposal.job, prompt: 'RECOVERY' } }]) {
+    blocked(consent, { ...snapshot(), proposal: bad }, { now: start + 1 });
+  }
+});
+
+test('verify requires the scheduled year and exact host fire time, not just the cron string', t => {
+  const { plan, blocked } = fixture(t);
+  const proposal = plan(consent, snapshot(), { now: start });
+  const job = { id: receipt, ...proposal.job };
+  const view = { ...snapshot([job], ['CronList']), proposal, next_fire_at: proposal.fire_at };
+  const args = ['verify', receipt];
+  const now = start + 10;
+  assert.equal(plan(args, view, { now }).action, 'verified');
+  for (const next_fire_at of [undefined, null, '00:07', proposal.fire_at + 60, proposal.fire_at + 365 * 86400]) {
+    blocked(args, { ...view, next_fire_at }, { now });
+  }
+  blocked(args, view, { now: start + 60 });
+  blocked(args, { ...view, jobs: [] }, { now });
+  blocked(['verify', 'ff112233'], view, { now });
 });
 
 test('no action on missing consent, dependencies, disabled host, invalid input or session mismatch', t => {

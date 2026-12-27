@@ -33,22 +33,36 @@ def ping(session, cron):
             'Follow governing policy. No tools or other actions. If permitted, reply only: warm.')
 
 
-def proposal(session):
-    now = time.time()
-    due = time.localtime(now + 40 * 60)
+def proposal(session, issued):
+    fire = issued - issued % 60 + 40 * 60
     # The host can run one-shots at :00 and :30 early. Avoid ambiguous local times too.
-    if due.tm_min in (0, 30):
-        due = time.localtime(now + 41 * 60)
-    require(time.localtime(now - 3600).tm_isdst == due.tm_isdst == time.localtime(now + 7200).tm_isdst,
+    if time.localtime(fire).tm_min in (0, 30):
+        fire += 60
+    due = time.localtime(fire)
+    require(time.localtime(issued - 3600).tm_isdst == due.tm_isdst == time.localtime(issued + 7200).tm_isdst,
             'near a clock change; cannot verify one-shot timing')
     cron = f'{due.tm_min} {due.tm_hour} {due.tm_mday} {due.tm_mon} *'
-    return {'action': 'create', 'job': {'cron': cron, 'prompt': ping(session, cron),
-                                        'recurring': False, 'durable': False}}
+    return {'action': 'propose', 'issued_at': issued, 'expires_at': issued + 60, 'fire_at': fire,
+            'job': {'cron': cron, 'prompt': ping(session, cron), 'recurring': False, 'durable': False}}
+
+
+def original(snapshot, session, now, *, fresh):
+    # Rebuild the entire proposal, including the year omitted from the cron expression.
+    saved = snapshot.get('proposal')
+    issued = saved.get('issued_at') if isinstance(saved, dict) else None
+    require(type(issued) is int and 0 < issued <= now, 'missing or invalid original proposal')
+    expected = proposal(session, issued)
+    require(json.dumps(saved, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            'proposal does not match this session and schedule')
+    require(now < expected['fire_at'], 'original fire time has passed')
+    if fresh:
+        require(now < expected['expires_at'], 'expired proposal; do not create or retry')
+    return expected
 
 
 def plan(args, snapshot):
-    require(args in (['status'], ON, ['off']) or (len(args) == 2 and args[0] == 'off'),
-            'expected status, on --allow-one-turn, or off [receipt]')
+    require(args in (['status'], ON, ['off']) or (len(args) == 2 and args[0] in ('off', 'verify')),
+            'expected status, on --allow-one-turn, verify ID or off [ID]')
     session = os.environ.get('CLAUDE_CODE_SESSION_ID', '')
     require(re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', session)
             and isinstance(snapshot, dict) and snapshot.get('session_id') == session,
@@ -78,10 +92,23 @@ def plan(args, snapshot):
                 and prompt == ping(session, cron), 'ambiguous, legacy or unverified keep-warm job')
         active = {'action': 'active', 'id': job['id'], 'cron': cron}
 
+    now = int(time.time())
+    if args == ON and not active:
+        if 'proposal' not in snapshot:
+            return proposal(session, now)
+        return {**original(snapshot, session, now, fresh=True), 'action': 'create'}
     if not active:
-        return proposal(session) if args == ON else {'action': 'inactive'}
-    if args[0] == 'off':
-        require('CronDelete' in tools and args[1:] == [active['id']], 'need cancel support and original job ID')
+        require(args[0] != 'verify', 'created job not found')
+        return {'action': 'inactive'}
+    if args[0] in ('verify', 'off'):
+        saved = original(snapshot, session, now, fresh=args[0] == 'verify')
+        require(args[1:] == [active['id']] and active['cron'] == saved['job']['cron'],
+                'original job ID and schedule required')
+        if args[0] == 'verify' or 'next_fire_at' in snapshot:
+            require(snapshot.get('next_fire_at') == saved['fire_at'], 'host next fire time missing or different')
+        if args[0] == 'verify':
+            return {**active, 'action': 'verified', 'fire_at': saved['fire_at']}
+        require('CronDelete' in tools, 'need cancel support')
         return {'action': 'delete', 'id': active['id']}
     return active
 
