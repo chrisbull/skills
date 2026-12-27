@@ -1,0 +1,5 @@
+interface:
+  display_name: "Minimalist UI"
+  short_description: "Opt-in editorial UI with a warm monochrome palette"
+policy:
+  allow_implicit_invocation: false

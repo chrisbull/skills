@@ -71,6 +71,9 @@ OWN_CASES = [
     ('antislop-human', 'run the contrast checker on this page'),
     ('improve-animations', 'audit the animations in this app and plan fixes'),
     ('remove-animations', 'remove unnecessary animations from this screen'),
+    ('whats-next', 'what should I focus on next for the startup'),
+    ('minimalist-ui', 'design this screen in the minimalist style'),
+    ('keep-warm', 'keep this session cache warm while I am away'),
 ]
 
 

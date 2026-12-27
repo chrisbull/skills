@@ -1,0 +1,3 @@
+interface:
+  display_name: "Keep Warm"
+  short_description: "Keep the session's prompt cache warm while the owner is away"

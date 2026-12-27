@@ -445,6 +445,9 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'antislop-human': 'antislop human|contrast checker|contrast check|accessibility rules for antislop',
     'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?animations?|animation plan',
     'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
+    'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
+    'minimalist-ui': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
+    'keep-warm': 'keep (?:this )?(?:session )?(?:prompt )?cache warm|keep[- ]warm|keep[- ]alive timer',
 }.items()}
 
 

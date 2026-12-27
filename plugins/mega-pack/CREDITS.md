@@ -7,7 +7,7 @@ Most of MegaPack is original. The files below are copied or adapted from two pro
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (feature-dev, frontend-design, claude-md-management) | 1.0.1, 1.1.1, 1.0.0 | `6690391` | [Apache-2.0](licenses/claude-plugins-official-Apache-2.0.txt), no NOTICE file |
 | [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
 
-Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
+Own work, nothing copied: `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/darkmatter-ui/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 Written from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `57d90c8` (MIT, © 2025 Addy Osmani). Nothing is copied; the `collections/lifecycle/` sections are rewritten in MegaPack's own words, and the upstream licence is [licenses/addyosmani-MIT.txt](licenses/addyosmani-MIT.txt).
 
@@ -262,3 +262,15 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `skills/improve-animations/PLAN-TEMPLATE.md` | emilkowalski/skills@8191efe | skills/improve-animations/PLAN-TEMPLATE.md | No |
 | `skills/improve-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/improve-animations/SKILL.md | No |
 | `skills/remove-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/remove-animations/SKILL.md | No |
+
+## Added in 0.17.0: skillshare-sync and anja skills
+
+| Repository | Commit | Licence |
+| --- | --- | --- |
+| [chrisbull/skillshare-sync](https://github.com/chrisbull/skillshare-sync) | `5a49755` | none found |
+| [brkomir/anja](https://github.com/brkomir/anja) | `e72b1c9` | [Apache-2.0](licenses/anja-Apache-2.0.txt) |
+
+| File | From | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/minimalist-ui/SKILL.md` | chrisbull/skillshare-sync@5a49755 | minimalist-skill/SKILL.md | No |
+| `skills/keep-warm/SKILL.md` | brkomir/anja@e72b1c9 | .claude/skills/keep-warm/SKILL.md | No |

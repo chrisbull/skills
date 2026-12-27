@@ -187,6 +187,7 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 - [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
 - [prompt-rewriter](skills/prompt-rewriter/SKILL.md) — rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
 - [skill-finder](skills/skill-finder/SKILL.md) — find skills on request, check installed guides first and verify public sources before an approved Skillshare install. Adapted from another project; see [credits](CREDITS.md).
+- [whats-next](skills/whats-next/SKILL.md) — Recommend the next focus for a startup project.
 
 ### Bundled from other projects
 
@@ -194,6 +195,8 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+- [minimalist-ui](skills/minimalist-ui/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
+- [keep-warm](skills/keep-warm/SKILL.md) — Keep the session's prompt cache warm while the owner is away.
 - [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
 - [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.

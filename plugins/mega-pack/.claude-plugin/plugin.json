@@ -56,6 +56,8 @@
     "./skills/git-workflow",
     "./skills/improve-animations",
     "./skills/inventory-demand-planning",
+    "./skills/keep-warm",
+    "./skills/minimalist-ui",
     "./skills/one-at-a-time-questions",
     "./skills/opensource-pipeline",
     "./skills/pixel-audit",
@@ -72,7 +74,8 @@
     "./skills/simplified-english",
     "./skills/skill-catalog-build",
     "./skills/skill-catalog-tune",
-    "./skills/skill-finder"
+    "./skills/skill-finder",
+    "./skills/whats-next"
   ],
   "commands": [
     "./commands/feature-dev.md",

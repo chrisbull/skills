@@ -40,7 +40,7 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
 // Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
 const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'darkmatter-ui',
   'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
-  'skill-finder'];
+  'skill-finder', 'whats-next'];
 const ownSkill = file => OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md';
 
 test('every copied or adapted file is credited', () => {
