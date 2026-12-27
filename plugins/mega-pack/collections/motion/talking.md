@@ -42,7 +42,7 @@ Use this to generate a presenter film from a script, with the user's photos and 
 
 Use this when someone has a recording of themselves talking to camera (a talking head, a lesson, an ad read, a podcast clip) whose words and delivery are final, and the film should be more engaging. The recording is never cut, moved or scaled. Graphics go in a transparent layer over it, or cover it in full-frame scenes. For a new presenter film generated from a script, use the presenter section.
 
-**Transcribe and read first.** Get word timings from a local speech model or transcription service, and read the whole transcript before deciding. Gaps between sentences mark where the speaker stops; times within a sentence are accurate to a few tenths of a second. A figure that does not add up stays off screen, and you say so when you deliver.
+**Transcribe and read first.** Get word timings from a local speech model or a transcription service, and read the whole transcript before deciding. Gaps between sentences mark where the speaker stops; times within a sentence are accurate to a few tenths of a second. A figure that does not add up stays off screen, and you say so when you deliver.
 
 **Give each line one treatment,** with a one-sentence reason:
 
@@ -60,16 +60,33 @@ Use this when someone has a recording of themselves talking to camera (a talking
 | Sync to the word | New key facts: amounts, percentages, ranks, final values | Show it when the audio reaches the word |
 | Wait for the reveal | Punchlines, negations, withheld answers, conclusions | Gate it at the word that reveals it |
 
-For "revenue grew 30%", bring in the chart structure early, then land the final value on the word "30%". Synchronised means readable or settled, not merely started. Keep scene boundaries and word anchors in the transcript's original seconds; move only the displayed clock. Use zero lead when the request asks for exact sync. Never shift the audio to suit the graphics.
+For "revenue grew 30%", bring in the chart structure early, then land the final value on the word "30%". Synchronised means readable or settled, not merely started. Keep scene boundaries and word anchors in the transcript's original seconds; move only the displayed clock. Use zero lead when the request asks for exact sync, and never shift the audio to suit the graphics.
 
-**Design over the face.** Keep every overlay off the face, and check early, middle and late composited frames. Follow the argument, not every noun. Use only words the speaker says, or numbers and names from the transcript or the user's materials. Prefer a light, legible surface unless the brief says otherwise. Draw deterministically: derive everything from the frame time, with no network assets, random values or wall-clock animation. List every font the drawing uses, and check text at the real output size.
+**Build the scenes from the transcript.** Set each scene's `from` and `to` from the word timings, and handle adjacent scenes so the speaker does not flicker between them. Give each scene a kind (`overlay` or `cover`) and a `draw(t, s)` function that draws it at transcript time `t`:
 
-**Check before render.**
+```js
+const SCENES = [
+  { from: 4.2, to: 9.8, kind: "cover", draw(t, s) { /* draw the chart structure, then the final value at t */ } },
+  { from: 12.0, to: 15.5, kind: "overlay", draw(t, s) { /* keyword and icon in the top third */ } },
+];
+```
 
-1. The timing check passes: each cover hides the speaker fully once it is in; no overlay enters the face box; each speech anchor falls between words, though a graphic may lead it; nothing is drawn outside its scene; no text runs off the frame or onto other text.
-2. Warn about text within about 3% of the frame edge, where players crop. Warn about rhythm: a long stretch of speaker only, a cover shorter than 3 s or longer than 8 s, covers back to back, or a film that does not open and close on the speaker. A warning may stand only with a stated reason.
-3. Review a contact sheet of the film, one frame per second over the recording, for flow, and stills of each scene for legibility and spacing.
-4. A check cannot tell whether a graphic says what its line says. Judge that by eye.
+Define a FACE box around the speaker's head, with margin, and verify it with face stills before drawing anything. Set the page's VIDEO, width, height, FPS and DURATION from the transcription output, and list every font the drawing uses (with its Google Fonts link) in one FONTS list.
+
+**Design over the face.** Keep every overlay off the face, and check early, middle and late composited frames. Follow the argument, not every noun. Use only words the speaker says, or numbers and names from the transcript or the user's materials. Prefer a light, legible surface unless the brief says otherwise. Draw deterministically: derive everything from the frame time, with no network assets, random values or wall-clock animation. Check text at the real output size.
+
+**Check before render.** Run the timing check, `render.mjs --check` in the upstream template if present, which validates:
+
+1. Cover coverage: each cover hides the speaker fully once it is in.
+2. Face clearance: no overlay enters the face box.
+3. Anchor placement: each speech anchor falls between words, though a graphic may lead it.
+4. Scene bounds and text overlap: nothing is drawn outside its scene, and no text runs off the frame or onto other text.
+
+Warn about text within about 3% of the frame edge, where players crop. Warn about rhythm: a long stretch of speaker only, a cover shorter than 3 s or longer than 8 s, covers back to back, or a film that does not open and close on the speaker. A warning may stand only with a stated reason. Review a contact sheet of the film, one frame per second over the recording, for flow, and stills of each scene for legibility and spacing. A check cannot tell whether a graphic says what its line says, so judge that by eye.
+
+**Compare the sync.** For a request for exact sync, render a zero-lead baseline and compare it with the lead version (the upstream `compare-timing.py` does this, if present) before accepting the lead.
+
+**Required tooling.** Node, `playwright-core`, ffmpeg, Chrome, and either whisper.cpp or an ElevenLabs key for the transcript. Check that each is present before the render starts.
 
 **Render and review.** Render locally; no provider calls are needed, and the render can be repeated. Keep the original sound of each source scene. Inspect every composited scene, then play the MP4 with sound to check joins and lip sync. Stills and transcripts cannot prove those, so if you cannot listen or watch, say so.
 
