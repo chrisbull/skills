@@ -3,7 +3,7 @@
 
 ## Set the look, type, theme and words for the subject
 
-Choose the register from the content, then let the subject tint it. Precedence: the user's words, then the project's design system, then this guide. Use a named palette or a switchable theme only when the user asks for one.
+Choose the register from the content, then let the subject tint it. Precedence: the user's words, then the project's design system, then this guide. Reuse the kit's classes first, and write custom CSS tokens only through the kit's steps. Use a named palette or a switchable theme only when the user asks for one.
 
 **Registers**
 
@@ -16,10 +16,13 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 
 **Principles.**
 
-- Quiet ground, one signal. About 90% of the page is neutral. The accent marks only what the reader must look at now, on 10% of the screen or less. `ok`, `warn`, `risk` and `info` only mean status.
+- Quiet ground, one signal. About 90% of the page is neutral. The accent marks only what the reader must look at now, on 10% of the screen or less. `ok`, `warn`, `risk` and `info` only mean status. Dimmed labels use `--text-dim`, not opacity.
+- Layer the page: ground, then structure, then data, then signal. When two close lines clash, resolve them by spacing or merging them, never by colour alone.
+- Make each distinction as subtle as possible while it stays clear, and use two label levels at most.
 - The figure is the interface: a prose term and its element light up together.
 - Overview, then detail. Raw material goes in `<details>`; sources stay visible at the end.
 - Craft is meaning: one key node (`.is-key`) and one hot path (`.is-hot`).
+- Motion only shows change or flow. Reduced motion shows the final state. No parallax or decorative loops. A process or a state change becomes a stepper or replay.
 
 **Type.**
 
@@ -28,6 +31,7 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 - Format for reading (`5.6k`, `−86%`), repeat the unit in every label, and state the comparison ("from 5,600").
 - Curly quotes; en dash for ranges; em dash for a break; true minus; `×`, `…`, `≤`; a no-break space between a number and its unit (`1 ms`).
 - Bold or italic, never both. Italics or caps only for three words or fewer. Underline only links.
+- Paper uses serif headings and oldstyle numerals. Each register sets its font tokens at kit level.
 
 **Layout.**
 
@@ -36,15 +40,22 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 - One kind of section opener per page: `.sec-head` for reviews, a small label above the h2 for explainers, a full-width figure for narratives.
 - Space above a heading is 2–3 times the space below it. Vary density; never three identical blocks in a row.
 - Space first, then a hairline, then a frame. No card inside a card.
+- Spacing: `s-2` to `s-4` within a component, `s-5` to `s-6` between components, `s-8` between sections.
+- Radius: `r-1` for chips, buttons and inputs; `r-2` for frames, tables and overlays; nothing else rounded.
+- Borders: `--border-bright` (3:1 contrast) for meaningful outlines; `--border` for decorative rules.
+- Nothing shifts on load: every SVG has a `viewBox`, and every image has `width` and `height`.
+- Callouts: a surface, `r-2`, `s-4` padding, a status chip as the title, and no coloured side bar. Code blocks: mono and small, on a surface with `r-2` and `s-4` padding, scrolling sideways.
 
 **Figures.**
 
 - Data ink only: no chart borders, plot backgrounds, heavy gridlines or 3D bars. Gridlines use `--border`, and only when values must be read.
-- Labels sit on the data, horizontal, left-aligned, with the unit. No legend under five series.
+- Labels sit on the data, horizontal, left-aligned, with the unit. No legend under five series. Put a halo behind a label where it crosses a line.
+- One or two annotations per chart, at the point the caption names, with a leader line.
+- Line weights: 1 for structure, 1.5 to 1.75 for data, 2.5 to 3 for signal.
 - Bars start at zero. Small multiples share one scale. Sort by value unless the order means something. Line charts run about 2:1 to 3:1.
 - Colour scales: sequential is one hue in lightness steps; diverging is two hues around a neutral middle; categorical is up to five hues at equal lightness.
 
-**Topic motif.** Two or three touches at most: the subject's accent hue, adjusted to 4.5:1 in both schemes (keep the register accent if the hue reads as a status); a stage texture at 15% contrast or less; line glyphs from the domain's own symbols; one typographic habit of the domain. No puns, mascots or illustration.
+**Topic motif.** Two or three touches at most: the subject's accent hue, adjusted to 4.5:1 in both schemes (keep the register accent if the hue reads as a status); a stage texture at 15% contrast or less (grid, ruled lines, isometric); line glyphs from the domain's own symbols; one typographic habit of the domain and its shape language, such as swimlanes, a ledger or a timing staff. No puns, mascots or illustration.
 
 **Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
 
@@ -60,6 +71,11 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 **Themes (only when the user asks for switchable themes or names a palette).**
 
 - One fixed palette per theme, not a light and dark pair. The picker is the reader's light/dark control, so theme values never go inside `prefers-color-scheme`.
-- Dark ids: dracula, nord, one-dark, catppuccin-mocha, tokyo-night, gruvbox-dark, synthwave-84. Light ids: solarized-light, github-light, catppuccin-latte, gruvbox-light. Font pairs: dm, instrument, plex, bricolage, jakarta.
-- The colour values are in the source's theme table. Look them up only for a named theme.
+- Dark ids: dracula, nord, one-dark, catppuccin-mocha, tokyo-night, gruvbox-dark, synthwave-84. Light ids: solarized-light, github-light, catppuccin-latte, gruvbox-light. Font pairs: dm, instrument, plex, bricolage, jakarta. Load all the font families in one Google Fonts link.
+- Pick the palette from the named theme table and set every token column. Derive the rest: each `-dim` variant is the same hex at about 12% alpha; `--border` is an rgba per mode; `--border-bright` comes from `--text-dim`. Use `--node-a`, `--node-b` and `--node-c` only for fills, strokes and chip markers.
+- Keep the display heading face in `--font-display`; the picker does not change it.
+- `applyTheme` sets every token with `root.style.setProperty`; `applyFont` sets `--font-body` and `--font-mono`. Both update `aria-pressed` and redraw baked or measured content, such as canvas charts. Read fonts only through `var(--font-body)` and `var(--font-mono)` in rules.
 - Set the default theme and font in `:root` as plain CSS, so the page renders without JavaScript. The picker bar sits top right, each control with `aria-pressed`, hidden in print, and built from the theme data.
+- Seed the defaults from the project config (`visual-explainer.config.md`, `theme:` and `font:`), with a personal override in `.claude/visual-explainer.local.md`. An unknown value falls back to the page's own choice.
+
+Slide and video decks copy the register block from `kit/kit.css`.

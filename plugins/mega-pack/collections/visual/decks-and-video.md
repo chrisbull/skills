@@ -9,6 +9,8 @@ Both jobs turn a source into scenes with one claim each. The picture changes as 
 
 ### Slide deck
 
+Follow `references/slides.md` for the slide design rules. Output the deck as one self-contained HTML page.
+
 **Narrative.**
 
 1. Inventory every source item (sections, rows, decisions, details) and map each to a slide. Add slides rather than drop content; seven sections usually need 18–25 slides.
@@ -38,7 +40,7 @@ Both jobs turn a source into scenes with one claim each. The picture changes as 
 
 **Delivery check.** `overflow: hidden` clips silently. With `prefers-reduced-motion: reduce` on, load the deck at its target size and again at about 1280 × 600. The template outlines failing slides (red for overflow, amber for autoFit) and logs "Slide delivery check failed". Split or cut until it logs "passed".
 
-**PPTX (only when asked, or with `--pptx`).** Build the HTML first, then export. Tell the user the HTML stays the source: the PPTX has no animation, navigation, custom fonts, live diagrams or JavaScript. The exporter reads each `section.slide`'s headings, subtitles, lists, paragraphs, tables and `pre`, and drops SVG, figures and captions. Give each figure slide its claim in a `<p class="slide__body">`. If the exporter is missing, deliver the HTML deck and say so.
+**PPTX (only when asked; if `--pptx` is in the arguments, strip that flag before you read the source).** Build the HTML first, then export. Tell the user the HTML stays the source: the PPTX has no animation, navigation, custom fonts, live diagrams or JavaScript. The exporter reads each `section.slide`'s headings, subtitles, lists, paragraphs, tables and `pre`, and drops SVG, figures and captions. Give each figure slide its claim in a `<p class="slide__body">`. If the exporter is missing, deliver the HTML deck and say so.
 
 ### Narrated video
 
