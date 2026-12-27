@@ -4,34 +4,82 @@
 
 ## Turn a vague ask into a sign-off brief
 
-A brief is a decision document. Every decision on the project should trace back to one line in it. Work through eleven dimensions until each has a concrete, testable answer:
+A brief is a decision document: every decision on the project traces back to one line in it. Route here when a client's ask is vague and needs to become a sign-off brief, or when the client cannot say what they want.
+
+**Decide how much rigour the brief needs.** If the creative intent is already agreed in writing, write a one-page lightweight brief, confirm it and proceed; do not re-interrogate. Otherwise run the full interrogation below.
+
+**Interrogate eleven dimensions.** Get a concrete, testable answer for each:
 
 1. Business goal: a measurable change, not "engagement".
-2. Audience: one specific person, the one who must act first.
-3. Core message: one sentence. If you have three, the brief is not done. Rank them, carry the first, and park the rest as future assets.
-4. Tone: three to five adjectives plus a "but not" guardrail. The guardrail prevents most tone revisions.
-5. Mandatories: logo lockup, colour and type system, legal text, regulatory needs.
+2. Audience: the one person who must act first.
+3. Core message: one sentence. If there are three, rank them, carry the first and park the rest.
+4. Tone: three to five adjectives plus a "but not" guardrail.
+5. Mandatories: logo lockup, colour and type, legal text, regulatory needs.
 6. Deliverables: counts, durations, ratios and versions.
-7. Distribution: named placements such as Reels, pre-roll or broadcast. Placement sets ratio, length and price.
-8. References: up to four, each with a "take" (what to borrow), plus one anti-reference.
+7. Distribution: named placements such as Reels, pre-roll or broadcast. The placement sets the ratio, length and price.
+8. References: up to four, each with a "take", plus one anti-reference.
 9. Timeline: work backwards from the air date.
 10. Budget: a number or a band. "TBD" is a red flag.
 11. Success metric: a target and a timeframe, 30 days after launch.
 
-Triage each gap by what it changes:
-- A gap that changes price or spec (budget, air date, message, placement) blocks design until it is resolved.
-- A cosmetic gap gets your best assumption, flagged `[ASSUMPTION — confirm]`.
-- Contradictory notes: force-rank them, and put the conflict to the decision-maker. Do not average them.
+**Classify each gap.** Mark each dimension as concrete (record it), vague ("cool", "modern"), blank, or contradictory. Force-rank contradictions and put the conflict to the decision-maker; never average them. A gap that changes price or spec (budget, air date, message, placement) blocks design. A cosmetic gap gets your best assumption, flagged `[ASSUMPTION — confirm]`.
 
-When the client says "I don't know", offer bounded choices rather than open questions. Use "Closer to A (calm, slow) or B (punchy, fast)?", "Projects like this land between X and Y; which end are we?", and "If the viewer forgets everything but one line, which line?" Turn every vague adjective into a concrete option before any design work starts.
+**Map each gap to one question.** Send the matching question, and never drip-feed them: put every question in one consolidated email.
 
-Send all the clarifying questions in one consolidated email. Do not drip-feed them across days.
+| Gap | The question that closes it |
+|---|---|
+| No measurable goal | "If this works, what number on a dashboard moves?" |
+| Audience is "everyone" | "Who must act first? That is the audience." |
+| Three messages | "Rank these one to three; the brief carries number one." |
+| Tone with no guardrail | "What must it NOT feel like?" |
+| No budget | "Projects like this run X to Y; which end are we?" |
+| "Social", no platform | "Which placements: Reels, TikTok, pre-roll, web hero, TV?" |
+| No date | "What is the hard air date, and who gives the final yes?" |
 
-Close the brief with a sign-off block that names the decision-maker. State that changes after sign-off are handled as change requests.
+**Translate vague adjectives into bounded choices.** Never ask "what do you want?". Offer two options: "Closer to A (calm, slow) or B (punchy, fast)?" For "clean", ask which applies: minimal layout, lots of negative space, a limited palette, or slow easing. If the viewer forgets everything but one line, which line?
 
-Check before sending: a one-sentence core message; a tone with a "but not"; a measurable goal and success metric with a timeframe; a budget that is a number or band; deliverables with counts, durations and ratios; named placements; every assumption flagged; a sign-off block. It should fit on about one page.
+**Fill the one-page template**
 
-Done when no design work starts until the brief is signed off.
+```
+PROJECT BRIEF — [name]    Version: __    Decision-maker: __
+1. Goal: we are making this so that [measurable change]
+2. Audience: [persona, context, key objection]
+3. Core message: after watching, the viewer thinks or does [one sentence]
+4. Tone: [adj, adj, adj], but NOT [adj, adj]
+5. Mandatories: [logo, colour and type, legal text, regulatory]
+6. Deliverables: [count × duration × ratio × format]
+7. Distribution: [exact placements]
+8. References: [link, take: what to steal]; anti-ref: [link, avoid: what]
+9. Timeline, back from air: [air, delivery, revisions, animation, boards, kickoff]
+10. Budget: [number or band, covers scope]
+11. Success: 30 days out, [metric and target]
+ASSUMPTIONS TO CONFIRM: [ASSUMPTION] ...
+SIGN-OFF: this is the agreed creative intent; changes after sign-off are change requests.
+Approved by / title / date.
+```
+
+**Check before sending.** The core message is one sentence. The tone has a "but not". The goal is measurable, and the success metric has a target and a timeframe. The budget is a number or agreed band. Deliverables have counts, durations and ratios. Distribution names real placements. Every assumption is flagged, and a sign-off block names one decision-maker. It should fit on about one page.
+
+**Worked examples**
+
+- Good: *After watching, the viewer thinks: "Invoicing that takes 30 seconds."* One sentence, one idea, testable. Every scene and the endcard trace back to it.
+- Anti-pattern: *Goal: drive engagement and awareness. Audience: everyone. Message: we're innovative, affordable, easy and trusted. Tone: modern, cool, fun but professional. Make it pop.* Nothing here can be approved or disproven, so round one becomes a discovery session. The fix: force one goal, one audience, one message, one "but not", and turn "pop" into a bounded choice.
+
+**Common mistakes**
+
+| Symptom | Fix |
+|---|---|
+| Brief reads like a wish list | Convert every line to a concrete decision |
+| Round one becomes "what do you want?" | Resolve goal, budget, date, message and platform before design |
+| Tone drifts in reviews | Add a "but not" guardrail |
+| Muddy film from three messages | Force-rank; carry number one |
+| Spec or quote keeps changing | Pin exact placements, which set ratio, length and price |
+| Client reopens an approval | Name one decision-maker and lock with the sign-off line |
+| References pull five directions | Cap at four, each with a "take", plus one anti-reference |
+
+**Hand off to sibling skills.** Once tone is locked, pick a named Motion Personality preset from `motion-art-direction` and cite it in the brief, so everyone animates to the same feel. The brief sets intent. `animation-principles` (the Three Pillars, the Primary, Secondary and Ambient layers and the 1/3 rule) belongs in execution, not in the brief.
+
+**Done when** the brief fits on one page, every dimension has an answer or a flagged assumption, the decision-maker has signed it, and no design work has started before the sign-off.
 
 ## Hold revisions to the cap
 
