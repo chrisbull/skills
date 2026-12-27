@@ -43,6 +43,29 @@ class KitDelivery(unittest.TestCase):
                     'gsap-web', 'shader-glsl', 'particle-system', 'soundtrack'):
             self.assertTrue(any(name.startswith('runtime/media/' + kit + '/') for name in delivered), kit)
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_independent_tools_and_worked_examples_are_delivered_to_their_owner(self, _):
+        for key, path in [('generative-illustration', 'illustration/sprite.py'),
+                          ('soundtrack', 'soundtrack/scripts/import-audio.mjs')]:
+            result = pack.playbook('craft:' + key, show=True)
+            self.assertIn('runtime/media/' + path, result['local_tools']['scripts'])
+            self.assertEqual(result['media_kit']['directory'], path.split('/')[0])
+        visual = pack.playbook('visual:compare', show=True)
+        self.assertIn('--source', visual['apply']['alternatives']['start'])
+        self.assertIn('toolkit/visual/examples/compare.json', visual['local_tools']['examples'])
+        for example in visual['local_tools']['examples']:
+            self.assertTrue((pack.BASE / example).is_file())
+            self.assertNotIn(example, visual['local_tools']['scripts'])
+        self.assertNotIn('local_tools', pack.playbook('visual:compare'))
+
+    def test_recovery_commands_get_real_local_handoffs(self):
+        for cmd, output in [('run.py recover', 'run.py recover'), ('run.py ask', 'run.py resolve'),
+                            ('run.py review-start', 'review-end'), ('run.py amend', 'run.py sync'),
+                            ('check.py prompt', '--reviewed'), ('night.py history', 'night.py started'),
+                            ('control.py watchdog', '--night'), ('run.py resume', 'run.py resume')]:
+            with self.subTest(command=cmd):
+                self.assertIn(output, str(pack.build_actions(cmd)['alternatives']))
+
     def test_project_copy_with_only_advertised_presenter_files_runs_offline(self):
         import os
         import shutil
