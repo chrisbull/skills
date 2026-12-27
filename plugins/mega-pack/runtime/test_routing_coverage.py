@@ -142,7 +142,7 @@ class RoutingCoverage(unittest.TestCase):
                 self.assertEqual(routed['domains'], ['frontend'])
 
     def test_explicit_cursor_project_rules_survive_css_context(self):
-        for request in ('create a Cursor project rule for CSS', 'update the CSS .cursor/rules/buttons.mdc file',
+        for request in ('write a Cursor rule for CSS conventions', 'create a Cursor project rule for CSS', 'update the CSS .cursor/rules/buttons.mdc file',
                         'edit .cursor/rules/ for CSS selectors', 'fix CSS cursor rules, then write a Cursor rule'):
             with self.subTest(request=request):
                 output = subprocess.run([sys.executable, str(PACK), 'route', '--', request],
