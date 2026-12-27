@@ -155,6 +155,43 @@ for (const [origin, videoStart, audioStart] of [[0, 0, 2], [3, 0, 2], [3, 2, 0]]
   });
 }
 
+for (const [origin, videoStart, audioStart] of [[0, 0, 0], [3, 0.4, 0], [3, 0, 0.4]]) {
+  test(`short default selection uses real frames only: origin ${origin}, video +${videoStart}, audio +${audioStart}`, offline, t => {
+    const {media, prepare, pixel, file} = fixture(t);
+    // The very last frame is blue; its predecessor and all earlier frames are red.
+    media('ffmpeg', ['-nostdin', '-n', '-itsoffset', String(videoStart), '-f', 'lavfi', '-i',
+      `color=red:s=160x96:r=10:d=${2 - videoStart},drawbox=color=blue:t=fill:enable=eq(n\\,${19 - videoStart * 10})`,
+      '-itsoffset', String(audioStart), '-f', 'lavfi', '-i', `anullsrc=r=44100:cl=mono:d=${2 - audioStart}`,
+      '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', '-output_ts_offset', String(origin), 'inputs/me.mov']);
+    const tail = ['--audio-start', '1.8', '--audio-duration', '0.2'];
+    const two = prepare('two', tail);
+    assert.equal(two.status, 0, two.stderr.toString());
+    assert.deepEqual(JSON.parse(two.stdout).frames.map(f => f.time), [1.8, 1.9]);
+    assert.ok(pixel('two/portrait-01.jpg')[0] > 210);
+    assert.ok(pixel('two/portrait-02.jpg')[2] > 210);
+    assert.ok(!fs.existsSync(file('two/portrait-03.jpg')));
+    const one = prepare('one', ['--audio-start', '1.8', '--audio-duration', '0.1']);
+    assert.equal(one.status, 0, one.stderr.toString());
+    assert.deepEqual(JSON.parse(one.stdout).frames.map(f => f.time), [1.8]);
+    assert.ok(pixel('one/portrait-01.jpg')[0] > 210);
+    refused(prepare('none', ['--audio-start', '1.95', '--audio-duration', '0.05']), /frame/i);
+    refused(prepare('exact', [...tail, '--frame-times', '1.98']), /extract frame/i);
+    assert.ok(!fs.existsSync(file('none')) && !fs.existsSync(file('exact')));
+  });
+}
+
+test('rounded microsecond timestamps cannot pull an earlier frame into a short selection', offline, t => {
+  const {media, prepare, file} = fixture(t);
+  media('ffmpeg', ['-nostdin', '-n', '-f', 'lavfi', '-i', 'color=red:s=160x96:r=30:d=1',
+    '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono:d=1', '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', 'inputs/me.mov']);
+  // 2/30 is before 0.066667, despite displaying as 0.066667 in ffprobe's pts_time.
+  refused(prepare('after', ['--audio-start', '0.066667', '--audio-duration', '0.02']), /frame/i);
+  assert.ok(!fs.existsSync(file('after')));
+  const earlier = prepare('before', ['--audio-start', '0.066666', '--audio-duration', '0.02']);
+  assert.equal(earlier.status, 0, earlier.stderr.toString());
+  assert.ok(Math.abs(JSON.parse(earlier.stdout).frames[0].time - 2 / 30) < 1e-10);
+});
+
 test('the 45-second portrait workflow extracts the requested 30 seconds and handles a multi-row sheet', offline, t => {
   const {prepare, inspect, media, file} = fixture(t);
   media('ffmpeg', ['-nostdin', '-n', '-f', 'lavfi', '-i', 'color=teal:s=90x160:r=10:d=45',

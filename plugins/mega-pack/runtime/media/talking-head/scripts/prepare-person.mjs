@@ -61,7 +61,7 @@ function recording(source) {
 }
 
 function inspect(read) {
-  const fields = 'format=start_time,duration:stream=index,codec_name,codec_type,width,height,start_time,duration,nb_frames,channels,sample_rate,' +
+  const fields = 'format=start_time,duration:stream=index,codec_name,codec_type,width,height,time_base,start_time,duration,nb_frames,channels,sample_rate,' +
     'color_transfer,color_space,color_primaries:stream_disposition=attached_pic:stream_side_data=side_data_type';
   const data = JSON.parse(read('ffprobe', ['-show_entries', fields, '-of', 'json', 'fd:'], 128 * 1024, 'inspect recording'));
   const picture = data.streams.find(s => s.codec_type === 'video' && !s.disposition?.attached_pic);
@@ -87,9 +87,40 @@ function inspect(read) {
     const start = Math.max(0, Math.round(offset * 1e6) / 1e6);
     const end = Math.min(duration, Math.round((offset + length) * 1e6) / 1e6);
     if (!(length > 0 && length <= 600 && start < end)) throw new Error('Invalid recording track interval.');
-    return {index: stream.index, start, end};
+    return {index: stream.index, start, end, timeBase: stream.time_base};
   }
-  return {picture: track(picture), sound: track(sound), duration};
+  return {picture: track(picture), sound: track(sound), duration, origin};
+}
+
+function defaultFrames(read, picture, origin, from, to) {
+  // Presentation timestamps handle reordered and variable-rate pictures. The track
+  // end is not a frame, and the last frame may be much earlier than a nominal tick.
+  const {packets} = JSON.parse(read('ffprobe', ['-select_streams', String(picture.index), '-show_packets',
+    '-show_entries', 'packet=pts,flags:packet_side_data=', '-of', 'json=compact=1', 'fd:'], 8 * MiB, 'read frame times'));
+  if (!Array.isArray(packets) || packets.length > 72000) throw new Error('Invalid or oversized video frame list.');
+  // Use integer ticks: ffprobe's six-decimal pts_time can round across a selection boundary.
+  const [unit, scale] = String(picture.timeBase).split('/').map(Number);
+  if (![unit, scale].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid video frame clock.');
+  const available = new Map();
+  for (const {pts, flags} of packets) {
+    if (flags?.includes('D')) continue; // Discarded pre-roll is not a candidate.
+    if (!Number.isSafeInteger(pts) || !Number.isSafeInteger(pts * unit)) throw new Error('Invalid video frame time.');
+    const time = (pts * unit - origin * scale) / scale;
+    if (time >= from && time < to) available.set(time, pts);
+  }
+  const choices = [];
+  for (const fraction of [0.1, 0.5, 0.9]) {
+    if (!available.size) break;
+    const target = from + (to - from) * fraction;
+    let nearest;
+    for (const time of available.keys()) {
+      if (nearest === undefined || Math.abs(time - target) < Math.abs(nearest - target)) nearest = time;
+    }
+    choices.push({time: nearest, pts: available.get(nearest)});
+    available.delete(nearest);
+  }
+  if (!choices.length) throw new Error('No video frame starts in this interval. Select a wider interval or specify --frame-times.');
+  return choices.sort((a, b) => a.time - b.time);
 }
 
 const jpegArgs = ['-map_metadata', '-1', '-frames:v', '1', '-threads', '1', '-q:v', '2', '-c:v', 'mjpeg', '-f', 'image2pipe', 'pipe:1'];
@@ -131,22 +162,29 @@ export async function preparePerson({ consent, video, out, frameTimes, audioStar
   const source = projectPath(video), folder = projectPath(out);
   if (lstatSync(folder, {throwIfNoEntry: false})) throw new Error('Output folder already exists. Choose a fresh --out folder.');
   const read = recording(source);
-  const {picture, sound, duration} = inspect(read);
+  const {picture, sound, duration, origin} = inspect(read);
   if (audioStart === undefined) audioStart = sound.start;
   if (!Number.isFinite(audioStart) || audioStart < sound.start || audioStart >= sound.end) throw new Error('--audio-start must be inside the audio track (seconds).');
   const length = audioDuration ?? Math.min(60, sound.end - audioStart);
   if (!Number.isFinite(length) || length <= 0 || length > 60 || audioStart + length > sound.end + 0.000001) {
     throw new Error('--audio-duration must be positive, at most 60 seconds and fit the audio track.');
   }
-  const from = Math.max(picture.start, audioStart), to = Math.min(picture.end, audioStart + length);
+  // Keep the overlap half-open even for sums like 1.8 + 0.1 = 1.9000000000000001.
+  const from = Math.max(picture.start, audioStart), to = Math.min(picture.end, Number((audioStart + length).toFixed(12)));
   if (!frameTimes && from >= to) throw new Error('Audio selection does not overlap the video. Specify --frame-times.');
-  const times = frameTimes ?? [0.1, 0.5, 0.9].map(fraction => from + (to - from) * fraction);
+  const defaults = frameTimes == null ? defaultFrames(read, picture, origin, from, to) : null;
+  const times = frameTimes ?? defaults.map(f => f.time);
   if (!Array.isArray(times) || !times.length || times.length > 9 || times.some(t => !Number.isFinite(t) || t < picture.start || t >= picture.end)) {
     throw new Error('--frame-times must contain 1–9 comma-separated timestamps inside the video track (seconds).');
   }
   const frames = times.map((time, i) => ({file: `portrait-${String(i + 1).padStart(2, '0')}.jpg`, time}));
-  const images = frames.map(({time}) => jpeg(read('ffmpeg', ['-ss', String(time), '-i', 'fd:', '-map', `0:${picture.index}`,
-    ...jpegArgs], 16 * MiB, 'extract frame')));
+  const images = frames.map(({time}, i) => {
+    // Seek just before the chosen timestamp, then require the exact presentation
+    // tick. Never substitute a later frame on decode failure.
+    const seek = defaults ? ['-copyts', '-ss', Math.max(0, time - 0.001).toFixed(6)] : ['-ss', String(time)];
+    const select = defaults ? ['-vf', `select=eq(pts\\,${defaults[i].pts})`] : [];
+    return jpeg(read('ffmpeg', [...seek, '-i', 'fd:', '-map', `0:${picture.index}`, ...select, ...jpegArgs], 16 * MiB, 'extract frame'));
+  });
   const audio = voiceSample(read, sound.index, audioStart, length);
   const sheet = contactSheet(images);
   const result = {
