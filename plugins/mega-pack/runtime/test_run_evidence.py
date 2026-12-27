@@ -127,7 +127,12 @@ class RunEvidence(unittest.TestCase):
               || (selector === '#shop' && open);
             return {first() {return this;}, async waitFor() {if (!attached()) throw Error();},
               count: () => +attached(), click() {open = true;}, isVisible: attached,
-              getAttribute: () => String(open)};
+              elementHandle() {if (!attached()) throw Error(); return this;}, dispose() {},
+              getAttribute(name) {
+                if (name === 'id') return selector === '#shop' ? 'shop' : 'upgrade';
+                if (name === 'aria-expanded') return String(open);
+                throw Error('unexpected attribute');
+              }};
           }};
         await replay(page, rows, false, name => seen.push([name, open]));
         const rechecked = await replay(page, rows, true);

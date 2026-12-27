@@ -18,15 +18,17 @@ Routing, answering a scenario and completing a real task are different checks. A
 | motion | 47/47 | 183/183 | 0 | 0 |
 | craft | 46/57 | 233/247 | 8 | 0 |
 | webmotion | 28/33 | 123/132 | 5 | 0 |
-| 100x | 79/110 | 397/449 | 26 | 1 |
+| 100x | 80/110 | 398/449 | 24 | 1 |
 | visual | 23/31 | 108/122 | 7 | 10 |
-| **Total** | 359/414 | 1447/1536 | 46 | 14 |
+| **Total** | 360/414 | 1448/1536 | 44 | 14 |
 
-**86.7% of original scenarios passed in full; 94.2% of individual assertions passed.** The 55 incomplete scenarios affect 46 aliases. Neither measure counts features replaced.
+**87.0% of original scenarios passed in full; 94.3% of individual assertions passed.** The 54 incomplete scenarios affect 44 aliases. Neither measure counts features replaced.
+
+**0.30.0:** Reassessed the five changed scenario inputs independently without a response cap. Compared with 0.29.0 (359/414, 1447/1536), `hundredx-6` and `hundredx-11` passed; `hundredx-92` regressed. Kept the other 409 historical and all 14 supplemental grades. Original cases, assertions and retirement holds are unchanged. An invalid assessment batch masked the public trust variable name, breaking the shell commands. We discarded the entire batch and verified byte-identical inputs before scoring. Adding the mockup command and correcting the invocation to use only the bundled launcher each changed cases 91–92 and their shared comparison packet. See the [current assertion index](#current-incomplete-answers--0300).
 
 **0.29.0:** Reassessed 45 changed historical and 5 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.28.0 (360/414 cases, 1450/1536 assertions), 3 historical cases reached a full pass and 4 regressed. Section-only responses do not prove host or tool execution.
 
-Gains: hundredx-55, hundredx-88, hundredx-92. Regressions: hundredx-68, hundredx-91, visual-18, visual-25. See the [current assertion index](#current-incomplete-answers--0290) for each missed step.
+Gains: hundredx-55, hundredx-88, hundredx-92. Regressions: hundredx-68, hundredx-91, visual-18, visual-25. See the [current assertion index](#current-incomplete-answers--0300) for each missed step.
 
 **0.28.0:** Reassessed all 113 changed historical and 8 changed supplemental inputs with independent, uncapped answers and judges. Kept all unchanged grades and the original prompts and assertions. Relative to 0.27.0 (350/414 cases, 1439/1536 assertions), 12 historical cases reached a full pass; 2 regressed. Regressions by zero-based index: hundredx-23, hundredx-55. These are section-only responses; no executable or handbook was supplied to the judge. A legacy assertion does not override current permission, version or safety checks.
 
@@ -58,7 +60,7 @@ Full-pass gains: craft-51, craft-53, craft-55, webmotion-0, webmotion-11, hundre
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
-## Current incomplete answers · 0.29.0
+## Current incomplete answers · 0.30.0
 
 Use the case index in the linked collection (`s-` means the [direct supplement](direct-cases.json)). Assertion numbers start at **1**; case indices start at **0**. Check the listed assertions before relying on that step. A failed response stays failed even when a separate fixture demonstrates a working alternative.
 
@@ -66,12 +68,18 @@ Use the case index in the linked collection (`s-` means the [direct supplement](
 | --- | --- |
 | [craft](../collections/craft/cases.json) | `2 → 3` · `6 → 1` · `9 → 5` · `10 → 4` · `23 → 1,2,3` · `30 → 2` · `31 → 2` · `32 → 4` · `40 → 1,4` · `49 → 4` · `52 → 4` |
 | [webmotion](../collections/webmotion/cases.json) | `2 → 2,4` · `6 → 1,3,4` · `15 → 1` · `17 → 2` · `22 → 3,4` |
-| [hundredx](../collections/hundredx/cases.json) | `2 → 3` · `6 → 4` · `7 → 4` · `11 → 2,5` · `17 → 2` · `23 → 1` · `24 → 4` · `38 → 1,4` · `39 → 2,3,4` · `40 → 5` · `47 → 3` · `51 → 2,3,4` · `52 → 4` · `66 → 3` · `68 → 3` · `69 → 5` · `74 → 2,3` · `75 → 3` · `76 → 1,2` · `79 → 1,2,4` · `83 → 1` · `86 → 3` · `90 → 1,3` · `91 → 4` · `93 → 1,3,4` · `95 → 1,3,4` · `96 → 1,2,3` · `100 → 3,4` · `101 → 2,3` · `102 → 2,4` · `106 → 5,6` |
+| [hundredx](../collections/hundredx/cases.json) | `2 → 3` · `7 → 4` · `17 → 2` · `23 → 1` · `24 → 4` · `38 → 1,4` · `39 → 2,3,4` · `40 → 5` · `47 → 3` · `51 → 2,3,4` · `52 → 4` · `66 → 3` · `68 → 3` · `69 → 5` · `74 → 2,3` · `75 → 3` · `76 → 1,2` · `79 → 1,2,4` · `83 → 1` · `86 → 3` · `90 → 1,3` · `91 → 4` · `92 → 2,3` · `93 → 1,3,4` · `95 → 1,3,4` · `96 → 1,2,3` · `100 → 3,4` · `101 → 2,3` · `102 → 2,4` · `106 → 5,6` |
 | [visual](../collections/visual/cases.json) | `2 → 1,2` · `7 → 3` · `18 → 2,3` · `20 → 3,4` · `25 → 1,3` · `27 → 1,2` · `28 → 3` · `30 → 1,3` |
 
 **What happens in practice?** All 54 incomplete cases from 0.28 are traced by their original index: [craft](craft-boundaries.md), [browser motion](webmotion-boundaries.md), [build](hundredx-boundaries.md), [visual](visual-boundaries.md). These records distinguish a missing answer, a working alternative and a real external prerequisite. They do not override the current grades or authorize removing a source.
 
+**Screen replay in 0.30.** [Browser regressions](../tests/state-shots.test.js) exercise the checked label and exact ID, hidden and mismatched labels, live rotation with a portrait-only layout, and a 300 px canvas clipped by a 200 px ancestor entirely within the viewport. The two shop plans produced 31 and 16 PNGs in offline Chrome: 15 fresh sizes, 15 optional checkpoints and one no-reload rotation per plan. Rotated open and closed states matched their respective fresh landscape renders. This tests a synthetic fixture, not every browser or gesture. The 0.28 [build index](hundredx-boundaries.md) is a historical snapshot: named checkpoints now save `matrix.json` and `matrix.md` and `fits` can detect a clipped box without reading its artwork.
+
 **Regressions and what to verify separately:**
+
+- `hundredx-92` (0.30): the answer described `fine` but omitted `dud` (Needs work: the idea does not hold) and the logging command. The [procedure](../collections/hundredx/quick.md) includes all three verdicts. `log done --mockup` now records the verdict, reason and both screenshot hashes, not a production seal. The operator still has to try the gesture.
+
+The following four regressions were recorded in 0.29:
 
 - `hundredx-68`: The answer omitted the short filler examples. The triage test in [test_compat.py](../runtime/test_compat.py) rejects `ok` and `blah` as evidence.
 - `hundredx-91`: The answer gave the viewports but omitted the old invocation. The [bundled capture path](../toolkit/hundredx/shots.mjs) has separate plan and trust checks in [test_compat.py](../runtime/test_compat.py).
@@ -120,9 +128,9 @@ This compares documentation, not generated outputs, and is not a blind holdout. 
 
 **Earlier execution evidence (0.27.0).** The document-only judge did not receive the companion executables for the narrated illustration or the particle implementation. A separate offline release check rendered a 1080×1350 portrait (375 numbered frames), encoded a 12.5 s clip, mixed a shorter synthetic narration fixture over an original local bed and decoded both streams. A real Three.js r185 test in Chromium drew 50,000 points in one call in each blend mode, reproduced an earlier frame by seeking backward, and released its geometry. An independent 900-frame synthetic cut test matched every boundary in the 128 BPM, 30 fps grid. These are fixture checks, not tests of speech intelligibility, actual client artwork, device performance or a commercial host application. The family portrait request had no authorized photographs in the evaluation; the fictional film was not counted as a likeness. See the [whole-source audit](media-source-audit.md) for separate operational evidence. No original is automatically cleared by this comparison.
 
-## Build and visual documentation comparison · 0.29.0
+## Build and visual documentation comparison · 0.30.0
 
-Across both comparisons the bundled guides received full ratings on **236/236** requests and the pinned originals on **140/236**. We reassessed 8 media, 7 build and 3 visual packets and carried forward 67 unchanged packets. A new comparison judges **both** sides again, so even the rating of an unchanged original can move. This is not a measure of installed feature parity.
+Across both comparisons the bundled guides received full ratings on **236/236** requests and the pinned originals on **140/236**. We reassessed 3 build packets covering 7 requests and carried forward 82 unchanged packets. A new comparison judges **both** sides again, so even the rating of an unchanged original can move. This is not a measure of installed feature parity.
 
 The [guide comparison](guide-comparison.json) uses 48 pinned build Markdown files and 23 pinned visual Markdown files. The 56 comparisons cover entire delivered guide files rather than only one retrieved heading. Each uses its credited sources, with the related MCP and presentation READMEs included for the two applicable visual guides. The 152 requests include 11 from the direct supplement (`s-`); they are not 152 additional trials. Results are `[original, bundled]` with the same randomized ordering and limitations as the media documentation comparison. Revision, blob IDs and packet fingerprints identify each comparison. Source files shared across comparisons are counted once in the 71-file inventory. These results do not test upstream executables, reviewer hosts, editor integrations or live accounts.
 

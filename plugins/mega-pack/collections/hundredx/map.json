@@ -158,7 +158,7 @@
     "file": "ref-must-not-break.md",
     "heading": "Must-not-break kinds",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
+    "reason": "Per-kind checks and done lines for screen-sizes, numbers, game-economy, fresh-data, assets, text and main-flow; properties points to the Properties section."
   },
   "100x-ref-properties": {
     "domain": "agents",
@@ -172,7 +172,7 @@
     "file": "ref-screens.md",
     "heading": "Screen runs and phone-first web",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. 100x shots labels, matrices, --steps state reaching, late-game seeding, reading broken and weak findings, and run speed."
+    "reason": "100x shots labels, matrices, --steps state reaching, late-game seeding, reading broken and weak findings, and run speed."
   },
   "100x-ref-mobile-web": {
     "domain": "agents",

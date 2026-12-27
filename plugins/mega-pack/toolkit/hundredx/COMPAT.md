@@ -25,6 +25,8 @@ These use [run.py](USAGE.md). `init` creates a new journal once; never use it to
 
 ## Decision and proof receipts
 
+**Prototypes only:** run `100x log done --mockup ship|fine|dud --why REASON --inspected` in the private `shots --matrix mockup` output directory after checking both final images and the real interaction. Use one verdict and one non-sensitive line (1–1000 UTF-16 units). This form requires the capture’s `shots.json`, both fixed PNG names, correct physical dimensions, zero final page overflow and matching PNG hashes. It writes `mockup-verdict.json` (0600, no overwrite) with the reason, hashes, paths and `UNREVIEWED` status. It never starts a browser, writes a production decision, or seals a run. Read that file directly, not `log report`. Matching files detect accidental substitutions, not forgery, gesture quality or reviewer identity. Inspect named checkpoints separately; only the two final images are checked by this command. Older captures without hashes must be recaptured.
+
 ```text
 100x log PHASE DECISION WHY EVIDENCE RESULT --alternate ALT --change CHANGE [--screens PASS BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER]
 100x log status | report

@@ -4,7 +4,9 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.29: the [one-job review adapter](collections/hundredx/ref-plans-apps.md#start-the-judge-with-the-bundled-cursor-sdk-peer) now includes the Cursor SDK side. An authorized host supplies its SDK, a private connection and an approved task. The plugin does not start models on its own.
+New in 0.30: [replay an interaction](collections/hundredx/ref-screens.md#reaching-states) with a checked button label and ID. Use `fits` to catch a canvas cropped after rotation, even when the page has no scrollbar. [Log a mockup verdict](toolkit/hundredx/COMPAT.md#decision-and-proof-receipts) with both screenshot hashes without closing a production run.
+
+In 0.29: the [one-job review adapter](collections/hundredx/ref-plans-apps.md#start-the-judge-with-the-bundled-cursor-sdk-peer) now includes the Cursor SDK side. An authorized host supplies its SDK, a private connection and an approved task. The plugin does not start models on its own.
 
 In 0.28: build a [seekable portrait](collections/craft/illustration.md) offline, [time a bed under narration](collections/craft/soundtrack.md), or [preview one comparison job](toolkit/hundredx/COMPAT.md#operator-only-python-bridge) before approving its exact cost and task. These examples use the bundled tools. A live reviewer still requires a separately authorized host.
 

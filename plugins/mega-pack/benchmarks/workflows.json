@@ -1413,8 +1413,8 @@
     ],
     [
       "100x-ref-kinds",
-      "PPPFP",
-      "9d3faf265961e5991b01645cd49d3dd0206ce77fee60a53cb7c92032aad00d1e"
+      "PPPPP",
+      "2e881a5d1a3c3cea12ce3e2cd486d66d0ed31ea436be6f3321828b7d32523dd2"
     ],
     [
       "100x-ref-must-not-break",
@@ -1434,12 +1434,12 @@
     [
       "100x-ref-mobile-web",
       "PPPPP",
-      "6b6a508ae489738125bb179eeb4db53ad952eb831b726d9e1050ec335ed7953a"
+      "3a965fbc7207f0f7f98d274546dfe138b2b0767e3f19e0020edd70ea99bf99bc"
     ],
     [
       "100x-ref-shots",
-      "PFPPF",
-      "3f27a56a85468c9ff98bd33e784eb78f47a4fa6a7e20dffcea15934f6aae83ef"
+      "PPPPP",
+      "8228eb7d9fb41850e657a2861bd00eda339bb975bb85de39b04d641f2613a993"
     ],
     [
       "100x-ref-looks",
@@ -1839,12 +1839,12 @@
     [
       "100x-mockup",
       "PPPF",
-      "580245ff2b4919dadfa973772a80276d42aaee8d7a92708d068637fd4b14e4c5"
+      "fc91a238e5219488c33d450a1c68e07b59eba5508e92c3c21ae0ec8520b5132b"
     ],
     [
       "100x-mockup",
-      "PPPP",
-      "0cb1b904ad8bb03a7f01e92552085697390d8e79f1158b151603708274065bd2"
+      "PFFP",
+      "be11a48146b87c5912b41dd91d16adcaf97afcbf5801e3b12411c5fbe0fa18d8"
     ],
     [
       "100x-solo",
