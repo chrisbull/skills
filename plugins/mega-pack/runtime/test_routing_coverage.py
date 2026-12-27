@@ -30,7 +30,9 @@ CASES = [
     ('ai', 'improve my prompt for RAG'), ('ai', 'reduce inference cost'),
     ('architecture', 'decide the service boundaries'), ('architecture', 'write an ADR'),
     ('agents', 'set up agent handoffs'), ('agents', 'design parallel agent work'),
+    ('agents', 'create a Cursor project rule for migrations'),
     ('automation', 'schedule a recurring job'), ('automation', 'set up webhooks'),
+    ('automation', 'keep this session cache warm while I am away'),
     ('backend', 'build a REST API with pagination'), ('backend', 'add idempotency to an endpoint'),
     ('build', 'implement this feature'), ('build', 'fix this build failure'),
     ('tools', 'choose a CLI'), ('tools', 'check my tool exports'),
@@ -44,6 +46,9 @@ OWN_CASES = [
     ('continuous-learning', 'save this lesson for later'),
     ('agent-harness-tuner', 'tune my agent harness'),
     ('crawl4ai-setup', 'set up crawl4ai'),
+    ('create-rule', 'create a Cursor project rule for migrations'),
+    ('create-rule', 'scope a .cursor/rules/queries.mdc file to our reports'),
+    ('create-rule', 'write a rule for Cursor'),
     ('darkmatter-ui', 'install darkmatter ui blocks'),
     ('skill-finder', 'find me a skill for PDFs'),
     ('claude-md-improver', 'improve my CLAUDE.md'),
@@ -73,6 +78,8 @@ OWN_CASES = [
     ('whats-next', 'what should I focus on next for the startup'),
     ('minimalist-skill', 'design this screen in the minimalist style'),
     ('keep-warm', 'keep this session cache warm while I am away'),
+    ('keep-warm', 'keep my session’s prompt cache warm'),
+    ('keep-warm', '/mega-pack:keep-warm status'),
     ('split-to-prs', 'split this branch into small reviewable PRs'),
     ('productivity-review', 'review my todoist productivity for the last week'),
 ]
@@ -123,6 +130,14 @@ class RoutingCoverage(unittest.TestCase):
             if domain not in routed.get('domains', []) or [m['id'] for m in found['matches']][:1] != [alias]:
                 misses.append((request, alias))
         self.assertEqual(misses, [])
+
+    def test_own_skill_near_misses(self):
+        for text in ('fix cursor pagination', 'create a firewall rule', 'skip Cursor rules',
+                     'distill these rules into a rule file', 'fix the HTTP keep-alive timer',
+                     'keep warm after winter workouts', 'do not keep this session cache warm'):
+            out = subprocess.run([sys.executable, str(PACK), 'route', '--', text],
+                                 capture_output=True, text=True, check=True).stdout
+            self.assertFalse({'create-rule', 'keep-warm'}.intersection(json.loads(out)['own_skills']), text)
 
     def test_own_skills_are_routed(self):
         misses = []

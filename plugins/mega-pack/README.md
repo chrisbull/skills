@@ -182,6 +182,7 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 
 - [agent-harness-tuner](skills/agent-harness-tuner/SKILL.md) — tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
 - [continuous-learning](skills/continuous-learning/SKILL.md) — propose verified lessons and save them through the managed repository on request.
+- [create-rule](skills/create-rule/SKILL.md) — write a scoped Cursor project rule in `.cursor/rules/` and check matching and unrelated paths.
 - [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
 - [one-at-a-time-questions](skills/one-at-a-time-questions/SKILL.md) — ask several questions one by one with lettered options and a recommended pick, then recap.
 - [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
@@ -196,7 +197,6 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
 - [minimalist-skill](skills/minimalist-skill/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
-- [keep-warm](skills/keep-warm/SKILL.md) — Keep the session's prompt cache warm while the owner is away.
 - [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
 - [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.
@@ -223,6 +223,7 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 ## User-invoked
 
 - [crawl4ai-setup](skills/crawl4ai-setup/SKILL.md) — run a local Crawl4AI Docker server and connect it to Claude Code over MCP. Type `/mega-pack:crawl4ai-setup`.
+- [keep-warm](skills/keep-warm/SKILL.md) — type `/mega-pack:keep-warm status` to inspect this session. `on` requests **one potentially billable ping** in about 40 minutes with explicit consent and a confirmed one-hour cache; `off` cancels only the verified job. Needs Python 3 and Claude Code session scheduling tools. No fleet hooks or automatic renewals; a cache hit is not guaranteed.
 - [skill-catalog-build](skills/skill-catalog-build/SKILL.md) — generate or refresh the skill-suggest catalog from the installed skills; locked entries are kept. Type `/mega-pack:skill-catalog-build`.
 - [skill-catalog-tune](skills/skill-catalog-tune/SKILL.md) — see what skill-suggest suggests, test prompts, fix catalog entries and move the thresholds. Type `/mega-pack:skill-catalog-tune`.
 
