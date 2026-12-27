@@ -1,0 +1,3 @@
+interface:
+  display_name: "Doc Maintenance"
+  short_description: "Keep project documentation current with the code"

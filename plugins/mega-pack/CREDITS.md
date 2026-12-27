@@ -233,3 +233,32 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | `skills/baoyu-infographic/references/styles/technical-schematic.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/technical-schematic.md | No |
 | `skills/baoyu-infographic/references/styles/ui-wireframe.md` | NousResearch/hermes-agent@5eea878 | skills/creative/baoyu-infographic/references/styles/ui-wireframe.md | No |
 | `skills/email-inbox-triage/SKILL.md` | NousResearch/hermes-agent@0a208b6 | skills/email/email-inbox-triage/SKILL.md | No |
+
+## Added in 0.17.0: Paperclip, anti-slop and animation skills
+
+| Repository | Commit | Licence |
+| --- | --- | --- |
+| [paperclipai/paperclip](https://github.com/paperclipai/paperclip) | `c2a74d9` | [MIT](licenses/paperclip-MIT.txt) |
+| [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) | `aff9f88` | [MIT](licenses/anti-slop-MIT.txt) |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) | `8191efe` | [MIT](licenses/emilkowalski-skills-MIT.txt) |
+
+| File | From | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/doc-maintenance/SKILL.md` | paperclipai/paperclip@c2a74d9 | .agents/skills/doc-maintenance/SKILL.md | No |
+| `skills/doc-maintenance/references/audit-checklist.md` | paperclipai/paperclip@c2a74d9 | .agents/skills/doc-maintenance/references/audit-checklist.md | No |
+| `skills/doc-maintenance/references/section-map.md` | paperclipai/paperclip@c2a74d9 | .agents/skills/doc-maintenance/references/section-map.md | No |
+| `skills/release-changelog/SKILL.md` | paperclipai/paperclip@c2a74d9 | .agents/skills/release-changelog/SKILL.md | No |
+| `skills/release-announcement/SKILL.md` | paperclipai/paperclip@c2a74d9 | packages/skills-catalog/catalog/optional/content/release-announcement/SKILL.md | No |
+| `skills/simplified-english/SKILL.md` | paperclipai/paperclip@c2a74d9 | packages/skills-catalog/catalog/optional/content/simplified-english/SKILL.md | No |
+| `skills/antislop/SKILL.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop/SKILL.md | No |
+| `skills/antislop/VERSION` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop/VERSION | No |
+| `skills/antislop-human/LICENSE-web-quality-skills` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/LICENSE-web-quality-skills | No |
+| `skills/antislop-human/SKILL.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/SKILL.md | No |
+| `skills/antislop-human/contrast-check.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/contrast-check.py | No |
+| `skills/antislop-human/contrast-mcp.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/contrast-mcp.py | No |
+| `skills/antislop-human/references/A11Y-PATTERNS.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/references/A11Y-PATTERNS.md | No |
+| `skills/antislop-human/references/WCAG.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-human/references/WCAG.md | No |
+| `skills/improve-animations/AUDIT.md` | emilkowalski/skills@8191efe | skills/improve-animations/AUDIT.md | No |
+| `skills/improve-animations/PLAN-TEMPLATE.md` | emilkowalski/skills@8191efe | skills/improve-animations/PLAN-TEMPLATE.md | No |
+| `skills/improve-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/improve-animations/SKILL.md | No |
+| `skills/remove-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/remove-animations/SKILL.md | No |

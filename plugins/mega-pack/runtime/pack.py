@@ -437,6 +437,14 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'create-rule': 'create (?:a |an |the )?(?:cursor )?rules?|cursor rules?|rule\\.md|agents\\.md rules?',
     'baoyu-infographic': 'infographics?',
     'email-inbox-triage': 'triage (?:my |the |an |this )?(?:email |e-mail )?inbox|inbox triage|draft (?:email )?replies|prioriti[sz]e (?:my |the )?(?:email|inbox|threads)',
+    'doc-maintenance': 'doc maintenance|documentation maintenance|docs? drift|stale (?:docs?|documentation)|keep (?:the )?docs (?:current|up to date)',
+    'release-changelog': 'release changelog|write (?:the |a |our )?changelog|changelog (?:entry|for (?:the |this )?release)',
+    'release-announcement': 'release announcements?|announce (?:the |this |our )?release|release posts?|launch announcement',
+    'simplified-english': 'simplified english|ste100|asd ste100|simplified technical english|controlled english',
+    'antislop': 'antislop|anti slop|ai slop',
+    'antislop-human': 'antislop human|contrast checker|contrast check|accessibility rules for antislop',
+    'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?animations?|animation plan',
+    'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
 }.items()}
 
 

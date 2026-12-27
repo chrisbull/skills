@@ -1,0 +1,3 @@
+interface:
+  display_name: "Release Changelog"
+  short_description: "Write a changelog entry for a release"

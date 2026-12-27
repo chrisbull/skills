@@ -194,6 +194,14 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
+- [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
+- [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
+- [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.
+- [simplified-english](skills/simplified-english/SKILL.md) — Write in ASD-STE100 Simplified Technical English.
+- [antislop](skills/antislop/SKILL.md) — Rules that keep AI-generated UI, copy and comments from reading as slop.
+- [antislop-human](skills/antislop-human/SKILL.md) — Contrast, keyboard, focus and state checks for real people.
+- [improve-animations](skills/improve-animations/SKILL.md) — Audit motion code and plan prioritized animation fixes.
+- [remove-animations](skills/remove-animations/SKILL.md) — Remove motion an interface does not need.
 - [create-rule](skills/create-rule/SKILL.md) — Write persistent AI rules for Cursor and AGENTS.md.
 - [baoyu-infographic](skills/baoyu-infographic/SKILL.md) — Infographics in 21 layouts and 21 styles.
 - [email-inbox-triage](skills/email-inbox-triage/SKILL.md) — Prioritise email threads and draft replies safely.

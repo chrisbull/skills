@@ -63,6 +63,14 @@ OWN_CASES = [
     ('create-rule', 'create a rule for our coding standards'),
     ('baoyu-infographic', 'make an infographic of our quarterly numbers'),
     ('email-inbox-triage', 'triage my inbox and draft replies'),
+    ('doc-maintenance', 'keep the docs current after this refactor'),
+    ('release-changelog', 'write the changelog for this release'),
+    ('release-announcement', 'write a release announcement for version two'),
+    ('simplified-english', 'write these instructions in simplified english'),
+    ('antislop', 'remove ai slop from this landing page copy'),
+    ('antislop-human', 'run the contrast checker on this page'),
+    ('improve-animations', 'audit the animations in this app and plan fixes'),
+    ('remove-animations', 'remove unnecessary animations from this screen'),
 ]
 
 
