@@ -129,36 +129,93 @@ For a reviewed page with a `?t=N` harness, wait for `window.__ready = true` afte
 
 ## Write the brand motion system
 
-For a product, deliver the full seven-part motion document even if the immediate request covers only tokens and a component. Put the requested entries first, then show how they fit the other parts. Tokens are mandatory; define both directions and the reduced-motion result for each component.
+Deliver a **motion specification**, not an implementation. “Smooth but snappy” gives an engineer no duration, curve, entrance or exit rule. Replace each adjective with a named principle and a measurable decision. Show the requested component first if useful, then its place in the system.
 
-The output is a fill-in motion guidelines document, not code. Scope it first:
-- One site or campaign: a light version, with principles, tokens and a short library.
-- A product (app or web): the full seven-part document, with tokens mandatory.
-- A brand across product, marketing and broadcast: the full document, plus one named motion personality preset that every medium follows. Snappier presets give shorter durations; premium presets give longer, smoother ones.
+- One campaign or site: principles, tokens and a short library with accessible alternatives. Add mark and state rules where relevant.
+- Product app or web product: the full seven-part document; tokens are mandatory. Record both directions, interruption and reduced motion for each pattern.
+- Product, marketing and broadcast together: also choose one named personality from the approved brief or bundled `craft:motion-art-direction`. For example, Corporate uses deliberate landings with little or no overshoot. A Premium treatment can lengthen a signature reveal without delaying input. Translate intent into a focal action, supporting response and quiet background; `craft:animation-principles` covers layering and stagger. Don't require a separate skill install.
 
-Write the seven parts in this order:
-1. Principles: three to five named beliefs, each with a one-line numeric rule. Do not write adjectives.
-2. Timing and easing tokens, named by purpose (for example `duration-base`), not by value (`duration-250`).
-3. Motion library: entrance, exit and transition patterns, each naming the tokens it uses.
-4. Logo rules, with an allowed list and a never list. Allowed: one signature reveal at `duration-slow` to `duration-slower` with `ease-emphasized`. Never: stretching, free rotation, a colour off the palette, animating on every appearance, or exceeding the maximum duration.
-5. Feedback and state: loading uses a skeleton for layout, a spinner only for short waits, and progress for waits over about one second. Success and error pair motion with a label or icon. Hover and focus use `duration-fast` with `ease-standard`.
-6. Accessibility: reduced motion swaps movement for fades or instant changes. Flashing stays at three or fewer per second, with no full-screen strobing. No meaning is carried by motion or colour alone. Focus indicators never animate out of view.
-7. Do and don't pairs, each with a millisecond value.
+### Reusable specification
 
-Tokens:
-- Durations: `instant` 100 ms (taps and toggles); `fast` 150 ms (hover, small state change); `base` 250 ms (the default); `slow` 400 ms (modals, sections); `slower` 600 ms (hero or full-screen moments).
-- Easing: `standard` cubic-bezier(0.4, 0, 0.2, 1) for moves within view; `decelerate` (0, 0, 0.2, 1) for entrances; `accelerate` (0.4, 0, 1, 1) for exits; `emphasized` (0.2, 0, 0, 1) for brand moments; `spring` only for playful accents; `linear` only for continuous loops such as spinners and progress.
+Fill the brackets and insert the actual token and pattern rows, not links to an unavailable design file. The owner maintains one vocabulary; designers cite patterns and engineers bind the same names to their platform's theme or animation settings.
 
-Rules that decide the token:
-- A larger element or a longer travel takes a longer duration.
-- Entrances decelerate. Exits accelerate, and are shorter than the entrance.
-- Stagger items by 30 to 50 ms, so the group feels alive without dragging.
-- If a motion cannot name its token, it is a one-off, and one-offs make a system feel inconsistent.
+```text
+MOTION STANDARD [brand / surfaces] · owner [team] · version [ID] · reviewed [date]
+Purpose [what the user should understand] · personality [name / evidence / excluded trait]
+1. Principles [three to five names, each with one measurable rule and its reason]
+2. Tokens [semantic name / value or curve / units / use / exceptions]
+3. Library [pattern / trigger / start and end / in and out tokens / interruption / reduced motion]
+4. Logo [approved artwork / permitted occasion / reveal and maximum ms / never do / static mark]
+5. States [loading threshold / progress / success / error / hover / focus / non-motion cues]
+6. Accessibility [reduced motion / contrast / focus / photosensitivity / pause or skip / test]
+7. Examples [do with measured value / don't with counterexample / consequence]
+Acceptance [reviewer / full and reduced checks / interrupted action / exceptions / version]
+```
 
-Examples: a fade-in is `base` with `decelerate`. A modal opens with `slow` and `emphasized`, scaling from 0.96 to 1 while the backdrop fades in, and closes with `base` and `accelerate`.
+### 1. Make principles testable
 
-Anti-pattern: "Animations should feel smooth, modern and delightful, with nice easing." It names no token and no value, so no engineer can build from it, and every reader will interpret it differently.
+- **Orient:** one focal change at a time. Remove a flourish if the reviewer can't say what it explains.
+- **Respond:** start feedback on input; keep routine transitions at or below 250 ms. Never lock the control until a timer completes.
+- **Settle:** a surface arriving in 400 ms leaves in 250 ms. Let it slow as it lands and accelerate away.
+- **Repeat:** one pattern per action across all screens. Reuse the same menu tokens, not a new curve for each menu.
+- **Respect choice:** zero nonessential travel under reduced motion; keep the task, status and keyboard path intact.
 
-Check the document: three to five principles, each with a rule. Every duration and easing has a value. Every library pattern names its tokens. The logo section has both allowed and never lists. An accessibility section is present. Every do and don't pair has values. No token is named by its literal value.
+### 2. Define once, tune by purpose
 
-Done when an engineer can implement any pattern in the library from the document alone. If the team uses an upstream principles framework, cite it rather than copying its tables.
+Use semantic names such as `duration-base`, not a literal like `duration-250`. These are starting values, not platform requirements. Select one value per token across the system, not a fresh value within the range on every screen. Longer travel or a larger surface can move up a step.
+
+| Token | Example value | Tuning range or use |
+|---|---|---|
+| `duration-instant` | 100 ms | 80–120 ms; tap or toggle feedback |
+| `duration-fast` | 150 ms | 120–200 ms; hover and small exits |
+| `duration-base` | 250 ms | 200–300 ms; default component transition |
+| `duration-slow` | 400 ms | 350–500 ms; larger panels |
+| `duration-slower` | 600 ms | 500–800 ms; reserved for a signature moment |
+| `ease-standard` | cubic-bezier(0.4, 0, 0.2, 1) | Reposition a visible item |
+| `ease-decelerate` | cubic-bezier(0, 0, 0.2, 1) | Enter at speed, settle in place |
+| `ease-accelerate` | cubic-bezier(0.4, 0, 1, 1) | Shorter exit |
+| `ease-emphasized` | cubic-bezier(0.2, 0, 0, 1) | Stronger arrival for a modal or mark |
+| `ease-linear` | linear | Continuous rotation only, not a menu or discrete jump |
+| `ease-spring` | mass 1, stiffness 300, damping 24, initial velocity 0 | Optional playful accent; verify settling in the target engine, not a fixed-duration cut |
+| `move-sm` | 8 px | Local offset |
+| `move-md` | 16 px | Panel offset |
+| `move-lg` | 32 px | Large surface only |
+| `scale-enter` | 0.96 → 1 | Small proportional settle, never distort a mark |
+| `stagger-offset` | 40 ms | 30–50 ms between starts |
+
+### 3. Specify what moves in both directions
+
+Opacity in means 0 → 1; out means 1 → 0. On a reversal, retarget from the current visual state and cancel stale completion work. The latest requested state wins, including when motion is skipped.
+
+| Pattern | In or forward | Out or reverse | Reduced motion |
+|---|---|---|---|
+| Fade hint | Opacity in, `duration-base` + `ease-decelerate` | Opacity out, `duration-fast` + `ease-accelerate` | Show or hide immediately |
+| Scale menu | `scale-enter` and fade in, `duration-base` + `ease-decelerate` | Reverse scale and fade out, `duration-fast` + `ease-accelerate` | No scale; instant state |
+| Slide panel | Y from `move-md` to zero and fade in, `duration-slow` + `ease-decelerate` | Return to `move-md` and fade out, `duration-base` + `ease-accelerate` | No travel; immediate |
+| Modal | `scale-enter` (0.96 → 1), panel and backdrop fade in, `duration-slow` + `ease-emphasized` | Reverse scale and both fades, `duration-base` + `ease-accelerate` | Instant panel and scrim; same focus transfer and return |
+| Section switch | Crossfade old to new, `duration-base` + `ease-standard` | Crossfade back, `duration-base` + `ease-standard` | Replace instantly; preserve reading position |
+| List | Fade in per item, `duration-fast` + `ease-decelerate`, delayed by index × `stagger-offset` | Fade out together, `duration-instant` + `ease-accelerate` | Reveal all together, no delay |
+
+A section swap is a symmetric change in place, not a pair of independent entrances. For a cascade, check total time: four rows take 150 + 3 × 40 = 270 ms. Cap the cascade at the visible group; never make someone wait through a long list to interact.
+
+### 4–6. Protect the mark, state and user
+
+**Logo — allowed:** one approved mask reveal on the opening title, `duration-slower` + `ease-emphasized`, settled within 600 ms in this example. Use a static lockup elsewhere and in reduced mode. **Never:** stretch, skew, free-rotate, recolour beyond the palette, obscure clear space, replay on every screen or exceed the agreed cap.
+
+**State:** reserve layout with a static skeleton. A short unknown wait can use a spinner with `ease-linear` and a status label. Around one second, show measured progress if available, otherwise an honest status, not an invented percentage. Success can draw a check with `duration-base` + `ease-decelerate` alongside “Saved”. Error shows a persistent explanation and recovery action immediately; no shake required. Hover and ancillary focus styling use `duration-fast` + `ease-standard` in both directions. The focus indicator itself is immediate and must never animate out of view.
+
+**Accessibility:** honour `prefers-reduced-motion` on entry and on change. Stop parallax, decorative loops and large transforms; use the settled state or a short fade. Offer pause for continuing autoplay. Check text and focus contrast during transitions, not just at rest. Pair every state with text or a meaningful icon, never only colour or movement. Avoid flashes; no more than three flashes per second and no full-screen strobing. Test with keyboard, reduced motion and rapid open–close–open input. Don't depend on an animation-end event to complete an action.
+
+### 7. Review with concrete contrasts
+
+| Do | Don't | Why |
+|---|---|---|
+| Open all menus on the same 250 ms deceleration | Assign a 600 ms bounce to one screen | Identical actions should have identical feedback. |
+| Close a 400 ms modal with a 250 ms accelerating exit | Drift off linearly for 500 ms | The dismissed surface shouldn't hold attention. |
+| Offset list starts by 40 ms | Wait 200 ms between rows | The tail delay compounds. |
+| Give an error message with 0 ms delay | Flash red for 150 ms and erase it | Recovery must remain readable. |
+| Show real progress or status after 1,000 ms | Leave a silent spinner for 5,000 ms | Progress is information, not decoration. |
+| Use the approved 600 ms reveal once | Spin a fresh logo for 800 ms on each route | Protect recognition and proportion. |
+| Preserve focus immediately and skip travel at 0 ms in reduced mode | Slide the focused control away for 400 ms | The task must remain operable. |
+
+Before sign-off, have another person reconstruct an entry from its tokens alone. Check both directions, final focus, interruption and reduced behaviour against the documented examples. Resolve any one-off value or unspecified fallback before handing it off.
