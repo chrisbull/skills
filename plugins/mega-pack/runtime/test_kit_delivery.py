@@ -43,6 +43,31 @@ class KitDelivery(unittest.TestCase):
                     'gsap-web', 'shader-glsl', 'particle-system', 'soundtrack'):
             self.assertTrue(any(name.startswith('runtime/media/' + kit + '/') for name in delivered), kit)
 
+    def test_project_copy_with_only_advertised_presenter_files_runs_offline(self):
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+        with patch.object(pack, 'policy', return_value=(set(), set(), set(), set())):
+            result = pack.playbook('motion:talking-head', show=True)
+        kit = result['media_kit']
+        entry = 'runtime/media/talking-head/scripts/talking-head.mjs'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel in [entry, *kit['assets'], *kit.get('support', [])]:
+                self.assertTrue(rel.startswith('runtime/media/') and '..' not in Path(rel).parts)
+                self.assertFalse((pack.BASE / rel).is_symlink())
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(pack.BASE / rel, root / rel)
+            run = subprocess.run(['node', entry, '--help'], cwd=root, timeout=15,
+                                 env={'PATH': os.environ['PATH'], 'HOME': tmp}, text=True, capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn('prepare-person', run.stdout)
+            for name in ('package.json', 'pnpm-lock.yaml', 'scripts/render.mjs', 'scripts/prepare-person.mjs'):
+                self.assertTrue((root / 'runtime/media/talking-head' / name).is_file(), name)
+            self.assertIn('local.mjs', result['content'])
+            self.assertIn('shell environment', result['content'])
+
     def test_paths_never_leak_on_disabled_or_indirect_requests(self):
         for alias in pack.MEDIA_KITS:
             family = alias.split(':')[0]

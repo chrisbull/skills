@@ -324,7 +324,13 @@ def media_kit(alias, tools):
     directory = MEDIA_KITS.get(alias, '.')
     root = 'runtime/media/' + directory
     tools['scripts'].extend(root + '/scripts/' + entry for entry in KIT_COMMANDS.get(directory, ()))
-    return dict(root='runtime/media', directory=directory, guide='runtime/media.md',
+    support = []
+    if directory == 'talking-head':
+        # A separate dependency install needs the shared sibling module too.
+        support = ['runtime/media/local.mjs'] + [root + '/' + f for f in (
+            'package.json', 'pnpm-lock.yaml', 'scripts/core.mjs', 'scripts/providers.mjs',
+            'scripts/pipeline.mjs', 'scripts/prepare-person.mjs', 'scripts/render.mjs')]
+    return dict(root='runtime/media', directory=directory, guide='runtime/media.md', support=support,
                 assets=[root + '/' + entry for entry in KIT_ASSETS.get(directory, ())],
                 usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
 
