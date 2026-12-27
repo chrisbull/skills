@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><title>Reading a playback trace</title></head>
+<body><main>
+<section class="slide">
+  <h1>A sequence is not a cause</h1>
+  <p>These dots mark the order of two events, not the rule that linked them.</p>
+  <figure>
+    <svg role="img" aria-label="First a request, then a pause" viewBox="0 0 256 74" width="100%">
+      <line x1="56" y1="22" x2="200" y2="22" stroke="currentColor" stroke-width="2"></line>
+      <circle cx="56" cy="22" r="8" fill="currentColor"></circle>
+      <rect x="192" y="14" width="16" height="16" fill="currentColor"></rect>
+      <text x="56" y="52" text-anchor="middle">1. Request</text>
+      <text x="200" y="52" text-anchor="middle">2. Pause</text>
+    </svg>
+    <figcaption>Illustrative trace, not a production run.</figcaption>
+  </figure>
+</section>
+<section class="slide">
+  <h2>Only one event has a recorded reason</h2>
+  <p>Example rule A: start a request when the reader chooses Load.</p>
+  <ol>
+    <li>The request started because the reader chose Load (rule A above).</li>
+    <li>Playback paused. The trace does not identify the guard that stopped it.</li>
+  </ol>
+</section>
+</main></body></html>

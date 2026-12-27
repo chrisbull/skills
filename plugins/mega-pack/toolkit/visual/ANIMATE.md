@@ -4,6 +4,17 @@ This is a separate path from the script-free page and slide tools. It **executes
 
 Use an existing trusted Node.js 22+ installation, Playwright or Playwright Core, Chrome or Playwright Chromium, FFmpeg with `libx264`, and ffprobe. No install, server, account or API key is needed. If a dependency is missing, stop and report it. `VISUAL` is this directory; `PLAYWRIGHT` is the absolute directory of the **trusted installed package** ending in `playwright` or `playwright-core`, not a script or a browser executable.
 
+## Inspect a two-scene cut
+
+Review [the six-second example](examples/scene.html) before execution. It has no playback timer. Inspect `window.seek(seconds)` at `0`, `2`, `4.2`, `5.9`, then `0` in a trusted offline preview. At frame 60 sentence two reveals the drawing via `data-beat="1 2"`. Frames 120–131 keep the outgoing `data-was="1 2"` while the next scene enters. After the cut the old tokens are gone; a backward seek restores the exact earlier state. The bottom 112 px carry the current caption. Check the frames around both boundaries and compare the two first frames before adapting the timings.
+
+```sh
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" "$VISUAL/examples/scene.html" beats.mp4 \
+  --frames 180 --playwright "$PLAYWRIGHT"
+```
+
+Expect 180 frames, six seconds, no audio. Verify the actual output; do not assume silence, motion or successful export from the command alone.
+
 ## Try a silent three-second loop
 
 Save this as `scene.html` in an approved working directory. The dot travels out and back once, whether capture takes three seconds or thirty.
