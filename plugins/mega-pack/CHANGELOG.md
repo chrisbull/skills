@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.17.1 — Gstack sections re-scored on a clean judge
+
+- Rewrite the `delivery` (gstack) sections so all 61 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `browse` at 0.81.
+- Sections whose text changed since their trials are marked "Unverified, text new" and their trial records are moved to the tail. The `review.data-migration` section now uses the megapack-data guide, not ECC.
+
 ## 0.17.0 — 24 skills from other projects; ECC returns
 - Add 24 skills under `skills/`, each copied from git at a pinned commit or own work: 10 from affaan-m/ECC, `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-skill` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
 - Reverses 0.14.0 for ECC. 0.14.0 removed ECC because the ECC plugin is installed separately. These 10 copies are kept on purpose, pinned to ECC commits: `git-workflow`, `brownfield-retrospective`, `rules-distill`, `opensource-pipeline`, `project-guidelines-example`, `platform-factory`, `inventory-demand-planning`, `production-scheduling`, `project-flow-ops`, `recursive-decision-ledger`.
