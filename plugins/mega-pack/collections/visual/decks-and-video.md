@@ -36,7 +36,7 @@ Build from the supplied source. Follow the rules below. Produce one self-contain
 | Quote | 25 words or fewer, and an attribution |
 
 - One focal point per slide. Body text 18 px or larger, in the sans; the display face for headings only. Prefer a figure to bullets.
-- Figures: node text 24, edge labels 18, strokes 2.5 (hot 3.5), arrowheads 16 in `userSpaceOnUse`, `max-height: 56dvh`. Below 768 px, keep the SVG at `min-width: 720px` in a scroll wrapper.
+- Measure diagram labels in **rendered CSS pixels**, not viewBox units. Prefer reflowing HTML labels outside a scaled illustration (minimum 18px), or use a diagram sized 1:1 without a shrink transform. In a supplied SVG start with node text 24, edge labels 18 and strokes 2.5, but check the final scale in both dimensions. A 24-unit label at 0.6 scale is only 14.4px. For an unskewed 2D label after fonts load, use its `m = label.getScreenCTM()` and `parseFloat(getComputedStyle(label).fontSize) * Math.hypot(m.c, m.d)` in an external browser check. A missing matrix is unverified. Check every label and the 2px minimum visible strokes at the target size, on either side of breakpoints, and in short landscape windows. Split the diagram at a meaningful boundary or reflow it instead of shrinking, clipping or hiding nodes. Never rely on a width-only breakpoint: height can also shrink the viewBox.
 - Type in `clamp(px, vw, px)`, not `rem`. At `max-height` 700, 600 and 500 px, reduce padding and hide decoration.
 - Editorial register by default; metrics or architecture may use Instrument or Blueprint.
 - Scrollable content (`.diagram-shell`, `.table-scroll`, `.code-scroll`, form fields) must sit where the engine can pause slide keys.
@@ -44,7 +44,7 @@ Build from the supplied source. Follow the rules below. Produce one self-contain
 
 **Delivery check.** `overflow: hidden` clips silently. With `prefers-reduced-motion: reduce` on, load the deck at its target size and again at about 1280 × 600. Inspect every slide and split or cut any overflow. Use a supplied template’s diagnostics only when present; the passive renderer does not run an in-page fit check.
 
-**PPTX (only when asked).** Keep the passive source; neither path exports animation, navigation, custom fonts or JavaScript. Put the takeaway in a heading or paragraph outside each figure.
+**PPTX (only when asked).** Deliver the HTML deck as the source of truth even when the requested exporter is missing. Neither bundled PowerPoint path preserves animation, navigation, custom fonts, live diagrams or JavaScript. Put the takeaway in a heading or paragraph outside each figure.
 
 - `deck.py --figures` accepts one static 2–4 node linear flow or 1–5 bars per visual slide. A `figcaption` beside that supported chart inside its `figure` becomes editable text. **Raw SVG is rejected**, not converted: neither its internal labels nor its caption become a PowerPoint figure. Check arrows, numbers, proportions and captions against the source.
 - For agreed text-only output use `python3 -IB "$VISUAL/render.py" slides.pptx < slides.src.html`. It exports headings, paragraphs, list items, table rows and `pre` from each `section.slide`, excluding SVG, figures and `figcaption`. Preserve essential caption text as a separate paragraph; this does not preserve the drawing.

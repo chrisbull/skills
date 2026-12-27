@@ -1,5 +1,12 @@
 # MegaPack changelog
 
+## 0.23.2 — Countdown and presentation checks · 2026-12-27
+
+- Fix the long-audio example: use the current windowed hook signature, call hooks before the loading check and pass the window offset once.
+- Specify which digits move at a minute boundary, how rolling and split-flap transitions settle on the correct frame, and how to check them after seeking backwards.
+- Start a visual plan with the behaviours a reader can check, before research or implementation detail. Keep passive choices distinct from live redraws.
+- Measure diagram type after scaling, including when the window height limits the drawing. Explain which live features stay in the HTML rather than the PowerPoint export.
+
 ## 0.23.1 — Video exports and workflow corrections · 2026-12-27
 
 - Fix lower-third, B-roll and JavaScript animation exports on FFmpeg versions that interpret a bare stdin marker as a file descriptor. Select `pipe:0` explicitly without widening protocol access. Test all three renderers by decoding actual output frames.

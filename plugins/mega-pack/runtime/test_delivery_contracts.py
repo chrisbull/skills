@@ -6,6 +6,31 @@ import pack
 
 @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
 class DeliveryContracts(unittest.TestCase):
+    def test_format_plan_starts_with_observable_claims(self, _):
+        plan = pack.playbook('visual:generate-visual-plan', show=True)['content'].split('**Plan a change**')[-1]
+        self.assertNotIn('Research first', plan)
+        self.assertLess(plan.index('1. **Write the level-1 claims'), plan.index('2. **Research'))
+
+    def test_format_diagram_labels_survive_scaling(self, _):
+        slides = pack.playbook('visual:references.slides.md', show=True)['content']
+        self.assertIn('getScreenCTM()', slides)
+        self.assertIn('rendered CSS pixels', slides)
+        self.assertIn('live diagrams', slides)
+
+    def test_format_audio_window_uses_the_same_clock_before_and_after_loading(self, _):
+        text = pack.playbook('motion:audiogram', show=True)['content']
+        self.assertNotIn('useWindowedAudioData(src, fps, windowInSeconds)', text)
+        self.assertIn('useWindowedAudioData({', text)
+        self.assertIn('staticFile, useCurrentFrame, useVideoConfig', text)
+        self.assertIn('audioData, dataOffsetInSeconds, numberOfSamples', text)
+        for hook in ('useCurrentFrame()', 'useVideoConfig()', 'useWindowedAudioData({'):
+            self.assertLess(text.index(hook), text.index('if (!audioData) return null'))
+
+    def test_format_countdown_carry_and_rewind(self, _):
+        timer = pack.playbook('motion:countdown-video', show=True)['content']
+        for term in ('split-flap', '00:59', 'odometer', 'seek backwards'):
+            self.assertIn(term, timer)
+
     def test_templated_video_uses_row_timing_and_the_right_frame_clock(self, _):
         body = pack.playbook('craft:remotion-video', show=True)['content']
         self.assertNotIn('use `useVideoConfig().durationInFrames` for absolute timing', body)

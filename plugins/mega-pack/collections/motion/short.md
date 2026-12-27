@@ -86,7 +86,13 @@ For a fixed date, store the target as an ISO 8601 timestamp with its timezone (f
 
 Use tabular figures or a monospace digit face, so the digits keep equal width and the layout does not jitter.
 
-**Animate digit changes.** A plain swap looks cheap. Render each digit as a vertical strip of 0 to 9 and move it by the digit times the digit height, so each change glides. In a render, drive that offset from the frame number, not a CSS transition. A flip card, where the top half folds down over the bottom, is the alternative.
+**Animate digit changes.** Use the same clock for the static value, the odometer and the split-flap. Compute the old and new formatted strings for each whole-second boundary; compare columns, not the whole number. At 01:00 → 00:59 change three columns together. Keep the colon and unchanged columns still. Preserve the correct current value in accessible text and honour reduced motion with an instant swap.
+
+For a whole-second countdown at constant fps, the first frame of second `s` is `B = Math.ceil(s * fps)` (use exact rational rates when available). Finish a transition **at** B, never after it. Choose `k` frames no longer than the interval since the previous boundary. During `[B-k,B]`, `u = (frame - B + k) / k` runs from 0 to 1. Outside that interval show the exact clock value. Use a static swap if `k` is zero. For a 60-second timer at 30 fps with `k=6`, frames 24, 27, 30 give 0, 0.5, 1 for the first change. The final zero still needs a frame at or beyond the end boundary.
+
+- **Rolling digits:** clip one cell of height H. Draw the old glyph at `u * H` and the next at `(u - 1) * H`. This moves exactly one row even for 0 → 9 or 0 → 5, without scrolling through intermediate numbers.
+- **Split-flap:** align four half-height masks on the same baseline. Behind the flaps expose the new top and old bottom. Fold the old top around its bottom edge from 0° to −90° over the first half; unfold the new bottom around its top edge from 90° to 0° over the second. Hide back faces. At the boundary replace all layers with the new static glyph.
+- Recompute the pose from the frame on every draw. Sample before, halfway and after the carry, then seek backwards and compare the same frames. Do not depend on CSS transitions, prior frames or decrement callbacks.
 
 **Lay out the stream screen.** Place the timer at the centre, a brand block with the logo and social handles at the top or bottom, clear of the platform UI, and keep the rest quiet.
 

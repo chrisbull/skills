@@ -19,12 +19,14 @@ Routing, answering a scenario and completing a real task are different checks. A
 | craft | 48/57 | 235/247 | 7 | 0 |
 | webmotion | 27/33 | 124/132 | 6 | 0 |
 | 100x | 73/110 | 381/449 | 31 | 1 |
-| visual | 21/31 | 108/122 | 8 | 10 |
-| **Total** | 352/414 | 1434/1536 | 52 | 14 |
+| visual | 22/31 | 109/122 | 8 | 10 |
+| **Total** | 353/414 | 1435/1536 | 52 | 14 |
 
-**85.0% of original scenarios passed in full; 93.4% of individual assertions passed.** The 62 incomplete scenarios affect 52 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
+**85.3% of original scenarios passed in full; 93.4% of individual assertions passed.** The 61 incomplete scenarios affect 52 aliases. A failure is not automatically a missing feature; see the protocol limits above. Neither score is a percentage of upstream features replaced.
 
-**0.23.1:** Reran all 26 original scenarios with changed guide inputs, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists.
+**0.23.2:** Reran all 10 original scenarios with changed guide inputs, including previously passing ones, with uncapped answers and separate judges. Preserved every untouched grade and the original 414 prompts and assertion lists.
+
+**0.23.1:** Reran 26 original scenarios; 352/414 cases and 1434/1536 assertions passed.
 
 **0.23.0:** Reran 179 original scenarios with changed guide inputs. The result was 346/414 cases and 1422/1536 assertions, against the 0.22.0 baseline of 338/414 cases and 1419/1536 assertions. Do not use a change in guide-only answers as proof of runtime behavior.
 

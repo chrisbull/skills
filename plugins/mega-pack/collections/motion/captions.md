@@ -22,18 +22,23 @@ Captions transcribe speech; they do not establish identity. For speaker names an
 **Two rules for the wave.** First, drive every bar height from the frame number, never from a live audio analyser. A renderer paints frames out of order, so a live analyser desynchronises or freezes. Decode the clip to amplitude samples once, before rendering, and index them by frame. Second, keep the clip short: trim it to 90 seconds or less, or read a window around the current frame for a long file.
 
 ```tsx
-import { useAudioData, visualizeAudio } from "@remotion/media-utils";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { useWindowedAudioData, visualizeAudio } from "@remotion/media-utils";
+import { staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
-const audioData = useAudioData(staticFile("episode.mp3"));
-if (!audioData) return null; // still loading
-const { fps } = useVideoConfig();
-const bars = visualizeAudio({ audioData, frame: useCurrentFrame(), fps, numberOfSamples: 32 }); // power of two
+export function useEpisodeBars() {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const { audioData, dataOffsetInSeconds } = useWindowedAudioData({
+    src: staticFile("episode.mp3"), frame, fps, windowInSeconds: 10,
+  });
+  if (!audioData) return null; // still loading; no hooks below this line
+  return visualizeAudio({ frame, fps, audioData, dataOffsetInSeconds, numberOfSamples: 32 });
+}
 ```
 
 **Pick the wave by content.** Equaliser bars (`visualizeAudio`, a frequency spectrum, values 0–1) suit music and energy. For a spoken audiogram, sample the decoded waveform (`visualizeAudioWaveform`, amplitude −1 to 1) at each frame. Divide the window into 64 bins and draw the peak absolute amplitude of each bin as a bar extending equally above and below the centre line. A continuous oscilloscope trace is an alternative only when requested. Use 16–32 samples (a power of two) for a chunky look, and 64 or more for detail. Mirror centred bars around the middle, so the bass sits in the centre.
 
-**Long files: window, don't load.** `useAudioData()` reads the whole file, which is slow for an episode. For a long source, use `useWindowedAudioData(src, fps, windowInSeconds)`, which fetches only the audio around the current frame, or trim to the soundbite.
+**Long files: window, don't load.** Put an authorized local file in the project’s public assets. Call `useEpisodeBars()` unconditionally inside a component and draw the bars once it returns samples. The example assumes untrimmed playback starting at frame zero on that component’s clock. Pass the returned window offset to the visualizer exactly once; do not also subtract it from `frame`. For edited speech, first trim a local clip, rebase the word timestamps and start the clip and its bars together in the same sequence. If byte ranges are unavailable, `useAudioData(src)` can decode the whole short clip instead. Check a known transient on either side of a window boundary and after a backward seek.
 
 **Normalise and animate the words.** Turn every source into tokens of `{ text, startMs, endMs }`, parsing SRT timestamps into milliseconds where needed. Animate each word from a spring anchored to its own `startMs`, popping from about 60% to full size with a slight overshoot. Find the active word by testing the frame against each token's range, and mark it with one accent colour or a filled box. Never animate every word's colour at once.
 
