@@ -4,26 +4,11 @@
 
 ## Simulate particles
 
-**Choose by workload.** Use the complete variants in `runtime/media/particle-system/references/particle-recipes.md` and measure on the target device.
+**Choose the work you actually need.** The examples below run without a particle library. Use the project's approved Three.js for the snow only.
 
-- **Button confetti:** seeded, spinning flat rectangles with gravity and drag, not round dots. The bundled burst solves motion directly at time `t`; for interacting particles use the fixed-step replay below.
-- **Constellation:** replace the O(n²) pair scan with the CPU grid below. Profile around 300 dots; at 2,000 start with the grid.
-- **50,000 snowflakes:** one `THREE.Points` buffer, `ShaderMaterial`, vertex-shader motion and `depthWrite:false`. Use `glow:true` for additive blending on a dark field; the example uses `glow:false` for soft white snow. Compare a dense overlap: if light clips or swallows detail, use normal blending.
-
-**Button burst and snow, ready to run.** Serve the bundled `runtime/media/particle-system/examples/particles.mjs` beside your reviewed page. Give `#burst` a dedicated transparent canvas covering its button, sized for the viewport and DPR, with `pointer-events:none` and `aria-hidden="true"`. Use the project’s approved Three.js runtime and renderer, not another render loop:
-
-```js
-import {wireBurst, createSnow} from './particles.mjs';
-const burst = wireBurst(document.querySelector('#celebrate'), document.querySelector('#burst'), {seed:42});
-const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10);
-camera.position.z = 2;
-const scene = new THREE.Scene();
-const snow = createSnow(THREE, scene, {seed:42, count:50000, glow:false});
-function draw(seconds) { snow.seek(seconds); renderer.render(scene, camera); }
-function dispose() { burst.dispose(); snow.dispose(); }
-```
-
-`wireBurst` handles native button clicks (including keyboard activation). Each click restarts the same rotating rectangles; `burst.seek(.25)` freezes them at 250 ms without a live loop. Preserve dimensions for repeat captures. In the host clock call `draw(elapsedSeconds)`; pause it for user pause or reduced motion and show a still. For a repeatable combined frame call `burst.seek(t); draw(t)`. The snow-only scene submits one point draw per normal render pass. Stop calling `draw` before disposal; the renderer stays yours.
+- **Button confetti:** `mountBurst` spins flat rectangles under gravity and air drag. For a screenshot, stop playback, recreate from the seed, advance fixed 1/60 s steps up to the requested time, then render **one** frame. Seeding alone won't fix variable time steps.
+- **Constellation:** use `drawLinks` with a uniform grid, not an O(n²) scan. All-pairs can already stutter around 300 dots; measure rather than treating 300 as a hardware limit. At 2,000 dots and a 120 px reach, start with 120 px cells.
+- **50,000 snowflakes:** `addSnow` uses one `THREE.Points` and a `ShaderMaterial`. The vertex shader moves the flakes from absolute time; no CPU simulation or per-frame buffer upload. Use additive blending and `depthWrite:false` for luminous snow over dark backgrounds. Choose normal blending for opaque-looking white flakes when additive overlap washes out detail.
 
 **Set the units.** For CSS-pixel physics size the canvas style to its container and its backing store to rounded CSS size × capped DPR. After every resize reset `ctx.setTransform(dpr,0,0,dpr,0,0)` and continue drawing in CSS pixels; don't multiply positions twice. For an unscaled canvas convert `clientX - rect.left` by `canvas.width / rect.width` and similarly for Y. Use the same units for radius, velocity and pointer. Clamp or wrap resized positions. Account for the origin (down is positive Y on canvas).
 
@@ -43,24 +28,92 @@ function advance(p, target, dt, strength, gravity, drag) {
 
 For a home spring substitute `k*(homeX-x) - damping*vx` per axis. In a live loop accumulate clamped wall-time deltas (e.g. at most 0.1 s), take 1/60 s substeps and keep the remainder. Pause offscreen, reset the previous timestamp after a hidden tab and bound catch-up work. Never feed absolute elapsed time into a delta integrator.
 
-**Deterministic seek.** Reset state and the entire random stream, including any noise constructor, before replay. For a one-file demo implement `?t=N` in seconds; don't start the live loop for a still. Use a fixed tick count, not `while (elapsed < t)` with accumulated floating-point error. The following evaluates the completed steps at or before the requested instant with a one-minute demo limit; pass a recorded input stream keyed by tick for interactive work.
+**Deterministic seek.** Reset state and the entire random stream, including any noise constructor, before replay. Use the seeded 32-bit generator below (or a fixed version of mulberry32), not `Math.random()`. For a one-file demo implement `?t=N` in seconds; don't start the live loop for a still. Use a fixed tick count, not `while (elapsed < t)` with accumulated floating-point error. The following evaluates the completed steps at or before the requested instant with a one-minute demo limit; pass a recorded input stream keyed by tick for interactive work.
 
 ```js
+function seeded(seed) {
+  if (!Number.isSafeInteger(seed)) throw new RangeError('seed');
+  let value = seed >>> 0;
+  return () => (value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
 function replay(seed, seconds, create, step, paintTrail) {
   if (!Number.isFinite(seconds) || seconds < 0 || seconds > 60) throw new RangeError('demo time');
-  let value = seed >>> 0;
-  const rand = () => ((value = (Math.imul(value, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const state = create(rand);
-  const ticks = Math.floor(seconds * 60);
+  const rand = seeded(seed), state = create(rand);
+  // 123/60 * 60 can be 122.999… . Compare the candidate's time, not a rounded-up fraction.
+  const nearest = Math.round(seconds * 60);
+  const ticks = nearest/60 > seconds ? nearest - 1 : nearest;
   for (let i = 0; i < ticks; i++) {
     step(state, 1/60, i, rand);
     paintTrail?.(state, i + 1);
   }
   return state;
 }
+
+// Short, bounded burst: replay from zero even during playback so live and stills agree.
+function mountBurst(button, canvas, seed = 42, readback = false) {
+  const ctx = canvas.getContext('2d', {willReadFrequently: readback});
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame;
+  function spawn(rand) {
+    return Array.from({length: 96}, () => ({x: 0, y: 0, vx: (rand()-.5)*520, vy: -190-rand()*340,
+      angle: rand()*6.28, spin: (rand()-.5)*28, colour: `hsl(${rand()*360} 90% 62%)`}));
+  }
+  function step(pieces, dt) {
+    const drag = Math.exp(-1.3*dt);
+    for (const p of pieces) {
+      p.vx *= drag; p.vy = (p.vy + 900*dt)*drag;
+      p.x += p.vx*dt; p.y += p.vy*dt; p.angle += p.spin*dt;
+    }
+  }
+  function clear() {
+    // Clear in backing pixels, even if a CSS-pixel transform scales below 1.
+    ctx.save();
+    try {
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    } finally { ctx.restore(); }
+  }
+  function draw(t) {
+    clear();
+    if (reduce.matches || t >= 2) return false;
+    const box = canvas.getBoundingClientRect(), b = button.getBoundingClientRect();
+    if (!box.width || !box.height) return false;
+    const pieces = replay(seed, t, spawn, step);
+    ctx.save(); ctx.setTransform(canvas.width/box.width, 0, 0, canvas.height/box.height, 0, 0);
+    ctx.translate(b.left + b.width/2 - box.left, b.top + b.height/2 - box.top);
+    ctx.globalAlpha = Math.min(1, (2-t)*3);
+    for (const p of pieces) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+      ctx.fillStyle = p.colour; ctx.fillRect(-5, -1.5, 10, 3); ctx.restore();
+    }
+    ctx.restore(); return true;
+  }
+  function stop() { cancelAnimationFrame(frame); clear(); }
+  function play() {
+    stop(); if (reduce.matches) return;
+    let start;
+    function tick(ms) {
+      start ??= ms;
+      if (draw((ms-start)/1000)) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  button.addEventListener('click', play); reduce.addEventListener('change', stop);
+  return {
+    seek(t) {
+      if (!Number.isFinite(t) || t < 0) throw new RangeError('time');
+      cancelAnimationFrame(frame); draw(t);
+    },
+    dispose() { stop(); button.removeEventListener('click', play); reduce.removeEventListener('change', stop); }
+  };
+}
 ```
 
-`create` must allocate fresh state (a seeded generator such as mulberry32 is also fine). For dots, paint the result once at the end. A trail is itself **state**: clear its texture/canvas at reset and replay the fade and draw operation every tick, including during seek. For a purely ballistic burst with no drag, `x=x0+vx*t`, `y=y0+vy*t+g*t*t/2` is a cheaper direct seek. Don't expect this formula to match a discrete integrator exactly.
+Use a native button and a dedicated, transparent viewport canvas (`position:fixed;inset:0;width:100%;height:100%;pointer-events:none`, `aria-hidden="true"`, no border). Size its backing store as above; this recipe owns its transform. Call `const burst = mountBurst(button, canvas, 42)`. Click or press Enter twice: each click restarts the same burst. `burst.seek(.25)` cancels playback, integrates 15 steps, then paints once. Call `burst.dispose()` on exit.
+
+For repeated `getImageData` comparisons use `mountBurst(button, canvas, 42, true)` on a **fresh** canvas. Let it acquire the first context: readback hints on later calls don't change an existing context. A browser can otherwise switch rasterizers mid-test and change antialiasing. Keep the browser, rendering mode, seed, viewport, button location and DPR fixed; don't assume byte-identical pixels across devices.
+
+For long-running physics use the live accumulator above; reserve replay from zero for seeks or restore a checkpoint including RNG state. A trail is itself **state**: clear its texture/canvas at reset and replay the fade and draw operation every tick, including during seek. Prefer an existing module? `runtime/media/particle-system/examples/particles.mjs` exports `wireBurst(button,canvas,{seed:42})` and `createSnow(THREE,scene,{seed:42,count:50000,glow:true})` with the same seek/dispose interface. Use these **instead of** the inline versions. `wireBurst` solves gravity and drag analytically; don't expect different integrators to give identical frames. More variants: `runtime/media/particle-system/references/particle-recipes.md`.
 
 **Select a recipe.** Use `life = clamp(age / lifetime,0,1)` for fades, a positive lifetime and a bounded pool. For continuous emission keep a fractional budget `credit += rate*dt`, emit the integer part then subtract it. For a fixed population recycle dead entries instead. A burst emits once: no respawn.
 
@@ -109,11 +162,23 @@ function connect(nodes, radius, link) {
   });
   return tested;
 }
+function drawLinks(ctx, nodes, radius = 120) {
+  let drawn = 0;
+  ctx.save();
+  try {
+    const tested = connect(nodes, radius, (i, j, alpha) => {
+      ctx.globalAlpha = alpha; ctx.beginPath();
+      ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y);
+      ctx.stroke(); drawn++;
+    });
+    return {tested, drawn};
+  } finally { ctx.restore(); }
+}
 ```
 
-Validate finite, reasonably bounded coordinates in simulation units before binning. In `link(i,j,alpha)` draw one segment with `ctx.globalAlpha = alpha` and restore alpha before drawing dots. Compare the link set against brute force including coincident points, diagonals and edges. Count `tested` and links separately. Expected work is proportional to n plus candidates; a dense single cell is still quadratic. A budget on drawn links alone doesn't bound searches: reduce density/radius, sample candidates or cap per-cell occupancy when an approximation is acceptable. Report the visual trade-off.
+After clearing and updating positions, set the stroke colour, call `drawLinks(ctx, nodes, 120)` and paint dots on top. Compare the link set against brute force including coincident points, diagonals and edges. Record `tested` versus 1,999,000 and time drawing separately. The grid costs O(n + candidate pairs), **not** unconditionally O(n). If all 2,000 dots occupy one cell, you still test 1,999,000 pairs. If `tested` falls but `drawn` remains high, stroke cost can dominate. Reduce density or radius; cap bucket occupancy or sample candidates only if missing links are acceptable. A line budget alone doesn't bound the search.
 
-**Customizing the cloud.** Upload seeded positions, phase and speed once as `BufferAttribute`s on a `BufferGeometry`. Pass the paired vertex and fragment shaders and their uniforms from the bundled GPU recipe as `shaders`. Add the returned `THREE.Points` to the scene. Use additive blending with `depthWrite:false` for luminous snow; for soft white flakes choose normal blending to avoid washing out the background. Retain depth testing for occlusion.
+**Snow in one draw.** Copy `seeded` above and the block below. `position` stores initial X, fall phase and relative depth, **not** the final position. Upload once. Keep depth testing for occlusion but don't write transparent depths. Use one `u_time` for the whole field.
 
 ```js
 function snowCloud(THREE, geometry, shaders, glow = true) {
@@ -123,26 +188,90 @@ function snowCloud(THREE, geometry, shaders, glow = true) {
   });
   return new THREE.Points(geometry, material);
 }
+function addSnow(THREE, scene, seed = 42, glow = true) {
+  const rand = seeded(seed), data = new Float32Array(50000 * 3);
+  for (let i = 0; i < data.length; i += 3) {
+    data[i] = 2*rand()-1; data[i+1] = rand(); data[i+2] = rand();
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(data, 3));
+  const time = {value: 0};
+  const points = snowCloud(THREE, geometry, {
+    uniforms: {u_time: time, u_opacity: {value: glow ? .32 : .85}}, toneMapped: false,
+    vertexShader: `
+      uniform float u_time;
+      varying float fade;
+      void main() {
+        float age = fract(position.y + u_time*mix(.04,.18,position.z));
+        float x = position.x + .03*sin(u_time + 6.283185*position.y);
+        fade = sin(3.14159265*age);
+        gl_PointSize = mix(1.5,4.0,position.z);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(x,1.-2.*age,position.z,1.);
+      }`,
+    fragmentShader: `
+      uniform float u_opacity;
+      varying float fade;
+      void main() {
+        float disc = 1.0-smoothstep(.20,.50,length(gl_PointCoord-vec2(.5)));
+        gl_FragColor = vec4(.68,.84,1.,u_opacity*fade*disc);
+        #include <colorspace_fragment>
+      }`
+  }, glow);
+  points.frustumCulled = false; // phase-based bounds would miss displaced flakes
+  scene.add(points);
+  return {
+    seek(t) {
+      if (!Number.isFinite(t) || t < 0) throw new RangeError('time');
+      time.value = t;
+    },
+    dispose() { scene.remove(points); geometry.dispose(); points.material.dispose(); }
+  };
+}
 ```
 
-Advance `u_time` once. In the vertex shader use `fract(phase + u_time*speed)` to move each flake down its path and `sin(3.14159*age)` for fade. Clamp perspective size using `max(-mv.z,.001)` and `ALIASED_POINT_SIZE_RANGE`. In the fragment multiply fade by `1.0-smoothstep(.35,.5,length(gl_PointCoord-.5))`. Bound the full displaced path. For stateful GPU interactions swap separate input/output targets; avoid CPU readback every frame.
+```js
+const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,10);
+camera.position.z = 2;
+const snow = addSnow(THREE, scene, 42, true); // false for normal blending
+function draw(seconds) { snow.seek(seconds); renderer.render(scene, camera); }
+```
+
+Use the host's **one** loop for `draw(elapsedSeconds)`; under reduce draw a still. For captures, stop the loop, call `burst.seek(t); draw(t)` and mark ready only after rendering. Compare .25 → .5 → .25 seconds and verify one draw call for the snow-only pass. Stop drawing before `snow.dispose()`; the renderer stays yours. For perspective points clamp size using `max(-mv.z,.001)` and `ALIASED_POINT_SIZE_RANGE`. For stateful GPU interactions swap separate input/output targets; avoid CPU readback every frame.
 
 **Deliver and check.** One HTML demo with inline canvas code or an approved pinned local Three.js import map. Support a static field or omit decorative motion under reduce. For recorded frames set `window.__ready = true` after drawing; see `runtime/media.md`. On a reviewed local file use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1.5`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.5.png`. Check first, peak and settle, seek backward, repeat the seed, and test two DPRs. If blank, check sizes, emission, finite positions, alpha, clipping, load/console and shader status. Verify stable allocation, no leftover RAF, listeners or owned GL buffers after leaving.
 
 ## Write fragment shaders
 
-**Black quad after pasting GLSL? Read the console first.** A compile or parse error is a common cause, not the only one. Check both shader stages and the program link. In a Three.js debug build enable `renderer.debug.checkShaderErrors = true` and set `renderer.debug.onShaderError = (gl, program, vs, fs) => checkProgram(gl, vs, fs, program)` before rendering; restore the previous hook afterwards. Use generated source lines including injected prefixes. In raw WebGL run the same check after `gl.linkProgram(program)`. Warnings alone don't establish failure.
+**Black quad after pasting GLSL? Read the console first.** Suspect a shader compile or parse error first; don't infer one from black pixels. Check *both* stage logs and the program link status. In raw WebGL call `checkProgram(gl, vertex, fragment, program)` after linking. For Three.js wrap the **first synchronous draw with the new shader** in `diagnoseDraw(renderer, () => renderer.render(scene, camera))` and inspect the reported error. Cached programs may not compile again. This temporarily replaces the debug hook and reports only failed statuses, not harmless warnings.
 
 ```js
 function checkProgram(gl, vertex, fragment, program) {
   const errors = [];
   for (const [label, stage] of [['vertex', vertex], ['fragment', fragment]]) {
-    if (!gl.getShaderParameter(stage, gl.COMPILE_STATUS))
-      errors.push(label + ': ' + (gl.getShaderInfoLog(stage) || 'compile failed'));
+    if (gl.getShaderParameter(stage, gl.COMPILE_STATUS)) continue;
+    const log = gl.getShaderInfoLog(stage) || 'compile failed';
+    errors.push(label + ': ' + log);
+    // If the driver supplies ERROR: source:line, inspect generated GLSL, not the JS template.
+    const line = Number(/ERROR:\s*\d+:(\d+)/.exec(log)?.[1]);
+    const code = line && gl.getShaderSource?.(stage)?.split('\n')[line-1];
+    if (code) errors.push(`${line}: ${code}`);
   }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
     errors.push('link: ' + (gl.getProgramInfoLog(program) || 'link failed'));
   if (errors.length) throw new Error(errors.join('\n'));
+}
+function diagnoseDraw(renderer, draw) {
+  const debug = renderer.debug;
+  const {checkShaderErrors, onShaderError} = debug;
+  const failures = [];
+  debug.checkShaderErrors = true;
+  debug.onShaderError = (gl, program, vs, fs) => {
+    try { checkProgram(gl, vs, fs, program); }
+    catch (error) { failures.push(error.message); }
+  };
+  try { draw(); }
+  finally { Object.assign(debug, {checkShaderErrors, onShaderError}); }
+  if (failures.length) throw new Error(failures.join('\n'));
 }
 ```
 
@@ -178,7 +307,9 @@ quad.frustumCulled = false;
 scene.add(quad);
 const q = new URLSearchParams(location.search);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-function draw(seconds) {
+let seconds = Number(q.get('t'));
+if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('time');
+function draw() {
   uniforms.u_time.value = seconds;
   renderer.render(scene,camera);
 }
@@ -189,11 +320,13 @@ function reset() {
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(w,h,false);
   renderer.getDrawingBufferSize(uniforms.u_resolution.value);
-  const seconds = Number(q.get('t'));
-  if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('time');
-  draw(seconds);
+  draw();
   window.__ready = true;
-  if (!q.has('t') && !reduce.matches) renderer.setAnimationLoop(ms => draw(ms/1000));
+  let last;
+  if (!q.has('t') && !reduce.matches) renderer.setAnimationLoop(ms => {
+    if (last != null) seconds += Math.min(.05, Math.max(0, (ms-last)/1000));
+    last = ms; draw();
+  });
 }
 window.addEventListener('resize',reset);
 reduce.addEventListener('change',reset);
@@ -213,9 +346,28 @@ In an SPA call `dispose()` when the owning scene leaves. `__ready` signals a dra
 - Value noise interpolates four hashed cell values with `f*f*(3.0-2.0*f)` for local fraction `f`. Gradient noise interpolates dot products of gradient directions and corner offsets; simplex uses weighted triangle corners. Normalize signed noise before thresholding. Build fbm by accumulating several octaves (double frequency, halve amplitude, divide by weight sum); profile starting at three. For marble compute two offset fields, then sample `fbm(p + amount*vec2(nx,ny))`. Hash spatial coordinates, not wall time.
 - SDFs are negative inside: circle `length(p)-r`, segment distance to the clamped projection (guard zero-length segments), rounded box `sdBox(p,b-r)-r` for outer half-extents `b`. Union = `min(a,b)`, intersection = `max(a,b)`, A minus B = `max(a,-b)`; check the helper's operand order. For smooth union use a strictly positive blend width. Inspect the zero contour then fill with `float w=max(.5*fwidth(d),.00001); float mask=1.0-smoothstep(-w,w,d);`. Never reverse `smoothstep` edges.
 
-**Transitions with exact endpoints.** To adapt the quad above, replace its fragment program, not just the colour line. The original vertex shader doesn't pass UVs: declare `varying vec2 vUv` in both stages and assign `vUv=uv` in the vertex stage, or derive UV from `gl_FragCoord.xy` and drawing-buffer resolution. Bind `u_from`, `u_to` and `u_noise`. Fit both approved images with cover/contain UVs. Drive `u_progress` from seconds/duration or scroll, never both; changing `u_time` alone won't move this dissolve.
+**Photo dissolve, not the time-driven field.** Keep the sized renderer. Use a separate quad with UVs and no aurora loop. Supply three loaded maps: two opaque sRGB photos pre-cropped to the viewport aspect (`THREE.SRGBColorSpace`) and one fixed grayscale noise texture (`THREE.NoColorSpace`). Pass the GLSL block below as a string. For direct display use sRGB renderer output and `colorspace_fragment` **after** the linear mix. For a linear target defer encoding to the final output pass. Raw WebGL needs the destination transfer function instead of Three.js includes.
 
-Tag sRGB images `THREE.SRGBColorSpace`; keep noise and displacement linear. For direct display use `toneMapped:false`, sRGB renderer output and `colorspace_fragment` **after** the linear mix (check the installed Three.js version). For a linear target defer encoding to the final output pass. Raw WebGL needs the destination transfer function instead of Three.js includes.
+```js
+function photoDissolve(THREE, renderer, from, to, noise, fragmentShader) {
+  const scene = new THREE.Scene(), camera = new THREE.Camera(), progress = {value: 0};
+  const material = new THREE.ShaderMaterial({
+    uniforms: {u_from: {value: from}, u_to: {value: to}, u_noise: {value: noise}, u_progress: progress},
+    depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,1.0); }`,
+    fragmentShader
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2), material);
+  quad.frustumCulled = false; scene.add(quad);
+  return {
+    draw(p) {
+      if (!Number.isFinite(p)) throw new RangeError('progress');
+      progress.value = Math.min(1, Math.max(0, p)); renderer.render(scene, camera);
+    },
+    dispose() { scene.remove(quad); quad.geometry.dispose(); material.dispose(); }
+  };
+}
+```
 
 ```glsl
 // Three.js ShaderMaterial. Bind a fixed grayscale noise map as data, not sRGB colour.
@@ -235,20 +387,26 @@ void main() {
 }
 ```
 
-**Dissolve QA at progress 0, 0.5 and 1.** Freeze one draw per value with the same crop and noise. Keep these checks distinct:
+Call `const fx = photoDissolve(THREE, renderer, a, b, noise, fragmentShader)`. Drive `fx.draw(seconds / duration)` with positive duration **or** normalized scroll, never both. `u_progress` moves a soft threshold through the noise; `u_time` alone won't animate this transition. `fx.dispose()` releases the quad; the caller owns the textures and renderer.
+
+**Dissolve QA at progress 0, 0.5 and 1.** Freeze one `fx.draw(p)` per value with the same crop and noise. Check for banding and NaN blow-out even when the program linked. Isolate failures before adding more effects:
 
 - **Endpoints:** progress 0 must show only A and progress 1 only B. Even at the noise extremes the threshold travels beyond the feather. A flat sRGB 128 patch should read near 128, not 55 (linear written directly) or 188 (double encoding).
-- **Midpoint:** inspect the moving edge for banding, seams, missing samples and NaN blow-out. To isolate the colour path, set noise and progress both to exactly 0.5. Opaque black and white should mix to linear 0.5, about sRGB 188/255 after one output conversion. Use a constant noise value for this check; 8-bit 128/255 is not exactly 0.5.
+- **Midpoint:** low-noise regions show B first, high-noise regions still show A. To isolate the colour path, set noise and progress both to exactly 0.5. Opaque black and white should mix to linear 0.5, about sRGB 188/255 after one output conversion. Use a constant noise value for this check; 8-bit 128/255 is not exactly 0.5.
+- **Banding:** visible steps across a soft gradient are not a compile error. Inspect noise alone, then the grayscale `amount` mask. Replace the noise sample with `vUv.x` to separate coarse or compressed input from shader precision. Try `highp`, a higher-precision source or intermediate, and a wider feather. If only the final 8-bit output bands, try fixed spatial dither of about ±0.5/255 in display space, away from the exact endpoints. Keep the dither fixed across frames and check for flicker during playback.
 - **Transparent inputs:** the shader as written assumes opaque photos. For cutouts, decode straight RGB to linear light, premultiply by alpha, then mix RGB and alpha together. If the source is already premultiplied in sRGB, first divide by positive alpha in that space; at zero alpha set RGB to zero. Don't multiply a linear premultiplied input twice.
 - **Linear intermediate:** halfway from opaque red to transparent black expect premultiplied RGBA `(0.5,0,0,0.5)` or straight `(1,0,0,0.5)`. Keep the former in a linear premultiplied target, with no display conversion.
 - **Direct sRGB output:** use an alpha-enabled canvas and match its alpha convention. At both endpoints and every intermediate frame, divide the mixed linear RGB by alpha **only if alpha is positive**, else use zero RGB. Encode that straight RGB once (`colorspace_fragment`); never encode alpha. For a premultiplied canvas multiply the encoded RGB by alpha **after** conversion, exactly once. For straight output skip that multiplication. Encoding the premultiplied midpoint directly gives red ≈188 over alpha 128 and bright fringes.
 - **Check premultiplied sRGB RGBA8** before any background blend. At progress 0, 0.5 and 1 with noise 0.5 expect `(255,0,0,255)` → `(128,0,0,128)` → `(0,0,0,0)`. As a separate endpoint test, straight linear red 0.5 at alpha 0.5 should give about `(94,0,0,128)`. Inspect edges over both black and white.
 
-A negative base to `pow` or negative input to `log` can generate NaN, showing as white pixels, garbage colours or black flecks. `log(0)`, zero divisors and normalizing zero are unsafe too. In GLSL ES 3.00 flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard the source operation, not the final colour. For finite unsigned intensity and a fixed positive exponent:
+**NaN blow-out:** negative bases in `pow` or negative inputs to `log` are outside the GLSL domain. They can produce NaN and show up as white pixels, garbage colours or black flecks; the exact result is undefined. `log(0)`, `pow(0.0, e)` for `e <= 0.0`, zero divisors and normalizing zero are unsafe too. In GLSL ES 3.00 paint `any(isnan(rgb)) || any(isinf(rgb))` magenta **before** clamping or encoding. Inspect earlier operands too: invalid math need not propagate a NaN. Guard the source operation, not the final colour. For finite inputs representing nonnegative light and a fixed positive exponent:
 
 ```glsl
-float highlight = pow(max(intensity, 0.0), 2.2);
-float exposure = log(max(luminance, 0.0001));
+vec2 safeLight(float intensity, float luminance) {
+  float highlight = pow(max(intensity, 0.0), 2.2);
+  float exposure = log(max(luminance, 0.0001));
+  return vec2(highlight, exposure);
+}
 ```
 
 If negative values carry meaning, choose an explicit signed mapping instead of blindly clipping. Test inputs −1, 0 and 1 at a frozen time, visualize invalid intermediates, then compare after the fix. A black frame alone does not establish a compile error or a NaN.
@@ -265,11 +423,33 @@ For a wipe use UV.x instead of noise. For displacement sample `u_disp.r-.5` and 
 
 ## Run and dispose Three.js scenes
 
-**Choose one renderer and one clock.** For a hero or product viewer supply a sized host, a poster fallback and an approved local import map resolving `three` and `three/addons/` from the same release. A standalone demo can keep the setup in a single inline module. This scene takes its size from the container. `setAnimationLoop` provides a timestamp in milliseconds. Derive a single delta in seconds, not one clock read per object. If the installed project uses `clock.getDelta()`, call it once per frame instead. Cap long gaps and suspend nonessential work when hidden; don't assume the API handles every tab or XR lifecycle.
+**Choose one renderer and one clock.** In vanilla Three.js use `renderer.setAnimationLoop`, not frame counts. On current releases `THREE.Clock` is deprecated: use `THREE.Timer`, call `timer.update(ms)` once with the loop timestamp in milliseconds, then share `timer.getDelta()` in **seconds**. If `Timer` isn't available, difference the timestamps. For a project already supplying an older `Clock`, pass it as the fourth argument below: use `clock.getDelta()` exactly once per frame **instead**. In React Three Fiber use `useFrame`'s delta; never install this extra loop there.
+
+```js
+function runLoop(THREE, renderer, render, clock) {
+  const timer = !clock && typeof THREE.Timer === 'function' ? new THREE.Timer() : null;
+  let last;
+  renderer.setAnimationLoop(ms => {
+    timer?.update(ms);
+    const seconds = clock ? clock.getDelta() : timer ? timer.getDelta() : (ms-last)/1000;
+    const dt = last == null ? 0 : Math.max(0, Math.min(.05, seconds));
+    last = ms;
+    render(dt);
+  });
+  return () => { renderer.setAnimationLoop(null); timer?.dispose(); };
+}
+```
+
+**5,000 repeated trees plus a walking character:** one `InstancedMesh` per compatible geometry/material group, one mixer for the independent character and one frame loop for both. Use `place(0)` once for static trees. With the `clips` and `place` recipes below, `rig.play('Idle')` at load and `rig.play('Walk')` on change start the crossfade. Use `const stop = runLoop(THREE, renderer, dt => { rig.mixer.update(dt); renderer.render(scene, camera); })`. For wind, accumulate `t += dt` and call `place(t)` before rendering. On a 4K retina screen cap DPR at 2, then compare 1: instancing saves draw calls, not fill rate. Call `stop()` before disposing the rig. Never run two callbacks on the same renderer.
+
+**Standalone starter.** Supply a sized host, a poster fallback and an approved local import map resolving `three` and `three/addons/` from the same release. Put `runLoop` above and this starter in one module. Suspend when hidden; restart with a zero delta so time in another tab doesn't teleport the model.
 
 ```js
 import * as THREE from 'three';
 function mountScene(host) {
+  const query = new URLSearchParams(location.search);
+  let elapsed = Number(query.get('t')), stop;
+  if (!Number.isFinite(elapsed) || elapsed < 0) throw new RangeError('time');
   const renderer = new THREE.WebGLRenderer({antialias:true});
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42,1,.1,100);
   camera.position.z = 5;
@@ -277,28 +457,22 @@ function mountScene(host) {
   scene.add(mesh);
   host.append(renderer.domElement);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const query = new URLSearchParams(location.search);
-  let elapsed = 0, last;
   function paint(t) { mesh.rotation.y = .7*t; renderer.render(scene,camera); }
-  function frame(ms) {
-    const dt = last == null ? 0 : Math.min(.05,(ms-last)/1000);
-    last = ms; elapsed += dt; paint(elapsed);
-  }
+  function frame(dt) { elapsed += dt; paint(elapsed); }
   function resize() {
-    renderer.setAnimationLoop(null); last = undefined;
+    stop?.(); stop = undefined;
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     camera.aspect = w/h; camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h);
-    if (query.has('t')) elapsed = Number(query.get('t'));
     paint(elapsed); window.__ready = true;
-    if (!query.has('t') && !reduce.matches && !document.hidden) renderer.setAnimationLoop(frame);
+    if (!query.has('t') && !reduce.matches && !document.hidden) stop = runLoop(THREE, renderer, frame);
   }
   const observer = new ResizeObserver(resize); observer.observe(host);
   reduce.addEventListener('change',resize); document.addEventListener('visibilitychange',resize);
   resize();
   return () => {
-    renderer.setAnimationLoop(null); observer.disconnect();
+    stop?.(); observer.disconnect();
     reduce.removeEventListener('change',resize); document.removeEventListener('visibilitychange',resize);
     mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose();
     renderer.dispose(); renderer.domElement.remove();

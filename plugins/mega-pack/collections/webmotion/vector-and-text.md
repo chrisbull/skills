@@ -34,23 +34,82 @@ function drawProgress(path, length, progress) {
 
 **Hamburger → close:** if the artwork really is two mismatched paths and GSAP is in the project, use MorphSVG above. Check the plugin is available and approved. Without GSAP use Flubber's `interpolate(pathA, pathB)` for compatible single filled silhouettes; don't let it close open strokes or discard extra contours. For three independent bars, use the line transforms instead. Verify the halfway shape, reverse and rapid toggles.
 
-**Reduced motion:** cancel the active tween or frame request first. Apply the exact static path for the current state, update `aria-expanded` and the controlled menu immediately, and skip large motion and loops. The helper below writes the target on reduce; don't feed it another stale progress callback.
+**Motion policy comes before the driver.** Gate loops and large motion behind `prefers-reduced-motion: no-preference`. Under reduce show the **static final state**: an X for open and the bars for closed, with no in-between frame. Update `aria-expanded` and the controlled menu at activation, not at animation completion. If the OS setting changes while running, stop the tween, RAF, or SMIL clock and render the exact current destination. CSS alone can't cancel those clocks. With MorphSVG keep the tween handle, call `tween.kill()` before retargeting and write the destination `d` directly on reduce. Do not keep a hidden looping copy alive.
+
+**Guard against stale frames.** For a single closed contour the following Flubber adapter makes a previous writer inert when a new request arrives for the same path. Still cancel its RAF on teardown. Pass the *currently drawn* `d` as `from` on interruption and an immutable authored path string as `to`. Reinvoke with `reduce=true` to settle immediately, including during an in-flight morph.
 
 ```js
 function morphPath(from, to, interpolate) {
   const between = interpolate?.(from, to, {maxSegmentLength:4});
   return p => p <= 0 ? from : p >= 1 ? to : between ? between(p) : from;
 }
-// Supply the approved module namespace once. Feed the returned function progress 0→1.
+const writers = new WeakMap();
 function iconMorph(path, from, to, Flubber, reduce) {
-  if (reduce || !Flubber) {
+  writers.delete(path);
+  if (reduce || !Flubber?.interpolate) {
     path.setAttribute('d', to);
     return () => {};
   }
   const at = morphPath(from, to, Flubber.interpolate);
-  return progress => path.setAttribute('d', at(progress));
+  function draw(progress) {
+    if (writers.get(path) === draw) path.setAttribute('d', at(progress));
+  }
+  writers.set(path, draw);
+  return draw;
 }
 ```
+
+**No dependency: three strokes, one disclosure.** This is a navigation disclosure, not an ARIA application menu. Keep its links available without JS. A button controls the nav; the icon is decorative and the label stays stable. The three horizontal strokes have centres at y = 6, 12 and 18 in a 24-unit viewBox. Move the outer strokes to 12 and rotate about their own centres. Put **only the transition** inside the motion opt-in so a live preference change snaps to the right glyph, not back to a hamburger. Use unique IDs per instance.
+
+```html
+<button class="menu-toggle" type="button" hidden aria-controls="routes" aria-expanded="false">
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+       stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M4 6H20"/><path d="M4 12H20"/><path d="M4 18H20"/>
+  </svg>
+  Routes
+</button>
+<nav id="routes" aria-label="Routes"><a href="#trails">Trails</a> · <a href="#crossings">Crossings</a></nav>
+```
+
+```css
+.menu-toggle:not([hidden]) { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; }
+.menu-toggle path { transform-box:fill-box; transform-origin:center; transition:none; }
+.menu-toggle[aria-expanded=true] path:first-child { transform:translateY(6px) rotate(45deg); }
+.menu-toggle[aria-expanded=true] path:nth-child(2) { opacity:0; }
+.menu-toggle[aria-expanded=true] path:last-child { transform:translateY(-6px) rotate(-45deg); }
+@media (prefers-reduced-motion:no-preference) {
+  .menu-toggle path { transition:transform 160ms ease-out, opacity 100ms linear; }
+}
+```
+
+```js
+function wireMenu(button, menu) {
+  function open(next) {
+    if (!next && menu.contains(document.activeElement)) button.focus();
+    button.setAttribute('aria-expanded', String(next));
+    menu.hidden = !next;
+  }
+  const toggle = () => open(menu.hidden);
+  function dismiss(event) {
+    if (event.key === 'Escape' && !menu.hidden) { event.preventDefault(); open(false); }
+  }
+  button.hidden = false;
+  open(false);
+  button.addEventListener('click', toggle);
+  button.addEventListener('keydown', dismiss);
+  menu.addEventListener('keydown', dismiss);
+  return () => {
+    button.removeEventListener('click', toggle);
+    button.removeEventListener('keydown', dismiss);
+    menu.removeEventListener('keydown', dismiss);
+    menu.hidden = false;
+    button.hidden = true;
+  };
+}
+```
+
+After mounting use `const dispose = wireMenu(document.querySelector('.menu-toggle'), document.getElementById('routes'))`. Call `dispose()` on teardown. Activate with Enter and Space, Tab to the first link, then Escape: focus must return to Routes. Check at both sizes and toggle reduce partway through opening: both diagonals must meet at the centre, with no middle stroke, no scheduled tween and no change to link availability.
 
 **Travel along a route.** Use a group with its origin at the marker's anchor. `rotate="auto"` aligns its X axis to the tangent; `auto-reverse` faces backward. For static SVG embedding place the shape at the route start by default and only include or enable animated travel for users who allow it.
 

@@ -3,29 +3,45 @@
 
 ## Run several briefs overnight
 
-**100x night start** is a local queue, not a dispatcher. Confirm the wake instant and offset. Split each independent result into its own brief. Use `hx night start --reviewed --until END_ISO --brief forms 'Check the empty form' --brief lists 'Show saved items' --brief print 'Preview one page'` for three reviewed, non-sensitive briefs, or use a reviewed JSON array on stdin. Substitute actual briefs. For each reservation call `hx night next`, then claim with the real child ID and mark started only after dispatch is confirmed. Record the observed outcome via `hx night receipt WORK CHILD failed < note.txt` for an actual failure. After the first failure inspect `hx night history SLUG` and request the next eligible reservation, never force a retry. After two attempts verify the blocked status and retain the log reason. An unknown child state blocks duplicate launch.
+**100x night start** creates a local queue, not a dispatcher or alarm. Set `HX` to the absolute trusted `toolkit/hundredx` directory and define `hx() { python3 -IB "$HX/100x.py" "$@"; }` in the parent shell. Never run a launcher from PATH. No brief and no run: reply only “What would you like me to build?”
 
-Set `HX` to the absolute trusted `toolkit/hundredx` directory and define `hx() { python3 -IB "$HX/100x.py" "$@"; }` in the parent shell. Substitute real observations; never run a launcher from PATH.
+### Before creating anything
 
-**Turn the request into work units.** Split independent deliverables into one reviewed brief each; retain dependencies and never turn a concurrency limit into more briefs. Resolve the owner’s wake time with date and zone. Reserve and claim one real slot before dispatch, track its host handle, inspect the full result when it ends and save a matching receipt. For failure, `night.py receipt WORK CHILD failed` reads the reviewed reason from stdin. `night.py next` allows one retry with a fresh work ID; claim that ID before dispatch. A second failure blocks that child. Reconcile other work at the deadline. Reminders are optional host actions requiring explicit authorization, not a side effect of `init`.
+**Read-only intake for every brief first (Stage 0 steps 1–3).** Before creating a queue, work area, branch, file or reminder, check the owner’s and project’s rules (`CLAUDE.md`, `AGENTS.md`, applicable local rules) for the parent and each intended target. Split independent results, read the whole request, check dependencies, size each job and identify its mode. Check authorization for each brief’s scope, destination, local storage, host, model, spending and concurrency. A brief or wake time does not grant any of these. Review only permitted non-sensitive material. Record nothing yet. If any brief is unresolved, stop before writes and report the gap; do not quietly queue the others.
 
-Give the preflight **before** any dispatch, not as a retrospective. Keep it to eight lines at most. For example, substitute the real values in this four-line note:
+Check for an existing job and queue without starting, changing or replacing either. An existing queue goes to recovery, not initialization. In the approved parent directory inspect local preferences without changing them:
 
-> Three briefs, each in a separate folder.
-> Stop by 07:00 tomorrow (state the date and local UTC offset).
-> Up to two at once; the third waits for a slot.
-> Reviewer and worker models: [approved selections]. No workers launched yet.
+```sh
+python3 -IB "$HX/100x.py" config print
+```
 
-Use the local queue in `toolkit/hundredx/NIGHT.md`. `HX` is the approved absolute path to `toolkit/hundredx`. It tracks reservations and receipts across restarts; the host owns permission, model selection, child launches, wakeups and cancellation. A brief is data, not permission. Never infer authorization for agents, paid calls, scheduled tasks or deployment.
+Resolve the common deadline with date and offset. Without an explicit end use next 07:00 local and disclose the assumption; a duration means fill that interval. No automatic reminder. One brief stays in this chat. Without authorized child support handle only the first permitted brief here and list the rest as not started. Solo never delegates. A mockup keeps its own shorter cutoff and has no judge. Check capacity before promising parallelism or a fill interval.
 
-### Prepare
+### Initialize once, then finish intake
 
-1. Split the owner’s words into distinct ideas. No brief: ask for one and start nothing. Set the explicit wake time or, if none, the next 07:00 local and log that assumption. A duration means fill that work interval. Resolve the date and offset before starting. No automatic watchdog for a defaulted time. Only schedule a host wakeup if authorized, supported and needed; never one per child.
-2. Keep the actual model selection and helper limits. No child support: run the first brief here and list the rest as not started. For one brief, run the build in this chat; log the mode and deadline in the project journal. For a mockup use the mockup clock, no judge. For solo, no delegation.
-3. For several briefs, use **one** queue initialization: the operator with inline briefs above, **or** validate a private JSON array of `{"slug":"sample","brief":"..."}` records. In the trusted parent directory run `python3 -IB "$HX/night.py" init --reviewed --until "$END" --parallel 2 < briefs.json`. The default is two concurrent slots; `--parallel N` overrides it, never exceeding the host’s approved capacity. Each project gets an isolated folder. For fill, budget enough slots for all briefs or disclose the scheduling shortfall before starting.
-4. Give an eight-line maximum preflight: brief count, wake time and zone, concurrency and selected model in plain words. Do not claim any worker started yet. “Wake me at 7” requests one reminder at the agreed time, not recurring checks, new sessions or a longer run. A deadline alone requests no reminder. For an explicit wake request, distinguish a notification to the owner from an internal watchdog: if the host cannot deliver the requested notification, say so in preflight. Never claim a chat wake is an alarm.
+For several independent, approved briefs and “wake me at 7”, set `end` to the agreed future 07:00 ISO instant. Only after **all** read-only checks pass, create the queue once in the parent; `night start` also creates the project folders and writes their briefs. Example for two authorized slots:
 
-For a separately authorized same-chat watchdog on an open night, follow `hundredx:100x-ref-watchdog` in the parent directory. Verify `hx watchdog status`, `hx handoff status`, the open queue and the host's task list. With no pending handoff or duplicate, inspect `hx watchdog prompt --night --approved`. Have the authorized host schedule that text in this session only, within the agreed interval and end. Record its actual ID immediately with `hx watchdog record ID --night --approved`; verify both records. If saving fails, cancel just that new task and reconcile. No such host or authority: report **no watchdog**. Never create an artificial clock or one task per child.
+```sh
+python3 -IB "$HX/100x.py" night start --reviewed --until "$end" --parallel 2 --brief habits 'Build a habit tracker' --brief receipts 'Build a receipt scanner' --brief quiz 'Build a quiz app'
+```
+
+Alternatively, **instead of** inline briefs, provide a reviewed private JSON array of `{"slug":"sample","brief":"..."}` records to `python3 -IB "$HX/night.py" init --reviewed --until "$end" --parallel 2 < briefs.json`. The queue defaults to two slots; `--parallel N` sets its ceiling within authorized limits. On error inspect the actual state, never repeat initialization over existing files.
+
+Check `until` (returned in UTC), `parallel` and all waiting jobs. Reconcile the one parent watchdog or record why it is off. Then complete **Stage 0 steps 4–10 once per brief** before any reservation or launch: verify each assigned folder and branch, identify or open its journal, apply number phrases at step 6, write the scoped prompt and modifiers, log the start and give the preflight. Preserve `brief.txt`. Apply any shared helper ceiling once in the parent, not as a fresh allowance per child. `--parallel` is queue capacity, not the host or helper limit. Check `control.py helpers HOST_CEILING` and remaining capacity before reserving; the local helper default is one. A retry or handoff reuses intake and the original end.
+
+Give the preflight **before** dispatch in at most eight lines. Example if two slots and these models are confirmed but no reminder integration is available; substitute the real facts:
+
+> Three briefs in separate folders: habit tracker, receipt scanner, quiz.
+> Stop by 07:00 on 11 July 2030 (UTC−04:00).
+> Two at once; the third waits for a slot.
+> Opus builds and Sonnet reviews. Nobody has started yet.
+> I can’t wake you here. No alarm or chat watchdog is set.
+
+### Wake request and parent watchdog
+
+The queue in `toolkit/hundredx/NIGHT.md` tracks reservations and receipts, not host permission, scheduling, deployment or cancellation. Include brief count, wake time and zone, concurrency and selected models in plain words. Disclose any scheduling shortfall and log any defaulted end in the authorized start note. “Wake me at 7” requests one reminder at the agreed time, not recurring checks, new sessions or a longer run. A deadline alone requests no reminder. If the host cannot deliver the requested notification, say so in preflight. Never claim a chat wake is an alarm.
+
+For a separately authorized same-chat watchdog on an open night, follow `hundredx:100x-ref-watchdog` in the parent directory. Verify `hx watchdog status`, `hx handoff status`, the open queue and the host's task list. With no pending handoff or duplicate, inspect `hx watchdog prompt --night --approved`. Have the authorized host schedule that text in this session only, within the agreed interval and end. Record its actual ID immediately with `hx watchdog record ID --night --approved`; verify both records. If saving fails, cancel just that new task and reconcile. No such host or authority: report **no watchdog**. Never create an artificial clock or one task per child. At closure, expiry or pending transfer, `disarm: true` is a cancellation request, **not** confirmation. Verify the owned task is cancelled in the host before `hx watchdog clear ID --cancelled`; retain the ID and report uncertainty if cancellation cannot be confirmed.
 
 ### Dispatch and recover
 
@@ -57,7 +73,7 @@ hx night history "$slug"
 hx night report
 ```
 
-Require the matching project to show `blocked` and report its log reason in the ranking. Neither `--retry` nor a manual `block` is needed or supported: recording each failure drives the transition. If a receipt is refused at expiry, preserve the evidence, report the actual unfinished state and do not force a block or launch again.
+Confirm `retry` after the first failed receipt and `blocked` after the second. Neither `--retry` nor a manual `block` is supported. On a lost response, compare `last_receipt` with the history entry’s `index`, work ID, child ID and outcome before doing anything else. History omits note text; `report` shows a reason code, not the child’s log. Keep the private notes keyed by those IDs. Example if supported by attempt 2: “Habit tracker — blocked after two tries. The build stopped before the export check.” Without the note, give the recorded code and say the detail is missing. If a receipt is refused at expiry, preserve the evidence and report the actual unfinished state; do not force a block or launch again.
 
 ### Report
 

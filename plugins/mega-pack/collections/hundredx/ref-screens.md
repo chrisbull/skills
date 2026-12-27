@@ -54,13 +54,23 @@ For an enabled `<button type="button" id="upgrade">Upgrade</button>` that opens 
 
 This clicks Upgrade, waits 400 ms, verifies and captures the open sheet, presses Escape and verifies the closed state before the final shot. For a sheet removed on close replace both `hidden` assertions with `collapsed` on the trigger if it exposes `aria-expanded`; otherwise use the approved live driver. Use 1–16 pairs. Targets must attach within 10 s per step per viewport, within a 60 s replay budget per viewport; visibility and ARIA assertions then check immediately. A missing ID fails even `hidden`. `click` requires an enabled button with explicit type button. Use `visible`, `hidden`, `expanded` or `collapsed` before each named `shot` and at the end. Only Escape, bounded waits (1–2500 ms, 5 s total) and up to four unique lowercase shot labels; no arbitrary expressions, typing or selectors. Rotation rechecks only final assertions without replaying clicks. For Tab, screen readers and animation timing run separate manual checks. Verify a modal contains focus, returns it on close and has no overlapping controls. Avoid an endless moving transform on a clickable target.
 
-Pilot from one reviewed private folder, inspect the open and closed screenshots, then repeat with **the same** page and steps in a fresh folder. The rotation check rechecks the final (closed) state. To test rotation while open, make another plan ending with the open-state assertion, before Escape, and run that separately.
+**Test both rotations separately.** That plan rotates the closed page. `shot` saves a checkpoint, not the state to restore on rotation. To rotate with the sheet still open, use this second `steps.json` in a different folder. End on the assertion, **not** the shot:
+
+```json
+[["hidden","shop"],["click","upgrade"],["wait",400],["visible","shop"]]
+```
+
+For each plan, pilot from one reviewed private folder, inspect the screenshots, then repeat with **the same** page and steps in a fresh folder. `--plan` previews viewport sizes only; it cannot validate `--steps` or prove an interaction. Keep the page, steps and any seed file with that run’s evidence.
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix pilot --label shop-pilot --steps steps.json --playwright "$PLAYWRIGHT"
 # In the fresh full-matrix folder, only after that pilot succeeds:
 MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix all-rotate --resize-test --label must-not-break --steps steps.json --playwright "$PLAYWRIGHT"
 ```
+
+For the first plan, look for `shot-390x844-open.png` with the sheet open and `shot-390x844.png` with it closed. Compare `shot-rotated.png` with `shot-844x390.png` in **each** full run: closed in the first, open in the second. Check focus return after Escape and that the sheet controls remain reachable in landscape. Only the first plan has a named checkpoint and therefore `matrix.json` and `matrix.md`. In both runs verify `stepsSha256` against the saved input and `recheckedOnly: true` on the rotated receipt in `shots.json`.
+
+For example, `stepFailed at 390x844: Step 2: missing target.` means the click could not find the button. Log that viewport and step as broken, check the fixture and ID, and retry the pilot in a fresh folder. A generic incomplete replay is not proof the selector was wrong. Do not remove an assertion to get an image.
 
 ### Late game and awkward data
 

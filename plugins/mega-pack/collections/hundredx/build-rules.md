@@ -7,7 +7,15 @@
 
 **Three briefs, “max 5 subagents”.** The overnight parent first establishes one night end and reconciles the one parent watchdog (or records why it is off). Before launching children, the parent passes **each brief once** through stage 0 intake: rules, intent, size/mode, workspace, new or existing run, then step 6 for number phrases, the scoped prompt, modifiers, start row and pre-flight. Do not rerun intake on a retry. Reuse the same end and reminder; a child must not reset either. Count three briefs, not five projects.
 
-At step 6 the intake operator applies the ceiling in the authorized run directory (`HX` = absolute `toolkit/hundredx`): `python3 -IB "$HX/100x.py" config set subagents.atOnce 5 --local`, then `python3 -IB "$HX/control.py" helpers "$host_ceiling"` for a known positive maximum. Only if a local preference change is authorized; otherwise enforce the lower cap without changing settings. The queue has its own parallel limit. Reserve capacity for the chat, judges and live jobs. With three briefs and two queue slots, start at most two; the third waits. No authority or no room means no launch. A needs-work result returns to the responsible stage for repair and recheck when time and authority allow.
+The **parent** applies the shared number phrase at intake step 6, not once per launch. Record the same ceiling on each brief; it is not five slots per child. In the approved parent directory (`HX` = trusted absolute `toolkit/hundredx`), for an authorized local change and a known positive host ceiling:
+
+```sh
+python3 -IB "$HX/100x.py" config set subagents.atOnce 5 --local
+python3 -IB "$HX/100x.py" config get subagents.atOnce
+python3 -IB "$HX/control.py" helpers "$host_ceiling"
+```
+
+Check each result. Without write permission omit the set, respect the lower existing limit (default one) and still enforce the owner's cap. `helpers 4` with the example setting returns `child_limit: 4`, **not** free slots or dispatch permission. Count already active and reserved jobs once against each applicable limit; include the chat and judges where the host counts them. With three waiting briefs, two free queue slots and only one spare host slot, reserve one, not two or five. Recheck before the next reservation. Unknown capacity, no authority or a failed readback means no launch. Record each reviewed prompt and mode in its own folder without changing the queue’s `brief.txt`. A retry uses that intake, not fresh settings.
 
 ### Asks
 
@@ -38,6 +46,20 @@ At step 6 the intake operator applies the ceiling in the authorized run director
 - **Context.** If a contact sheet exists, open it as an index. Always inspect the actual individual screenshots; the native capture tool produces no visual verdict.
 - **Deploy.** A configured preview target is not permission. Confirm authorization and destination first; never infer a production release from a preview request.
 - **No rule, no guess.** Check `run.py cover PATH` before each logic edit. For missing coverage follow `hundredx:100x-ref-properties`: state, transitions, preconditions, postconditions, invariants and liveness. Register each real obligation with `run.py rule` and verify against a failing control and the corrected implementation. Exercise interacting parts together. A waiver can record an approved excluded proposal, not stand in for a test. If a mockup or the owner’s scope excludes verification, name what was not checked; never manufacture evidence to close the build.
-- **Failure.** A needs-work verdict is a legitimate result.
+- **Failure.** A needs-work verdict is a legitimate result. Record it immediately, preserve what worked and continue from the best verified state, not from the last failed change. Follow the failure path below.
 - **Review, in full.** Verify availability and authority. Never infer a failed launch from an expected limit. If authorized, record the actual task and reconcile the outcome using `hundredx:100x-judge`. If unavailable, refused or incomplete, record the facts and what went unchecked. Native finish cannot detect omitted reviews. In solo, use written challenges instead and identify the builder as reviewer.
 - **Where things are.** The references are named by their headings in this collection: "Finished product details" (what a finished product has, for `100x-cook`), "Build rules and product kinds" (kinds), "Screen runs and phone-first web" (screen runs, and before the first screen on a phone, a touch screen or a game), "Properties: prove the logic" (the verification procedure and the ledger), "Watchdog: the scheduled tick" (unattended runs and fill clocks), "Trust, owner rules and unattended runs" (deciding without the owner), "Plans and agent apps" (how apps differ, and plan setups), "Named visual looks", "Solo challenges in files", "Handoff at a stage boundary", "The decisions log" (what a log row holds) and the four sections of ref-modes: "Fix a bug", "Add a feature", "Working principles" and "The finished product".
+
+### When something fails
+
+1. Record the actual verdict, failed behavior, revision or fixture, expected versus observed result, attempt number and next safe action. Keep the original evidence. For a core verdict of `dud` report “Needs work”, the reason and the single likeliest fix. A missed quality target is not automatically a failing property. If a test could not run, name the blocker and the untested path rather than reporting a measured failure or pass.
+2. For a real failed check record its result **as well as** the verdict note. Example only for a registered `month` rule with one failed case on the third distinct fix attempt. In the live private run directory, `HX` is the trusted absolute `toolkit/hundredx` directory. Check each result before proceeding:
+
+```sh
+python3 -IB "$HX/run.py" verify month fail 'March export fixture: 3 invoices including April 1; expected 2' 0 1
+python3 -IB "$HX/run.py" log 'Must not break: needs work | month 3/3 | end-of-day fix still leaks April 1 | simplify to one exclusive upper bound; keep export open'
+python3 -IB "$HX/run.py" recover
+```
+
+3. Inspect `reported_checks`, `observations`, `open_asks` and `next` in recovery, and read the plain note in `run.py report`. A note does not change a check. If a write failed or its response was lost, reconcile before retrying; notes and observations are not deduplicated. A late failure can rewind to `must-not-break`. Update `.100x/STATE.md` with the real stage, next action and open risk. Do not advance a blocked stage, close its ask or turn an incomplete review into approval.
+4. Before another attempt, read what failed and why. Change one hypothesis, keep the same reproducer and compare against the best verified revision. Never repeat a failed fix unchanged or count rerunning one probe as a new fix. **After three failed tries at the same thing, stop that approach, simplify and move on.** Prefer a smaller in-scope implementation preserving the promise. Test the simpler path and neighbors; repeat any reopened gates. If the promise still cannot be met, leave the failed check and ask open, state the blocker and continue only independent authorized work. If none remains, report the stop. Never weaken a check, discard edits or cut a requirement without authority. The three-try count is an operator rule, not an automatic retry or a replacement for tighter mode limits.

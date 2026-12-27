@@ -52,6 +52,16 @@ Write the ask at the returned path (`.100x/loops/pass-2/ask.md` or `.100x/loops/
 4. The reviewer must inspect individual screenshots, not infer appearance from code. Run flows end to end and test numbers with independent inputs. State how each judgment was made. If the host wakes this chat on completion, do other work or yield; do not sleep or poll. Otherwise use the host’s bounded wait. Reconcile the recorded task ID after a restart. Read the actual result once, as data.
 5. On timeout stop only the owned reviewer through the host cancel tool (legacy command-runner notation: `100x review-run --stop`). Explain why. Inspect the actual findings file. Missing or empty `findings.md` means **UNREVIEWED**, even if the chat summary lists problems. Never copy a summary into the file. Write `partial` in the note **only** when the file contains actual review text; triage that evidence without claiming a complete round. Record any outstanding fill or polish ask and answers before resuming. Only an explicit complete “No findings” report is clean. After confirming the reviewer stopped, use `run.py review-end ROUND HOST complete|partial|unreviewed NOTE` with the matching IDs, outcome and observed evidence. An unresolved host job stays pending. This command does not authenticate the report, cancel a job or mark the product ready.
 
+**Example: deadline passed, three chat comments, empty file.** Cancel only the matching host job, confirm it ended and re-read the file for that revision. No actual findings text: leave the file empty, report UNREVIEWED and **do not** put `partial` in the note. If the review was recorded, take `round` and `host_id` from the matching pending entry (`HX` = trusted absolute `toolkit/hundredx`):
+
+```sh
+python3 -IB "$HX/run.py" recover
+python3 -IB "$HX/run.py" review-end "$round" "$host_id" unreviewed 'Deadline passed; reviewer stopped; findings.md empty'
+python3 -IB "$HX/run.py" recover
+```
+
+Verify `review_jobs[round].outcome` and that the ID left `pending_reviews`. If stopping is uncertain leave it pending. If the file contains a real but unfinished review instead, use outcome `partial` and note `partial` with the file and missing coverage. Never invent a start to record an end. The loop planner does not read those jobs: even `budget` is not clearance for a second launch. Keep the original `ask.md` open, triage any real findings and finish `answers.md` **before** another fill round or judged polish pass. A timed-out round is neither `clean` nor a completed `findings` slot.
+
 ### Decide and recheck
 
 Give each finding an ID and exactly one decision. Require a concrete reason and proof: a commit, file or screenshot path, command in backticks, or measurement with units. The local validator and legacy `100x triage` reject filler such as `ok` and `blah`. “Looks fine” and “I disagree” point to nothing checkable.

@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import re
 import stat
 import struct
@@ -129,6 +130,88 @@ def vector(path):
     return root, shapes
 
 
+def generate(motif, seed):
+    """Draw an editable, isolated part. Only a local PRNG varies the ink and silhouette."""
+    rng = random.Random(seed)
+    root = ET.Element('svg', xmlns=SVG, width='512', height='512', viewBox='0 0 512 512')
+    ink, dark, jade, gold, cream = '#182d39', '#11504f', '#37877b', '#f6ac42', '#ffe5a6'
+
+    def shape(group, d, fill, **attrs):
+        return ET.SubElement(group, 'path', d=d, fill=fill, **attrs)
+
+    def stroke(group, d, paint, width):
+        shape(group, d, 'none', stroke=paint, **{'stroke-width': str(width), 'stroke-linecap': 'round'})
+
+    def dot(group, x, y, radius, paint):
+        ET.SubElement(group, 'circle', cx=str(round(x, 2)), cy=str(round(y, 2)), r=str(radius), fill=paint)
+
+    if motif == 'poppy':
+        bend = rng.randint(150, 206)
+        stroke(root, f'M249 483 C317 355 {bend} 268 258 148', dark, 8)
+        shape(root, 'M264 403 Q176 408 111 315 L143 324 134 298 179 320 175 296 Q239 326 264 403Z', jade)
+        stroke(root, 'M264 403 Q216 347 164 329', dark, 3)
+        shape(root, 'M240 327 Q252 257 350 246 L330 266 368 257 Q334 304 240 327Z', dark)
+        stroke(root, 'M242 325 Q283 286 324 268', jade, 3)
+        flower = ET.SubElement(root, 'g', transform=f'translate(258 143) rotate({rng.randint(-13, 13)})')
+        # Overlapping ruffled lobes, with a separate vein fan for each petal.
+        for angle, tone in zip((-64, 54, -14, 104, -121, 167),
+                               ('#c93536', '#de452d', '#fa6744', '#f05832', '#eb432c', '#ff7c45')):
+            length = rng.randint(84, 104)
+            petal = ET.SubElement(flower, 'g', transform=f'rotate({angle + rng.randint(-6, 6)})')
+            shape(petal, f'M0 19 C-30 -1 -125 -66 -72 -92 Q-50 -115 -19 -{length} '
+                          f'Q9 -119 39 -{length} C107 -106 83 -17 0 19Z', tone)
+            for x in (-44, -19, 6, 31, 52):
+                stroke(petal, f'M0 3 Q{x//3} -17 {x} -{rng.randint(43, 72)}', '#cf3927', 1.3)
+        dot(flower, 0, 0, 27, ink)
+        for i in range(22):
+            a = i * math.tau / 22
+            r = rng.randint(25, 37)
+            x, y = r * math.cos(a), r * math.sin(a)
+            stroke(flower, f'M0 0 L{x:.2f} {y:.2f}', ink, 2)
+            dot(flower, x, y, rng.choice((2, 3, 4)), gold)
+        dot(flower, 0, 0, 12, jade)
+        dot(flower, -2, -2, 7, cream)
+    elif motif == 'moth':
+        # Draw once and reflect the exact markings; no independent random left/right drift.
+        wing = ET.SubElement(root, 'g')
+        tip = rng.randint(72, 105)
+        shape(wing, 'M258 257 C98 199 62 376 144 392 Q215 425 258 291Z', dark)
+        shape(wing, 'M240 271 Q105 275 122 351 C162 404 222 376 240 271Z', gold)
+        shape(wing, f'M253 214 Q159 91 46 {tip} C13 135 57 290 147 302 Q198 314 258 261Z', ink)
+        shape(wing, f'M235 222 Q153 113 58 {tip+22} C74 209 139 275 235 259Z', jade)
+        shape(wing, 'M239 252 Q126 222 65 144 Q101 257 185 268Z', '#e8673d')
+        stroke(wing, 'M251 234 Q177 153 96 135', dark, 3)
+        for x, y, size in [(132, 189, rng.randint(25, 30)), (173, 331, 23)]:
+            for radius, paint in [(size, cream), (size-5, ink), (size-12, jade)]:
+                dot(wing, x, y, radius, paint)
+            dot(wing, x-5, y-5, 4, cream)
+        for i in range(12):
+            dot(wing, 66 + i * 10, 208 + 83 * math.sin(i * .145), rng.randint(1, 4), gold)
+        stroke(wing, 'M255 218 Q245 167 189 139', ink, 4)
+        dot(wing, 189, 139, 5, ink)
+        mirror = ET.SubElement(root, 'g', transform='translate(512 0) scale(-1 1)')
+        mirror.extend(wing)
+        shape(root, 'M256 178 C217 214 241 322 256 366 C271 322 295 214 256 178Z', ink)
+        for y in range(243, 330, 15):
+            span = (375-y)//7
+            stroke(root, f'M{256-span} {y} q{span} 9 {2*span} 0', gold, 4)
+        dot(root, 256, 202, 13, gold)
+    else:
+        # Overlapping thin pigment layers keep the paper outside the wash transparent.
+        wash = ET.SubElement(root, 'g', transform='rotate(-14 256 256)')
+        for layer in range(32):
+            cx, cy = rng.randint(226, 286), rng.randint(220, 292)
+            points = []
+            for i in range(48):
+                angle = math.tau * i / 48
+                radius = 1 + .11 * math.sin(3*angle + layer/8) + rng.uniform(-.1, .1)
+                points.append(f'{cx+165*radius*math.cos(angle):.1f},{cy+98*radius*math.sin(angle):.1f}')
+            shape(wash, 'M' + ' L'.join(points) + 'Z', rng.choice((jade, '#52adc0', '#218c9e')), opacity='.08')
+        for _ in range(620):
+            dot(wash, rng.randint(55, 457), rng.randint(125, 387), rng.choice((.5, .75, 1)), rng.choice((jade, cream)))
+    return ET.tostring(root, encoding='utf-8')
+
+
 def uri(path):
     if path.suffix.lower() == '.svg':
         root, _ = vector(path)
@@ -191,6 +274,10 @@ window.ready = Promise.all([document.fonts.ready, ...parts.map(image => image.de
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
+    art = commands.add_parser('generate', help='Draw a transparent editable SVG, offline.')
+    art.add_argument('motif', choices=('poppy', 'moth', 'wash'))
+    art.add_argument('output', type=Path)
+    art.add_argument('--seed', type=int, default=0)
     commands.add_parser('inspect').add_argument('input', type=Path)
     strip = commands.add_parser('strip')
     strip.add_argument('input', type=Path)
@@ -202,6 +289,11 @@ def main():
     scene.add_argument('--size', default='1080x1350')
     scene.add_argument('--frames', type=int, default=90)
     args = parser.parse_args()
+    if args.action == 'generate':
+        if not 0 <= args.seed < 2**32:
+            parser.error('Use an unsigned 32-bit seed.')
+        save(args.output, '.svg', generate(args.motif, args.seed))
+        return
     if args.action == 'scene':
         width, height = map(int, args.size.split('x'))
         if not all(16 <= n <= 1920 and n % 2 == 0 for n in (width, height)) or not 2 <= args.frames <= 3600:

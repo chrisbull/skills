@@ -7,7 +7,15 @@
 
 - **Transparent overlay:** Render Queue → QuickTime → ProRes 4444 → **RGB + Alpha**, or PNG sequence. Check over white and black in the receiving editor. Standard H.264 MP4 output cannot carry alpha: transparent pixels flatten, often to black. Change codec and channels; changing the matte cannot restore missing alpha.
 - **Opaque upload:** master to ProRes first. Composite over the intended background for the upload, never bake it into the editor's overlay. Queue the master in **Adobe Media Encoder (AME) → H.264 → VBR, 2 pass** (software encoding if needed). Set Reels to **1080×1920 at 30 fps, 12–14 Mbps target / 20 max**; for YouTube **1920×1080 at 30 fps, 10–16 / 20 Mbps**, leaning toward 16. Reframe, don't stretch. Never start the MP4 from another H.264 encode.
-- **Which engine?** Use Render Queue for the master and AME for these two-pass derivatives. Adobe removed H.264 from older Render Queue builds, then restored it. Check the installed version and Output Module list: direct export is fine if it offers the required settings. If two-pass is unavailable, report the alternative, not a two-pass result.
+
+**Which engine?** Check the installed version and Render Queue → Output Module → Format. Adobe removed native H.264 from the queue for a period and restored it in **After Effects 23.0**. Don't confuse the presence of H.264 with support for a particular pass count.
+
+| AE version | H.264 in the native Render Queue? | Route for this two-pass MP4 |
+|---|---|---|
+| 22.x | No. Render the master, not an MP4, in the queue. | Open the opaque master in AME. |
+| 23.0+ | Yes, where available in the installed build. Direct output can suit a one-pass review. | Still use AME for VBR, 2 pass; inspect the summary. |
+
+For both deliveries, keep a single lower-third precomp. Render it alone with alpha for the editor. Nest it above the intended background in a portrait comp for the opaque master. In AME confirm **1080×1920**, square pixels, progressive scan, the approved rate, H.264 and VBR, 2 pass. Try Software Encoding if the pass control is missing; if still unavailable, disclose the actual mode rather than calling it two-pass. At 13 Mbps video plus 256 kbps audio a 15 s upload is about 24.86 MB before overhead; use the decoded file to check dimensions, duration and caption clearance.
 
 For other work, open the permitted playbook with `playbook_read`: `craft:after-effects-rigging` for expressions, Graph Editor, MOGRT and Lottie; `craft:after-effects-performance` for previews, renders or crashes; `craft:after-effects-project` for relinking, Collect Files and selection scripts. Respect disabled results. Before using bundled tools read `runtime/media.md`; inspect `batch-rename.jsx`, `sequential-offset.jsx` or `apply-effect-to-layers.jsx` in `$media/after-effects/scripts/` before running one.
 

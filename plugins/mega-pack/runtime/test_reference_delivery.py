@@ -165,6 +165,21 @@ class ReferenceDelivery(unittest.TestCase):
         self.assertEqual(len({x for x, _ in seen}), 29)
         self.assertEqual(len(seen), 85)
 
+    def test_reference_advice_respects_current_artwork_export_and_clock_contracts(self, _):
+        for alias, topic, needed, obsolete in [
+            ('craft:generative-illustration', 'overview', 'approved backing', 'viewBox and delete it'),
+            ('craft:after-effects', 'overview', '23.0', 'always fills with black'),
+            ('craft:after-effects', 'export-recipes', '23.0', 'H.264 in the RQ is gone'),
+            ('webmotion:threejs-animation', 'overview', 'THREE.Timer', 'pauses on tab blur'),
+            ('webmotion:threejs-animation', 'r3f-and-perf', 'useFrame', 'Always pass `clock.getDelta()`'),
+        ]:
+            with self.subTest(alias=alias, topic=topic):
+                data = pack.playbook(alias, show=True, reference=topic)
+                self.assertEqual(data['status'], 'matched')
+                body = pack.decode(pack.read(pack.BASE, data['media_kit']['handbook']['path']))['topics'][topic]
+                self.assertIn(needed, body)
+                self.assertNotIn(obsolete, body)
+
     def test_optional_handbook_failure_does_not_hide_the_main_guide(self, _):
         alias = 'webmotion:motion-pricing'
         original = pack.playbook(alias, show=True)
@@ -204,7 +219,10 @@ class ReferenceDelivery(unittest.TestCase):
             return pack.playbook('craft:generative-illustration', show=True)['local_tools']['scripts']
         self.assertIn(render, scripts())
         self.assertIn(bed, scripts())
-        for name, blocked, allowed in [('javascript-animation', render, bed), ('soundtrack', bed, render)]:
+        capture = 'runtime/media/soundtrack/scripts/import-audio.mjs'
+        self.assertIn(capture, scripts())
+        for name, blocked, allowed in [('javascript-animation', render, bed), ('soundtrack', bed, render),
+                                       ('soundtrack', capture, render), ('javascript-animation', render, capture)]:
             policy.return_value = (set(), set(), set(), set())
             row = pack.playbook('craft:' + name, show=True)['matches'][0]
             policy.return_value = (set(), set(), set(), {(row['path'], row['heading'])})

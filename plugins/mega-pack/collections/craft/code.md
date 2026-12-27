@@ -7,6 +7,105 @@ Make one self-contained HTML canvas with inline code, system fonts and **no imag
 
 ### Give a working demo first when requested
 
+**Return a complete page, not a plan or a path.** If the brief asks for a file and a plan, supply both. In a text-only handoff put the whole adapted HTML in one fence. This independent example needs no kit. Save as `rise.html`, open offline, play or scrub. For a still, pause on the chosen frame and save the canvas as PNG; `?render` opens without the controls. Replace the shot rows, factual ledger, drawing and accessible description together. Never imply that a schematic is experimental evidence.
+
+The bakery's flour paper, crust and amber glass set the palette. A cutaway lets the viewer follow sugar into yeast and gas into pockets; the same straight-sided jar returns for the comparison. The marked height doubles **in this drawing**, not on a universal schedule. The film is silent. Each hit is `[absolute beat, action ID, intended sound or 'rest']`; the first hit in each row is the cut. All timing and cue seconds exist before the first draw.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What lifts dough?</title>
+<style>
+body{margin:0 auto;max-width:960px;background:#fff9ee;color:#422c21;font:16px system-ui}
+canvas{display:block;width:100%;height:auto} div{display:flex;gap:14px;padding:12px;align-items:center}
+button,input{font:inherit;min-height:44px;accent-color:#8c421c}button{min-width:84px}
+input{flex:1;min-width:0}:focus-visible{outline:3px solid #1649ad;outline-offset:2px}
+</style>
+<canvas width="960" height="540" role="img" aria-label="Yeast uses sugar, releasing carbon dioxide. Trapped gas expands the dough to twice the marked height in this schematic."></canvas>
+<div><button>Play</button><input type="range" aria-label="Film frame" value="0"></div>
+<script>
+const FPS=30, BPM=120, SECTIONS=[], seconds=beat=>beat*60/BPM, FRAMES=Math.round(seconds(40)*FPS);
+const SHOTS=[
+  {beat:0, framing:'wide', camera:'locked', action:'mark starting height', blocking:'jar left',
+   hits:[[0,'mark','rest']], transition:'match rim', words:['What lifts','dough?']},
+  {beat:8, framing:'insert', camera:'push in', action:'sugar enters yeast', blocking:'cell right',
+   hits:[[8,'feed','rest']], transition:'match cell', words:['Yeast uses','sugar.']},
+  {beat:18, framing:'medium', camera:'pull back', action:'gas inflates trapped pockets', blocking:'dough right',
+   hits:[[18,'expand','rest']], transition:'match height', words:['It releases','carbon','dioxide.']},
+  {beat:30, framing:'wide', camera:'locked', action:'compare with mark', blocking:'same jar left',
+   hits:[[30,'compare','rest']], transition:'hold', words:['Trapped gas','makes dough','rise.']}
+];
+const EVENTS=SHOTS.flatMap(s=>s.hits.map(([beat,name])=>[seconds(beat),name]));
+const sources={feed:'OpenStax Biology 2e §7.5: fermentation of sugars and CO₂ release',
+  expand:'McGee, On Food and Cooking (2004), Cereal Doughs and Batters: gas retention',
+  compare:'Illustration only: 110 to 220 drawing units. Time compressed.'};
+Object.assign(window,{FPS,FRAMES,STORYBOARD:{BPM,SECTIONS,SHOTS,EVENTS,sources},CUES:EVENTS.map(e=>e[0])});
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true});
+function oval(x,y,w,h,color){
+  ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(x,y,w,h,0,0,2*Math.PI); ctx.fill();
+}
+function draw(frame){
+  const f=Math.max(0,Math.min(FRAMES-1,Math.round(frame)));
+  const start=i=>Math.round(seconds(SHOTS[i].beat)*FPS);
+  const i=SHOTS.findLastIndex((_,n)=>f>=start(n));
+  const p=i===3?1:(f-start(i))/(start(i+1)-start(i));
+  const rise=i<2?0:i===2?p:1, height=110*(1+rise);
+  const close=i===1||i===2, x=close?660:310, k=i===1?1.2+.2*p:i===2?1.4-.2*p:1;
+  const brown='#462e20', paper='#fff9ee';
+  ctx.fillStyle=paper; ctx.fillRect(0,0,960,540);
+  ctx.fillStyle='#f3dfc1'; ctx.fillRect(0,435,960,105);
+  ctx.save(); ctx.translate(x,430); ctx.scale(k,k);
+  oval(0,5,190,12,'#cfad81');
+  ctx.fillStyle='#f4e4ca'; ctx.fillRect(-162,-268,324,268);
+  ctx.fillStyle='#dd9d55'; ctx.fillRect(-156,-height,312,height);
+  if(i===1){
+    oval(0,-55,44,35,'#976235'); oval(-9,-60,20,15,'#c38746');
+    for(const side of [-1,1]){
+      const q=1-p; oval(side*125*q,-55+side*25*q,12*q,12*q,paper);
+    }
+  }
+  if(i>=2) for(const [dx,dy,r] of [[-116,.35,21],[-76,.76,28],[-37,.24,19],
+      [41,.64,33],[96,.25,24],[122,.8,15],[-125,.62,10]]){
+    oval(dx,-dy*height,r*rise,r*rise,paper);
+  }
+  ctx.strokeStyle=brown; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-162,-268);
+  ctx.lineTo(-162,3); ctx.lineTo(162,3); ctx.lineTo(162,-268); ctx.stroke();
+  ctx.fillStyle=brown; ctx.fillRect(-174,-272,348,7); ctx.fillRect(-184,-113,56,6);
+  ctx.restore();
+  const tx=close?46:530;
+  window.LAYOUT=[{id:'jar',kind:'keep',x:x-190*k,y:430-272*k,w:380*k,h:289*k}];
+  function line(id,text,y,size){
+    ctx.font=`bold ${size}px system-ui`; ctx.fillStyle=brown; ctx.fillText(text,tx,y);
+    window.LAYOUT.push({id,kind:'text',x:tx-3,y:y-size,w:ctx.measureText(text).width+6,h:size*1.22});
+  }
+  SHOTS[i].words.forEach((word,j)=>line('line'+j,word,180+j*70,53));
+  line('scale','Schematic · sped up',495,34);
+}
+const button=document.querySelector('button'), slider=document.querySelector('input');
+slider.max=FRAMES-1;
+let raf, origin;
+function show(f){ slider.value=f; draw(f); }
+function stop(){ cancelAnimationFrame(raf); raf=0; button.textContent=+slider.value===FRAMES-1?'Replay':'Play'; }
+function tick(now){
+  const f=Math.min(FRAMES-1,Math.floor((now-origin)*FPS/1000));
+  show(f); if(f===FRAMES-1) stop(); else raf=requestAnimationFrame(tick);
+}
+button.onclick=()=>{
+  if(raf) return stop();
+  if(+slider.value===FRAMES-1) show(0);
+  origin=performance.now()-Number(slider.value)*1000/FPS;
+  button.textContent='Pause'; raf=requestAnimationFrame(tick);
+};
+slider.oninput=()=>{stop(); draw(+slider.value);};
+if(new URLSearchParams(location.search).has('render')) button.parentElement.remove();
+window.draw=draw; show(0);
+</script></html>
+```
+
+Check frames 0, 119/120, 269/270, 449/450 and 599. Play forward, seek backward, repeat frame 270 and compare pixels. Expect the jar's centre column at x=310 to grow from 110 to 220 px between the two wide shots, stationary through the last hold. Report the actual check, not this expectation. Before visual approval run asset, layout and applicable sync checks on the delivery revision, then the storyboard and director passes below. Credit the factual sources with their scope, identify original drawing versus adapted material and retain any required licence notices.
+
+### Larger working examples and kit
+
 Read `runtime/media.md` and set `$media` to the absolute bundled `runtime/media` directory. Open `runtime/media/javascript-animation/templates/explainer.html` for the 20 s illustrated demo. Play or scrub it. To adapt, use `cp -n "$media/javascript-animation/templates/explainer.html" film.html` with a fresh destination. Edit `shots`, `baker`, `cat`, `draw` and the text description. Retest each cut, time compression and frame 599.
 
 **Adult workshop adaptation:** flour paper, crust shadows, one warm accent. The shipped file exposes `window.STORYBOARD` before the first draw: `BPM`, `SECTIONS` (empty for silence), `SHOTS`, `EVENTS` and sources. At frame 120 sugar moves into the cells, at 270 gas pockets start expanding, and by 450 the drawn height above the bowl has doubled from 64 to 128 px. Compare against the fixed mark at y=287, then hold through 599. This illustrates relative height, not measured volume. For a measured demonstration use the same timing with the straight-sided vessel below. Time and beat ends are exclusive, frame ends inclusive.

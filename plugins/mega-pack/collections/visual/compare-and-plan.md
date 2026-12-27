@@ -25,7 +25,7 @@ python3 -IB "$VISUAL/start.py" compare --source options.src.html < options.json 
 python3 -IB "$VISUAL/render.py" options.html < options.src.html
 ```
 
-The starter puts figures first. Give the short paired fact table before handing over `options.html` (or render to `-` for complete HTML on stdout). Verify that each figure and trade-off column belongs to the same ID. Check captions, citations and chip words at desktop and narrow widths. Tab to the radio group and change the choice. `python3 -IB "$VISUAL/render.py" reply < options.src.html` should still show `null`: the page sends nothing. Ask the reader to copy their chosen code and validate only that code against this source.
+The starter puts figures first. Give the short paired fact table before handing over `options.html` (or render to `-` for complete HTML on stdout). Verify that each figure and trade-off column belongs to the same ID. Check captions, citations and chip words at desktop and narrow widths. Give each criterion its own row group so a reader can identify the criterion and option without relying on position or colour. Tab to the named radio group, check that neither choice is selected, then use Space and the arrow keys. Check the selected label and copyable code agree. `python3 -IB "$VISUAL/render.py" reply < options.src.html` should still show `null`: the page sends nothing. Ask the reader to copy their chosen code and validate only that code against this source.
 
 **Without tools, write a complete standalone comparison** like the one below: facts with citations first, paired figures, rated trade-offs, recommendation and a manual reply code for each option. Where evidence is absent use “Unknown — verify [specific source or observation]”. Label hypothetical paths as proposed. Never claim unrendered controls work.
 
@@ -38,20 +38,20 @@ The starter puts figures first. Give the short paired fact table before handing 
 <p>Example policy A: A1 requires editor approval. A2 requires an editor on duty.</p>
 <p>Example policy B: B1 lets the author publish directly. B2 needs no editor.</p>
 <table><caption>What the policies require</caption>
-<tr><th>Review</th><th>Direct</th></tr>
-<tr><th colspan="2">Approval</th></tr>
-<tr><td>Editor signs off <cite>A1</cite></td><td>Author releases <cite>B1</cite></td></tr>
-<tr><th colspan="2">Staffing</th></tr>
-<tr><td>Editor on duty <cite>A2</cite></td><td>Author alone <cite>B2</cite></td></tr></table>
-<table aria-label="Release paths"><tr><th>Review</th><th>Direct</th></tr><tr>
-<td><figure><p>Draft → Editor → Public</p><figcaption>Editor checks first.</figcaption></figure></td>
-<td><figure><p>Draft → Public</p><figcaption>No gate.</figcaption></figure></td></tr></table>
+<thead><tr><th scope="col">Review</th><th scope="col">Direct</th></tr></thead>
+<tbody><tr><th scope="rowgroup" colspan="2">Approval</th></tr>
+<tr><td>Editor signs off <cite>A1</cite></td><td>Author releases <cite>B1</cite></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" colspan="2">Staffing</th></tr>
+<tr><td>Editor on duty <cite>A2</cite></td><td>Author alone <cite>B2</cite></td></tr></tbody></table>
+<table aria-label="Release paths"><tr><th scope="col">Review</th><th scope="col">Direct</th></tr><tr>
+<td><figure><p>Draft → Editor → Public</p><figcaption>Editor checks first (A1).</figcaption></figure></td>
+<td><figure><p>Draft → Public</p><figcaption>No gate (B1).</figcaption></figure></td></tr></table>
 <table><caption>Priority: independent review</caption>
-<tr><th>Review</th><th>Direct</th></tr>
-<tr><th colspan="2">Approval</th></tr>
-<tr><td><span class="chip ok">OK</span> Second check <cite>A1</cite></td><td><span class="chip risk">Risk</span> No check <cite>B1</cite></td></tr>
-<tr><th colspan="2">Staffing</th></tr>
-<tr><td><span class="chip warn">Warn</span> Needs cover <cite>A2</cite></td><td><span class="chip ok">OK</span> No cover needed <cite>B2</cite></td></tr></table>
+<thead><tr><th scope="col">Review</th><th scope="col">Direct</th></tr></thead>
+<tbody><tr><th scope="rowgroup" colspan="2">Approval</th></tr>
+<tr><td><span class="chip ok">OK</span> Second check <cite>A1</cite></td><td><span class="chip risk">Risk</span> No check <cite>B1</cite></td></tr></tbody>
+<tbody><tr><th scope="rowgroup" colspan="2">Staffing</th></tr>
+<tr><td><span class="chip warn">Warn</span> Needs cover <cite>A2</cite></td><td><span class="chip ok">OK</span> No cover needed <cite>B2</cite></td></tr></tbody></table>
 <p>Choose Review for a second check. Prefer Direct if solo release matters more.</p>
 <p>Reply with pick=review or pick=direct. This records a preference only.</p>
 <ve-ask id="pick" q="Which path?"><ve-opt value="review" default="">Review</ve-opt> <ve-opt value="direct">Direct</ve-opt></ve-ask>
@@ -78,6 +78,21 @@ For explicit choices, pass each reviewed code as a separate quoted argument to `
 ```
 
 In plan JSON set `decision.suggested` to `direct` for that unchanged choice. For a changed claim with a still-applicable explicit answer, put the validated ID in `revision.answer`. A new reply remains empty until the reader responds.
+
+**Keep the edit and the vote traceable.** Record `revision seen | claim/question ID | old → new | reason | validated code or pending` before rendering. A suggestion alone loses the earlier answer. If the proposal did not change, keep the answer in visible history rather than inventing a proposal edit. The starter only prints the latest supplied edit; retain earlier records when a history is needed.
+
+For example, the reader renamed the notices page and independently chose `notice=digest` on revision 1. The frequency options still mean the same thing. This passive fragment belongs inside `<main>` on revision 2:
+
+```html
+<ve-claim id="notices" rev="2"><h2>Show notices under Updates</h2>
+<p>Check: open Updates and find the same notices.</p>
+<ve-revision v="2"><p>Revision 2: Alerts → Updates. The reader requested a clearer name.</p>
+<p>Revision 1 answer: notice=digest. No permission to send.</p></ve-revision>
+<ve-ask id="notice" q="How often should notices arrive?">
+<ve-opt value="each">Each time — immediate, more interruptions</ve-opt>
+<ve-opt value="digest" default>Daily digest — fewer interruptions, later delivery</ve-opt>
+</ve-ask></ve-claim>
+```
 
 For example, start with this illustrative proposal:
 

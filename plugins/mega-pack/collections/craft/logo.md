@@ -7,7 +7,7 @@
 
 - **Idle loader:** repeat the symbol's spin **1.4 s linear infinite** and opacity pulse **2.8 s ease-in-out infinite**. Key 0 s → 1.4 s → 2.8 s at 0 → 1 → 2 turns and opacity 0.85 → 1 → 0.85. First and end keys look identical; omit the duplicate endpoint from the file. Keep the wordmark fixed. A plain circle won't show rotation: use an approved asymmetric detail or pulse alone.
 - **Reduced motion:** remove rotation, scale and travel. Show the static mark and loading text by default. If the user opts into a loading pulse, keep only opacity 0.96 → 1 → 0.96 over 2.8 s (`allowPulse` below); offer Stop. End the loop on success or error. Never pulse the splash.
-- **One-shot splash:** reveal the symbol before the wordmark, preserve their final lockup, then hold. For Lottie set `loop: false`, `autoplay: !reduce`; on load with reduced motion seek to `totalFrames - 1` without playing.
+- **One-shot splash:** at 30 fps reveal the symbol on frames 0–15 and the wordmark on 9–35. Hold the exact lockup on 36–47. Export a separate 48-frame Lottie, not the loader. Set `loop: false`, `autoplay: !reduce`; on load with reduced motion seek to frame 47 (`totalFrames - 1`) without playing.
 
 ### 1. Pick one technique
 
@@ -53,6 +53,37 @@ Choose draw, build or morph for this logo. Do not combine them.
 - Idle alternative: for a breathing mark instead of a spin, scale to 1.03 over 1.4 s, sine.inOut, yoyo. Disable this spatial motion in reduced mode.
 - Lottie: export from After Effects with Bodymovin as .json or .lottie. Use DotLottie or lottie-web (SVG renderer for sharp vectors). Set loop false and autoplay to `!reduce`. Keep layers Bodymovin-safe (no native blurs or expressions unless baked), name the layers, and ask the designer for a poster PNG of the final frame.
 
+### A silent, three-stroke hero in CSS
+
+For a line monogram, use one draw-on and no sound, fill effect or second reveal. Replace the sample geometry with three approved open paths, ordered by pen stroke. Inline this SVG or save it as a standalone vector. For the static end frame, remove both the `mp-trace` class and the `style` element. Otherwise another inline instance on the same page could animate the poster. The visible default also survives blocked CSS. Each path takes 1.1 s; the last ends at 1.3 s. The backwards fill during each delay keeps the later strokes hidden until their turn.
+
+```svg
+<svg class="mp-trace" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 96"
+     width="180" height="96" role="img" aria-label="Sample line monogram"
+     fill="none" stroke="#0A84FF" stroke-width="8" stroke-linejoin="round">
+  <style>
+    @keyframes mp-pen-stroke {
+      from { stroke-dashoffset: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    .mp-trace > path {
+      stroke-dasharray: 1 1;
+      animation: mp-pen-stroke 1.1s cubic-bezier(.65,0,.35,1) both;
+    }
+    .mp-trace > path:nth-of-type(2) { animation-delay: .1s; }
+    .mp-trace > path:nth-of-type(3) { animation-delay: .2s; }
+    @media (prefers-reduced-motion: reduce) {
+      .mp-trace > path { animation: none; stroke-dashoffset: 0; }
+    }
+  </style>
+  <path pathLength="1" d="M16 80 L44 16 L72 80"/>
+  <path pathLength="1" d="M26.5 56 H61.5"/>
+  <path pathLength="1" d="M88 80 V16 L126 60 L164 16 V80"/>
+</svg>
+```
+
+Test on the actual background, then switch to reduced motion halfway through: all three strokes must immediately match the static end frame. If CSS is not permitted, deliver the static asset. Use the time sampler below **instead of** the CSS animation when the output must seek to a specific frame.
+
 ### 5. Sample the mark at any time
 
 For three approved single-contour strokes set `pathLength="1"`, `stroke-dasharray="1"` and `fill="none"`. This alternative to CSS uses a smooth progress curve, 1.1 s per path and 0.1 s spacing. The third finishes at 1.3 s. Supply positive `fps` and the **loaded** animation's actual frame count. `frame` is for the player variant, not another animation on top of SVG.
@@ -77,13 +108,62 @@ function logoPose(seconds, count, frames, fps, reduced) {
 
 For SVG, use `paths.forEach((p,i) => p.style.strokeDashoffset = pose.offsets[i])` on an ordered array. Keep the plain SVG complete by default; initialize offsets only when the animation driver is ready. For a filled mark instead animate the rect of a user-space clip from `(x,y,0,height)` to the full viewBox, using `width * progress`; don't convert a solid mark into an outline. Use unique clip IDs for repeated instances. A build-on can assign that same local progress to group opacity and a **uniform** scale around a fixed pivot. For morphs match winding, starting vertex, holes and segment counts before interpolating corresponding coordinates. If correspondence breaks, switch to a wipe; restore the exact final `d` string at the end.
 
-For an authorized sync cue, work backwards from the required **settle**, not the start. At 30 fps a cue at 1.2 s is frame 36. A five-frame settle runs from 31 (1.04×) to 36 (1.00× and opaque). Hold through at least frame 47. If an approved sound has its own peak after onset, subtract that lead time. Trigger live cues only after playback is permitted and once on crossing the cue, never on a seek, reduced-motion poster or repeated callback. Otherwise deliver silent.
+**Separate video job: a one-second wipe of a filled wordmark.** Work backwards from an authorized nonmusical cue at 1.200 s. At 30 fps, keep the mark hidden through frame 6 (0.200 s). Grow the mask from empty at 6 to full at 36: exactly 30 frame intervals. Inside the mask keep the original fill and full opacity. Scale the clipped group uniformly around the lockup center. The five-frame settle from 1.04× at 31 to 1.00× at 36 **overlaps** the end of the wipe; don't add it afterward. Hold through frame 47. This is not the Lottie splash below.
+
+```js
+function wipePose(frame) {
+  const wipe = Math.max(0, Math.min(1, (frame - 6) / 30));
+  const u = Math.max(0, 1 - Math.abs(frame - 31) / 5);
+  return {wipe, scale: 1 + .04 * u*u*(3 - 2*u)};
+}
+```
+
+Use `wipe * artworkWidth` for the local clip width. Render 48 opaque, composited PNGs at **2×** (3840×2160 for 1920×1080), named `wipe-0000.png` through `wipe-0047.png`. Inspect the overshoot for clipping. For live cues, trigger only after playback is permitted and once on crossing the cue, never on a seek, reduced-motion poster or repeated callback. Without authorized sound, deliver silent.
 
 ### 6. Choose the delivery
 
 - Web, interactive or hero: inline SVG with CSS or GSAP. Smallest payload, crisp at any size, scriptable.
 - Product or app, designer-made: Lottie with lottie-web or @lottiefiles/dotlottie-web. Set loop, autoplay and a poster frame.
 - Video intro or outro: Remotion or After Effects, rendered to ProRes or H.264, pre-rendered at 2× for crispness.
+
+**Downsample and sync the filled wipe.** In a fresh directory with the approved PNGs and a local mono 48 kHz PCM `cue.wav`, measure the intended transient relative to the cue's start. If it's the unique absolute peak at sample 4,800 (100 ms), delay the file by 1,200 − 100 = **1,100 ms**. This command halves both dimensions once and writes an opaque ProRes 422 HQ master with PCM. For silent delivery omit the second input, audio mapping and audio options; add `-an` and skip the audio check.
+
+```sh
+ffmpeg -nostdin -n -protocol_whitelist file -framerate 30 -start_number 0 -i wipe-%04d.png \
+  -protocol_whitelist file -i cue.wav -map 0:v:0 -map 1:a:0 -t 1.6 \
+  -vf scale=iw/2:ih/2:flags=lanczos -c:v prores_ks -profile:v 3 -pix_fmt yuv422p10le \
+  -af adelay=1100:all=1,apad -ar 48000 -ac 1 -c:a pcm_s16le wipe.mov
+```
+
+Step through the **decoded** movie. Check the overshoot at 31, incomplete edge at 35 and full, opaque, correctly sized mark at 36. Compare 36 with 47 and the approved still. If the first settled frame isn't 36, fix the picture before measuring sync. For this single-peak PCM example compare the decoded sample time with frame 36's presentation timestamp (PTS), not just `36/30`. Include any difference in stream start times. Positive error means late audio. Reject a miss greater than half a frame; correct the delay and recheck a fresh export. For a multi-peak cue isolate the intended transient first.
+
+```python
+import array, json, subprocess, sys
+
+def frames(track):
+    out = subprocess.check_output(['ffprobe','-v','error','-select_streams',track,
+        '-show_entries','frame=best_effort_timestamp_time,nb_samples','-of','json','wipe.mov'])
+    return json.loads(out)['frames']
+
+video, audio = frames('v:0'), frames('a:0')
+if len(video) != 48 or not audio:
+    raise SystemExit('Check duration and streams')
+raw = subprocess.check_output(['ffmpeg','-v','error','-nostdin','-i','wipe.mov',
+    '-map','0:a:0','-ac','1','-ar','48000','-f','s16le','pipe:1'])
+samples = array.array('h', raw)
+if sys.byteorder != 'little': samples.byteswap()
+peak = max(range(len(samples)), key=lambda i: abs(samples[i]))
+if not samples[peak]: raise SystemExit('Silent cue')
+for block in audio:
+    if peak < block['nb_samples']:
+        at = float(block['best_effort_timestamp_time']) + peak / 48000
+        break
+    peak -= block['nb_samples']
+else: raise SystemExit('Check decoded audio sample count')
+error = at - float(video[36]['best_effort_timestamp_time'])
+print(f'Peak minus settle: {1000*error:+.1f} ms')
+if abs(error) > .5/30: raise SystemExit('Out of sync')
+```
 
 ### 7. Ship reduced motion
 
@@ -110,6 +190,99 @@ function idlePose(seconds, reduced, allowPulse = false) {
 - Lottie: when `reduce` is true, jump to the last frame (`setFrame(totalFrames − 1)` or `goToAndStop`) and do not play.
 - Video: serve a poster of the last frame; autoplay only when motion is allowed.
 - JavaScript: check `matchMedia("(prefers-reduced-motion: reduce)").matches` before building any timeline.
+
+**Live loader, CSS alternative.** Keep the name and loading status stationary. Replace this generic open ring with approved art. The identical first and last **keyframes** close a 2.8 s cycle: two linear turns and one eased pulse. Stop removes both animations. Remove the loader when the request finishes or fails. Add `data-pulse` to `.idle` only if the viewer specifically enables an opacity-only cue in reduced mode. Use a unique checkbox ID per instance.
+
+```html
+<div class="loading">
+  <span class="idle" role="status">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor"
+              stroke-width="3" stroke-dasharray="44 13" stroke-linecap="round"/>
+    </svg>
+    Loading…
+  </span>
+  <input id="idle-stop" type="checkbox"><label for="idle-stop">Stop animation</label>
+</div>
+```
+
+```css
+.idle svg { vertical-align:middle; transform-origin:center;
+  animation:idle-turn 1.4s linear infinite, idle-light 2.8s ease-in-out infinite }
+@keyframes idle-turn { from { transform:rotate(0turn) } to { transform:rotate(1turn) } }
+@keyframes idle-light { 0%,100% { opacity:var(--low,.85) } 50% { opacity:1 } }
+@media (prefers-reduced-motion:reduce) {
+  .idle svg { animation:none }
+  .idle[data-pulse] svg { --low:.96; animation:idle-light 2.8s ease-in-out infinite }
+}
+.loading:has(input:checked) .idle svg { animation:none }
+```
+
+**One-time Lottie splash, not the loader.** In Bodymovin export the shape layers, masks and opacity keys of the splash comp as JSON. Bake unsupported expressions and inspect the animation in the target renderer. For a web preview, pass an already available lottie-web instance, an empty container, reviewed self-contained animation data and `matchMedia('(prefers-reduced-motion: reduce)')` to this adapter. Keep a separate final-frame poster visible while loading and on failure. For native players use their own reduced-motion signal and frame API.
+
+```js
+function mountSplash(lottie, container, animationData, motion) {
+  let reduce = motion.matches;
+  const player = lottie.loadAnimation({container, renderer:'svg', animationData,
+                                     loop:false, autoplay:!reduce});
+  let parked = false;
+  function finish() {
+    if (!reduce || parked || !(player.totalFrames > 0)) return;
+    player.goToAndStop(player.totalFrames - 1, true); // frame index, not milliseconds
+    parked = true;
+  }
+  function change() {
+    if (!motion.matches) return; // never restart a one-shot
+    reduce = true;
+    player.autoplay = false;
+    player.pause();
+    if (player.isLoaded) finish();
+  }
+  player.addEventListener('DOMLoaded', finish);
+  motion.addEventListener('change', change);
+  if (player.isLoaded) finish();
+  return () => {
+    motion.removeEventListener('change', change);
+    player.removeEventListener('DOMLoaded', finish);
+    player.destroy();
+  };
+}
+```
+
+Call the returned cleanup function on dismissal. Test initial reduction, switching while loading and switching mid-reveal. Never use the loader's repeating animation to fill a gap after the splash.
+
+**Complete example: ZILV**, a fictional mark on a transparent 320 × 112 canvas. Show it over a light surface. These are paths, not text: no font, image, expression or asset fetch. Pass the parsed object as `animationData` to `mountSplash` above. The teal disc fades in first. The four outlined letters start nine frames later; their geometry is already aligned, so neither part slides after the reveal. `op` is exclusive: the last valid frame is 47.
+
+```json
+{
+  "v":"5.12.2","fr":30,"ip":0,"op":48,"w":320,"h":112,"ddd":0,"nm":"ZILV splash","assets":[],
+  "layers":[
+    {"ind":1,"ty":4,"nm":"Disc","ip":0,"op":48,"st":0,"sr":1,"ddd":0,"bm":0,
+     "ks":{"a":{"a":0,"k":[0,0,0]},"p":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"r":{"a":0,"k":0},
+           "o":{"a":1,"k":[{"t":0,"s":[0],"e":[100],"o":{"x":[0.22],"y":[1]},"i":{"x":[0.36],"y":[1]}},{"t":15,"s":[100]}]}},
+     "shapes":[
+       {"ty":"el","d":1,"p":{"a":0,"k":[58,56]},"s":{"a":0,"k":[56,56]}},
+       {"ty":"fl","c":{"a":0,"k":[0.04,0.49,0.45,1]},"o":{"a":0,"k":100},"r":1}
+     ]},
+    {"ind":2,"ty":4,"nm":"ZILV outlines","ip":0,"op":48,"st":0,"sr":1,"ddd":0,"bm":0,
+     "ks":{"a":{"a":0,"k":[0,0,0]},"p":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]},"r":{"a":0,"k":0},
+           "o":{"a":1,"k":[{"t":9,"s":[0],"e":[100],"o":{"x":[0.22],"y":[1]},"i":{"x":[0.36],"y":[1]}},{"t":35,"s":[100]}]}},
+     "shapes":[
+       {"ty":"sh","nm":"Z","ks":{"a":0,"k":{"c":true,
+         "v":[[108,34],[150,34],[150,42],[122,69],[150,69],[150,78],[107,78],[107,70],[135,43],[108,43]],
+         "i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],
+         "o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}}},
+       {"ty":"sh","nm":"I","ks":{"a":0,"k":{"c":true,"v":[[164,34],[174,34],[174,78],[164,78]],
+         "i":[[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0]]}}},
+       {"ty":"sh","nm":"L","ks":{"a":0,"k":{"c":true,"v":[[190,34],[200,34],[200,69],[227,69],[227,78],[190,78]],
+         "i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}}},
+       {"ty":"sh","nm":"V","ks":{"a":0,"k":{"c":true,"v":[[231,34],[242,34],[257,66],[272,34],[283,34],[262,78],[252,78]],
+         "i":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]],"o":[[0,0],[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]]}}},
+       {"ty":"st","c":{"a":0,"k":[0.08,0.16,0.24,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":2.5},"lc":2,"lj":2}
+     ]}
+  ]
+}
+```
 
 ### 8. Verify with a frozen frame
 

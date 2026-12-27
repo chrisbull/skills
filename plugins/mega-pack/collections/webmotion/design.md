@@ -7,9 +7,25 @@
 
 **Frosted nav over a photo.** Put a scrim or opaque plate under the text. Check the brightest and darkest scroll positions, hover, focus and open states: WCAG AA requires 4.5:1 for body text and 3:1 for large text against the composited result. Default to solid; under reduced transparency turn **both** filter properties off and restore an opaque fill. Keep the text layer separate from animated reflections.
 
-**Use one filter.** Put `backdrop-filter` on the shared panel, not each link or dropdown. Use a solid or tinted inner scrim, not another blur. Nested layers can add captures, compositing passes and overlapping work. A naive kernel samples `(2r + 1)²` pixels as radius grows; this does **not** imply quadratic cost in nesting depth. Measure actual frame time on the target phone.
+**Use one filter.** Don't stack `backdrop-filter` elements. Filter one shared panel, not each link, inner card or dropdown. Use a solid or tinted inner scrim, not another blur. Overlapping surfaces may require separate backdrop captures, intermediate textures and compositing passes. The cost of nested filters is not a universal quadratic function of layer count. A naive square blur samples `(2r + 1)²` pixels per output pixel, but browsers can use separable passes, tiles, downsampling and caching. Profile the actual device rather than extrapolating from that formula.
 
-For a glass card over a photo or gradient, try 12% white fill, 16 px blur at 160% saturation, a 25% white rim and layered shadows. Use 8–12 px for small chrome. A flat backdrop has nothing to blur; use a solid fill there.
+**Why the grey box looks flat.** `backdrop-filter` samples the scene *behind* the panel; a uniform grey field stays grey after blur. Give it a gradient with visible variation, or a photo. Compose four cues: frost (16 px blur and 160% saturation, including the WebKit prefix), translucency (12% white fill), a brighter edge (25% white) and layered shadows for depth. Use 8–12 px for small chrome. Over a plain background skip filtering and use an opaque surface.
+
+**Working photo-nav stand-in.** This local gradient deliberately puts light and dark areas behind the panel. Replace it with your actual photo to test its brightest crop. The label and links each have their own opaque backing; the transparent rim carries the effect. A keyboard-operable solid option works even where the transparency preference is unavailable. Keep the checkbox and nav siblings and change both ID references and the CSS selector together if repeating this example.
+
+```html
+<header class="photo-nav">
+  <input id="solid-nav" type="checkbox"><label for="solid-nav">Solid navigation</label>
+  <nav class="glass" aria-label="Field guide">
+    <div class="effects" aria-hidden="true"><span class="sheen"></span></div>
+    <div class="copy">
+      <a href="#map">Map</a><a href="#tides">Tide times</a><a href="#safety">Water safety</a>
+    </div>
+  </nav>
+</header>
+```
+
+For a login or preview card use this structure instead. Keep critical fields and labels in `.copy`; use the first CSS block for either example. Solid mode must work without the optional lens or hover code.
 
 ```html
 <section class="glass">
@@ -19,6 +35,17 @@ For a glass card over a photo or gradient, try 12% white fill, 16 px blur at 160
 ```
 
 ```css
+.photo-nav {
+  padding:clamp(1rem, 5vw, 4rem); font:1rem/1.5 system-ui;
+  background:radial-gradient(ellipse at 75% 15%, white, transparent 48%),
+             linear-gradient(115deg,#062136 10%,#008378 52%,#fff6c7 92%);
+}
+.photo-nav label { background:#15202e; color:white; border-radius:.25rem; padding:.25rem .5rem; }
+.photo-nav input { width:1.25rem; height:1.25rem; vertical-align:middle; margin:0 .5rem 0 0; }
+.photo-nav .glass { max-width:42rem; margin:1rem auto 0; }
+.photo-nav .copy { display:flex; flex-wrap:wrap; gap:.25rem 1rem; }
+.photo-nav a { color:inherit; overflow-wrap:anywhere; padding:.625rem .125rem; }
+.photo-nav :focus-visible { outline:3px solid white; outline-offset:2px; box-shadow:0 0 0 6px #15202e; }
 .glass {
   position:relative; isolation:isolate; border-radius:1.2rem;
   background:#172331; color:white; border:1px solid rgba(255,255,255,0.25);
@@ -33,6 +60,14 @@ For a glass card over a photo or gradient, try 12% white fill, 16 px blur at 160
     -webkit-backdrop-filter:blur(16px) saturate(160%);
     backdrop-filter:blur(16px) saturate(160%);
   }
+}
+#solid-nav:checked ~ .glass {
+  background:#172331; -webkit-backdrop-filter:none; backdrop-filter:none; transition:none;
+}
+#solid-nav:checked ~ .glass::before, #solid-nav:checked ~ .glass .effects { display:none; }
+@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  :root .glass { background:#172331; -webkit-backdrop-filter:none; backdrop-filter:none; transition:none; }
+  .glass::before, .glass .effects { display:none; }
 }
 @supports (mask-composite:exclude) {
   .glass::before {
@@ -50,7 +85,9 @@ For a glass card over a photo or gradient, try 12% white fill, 16 px blur at 160
 
 The mask subtracts the content box leaving a one-pixel specular rim. For older prefixed masking use two `-webkit-mask` layers and `-webkit-mask-composite:xor`, or keep the plain border. The faint, static SVG grain dithers gradient banding; remove it if the crop already has texture. For a strict CSP use a reviewed local tile instead of a data URI.
 
-**Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo can dominate the frame. Hold blur fixed and compare three recordings over the same scroll: motion off, transform alone, then transform with background tint and box-shadow as below. Tint and shadow can repaint. If they miss budget, fade a prepainted shadow and tint layer via opacity instead. If scrolling still stalls, shrink the filtered area or use the opaque fallback. Clip only the sheen, not focus outlines. For a one-shot scroll reveal, use an IntersectionObserver, unobserve after entry and keep the base content visible.
+**Janky hover? Stop tweening the blur radius first.** Refiltering a moving photo can be the most expensive part of the frame. Keep the radius constant. Animate `transform`, and add `background-color` and `box-shadow` only if measurement allows. Tint and shadow can repaint. Even moving a filtered panel over stationary content can change the backdrop it must sample. For a sticky bar on a scrolling photo, keep the filtered shell stationary and move or fade an unfiltered inner decoration instead. Never use `transition: all` here.
+
+**Make the trade-off measurable.** Record the same hover and scroll on a target phone with (1) solid mode, (2) fixed blur, (3) fixed blur plus transform, then (4) the tint and shadow below. Compare dropped frames, paint, raster and composite time; 60 Hz leaves 16.7 ms for the *whole* page. If the last step regresses, fade a static tint and shadow layer via opacity. If fixed blur alone stalls, shrink its bounds, reduce radius or ship solid. A 390 × 80 CSS-pixel strip at DPR 3 already covers 280,800 physical pixels, before blur margins and intermediate passes. Clip only the sheen, not focus outlines. For a one-shot scroll reveal use an IntersectionObserver, unobserve after entry and keep base content visible.
 
 ```css
 .sheen { display:block; height:100%; transform:translateX(-110%);
@@ -86,13 +123,9 @@ The mask subtracts the content box leaving a one-pixel specular rim. For older p
 .lens { position:absolute; inset:-5%; width:110%; height:110%; object-fit:cover; opacity:.45; }
 @media (prefers-reduced-motion:no-preference) { .lens { filter:url(#ripple); } }
 @media (prefers-reduced-motion:reduce) { .sheen, .lens { display:none; } }
-@media (prefers-reduced-transparency:reduce), (forced-colors:active) {
-  .glass { background:#172331; -webkit-backdrop-filter:none; backdrop-filter:none; }
-  .glass::before, .effects { display:none; }
-}
 ```
 
-Also provide a manual solid setting using the same rules for browsers without the transparency preference. Under reduced motion pause SVG animation in JS and remove offsets, not just transitions. For a longer, repeating loop supply a visible pause control. Compare the same scroll with filters on/off; reduce covered area or radius if necessary. Avoid permanent `will-change`.
+Check both preferences independently. With solid mode enabled **while hovered**, inspect the computed fill (alpha 1), both filters (none) and the effects layer (hidden). No transition should briefly expose the photo. With reduced motion alone keep the resting frost if it passes contrast but remove the hover travel. For the optional ripple, pause SVG animation in JS and remove offsets, not just transitions. For a longer, repeating loop supply a visible pause control. Compare the same scroll with filters on/off; reduce covered area or radius if necessary. Avoid permanent `will-change`.
 
 **Freeze both clocks.** For an offline HTML demo initialize `data-state` from `?state=hover` or `rest`. To see a moving highlight, trigger a real state change after initial layout, or author a CSS keyframe sweep; a settled hover alone has no halfway transition. Wait for image decode and fonts. Use this helper for `?t=N`, including zero; Web Animations use milliseconds and SMIL uses seconds.
 

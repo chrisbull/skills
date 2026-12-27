@@ -32,7 +32,14 @@ For a mode-selection question, name the invocation, explain what it does, and st
 
 **Missing command.** The original launcher tried PATH, then the `100x` executable in the user’s home directory under `.100x/bin`. A missing fallback meant no installation and no original receipt: the owner would have to provision the verified pinned version and complete its own setup before retrying that legacy workflow. Do not search private folders, download software, run another installer or tell a MegaPack user to install the original. Use the bundled operation instead. If the bundle is unavailable, say what prerequisite is missing, preserve manual evidence and mark automated checks and receipts unavailable.
 
-**Check before init.** In the chosen approved directory inspect whether `.megapack-100x.jsonl` already exists. If present, use `python3 -IB "$HX/100x.py" status` and `python3 -IB "$HX/100x.py" recover`. Compare goal, boundary, revision, open requests and review IDs. A malformed, inaccessible or mismatched record is a blocker, never permission to initialize. This does not import `.100x/`.
+**Check before init.** In the chosen approved directory inspect whether `.megapack-100x.jsonl` already exists. If present, use `python3 -IB "$HX/100x.py" status` and `python3 -IB "$HX/100x.py" recover`. Compare the goal, boundary, open requests and review IDs with the brief, actual HEAD and tested revision. A malformed, inaccessible or mismatched record is a blocker, never permission to initialize. `init` creates just the journal; it neither imports `.100x/` nor clears a separate controller. Check before adopting a directory, even one without a journal:
+
+```sh
+python3 -IB "$HX/100x.py" handoff status
+python3 -IB "$HX/100x.py" config print
+```
+
+A null pending ID or default settings do **not** prove a fresh directory. Reconcile any existing `.megapack-100x-control.json`, decision log, deadline, reminder and project notes with their owner. Do not inherit another job’s clock or create a parallel writer. Example: a `tip-splitter` brief and an earlier `.100x/` alone are not an empty project. Keep the old files, branch and tags intact. For a matching legacy-only run, report that native recovery is unavailable; use its reviewed handoff, not a blank journal posing as a resume. For a different goal with overlapping paths, start only in the separately approved empty task workspace. Neither case requires a global executable.
 
 Only for a confirmed new job without a journal, set `goal` to the approved non-sensitive goal, then:
 

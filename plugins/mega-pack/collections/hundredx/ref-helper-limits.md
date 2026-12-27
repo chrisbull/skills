@@ -11,17 +11,26 @@
 
 ### The window and MAX mode
 
-- The catalog marks every 1m window as a MAX mode variant, and the default variant of a model with a window is one of them: `muse-wonder-1.0` defaults to `context 1m, reasoning_effort xhigh`. A helper started without `--context` would therefore run in MAX mode without a word.
+- In the recorded catalog every 1m window was a MAX mode variant. For example, `muse-wonder-1.0` defaulted to `context 1m, reasoning_effort xhigh`. Omitting `--context` could therefore select MAX mode without warning. Check the actual host’s current variants before relying on that historical selection.
 - `100x helper run` also refuses a named 1m window, whether or not the catalog flags it, and a selection that no listed variant matches.
 - The SDK result names the model, the effort and the window that ran. In the runs checked it did not report MAX mode itself, so the check is the catalog's variant plus the window the result reports.
 
 ### Helper count and sessions
 
-- At most `subagents.atOnce` helpers at once, 1 by default, or the owner's "max N subagents" phrase. The cap is never a total and never blocks a judge. It counts children only, not judges or this thread, and it caps what a night or a run asks for, not live sessions.
+- `subagents.atOnce` caps concurrent child requests (default 1; local range 1–32), not lifetime totals or live sessions. It excludes judges and the parent chat. They still use actual host capacity. Apply the owner’s “max N subagents” as a ceiling, not a request to fill all N slots.
 - Where a session limit applies, keep **both** `subagents.atOnce` and `helper.ceiling` low enough to leave room. Count occupied slots once. For example: four total sessions minus this chat, one judge slot and one other active job leaves room for **one** new child, even if the owner allows five. Include already-running children when enforcing the child cap. With no free slot, wait.
-- With `HX` set to the trusted bundled `toolkit/hundredx` directory, inspect `python3 -IB "$HX/100x.py" config get subagents.atOnce`, then `python3 -IB "$HX/control.py" helpers "$host_ceiling"` for a known positive host ceiling. `child_limit` is the lower configured cap, not live availability. The old `helper.ceiling` and `helper.only` belong to the host policy, not writable keys in this kit. Never change global settings to make room.
+- With `HX` set to the trusted bundled `toolkit/hundredx` directory, inspect `python3 -IB "$HX/100x.py" config get subagents.atOnce` in the private run directory. The old `helper.ceiling` and `helper.only` belong to host policy, not writable keys in this kit. Never change global settings to make room.
 - Historically an empty target meant this thread’s model, except under `helper.only`: then `100x config target overnight` and `100x night next` print the locked selection.
 - The old `helper.only` in the global config (`muse-wonder-1.0 reasoning_effort=max context=300k`) locks every helper on the machine to one selection.
+
+**Example: two children authorized, one available slot.** Only if the agreed run cap is two and no stricter local cap applies, set it once. Supply the actual host ceiling to the read-only calculation (one in this example):
+
+```sh
+python3 -IB "$HX/100x.py" config set subagents.atOnce 2 --local
+python3 -IB "$HX/control.py" helpers 1
+```
+
+Expect `child_limit: 1`. This is a ceiling on requests, not a reservation or a session count. If a child already uses that allowance, request none. `helpers 0` reports zero; zero is **not** a writable `subagents.atOnce` value. With unknown capacity, do not infer spare slots from a saved preference. Recheck actual occupancy before requesting work. No command above launches anything.
 
 ### Judge choice
 

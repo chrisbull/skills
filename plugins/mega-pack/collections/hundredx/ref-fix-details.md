@@ -18,6 +18,27 @@ For a local receipt set `HX` to the absolute trusted `toolkit/hundredx` folder. 
 5. Explain the cause, not just the symptom. Check the same pattern nearby. In an existing journal inspect `run.py cover PATH` before edits and record `run.py changed PATH` afterward. Fix the cause, add a regression check, repeat the original steps and test a neighbouring case. Reconcile stale rules and rerun the real checks before recording fresh evidence.
 6. Record each changed attempt once with `receipts.py proof after TARGET fail|pass REVISION OBSERVED` using a distinct revision or fixture ID. Alternatively, after start, use a reviewed offline pair from `runtime/local_checks.py proof --approved /absolute/adapter TARGET old.txt new.txt` and `receipts.py proof pair` on the reviewed JSON via stdin. Never mix input modes. Follow project delivery rules and include only authorized changes.
 
+### Example: a probe exits zero but prints the wrong line
+
+In a new private proof, use the actual safe **single line** expected from the start. Run the same reviewed probe separately on each revision. These sample observations describe a failing baseline and one failed fix, not a script to run as a batch:
+
+```sh
+python3 -IB "$HX/100x.py" proof start fix checkout 'Expired checkout throws instead of prompting' 'Sign in again'
+python3 -IB "$HX/100x.py" proof try --before checkout base 'Null session' --expect 'Sign in again'
+python3 -IB "$HX/100x.py" proof try --after checkout edit-1 'Null session' --expect 'Sign in again'
+python3 -IB "$HX/100x.py" proof status
+```
+
+The **comparison** must fail before editing. A matching baseline is refused; investigate the reproduction instead. A recorded failing baseline returns 0 and `need-after`. A recorded failed after-attempt returns 1 and increments `failed_attempts`; inspect status even if a shell stopped early. A rejected observation is not another attempt. Keep the expected line literal and unchanged, including case. Do not mix this form with manual pass/fail or imported pairs. Use a new revision ID for each actual correction.
+
+Only if three after-attempts failed and status is `stop-and-drop`, adapt this reason to the remaining failure. Read the private report first; after dropping, check that the attempts and reason are preserved:
+
+```sh
+python3 -IB "$HX/100x.py" proof report
+python3 -IB "$HX/100x.py" proof drop 'Three corrections failed; expired checkout still throws. Recheck where session state is lost.'
+python3 -IB "$HX/100x.py" proof report
+```
+
 ### Close or stop, then reply
 
 - **Still broken:** at three failed after-attempts, `receipts.py status` shows `stop-and-drop`. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. This preserves failed attempts. The historical `100x proof drop` meant this abandonment, not a successful close. The operator form is `python3 -IB "$HX/100x.py" proof drop "$reason"`; confirm `dropped` with `proof status`. Lead with “Still failing: [actual behaviour].” Once the drop is confirmed, tell the owner: “I dropped the proof after three unsuccessful fixes. The failed attempts are still on record. There is no successful completion receipt.” If the drop failed, say so and give the actual status. Name the evidence and the next boundary to investigate, not a success or an invented diagnosis.

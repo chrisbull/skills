@@ -49,7 +49,23 @@ Use the agreed budget: `after-polish` by default; `quick-only` records skipped c
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
 - **Record** the actual outcome once per rule with `run.py verify`. Put the type, reason, safe command reference and summary in the evidence. Inspect `run.py recover`: compare the original observations, latest evidence and current rule status. A previous green observation is not current if the rule went stale. Always put counts **and totals in the summary**, e.g. “2 failures of 20 examples”. For existing compatible reports the two fields correspond to `100x log must-not-break` and `100x run push mustNotBreak` with status `pass`, `fail` (exact failure) or `skipped` (reason). Never mark a skip green.
 
-**Example receipts for a money check.** `100x log must-not-break` recorded the decision and `100x run push mustNotBreak` recorded its status. Use both kinds of evidence locally, not those historical commands. For an already registered `tax` rule, with red and green runs on the same 20 examples, the equivalent is:
+**Example: register the money check before editing.** In the existing private build journal, inspect `hx verify status` and `hx verify cover checkout.py` for the actual affected path. `NO RULE` means coverage is missing. Only for a new, uncovered rule, adapt the following to the real property, reviewed check and exact project-relative files. `--command` is a label; it runs nothing.
+
+```sh
+python3 -IB "$HX/100x.py" verify add tax --kind numbers --property 'Round tax once to minor units' \
+  --level bounded --command 'Checkout tax examples' --covers checkout.py
+python3 -IB "$HX/100x.py" verify cover checkout.py
+```
+
+Confirm `tax` is among the returned rules. After edits record each changed path using `hx verify changed checkout.py` with the actual path. For a previously passing rule now marked `stale`, compare the current implementation and tests with the promise. Only if the promise still applies, record the actual review, for example:
+
+```sh
+python3 -IB "$HX/100x.py" verify sync tax --note 'Checkout still calls the single tax function; the rounding rule is unchanged'
+```
+
+Sync leaves the result stale until a real recheck. Do not sync a new or skipped rule. If the obligation itself changed, preserve the old record and follow the approved amendment process in `hundredx:100x-ref-properties`.
+
+**Example receipts for a money check.** `100x log must-not-break` recorded the decision and `100x run push mustNotBreak` recorded its status. Use both kinds of evidence locally, not those historical commands. For the registered `tax` rule, with red and green runs on the same 20 examples, the equivalent is:
 
 ```sh
 python3 -IB "$HX/100x.py" verify run tax --reported fail --evidence 'Planted second rounding changed checkout totals in 2 of 20 cases' --counts 18 20
@@ -59,7 +75,7 @@ python3 -IB "$HX/100x.py" log must-not-break 'Round once in the tax function' 'T
 python3 -IB "$HX/100x.py" verify status
 ```
 
-Substitute actual evidence. If the check cannot run, record `hx verify run tax --reported skipped --evidence "$reason"` instead, without counts. Neither `keep` nor an exit status of 0 means the rule passed. Verify the latest observation, revision and totals before advancing.
+Substitute actual evidence. If the check cannot run, record `hx verify run tax --reported skipped --evidence "$reason"` instead, without counts. After a skip, a direct pass is refused: re-establish the failing control, then rerun the restored check. A successful write can still record a failure. In `verify status`, compare the history in `observations.tax` with the latest `evidence.tax` and `reported_checks.tax`. Require a current pass, matching totals and no uncovered paths. Check the tested revision against the saved test output separately; the journal does not inspect Git. Neither a `keep` decision nor `verify sync` makes the check green.
 
 ## Must-not-break kinds
 
@@ -69,7 +85,19 @@ Substitute actual evidence. If the check cannot run, record `hx verify run tax -
 
 ### screen-sizes
 
-Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/shots.mjs" --plan all-rotate`. Use a fresh private `must-not-break` evidence directory per state. The native runner captures the final state and any named checkpoints; only the final assertions are repeated on rotation. Compare `shot-rotated.png` from the live 390×844 → 844×390 resize with `shot-844x390.png` from a fresh load. In `shots.json`, `recheckedOnly` means the trailing assertions ran without repeating clicks. The operator accepts `--resize-test` only with `--matrix all-rotate`; the direct Node command already includes that test in `all-rotate`.
+Choose `screen-sizes` whenever the product uses a canvas. Preview the intended coverage without launching a browser:
+
+```sh
+python3 -IB "$HX/100x.py" shots --plan --label must-not-break --matrix all-rotate --resize-test
+```
+
+Check `rotate: true` and both `390x844` and `844x390` in `sizes`. These are **planned** sizes, not results. The operator accepts `--resize-test` only with `all-rotate`; the direct Node command already includes that test in `all-rotate`.
+
+Use a fresh private evidence folder per state. Pilot the actions first (`hundredx:100x-ref-shots`). After the full capture, check the `shots.json` receipts against the plan:
+
+- Expect 15 fresh-load final images and one live rotation per completed run. Named checkpoints add images for the fresh loads, not extra rotations. End the plan in the actual state you need to rotate; a checkpoint alone will not restore it.
+- Compare `shot-390x844.png` before rotation, `shot-rotated.png` after the live resize and `shot-844x390.png` from a fresh landscape load. In step replay, `recheckedOnly: true` on the rotated receipt means the trailing assertions ran without repeating clicks.
+- Check the same board position, score, bottom row and controls. Match the painted corners against the playable area; an intact outer canvas can still contain a cropped board. Verify the same edge move works before and after the resize.
 
 `--steps` supports button clicks and DOM assertions, not arbitrary taps inside a canvas. For live apps and canvas input use the authorized host driver to replay each important state. Try a target near the edge before and after rotating; verify which object moved or was selected. Matching dimensions cannot prove that pointer coordinates or drawing scale updated. If the interaction cannot be tested, record the gap. Fix:
 
@@ -84,7 +112,7 @@ Choose `screen-sizes` whenever the product uses a canvas. Plan with `node "$HX/s
 - Big numbers (1.234e45, long currency): compact notation; test the longest value.
 - Layout computed only at load: the no-reload rotation (the old `--resize-test`) exposes stale sizes. Verify canvas pixels and pointer coordinates, not just overflow.
 
-Plant a real fixed-width defect, require a failure naming it, then undo. Require zero broken and a decision for every weak line. For legacy evidence, done also requires viewing `contact-sheet.png`; if missing, identify that gap. Inspect the full set side by side for the equivalent comparison here. No local command generates a contact sheet. The local runner returns individual PNGs and `shots.json`; inspect every image, including before and after rotation. Zero document overflow alone is not a pass.
+Plant a real fixed-width defect in a disposable fixture, require a failure naming it, then undo. Require zero broken and a decision for every weak line. For legacy evidence, done also requires viewing `contact-sheet.png`; if missing, identify that gap. The bundled `shots` command does not make this file. For native evidence, arrange the PNGs side by side by state and size for the overview, then inspect every image at full size. Record missing comparisons as unchecked. Zero document overflow alone is not a pass.
 
 ### numbers
 

@@ -15,7 +15,15 @@ python3 -IB "$HX/100x.py" eval bakeoff request trial "$seal" "$job"
 python3 -IB "$HX/100x.py" eval bakeoff submit trial "$seal" "$job" < envelope.json
 ```
 
-Keep init’s `seal` privately outside the controller. Take each `job` from `next`, one at a time. The pilot freezes exactly the first three briefs, six random arm jobs, six blind judging jobs and two control sessions. Init checks the quote for all fourteen. No helper starts here. **Historical Cursor protocol:** every arm and every judge started through `100x helper run --model <exact-id> --effort <level> --context 300k --task-file <private-file> --cwd <folder>` via the SDK, never the Task tool or `cursor-agent`, never MAX or a 1m window. This is not a bundled launcher. Today require a separately authorized identity-reporting host that enforces the exact per-job request or stop at preparation.
+Pause after init. Keep its `seal` privately outside the controller. The pilot freezes exactly the first three briefs, six randomized arm jobs, six blind judging jobs and two control sessions. Example **only** for a checked quote of 100 cents per arm and 50 per judge:
+
+> No model has run yet.
+> Three briefs: six builds and eight reviews, $10.00 total before any replacement.
+> Allow 360 minutes plus overhead. At most three decisive pairs; only the full twenty briefs can establish a win.
+
+Use the actual `estimate` and bounds from init. For a later run update, line one names the model **observed** in the corresponding host receipt, not the requested model. A score-only reply instead opens with the verdict below.
+
+**No automatic starts.** Historically `100x helper run` started every arm and judge. Here use only a separately authorized host that enforces the exact mission and reports real identity. Never the Task tool or `cursor-agent`, never MAX or a 1m window. If unavailable stop at preparation, **before** `request`. Otherwise inspect `status` before every job. Only for `state: pending`, non-null `next` and null `outstanding`, use `next` as `job`. `request` journals one mission and returns `launched:false`. A repeat can return the identical packet even after a real launch. A non-null `outstanding` means reconcile that mission with the host, **not** dispatch again. Confirm the actual stop and `submit` receipt before moving to the next job.
 
 Give every builder a distinct clean worktree at the pin under `.worktrees/`, every judge a fresh neutral workspace and each only its own reviewed task. Verify HEAD and cleanliness. Restrict readable roots: never expose the controller, another task, condition key, identifying artifact metadata or scoring notes. Stage only the requested blinded A/B artifacts for judges, verify their digests and reverse the order for the second independent judgment. The operator submits the returned `mission`, full observed `actual` settings, fresh session and stop receipt IDs, start/stop times, outcome and reviewed submission. Match actual host, model, effort and window exactly; unknown identity or substitution stops the run, never authorizes a reroll.
 
@@ -25,18 +33,27 @@ Give every builder a distinct clean worktree at the pin under `.worktrees/`, eve
 python3 -IB "$HX/100x.py" eval bakeoff invalidate trial "$seal" "$judge_job" --receipt "$receipt_id" < reason.json
 ```
 
-Withdraw affected exports and conclusions. The original stays in the audit log, its vote is excluded and export is blocked. Only if the frozen protocol permits it, reblind the same artifacts and have a fresh independent helper judge that pair again with separate approval. In `needs-rejudge`, append `--approved-rejudge` to both local `request` and `submit` (before stdin redirection). The new mission requires a distinct, freshly provisioned workspace, never the compromised directory; record the new session, start, stop and receipt. Never count the old vote or replace a merely unfavorable result. Historically the fresh judge’s final stop was `100x eval bakeoff mark <dir> judge/<folder name> stop --receipt <that receipt>`. That is historical syntax only; local `submit` checks the full envelope instead. One replacement per **entire run**; a second broken blind anywhere permanently blocks export.
+Withdraw affected exports and conclusions. The original stays in the audit log, its vote is excluded and export is blocked. Never replace a merely unfavorable result. Check `status` again. Require `state: needs-rejudge`, `next` equal to the voided `judge_job`, no outstanding job, and separate approval including any extra cost. Otherwise stop. Reblind the **same** artifacts in the same orientation. Use the same job ID, but a new mission, independent session, fresh `-replacement` workspace and new stop receipt:
+
+```sh
+python3 -IB "$HX/100x.py" eval bakeoff request trial "$seal" "$judge_job" --approved-rejudge
+# Only after the approved host actually returns the replacement's stop evidence:
+python3 -IB "$HX/100x.py" eval bakeoff submit trial "$seal" "$judge_job" --approved-rejudge < replacement.json
+```
+
+`submit` replaces the historical stop mark. Require the replacement `mission`, the **whole** observed request as `actual`, distinct `session` and `receipt`, ordered integer Unix seconds `started` and `stopped`, `result` and `submission`. For a successful judgment the latter carries `vote`, unchanged `why` and independently checked `blind`. On refusal recheck `status` against the host; never restart merely to get a valid envelope. Verify `outstanding` cleared and the old vote stayed quarantined. One replacement per **entire run**; a second broken blind anywhere permanently blocks export.
 
 ### Replying to an existing score
 
 Lead with the supplied verdict line **verbatim** (for JSON, use the actual `verdict` value), not a model introduction, a prediction or a claim that one side led. Give the decisive count and the actual reason judging stopped. A decisive pair means both orientations picked the same build. Six such pairs are necessary, not sufficient: even five unanimous results give a two-sided p of 0.0625, above the cutoff. Four cannot establish a win, but four alone does not tell you why judging stopped. If the reason is unknown, say so. Give the actual report path; if only the filename is known, locate it relative to the named bake-off folder. Do not rescore, pad missing ballots or invent a path.
 
-Example owner reply when the scorer reported four decisive pairs and stopped because the win condition had become unreachable:
+Example owner reply when the scorer reported four decisive pairs, the stop record says a win had become unreachable and gallery filing is still pending (insert the actual date):
 
 > Verdict: not shown
 > Only 4 pairs gave a clear result. At least 6 are needed.
 > Judging stopped because even the remaining votes could not change the verdict.
 > Report: `report.md` in the bake-off folder.
+> Gallery filing pending: `docs/evals/bakeoff-<yyyy-mm-dd>.md`.
 
 Keep that owner update to six lines or fewer. Keep full evidence in the report. The gallery needs **every verdict**, including inconclusive and early-stop results. Preserve the scorer’s original `report.md`. With authorization, commit the reviewed report as `docs/evals/bakeoff-<yyyy-mm-dd>.md` using the actual date, without overwriting another result. Otherwise give its existing location and say what remains unfiled. Never claim a gallery update, commit or publication that did not happen.
 
@@ -47,5 +64,11 @@ Compare the same builder with and without the selected guidance, not two differe
 1. Freeze model, effort, window, seed, revision, briefs, checks, time limits, tools, environment and scoring policy. Use `--first 20 --pin` for a full run. Preserve init’s private randomized arm assignments and first orientations. No preparation command installs SDKs or authorizes paid work.
 2. Use the same approved integration serially, with 20 minutes per builder and 30 per independent judging session. Confirm actual model and job receipts; an identity mismatch in `actual` stops the queue with exit 3. Missing output is a failed job, not a reroll. Submit the observed failure and `submission:null` with its stop receipt. An absent receipt is incomplete evidence, not permission to invent a failure.
 3. Check both orientations for identifying labels, links and accidental disclosure. Preserve original ballots, failed arms, ties, flips, controls and protocol amendments. Never regenerate an arm or stop because of a lead. If stopped early, report incomplete evidence and the actual reason, not a complete score.
-4. After verifying original receipts, inspect `python3 -IB "$HX/100x.py" eval bakeoff ballots trial "$seal"`. Keep the complete export privately as `ballots.json`. Score once with `python3 -IB "$HX/100x.py" eval bakeoff score < ballots.json`, equivalent to `python3 -IB "$HX/check.py" paired < ballots.json`. It accepts `model`, two actual boolean `controls` and `pairs`, one per brief: `{"brief":"cache","first_on":true,"votes":["A","B"]}`. `first_on` means the enabled arm occupied A in the **first** orientation. Votes are `A`, `B`, `tie` or `failed`. A failure takes precedence over a tie; choosing the same position twice is a flip. Both orientations are required for judging. A confirmed failed arm precludes comparison: both slots carry failure markers, not fabricated votes. The scorer checks shape, not authenticity.
+4. Only with `state: complete` and verified original receipts, inspect `python3 -IB "$HX/100x.py" eval bakeoff ballots trial "$seal"`. Keep the complete export privately as `ballots.json`. Score the unchanged export once:
+
+   ```sh
+   python3 -IB "$HX/100x.py" eval bakeoff score < ballots.json
+   ```
+
+   The scorer checks shape, not authenticity. It accepts `model`, two actual boolean `controls` and `pairs`, one per brief: `{"brief":"cache","first_on":true,"votes":["A","B"]}`. `first_on` means the enabled arm occupied A in the **first** orientation. Votes are `A`, `B`, `tie` or `failed`. A failure takes precedence over a tie; choosing the same position twice is a flip. Both orientations are required for judging. A confirmed failed arm precludes comparison: both slots carry failure markers, not fabricated votes. Four decisive pairs among twenty pairs can be scored; an export with only four pairs cannot. Neither a refusal nor a low decisive count establishes that someone stopped judging early.
 5. `check.py paired` accepts exactly 3 or 20 pairs. Only a full run with both controls passed, at least six decisive pairs, a positive lead and an exact two-sided sign test p < 0.05 can return `ahead`. A pilot or fewer than six decisive pairs means `not shown`. The local scorer prints JSON, not a report file or stopping history. Preserve its exact counts, `two_sided_p`, `verdict`, `reasons` and limitations in a new `report.md` in the approved experiment folder. Keep an incomplete run’s actual evidence and stopping reason even when it cannot be scored. Follow the filing rule above. No push or publication by this procedure.

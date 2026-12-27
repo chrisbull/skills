@@ -74,7 +74,7 @@
     "file": "cook-wrapup.md",
     "heading": "Cook: one sentence to a finished product",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
+    "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
   },
   "100x-wrapup": {
     "domain": "agents",
@@ -325,8 +325,8 @@
     "domain": "agents",
     "file": "ref-helper-limits.md",
     "heading": "Helper limits and judge choice",
-    "retain": false,
-    "reason": "Keeps the judge choice rule, the blind-spot reason, the UNREVIEWED rule and the helper.only locked-judge rule with no substitute."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the judge choice rule, the blind-spot reason, the UNREVIEWED rule and the helper.only locked-judge rule with no substitute."
   },
   "100x-ref-waits": {
     "domain": "agents",

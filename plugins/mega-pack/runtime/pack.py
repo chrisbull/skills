@@ -364,12 +364,13 @@ def media_kit(alias, tools):
     directory = MEDIA_KITS.get(alias, '.')
     root = 'runtime/media/' + directory
     tools['scripts'].extend(root + '/' + entry for entry in KIT_COMMANDS.get(directory, ()))
-    support = []
+    # Every media read offers seek-shot.sh. It imports these modules relative to the kit,
+    # even when the specific procedure has no additional commands of its own.
+    support = ['runtime/media/' + name for name in ('seek.mjs', 'local.mjs', 'browser.mjs')]
     if directory == 'talking-head':
-        # A separate dependency install needs the shared sibling module too.
-        support = ['runtime/media/local.mjs'] + [root + '/' + f for f in (
+        support.extend(root + '/' + f for f in (
             'package.json', 'pnpm-lock.yaml', 'scripts/core.mjs', 'scripts/providers.mjs',
-            'scripts/pipeline.mjs', 'scripts/prepare-person.mjs', 'scripts/render.mjs')]
+            'scripts/pipeline.mjs', 'scripts/prepare-person.mjs', 'scripts/render.mjs'))
     return dict(root='runtime/media', directory=directory, guide='runtime/media.md', support=support,
                 assets=[root + '/' + entry for entry in KIT_ASSETS.get(directory, ())],
                 usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
@@ -503,9 +504,12 @@ def local_tools(family):
             'addyosmani': ('review_evidence', 'local_checks', 'project_checks'),
             'gstack': ('release_check', 'review_evidence', 'plan_ledger'),
         }[family]]
-    return dict(guide=guide, scripts=scripts,
-                usage='Read this local guide first. Use these bundled replacements, not upstream install or CLI steps. '
-                      'Do not execute examples automatically. Report unsupported operations; never infer authorization.')
+    tools = dict(guide=guide, scripts=scripts,
+                 usage='Read this local guide first. Use these bundled replacements, not upstream install or CLI steps. '
+                       'Do not execute examples automatically. Report unsupported operations; never infer authorization.')
+    if 'toolkit/hundredx/shots.mjs' in scripts:
+        tools['support'] = ['toolkit/hundredx/evidence.mjs', 'runtime/media/browser.mjs', 'runtime/media/local.mjs']
+    return tools
 
 
 def playbook(text, domain=None, show=False, reference=None):
@@ -585,20 +589,22 @@ def playbook(text, domain=None, show=False, reference=None):
                 result['local_tools'] = local_tools(named[1])
                 if named[1] == 'visual' and named[2] in VISUAL_EXAMPLES:
                     result['local_tools']['examples'] = [VISUAL_EXAMPLES[named[2]]]
-                if text == 'craft:generative-illustration':
-                    result['local_tools']['scripts'].append('toolkit/visual/animate.mjs')
-                    # A handoff can name a sibling's bundled executable only if that
-                    # sibling is enabled under this same policy snapshot.
-                    handoffs = {'craft:javascript-animation': 'render.mjs', 'craft:soundtrack': 'bed.py'}
-                    for other in candidates:
-                        alias = other['id']
-                        if (alias in handoffs and other['domain'] not in disabled and
-                                (other['path'], other['heading']) not in blocked_sections):
-                            directory = MEDIA_KITS[alias]
-                            result['local_tools']['scripts'].append(
-                                f"runtime/media/{directory}/scripts/{handoffs[alias]}")
                 if named[1] in ('motion', 'craft', 'webmotion'):
-                    result['media_kit'] = media_kit(text, result['local_tools'])
+                    # Resolve companions from this same family's policy snapshot. Keep the
+                    # requested section; only its enabled primary can supply the shared kit.
+                    allowed = {row['id'] for row in candidates if row['domain'] not in disabled and
+                               (row['path'], row['heading']) not in blocked_sections}
+                    owner = handbook_owner(text)
+                    primary = f'{named[1]}:{owner}' if owner else text
+                    kit_id = primary if primary in allowed else text
+                    if text == 'craft:generative-illustration':
+                        scripts = result['local_tools']['scripts']
+                        scripts.append('toolkit/visual/animate.mjs')
+                        for alias, files in (('craft:javascript-animation', ('render.mjs',)),
+                                             ('craft:soundtrack', ('bed.py', 'import-audio.mjs'))):
+                            if alias in allowed:
+                                scripts.extend(f'runtime/media/{MEDIA_KITS[alias]}/scripts/{name}' for name in files)
+                    result['media_kit'] = media_kit(kit_id, result['local_tools'])
                     try:
                         media_reference(result, text, candidates, disabled, blocked_sections, reference)
                     except BAD:
@@ -1278,6 +1284,42 @@ def inspect_guides(report, issue, mode, observed):
     report['context'] = dict(guide_bytes=size, header_bytes=discovery, estimated_header_tokens=(discovery + 3) // 4)
 
 
+def inspect_tool_files(report, issue):
+    """Check shipped entry points and declared support files, never run them or follow links."""
+    paths = {'skills/antislop-human/contrast-check.py', 'skills/antislop-human/contrast-mcp.py',
+             'skills/keep-warm/scripts/plan.py', 'skills/whats-next/scripts/init-project.py',
+             'skills/crawl4ai-setup/scripts/setup.sh', 'skills/rules-distill/scripts/scan-rules.sh',
+             'skills/rules-distill/scripts/scan-skills.sh'}
+    paths.update(VISUAL_EXAMPLES.values())
+    for family in BOOKS:
+        tools = local_tools(family)
+        paths.add(tools['guide'])
+        paths.update(tools['scripts'])
+        paths.update(tools.get('support', ()))
+    for alias in MEDIA_KITS:
+        tools = local_tools(alias.split(':')[0])
+        kit = media_kit(alias, tools)
+        paths.update(tools['scripts'])
+        paths.update(kit['assets'])
+        paths.update(kit['support'])
+    failed = 0
+    for path in sorted(paths):
+        try:
+            if not read(BASE, path):
+                raise ValueError('empty tool file')
+            if path.endswith('.sh'):
+                parts = path.split('/')
+                with directory(BASE, parts[:-1]) as parent:
+                    info = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
+                    if not stat.S_ISREG(info.st_mode) or not info.st_mode & stat.S_IXUSR:
+                        raise ValueError('missing executable bit')
+        except BAD:
+            failed += 1
+            issue('error', 'missing_tool_file', path,
+                  'Check for a missing, empty, redirected or unusable helper. Restore the full plugin from its marketplace.')
+    report['tool_files'] = {'checked': len(paths), 'failed': failed}
+
+
 def doctor(mode='check', deep=False):
     start = time.perf_counter()
     findings = []
@@ -1306,6 +1348,7 @@ def doctor(mode='check', deep=False):
     inspect_guides(report, issue, mode, discovered['skills'])
     hook_checks(issue)
     inspect_books(report, issue)
+    inspect_tool_files(report, issue)
     try:
         metrics = report['routing'] = benchmark()
         if metrics['failures'] or metrics['missing_domains']:
