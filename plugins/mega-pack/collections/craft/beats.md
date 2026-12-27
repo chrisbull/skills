@@ -88,12 +88,14 @@ Every cut, transition and retime must be a frame number so it ports between tool
 
 **Example decision list** at 30 fps with supplied onset at 0.2 s, 120 BPM: markers `6, 21, 36, 51, 66, …`. Use half-open ranges; convert an exclusive end to an inclusive last frame only if the editor requires it.
 
-| Picture span | Action on first frame | Separate sound or source instruction |
-|---|---|---|
-| `[6,66)` | Establish for four intervals | Keep the master in place |
-| `[66,96)` | Hard cut on action, no effect | For an incoming explanation, J-cut the voice to frame 58 (−8); require eight frames of usable head |
-| `[96,126)` | Align a circular detail to the previous shot's dial; cut on matching speed and direction | Let the earlier explanation finish at 112 (L-cut, +16) only if it won't mask the next line |
-| `[126,186)` | Hard cut to the result, hold for recognition | Check the final displayed frame 185, not 186 |
+| Picture span | Action on first frame | Separate sound or source instruction | Why a hard cut fails (required for every exception) |
+|---|---|---|---|
+| `[6,66)` | Establish for four intervals | Keep the master in place | Opening shot |
+| `[66,96)` | Hard cut on action, no picture effect | J-cut the voice to frame 58 (−8); require eight frames of usable head | The viewer needs the warning while the dial is still visible, not after the image changes. |
+| `[96,126)` | Match the dial to a circular detail moving the same way | L-cut the explanation through frame 111 (+16); check the next line stays clear | Matching geometry connects cause to result. Cutting the voice with the image would lose the last word. |
+| `[126,186)` | Hard cut to the result, hold for recognition | Check the final displayed frame 185, not 186 | No exception needed |
+
+A **hard cut is the default**, including at a drop or speed ramp. Require a specific narrative, spatial or sound motivation for each exception in the delivered list. If the only justification is tempo, energy or a preset, remove the transition. Keep picture and sound decisions separate: a motivated J-cut doesn't justify a visual wipe.
 
 For `[a,b)` set picture `from=a` and `durationInFrames=b-a` in a Remotion Sequence; put audio in a **separate Sequence** starting at its timeline position. An audio source trim is not a timeline start. In an NLE or After Effects split picture and sound edits, then recheck handles and relink intentionally. A dissolve of D frames requires D frames of overlap and usable handles: two 60-frame clips overlapped by 8 occupy 112 frames, not 120. For one transparent fade over an opaque outgoing clip, fade the incoming layer only to avoid a luminance dip. Keep the hard cut when no story reason survives the comparison.
 

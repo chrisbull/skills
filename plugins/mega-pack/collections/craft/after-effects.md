@@ -13,6 +13,8 @@ For a different job, use the corresponding permitted playbook via `playbook_read
 
 ### One source of truth for every delivery
 
+If “lossless” means a **production master** for an editor or colorist, offer Render Queue → QuickTime → **ProRes 422 HQ** for opaque editorial or **ProRes 4444** for grading, fine chroma detail or alpha. Label either a high-quality mezzanine, **not** mathematically lossless picture compression. Make the review or upload encode from this master, never another H.264 file. If the contract actually requires identical samples, deliver a compatible lossless sequence instead: preserve bit depth, channels and working space, use lossless compression and compare decoded values to the reference. A lossless codec cannot undo prior quantization or color conversion.
+
 Use Composition → Add to Render Queue (RQ) for the master. Set Render Settings to the intended range, full resolution, approved frame rate and proxy policy. Check **Output Module** separately for format, codec, channels, depth, color conversion and audio. Add a second output module to the same item for a parallel frame sequence if useful. Choose fresh destinations; a sequence needs an empty folder, a numbering convention and the intended import fps.
 
 | Request | Starting point | What to check |

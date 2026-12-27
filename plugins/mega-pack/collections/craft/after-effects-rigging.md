@@ -49,15 +49,24 @@ hasParent ? parent.fromComp(screen) : screen;
 
 ### One control, multiple followers
 
-Create a null named **Controls**, add a Slider Control named **Reveal**, key it from 0 to 100, and add a **Slot** slider to each follower (0, 1, 2…). Paste on each Opacity. Change the master timing once to move the entire reveal:
+On a null named **Controls**, key a **Reveal** slider from 0 to 100. Choose the delay rule **before** adding more controls. For contiguous followers starting at layer 1, keep Controls below them and use `index - 1` (zero delay on the first). For interleaved, reordered or differently numbered layers, use a per-follower **Slot** slider numbered 0, 1, 2… independently of stack order. Slot zero is valid. Paste this function and the appropriate call together on Opacity:
+
+```js
+function revealOpacity(master, slot, absolute) {
+  var per = 3;
+  var rank = slot === null ? index - 1 : Math.max(0, Math.round(slot));
+  var sampled = master.valueAtTime(time - framesToTime(per * rank));
+  var amount = clamp(sampled, 0, 100);
+  return absolute ? amount : value * amount / 100;
+}
+```
 
 ```js
 var master = thisComp.layer("Controls").effect("Reveal")("Slider");
-var per = 3;
-var rank = Math.max(0, Math.round(effect("Slot")("Slider")));
-var amount = master.valueAtTime(time - framesToTime(per * rank));
-value * clamp(amount, 0, 100) / 100;
+revealOpacity(master, null, false);
 ```
+
+For explicit slots replace the last line with `revealOpacity(master, effect("Slot")("Slider"), false);`. In both variants `false` preserves each layer's keyed `value` as the baseline. Set the last argument to `true` only for absolute assignment: the sampled slider replaces that layer's opacity keys. Check an intermediate point where the baseline is neither 0 nor 100 to tell the two apart.
 
 For contiguous followers beginning at layer 1, `rank = index - 1` is enough: `master.valueAtTime(time - framesToTime(per * (index - 1)))`. But `index` changes when layers move. Named layers and explicit slots survive reordering. At 30 fps slot 2 trails by six frames; a keyed opacity of 70 with a sampled master of 50 should give 35, not 50. Pick-whip a Checkbox for a 0/1 gate, a Color Control for RGBA, Angle for degrees, Point for a 2D target. Parent shared transforms once; do not also add the null's position. Troubleshoot an expression warning by matching layer/effect names, property dimensions, engine and parent space, then checking for circular references.
 
