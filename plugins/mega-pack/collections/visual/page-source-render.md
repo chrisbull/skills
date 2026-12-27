@@ -27,6 +27,14 @@ Replace the example with the supplied subject and evidence. If the subject is mi
 
 **Bundled renderer.** Set `VISUAL` to the trusted `toolkit/visual` directory. In an approved folder use existing reviewed source or `python3 -IB "$VISUAL/start.py" page --source page.src.html < page.json` (schema in `START.md`). On success run `python3 -IB "$VISUAL/render.py" page.html < page.src.html` with a fresh target. Use `-` instead of `page.html` for complete HTML on stdout. Review the generated HTML and its dependencies before any browser runs. Open a viewer only on request.
 
+**Deliver in a text-only channel.** If the local renderer works but attachments do not, run this on the reviewed source. Return the complete stdout as a single HTML block to save as `page.html`. The command is not the deliverable. Check for a successful exit and a closing `</html>`; never call a clipped preview the page.
+
+```sh
+python3 -IB "$VISUAL/render.py" - < page.src.html
+```
+
+After the block, report only the state reached: “Rendered locally; layout unchecked” if no browser was available, or name the inspected sizes and results. If no renderer could run, give the complete source block **instead**, titled `page.src.html — unrendered and unchecked`, and name the blocker. No original tool is needed for either handoff.
+
 **Verify a new offline page.** No supplied preview? Produce the captures yourself when the bundled runner and an approved browser are available. From the fresh output folder containing the reviewed `page.html`, set `PLAYWRIGHT` to the absolute directory of the trusted local Playwright package. Grant trust only for this command:
 
 ```sh

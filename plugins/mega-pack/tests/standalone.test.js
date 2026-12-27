@@ -6,8 +6,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const skills = path.join(root, 'skills');
-// Keep disposable fixtures inside the worktree, outside all shipped plugin roots.
-const fixtures = path.resolve(root, '..', '..');
+// The installed plugin and its parent cache can both be read-only.
+const fixtures = require('node:os').tmpdir();
 const guide = name => fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8');
 
 test('the standalone guides do not dispatch missing tools or write into the plugin cache', () => {

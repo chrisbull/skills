@@ -41,7 +41,26 @@ Give the preflight **before** dispatch in at most eight lines. Example if two sl
 
 The queue in `toolkit/hundredx/NIGHT.md` tracks reservations and receipts, not host permission, scheduling, deployment or cancellation. Include brief count, wake time and zone, concurrency and selected models in plain words. Disclose any scheduling shortfall and log any defaulted end in the authorized start note. “Wake me at 7” requests one reminder at the agreed time, not recurring checks, new sessions or a longer run. A deadline alone requests no reminder. If the host cannot deliver the requested notification, say so in preflight. Never claim a chat wake is an alarm.
 
-For a separately authorized same-chat watchdog on an open night, follow `hundredx:100x-ref-watchdog` in the parent directory. Verify `hx watchdog status`, `hx handoff status`, the open queue and the host's task list. With no pending handoff or duplicate, inspect `hx watchdog prompt --night --approved`. Have the authorized host schedule that text in this session only, within the agreed interval and end. Record its actual ID immediately with `hx watchdog record ID --night --approved`; verify both records. If saving fails, cancel just that new task and reconcile. No such host or authority: report **no watchdog**. Never create an artificial clock or one task per child. At closure, expiry or pending transfer, `disarm: true` is a cancellation request, **not** confirmation. Verify the owned task is cancelled in the host before `hx watchdog clear ID --cancelled`; retain the ID and report uncertainty if cancellation cannot be confirmed.
+**If a same-chat watchdog is also requested and authorized**, arm one in the parent chat, never one per child. In the queue’s parent directory check `hx night status`, `hx watchdog status`, `hx handoff status` and the host’s task list. Require a live queue within the supported seven-day window, no conflicting clock, no pending handoff and no existing reminder to reconcile. Then preview the exact instruction:
+
+```sh
+python3 -IB "$HX/100x.py" watchdog prompt --night --approved
+```
+
+The prompt schedules nothing. Only the authorized host can schedule that text in this chat for the agreed interval ending at the queue cutoff. With the actual returned `task` ID, immediately record the binding and verify the ID and end against the host:
+
+```sh
+python3 -IB "$HX/100x.py" watchdog record "$task" --night --approved
+python3 -IB "$HX/100x.py" watchdog status
+```
+
+On a failed save, cancel just that new task and reconcile. No support or consent: report **no watchdog**. Never create an artificial clock. At closure, expiry or pending transfer, `disarm: true` is a cancellation request, **not** confirmation. Verify cancellation of the owned task in the host before clearing its receipt; retain the ID if uncertain. Only after confirmation:
+
+```sh
+python3 -IB "$HX/100x.py" watchdog clear "$task" --cancelled
+```
+
+Check for `recorded: false`. This does not notify the owner. For example, when only internal checks are supported: “I set one check-in for this chat until 07:00. I can’t deliver a wake-up alarm.” Say this only after verifying the schedule.
 
 ### Dispatch and recover
 
@@ -64,11 +83,24 @@ hx night status
 hx night next
 ```
 
-Inspect what `next` returned. Handle a different job on its own terms. For the matching slug require `mode: retry`, attempt 2 and fresh `work2`. A null reservation means wait or stop according to the reported reason. Allocate a new handle and run `hx night claim "$work2" "$child2"` **before** dispatch. After a successful claim, start that child in the approved host and only then run `hx night started "$work2" "$child2"`. Do not run these steps on a handoff; its `resume` reservation keeps the attempt number.
+Inspect what `next` returned. A `resume` takes priority over a retry and spends no attempt. Handle a different job on its own terms; a null reservation means wait or stop according to the reported reason. For the matching slug require `mode: retry`, attempt 2 and a fresh `work2`. Allocate a new `child2` handle. Execute these as **three distinct checkpoints**, not a batch:
+
+1. Claim **before** dispatch. Verify `work`, `child` and `attempt`. `state: running` and `started_at` now mean *claimed*, not proof of launch. A refusal or ambiguous result means reconcile, never dispatch on a guess.
 
 ```sh
-# Only after the second child also ended unfinished:
-hx night receipt "$work2" "$child2" failed < attempt-2.txt
+python3 -IB "$HX/100x.py" night claim "$work2" "$child2"
+```
+
+2. Only the confirmed claimant may start this retry in the separately approved host. Recheck the deadline first. After a real launch, record it once and verify `start_reported_at` against the host log. A missing observation is not permission to launch twice.
+
+```sh
+python3 -IB "$HX/100x.py" night started "$work2" "$child2"
+```
+
+3. Only after the second child has definitely ended unfinished, submit its own reviewed failure note. This matching receipt **is** the block operation; do not force a third attempt.
+
+```sh
+python3 -IB "$HX/100x.py" night receipt "$work2" "$child2" failed < attempt-2.txt
 hx night history "$slug"
 hx night report
 ```

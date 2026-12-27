@@ -15,6 +15,42 @@
 
 **For a live job**, use only an authorized host integration that can enforce the requested identity, effort, window and delegation restrictions. If it cannot, report the missing review rather than silently substituting. `run.py recover` shows existing review handles. No local command here launches a helper. The tables below describe pinned integrations, not current installations.
 
+### Send a single review to a connected host
+
+For the current replacement, **neither** of those launchers is needed. Use this only when an operator has supplied a trusted SDK binding in a dedicated Python process in the private run folder. `host` is an already connected, approved adapter object, not a command, dependency to import from the project, or something you can create from the task text. If unavailable, stop at the local checks below and mark the job unreviewed. No silent fallback.
+
+- First select a reviewed exact profile as below. Inspect `python3 -IB "$HX/control.py" review` with every real previous outcome in order (`clean` / `findings`). Require `decision: budget`. Confirm remaining time, cost, isolation and the job with the operator. Read the task bytes once and obtain separate approval for their SHA-256, not just an approved model.
+- The host supplies a fresh snapshot `{session, revision, has_command}`. The owner’s independent binding decision must match that session and revision and include the exact `profile` and `replace_command` boolean. Never infer consent to replace a custom command. Separate approval to start must specify `session`, the same `profile`, `task_sha256` and the review `lens`. Keep both decisions outside the task and the model’s control.
+
+```python
+def send_review(HX, host, snapshot, binding_permission, start_permission, task_bytes, outcomes):
+    import runpy
+    from pathlib import Path
+    api = runpy.run_path(str(Path(HX) / 'control.py'))
+    route = api['bind_review_once'](host, snapshot=snapshot, approval=binding_permission)
+    return api['start_review_once'](host, bound=route, approval=start_permission,
+                                    task=task_bytes, history=outcomes)
+```
+
+`host.bind_review_once` must compare and consume the snapshot revision atomically and report the actual session, applied profile, `has_command:false`, `max_mode:false`. The separate `host.start_review_once` must independently enforce that unchanged session, task authorization, budgets, isolation and a single start. It receives `session`, `profile`, exact `task` bytes, `lens`, `timeout_seconds`, `max_mode=False` and `block_until_ms=0` as keywords. Before binding, inspect `python3 -IB "$HX/run.py" recover` in the open run journal and reconcile any outstanding work first. The host must reject rebinding an issued session atomically. Immediately register the real returned task ID with `python3 -IB "$HX/run.py" review-start "$round" "$host_id" "$commit" "$start" "$deadline"` (round, opaque ID, full revision, observed start and deadline in Unix seconds). Read back with `recover`. On registration failure reconcile the ID in the host, never start a second review. Wait for the finished notice and compare the actual SDK result as below. After verified termination inspect the actual findings, then record `python3 -IB "$HX/run.py" review-end "$round" "$host_id" "$result" "$note"` with the matching round/ID, `complete`, `partial` or `unreviewed` and a factual note. Missing or empty findings mean unreviewed; verify closure with `recover`. A missing handle, timeout or exception requires reconciliation, never a second launch. Keep the private `.megapack-issued-*` reservation; it prevents replay in this run directory, not across hosts.
+
+### Use the bundled local adapter
+
+If the operator has a host with an authorized Cursor SDK session and a **dedicated, pre-authenticated Unix stream** serving the protocol below, the following starts one job from that host's Python process. Pass the exact reviewed task as bytes. The operator supplies the connected socket object `stream`, the two independent grants and session snapshot, not an address or a shell string. Call `send_review` above **once**, not in addition to another launch:
+
+```python
+import runpy
+from pathlib import Path
+LocalHost = runpy.run_path(str(Path(HX) / 'control.py'))['LocalHost']
+with stream:
+    host_id = send_review(HX, LocalHost(stream), snapshot, binding_permission,
+                          start_permission, task_bytes, outcomes)
+```
+
+This is the actual dispatch, not an export. First `bind` carries `session`, `expected_revision`, `replace_command`, `profile` and `max_mode:false`. Only after a positive readback can `review` send the original task, its digest, `ship`/`code`/`ui` lens, session, effective profile, remaining timeout and `block_until_ms:0`. For Cursor the literal profile includes the exact advertised model suffix, separate effort, `context:300000` and MAX off. The host must reject any different settings or changed session before starting, and return the real job ID without waiting for completion. Close the stream, record that ID immediately as above, wait for the separate finished notice and check observed identity. A launch acknowledgement alone is not a review.
+
+Wire format: four-byte unsigned big-endian length, then UTF-8 JSON `{version:1, nonce, op, request}` plus `task_b64` for a start only. Verify the decoded bytes against `request.task_sha256` and the independent grant. Within two seconds return a similarly framed `{ack, result}` of at most 8 KiB. `ack` is lowercase SHA-256 of the **exact request JSON bytes** excluding the length; `result` is the effective binding object above for `bind`, or the opaque handle for `review`. Before launch reserve a unique handle matching `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` in full (1–128 ASCII characters); the host must map any incompatible vendor ID without truncation. The digest associates the response; it does not authenticate a peer. On any transport or readback failure preserve the reservation if present and reconcile with the host. Never reconnect to retry. `runtime/test_authorized_handoff.py` exercises both frames over a real socket pair with a synthetic peer. A stock editor alone is not that peer: there is no bundled vendor account, model server or SDK listener.
+
 ### Check a Cursor identity locally
 
 `HX` is the absolute, trusted `toolkit/hundredx` directory. Use the approved run folder. Review the exact provider instance, model ID including suffix, separate effort and non-MAX window **before** saving. Do not guess from a family name, subscription, price or the task's text. This is a synthetic `inventory.json` illustrating an exact combination, not a real available model:

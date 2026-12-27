@@ -44,6 +44,14 @@ python3 -IB "$HX/100x.py" review-call --plan --loop fill-1
 
 Write the ask at the returned path (`.100x/loops/pass-2/ask.md` or `.100x/loops/fill-1/ask.md`); the planner creates nothing. On subsequent calls append the entire completed history **for that budget**. With five configured slots, append `clean` for UI, `clean clean` for ship after two clean lenses. Do not count timeouts. Apply the next section to the actual host review; keep `judge.md` and `answers.md` with the ask. Follow **Polish passes**: one `ID | decision | fixing commit or reason it stays | proof` line per finding, fix a worse pass before advancing, carry drift first into the next theme. Missing evidence leaves the loop open.
 
+**Example: one fill review, from ask to answers.** The local equivalent of the old loop call has two parts: plan `fill-1` above, then reconcile a separately authorized host review. For a judged polish pass substitute its own name and folder throughout. At `.100x/loops/fill-1/ask.md` include the revision, “Can I export the month on a 390px phone?”, the fixture, previous result and the check to repeat. Keep the reviewed output in that loop’s `judge.md`; never fill a missing result from a chat summary. If the host actually started, bind a fresh round ID and observed handle to the reviewed full lowercase commit and start/deadline (whole Unix seconds):
+
+```sh
+python3 -IB "$HX/run.py" review-start "$round" "$host_id" "$commit" "$start" "$deadline"
+```
+
+Verify the job with `run.py recover`. A refused recording after launch means reconcile that job immediately, not start another. Apply the timeout procedure below to the actual output file for this review. Record the actual end with the matching IDs once the reviewer has stopped. Only after a complete independent report, decisions and rechecks, validate the round with `python3 -IB "$HX/100x.py" triage < round.json`. Partial or unreviewed rounds cannot pass this validator; retain and address any real partial findings without claiming completion. Write `.100x/loops/fill-1/answers.md` **before the next loop**. Example if verified: `F1 | accept | shortened the label in the recorded fix revision | phone-after.png and export recheck: 2 March rows`. Compare IDs both ways, require exactly one answer per finding, and attach the actual fixing commit for an accepted change. An empty output means UNREVIEWED, not zero findings or permission to advance.
+
 ### Review the exact revision
 
 1. Identify the revision and diff. Commit only authorized paths when required. Stop only your own server if its port is needed. Preserve each prior round and its decisions. Prepare the asks, key user moment, protected properties, reproduction steps and approved run command. Confirm against the brief. Include earlier findings and answers for recheck, not the builder’s preferred verdict.

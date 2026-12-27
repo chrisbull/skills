@@ -128,6 +128,15 @@ python3 -IB "$HX/run.py" recover
 - **What an early finish does:** on an otherwise eligible run with that live fill clock, even at 17:54:59 the native finish exits nonzero with `Error: fill work time remains; inspect the clock before closing`. It appends no finish row, queues nothing and leaves `next: finish` with `finish_summary: null`. Do not probe by calling finish. If refused, inspect the actual error and read back the journal and clock; other gates may have refused first.
 - **17:55:** the last 300 seconds are the wrap reserve, not another round. The time guard alone now permits stage 8. It does not run finish or certify anything. Check all evidence and the live clock again before the one close below. A missing or mismatched controller cannot prove that the requested work time elapsed.
 
+**What to leave at 14:00.** Complete the ship boundary below *before* the first fill round. For every stage, not just ship, the handoff is three things: `.100x/STATE.md` (Stage, Next, Open risks), each satisfied ask closed against its proof, and one journal row. At ship the next **action** can be “Run phone fill round” even while the next journal **stage** is `finish`. Check for a pending transfer first. If none is pending, judge each improvement against the same fixture and record the actual choice in the private decision log. Example **only** after measuring both layouts, answering the loop review and rechecking the path:
+
+```sh
+python3 -IB "$HX/100x.py" log round 'Keep shorter export label' 'Fits without clipping' 'measured. At 390px width overflow fell from 12px to 0px; export still passed' keep --alternate 'Keep original label' --change 'Shortened the button text'
+python3 -IB "$HX/100x.py" log report
+```
+
+Match the `round` event and evidence to the revision and loop files. Do not log it twice. `log round` records a decision only: it cannot update `STATE.md`, refresh a property, advance the stage or stop the clock. On a tie or loss preserve the best verified state, record the real comparison and move to a different useful check. If the revision changed, reconcile coverage and review before relying on the old ship result.
+
 **Early stop is exceptional.** For an explicit owner stop, actual blocker ending useful work or safety issue, stop affected activity immediately and log the reason, timestamp, work completed and omissions with `run.py log NOTE`. For a still-live clock use `hx clock stop owner-stop`, `hx clock stop blocked` or `hx clock stop safety` only as applicable. Verify `stopped.reason` and `expired: true`; this is a terminal local budget, not proof the full interval was worked. Reconcile real jobs and owned reminders separately. Never stop just because ship was reached or a review was clean. A stopped clock waives no ask, test, review or handoff gate. Report a blocked run rather than inventing closure.
 
 ### End of every stage

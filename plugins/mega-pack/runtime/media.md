@@ -2,6 +2,8 @@
 
 The playbook lookup is read-only. It never installs software, starts helpers or uploads files. Use these only for an authorised production task. No original skill checkout is needed.
 
+For a 375-frame portrait, use the [illustration workflow](../collections/craft/illustration.md): `sprite.py compounding` needs no input, while `blank-page` needs a reviewed cutout and pivot. For local instrumental scoring with narration, [mark voice windows](../collections/craft/soundtrack.md) with `bed.py --voice START:END` in seconds. Neither operation contacts a provider.
+
 Resolve the real MegaPack directory (the parent of the physical `megapack-*` guide). `media_kit.root` is `runtime/media` under it. Use a trusted project containing the complete kit when project dependencies are needed. Keep its folder layout, including `browser.mjs`, `local.mjs` and `seek.mjs`; do not install packages into the plugin cache. Put inputs and outputs in a separate working folder. Run commands there, using absolute paths to helpers. Never run third-party pages, project code, provider plans or executables without reviewing them. Use fresh output names and a private, trusted working folder. Existing files, including sidecars and aliases, are refused. Use a new empty directory for each run. Do not use URLs, playlists, symlinks or untrusted manifests as inputs.
 
 - `$media` = the absolute path of this kit. `$kit` = `$media/<media_kit.directory>` for the selected procedure. Substitute `$kit` for `<skill>` in the instructions. Use `node "$kit/scripts/render.mjs" …`, for example, not a similarly named script found beside an input. Copy editable templates into the working folder, not over an existing project.

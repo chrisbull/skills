@@ -45,6 +45,16 @@ python3 -IB "$HX/100x.py" log report
 
 Match the `decision` event’s stage, choice, alternate, rationale, change, evidence and result. If it is already present, do not resubmit it; a case-only duplicate is refused. If absent, correct only the rejected fields before retrying. An unreadable record is a blocker, not an empty log. `decision_rows` counts accepted choices, not every event. A later resolution is a new decision, not an edit to the earlier `open` row.
 
+**Example resolution.** Suppose the overnight choice to inspect the existing gallery was `open`. After the owner actually confirms the scope, keep that original guess and append the changed decision:
+
+```sh
+python3 -IB "$HX/100x.py" log frame 'Keep the existing report gallery' 'Owner confirmed the intended scope' \
+  'measured. Owner confirmed the report page, not a separate photo app' keep \
+  --alternate 'Build a separate app' --change 'Resolved the earlier gallery assumption'
+```
+
+A two-row report now shows `open` then `keep`; `open_rows` is still 1. State the resolution in words. Do not close the entire run or duplicate the first row to clear the count.
+
 **A pivot needs its own basis.** This example requires a measured comparison; a missing observation is not a measured result.
 
 ```sh

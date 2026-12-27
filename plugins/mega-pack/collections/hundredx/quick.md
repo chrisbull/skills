@@ -27,7 +27,13 @@ MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots index.html --matrix mockup
 python3 -IB "$HX/receipts.py" decision core 'ship' 'fine' 'Swipe landed in gesture test' 'Prototype only' 'measured. Inspected after/shot-390x844.png and desktop; gesture checked separately' keep
 ```
 
-Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
+**Decide on the swipe, not the code.** Even messy throwaway code can earn `ship` if a real swipe makes the outcome immediately clear. If the card moves and the change works but nobody can tell what changed without a hint, that is `fine`. If the gesture itself makes the idea unusable, record `dud` and tell the owner “Needs work.” A broken capture or an untested gesture cannot decide the idea. Example alternative to the `ship` row above, **only** if that weaker outcome was observed:
+
+```sh
+python3 -IB "$HX/receipts.py" decision core 'fine' 'dud' 'Swipe worked but needed a hint' 'Keep as a prototype' 'measured. Gesture completed; after/shot-390x844.png showed no confirmation' keep
+```
+
+Use one actual verdict, not both examples. Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
 
 
 ## Solo: one model, challenges in files
@@ -77,7 +83,23 @@ python3 -IB "$HX/100x.py" verify cover export.py
 python3 -IB "$HX/100x.py" recover
 ```
 
-`NO RULE` is a failed lookup, not a recorded test or automatic rewind. For example, `next: review` with no export rule means document the uncovered path and block the round under the properties rule above. A claimed self-review or a green check for another file does not cover it.
+`NO RULE` is a failed lookup, not a recorded test or automatic rewind. In stage 6, round 1, put the failed lookup in that suspicion’s `Proof:` line **before triage**. Record the coverage gap as broken, not the untested product behaviour. Reconcile it with the registered properties:
+
+```sh
+python3 -IB "$HX/100x.py" verify status
+```
+
+For example, `next: review`, `totals: pass` and no export rule means preserve the finding, record its blocking disposition and stop short of a clean round. Another file’s pass cannot cover it. Verification of the missing property starts now, but adding the rule this late is refused. Only return to the registration step if verification really reopens as described above. No fake rewind, second reviewer or finish output.
+
+**If verification is still open**, write the uncovered obligation in that sibling’s properties challenge. Example: an isolated broken export includes April, while the repaired export must return exactly the two March rows. Register the rule, run the approved fixture independently on the broken control and then the real build, and record **each observation only after seeing it**. These commands record results; they do not execute `month fixture`.
+
+```sh
+python3 -IB "$HX/100x.py" verify add month --kind logic --property 'Only March invoices' --level bounded --command 'month fixture' --covers export.py
+python3 -IB "$HX/100x.py" verify run month --reported fail --evidence 'Broken control: April row leaked; 3 rows instead of 2'
+python3 -IB "$HX/100x.py" verify run month --reported pass --evidence 'Real export: exactly 2 March rows; no April rows'
+```
+
+If the broken control stays green, repair the check, not the record. Recheck coverage and the path against the current revision. At review time link the observed fixture output to the relevant suspicion in `findings.md`, then freeze that file before opening `triage.md`. For three versions, keep three independent histories. A failed middle direction does not borrow its neighbours’ results or keep the third core from being tried in its own turn.
 
 ### Finish and reply
 

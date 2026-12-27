@@ -4,7 +4,7 @@
     "file": "dom-motion.md",
     "heading": "Keep page motion on transform and opacity",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Profile layout and paint, batch FLIP measurements, preserve text shape and clear temporary layer hints even on cancellation."
+    "reason": "Profile layout and paint, batch FLIP measurements, preserve text shape and clear temporary layer hints even on cancellation."
   },
   "accessible-animation": {
     "domain": "frontend",
@@ -39,7 +39,7 @@
     "file": "vector-and-text.md",
     "heading": "Draw, morph and move SVG",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes length-based reveal, reverse motion, path interpolation and static alternatives."
+    "reason": "Includes length-based reveal, reverse motion, path interpolation and static alternatives."
   },
   "lottie-animation": {
     "domain": "frontend",

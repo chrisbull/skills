@@ -130,7 +130,7 @@
     "file": "compare-and-plan.md",
     "heading": "Compare options or plan a change the reader answers in place",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local comparison constructor with paired diagrams, evidence status, recommendation and reversal condition."
+    "reason": "Local comparison constructor with paired diagrams, evidence status, recommendation and reversal condition."
   },
   "generate-visual-plan": {
     "domain": "design",
@@ -186,7 +186,7 @@
     "file": "decks-and-video.md",
     "heading": "Make a slide deck from a source",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Local statement, split or standard deck, fit checks and a standalone HTML fallback."
+    "reason": "Local statement, split or standard deck, fit checks and a standalone HTML fallback."
   },
   "references.slides.md": {
     "domain": "media",

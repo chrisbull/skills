@@ -31,7 +31,7 @@ def example(alias, start='<!DOCTYPE html>'):
 
 class VisualDelivery(unittest.TestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory(dir=pack.BASE.parents[1])
+        tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.folder = Path(tmp.name)
         self.env = dict(HOME=tmp.name, TMPDIR=tmp.name, PATH=os.environ['PATH'])

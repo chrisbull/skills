@@ -172,26 +172,59 @@ Listen for changes to `prefers-reduced-motion`, not just its initial value. Canc
 **Close the cycle at the output rate.** Key frame N to match frame 0, then export `[0,N)`. At 30 fps that's 84 samples: compare `82→83`, `83→0` and `0→1`. Each should advance 1/42 turn. Encoding frame 84 too adds a one-frame hold. For other rates round one turn to an integer frame count, double it for a pulse and sample by phase so velocity stays continuous. Use `loaderFrame(i,fps,reduce)` for export or `idlePose(seconds,reduce)` for a live clock.
 
 ```js
+function loaderCount(fps) {
+  if (!Number.isFinite(fps) || fps < 2 || fps > 240) throw RangeError('Use a rate from 2 to 240');
+  return 2 * Math.round(1.4 * fps);
+}
 function loaderFrame(i, fps, reduced, allowPulse = false) {
-  if (!(fps >= 1 && Number.isFinite(fps))) throw new RangeError('Check output rate');
-  const n = 2 * Math.round(1.4 * fps);
-  return idlePose(2.8 * (i % n) / n, reduced, allowPulse);
+  const n = loaderCount(fps);
+  return idlePose(2.8 * ((i % n) / n), reduced, allowPulse);
 }
 function idlePose(seconds, reduced, allowPulse = false) {
   if (reduced && !allowPulse) return {turn:0, opacity:1};
   const cycle = (seconds % 2.8) / 2.8;
-  const light = (1 - Math.cos(2*Math.PI*cycle))/2;
+  // Match CSS ease-in-out on each half of the pulse, not a linear triangle.
+  const u = 1 - Math.abs(2*cycle - 1);
+  let light = u;
+  if (u > 0 && u < 1) {
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const t = (lo + hi)/2;
+      const x = 3*t*(1-t)*(.42*(1-t) + .58*t) + t*t*t;
+      if (x < u) lo = t; else hi = t;
+    }
+    const t = (lo + hi)/2;
+    light = t*t*(3 - 2*t);
+  }
   return {turn: reduced ? 0 : (2*cycle)%1,
           opacity: reduced ? .96 + .04*light : .85 + .15*light};
 }
+function loaderCycle(fps, reduced, allowPulse = false) {
+  const count = loaderCount(fps);
+  const pose = i => loaderFrame(i, fps, reduced, allowPulse);
+  return {samples:Array.from({length:count}, (_,i) => pose(i)),
+          endKey:pose(count), duration:count/fps};
+}
 ```
+
+**30 fps handoff.** `loaderCycle(30,false)` returns 84 samples plus a separate closing key. First and last **design keys** are identical; the last **encoded sample** is one step before that key. Export `samples` only, not `endKey`. Rotate the symbol, not the text. The 1.4 s linear spin repeats twice per 2.8 s ease-in-out pulse. At other rates use the returned duration, not a hard-coded 2.8 s. Both helpers accept 2–240 fps. At 1 fps the rounded turn has just one pose and looks stationary; two poses would make direction ambiguous. The 2 fps floor gives three distinct positions per turn (six samples, 3 s). Use 24 fps or higher for a smoother delivery.
+
+| Frame | Turns before wrapping | Opacity | Reduced, pulse opted in |
+|---|---|---|---|
+| 0 | 0 | 0.85 | 0.96 |
+| 21 | 0.5 | 0.925 | 0.98 |
+| 42 | 1 | 1 | 1 |
+| 63 | 1.5 | 0.925 | 0.98 |
+| 84 (comparison only) | 2 | 0.85 | 0.96 |
+
+In reduced mode all turns are zero. `loaderCycle(30,true,true)` keeps **only** the opted-in pulse. Without that opt-in use a single opaque frame; don't encode or schedule 84 copies of a still.
 
 - CSS or SVG: inside `@media (prefers-reduced-motion: reduce)`, set the final state (stroke-dashoffset 0, full width, opacity 1) and animation none. Stop idle rotation too. Use a static status by default; if a loading indicator genuinely needs a pulse, keep it subtle, optional and separately stoppable.
 - Lottie: when `reduce` is true, jump to the last frame (`setFrame(totalFrames − 1)` or `goToAndStop`) and do not play.
 - Video: serve a poster of the last frame; autoplay only when motion is allowed.
 - JavaScript: check `matchMedia("(prefers-reduced-motion: reduce)").matches` before building any timeline.
 
-**Live loader, CSS alternative.** Keep the name and loading status stationary. Replace this generic open ring with approved art. The identical first and last **keyframes** close a 2.8 s cycle: two linear turns and one eased pulse. Stop removes both animations. Remove the loader when the request finishes or fails. Add `data-pulse` to `.idle` only if the viewer specifically enables an opacity-only cue in reduced mode. Use a unique checkbox ID per instance.
+**Live loader, CSS alternative.** Keep the name and loading status stationary. Replace this generic open ring with approved art. The identical first and last **keyframes** close a 2.8 s cycle: two linear turns and one eased pulse. Stop removes both animations. Remove the loader when the request finishes or fails. In reduced mode the unchecked “Allow gentle pulse” control is the opt-in; Stop always wins. If the app already has an explicit pulse preference, replace that opt-in control with `data-pulse` on `.idle` only while the preference is enabled. Use a unique checkbox ID per instance.
 
 ```html
 <div class="loading">
@@ -202,20 +235,25 @@ function idlePose(seconds, reduced, allowPulse = false) {
     </svg>
     Loading…
   </span>
-  <input id="idle-stop" type="checkbox"><label for="idle-stop">Stop animation</label>
+  <input id="idle-stop" class="idle-stop" type="checkbox"><label for="idle-stop">Stop animation</label>
+  <label class="pulse-option"><input class="idle-pulse" type="checkbox">Allow gentle pulse</label>
 </div>
 ```
 
 ```css
+.pulse-option { display:none }
 .idle svg { vertical-align:middle; transform-origin:center;
   animation:idle-turn 1.4s linear infinite, idle-light 2.8s ease-in-out infinite }
 @keyframes idle-turn { from { transform:rotate(0turn) } to { transform:rotate(1turn) } }
 @keyframes idle-light { 0%,100% { opacity:var(--low,.85) } 50% { opacity:1 } }
 @media (prefers-reduced-motion:reduce) {
   .idle svg { animation:none }
-  .idle[data-pulse] svg { --low:.96; animation:idle-light 2.8s ease-in-out infinite }
+  .pulse-option { display:block }
+  .idle[data-pulse] svg, .loading:has(.idle-pulse:checked) .idle svg {
+    --low:.96; animation:idle-light 2.8s ease-in-out infinite
+  }
 }
-.loading:has(input:checked) .idle svg { animation:none }
+.loading:has(.idle-stop:checked) .idle svg { animation:none }
 ```
 
 **One-time Lottie splash, not the loader.** In Bodymovin export the shape layers, masks and opacity keys of the splash comp as JSON. Bake unsupported expressions and inspect the animation in the target renderer. For a web preview, pass an already available lottie-web instance, an empty container, reviewed self-contained animation data and `matchMedia('(prefers-reduced-motion: reduce)')` to this adapter. Keep a separate final-frame poster visible while loading and on failure. For native players use their own reduced-motion signal and frame API.

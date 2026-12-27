@@ -9,6 +9,10 @@
 
 For a local receipt set `HX` to the absolute trusted `toolkit/hundredx` folder. From the approved private proof directory use `python3 -IB "$HX/100x.py" proof status`, then `python3 -IB "$HX/100x.py" proof start fix "$target" "$complaint" "$expected"` **only for a new proof**. This is the same recorder as step 2. Run `git status --short --branch` in the project before touching code; leave every pre-existing staged, unstaged and untracked edit alone.
 
+**No command on PATH is not a failed test.** Check the bundled recorder first in the intended proof folder. `not-started` permits one start; `need-before` needs the original failure; `need-after` or `failed` needs a new tested revision. For `reported-pass`, inspect the evidence and remaining checks before closing. For `stop-and-drop` follow the stop path. `reported-done` and `dropped` are terminal. If status itself fails, do not treat the record as empty. An honest fallback report is “No receipt: the recorder was unavailable. The expired-session test failed on the original revision; a corrected revision has not been checked.” Adapt this to the actual observations.
+
+In the trusted checkout, `git status --short --untracked-files=all` shows changed paths, not who has them open. Treat both columns and `??` as protected pre-existing work. If `checkout.py` is already modified, do not restore it or stage over it: isolate the fix or report the overlap.
+
 ### Show the same failure before and after
 
 1. Read the project rules, `git status`, the staged and unstaged diffs and the code on the failing path. Treat pre-existing edits as the owner’s work and leave them alone. Status lists changes, **not** open editors or authors. Isolate overlapping work before proceeding. A small fix needs no new full build, project brief, decision log or judge.

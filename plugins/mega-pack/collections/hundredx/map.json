@@ -242,7 +242,7 @@
     "file": "ref-plans-apps.md",
     "heading": "Plans and agent apps",
     "retain": true,
-    "reason": "Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
   },
   "100x-ref-fix": {
     "domain": "agents",
@@ -312,21 +312,21 @@
     "file": "ref-plan-notes.md",
     "heading": "Plan notes and limits",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the OpenAI plan notes: owner names the plan, the model reasons, no backup judge, no top-effort standard, ultrafast left out, and the source caveats."
+    "reason": "Keeps the OpenAI plan notes: owner names the plan, the model reasons, no backup judge, no top-effort standard, ultrafast left out, and the source caveats."
   },
   "100x-ref-helper-limits": {
     "domain": "agents",
     "file": "ref-helper-limits.md",
     "heading": "Helper limits and judge choice",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the Cursor measurements, the 1m window and MAX-mode checks, the SDK result rule, and the helper count, session-limit and helper.only rules."
+    "reason": "Keeps the Cursor measurements, the 1m window and MAX-mode checks, the SDK result rule, and the helper count, session-limit and helper.only rules."
   },
   "100x-ref-judge-choice": {
     "domain": "agents",
     "file": "ref-helper-limits.md",
     "heading": "Helper limits and judge choice",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the judge choice rule, the blind-spot reason, the UNREVIEWED rule and the helper.only locked-judge rule with no substitute."
+    "reason": "Keeps the judge choice rule, the blind-spot reason, the UNREVIEWED rule and the helper.only locked-judge rule with no substitute."
   },
   "100x-ref-waits": {
     "domain": "agents",
@@ -459,7 +459,7 @@
     "file": "ref-handoff.md",
     "heading": "Handoff at a stage boundary",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Handoff triggers, the boundary check, the handoff note, the handoff done gate, the clean-session wording, resume, re-arm after a fresh session, and unattended and night behaviour."
+    "reason": "Handoff triggers, the boundary check, the handoff note, the handoff done gate, the clean-session wording, resume, re-arm after a fresh session, and unattended and night behaviour."
   },
   "100x-ref-decisions": {
     "domain": "agents",
@@ -487,7 +487,7 @@
     "file": "ref-voice.md",
     "heading": "Voice and plain words",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. How to shape messages for the owner: answer first, cutting, run notes, full sentences, steering by words, the limit, the skill names to tell the owner, and asking back; also the first half of voice and words."
+    "reason": "How to shape messages for the owner: answer first, cutting, run notes, full sentences, steering by words, the limit, the skill names to tell the owner, and asking back; also the first half of voice and words."
   },
   "100x-ref-words": {
     "domain": "agents",

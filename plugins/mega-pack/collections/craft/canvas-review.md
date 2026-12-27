@@ -5,6 +5,110 @@
 
 Deliver **the final MP4 and working self-contained HTML** when both are requested. Open each independently. For live sound show a still until click or keyboard Start; resume the audio context in that gesture and start picture and approved score together at zero. If blocked, keep Start available and explain why. Mixing the MP4 does not add sound to the HTML; a silent page cannot pass a live-sound brief.
 
+### Ship the live player as well as the encoded movie
+
+For a sound brief **hand over both `piece.html` and `piece.mp4`**. The recipient opens the HTML offline and clicks **Start** or focuses the button and presses Enter/Space. Sound must play there, not just in the MP4. Open the final movie separately and verify its audio track. Record both results. A plan, contact sheet, mute player or intermediate WAV is not this pair.
+
+Save this independent 20 s test as `piece.html`. The slider scrapes into three stops; short synthetic friction and contact noise are generated locally, not a song or a sample. A single cue table drives the drawing and both audio paths. The export hook receives an offline audio context from the renderer. The live player calls the same function only after a gesture, using the audio clock for pictures. On denial the still and retry button must remain available. Substitute the actual shot design and authorized sound decisions together.
+
+```html
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three stops</title>
+<style>
+body{max-width:640px;margin:auto;background:#fff7e4;color:#302937;font:16px system-ui}
+canvas{display:block;width:100%;height:auto}footer{display:flex;align-items:center;gap:14px;padding:12px}
+button{min-width:96px;min-height:44px;font:inherit}:focus-visible{outline:3px solid #1649ad;outline-offset:2px}
+</style>
+<canvas width="640" height="360" role="img" aria-label="An orange carriage slides along a rail, stopping in the middle, at the right and back at the left."></canvas>
+<footer><button aria-describedby="mode">Start</button><div role="status" id="mode"><span></span></div></footer>
+<script>
+const SOUND=true; // false only for a deliberately silent pair
+const FPS=30, FRAMES=600, duration=FRAMES/FPS, BPM=120;
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true});
+const button=document.querySelector('button'), statusText=document.querySelector('span');
+const stops=[0,4,9,15], positions=[130,320,510,130];
+const SHOTS=stops.map((time,i)=>({beat:time*BPM/60,framing:i===1?'insert':'wide',camera:'locked',
+  action:['At the left','Middle stop','Right stop','Back to the left'][i],blocking:positions[i],
+  transition:i===3?'hold':'cut on contact',hits:[[time*BPM/60,'stop-'+i,SOUND && i?'scrape and tap':'rest']]}));
+const EVENTS=SHOTS.map(s=>[s.beat*60/BPM,s.hits[0][1]]);
+Object.assign(window,{FPS,FRAMES,CUES:EVENTS.map(e=>e[0]),STORYBOARD:{BPM,SECTIONS:[],SHOTS,EVENTS}});
+function draw(frame){
+  const f=Math.max(0,Math.min(FRAMES-1,Math.round(frame))), t=f/FPS;
+  const i=stops.findLastIndex(s=>t>=s), shot=SHOTS[i], k=i===1?1.3:1;
+  const progress=i===3?0:Math.max(0,1-(stops[i+1]-t)/.8);
+  const x=positions[i]+((positions[i+1]??positions[i])-positions[i])*progress;
+  ctx.fillStyle='#fff7e4'; ctx.fillRect(0,0,640,360);
+  ctx.fillStyle='#302937'; ctx.font='bold 36px system-ui';ctx.textAlign='center';ctx.fillText(shot.action,320,70);
+  ctx.save();ctx.translate(320,212);ctx.scale(k,k);ctx.translate(-320,0);
+  ctx.fillStyle='#99b4ae';ctx.fillRect(80,-16,480,32);
+  for(const stop of positions.slice(0,3)){
+    ctx.fillStyle='#302937';ctx.fillRect(stop-4,24,8,29);ctx.fillRect(stop-4,-53,8,29);
+  }
+  ctx.fillStyle='#bf4820';ctx.beginPath();ctx.roundRect(x-34,-42,68,84,12);ctx.fill();
+  ctx.fillStyle='#fff7e4';ctx.fillRect(x-4,-24,8,48);ctx.restore();
+  ctx.canvas.dataset.frame=f;
+  window.LAYOUT=[{id:'caption',kind:'text',x:80,y:25,w:480,h:60},
+    {id:'rail',kind:'keep',x:320-240*k,y:212-53*k,w:480*k,h:106*k}];
+}
+function foley(ac,when=0,offset=0){
+  const rate=ac.sampleRate, buffer=ac.createBuffer(1,Math.ceil(duration*rate),rate);
+  const data=buffer.getChannelData(0); let seed=73;
+  for(const [time] of EVENTS.slice(1)){
+    const contact=Math.round(time*rate);
+    for(let j=-Math.round(.8*rate);j<.08*rate;j++){
+      const s=j/rate, gain=s<0?.09*(1+s/.8):.34*Math.exp(-85*s);
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      data[contact+j]=(seed/2147483648-1)*gain;
+    }
+  }
+  const node=ac.createBufferSource(); node.buffer=buffer; node.connect(ac.destination);
+  node.start(when,offset); return node;
+}
+if(SOUND) window.SCORE=foley;
+let ac,voice,raf,origin,position=0,playing=false,busy=false;
+const now=()=>SOUND?ac.currentTime:performance.now()/1000;
+const playhead=()=>Math.min(duration,Math.max(position,now()-origin));
+function stop(){
+  // Audio can advance while a paint callback is delayed. Resume from what actually played.
+  if(playing) position=playhead();
+  playing=false; cancelAnimationFrame(raf);
+  if(voice){voice.stop();voice.disconnect();voice=null;}
+  draw(Math.floor(position*FPS));
+  button.textContent=position>=duration?'Replay':'Resume';
+}
+function tick(){
+  position=playhead();
+  draw(Math.floor(position*FPS));
+  if(position>=duration) stop(); else raf=requestAnimationFrame(tick);
+}
+button.onclick=async()=>{
+  if(busy) return;
+  if(playing){stop();return;}
+  busy=true; let timeout;
+  try{
+    if(SOUND){
+      ac??=new AudioContext();
+      await Promise.race([ac.resume(),new Promise((_,reject)=>{timeout=setTimeout(reject,2000);})]);
+      if(ac.state!=='running') throw Error('Audio unavailable');
+    }
+    if(position>=duration) position=0;
+    const when=now()+.08; origin=when-position;
+    if(SOUND) voice=window.SCORE(ac,when,position);
+    statusText.textContent=SOUND?'Sound on · scrape and tap':'Silent version';
+    playing=true; button.textContent='Pause'; tick();
+  }catch{
+    stop(); button.textContent='Start'; statusText.textContent='Playback blocked. Allow sound and retry.';
+  }finally{clearTimeout(timeout);busy=false;}
+};
+statusText.textContent=SOUND?'Start with sound':'Silent version';
+if(new URLSearchParams(location.search).has('render')) button.parentElement.remove();
+window.draw=draw;draw(0);
+</script></html>
+```
+
+**Intentional silence is a separate brief.** Set `SOUND=false` before rendering that version, use a fresh directory and deliver its own HTML and MP4. The button must identify silent playback, no audio context should start, every hit should say `rest` and `window.SCORE` must be absent, not a function returning zeroes. Verify no audio stream in the MP4. Only then record sync N/A. Never silently switch a blocked sound version to this mode.
+
 ### Gate the same revision
 
 Require `asset-audit`, `layout-check` and `sync-check` to pass where applicable **before reviewing contact sheets for visual approval**. A missing, skipped, failed or inconclusive required check blocks approval. Verify intentional silence has no audio stream and mark sync N/A. Declare and inspect any embedded sprites or audio separately: they invalidate a zero-asset claim.
@@ -15,21 +119,31 @@ First obtain a permitted exact `playbook_read({"id":"craft:javascript-animation"
 kit="$media/javascript-animation/scripts"
 MEGAPACK_TRUST_PAGE=1 node "$kit/asset-audit.mjs" piece.html
 MEGAPACK_TRUST_PAGE=1 node "$kit/layout-check.mjs" piece.html --every 0.03333333333333333 --min 1
-MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html proof.mp4
-"$media/scripts/probe-mp4.sh" proof.mp4 1920x1080 30
+MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html piece.mp4
+"$media/scripts/probe-mp4.sh" piece.mp4 640x360 30
+ffprobe -v error -protocol_whitelist file -count_frames -show_entries stream=codec_type,codec_name,nb_read_frames,duration -of json piece.mp4
+# Choose the approved mode in advance, never infer it from a missing stream.
+mode=sound  # use silent for the explicitly silent version
+tracks=$(ffprobe -v error -protocol_whitelist file -select_streams a -show_entries stream=index -of csv=p=0 piece.mp4) || exit 1
+case "$mode" in
+  sound) test -n "$tracks" || exit 1
+    node "$media/soundtrack/scripts/sync-check.mjs" piece.mp4 --cues-file piece.cues.json ;;
+  silent) test -z "$tracks" || exit 1 ;;
+  *) exit 1 ;;
+esac
 ```
 
 - Stop on errors. `SAMPLE CLEAN` is static and sampled evidence, not proof. Check source, live controls and network behavior. Ensure setup and fonts resolve, capture uses the intended first canvas and strings are drawn there, not just on DOM overlays.
 - At 30 fps this requests every frame. Claim every label and protected object in screen space. Inspect clipping, containment, missing glyphs and type-on boxes yourself; absent claims cannot collide. Compare decoded frame count, dimensions, rate and duration with the plan. Probe the actual final mux too.
-- For authorized mixes, trace **every visible action and cut** from shot row to `EVENTS` and `window.CUES = cueTimes(EVENTS)`; hear its intended sound, noting explicit rests. Verify the exported times in seconds. Run `node "$media/soundtrack/scripts/sync-check.mjs" final.mp4 --cues-file proof.cues.json`. Resolve OFF-BEAT and unintended STARTLE; an ordinary downbeat may already exceed +6 dB. Recheck after each edit and listen through excluded edges. Exit 2 is inconclusive.
+- For authorized mixes, trace **every visible action and cut** from shot row to `EVENTS` and `window.CUES = cueTimes(EVENTS)`; hear its intended sound, noting explicit rests. Verify the exported times in seconds. Here expect `[0,4,9,15]`, 600 H.264 frames in 20 s and, for sound, AAC. Check the opening rest yourself; the automatic gate excludes that first second. Confirm scrapes begin 0.8 s before the contacts and compare the taps at frames 120, 270 and 450 with the decoded MP4 and live replay. The renderer normalizes the exported peak, so compare timing and perceived level separately, not identical waveform amplitude. Resolve OFF-BEAT and unintended STARTLE; an ordinary downbeat may already exceed +6 dB. Recheck after each edit and listen through excluded edges. Exit 2 is inconclusive.
 
 ### Run both passes in at least two rounds
 
-The commands use the six-second starter's indices. For 20 s at 30 fps check 600 decoded frames, then use `--sheet 1` for 20 storyboard samples and `--sheet .5` for 40 director samples. Sheets start half a step in and may skip over cues. Also request `--stills` for frame 0, each cut and action with its neighbours, and frame 599. Use fresh names per revision.
+For the 20 s example at 30 fps check 600 decoded frames, then use `--sheet 1` for 20 storyboard samples and `--sheet .5` for 40 director samples. The sheet sampler starts half a step in and moves samples near a cue to about 0.45 s after it. Two cells can therefore show the same frame. Inspect the time stamps; a filled sheet does not prove the cut itself. Also request `--stills` for frame 0, each cut and action with its neighbours, and frame 599. Use fresh names per revision.
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html sweep.jpg --sheet 1
-MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html detail --stills 0,67,68,69,119,120,135,150,179
+MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html detail --stills 0,119,120,121,269,270,271,449,450,451,599
 MEGAPACK_TRUST_PAGE=1 node "$kit/render.mjs" piece.html direction.jpg --sheet .5
 ```
 

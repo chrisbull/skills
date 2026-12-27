@@ -60,6 +60,14 @@ Require `mode: normal`, the resolved `deadline` and a live clock. If a write is 
 5. Cut everything off that path, including the half-built payments page. Prefer one reversible flag or route comment. Hide dead entries, not stored data. Record how to restore each cut (e.g. “Enable the payments route and its nav flag”). Flag unfinished migrations; do not edit them.
 6. Fix only path blockers. Stop scope expansion at first end-to-end success. Check the clock or elapsed time at each boundary. If a fix consumes a quarter of remaining time or the path is blocked at halfway, record the blocker and use a labelled stub only where useful. A stub is not a working integration. Carry the halfway result into `WRAPUP.md`.
 
+**2pm decision record.** Keep “by 5pm” in the note, not the clock argument. The cut is the payments entry point, not the payment data. For example, after actually disabling the route and its nav entry with the same existing flag, in an open private journal:
+
+```sh
+python3 -IB "$HX/run.py" log 'Due by 5pm. Keep sign in, add item, see total. Hid payments route and navigation; restore by enabling their shared flag. Clean check pending.'
+```
+
+Use the real flag name and file in the cut list. For example, if only `src/features.ts` changed, `git add -- src/features.ts` stages that path alone in the approved task checkout. Review the index before the commit step below. If the build fails when the flag is off, repair the path or record a blocker; do not start finishing payments.
+
 ### Step 7. Verify the committed path from clean
 
 **Use the reviewed commit, whether new or already present.** From the owned task checkout, check the branch and full HEAD against the intended revision (on resume, the saved candidate). Set `repo` to the verified absolute main repository root. Confirm its `.worktrees/` is ignored, the check path is unused and no merge or rebase is underway. Capture the state for review:
@@ -128,7 +136,18 @@ evidence="$run_root/.100x/shots/wrapup-$candidate"
 mkdir -m 700 "$evidence" && cp shot-390x844.png shot-1440x900.png shots.json "$evidence/"
 ```
 
-Use the actual filenames for a live driver; never create a fake `shots.json`. Check the copies. Do not overwrite earlier evidence or commit private captures. Stop only your own servers. Back in the task checkout inspect `git worktree list` and `git -C "$repo/.worktrees/wrapup-check" status --short --ignored`, remove only outputs you created, then run `git worktree remove "$repo/.worktrees/wrapup-check"` when clean. Never force removal; report unidentified files and preserve them. Verify the worktree is gone. **Any later code fix returns to step 6**: recommit, repeat the entire clean check and recapture. The old evidence cannot certify a changed build.
+Use the actual filenames for a live driver; never create a fake `shots.json`. Compare the original and copied files byte for byte and open both saved images. Do not overwrite earlier evidence or commit private captures. Stop only your own servers. Return to the task checkout. The earlier `check` was inside a subshell; reconstruct the path from the same verified main root. Inspect **all** outputs before cleanup:
+
+```sh
+check="${repo:?}/.worktrees/wrapup-check"
+git worktree list --porcelain
+git -C "$check" rev-parse --show-toplevel
+git -C "$check" rev-parse --verify 'HEAD^{commit}'
+git -C "$check" branch --show-current
+git -C "$check" status --porcelain=v1 --untracked-files=all --ignored
+```
+
+Require successful reads, the exact owned path registered as detached, no branch name and the recorded `candidate` SHA. A different revision or tracked change invalidates the clean proof. `??` and `!!` are untracked and ignored files, not permission to remove them. Preserve any unidentified files, report them and stop cleanup. Only after verifying the saved evidence, remove your own disposable outputs by exact path. Repeat the checks; only on an empty status and matching identity run `git worktree remove "$repo/.worktrees/wrapup-check"` from the task checkout. Never force removal. Verify the worktree is gone. **Any later code fix returns to step 6**: recommit, repeat the entire clean check and recapture. The old evidence cannot certify a changed build.
 
 ### Steps 8–9. Close this path
 

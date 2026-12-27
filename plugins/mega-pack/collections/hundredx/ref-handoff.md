@@ -48,11 +48,20 @@ Require `clean:true` and the expected full `head` and `id`. If refused, correct 
 
 **Standalone Git gate for separate folders.** From the intended trusted checkout, use `python3 -IB "$HX/../../runtime/release_check.py" handoff "$commit" < "$private/packet.json"` with the full pending commit. It refuses dirty or mismatched revisions. Compare the recorded full commit, status and first action. If blocked, protect unrelated edits, do not stash or reset them to force a receipt. On success, confirm the matching reminder has been disarmed and its local receipt cleared, send one short resume instruction and end this turn. Consume the pending ID only in the fresh session. A handoff is not a finished build.
 
+**Example refusal:** `git status --porcelain=v1 --untracked-files=all` lists an unrelated edit. Both legacy `100x handoff done` and the native gate refuse a dirty working tree. Keep the pending ID, preserve the edit and report “Handoff blocked: the checkout has an unrelated change. The next stage has not started.” Do not tell the owner to resume yet. Once the checkout is clean, compare HEAD, pending ID and the three state lines again before retrying the gate.
+
 A handoff stops at a real boundary. It does not create a session, reset context, schedule anything or grant access. Before enabling an automatic threshold, confirm a fresh session can actually take over. A watchdog tick that discovers a pending handoff must disarm its **own** scheduled task and stop immediately, never restart the work.
 
 ### Trigger only once
 
 Run `python3 -IB "$HX/100x.py" handoff status` from the approved run directory (HX is the absolute bundled toolkit/hundredx directory). The wrapper also supports `handoff request`, `handoff check COMMIT STAGE ROWS [USED]` and `handoff resume ID CURRENT_COMMIT`; none transfers a live host session. Use the installed `toolkit/hundredx/CONTROL.md` and `USAGE.md`. Set `HX` to that toolkit, keeping the journal and controls in the approved private run directory. Keep them out of commits. Both thresholds start off. `control.py config set context.handoffAfter 3` counts distinct boundaries; `control.py config set context.handoffAt 300000` takes an absolute token count. Never estimate from percentages. An owner request takes priority: `control.py handoff request`; `handoff clear` only cancels an untriggered request. Finish the step safely before stopping.
+
+For a newly approved 300000-token threshold only, set it once before the boundary. If it is already configured, simply inspect the saved value. Never repeat setup after `HANDOFF`.
+
+```sh
+python3 -IB "$HX/100x.py" config set context.handoffAt 300000 --local
+python3 -IB "$HX/100x.py" config get context.handoffAt
+```
 
 After a completed stage (core through ship, not finish), answered review, polish or fill round: finish checks, record the tested commit and completed stage, update the state and record the decision row. Use the full lowercase Git ID, real decision-row count and only an observed absolute token count. Example for a host reporting 310000 tokens:
 

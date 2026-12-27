@@ -9,6 +9,24 @@
 - **Scripted save or render:** trace each write, including logs, sidecars and temporary files. A JSX that saves its own file (`File.open` in write or append mode) needs Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** enabled. That's a combined grant, not a per-file exception. If off, stop before editing, omit optional writes or use a native save. Never switch it on automatically. Only the operator should authorize a reviewed writer and restore the prior setting afterward. File approval isn't network consent.
 - **Native save or Render Queue:** adding a queue item is not itself a script file write. Don't prescribe broader scripting access just because a workflow ends in a save or render. Check the host operation on that AE version, OS access, free space and a fresh destination. For example, a queue render and a JSX-written CSV have different access paths: verify the movie and the report separately. If either fails, inspect which operation failed before rerunning.
 
+### Preflight a JSX that writes a file
+
+A script saving a report beside a render needs **Allow Scripts to Write Files and Access Network** on for the report. The 12-layer blur below doesn't. Put this guard **before** the first mutation of a writer, not in a selection-only tool. It reads the current preference once and stops on off, missing or unexpected values. This internal key may vary by build; on failure inspect Scripting & Expressions in the UI rather than guessing or setting it from code.
+
+```jsx
+(function () {
+  var flag;
+  try {
+    flag = app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY");
+  } catch (err) {
+    throw Error("Cannot verify script write permission; check the setting manually");
+  }
+  if (flag !== 1) throw Error("Script write permission not confirmed; no changes made");
+})();
+```
+
+**Operator check:** run only the guard first. An error means stop; no error means the flag read as enabled, not that an output succeeded. Never test by opening an existing file for writing: that can truncate it. For an authorized export, confirm a new destination, then check that the output reopens and the intended rows or frames are present. If the operator won't enable the combined grant, keep the batch selection-only and save natively instead.
+
 ### Folders
 
 Use numbered bins so the sort order holds: `01_Comps`, `02_Precomps`, `03_Footage`, `04_Images`, `05_Audio`, `06_Solids` (leave AE's automatic Solids folder there), `07_Assets_3D`, `08_Reference` and `99_Old` for deprecated items you keep until final. Mirror these bins on disk so Collect Files stays clean. Drag each item into its bin straight after import.

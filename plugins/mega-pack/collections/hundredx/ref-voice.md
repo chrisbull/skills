@@ -16,6 +16,16 @@
 
 **If the owner is away, do not send the question.** At night or on a fill clock, log the safest reasonable reading and continue only authorized, reversible work. For example: “Assumed the existing report page; no new photo app started.” A likely meaning is not permission. When the owner is present and a consequential ambiguity remains, ask one question in **at most three lines**: what you read, your best guess, then the other reading. Never send a list of settings. The owner can change the voice in words alone: `shorter` halves the next messages, not the facts.
 
+**Overnight example.** At 2 a.m. on a fill clock, “shorter” changes only the length of the next messages. Do not ask whether “gallery” means a report or a photo app. If the existing brief points to a report, inspect that page only; defer any new scope. With `HX` set to the absolute trusted `toolkit/hundredx` directory, one private decision could be:
+
+```sh
+python3 -IB "$HX/receipts.py" decision frame 'Inspect the report gallery' 'Start a separate photo app' \
+  'The existing brief describes report views' 'Limited work to inspection' \
+  'guess. Gallery likely means the existing report page' open
+```
+
+For the next scheduled update, write “I checked the report gallery. I left the app scope unchanged.” If neither reading is safe, record the uncertainty and leave that part blocked. Never let a shorter reply erase a failure or imply approval.
+
 ### Shape
 
 1. **Answer first.** Line 1 is the result: the verdict, the state, the yes or no. The reason comes second, and the story only when asked for.

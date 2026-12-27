@@ -60,7 +60,21 @@ This clicks Upgrade, waits 400 ms, verifies and captures the open sheet, presses
 [["hidden","shop"],["click","upgrade"],["wait",400],["visible","shop"]]
 ```
 
-For each plan, pilot from one reviewed private folder, inspect the screenshots, then repeat with **the same** page and steps in a fresh folder. `--plan` previews viewport sizes only; it cannot validate `--steps` or prove an interaction. Keep the page, steps and any seed file with that run’s evidence.
+**If Escape unmounts the sheet**, `hidden` on the absent element fails. When the persistent Upgrade button accurately exposes `aria-expanded`, this alternative checks its collapsed state, clicks the same control as the old `text=Upgrade` step, waits, captures the open sheet and closes it:
+
+```json
+[["collapsed","upgrade"],["click","upgrade"],["wait",400],["expanded","upgrade"],["visible","shop"],["shot","open"],["press","Escape"],["collapsed","upgrade"]]
+```
+
+That Escape plan rotates the **closed** page. For an unmounted sheet, also run this **open** rotation in a separate folder. Start with the mounted trigger, not `hidden` on the absent sheet. After resize the replay must recheck both `expanded` and `visible` without clicking again:
+
+```json
+[["collapsed","upgrade"],["click","upgrade"],["wait",400],["expanded","upgrade"],["visible","shop"]]
+```
+
+Require both open and closed rotation checks for the actual lifecycle. Check the image and keyboard focus as well: a collapsed attribute alone cannot prove the sheet disappeared. Without a reliable persistent state indicator, use the authorized host test and report that this offline check is insufficient.
+
+For each applicable plan, pilot from one reviewed private folder, inspect the screenshots, then repeat with **the same** page and steps in a fresh folder. `--plan` previews viewport sizes only; it cannot validate `--steps` or prove an interaction. Keep the page, steps and any seed file with that run’s evidence.
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix pilot --label shop-pilot --steps steps.json --playwright "$PLAYWRIGHT"
@@ -68,7 +82,7 @@ MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix pilot -
 MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --matrix all-rotate --resize-test --label must-not-break --steps steps.json --playwright "$PLAYWRIGHT"
 ```
 
-For the first plan, look for `shot-390x844-open.png` with the sheet open and `shot-390x844.png` with it closed. Compare `shot-rotated.png` with `shot-844x390.png` in **each** full run: closed in the first, open in the second. Check focus return after Escape and that the sheet controls remain reachable in landscape. Only the first plan has a named checkpoint and therefore `matrix.json` and `matrix.md`. In both runs verify `stepsSha256` against the saved input and `recheckedOnly: true` on the rotated receipt in `shots.json`.
+For either Escape plan, look for `shot-390x844-open.png` with the sheet open and `shot-390x844.png` with it closed. Compare `shot-rotated.png` with `shot-844x390.png` in **each** full run: closed after Escape, open for the plan ending at `visible`. Check focus return after Escape and that the sheet controls remain reachable in landscape. Both Escape plans have a named checkpoint and produce `matrix.json` and `matrix.md`; neither open-only plan does. In every full run verify `stepsSha256` against the saved input and `recheckedOnly: true` on the rotated receipt in `shots.json`.
 
 For example, `stepFailed at 390x844: Step 2: missing target.` means the click could not find the button. Log that viewport and step as broken, check the fixture and ID, and retry the pilot in a fresh folder. A generic incomplete replay is not proof the selector was wrong. Do not remove an assertion to get an image.
 

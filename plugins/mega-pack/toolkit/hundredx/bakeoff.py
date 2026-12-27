@@ -346,7 +346,38 @@ class Run:
         return dict(model=self.plan['builder']['model'], controls=controls, pairs=pairs)
 
 
-def operate(action, directory, seal, job=None, approved=False, receipt=None):
+def start_approved(directory, seal, job, *, approved_mission, approved_usd_cents, start,
+                   approved_rejudge=False):
+    """Host API only. Issue exactly one reviewed job to the operator's trusted start function.
+
+    The host supplies approval independently of the request and enforces isolation,
+    price and mission idempotency. No command strings or adapter discovery. Even if
+    start raises, never try again: recover the issued mission from the actual host.
+    """
+    require(callable(start), 'supply the approved host function')
+    require(matches('[a-f0-9]{64}', approved_mission) and type(approved_usd_cents) is int,
+            'supply explicit mission and price')
+    require(matches('[a-f0-9]{24}', job) and type(approved_rejudge) is bool)
+    # Reject an incompatible call shape before journaling; never retry a failed start.
+    import inspect
+    try:
+        # Both the entry point and its advertised interface must accept the call.
+        for follow in (False, True):
+            signature = inspect.signature(start, follow_wrapped=follow)
+            signature.bind(approved_mission, {}, b'', usd_cents=approved_usd_cents)
+    except (TypeError, ValueError):
+        raise Invalid('expected start(mission, request, task_bytes, *, usd_cents)') from None
+    require(not any(check(fn) for fn in (start, start.__call__) for check in
+                    (inspect.iscoroutinefunction, inspect.isgeneratorfunction, inspect.isasyncgenfunction)),
+            'expected synchronous host acknowledgement')
+    packet, task = operate('issue', directory, seal, job, approved_rejudge,
+                           authorization=(approved_mission, approved_usd_cents))
+    # No host code runs under the journal lock. Only the reviewed task leaves the controller.
+    return start(packet['mission'], packet['request'], task, usd_cents=approved_usd_cents)
+
+
+def operate(action, directory, seal, job=None, approved=False, receipt=None, *, authorization=None):
+    require(matches(SLUG, directory), 'expected a simple local directory name')
     require(matches('[a-f0-9]{64}', seal), 'supply the original seal')
     event = None
     if action == 'submit':
@@ -367,10 +398,16 @@ def operate(action, directory, seal, job=None, approved=False, receipt=None):
         require(not history or history.endswith(b'\n'), 'interrupted receipt; reconcile with the host')
         for line in history.splitlines():
             run.apply(decode(line))
-        if action == 'request':
+        if action in ('request', 'preview', 'issue'):
             check_pin(directory, run.plan['revision'])
             packet = run.request(job, approved)
             directory_or_absent(packet['request']['cwd'], fresh=approved and run.outstanding is None)
+            if action != 'request':
+                require(run.outstanding is None, 'mission already issued; reconcile with host')
+                price = run.plan['usd_cents'][packet['request']['role']]
+                if action == 'preview':
+                    return dict(packet, usd_cents=price, issued=False)
+                require((packet['mission'], price) == authorization, 'mission or cost not approved')
             # Issue once under the receipt lock. A reread is not a new reservation or permission to launch.
             if run.outstanding is None:
                 event = dict(op='request', job=job, approved_rejudge=approved, mission=packet['mission'])
@@ -384,6 +421,8 @@ def operate(action, directory, seal, job=None, approved=False, receipt=None):
             if action == 'submit' and run.halt == 'identity-mismatch':
                 print('bakeoff: actual host/model/effort/window missing or substituted; stopped', file=sys.stderr)
                 sys.exit(3)
+        if action == 'issue':
+            return packet, run.tasks[job]
         return packet if action == 'request' else run.status()
 
 
@@ -398,7 +437,7 @@ def main(args):
             return operate(action, directory, seal)
         case ['invalidate', directory, seal, job, '--receipt', receipt]:
             return operate('invalidate', directory, seal, job, receipt=receipt)
-        case ['request' | 'submit' as action, directory, seal, job, *flags] if flags in ([], ['--approved-rejudge']):
+        case ['preview' | 'request' | 'submit' as action, directory, seal, job, *flags] if flags in ([], ['--approved-rejudge']):
             return operate(action, directory, seal, job, bool(flags))
         case _:
             raise Invalid('unsupported form; see COMPAT.md')

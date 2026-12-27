@@ -92,7 +92,35 @@ Use the bundled offline visual workflow to make a visual explanation of the topi
 4. Inspect relevant changes with `git show --stat <sha>`. Group commits by what changed for the reader, not by author or day. Count distinct commits touching each module for the activity bars; a commit can touch two modules. This covers history reachable from the local tip, not unmerged work or a release timeline. Check `git rev-parse --is-shallow-repository` and label shallow or incomplete history as partial. Rewrites and clock skew can shift commit dates. Never infer risk, velocity or release status from churn alone.
 5. Keep a short evidence key **on the page**: each claim, figure and proposed next step points to a `file:line` at the recorded revision, or a command plus the relevant result (e.g. a commit ID and the path it changed). Cite supplied facts as “brief”, separately from observations. For a modified file distinguish `worktree` from `TIP` and check the committed version with `git show "${TIP}:path/to/file"` before attributing a change to history. If access is missing, make a partial recap from those facts, name the outstanding checks and ask for sanitized excerpts. Never invent filenames, test outcomes, citations or momentum.
 
-**Sections.** Typical sections; merge, reorder, drop or add as the content needs. Build the fixed set: what this is, architecture, recent activity, current state, hot spots, commands and files, and next.
+**Return findings, not a list of commands to run.** For a repository you can inspect, fill a source register before drawing. Record `source at TIP or worktree | observed line or output | supported statement | gap`. Include rows for purpose (README), changes (changelog and commits), running the project (build definition), current work (status), branch scope (local refs versus confirmed reviews) and the reason for each hot spot. For example, with `TIP`, `START` and `END` set above, these read-only checks locate the tracked inputs and give line numbers for reviewed text. Adapt the paths to files actually present. Do not execute build scripts or read secrets.
+
+```sh
+git ls-tree --name-only "$TIP"
+git show "${TIP}:README.md" | nl -ba
+git show "${TIP}:plugins/mega-pack/CHANGELOG.md" | nl -ba
+git show "${TIP}:scripts/check.sh" | nl -ba
+git status --short --branch --untracked-files=all
+git branch -vv
+TZ=UTC git log "$TIP" --since-as-filter="$START" --until="$END" --date=iso-strict-local --format='%h %cd %s' --name-only
+```
+
+A failed or empty read is not support. Check each result before citing it. Return the evidence beside the relevant findings, not a raw dump. If a supplied total conflicts with the snapshot, show both with dates and scope.
+
+**Brief only, no repository access.** Still deliver a partial page. Replace the fields below with HTML-escaped words from the brief, removing unavailable assertions and any unresolved placeholders. Request the missing excerpts after the page. Don't draw activity bars or present unconfirmed branches as open reviews.
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partial recap</title></head>
+<body><main><h1>{{project}}: what needs attention</h1>
+<p>Requested window: {{window}}. Repository not inspected.</p>
+<h2>Current state</h2><p>From the <a href="#brief">brief</a>: uncommitted files — {{files}}; open branches — {{branches}}. Names and review status are unknown.</p>
+<h2>Hot spots</h2><p><strong>Hot: {{hotspot}}</strong> — flagged in the <a href="#brief">brief</a>, not inferred from commit counts.</p>
+<h2>Recent activity</h2><p>Unknown until the dated changes and changelog are available.</p>
+<p id="brief">Source: the returning reader’s request. Purpose, build commands and entry points still need source checks.</p>
+</main></body></html>
+```
+
+**Sections.** For a complete recap cover what this is, architecture, recent activity, current state, hot spots, commands and files, and next. Combine sections where that makes the findings clearer.
 
 | Section | Figure |
 |---|---|

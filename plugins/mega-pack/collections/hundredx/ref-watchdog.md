@@ -7,7 +7,21 @@
 
 Set `HX` to the trusted absolute `toolkit/hundredx` directory. In the same approved run folder define `hx() { python3 -IB "$HX/100x.py" "$@"; }`. Do not use a launcher from PATH.
 
-After an authorized fresh `100x-continue` session reconciles and consumes any pending handoff, use `hx watchdog status` and either `hx clock` or `hx night status`. If the end is still ahead and the scheduling checks below all pass, **re-arm once in this session**. For a clock use `hx watchdog prompt --approved`, schedule only its `prompt` field unchanged (no JSON wrapper or extra text), and record the actual new ID with `hx watchdog record "$new_id" --approved`. Check that `hx watchdog status` matches both the host ID and the original deadline. For a night use the `--night` forms above.
+**Clock-only restart example.** In a fresh authorized `hundredx:100x-continue` session, first reconcile and consume the matching handoff. Check the actual host task list alongside:
+
+```sh
+python3 -IB "$HX/100x.py" handoff status
+python3 -IB "$HX/100x.py" watchdog status
+python3 -IB "$HX/100x.py" clock
+```
+
+Require no pending transfer, no outstanding task, a matching live deadline and explicit scheduling authority. Only then **re-arm once** in this session. Prepare the text first:
+
+```sh
+python3 -IB "$HX/100x.py" watchdog prompt --approved
+```
+
+Schedule only the returned `prompt` field unchanged through the approved host, not its JSON wrapper. Only after that job exists, record its actual ID with `hx watchdog record "$new_id" --approved`. Verify `task` and `until` in `hx watchdog status` against the host. For an open night use `hx night status` and the `--night` forms above, not a substitute clock. Example if the host lacks a scheduler: “Clock ends at 18:00 UTC (14:00 local). No reminder armed; manual resume only.” Use the actual local offset.
 
 **After a handoff.** Reconcile the old reminder ID and actual host cancellation before considering a new reminder. A fresh session may arm its own only if the explicit authority still applies to that session, a real approved end remains, its host supports the operation and there is no duplicate. A queue deadline alone is not a control clock; do not create a substitute clock, renew automatically or convert the reminder into permission to act.
 

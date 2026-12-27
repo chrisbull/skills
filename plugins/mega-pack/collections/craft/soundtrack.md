@@ -11,6 +11,22 @@ Respect intentional silence. For a separate mix **leave `window.SCORE` undefined
 - **Direct composition:** when Sound is unavailable or the project specifies a direct workflow, use original procedural scoring. For the offline instrumental set `kit="$media/soundtrack"`. If installed, use `python3 -IB "$kit/scripts/bed.py" --seconds 40 --bpm 90 --output bed.wav`; omit `--output bed.wav` to plan without rendering. Match duration to picture. Use the new WAV in place of `take.mp3` below.
 - **Existing recording:** edit only authorized local material. Confirm permission to edit, embed and distribute as needed; note credits and source. Never fetch or reconstruct missing music, request keys, replay API calls or substitute an external provider. If no permitted sound is available, deliver silent picture and cue plan.
 
+### Score an existing narrated explainer without a network service
+
+For a requested fresh AI take use Sound when available and authorized. If the request **requires a specific provider**, don't substitute a different one. An environment key alone is not such a request. Leave credentials with the operator. This kit has no live provider client. Use a supplied authorized take or, for a direct workflow or when Sound isn't available and no provider is required, render an original local instrumental. That alternative is synthesis, not an AI service result.
+
+Example: the voice in the 40 s, start-at-zero `explainer.mp4` is isolated, ends by 40 s and speaks from 2.4–13 and 16–37.5 s. Check those times against the actual film before using them. Keep `window.SCORE` undefined. Cue the first reveal at 6 s (eight beats at 80 BPM from zero) only if the **measured** take supports that hit. The offline generator's JSON `beatFrames` is in samples at 48 kHz; it is not a list of detected audible hits.
+
+```sh
+python3 -IB "$media/soundtrack/scripts/bed.py" --seconds 40 --bpm 80 --seed 11 --voice 2.4:13 --voice 16:37.5 --output under.wav
+ffmpeg -nostdin -n -v error -xerror -protocol_whitelist file -i explainer.mp4 -protocol_whitelist file -i under.wav \
+  -filter_complex '[1:a:0]atrim=duration=40,afade=t=in:d=1,afade=t=out:st=38.5:d=1.5,volume=0.8[bed];[bed][0:a:0]amix=inputs=2:duration=first:normalize=0[mixed]' \
+  -map 0:v:0 -map '[mixed]' -c:v copy -c:a aac -movflags +faststart timed.mp4
+ffprobe -v error -protocol_whitelist file -count_frames -show_entries stream=codec_type,start_time,duration,nb_read_frames -of json timed.mp4
+```
+
+`--voice START:END` accepts ordered, non-overlapping half-open intervals in seconds. Omit `--output` for a dry plan. Check `voiceFrames`: here `[[115200,624000],[768000,1800000]]`. The instrumental dips to 25% during speech with a 100 ms lead and 250 ms release. The command copies the picture and mixes against the full bed, not the possibly shorter voice. Don't add sidechain compression on top of these dips. Use **one** delivery path. Reject clipped sums or buried speech, check both tails and compare all video frames. Run the final cue check below against `timed.mp4`; check the music alone too, as speech can create false hits. Shift the editable picture to measured beats, not the music; preserve lip sync. If only the locked master exists, report conflicting offsets and request editable picture instead of claiming a recut.
+
 ### Fix the cut, not just the meter
 
 Map every cut and visible action to seconds, frame and sound or deliberate rest. Measure the first useful transient and tempo. At 80 BPM, 12 beats after a .25 s onset is .25 + 12 × .75 = 9.25 s. If tempo drifts use measured peaks. Move picture where permitted; never move narration out of sync or fabricate a hit for a locked cut.

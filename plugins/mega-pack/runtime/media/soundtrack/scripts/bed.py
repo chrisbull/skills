@@ -15,7 +15,22 @@ import wave
 RATE = 48000
 
 
-def render(stream, frames, beats, seed):
+def intervals(values, seconds):
+    result = []
+    previous = 0
+    for value in values:
+        if not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,6})?:[0-9]{1,3}(?:\.[0-9]{1,6})?', value):
+            raise ValueError
+        start, end = map(Fraction, value.split(':'))
+        a, b = round(start * RATE), round(end * RATE)
+        if not previous <= start < end <= seconds or a >= b:
+            raise ValueError
+        result.append((a, b))
+        previous = end
+    return result
+
+
+def render(stream, frames, beats, seed, voice=()):
     # A soft tonic drone with two moving upper voices and sparse felt-like plucks.
     # Change voicings on a bar line, not at the rounded end of each preceding bar.
     rng = random.Random(seed)
@@ -23,6 +38,9 @@ def render(stream, frames, beats, seed):
     def angular(step):
         return tau * 440 * 2 ** ((root + step - 69) / 12)
 
+    # Adjacent windows share the quieter of the release and the next lead-in.
+    index = 0
+    lead, release = RATE // 10, RATE // 4
     drone = angular(0)
     with wave.open(stream, 'wb') as wav:
         wav.setparams((1, 2, RATE, frames, 'NONE', 'not compressed'))
@@ -42,6 +60,12 @@ def render(stream, frames, beats, seed):
                 attack = min(1, age * 120, (end - 1 - j) / (.02 * RATE))
                 note = strength * attack * exp(-5 * age) * sin(pluck * age)
                 fade = min(1, t / .18, (frames - 1 - j) / (.45 * RATE))
+                if voice:
+                    if index < len(voice) and j >= voice[index][1]:
+                        index += 1
+                    into = max(0, voice[index][0] - j) / lead if index < len(voice) else 1
+                    out = (j - voice[index-1][1]) / release if index else 1
+                    fade *= .25 + .75 * min(1, into, out)
                 pcm.append(round(32767 * fade * (pad + note)))
             if sys.byteorder != 'little':
                 pcm.byteswap()
@@ -54,12 +78,18 @@ def main():
     parser.add_argument('--bpm', type=int, required=True, help='integer, 40 to 200')
     parser.add_argument('--seed', type=int, default=11)
     parser.add_argument('--output', help='new simple WAV filename in the current private directory; omit for JSON plan')
+    parser.add_argument('--voice', action='append', default=[], metavar='START:END',
+                        help='repeat for ordered narration intervals in seconds; dip the bed by 12 dB')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,6})?', args.seconds):
         parser.error('invalid decimal duration')
     seconds = Fraction(args.seconds)
     if not Fraction(1, 2) <= seconds <= 180 or not 40 <= args.bpm <= 200 or not 0 <= args.seed < 2**32:
         parser.error('expected 0.5–180 seconds, 40–200 bpm and unsigned 32-bit seed')
+    try:
+        voice = intervals(args.voice, seconds)
+    except ValueError:
+        parser.error('expected each voice interval as START:END, ordered, non-overlapping and inside the bed')
     frames = round(seconds * RATE)
     beats = [round(Fraction(t, args.bpm)) for t in range(0, frames * args.bpm, 60 * RATE)]
     if beats[-1] == frames:
@@ -71,13 +101,13 @@ def main():
             if os.path.lexists(args.output):
                 parser.error('output already exists')
             with tempfile.NamedTemporaryFile(dir='.', suffix='.wav') as work:
-                render(work, frames, beats, args.seed)
+                render(work, frames, beats, args.seed, voice)
                 work.flush()
                 os.link(work.name, args.output)  # Atomic publication, never replace a destination.
         except OSError as error:
             parser.error(f'cannot publish audio: {error.strerror}')
     print(json.dumps(dict(rate=RATE, frames=frames, beatFrames=beats, bpm=args.bpm,
-                          seed=args.seed, output=args.output)))
+                          seed=args.seed, output=args.output, **({'voiceFrames': voice} if voice else {}))))
 
 
 if __name__ == '__main__':

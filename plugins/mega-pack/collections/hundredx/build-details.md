@@ -26,7 +26,7 @@ For a mode-selection question, name the invocation, explain what it does, and st
 
 1. Check the approved folder for the brief, project files and earlier state. Check whether it belongs to a parent repository. Where Git applies, inspect `git status --short --branch` and `git worktree list`. Preserve every pre-existing edit. Use a short approved slug (at most four lowercase hyphenated words, e.g. `tip-splitter`) consistently as the project-folder name, branch suffix and log ID wherever applicable.
 2. **Standalone, only a brief:** stay in the current approved folder. The standalone convention was `main` for a new repository, not a command to change branches. Use that branch only where explicitly allowed. In a managed repo, its task-branch and in-repo worktree rules take precedence; never assume the current branch is writable.
-3. **Only a brief plus old `.100x/` files:** the previous run still matters. The historical fresh-init option (`--fresh`) moved old run files and stage tags aside before initializing. The bundled operator deliberately does neither. Inspect the previous goal, state and tags without changing them. For the same task resume its matching run. For a genuinely new standalone job, reuse the approved location only if the private journal and outputs cannot collide with the old run. Otherwise use a new authorized work area (in a repo, a clean task worktree under its ignored `.worktrees/`). If that is unavailable, stop rather than move the old records.
+3. **Only a brief plus old `.100x/` files:** the previous run still matters. The historical fresh-init option (`--fresh`) moved old run files and stage tags aside before initializing. The bundled operator deliberately does neither. Inspect the previous goal, state and tags without changing them. For the same task resume its matching run. For a genuinely different task with old run files, use a separate confirmed work area. In a repo, use a clean task worktree under its ignored `.worktrees/` as shown below. Without Git, use a different approved empty folder or stop. Never move the old records or create a repository inside another one to get around this check.
 
 ### Starting the run
 
@@ -41,14 +41,78 @@ python3 -IB "$HX/100x.py" config print
 
 A null pending ID or default settings do **not** prove a fresh directory. Reconcile any existing `.megapack-100x-control.json`, decision log, deadline, reminder and project notes with their owner. Do not inherit another job’s clock or create a parallel writer. Example: a `tip-splitter` brief and an earlier `.100x/` alone are not an empty project. Keep the old files, branch and tags intact. For a matching legacy-only run, report that native recovery is unavailable; use its reviewed handoff, not a blank journal posing as a resume. For a different goal with overlapping paths, start only in the separately approved empty task workspace. Neither case requires a global executable.
 
-Only for a confirmed new job without a journal, set `goal` to the approved non-sensitive goal, then:
+**Example: “Build a tip splitter here.”** Use `tip-splitter` as the run slug, not as an instruction to make another folder. In an existing Git workspace check `git status --short --branch`, `git branch --show-current` and `git tag --list '100x/*'` before any write. An approved, genuinely unused standalone checkout already on `main` can stay there if its rules allow. A managed repo stays on its assigned task branch. A new slug does not isolate `STATE.md`, the private log or old stage tags. With old records, decide **resume / separate new job / blocked** first. No launcher on PATH or at the old fallback means original setup is unavailable; it does not change that decision.
+
+### Fresh start without moving the old run
+
+**Worked case: a different, approved task in a managed repo.** The owner confirmed `tip-splitter`, the new folder and the task branch. `repo` is the verified absolute main checkout containing the old run, `base` is the independently reviewed full commit of local `main`, `HX` is the trusted absolute bundled toolkit and `goal` is the approved non-sensitive goal from the brief. Do **not** derive the base from the dirty checkout’s HEAD or execute text from the brief. For a truly empty approved standalone folder use only the init and readback below, not this worktree procedure.
+
+1. Inspect `git -C "$repo" worktree list --porcelain`, `git -C "$repo" status --short --branch --untracked-files=all` and `git -C "$repo" check-ignore -v --no-index -- .worktrees/`. Require an unused, unregistered destination under the repo’s own ignored `.worktrees/`, trusted checkout hooks and filters, no operation in progress and no concurrent writer. Check the target folder and branch are authorized before creating either. Leave the source branch and every edit alone. The sample has an untracked `brief.md` and exactly two approved, non-sensitive old records: `.100x/STATE.md` and `.100x/project.md`. Confirm that inventory first. If it differs, account for each authorized record explicitly or stop; never hash unknown or secret files. `hash-object` without a write flag compares bytes without copying them or storing a Git object.
+2. Worktrees share tags. Keep old tags (e.g. `100x/core`) untouched. This example reserves the distinct **name** `100x/tip-splitter/...` for any later, separately authorized tags; it creates none. If a required tag is already taken, a shared tag prefix collides, or the project requires reusing an old tag, stop. Do not rename or replace it.
+3. Run this block on its own, once. It checks the source, creates only the approved task branch and worktree from `base`, then checks even ignored and tracked state before initialization. A failure stops the procedure; inspect any partial worktree rather than retrying blindly.
 
 ```sh
-python3 -IB "$HX/100x.py" init "$goal"
-python3 -IB "$HX/100x.py" status
+(
+  set -eu
+  fresh="${repo:?}/.worktrees/tip-splitter"
+  test "$(git -C "$repo" rev-parse --show-toplevel)" = "$repo"
+  test "$(git -C "$repo" rev-parse --verify 'refs/heads/main^{commit}')" = "${base:?}"
+  test -n "${goal:?}"
+  test -f "${HX:?}/100x.py"
+  git -C "$repo" check-ignore -q --no-index -- .worktrees/
+  test ! -L "$repo/.worktrees"
+  test ! -e "$fresh" && test ! -L "$fresh" || exit 1
+  test ! -L "$repo/.100x"
+  for file in brief.md .100x/STATE.md .100x/project.md; do
+    test -f "$repo/$file" && test ! -L "$repo/$file" || exit 1
+  done
+  test "$(git -C "$repo" ls-files --others --exclude-standard -- brief.md)" = brief.md
+  source_state() {
+    git -C "$repo" branch --show-current &&
+    git -C "$repo" rev-parse HEAD &&
+    git -C "$repo" for-each-ref --format='%(refname) %(objectname)' refs/tags &&
+    git -C "$repo" hash-object --no-filters -- brief.md .100x/STATE.md .100x/project.md &&
+    git -C "$repo" status --porcelain=v1 --untracked-files=all
+  }
+  before=$(source_state)
+  branches=$(git -C "$repo" branch --list task task/tip-splitter 'task/tip-splitter/*')
+  tags=$(git -C "$repo" tag --list 100x 100x/tip-splitter '100x/tip-splitter/*')
+  prior=$(git -C "$repo" ls-tree --name-only "$base" -- brief.md .100x .megapack-100x.jsonl .megapack-100x-control.json .megapack-100x-receipts.jsonl .megapack-night)
+  test -z "$branches$tags$prior"
+  git -C "$repo" worktree add -b task/tip-splitter "$fresh" "$base"
+  test "$(git -C "$fresh" rev-parse --show-toplevel)" = "$fresh"
+  test "$(git -C "$fresh" branch --show-current)" = task/tip-splitter
+  test "$(git -C "$fresh" rev-parse HEAD)" = "$base"
+  state=$(git -C "$fresh" status --porcelain=v1 --untracked-files=all --ignored)
+  test -z "$state"
+  cd "$fresh"
+  for file in brief.md .100x .megapack-100x.jsonl .megapack-100x-control.json .megapack-100x-receipts.jsonl .megapack-night; do
+    test ! -e "$file" && test ! -L "$file" || exit 1
+  done
+  after=$(source_state)
+  test "$before" = "$after"
+  python3 -IB "$HX/100x.py" init "$goal"
+  python3 -IB "$HX/100x.py" status
+  after=$(source_state)
+  test "$before" = "$after"
+  printf 'Source records, brief, branch and tags unchanged. New worktree: %s\n' "$fresh"
+)
 ```
 
-Stop on a refusal. Check the returned goal and `next: core`. Check the project for its real stack, test commands and permitted destinations. Use only approved paths when staging; never move files or tags to force a fresh start.
+4. Require success, the exact goal and `next: core`. The subshell returned to the original directory. The untracked brief stays there: use the authorized brief **in place** to write the new scoped prompt later. Do not copy, move, stage or archive it. For this new standard run only, verify the new branch and base again and log the evidence **in the new worktree**:
+
+```sh
+(
+  set -eu
+  cd "${repo:?}/.worktrees/tip-splitter"
+  test "$(git branch --show-current)" = task/tip-splitter
+  test "$(git rev-parse HEAD)" = "${base:?}"
+  python3 -IB "$HX/run.py" log "Started tip-splitter separately at $base; verified prior records, brief and tags unchanged"
+  python3 -IB "$HX/run.py" report
+)
+```
+
+Read back the goal and one start note with the reviewed base. Continue in the confirmed new worktree, never in the dirty source. A lost response means inspect `status`, `recover` and `run.py report` there first, not another init or another note. A mismatch means stop and preserve both locations. This is a new journal, not an archive, reset or resume. Check the project’s actual stack, test commands and allowed destinations before building.
 
 ### Loop finishes
 

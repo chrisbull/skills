@@ -25,6 +25,76 @@
 }
 ```
 
+**When the actual card changes size, use two-layer FLIP.** A hover can use `transform: scale(1.0667)` alone on the decorative layer above, but that does not reserve a wider grid track. Scaling the whole button stretches and can soften the type. When the real footprint must change and text must stay sharp, **FLIP the surface and the caption separately**: scale only the empty skin, translate the text at its final font size. A naive FLIP that scales the parent still stretches every glyph. Use an explicit press rather than causing layout to move under the hovering pointer.
+
+This standalone toggle changes the layout once from 300 × 225 to 320 × 240 when space permits. Both sizes shrink on phones. The caption is a sibling of the skin, never its child. Keep focus on the real button and let its outline and hit area follow the committed layout.
+
+```html
+<button type="button" class="fit-card" aria-pressed="false">
+  <span class="skin" aria-hidden="true"></span>
+  <span class="caption">Large map preview</span>
+</button>
+```
+
+```css
+.fit-card {
+  position:relative; display:grid; place-items:center; box-sizing:border-box;
+  width:min(92%,300px); aspect-ratio:4/3; padding:1rem; border:0;
+  background:transparent; color:white; font:600 1rem/1.4 system-ui; cursor:pointer;
+}
+.fit-card[aria-pressed=true] { width:min(100%,320px); }
+.fit-card .skin { position:absolute; inset:0; transform-origin:0 0; background:#164552; border-radius:1rem; }
+.fit-card .skin::after { content:''; position:absolute; inset:0; opacity:0; transition:none;
+  border-radius:inherit; box-shadow:0 12px 28px rgb(0 0 0 / 35%); }
+.fit-card[aria-pressed=true] .skin::after { opacity:1; }
+.fit-card .caption { position:relative; overflow-wrap:anywhere; }
+.fit-card[aria-pressed=true] .caption { text-decoration:underline; text-underline-offset:.25em; }
+@media (prefers-reduced-motion:no-preference) {
+  .fit-card .skin::after { transition:opacity 160ms ease-out; }
+}
+```
+
+```js
+function wireCardSize(card, media) {
+  const layers = [card.querySelector('.skin'), card.querySelector('.caption')];
+  const measure = () => layers.map(el => el.getBoundingClientRect());
+  const playing = new Set();
+  function stop() {
+    for (const animation of playing) animation.cancel();
+    playing.clear();
+  }
+  function resize() {
+    const animate = !media.matches && layers.every(el => typeof el.animate === 'function');
+    const first = animate && measure(); // Read the rendered positions before interrupting a reversal.
+    stop();
+    card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true'));
+    if (!animate) return;
+    const last = measure();
+    layers.forEach((el, i) => {
+      const a = first[i], b = last[i];
+      if (!a.width || !a.height || !b.width || !b.height) return;
+      const move = `translate(${a.left-b.left}px, ${a.top-b.top}px)`;
+      const scale = i === 0 ? ` scale(${a.width/b.width}, ${a.height/b.height})` : '';
+      const animation = el.animate([{transform:move+scale}, {transform:'none'}],
+        {duration:220, easing:'ease-out'});
+      playing.add(animation);
+      animation.onfinish = animation.oncancel = () => playing.delete(animation);
+    });
+  }
+  card.addEventListener('click', resize);
+  media.addEventListener('change', stop);
+  return () => {
+    card.removeEventListener('click', resize);
+    media.removeEventListener('change', stop);
+    stop();
+  };
+}
+```
+
+After the button mounts, call `const dispose = wireCardSize(document.querySelector('.fit-card'), matchMedia('(prefers-reduced-motion: reduce)'))`. Call `dispose()` on teardown. This assumes unscaled ancestors and a stable font. If the text rewraps, the new line breaks take effect at commit; translate each line or crossfade two static text layouts rather than distorting the old one. For a grid resize batch the measurements for all affected cards before playing any of them. Don't also animate a parent transform.
+
+**Test the actual ink.** After `document.fonts.ready`, select the caption's text with a `Range` and compare its bounding width at rest and halfway through the move. With the same single line, that width should not grow even though the skin does. Inspect at device scale too: fractional translations can still soften text. Reverse mid-move and check the skin starts where the previous frame left it.
+
 **Check the actual interaction in DevTools Performance.** Record hover and reorder separately. Look for Composite Layers without repeated Layout/Paint after setup. Compare dropped frames, long tasks, paint flashing and layer memory against a motion-off run. At 60 Hz the whole page shares 16.7 ms; at 120 Hz, 8.3 ms. Transforms and opacity often composite; verify rather than assuming. Replace offsets with `translate` (percentages refer to the moving box); pan a clipped child instead of changing background position. Keep blur fixed.
 
 **FLIP a reorder, not an accordion.** **First** read every visible bounding rect, including any in-flight transform. Stop only the animations you own. Commit the new DOM order once. **Last** read every destination rect before writing even one style. **Invert** the position deltas into translations, then **Play** back to identity with the Web Animations API. Reading one box, writing its transform, then reading the next can force repeated layout. Pass the surviving elements (stable IDs, not indexes) on otherwise untransformed wrappers. In React put the two batches of reads on opposite sides of the actual commit, with the second in a layout effect.
@@ -157,15 +227,90 @@ After the markup loads call `const details = wirePanel(document.getElementById('
 
 **Prove the distinction.** Start with two mounted elements at opacity 1. Set `transition-property: opacity` on both, override the duration to `0s` on one, and flush the starting style before changing both to `.5`. With the reset active look for `transitionend` only on the tiny transition. Apply a named, single-run keyframe animation at the same time and log `animationend` separately. Never make a button usable, move focus or clear a loading label only in those listeners. Test cancelled and no-op changes as well as normal completion.
 
-**Keep loading status functional.** Put a `role="status"` label outside the busy region and make the optional spinner `aria-hidden="true"`. Update at request start, completion and preference change. Publish errors explicitly.
+**Run an event probe instead of guessing.** In a visible test document with the reset above and reduced motion enabled, add this CSS and call `await traceCssEnds()`. The tiny case inherits the global durations. The zero case deliberately overrides both; the third starts two long effects and cancels them immediately. These are throwaway, noninteractive elements, not production controls. The two frame waits allow queued events to dispatch; they are not an application completion timeout.
+
+```css
+.end-probe { position:fixed; left:-10px; width:1px; height:1px; opacity:1; transition-property:opacity; }
+.end-probe[data-test=zero] { transition-duration:0s; animation-duration:0s; }
+.end-probe[data-test=cancel] { transition-duration:2s; animation-duration:2s; }
+.end-probe.run { opacity:.5; animation-name:probe-colour; }
+@keyframes probe-colour { from { color:black } to { color:white } }
+```
 
 ```js
-function showActivity(region, label, spinner, busy, reduce) {
-  region.setAttribute('aria-busy', String(busy));
-  label.textContent = busy ? 'Loading' : 'Loaded';
-  spinner.hidden = !busy || reduce;
+async function traceCssEnds() {
+  const events = [], host = document.createElement('div');
+  host.setAttribute('aria-hidden', 'true');
+  document.body.append(host);
+  try {
+    for (const test of ['zero','tiny','cancel']) {
+      const node = document.createElement('span');
+      node.className = 'end-probe'; node.dataset.test = test;
+      for (const type of ['transitionend','animationend']) {
+        node.addEventListener(type, () => events.push(`${test}:${type}`));
+      }
+      host.append(node);
+    }
+    host.getBoundingClientRect();
+    for (const node of host.children) node.classList.add('run');
+    const effects = host.getAnimations({subtree:true});
+    const finished = Promise.allSettled(effects.map(a => a.finished));
+    const cancelled = host.lastElementChild.getAnimations();
+    if (cancelled.length !== 2) throw Error('Expected both cancellable effects');
+    cancelled.forEach(a => a.cancel());
+    await finished;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return events.sort();
+  } finally { host.remove(); }
 }
 ```
+
+Expect `tiny:animationend`, `tiny:transitionend` and `zero:animationend` in Chrome, not `zero:transitionend` or either cancelled end event. Inspect computed durations and competing CSS if the results differ. Without the reset, `tiny` gets default zero durations. This is why a global `0.01ms` compatibility rule is preferable to assuming `0s` preserves every listener, and why neither replaces explicit state updates.
+
+**Keep loading status functional.** The loading indicator and headline fade are **Tier 3**. Keep the status as readable text outside the busy region. Its decorative spin is optional, not the indicator itself. A genuine heading is always present; even the brief fade below starts legible. Motion settings never change the request outcome or start another request.
+
+```html
+<section data-activity>
+  <h2 class="activity-title">Today's crossings</h2>
+  <p><span role="status">Ready</span> <span class="activity-mark" hidden aria-hidden="true"></span></p>
+  <div aria-busy="false">Ferry times appear here.</div>
+</section>
+```
+
+```css
+.activity-title { animation:heading-tone 150ms ease-out; }
+@keyframes heading-tone { from { opacity:.8 } to { opacity:1 } }
+@media (prefers-reduced-motion:no-preference) {
+  .activity-mark:not([hidden]) { display:inline-block; width:.75em; height:.75em;
+    border:.15em solid currentColor; border-right-color:transparent; border-radius:50%;
+    animation:activity-spin .8s linear infinite; }
+  @keyframes activity-spin { to { transform:rotate(1turn) } }
+}
+```
+
+```js
+function showActivity(region, label, spinner, busy, reduce, failed = false) {
+  region.setAttribute('aria-busy', String(busy));
+  label.textContent = busy ? 'Loading' : failed ? 'Loading failed. Try again.' : 'Loaded';
+  spinner.hidden = !busy || reduce;
+}
+function activityFeedback(root, media) {
+  const region = root.querySelector('[aria-busy]'), label = root.querySelector('[role=status]');
+  const spinner = root.querySelector('.activity-mark');
+  let busy = false;
+  function preference() { spinner.hidden = !busy || media.matches; }
+  media.addEventListener('change', preference);
+  return {
+    set(state) {
+      busy = state === 'loading';
+      showActivity(region, label, spinner, busy, media.matches, state === 'error');
+    },
+    dispose() { media.removeEventListener('change', preference); spinner.hidden = true; }
+  };
+}
+```
+
+Create `const feedback = activityFeedback(document.querySelector('[data-activity]'), matchMedia('(prefers-reduced-motion: reduce)'))`. Call `feedback.set('loading')` at request start, `feedback.set('loaded')` after committing data, or `feedback.set('error')` on failure. Ignore completions of superseded requests. On unmount cancel the request and call `feedback.dispose()`. For an app-wide no-animation setting, disable the title fade too; its base style is visible.
 
 **One reversible JS subscription.** Supply a media query and a function returning cleanup. `watchMotion(matchMedia('(prefers-reduced-motion: reduce)'), mount)` runs the current mode immediately. Dispose the previous owner **before** building its replacement. In reduced mode render the settled canvas/GL frame, skip Lenis creation and leave content visible. In full mode return a function that cancels RAF, destroys the scroller, stops autoplay and restores any changed inline styles. Return the subscription cleanup from the component effect.
 
@@ -414,7 +559,39 @@ function swapView(doc, reduce, commit) {
 }
 ```
 
-For example `swapView(document, reduce, () => { product.replaceChildren(detail); })`. For same-origin full document navigation, consider `@view-transition { navigation: auto; }` on both pages where supported; this is not a client router hook.
+**Run a native snapshot with a real commit.** This small list/detail preview is wholly app-owned. Use the CSS and `swapView` above, the markup and this JS. There is exactly one rendered `selected-cover` in each snapshot. The persistent button keeps keyboard focus. Both destinations are in the document, so no router promises are assumed. Don't run two copies with the same transition name.
+
+```html
+<section data-reading aria-label="Route preview">
+  <button type="button" aria-controls="crossing-info" aria-expanded="false">Crossing details</button>
+  <p data-selected-cover>Harbour ferry</p>
+  <article id="crossing-info" data-selected-cover hidden>
+    <h2>Harbour ferry</h2><p>Board at the west pier. Bicycles travel on the lower deck.</p>
+  </article>
+</section>
+```
+
+```js
+function wireReading(root, media) {
+  const button = root.querySelector('button');
+  const [summary, detail] = root.querySelectorAll('[data-selected-cover]');
+  let desired = !detail.hidden, revision = 0;
+  async function toggle() {
+    desired = !desired;
+    const mine = ++revision;
+    await swapView(document, media.matches, () => {
+      if (mine !== revision) return;
+      summary.hidden = desired;
+      detail.hidden = !desired;
+      button.setAttribute('aria-expanded', String(desired));
+    });
+  }
+  button.addEventListener('click', toggle);
+  return () => { revision++; button.removeEventListener('click', toggle); };
+}
+```
+
+Use `const dispose = wireReading(document.querySelector('[data-reading]'), matchMedia('(prefers-reduced-motion: reduce)'))`. Activate with Enter. Inspect the snapshot pair and verify the article, expanded state and focus after completion. Skip a transition during playback; it must not toggle back or duplicate the commit. Disable the API or enable reduce and confirm the exact same state without a snapshot. Call `dispose()` on teardown. For same-origin full document navigation, consider `@view-transition { navigation: auto; }` on both pages where supported; this is not a client router hook.
 
 If the project already uses a compatible `next-view-transitions`, its `useTransitionRouter()` supplies the enhanced router. For links, use the provider and its `Link` instead of also handling the click:
 
@@ -459,6 +636,40 @@ export function Stage({path, order, view}: {path:string; order:string[]; view:Re
 ```
 
 Use `custom` on presence so the departing child also sees the new direction. `order` defines hierarchy, not browser history; unknown pairs get a fade. For simultaneous crossfade use `mode="sync"`, a grid parent and `grid-area:1 / 1` on both motion children, with no translation. Prevent clicks or tab stops in the departing view (`useIsPresent` plus inert); after commit restore focus to the main heading if the router hasn't already done so. Preserve scroll restoration and avoid duplicate IDs. `mode="wait"` needs one child and postpones the incoming view.
+
+**Wire the persistent boundary, not just the animation.** In a project already using Motion, save `Stage` above in `app/stage.tsx`. Here the server layout renders a stable client wrapper. The animated view is a decorative, app-owned section banner. Its outgoing JSX carries the old text, not a child reading the new router value. The live page stays outside presence, so its heading, links, errors, loading and scroll restoration remain the router's responsibility. This example assumes canonical sibling paths without rewrites; choose the corresponding committed key if the app uses segments or locales.
+
+```tsx
+// app/section-shell.tsx
+'use client';
+import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { Stage } from './stage';
+
+const titles = new Map([['/trails','Trail guide'], ['/crossings','Ferry guide']]);
+const order = [...titles.keys()];
+export function SectionShell({children}: {children:ReactNode}) {
+  const path = usePathname() ?? '';
+  const title = titles.get(path);
+  return <>
+    <div aria-hidden="true">
+      <Stage path={path} order={order} view={title ? <strong>{title}</strong> : null} />
+    </div>
+    {children}
+  </>;
+}
+```
+
+```tsx
+// app/layout.tsx — keep existing providers and document attributes in a real app
+import type { ReactNode } from 'react';
+import { SectionShell } from './section-shell';
+export default function RootLayout({children}: {children:ReactNode}) {
+  return <html lang="en"><body><SectionShell>{children}</SectionShell></body></html>;
+}
+```
+
+Do not put `key={path}` on `SectionShell`, `Stage` or `AnimatePresence`; it belongs on the **direct motion child**. Test by retaining a DOM reference to the shell's banner element and navigating between the two paths via ordinary links. The banner parent must survive, the old text must remain during exit, then the new text must replace it. If a template wraps the owner and remounts, move the owner above that template. Use a supported snapshot for a whole-page exit, not a private router-context freeze. This banner example cannot preserve an arbitrary live server-component subtree.
 
 **A working exit without a router hook into navigation.** For a section caption in a persistent masthead, keep the last *displayed* label, not a reference to the live page. On a committed pathname change fade out that label, then paint the latest one. The new route and its accessible heading are already usable. This exit is for a noninteractive visual preview only; it does not retain a live page. Don't clone forms, IDs, secrets or content that must disappear on logout. Use this **instead of** `Stage` for a small text-only transition; it needs no motion library.
 

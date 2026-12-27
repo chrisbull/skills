@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.28.0 — Review handoffs and production checks · 2026-12-27
+
+- Preview a priced comparison job without issuing it. Hand off a single approved task through a connected Python host, with replay checks and a separate review binding. No global changes, automatic starts or new provider client. Transfer mode-bearing briefs as inert JSON via the compatibility CLI.
+- Generate two seekable portrait films offline. Duck a locally composed bed under timecoded narration. Add complete Canvas studies, player controls, loader and gradient examples, native motion preflights, and repeatable browser and WebGL diagnostics.
+- Trace decisions from evidence to recovery. Validate a recap, revised plan, presentation or movie against the supplied sources and the actual output. Preserve failed trials and keep the [comparison](benchmarks/README.md) separate from source clearance.
+
 ## 0.27.0 — Portable tools and working examples · 2026-12-27
 
 - Diagnose missing tools, templates and imports in an installation. Deliver the permitted parent kit on Canvas and After Effects companion reads. Include the shared files needed to run exported screenshot and media commands.

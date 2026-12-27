@@ -57,7 +57,9 @@ python3 -IB "$HX/100x.py" log start 'Continue solo' \
   --alternate 'Pause until the owner returns' --change 'No helper or judge requested; independent review outstanding'
 ```
 
-Lead the report with the conflict and the missing review. The row does not disable review, authorize a waiver or prevent a host from dispatching; enforce the restriction yourself. If the only remaining work needs another model, stop. With an ordinary clock, check `python3 -IB "$HX/100x.py" clock` for `final_fifth` and switch to wrap-up when true. No fill clock does not mean no deadline: if only the host tracks time, compare the remaining time with one fifth of the agreed duration.
+The row does not disable review, authorize a waiver or prevent a host from dispatching; enforce the restriction yourself. If the only remaining work needs another model, stop. With an ordinary clock, check `python3 -IB "$HX/100x.py" clock` for `final_fifth`. When true, stop the remaining stages and use **`hundredx:100x-wrapup`**. With a host-only deadline, two hours left of ten is the same cutoff. Do not invent a deadline if none exists.
+
+**Example opening report:** “Your rule forbids other models, so I worked solo. UNREVIEWED: no independent judge ran. At 20% remaining I stopped the remaining stages and wrapped up after 1 of 3 planned polish passes.” Substitute the actual outcome and counts. If review is mandatory or a check remains blocked, state the blocker and leave the affected gate open. Do not manufacture stage receipts to force `finish`.
 
 Never edit the owner’s rule files or weaken a rule to make the run easier. Count regular judges, polish judges and overnight children as helpers when checking a ban. A no-commit rule conflicting with stage commits is also major. With the owner present, offer only compliant alternatives: a separately authorized command reviewer **only if** the rule permits it, solo self-review, or explicitly waived review with UNREVIEWED status. Changing launchers does not bypass a no-delegation rule.
 
