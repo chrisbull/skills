@@ -227,8 +227,7 @@ def other_plugin_items() -> list[dict]:
     paths = install_paths()
     items = []
     for key, on in sorted(enabled.items()):
-        # ECC is not part of MegaPack, so its installed plugin is never listed.
-        if on is not True or key.startswith(("ecc@", "oh-my-claudecode@")):
+        if on is not True or key.startswith("oh-my-claudecode@"):
             continue
         root = paths.get(key)
         if not root or not os.path.isdir(root):

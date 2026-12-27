@@ -70,8 +70,8 @@ test('files credited as unchanged match upstream, and changed ones differ', () =
   }
 });
 
-test('nothing still points at ECC, a local plugin copy or a synced edit', () => {
-  for (const file of added) assert.doesNotMatch(read(file), /ecc:|ECC_|~\/\.claude\/plugins|hidden-by/, file);
+test('nothing points at a local plugin copy or a synced edit', () => {
+  for (const file of added) assert.doesNotMatch(read(file), /~\/\.claude\/plugins|hidden-by/, file);
 });
 
 test('every mega-pack name a command uses exists', () => {

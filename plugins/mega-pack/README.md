@@ -111,7 +111,7 @@ The guides load without any extra tools, but some of the work they describe need
 
 ## Covered and deferred
 
-**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images, plus from ECC 4 commands, 7 agents and 2 hooks, all removed in 0.14.0. No live session has compared any of it with the originals, so matching behaviour is unproven.
+**Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. No live session has compared any of it with the originals, so matching behaviour is unproven.
 
 **Added in 0.5.0:** our own text in seven Superpowers sections for scripts and templates they lacked, except the `brainstorming` preview server. None of the new text is compared with the original yet, so keep Superpowers.
 **Added since 0.4.0, unverified:** 12 sections of our own for what the addyosmani skills do and no other section covered. None is compared with its original, so keep all 26 skills. The other 14 have no section under their own name:
@@ -123,8 +123,6 @@ The guides load without any extra tools, but some of the work they describe need
 **Added in 0.6.0:** 19 gstack sections of our own text for QA, review lenses, iOS and runaway agents. None is compared with the original yet, so keep gstack. The four iOS sections need Xcode.
 
 **Added in 0.10.0:** Chris's own eight skills, moved from the removed `chrisbull-skills` plugin: `agent-harness-tuner`, `continuous-learning`, `crawl4ai-setup`, `darkmatter-ui`, `one-at-a-time-questions`, `pixel-audit`, `prompt-rewriter` and `skill-finder`.
-
-**ECC was removed in 0.14.0.** Its commands, agents, hooks and scripts that were never ported stay in the ECC plugin, so keep that plugin for them. The old deferred list is in the [scope doc](https://github.com/chrisbull/skills/blob/main/docs/megapack-scope.md#deferred).
 
 ## Specialist gaps
 
