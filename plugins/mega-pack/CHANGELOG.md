@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.17.0 — 24 skills from other projects
+- Add 24 skills under `skills/`, each copied from git at a pinned commit, or own work: 10 from affaan-m/ECC, `create-rule` (a copy with no upstream found), `baoyu-infographic` and `email-inbox-triage` (NousResearch/hermes-agent), 4 from paperclipai/paperclip, 2 from miqdadbadjuber/anti-slop, 2 from emilkowalski/skills, `keep-warm` (brkomir/anja, Apache-2.0), `whats-next` (own work) and `minimalist-ui` (no licence found). Each is in the README and `CREDITS.md`, and returned by `own_skills` in `runtime/pack.py`.
+- Not added: `split-to-prs` (Cursor) and `productivity-review` (Codex). No upstream source with the same content could be pinned.
+- `minimalist-ui` takes its frontmatter name, not the `minimalist-skill` folder name it came from, because `check.sh` needs the two to match.
+- `project-guidelines-example` is pinned to the commit before ECC moved it into `docs/`. Only translations remained in the installed copy.
+
 ## 0.16.0 — Taste re-scored; stale-trial check restored
 
 - Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.

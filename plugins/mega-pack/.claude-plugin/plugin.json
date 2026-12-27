@@ -1,6 +1,6 @@
 {
   "name": "mega-pack",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "24 domain guides with a router and doctor, plus the feature-dev and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), and opt-in session hints.",
   "author": {
     "name": "Chris Bull",
