@@ -102,3 +102,17 @@ Update `.100x/STATE.md` (`Stage:`, `Next:`, `Open risks:`). Close the asks the s
 - **Failure.** Say what failed in the log row, then continue from the best truthful state. Three failed tries at one thing: simplify it and move on.
 - **Companions.** The companion skill unslop-text runs through `100x text` with the same arguments, in place of the unslop script. `boneworks` makes game assets when it is installed.
 - **Fill clock.** With a fill clock, each round gets a fresh judge per fill round or polish pass when `polish.judge` is on; the rounds run until the work time is over.
+
+### Rules a run must not miss
+
+- **Call syntax.** Tell the owner how to call a skill in each app: `/100x-status` in Claude Code and Cursor, `$100x-status` in Codex, `/skill:100x-status` in Pi, or the plugin prefix where the app needs one.
+- **Modes and number phrases.** Build both options behind a switch only when the owner wants to compare, or when `depth.max` is above 0. Force app size when a mode skill or a number phrase other than `max 5 subagents` is present. Record `Mode: overnight` or `Grind: yes` when a mode skill started the run.
+- **Pre-flight.** Include a Properties section in the prompt, and a model line in the pre-flight when one applies.
+- **Property ledger.** Keep it at `verify/ledger.tsv` in git, with the code.
+- **Judge.** Log the judge attempt and the reason for UNREVIEWED, because `100x finish` refuses UNREVIEWED without a logged attempt. Accept a needs-work verdict as a legitimate result.
+- **Helpers.** Respect the owner's helper limits, `helper.only` and `helper.ceiling`, and start children on the target printed by `100x config target overnight`.
+- **Cursor.** Always pass `--context 300k`, with `100x review-run` as the alternative for judges.
+- **Owner's rules.** Follow minor differences in the owner's rules quietly, sorting them with `references/rules.md`.
+- **Overnight.** Run Stage 0 once per brief, with its clock and watchdog already set.
+- **Empty folder.** Use the stack, run command and deploy hints from init, and set them in the prompt step.
+- **Reading.** Read what the brief names before expanding the prompt, follow `references/open.md` and `references/prompt.md`, and read `references/variants.md` when building several versions.
