@@ -83,6 +83,7 @@ test('preparation produces reviewable portraits, a contact sheet and mono PCM fr
   const manifest = JSON.parse(fs.readFileSync(file(`${dir}/person.json`)));
   assert.deepEqual(JSON.parse(p.stdout), manifest);
   assert.ok(!p.stdout.includes(cwd) && !p.stdout.includes('not-for-export'));
+  assert.equal(path.resolve(file(dir), manifest.source), file('inputs/me.mov'));
   assert.equal(manifest.source_duration, 2);
   assert.deepEqual(manifest.frames.map(f => f.time), [0.2, 1, 1.8]);
   assert.deepEqual(manifest.images, ['portrait-01.jpg', 'portrait-02.jpg', 'portrait-03.jpg']);
@@ -120,6 +121,39 @@ test('chosen frame order and voice interval are honored, not just copied into th
   assert.equal(inspect('take/frames.jpg').streams[0].width, 640);
   assert.equal(Number(inspect('take/voice.wav').format.duration), 0.5);
 });
+
+for (const [origin, videoStart, audioStart] of [[0, 0, 2], [3, 0, 2], [3, 2, 0]]) {
+  test(`seek on the movie timeline: origin ${origin}, video +${videoStart}, audio +${audioStart}`, offline, t => {
+    const {media, inspect, prepare, pixel, file} = fixture(t);
+    // On the movie clock the picture turns blue at 8s and the tone runs from 8.25 to 8.75s.
+    media('ffmpeg', ['-nostdin', '-n', '-itsoffset', String(videoStart), '-f', 'lavfi', '-i',
+      `color=red:s=160x96:r=10:d=${10 - videoStart},drawbox=color=blue:t=fill:enable=gte(t\\,${8 - videoStart})`,
+      '-itsoffset', String(audioStart), '-f', 'lavfi', '-i',
+      `aevalsrc='0.1*sin(2*PI*440*t)*between(t,${8.25 - audioStart},${8.75 - audioStart})':d=${10 - audioStart}:s=44100`,
+      '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', '-output_ts_offset', String(origin), 'inputs/me.mov']);
+    const input = inspect('inputs/me.mov');
+    assert.equal(Number(input.format.start_time), origin);
+    assert.deepEqual(input.streams.map(s => Number(s.start_time)), [origin + videoStart, origin + audioStart]);
+    const p = prepare('take', ['--audio-start', '8', '--audio-duration', '1', '--frame-times', '7.5,8.5']);
+    assert.equal(p.status, 0, p.stderr.toString());
+    assert.ok(pixel('take/portrait-01.jpg')[0] > 210);
+    assert.ok(pixel('take/portrait-02.jpg')[2] > 210);
+    const pcm = media('ffmpeg', ['-i', 'take/voice.wav', '-f', 's16le', 'pipe:1']);
+    assert.equal(pcm.length, 44100 * 2);
+    assert.ok(pcm.subarray(0, 17640).every(x => x === 0));
+    assert.ok(pcm.subarray(35280, 52920).some(x => x !== 0));
+    assert.ok(pcm.subarray(-17640).every(x => x === 0));
+    const standard = prepare('default');
+    assert.equal(standard.status, 0, standard.stderr.toString());
+    const manifest = JSON.parse(standard.stdout);
+    assert.equal(manifest.audio_start, audioStart);
+    assert.equal(manifest.audio_duration, 10 - audioStart);
+    assert.ok(manifest.frames.every(f => f.time >= videoStart && f.time < 10));
+    const early = audioStart ? ['--audio-start', '1', '--audio-duration', '1'] : ['--frame-times', '1'];
+    refused(prepare('early', early), audioStart ? /audio-start/ : /frame-times/);
+    assert.ok(!fs.existsSync(file('early')));
+  });
+}
 
 test('the 45-second portrait workflow extracts the requested 30 seconds and handles a multi-row sheet', offline, t => {
   const {prepare, inspect, media, file} = fixture(t);
