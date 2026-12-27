@@ -55,6 +55,60 @@ class DeliveryContracts(unittest.TestCase):
             pack.inspect_books({}, lambda *args: issues.append(args))
         self.assertEqual([issue[1:3] for issue in issues], [('stale_direct_trials', 'visual')])
 
+    def test_ad_delivery_rows_are_not_a_controlled_hook_test(self, _):
+        text = pack.playbook('motion:ad-creative-video', show=True)['content']
+        self.assertNotIn('form one test cell', text)
+        rows = [line.strip('|').split('|') for line in text.splitlines() if line.startswith('| v')]
+        self.assertEqual(len(rows), 5)
+        for number, row in enumerate(rows, 1):
+            ident, hook, cta, *exports = map(str.strip, row)
+            self.assertEqual(ident, f'v{number}')
+            self.assertTrue(hook and cta)
+            self.assertEqual(exports, [f'{ident}-{ar}.mp4' for ar in ('9x16', '4x5', '1x1')])
+        self.assertIn('centre square', text)
+        self.assertIn('15 files', text)
+        self.assertIn('cannot isolate the hook', text)
+        hooks = text.index('Test hooks first')
+        ctas = text.index('Test CTAs second')
+        for term in ('promise group', 'one truthful CTA', 'alternative phrasing', 'layout, motion and timing'):
+            self.assertIn(term, text[hooks:ctas])
+        self.assertIn('winning hook fixed', text[ctas:])
+        self.assertIn('additional exports', text)
+
+    def test_launch_reframes_protect_whole_elements_on_one_sheet(self, _):
+        text = pack.playbook('motion:launch-video', show=True)['content']
+        self.assertNotIn('fit text within', text)
+        self.assertNotIn('Tile each aspect separately', text)
+        self.assertNotIn('Compare all three sheets', text)
+        self.assertRegex(text, r'16:9 master first.*reframe the same project.*never letterbox')
+        for term in ('1:1 centre square', 'centre 80% of the height', 'top 12%', 'bottom 18%',
+                     '231 ≤ y < 1574', 'one tiled contact sheet', 'every beat in every crop'):
+            self.assertIn(term, text)
+        self.assertRegex(text, r'(?i)all key content.*hero.*logo.*CTA.*12%–82%')
+        self.assertRegex(text, r'(?i)rows.*beats.*columns.*crops')
+
+    def test_lower_thirds_handoff_is_separate_and_respects_disabled_lookups(self, _):
+        handoff = pack.playbook('motion:lower-thirds', show=True)
+        captions = pack.playbook('motion:caption-animation', show=True)['content']
+        self.assertEqual(captions, pack.playbook('motion:audiogram', show=True)['content'])
+        self.assertIn('word-level timing', captions)
+        self.assertNotIn('deprecated duplicate', captions)
+        body = handoff['content']
+        self.assertNotIn('visualizeAudio', body)
+        self.assertNotEqual(handoff['matches'][0]['heading'],
+                            pack.playbook('motion:caption-animation', show=True)['matches'][0]['heading'])
+        for term in ('name lower thirds', 'not covered', 'deprecated duplicate was skipped', 'maintained',
+                     "playbook --show -- 'craft:lower-thirds'", 'disabled', 'stop'):
+            self.assertIn(term, body.lower())
+        entry = handoff['matches'][0]
+        section = (entry['path'], entry['heading'])
+        with patch.object(pack, 'policy', return_value=(set(), set(), set(), {section})):
+            self.assertEqual(pack.playbook('motion:lower-thirds', show=True)['status'], 'disabled')
+            self.assertEqual(pack.playbook('motion:caption-animation', show=True)['content'], captions)
+        with patch.object(pack, 'policy', return_value=(set(), set(), {'craft'}, set())):
+            self.assertEqual(pack.playbook('craft:lower-thirds', show=True)['status'], 'disabled')
+            self.assertEqual(pack.playbook('motion:lower-thirds', show=True)['content'], body)
+
     def test_local_preparation_exposes_only_the_consent_form(self, _):
         body = pack.playbook('motion:talking-head', show=True)['content']
         examples = [line for line in body.splitlines() if 'prepare-person ' in line]
