@@ -7,7 +7,7 @@ Run in Stage 5 of every normal build, or when the owner asks to test the one thi
 
 ### Step 1. Name the one thing
 
-Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wrong, the owner stops using it." Pick one kind, two at most, and read its section below before running the check:
+Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wrong, the owner stops using it." Pick one kind, two at most, and read its detail with `100x ref kinds <kind>` (or `kinds.md`, `properties.md`, `shots.md`) before running the check:
 
 - `screen-sizes`: apps you touch, games, canvas.
 - `numbers`: money, scores, tax, units, contracts.
@@ -18,11 +18,13 @@ Write one sentence under `## Must not break` in `.100x/project.md`: "If X is wro
 - `text`: lots of words, docs.
 - `main-flow`: nothing else fits.
 
+`test.budget` sets how much runs: `after-polish` by default; `quick-only` skips the check with a `skipped` record; `full` adds `main-flow`. Keep sound off in `100x shots` unless the owner chooses `--sound`.
+
 ### Steps 2 to 5
 
 - **Write** the check against the real functions, in the project's test folder or `.100x/must-not-break/`. Start from the kind's template in `assets/` (`money-checks.test.mjs`, `economy-simulator.mjs`, `seed-localstorage.js`, `fresh-data-check.mjs`, `asset-check.mjs`, `property-checker.mjs`). Templates prove nothing until replaced. Move screen-code rules into input-only functions first.
 - **Save** with `| tee .100x/must-not-break/<kind>.txt`. Failing runs go to `<kind>-red.txt`; `100x finish` refuses a pass with a `FAIL` line. `screen-sizes` uses its `all-rotate` shots run; typed words do not count.
-- **Break it** on a throwaway copy of `git archive HEAD` (copy any `.100x/` check in by hand). Plant one real defect, check it fails naming it, then undo. Still green means it does not test the project: log it. Add a test that bad input exits 1.
+- **Break it** on a throwaway copy of `git archive HEAD` (copy any `.100x/` check in by hand). Plant one real defect, check it fails naming it, then undo. Still green means it does not test the project: log it. Add a test that bad input exits 1. For `properties`, plant defects with `100x verify mutate <id>` in copies and read the survivors.
 - **Fix** the app, not the check. Never loosen a limit, drop a case or widen a range. Keep numbers before and after.
 - **Record** with `100x log must-not-break "<kind>. <result in numbers>" "<why>" "<command and counts>"` and `100x run push mustNotBreak '{"kind":"screen-sizes","status":"pass","summary":"0 broken of 212 elements"}'`, two checks at most. Status is `pass`, `fail` (exact failure) or `skipped` (reason). Counts need totals.
 

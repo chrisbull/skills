@@ -53,7 +53,7 @@ Never edit the owner's rule files, or weaken a rule to make the run easier.
 
 Done when `100x finish` runs with no owner question, or a stated block ends the run.
 
-- Run `100x clock set <time>` and arm the watchdog (see "Watchdog: the scheduled tick"). Add `--fill` for a length of work; a night child skips the watchdog.
+- Set the clock to the wake time with `100x clock set <time>`, and arm the watchdog that ends when the clock does (see "Watchdog: the scheduled tick"). Add `--fill` for a length of work, so `100x finish` refuses until the work time is over; the fill time rules are in `references/fill.md`. Read the elapsed time with `100x clock`. A child of a night skips the watchdog: the parent thread holds one, and a second would revive a retried thread.
 - Send the pre-flight as a statement. Keep `.100x/STATE.md` true at each boundary. Commit at least every 30 minutes.
 - **Ambiguity:** take the most reasonable, cheapest reversible choice. Log it as `guess`.
 - **Missing credentials:** build on a fixture or stub, and say so on the report's first line. Use only this project's keys.
