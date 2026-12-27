@@ -177,12 +177,17 @@ function loaderCount(fps) {
   return 2 * Math.round(1.4 * fps);
 }
 function loaderFrame(i, fps, reduced, allowPulse = false) {
+  if (!Number.isSafeInteger(i) || i < 0) throw RangeError('Use a nonnegative frame index');
   const n = loaderCount(fps);
   return idlePose(2.8 * ((i % n) / n), reduced, allowPulse);
 }
 function idlePose(seconds, reduced, allowPulse = false) {
-  if (reduced && !allowPulse) return {turn:0, opacity:1};
-  const cycle = (seconds % 2.8) / 2.8;
+  if (!Number.isFinite(seconds) || seconds < 0) throw RangeError('Check elapsed time');
+  if (reduced && allowPulse !== true) return {turn:0, opacity:1};
+  // A time like 8.4 s can divide to just over six turns. Snap only rounding noise.
+  const turns = seconds / 1.4, whole = Math.round(turns);
+  const exact = Math.abs(turns - whole) <= 4 * Number.EPSILON * Math.max(1,turns);
+  const cycle = ((exact ? whole : turns) % 2) / 2;
   // Match CSS ease-in-out on each half of the pulse, not a linear triangle.
   const u = 1 - Math.abs(2*cycle - 1);
   let light = u;
@@ -202,12 +207,13 @@ function idlePose(seconds, reduced, allowPulse = false) {
 function loaderCycle(fps, reduced, allowPulse = false) {
   const count = loaderCount(fps);
   const pose = i => loaderFrame(i, fps, reduced, allowPulse);
+  const rotationKeys = [0,1,2].map(n => [n * count/2, reduced ? 0 : n * 360]);
   return {samples:Array.from({length:count}, (_,i) => pose(i)),
-          endKey:pose(count), duration:count/fps};
+          endKey:pose(count), rotationKeys, duration:count/fps};
 }
 ```
 
-**30 fps handoff.** `loaderCycle(30,false)` returns 84 samples plus a separate closing key. First and last **design keys** are identical; the last **encoded sample** is one step before that key. Export `samples` only, not `endKey`. Rotate the symbol, not the text. The 1.4 s linear spin repeats twice per 2.8 s ease-in-out pulse. At other rates use the returned duration, not a hard-coded 2.8 s. Both helpers accept 2–240 fps. At 1 fps the rounded turn has just one pose and looks stationary; two poses would make direction ambiguous. The 2 fps floor gives three distinct positions per turn (six samples, 3 s). Use 24 fps or higher for a smoother delivery.
+**30 fps handoff.** `loaderCycle(30,false)` gives two ways to draw the same spin. For a keyframe editor import `rotationKeys` as `[frame, degrees]` with **linear** interpolation: `[0,0]`, `[42,360]`, `[84,720]`. The first and last keys look identical but their angles preserve both forward turns. Don't interpolate the wrapped `turn` values: the angle would run backward at the seam. For a frame sequence draw the 84 `samples` directly. Compare `endKey` with sample zero but never append it. Rotate the symbol, not the text. The 1.4 s linear spin repeats twice per 2.8 s ease-in-out pulse. At other rates use the returned duration, not a hard-coded 2.8 s. Both helpers accept 2–240 fps. At 1 fps the rounded turn has just one pose and looks stationary; two poses would make direction ambiguous. The 2 fps floor gives three distinct positions per turn (six samples, 3 s). Use 24 fps or higher for a smoother delivery.
 
 | Frame | Turns before wrapping | Opacity | Reduced, pulse opted in |
 |---|---|---|---|
@@ -249,7 +255,7 @@ In reduced mode all turns are zero. `loaderCycle(30,true,true)` keeps **only** t
 @media (prefers-reduced-motion:reduce) {
   .idle svg { animation:none }
   .pulse-option { display:block }
-  .idle[data-pulse] svg, .loading:has(.idle-pulse:checked) .idle svg {
+  .idle:is([data-pulse=""],[data-pulse="true"]) svg, .loading:has(.idle-pulse:checked) .idle svg {
     --low:.96; animation:idle-light 2.8s ease-in-out infinite
   }
 }

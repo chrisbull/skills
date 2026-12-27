@@ -51,6 +51,30 @@ This is the actual dispatch, not an export. First `bind` carries `session`, `exp
 
 Wire format: four-byte unsigned big-endian length, then UTF-8 JSON `{version:1, nonce, op, request}` plus `task_b64` for a start only. Verify the decoded bytes against `request.task_sha256` and the independent grant. Within two seconds return a similarly framed `{ack, result}` of at most 8 KiB. `ack` is lowercase SHA-256 of the **exact request JSON bytes** excluding the length; `result` is the effective binding object above for `bind`, or the opaque handle for `review`. Before launch reserve a unique handle matching `[A-Za-z0-9][A-Za-z0-9._:-]{0,127}` in full (1–128 ASCII characters); the host must map any incompatible vendor ID without truncation. The digest associates the response; it does not authenticate a peer. On any transport or readback failure preserve the reservation if present and reconcile with the host. Never reconnect to retry. `runtime/test_authorized_handoff.py` exercises both frames over a real socket pair with a synthetic peer. A stock editor alone is not that peer: there is no bundled vendor account, model server or SDK listener.
 
+### Start the judge with the bundled Cursor SDK peer
+
+Use **neither Task nor `cursor-agent`**. In a host that actually has the original helper, the exact command for this request was `100x helper run --model <id> --effort <level> --context 300k --task-file <file> --cwd <folder>` with `block_until_ms: 0` on the host call, then wait for the finished notice. Do **not** install or invoke that helper for MegaPack. The following is the working replacement for a text-only review. It uses the SDK directly, not a custom model server. No tools are granted, so put the actual reviewed patch and the specific lens in the approved task; a filename alone will not work.
+
+On the other end of the socket pair above, a trusted Node operator imports `Agent` and `Cursor` from an approved `@cursor/sdk` installation (API checked against 1.5.5, Node 22.13+). Use the host’s authorized SDK session in an isolated process, not dependencies or settings from the project. Load the module from the plugin's absolute tool path. For **one** separately authorized job, run this in the host, concurrent with the Python client:
+
+```js
+import {Agent, Cursor} from '@cursor/sdk';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+const {serveReview} = await import(pathToFileURL(join(HX, 'cursor-review.mjs')));
+// Obtain the catalog and approvals BEFORE releasing the connected client to bind.
+const catalog = await Cursor.models.list();
+try {
+  const receipt = await serveReview(channel, {Agent, catalog, root, grant});
+  await recordReview(receipt); // Include unverified outcomes. Never execute findings.
+  if (receipt.status !== 'finished') throw new Error('Unverified review — reconcile, do not retry');
+} finally { channel.destroy(); }
+```
+
+`channel` is the owner-supplied Node `net.Socket` for the connected Unix stream (an inherited socketpair FD can be wrapped with `new Socket({fd, readable:true, writable:true})` from `node:net`). No listener is needed. `root` is an absolute canonical, host-owned 0700 directory retained across runs. `recordReview` is the operator's private result sink, not a model function. Do not take these inputs from a prompt. Preflight billing, isolation, the account, and permission to send the exact bytes. The independent host `grant` contains only `{session, revision, profile, lens, task_sha256, maxSeconds, approved:true}`. It must match the two Python grants. Use a fresh session with **no** command override, an immutable revision, `ship`, `code` or `ui`, the SHA-256 of the reviewed UTF-8 task (1–131072 bytes) and a whole-second budget of 900–86400. Do not send secrets. The peer reserves the session on bind before acknowledging it, so even a dropped connection cannot start a second review from this root. Preserve the reservation and reconcile with the operator on failure.
+
+Take the exact model ID, including all suffixes, from the current SDK catalog (for historical mappings, `100x helper models`). Supply the catalog's literal parameter strings as `profile.options`: one separate effort, explicit `contextWindow` of `300k` or `300000`, and verbosity only if advertised. Require provider `cursor`, `context:300000` and a single matching variant explicitly advertising `isMaxMode:false`. No implicit window, 1m, MAX mode or fallback. The endpoint calls `Agent.create` in a fresh empty workspace with `tools:[]`, no inherited settings and retries disabled, then `send` once and `wait`. The transport returns the reserved handle first. As soon as `send` supplies a valid run ID, the peer persists the handle and ID in `<root>/<handle>/run.json` outside the review workspace. On an uncertain start inspect that mapping and the operator’s account activity, even if a receipt has not arrived. A missing mapping is not evidence that no call took place. Only count a finished, nonblank SDK result matching its run ID, literal model, every option and explicit `maxMode:false`. Missing identity, substitution (historical exit 3), cancellation, or timeout is **unverified**. A cancellation request is not proof of termination. Keep the host's cost and process limits active. `runtime/test_cursor_peer.py` checks the real two-process path with a synthetic SDK, including failure and replay. It does not establish that an account offers this variant.
+
 ### Check a Cursor identity locally
 
 `HX` is the absolute, trusted `toolkit/hundredx` directory. Use the approved run folder. Review the exact provider instance, model ID including suffix, separate effort and non-MAX window **before** saving. Do not guess from a family name, subscription, price or the task's text. This is a synthetic `inventory.json` illustrating an exact combination, not a real available model:

@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.29.0 — One-shot Cursor reviews and workflow checks · 2026-12-27
+
+- Supply the other end of the local review channel. The optional Node adapter calls the operator’s Cursor SDK for one approved, text-only review. Reject substituted profiles, repeat sessions and incomplete results. No provider runs on startup or during verification.
+- Trace every incomplete 0.28 workflow to its operational check, existing limit or safer replacement. Preserve the original trials and their independent source holds.
+
 ## 0.28.0 — Review handoffs and production checks · 2026-12-27
 
 - Preview a priced comparison job without issuing it. Hand off a single approved task through a connected Python host, with replay checks and a separate review binding. No global changes, automatic starts or new provider client. Transfer mode-bearing briefs as inert JSON via the compatibility CLI.

@@ -26,6 +26,14 @@ From the approved private job directory, set `HX` to the physical `toolkit/hundr
 python3 -IB "$HX/receipts.py" decision ops 'Use demo prices' 'Wait for live pricing' 'Live pricing is unavailable' 'Selected local sample prices' 'inferred. Owner reports the setup example requires a pricing key and the local configuration is absent' open
 ```
 
+**A demo key is not sample prices.** If the owner supplied the setup facts and you actually chose a demo key, record that choice instead. Never put the value, a file dump or a configuration path in a receipt. A missing local file does not rule out a host setting. The inference is that live pricing remains unverified, not that the account has no key. For example:
+
+```sh
+python3 -IB "$HX/receipts.py" decision ops 'Use a demo pricing key' 'Wait for confirmed live pricing' 'Keep the demo separate from live charges' 'Selected demo mode; live pricing untested' 'inferred. Owner reports PRICING_KEY in the setup example and no local configuration; host setup unknown' open
+```
+
+Record **one** of these choices, not all the examples. If the key is only proposed, say so instead of claiming a change. `open` preserves the unresolved live check; it authorizes no service call. Use `measured. ` only for something you observed, `inferred. ` for a conclusion with a basis, or `guess. ` for uncertainty.
+
 Alternatively, to record the actual choice of a demo pricing fixture through the operator, adapt this row to the facts. Keep keys and configuration files private; the example relies on the owner's report, not inspecting their environment.
 
 ```sh
@@ -64,6 +72,15 @@ python3 -IB "$HX/100x.py" log pivot 'Use a static dashboard' 'First view needs n
 For a framework-to-static pivot, `$comparison` might say “First render on the same phone and network, median of five loads: Next.js 2.1 s, plain HTML 0.8 s”. Supply the real timings, not those samples. Do not import invented evidence or private fields. `receipts.py status` counts accepted rows; `open_rows` counts historical entries, not current blockers. Review `receipts.py report` privately to reconcile later decisions. These are operator records, not authenticated evidence. For measured polish counts only, see `--screens PASS BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER` in `toolkit/hundredx/RECEIPTS.md`. A decision alone cannot complete a screen pass.
 
 **Close once, after the real finish succeeds.** In an old run the final `done` row followed `100x finish`. Locally, after `run.py finish SUMMARY` succeeds, confirm `finished` with `run.py status`, then record the actual closing choice with stage `done` and result `done`. `receipts.py` does not verify the journal. If interrupted, reconcile both statuses and write only a missing closing row. Never repeat finish, and never seal the log just because a prior stage recorded a `done` result.
+
+**Recovery check for the dashboard pivot.** In that run directory, check the saved journal and its summary before considering `done`:
+
+```sh
+python3 -IB "$HX/run.py" recover
+python3 -IB "$HX/100x.py" finish --show
+```
+
+The second command only prints a saved summary. A refusal or a `next` other than `finished` means **do not seal**. A `pivot` row with result `keep` records a choice, not a finish. If the journal is closed, compare the printed summary with `finish_summary` and the actual deliverable. Use `log report` above to check the measured pivot and whether a final `done` event already exists. A sealed log with an unfinished journal is a conflict: preserve both, report it and stop. The two recorders cannot enforce this ordering for you.
 
 For a journal that is verified closed and a decision log not yet sealed, use the actual saved finish evidence for the last row. Check `python3 -IB "$HX/100x.py" log status` for `decisions_closed:false` first. After writing, require `decisions_closed:true` and inspect the final row with `python3 -IB "$HX/100x.py" log report`. The example assumes the alternative really was leaving this run open.
 

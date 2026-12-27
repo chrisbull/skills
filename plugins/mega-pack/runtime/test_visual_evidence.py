@@ -69,6 +69,13 @@ class VisualEvidence(unittest.TestCase):
         out = self.render(src)
         self.assertLess(out.index('id="sqs-path"'), out.index('<figure'))
         self.assertLess(out.index('id="row-path"'), out.index('<figure'))
+        # A proposed design alone is not evidence of what the underlying tools do.
+        sources = out.split('<figure', 1)[0]
+        for source in ('Amazon SQS Developer Guide', 'PostgreSQL', 'SKIP LOCKED', 'at-least-once'):
+            self.assertIn(source, sources)
+        for citation in ('sqs-guarantee', 'pg-guarantee'):
+            self.assertIn(f'id="{citation}"', sources)
+            self.assertIn(f'href="#{citation}"', out.split('<table', 1)[1])
         pair = out.split('<div class="visual-pair">')[1].split('<table')[0]
         self.assertEqual(pair.count('<figcaption>'), 2)
         self.assertEqual(pair.count('class="flow-compact"'), 2)

@@ -40,6 +40,20 @@ For each ID, use the notes and actual output to distinguish a deliberately broke
 - A valid current implementation pass after that control is a **pass**. A real current failure is a **failure**: give the ID, symptom and impact. If a fix then passes a valid current recheck, report restored verification, not an outstanding failure.
 - List missing, skipped or stale checks separately. A changed path can invalidate a previous pass even while the old pass remains in the history. Do not count it again until rechecked.
 
+**If the decision and the current check disagree**, inspect the existing private receipt in the same authorized run directory:
+
+```sh
+python3 -IB "$HX/receipts.py" report
+```
+
+A `must-not-break` decision with result `keep` describes what the builder chose, **not** a passing check. If `reported_checks.month` now fails on the real export, report `month` with its current symptom even if the decision was to keep the feature. Conversely, an old decision mentioning a failed test is not proof it still fails. If there is no matching journal or confirmed test output, attribute the surviving report, not a fresh result. Never borrow another run’s check name.
+
+If the two quoted lines are literally all that survived, the reply can say:
+
+> Look: “ready to ship, but a must-not-break check failed”
+> Why: “the judge left no big finding on record”
+> The summary doesn’t say what was built or which check failed. I can’t confirm readiness without the run report and check output.
+
 Keep the quoted lines even when only the summary survives. Preserve every surviving check name or ID, observed symptom, count and impact exactly as reported. Attribute them to the summary, not to a rerun. Missing underlying evidence does **not** imply the check was unnamed. For example, if the summary supplies both the name and symptom:
 
 > Summary only: month — an April invoice appeared in the March export. The underlying test output is unavailable.

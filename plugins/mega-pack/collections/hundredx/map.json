@@ -39,7 +39,7 @@
     "file": "resume.md",
     "heading": "Report what finished",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Read the local report and recovery snapshot. Reconcile host work separately; recorded evidence is not independent verification."
+    "reason": "Read the local report and recovery snapshot. Reconcile host work separately; recorded evidence is not independent verification."
   },
   "100x-status": {
     "domain": "agents",

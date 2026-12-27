@@ -104,7 +104,20 @@ git branch -vv
 TZ=UTC git log "$TIP" --since-as-filter="$START" --until="$END" --date=iso-strict-local --format='%h %cd %s' --name-only
 ```
 
-A failed or empty read is not support. Check each result before citing it. Return the evidence beside the relevant findings, not a raw dump. If a supplied total conflicts with the snapshot, show both with dates and scope.
+Check both sides of each pipeline (`set -o pipefail` in Bash): `nl` alone can succeed on a failed read. An empty document cannot support a claim. A successful empty `git status --short` or `git branch --no-merged <base>` can support **no reported local changes** or **no unmerged local tips**, not a claim about remote reviews. If a supplied total conflicts with the snapshot, show both with dates and scope.
+
+**Inspected example, not a live report.** This saveable excerpt uses the skills repository at `579790a`. Check the quoted words against the cited lines at that revision. Replace the entire example for another snapshot. Add the separately observed worktree, branch and activity results; never carry these citations into a brief-only recap.
+
+```html
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How to check a handoff</title></head>
+<body><main><h1>Check the output as well as the package</h1>
+<p>Skills repository at <code>579790a</code>. Source excerpt only, not a check run.</p>
+<h2>Where it runs</h2><p>The README directs readers to install MegaPack <q>through Claude Code</q>. <cite>README.md:21</cite></p>
+<h2>What changed</h2><p>The release notes call for checking a visual against <q>the supplied sources and the actual output</q>. <cite>plugins/mega-pack/CHANGELOG.md:7</cite></p>
+<h2>What the package check covers</h2><p>The script flags a plugin with a <q>missing README.md</q>. That check alone cannot verify a rendered page. <cite>scripts/check.sh:72</cite></p>
+</main></body></html>
+```
 
 **Brief only, no repository access.** Still deliver a partial page. Replace the fields below with HTML-escaped words from the brief, removing unavailable assertions and any unresolved placeholders. Request the missing excerpts after the page. Don't draw activity bars or present unconfirmed branches as open reviews.
 

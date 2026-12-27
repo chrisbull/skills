@@ -141,6 +141,15 @@ Match the `round` event and evidence to the revision and loop files. Do not log 
 
 ### End of every stage
 
+**An interrupted boundary is not one transaction.** The state file, ask resolution and stage row are separate writes. Example before leaving build: the registered `filter` ask is still open, the fixture really excluded April, and the last completed stage is core. Draft `Stage: build`, `Next: Check empty months`, `Open risks: Time zones untested` on three separate lines in `.100x/STATE.md`. First check `run.py recover` for pending jobs and `hx handoff status` for a pending transfer in the live run directory. Only when clear, execute these individually, stopping on any refusal:
+
+```sh
+python3 -IB "$HX/run.py" resolve filter done 'March fixture excluded April'
+python3 -IB "$HX/run.py" stage build 'March filter checked' 'Check empty months' 'Time zones untested'
+```
+
+If interrupted, read `run.py recover` before acting. `asks.filter.status: done`, `boundary.stage: core` and top-level `next: build` mean **the ask landed but the stage did not**. Preserve its proof. Mark the drafted transition incomplete in the notes, keep the last confirmed boundary visible and reconcile any pending job. After rechecking the revision, submit only the missing stage row. If `boundary.stage` already says `build` and `next` is `depth`, do not repeat either write. Match the state file to the verified boundary before any handoff. The journal does not edit that file. Use the same recovery check at ship; it cannot shorten a fill clock.
+
 1. Update `.100x/STATE.md` with `Stage:`, `Next:` and `Open risks:` on separate lines. Check the tested revision and any authorized commit and tag. Close **only** satisfied asks with their evidence; document authorized cuts separately. Leave unsatisfied asks open.
 2. Log a row. The start row covers stage 0; core through ship use `run.py stage NAME EVIDENCE NEXT RISKS`. Record actual choices with an alternative in the decision log; do not invent a choice for routine work. For example, only at the ship boundary with that ask open and those results verified:
 

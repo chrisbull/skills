@@ -166,6 +166,18 @@ async function compareFrost(root, frames = 90, budgetMs = 1000/60) {
   const panel = root.querySelector('.glass'), check = root.querySelector('#solid-nav');
   const original = check.checked;
   let baseline;
+  // This small fixture should have only one possible filter owner. Keep the audit out of timed frames.
+  function checkIsolation() {
+    for (const node of [root, ...root.querySelectorAll('*')]) {
+      for (const pseudo of [null, '::before', '::after']) {
+        if (node === panel && !pseudo) continue;
+        const style = getComputedStyle(node, pseudo);
+        if (pseudo && (style.content === 'none' || style.content === 'normal')) continue;
+        const filter = style.backdropFilter || style.webkitBackdropFilter || 'none';
+        if (filter !== 'none') throw Error('extra backdrop filter in test fixture');
+      }
+    }
+  }
   function measure(solid) {
     const style = getComputedStyle(panel);
     const filter = style.backdropFilter || style.webkitBackdropFilter || 'none';
@@ -190,6 +202,7 @@ async function compareFrost(root, frames = 90, budgetMs = 1000/60) {
   }
   function sample(solid) {
     check.checked = solid;
+    checkIsolation();
     const {filter,pixels} = measure(solid);
     return new Promise((resolve,reject) => {
       const times = [];
@@ -231,6 +244,7 @@ async function compareFrost(root, frames = 90, budgetMs = 1000/60) {
     const results = {};
     for (const key of ['solid','frost']) {
       const {filter,pixels,times} = await sample(key === 'solid');
+      checkIsolation();
       results[key] = {filter,pixels,...frameSummary(times,budgetMs)};
     }
     return results;
@@ -240,6 +254,8 @@ async function compareFrost(root, frames = 90, budgetMs = 1000/60) {
   }
 }
 ```
+
+`extra backdrop filter` means the comparison is contaminated. Inspect the header, inner scrim, links and generated `::before`/`::after` layers; remove their filters and rerun. The check is conservative about hidden nodes and samples the light DOM at pass boundaries, not the entire page or every intermediate frame. Use a standalone fixture without unrelated animation, shadow roots or filtered ancestors. This check does **not** estimate how layering scales.
 
 `pixels` estimates covered physical pixels before extra surfaces or blur padding. `p95ms` is the 95th percentile of animation-frame **callback intervals**, not GPU time. `overBudget` counts intervals above the supplied threshold, not dropped frames; even refresh jitter can cross it. Pass `1000/120` on a 120 Hz target. Repeat, swap the order in a second run to expose warm-cache bias, and pair it with a Performance trace. If solid and frost both stall, inspect paint from the moving gradient or main-thread work before blaming blur. If frost alone regresses, reduce the filtered area or use the solid treatment. Neither result establishes the cost of a different photo, GPU or nested filter stack.
 

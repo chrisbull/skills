@@ -243,9 +243,41 @@ async function profileLinks(nodes, {samples = 20, budgetMs = 1000/60, radius = 1
 }
 ```
 
+**Verify the edges before timing.** Counts alone can agree even if one edge is drawn twice and a different one disappears. With `pairScan` and `connect` above, run this one-time check on a frozen copy, **outside** the animation loop. It compares pair identities and fade values, not callback order. The reference scan is intentionally quadratic. Store one byte per unordered pair (1,999,000 bytes at 2,000 points); above the diagnostic limit take a representative subset including edge cells and a dense cluster. Passing a subset is not proof for the full field.
+
+```js
+function verifyLinks(nodes, radius, scan = connect) {
+  const n = nodes.length;
+  if (n > 4096) throw RangeError('Verify at most 4096 dots at once');
+  if (!Number.isFinite(radius) || radius <= 0 || nodes.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) {
+    throw RangeError('Expected finite positions and a positive radius');
+  }
+  const edges = new Uint8Array(n*(n-1)/2);
+  const key = (i,j) => j*(j-1)/2 + i; // row j contains i = 0 through j-1
+  let expected = 0, links = 0;
+  pairScan(nodes, radius, (i,j) => { edges[key(i,j)] = 1; expected++; });
+  const tested = scan(nodes, radius, (i,j,alpha) => {
+    if (!Number.isInteger(i) || !Number.isInteger(j) || i < 0 || i >= j || j >= n) {
+      throw Error('Expected ordered point indices');
+    }
+    const k = key(i,j);
+    if (edges[k] === 0) throw Error(`unexpected edge ${i},${j}`);
+    if (edges[k] === 2) throw Error(`duplicate edge ${i},${j}`);
+    const distance = Math.hypot(nodes[i].x-nodes[j].x, nodes[i].y-nodes[j].y);
+    if (!Number.isFinite(alpha) || Math.abs(alpha - (1-distance/radius)) > 1e-9) {
+      throw Error(`wrong alpha for ${i},${j}`);
+    }
+    edges[k] = 2; links++;
+  });
+  if (links !== expected) throw Error(`${expected-links} missing edges`);
+  return {tested, links};
+}
+```
+
 ```js
 // In a module or an async function. Replace the fixture with a copy of your live coordinates next.
 const frozen = field(innerWidth, innerHeight);
+console.log(verifyLinks(frozen, 120));
 for (const n of [300, 2000]) console.table(await profileLinks(frozen.slice(0, n)));
 ```
 
@@ -366,7 +398,11 @@ function diagnoseDraw(renderer, draw) {
 **Prove which kind of black you're seeing.** A failed compile or link can leave a black cleared framebuffer because the new program never drew. A correct program can also write opaque black. To see the difference without a framework, put `checkProgram` above and this WebGL 2 probe in a local module. Give it a fresh, dedicated canvas with nonzero backing dimensions, **not** a renderer-owned context. It draws a full-screen triangle and reads one pixel synchronously, for debugging only.
 
 ```js
-function probeQuad(canvas, fragmentSource) {
+function probeQuad(canvas, fragmentSource, clear = [0,1,0,1]) {
+  // A zero-sized canvas can still have a 1-pixel WebGL allocation. Check both sizes.
+  if (!canvas.width || !canvas.height) throw new Error('empty canvas backing dimensions');
+  if (!Array.isArray(clear) || clear.length !== 4 ||
+      [...clear].some(c => !Number.isFinite(c) || c < 0 || c > 1)) throw new RangeError('clear RGBA');
   const gl = canvas.getContext('webgl2', {antialias: false});
   if (!gl || gl.isContextLost()) throw new Error('WebGL 2 unavailable or lost');
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
@@ -393,8 +429,8 @@ function probeQuad(canvas, fragmentSource) {
     if (!linked) {
       try { checkProgram(gl, vs, fs, program); } catch (error) { log = error.message; }
     } else {
-      // A valid black fragment must overwrite green; discard leaves it untouched.
-      gl.clearColor(0, 1, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+      // A valid opaque fragment overwrites this control; discard leaves it untouched.
+      gl.clearColor(...clear); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(program); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const rgba = new Uint8Array(4);
@@ -430,6 +466,8 @@ for (const [name, source] of Object.entries(quadControls)) console.log(name, pro
 - `syntax` → black clear, `fragmentOK:false`, `linked:false`. Read the **fragment** log first. Chrome 159 reported `ERROR: 0:5: ')' : syntax error` at the broken expression. A link complaint here is usually fallout.
 - `mismatch` → the same black, but both stages compile. The **program** log reported `Types of varying 'vUv' differ between VERTEX and FRAGMENT shaders.` Driver wording varies. Change the input back to `vec2` and write `color = vec4(vUv,0.,1.);` to see the UV gradient.
 - `black` → `[0,0,0,255]` **with** a linked program, overwriting the green control. `discard` links too but leaves green. `magenta` must replace the whole field. Use a different clear colour if your shader can produce that same green. Only the last draw remains visible; run a case alone to inspect it.
+
+**Clear-colour collision:** a shader writing solid green looks just like a discarded fragment over the default green clear. For the same deterministic source `src`, compare `probeQuad(probe, src)` with `probeQuad(probe, src, [1,0,1,1])`. Check both links first. With default WebGL state and no blending, green twice means the shader wrote green at the sampled pixel. Green then magenta means the pixel tracked the clear; check discard or missing coverage. Try `src = probeSource('color = vec4(0.,1.,0.,1.);')` and then `src = quadControls.discard`. Don't infer anything from the colour of a failed link.
 
 To isolate your own colour math call `probeQuad(probe, probeSource('color = vec4(vUv,0.,1.);'))` then replace one term at a time. This probe supplies only `vUv`, no automatic uniforms, textures or Three.js chunks. For the actual Three.js program use `diagnoseDraw` on its first render; don't feed a Three.js template directly to raw WebGL. Neither a single readback nor a clean compiler log proves the whole scene is visible.
 
