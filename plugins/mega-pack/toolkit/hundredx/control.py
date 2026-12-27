@@ -86,10 +86,11 @@ def clock_status(clock):
     reserve = fifth if mode == 'normal' else 300
     return dict(mode=mode, deadline=until, expired=now >= end, final_fifth=now >= end - fifth,
                 remaining_seconds=remaining, reserve_seconds=reserve,
+                until_final_fifth_seconds=max(0, remaining - fifth),
                 review_seconds=max(0, remaining - reserve))
 
 
-def review(config, clock, history):
+def review(config, clock, history, pending):
     working = history[:1] == ['--working']
     rounds = config['review.rounds']
     # Split all but the final ship test between code (odd slot first) and UI.
@@ -100,6 +101,8 @@ def review(config, clock, history):
         lens = slots.pop(0)
         if outcome == 'clean':
             slots = [slot for slot in slots if slot != lens]
+    if pending:
+        return dict(decision='pending')
     if not config['review.enabled']:
         return dict(decision='disabled')
     if not slots:
@@ -108,8 +111,10 @@ def review(config, clock, history):
     if clock['mode']:
         if clock['expired']:
             return dict(decision='expired', lens=slots[0], seconds=0)
-        if clock['final_fifth'] and (clock['mode'] == 'normal' or not working):
-            return dict(decision='wrap-up', lens=slots[0], seconds=0)
+        if clock['mode'] == 'normal' or not working:
+            if clock['final_fifth']:
+                return dict(decision='wrap-up', lens=slots[0], seconds=0)
+            seconds = min(seconds, clock['until_final_fifth_seconds'])
         seconds = min(seconds, clock['review_seconds'])
     return dict(decision='budget' if seconds >= 900 else 'insufficient-time', lens=slots[0], seconds=seconds)
 
@@ -227,12 +232,13 @@ def dispatch(state, args):
             return clock_status(state['clock'])
         case ['clock', 'set', mode, until]:
             require(state['clock'] is None, 'clock already set')
-            state['clock'] = [int(time.time()), mode, until]
-            return clock_status(state['clock'])
+            clock = [int(time.time()), mode, until]
+            status = clock_status(clock)
+            require(not status['expired'], 'deadline expired during setup')
+            state['clock'] = clock
+            return status
         case ['review', *history]:
-            if state['pending']:
-                return dict(decision='pending')
-            return review(config, clock_status(state['clock']), history)
+            return review(config, clock_status(state['clock']), history, state['pending'])
         case ['handoff', *action]:
             return handoff(state, config, action)
         case _:

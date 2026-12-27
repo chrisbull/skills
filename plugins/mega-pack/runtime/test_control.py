@@ -16,8 +16,8 @@ UNTIL = '2030-01-01T02:00:00+02:00'
 REV = 'a' * 40
 # Control time only in tests, never by a flag or environment variable in the tool.
 CLOCK = '''import runpy, sys, time
-now = float(sys.argv[1])
-time.time = lambda: now
+samples = [float(item) for item in sys.argv[1].split(',')]
+time.time = lambda: samples.pop(0) if len(samples) > 1 else samples[0]
 sys.argv = sys.argv[2:]
 runpy.run_path(sys.argv[0], run_name="__main__")'''
 
@@ -117,6 +117,31 @@ class Control(unittest.TestCase):
         self.assertEqual(self.cli('review')['decision'], 'expired')
         self.assertEqual(self.cli('clock')['remaining_seconds'], 0)
         self.cli('clock', 'set', 'fill', '2031-01-01T01:00Z', ok=False)
+
+    def test_clock_expiring_during_set_does_not_create_an_immutable_deadline(self):
+        self.now = f'{END - 0.01},{END + 0.01}'
+        self.cli('clock', 'set', 'normal', UNTIL, ok=False)
+        self.assertFalse(list(self.project.iterdir()))
+
+    def test_fill_budget_before_final_fifth_requires_a_working_version(self):
+        self.now = END - 7200
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.now = END - 1500
+        result = self.cli('review')
+        self.assertEqual(result['decision'], 'insufficient-time')
+        self.assertEqual(result['seconds'], 60)
+        working = self.cli('review', '--working')
+        self.assertEqual(working['decision'], 'budget')
+        self.assertEqual(working['seconds'], 1200)
+
+    def test_pending_does_not_hide_bad_or_excess_review_history(self):
+        self.cli('handoff', 'request')
+        self.cli('handoff', 'check', REV, 'review', '1')
+        before = self.state.read_bytes()
+        self.cli('review', 'timeout', ok=False)
+        self.cli('review', 'clean', 'findings', ok=False)
+        self.assertEqual(self.cli('review', 'clean')['decision'], 'pending')
+        self.assertEqual(self.state.read_bytes(), before)
 
     def test_fill_protects_five_minutes_and_flags_missing_working_version(self):
         self.now = END - 7200
