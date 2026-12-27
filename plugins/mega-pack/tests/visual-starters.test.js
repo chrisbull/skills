@@ -93,6 +93,44 @@ for (const mode of ['compare', 'plan']) {
   });
 }
 
+const localPlaywright = process.env.MEGAPACK_TEST_PLAYWRIGHT;
+test('at 320px the suggested radio sits beside the first line, not above its label',
+  { skip: !localPlaywright && 'requires approved local Playwright and Chrome' }, async t => {
+    assert.ok(path.isAbsolute(localPlaywright) && ['playwright', 'playwright-core'].includes(path.basename(localPlaywright)));
+    const { cwd, start, render } = fixture(t);
+    const html = render(start('compare', {
+      title: 'Which slide export fits?',
+      options: [{ id: 'plain', label: 'Text only' }, { id: 'native', label: 'Native shapes' }],
+      rows: [{ criterion: 'Overwrite policy', cells: { plain: cells.html, native: cells.pptx } }],
+      decision: { id: 'export', question: 'Which export should we review?', suggested: 'native' },
+    }));
+    const browser = await require(localPlaywright).chromium.launch({
+      channel: 'chrome', env: { PATH: process.env.PATH, HOME: cwd, TMPDIR: cwd },
+    });
+    try {
+      const page = await browser.newPage({ viewport: { width: 320, height: 760 }, offline: true, serviceWorkers: 'block' });
+      await page.setContent(html);
+      await page.evaluate(() => document.fonts.ready);
+      const label = page.locator('fieldset label').filter({ hasText: 'Native shapes · Suggested' });
+      const bounds = await label.evaluate(el => {
+        const radio = el.querySelector('input[type=radio]').getBoundingClientRect();
+        const text = el.querySelector('span');
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const first = range.getClientRects()[0];
+        const code = el.querySelector('code').getBoundingClientRect();
+        return { radioRight: radio.right, center: radio.y + radio.height / 2, left: first.left, top: first.top,
+          bottom: first.bottom, textBottom: text.getBoundingClientRect().bottom, codeTop: code.top, codeLeft: code.left };
+      });
+      assert.ok(bounds.center >= bounds.top && bounds.center <= bounds.bottom && bounds.radioRight < bounds.left,
+        `radio must align with the first text line: ${JSON.stringify(bounds)}`);
+      assert.ok(bounds.codeTop >= bounds.textBottom && Math.abs(bounds.codeLeft - bounds.left) < 1);
+      assert.equal(await label.locator('input').isChecked(), false);
+      await label.locator('span').click();
+      assert.equal(await label.locator('input').isChecked(), true);
+    } finally { await browser.close(); }
+  });
+
 test('a plan pairs proposed behavior with a check and its own evidence or uncertainty', t => {
   const { start, render, run } = fixture(t);
   const source = start('plan', { title: 'Protect prior outputs', claims: [claim,
