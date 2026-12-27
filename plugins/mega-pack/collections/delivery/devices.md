@@ -20,6 +20,8 @@ Custom drag views may ignore synthetic touches even when the tool reports succes
 
 Report target, coverage, reproduction steps, expected and actual results, and evidence for each finding. State which results came from invented data and which from a real service. Before any Release build, remove the bridge wiring with the debug-code removal steps below.
 
+Name the chosen target (simulator or device), the iOS version and the build number before running.
+
 ## Fix an iOS bug from a captured failing state
 
 Do not edit Swift until you can make the bug happen on demand.
@@ -52,6 +54,8 @@ Look at each screen in light and dark, at default and largest accessibility text
 - **Density:** content fits without horizontal scroll, long screens have section anchors, and lists use real iOS patterns such as swipe to delete.
 
 Measure where you can and label the rest as judgement. For each issue give screen, state, evidence, effect and smallest change. Lead with the three that matter most. Write any requested report as markdown with inline screenshots, per-screen scores and the biggest-leverage fix per dimension, saved outside the repo under the project's state path. If asked for scores, rate each screen from 0 to 10 per dimension and state what would raise each one to 10; ask the user about any score under 7 rather than changing anything. Do not redesign or edit during the review; matters of taste go to the user as a choice. If a capability is refused (403), a screenshot is blank, or the screen count differs from the list, stop and ask the user rather than guessing.
+
+Check touch targets (at least 44 by 44 points), text contrast and text scaling with Dynamic Type on the screens visible in the review.
 
 ## Remove debug-only code from an iOS release
 

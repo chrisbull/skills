@@ -54,6 +54,8 @@ Demo. Once the user confirms the side panel works, run `$B goto https://news.yco
 
 Back to headless. To return to headless mode, disconnect the headed Chrome.
 
+Open a disposable blank tab or a local harmless page, and check that the browser panel opens and shows the session.
+
 ## Establish a scoped signed-in test session
 
 Import from the profile the user names, by directory name (Default, Profile 2); never copy a real browser profile. Choose it by directory name, not display name, and treat an unreadable profile as unknown, not empty. Import cookies only for the named domains. Importing every cookie in a profile needs its own explicit consent, and is never combined with a domain or storage clearing. Never copy a real browser profile.
@@ -80,6 +82,8 @@ Platform limits. Respect platform cookie protection, such as Windows App-Bound E
 
 Never publish cookie values, passwords, identity or profile text, session details or raw errors in logs. Keychain approval is the user's choice.
 
+Prefer the user signing in themselves, or a scoped existing session. Never extract, copy or display cookies or credentials. After setup, verify a harmless account indicator, such as the account name in the page header, and stop if it shows the wrong identity.
+
 ## Bound a browser collaboration session
 
 Identify the peer through a trusted channel and distinguish local assistance from remote access. Record the named tab or demo, permitted actions, time limit, prohibited data and who can stop the session. Confirm explicit consent for that exact capability and recipient, and verify the peer's identity through the trusted channel before granting any scope; state the expiry in the offer. A request to view one page cannot authorize full browser control. If the host cannot enforce scope, do not pair; suggest an isolated sanitized demo or a noninteractive walkthrough instead.
@@ -91,6 +95,8 @@ Pick the narrowest scope that does the job: read-only, read and write without sc
 Use only host-managed scoped sharing with visible revocation. Keep invitations and sign-in material out of chat and logs; the complete pairing instruction block goes to the user through the host's own channel. For an agent on this machine, write its credentials straight into its own config directory; if that fails, use the remote pairing flow. Do not send a message or grant a broader permission as a workaround. Verify the connected identity, effective access, visible sharing indicator and expiry using a harmless marker before continuing.
 
 On a tab-ownership, domain-denied, rate-limit or token-expiry error, fix the named cause and retry; never widen scope to get past a denial. List paired agents and pending setup keys by name, without their values.
+
+Specify how to revoke the session and check that the disconnect took effect, without sending a pairing link in the answer.
 
 ## Extract visible records without side effects
 
@@ -129,3 +135,5 @@ Save. On approval, move the staged folder into the chosen tier path in one step.
 Verify. After saving, list the skills and confirm the new one appears. Run it once and compare the output with the prototype's JSON. If they differ, report the difference and leave the skill in place; do not roll back silently. The user may remove it and retry.
 
 Reporting. End with one line naming the skill, its tier and the triggers that will now match it.
+
+Plan fixture checks with sanitized sample pages: one with a missing field and one with pagination, each replayed before registration.

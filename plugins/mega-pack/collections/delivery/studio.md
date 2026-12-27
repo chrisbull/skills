@@ -104,6 +104,8 @@ Refinement loop. Tell the user to open the page in their browser. Show the appro
 
 Next steps. After the page is done, offer to create DESIGN.md from the generated design tokens.
 
+Check the layout at a narrow and a wide viewport, and again after the web fonts have loaded, since fallback fonts change line breaks.
+
 ## Audit the rendered journey
 
 Build the design system from the rendered page, not the docs: the fonts, colours, heading sizes and spacing the browser paints. Screenshot each page at 375, 768 and 1440 px. Flag more than three font families, more than twelve non-grey colours, skipped heading levels and off-scale spacing.
@@ -137,6 +139,8 @@ Consistency. Check cross-page consistency: the shared navigation and footer, reu
 Motion. Grade motion: one authored motion moment per page, the timing table, and whether the reduced-motion setting is respected.
 
 Findings. Write each finding as an observation, its impact, and a specific change in the form "change X to Y because Z". Rank findings as high, medium or polish, and triage them in that order.
+
+Reproduce each issue with the on-screen keyboard open. Check that the focused field stays visible and that scroll position is kept.
 
 ## Animate from a verified still
 
@@ -195,3 +199,5 @@ Editing. When the user asks for changes, edit the `.mmd` source and render again
 Delivery. Read the PNG with the Read tool so the user sees it. List the three paths. Add the one-line note: the `.excalidraw` file opens at excalidraw.com (File, then Open), and the user can send the edited scene back for another render. For a PDF, note that the make-pdf skill renders Mermaid fences natively, so embedding the `.mmd` source in the markdown is better than embedding the PNG.
 
 Stop conditions. Never deliver an unrendered triplet, and a `.mmd` file alone is not a diagram. If the bundle is missing or no browser is available, say so and stop. Tell the user to open Aside or to run `./setup` in the gstack repo, and never install a browser or substitute a renderer.
+
+Check that every output keeps the same labels and bounds, and that the source file stays editable. Report these as checks to run, not as completed renders, unless you have rendered them.

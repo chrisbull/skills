@@ -66,6 +66,8 @@ Two kinds of code fail quietly and expensively: code that spends money, and code
 
 Example: `if (report.failures > 0) stop()` passes when `report.failures` is undefined. Require a completed report for this revision, then compare.
 
+Treat a missing report or missing failures value as a failed gate, never a pass. Compute the worst-case paid-call count from the diff's loop bounds and multipliers, and state it. A missing limit is a blocker, not a warning.
+
 ## Find performance costs that grow with data
 
 Ask of each changed path: what happens at a hundred times today's rows, users or files? Give the expected scale or mark it unknown. Never invent a timing.
@@ -152,6 +154,8 @@ A change is often right where it was made and wrong next door. Take each name, v
 
 Report what is now wrong, not what is merely similar. Give both places: the changed line and the stale one. Example: the upload limit rose from 10 to 25 MB in the server, while the form still refuses 11 MB. Users see no improvement at all.
 
+Search the whole repository, not only the changed files, for the old value, name and path. List every remaining hit.
+
 ## Look for what the other reviewers missed
 
 Run this last, on a large or risky diff, with the other findings in hand. Do not repeat them. Look between them.
@@ -164,3 +168,5 @@ Run this last, on a large or risky diff, with the other findings in hand. Do not
 6. **Test the assumptions** behind "only our code calls this" and "that is validated earlier". Find the line that does it. Also check a malformed or unexpected answer from an outside service, validation that exists only in the browser, a configuration value assumed present, and a catch-all handler that swallows its error. Try zero, empty and null inputs.
 
 List which paths you followed and which you did not. Give at most five findings, each with a sequence of events that produces it. Drop any you cannot trace through real code. If other reviewers disagree, say what evidence would settle it. Finding nothing new is a valid result.
+
+Trace each named path end to end, from entry point to storage or response. List any path you did not follow to the end, and say why.

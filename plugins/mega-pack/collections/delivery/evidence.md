@@ -77,6 +77,8 @@ Takeaways. Open the results file with two or three plain takeaways: what works f
 
 Shelved runs. Document any shelved run with its reason, the condition for reopening it, and where its data lives.
 
+Run a pilot of exactly three items first, approved before any spending. The full run needs a separate decision after the pilot results are reviewed.
+
 ## Improve a skill at the cheapest effective layer
 
 Identify the maintained source, generated outputs and active invocation restrictions. Never patch an installed copy instead of its template. Reproduce the failure with a realistic prompt and a nearby negative example before proposing guidance. If the issue is deterministic, prefer an actionable tool error, validation or test. For retry confusion, expose whether the failure is transient and the recovery action at the point of failure.
@@ -152,6 +154,8 @@ Edits. Read each file in full before editing it. Make factual fixes directly: pa
 CHANGELOG. Never overwrite, replace or regenerate CHANGELOG entries. Polish the wording only, and preserve every entry. Edit it with exact-match replacements, never by rewriting the whole file. Make release notes user-forward.
 
 Ship-owned mode. When a ship candidate calls this skill, consume its candidate inputs and follow its steps and JSON result. If the marking, inputs or assets are missing, return `blocked` and do not run standalone. The ship candidate's rules override the standalone steps.
+
+For a rename, map each old name to every place it appears: reference docs, tutorials and release notes.
 
 ## Preflight a print-ready export
 

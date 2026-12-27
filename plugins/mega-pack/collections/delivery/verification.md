@@ -164,3 +164,5 @@ Gaps. Ratchet refused or unsupported calls on the base branch. A new call, a wea
 CI. Read the porting playbook only when planning a multi-week rewrite or sharding a large parity suite in CI. Copy the status workflow and both gate pairs into `.github/workflows/`, set the branches to the base branch, and require all four checks.
 
 Report. Give the exit code and the verbatim `PORT:` footer. Surface every warning, and state plainly the caveats `open_source=unknown` and `ref_freshness=stale` when they appear.
+
+Include a drift check between source and port, and an isolated parity check per slice. Run both without changing the reference outputs.

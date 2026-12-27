@@ -87,6 +87,8 @@ Verification. Verify the exact candidate against the build, test and repository 
 
 Publishing. Only with permission, publish the branch and create or update one PR. Draft the summary, user impact, checks with revisions, known gaps, rollout and backout, and use it as the PR title and body. With permission, open the PR early once the free tests pass, so review runs in parallel. After an uncertain response, look for an existing PR before retrying. Record a receipt for each step so a rerun does not repeat a bump, push or PR. Stop at each gate until the problem is fixed or the user answers. Opening a PR is not permission to merge or deploy.
 
+Before the pull request, verify that database migrations apply and roll back, get review, and confirm the release notes match the change.
+
 ## Separate landing from production rollout
 
 Identify the exact PR, current base and head, target environment, trigger type and recovery owner. Require explicit deployment authorization before a rollout or any merge that triggers one. If merge deploys and the user approved only merge, **stop before merging**. Offer a non-deploying route or request explicit permission for that target. A merge-only step is possible only when it cannot deploy and is independently permitted.
@@ -178,3 +180,5 @@ Before each authorized landing compare the actual head and base to the verified 
 Accept a lane's READY only with a full commit SHA, a pre-ship gate that passed on that exact tree, and a ship receipt for the same head; anything else is incomplete. Stamp each slot on call and verify the stamp before merging. Freeze the base during a train and check it again before each landing, so a moved base is never merged over silently. Record every flaky case with both runs in a ledger, and review that ledger in a daily fix pass; a second failure is never called a flake. Put owner decisions in the controller's record in the owner's own words, and require a short plan before a lane starts building.
 
 On failure stop the queue. Compare the same check on the unchanged candidate and control only within permitted rerun limits. Isolate a first failing prefix if authorized; do not retry until lucky or spend beyond approval. Rebuild once after isolating the cause; persistent failure stays blocked. Return a digest of landed revisions, waiting slots, dependencies, confirmed flakes, next owner and decisions. Deployment is never implied by train membership.
+
+Hold the dependent third slot in place while the first two land. When the base lands, rebuild that slot against the landed base and re-verify it. Never merge it on the old base.

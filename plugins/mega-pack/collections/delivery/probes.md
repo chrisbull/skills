@@ -18,6 +18,8 @@ Example: a coupon works once. Suspect the check runs before the save. Send two a
 
 Finish with charters completed, charters cut by the budget, confirmed failures, and failures seen once. A probe that was refused, timed out or never ran is a gap, not a pass. After any code change, rerun the probes that relied on it.
 
+List every refused or unfinished probe as a gap in the report. Repair nothing during the session; report only.
+
 ## Probe an API, CLI or job against its contracts
 
 For software without a screen, list what it promises and test each promise with the project's own commands. Do not build a new harness.
@@ -40,6 +42,8 @@ For queued work, check accepted, queued, processed and final effect as four fact
 Before probing, confirm the test environment is isolated from production data. A quick pass checks success and the riskiest changed edge only. A regression pass first replays the failures from the previous report, then runs the table.
 
 For the bad-input row, break one documented input rule per request and check that nothing changed after each. Mark each row pass, fail, blocked, not run, or not applicable with a reason. Record the command, starting data, expected result with its source, actual result and revision. Name secrets by variable, never by value, and redact tokens and personal data from every captured output. A missing service is blocked. A refusal the docs promise is a pass.
+
+Break one documented input rule per request (a wrong type or an out-of-range value), then check that the system rejected it and that no state changed: no new records, files or side effects.
 
 ## Fill one screen with worst case data
 
@@ -77,3 +81,5 @@ Use the four levels as written: a feature that fails with no way around is High,
 Look for these too: wrong stacking (z-index), janky animation or unfinished transitions, missing loading and empty states, deletes with no confirmation, placeholder or lorem ipsum text, CORS and mixed-content errors, low contrast, focus traps, missing ARIA labels and missing alt text. A page that takes over 3 seconds to load, or makes over 50 requests, is a speed finding with the numbers shown.
 
 Tag each finding with one kind: function, layout, flow, content, speed, console or accessibility. Merge findings with one cause and list every place it shows. Do not turn the grades into a score unless asked: ten low findings do not equal one critical.
+
+Grade each finding on its evidence, not its position. Critical means data loss, a security breach or a blocked release. High means a broken core flow with no workaround. Low means cosmetic or minor. Report the grades in the order the findings were supplied.
