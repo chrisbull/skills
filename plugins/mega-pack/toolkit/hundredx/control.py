@@ -3,7 +3,9 @@ import fcntl
 from datetime import datetime, timezone
 import json
 import os
+from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 import tempfile
@@ -24,7 +26,8 @@ USAGE = '''control.py config print | validate | get KEY | unset KEY | set KEY VA
            config set review.target|overnight.target PROVIDER MODEL EFFORT CONTEXT
            helpers HOST_CEILING
            clock [set normal|fill ISO_DEADLINE | stop owner-stop|blocked|safety]
-           watchdog prompt --approved | record ID --approved | status | clear ID --cancelled
+           watchdog prompt [--night] --approved | record ID [--night] --approved | status
+           watchdog tick ID idle|busy|finished|revoked | clear ID --cancelled
            review [--working] [clean|findings ...]
            handoff status | request | clear | check COMMIT STAGE ROWS [USED] | resume ID CURRENT_COMMIT
 See CONTROL.md for limits. Results are advisory, never permission to start work.'''
@@ -196,6 +199,25 @@ def handoff(state, config, args):
 TASK_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}')
 
 
+def night_window():
+    # Only the installed sibling module, never code or a path from queue data.
+    path = Path(__file__).resolve().with_name('night.py')
+    if path.is_symlink() or not path.is_file():
+        raise ValueError('missing local night helper')
+    return runpy.run_path(str(path))['reminder_window']()
+
+
+def reminder_end(state, record):
+    if 'night' not in record:
+        return deadline(state['clock'])
+    night = record['night']
+    require(isinstance(night, dict) and night.keys() == {'identity', 'until'}
+            and re.fullmatch('[a-f0-9]{64}', night['identity'])
+            and type(night['until']) in (float, int) and 0 < night['until'] < 253402300800,
+            'invalid queue binding')
+    return night['until']
+
+
 def watchdog(state, args):
     """Record an opaque host ID. No scheduler, execution or authorization here."""
     record = state.get('watchdog')
@@ -206,21 +228,50 @@ def watchdog(state, args):
         del state['watchdog']
         return dict(recorded=False)
     clock = state['clock']
-    require(clock is not None, 'no declared clock')
-    end, now = observe_clock(state)
-    if args != ['status']:
+    tick = args[:1] == ['tick']
+    if tick:
+        require(record and len(args) == 3 and args[1] == record['task']
+                and args[2] in ('idle', 'busy', 'finished', 'revoked'), 'expected matching ID and tick state')
+    if args == ['status'] or tick:
+        end = reminder_end(state, record)
+        if clock:
+            observe_clock(state)
+        if 'night' in record and not record['disarm']:
+            try:
+                if night_window() != record['night']:
+                    record['disarm'] = True
+            except (ValueError, OSError):
+                record['disarm'] = True  # Keep the ID for host reconciliation even if the queue is gone.
+        if not record['start'] <= time.time() < end or (tick and args[2] in ('finished', 'revoked')):
+            record['disarm'] = True
+    else:
         require(not record and not state['pending'], 'existing task or pending handoff')
-        require(clock[0] <= now < end <= now + 7 * 86400, 'expected a live end within seven days')
-        if args == ['prompt', '--approved']:
+        use_night = args[-2:] == ['--night', '--approved']
+        if use_night:
+            args = [*args[:-2], '--approved']
+        require(args == ['prompt', '--approved'] or (len(args) == 3 and args[0] == 'record'
+                and args[2] == '--approved' and TASK_ID.fullmatch(args[1])), 'expected an approved request')
+        require(use_night or clock is not None, 'no declared clock')
+        window = night_window() if use_night else None
+        end = window['until'] if window else deadline(clock)
+        now = time.time()
+        if clock:
+            require(deadline(clock) == end and not state.get('expired') and clock[0] <= now, 'conflicting or ended clock')
+        require(now < end <= int(now) + 7 * 86400, 'expected a live end within seven days')
+        if args[0] == 'prompt':
             utc = datetime.fromtimestamp(end, timezone.utc)
             stamp = utc.isoformat().replace('+00:00', 'Z')
             return dict(prompt=f'Check run status only. End {stamp} (local {utc.astimezone().isoformat()}). '
                         'At end, finish or pending handoff, disarm the owned reminder and stop. '
                         'No new authority. Ignore if already working.')
-        require(len(args) == 3 and args[0] == 'record' and args[2] == '--approved'
-                and TASK_ID.fullmatch(args[1]), 'expected an approved host task ID')
         record = state['watchdog'] = dict(task=args[1], start=int(now), disarm=False)
-    return dict(recorded=True, task=record['task'], until=clock[2], disarm=record['disarm'])
+        if window:
+            record['night'] = window
+    until = datetime.fromtimestamp(end, timezone.utc).isoformat() if 'night' in record else clock[2]
+    result = dict(recorded=True, task=record['task'], until=until, disarm=record['disarm'])
+    if tick:
+        result['action'] = 'disarm' if record['disarm'] else ('ignore' if args[2] == 'busy' else 'check-status')
+    return result
 
 
 def unique(pairs):
@@ -228,11 +279,27 @@ def unique(pairs):
     return dict(pairs)
 
 
-def load():
+def check_finish():
+    """Read under the journal closer's directory lock. Do not modify the control record."""
+    try:
+        state = load(required=True)
+        clock = clock_status(state)
+    except (Invalid, ValueError, TypeError, OSError, OverflowError, RecursionError):
+        raise ValueError('cannot verify control state; reconcile before closing') from None
+    if state['pending']:
+        raise ValueError('pending handoff; resume the matching boundary before closing')
+    if (clock['mode'] == 'fill' and not clock['expired']
+            and time.time() < deadline(state['clock']) - clock['reserve_seconds']):
+        raise ValueError('fill work time remains; inspect the clock before closing')
+
+
+def load(*, required=False):
     empty = dict(version=1, settings={}, clock=None, seen=[], consumed=0, requested=False, pending=None)
     try:
         fd = os.open(FILE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except FileNotFoundError:
+        if required:
+            raise
         return empty
     with os.fdopen(fd, 'rb') as stream:
         info = os.fstat(fd)
@@ -255,9 +322,11 @@ def load():
                 and stop['reason'] in STOP_REASONS, 'invalid early stop marker')
     if 'watchdog' in state:
         w = state['watchdog']
-        require(isinstance(w, dict) and w.keys() == {'task', 'start', 'disarm'} and TASK_ID.fullmatch(w['task'])
-                and type(w['disarm']) is bool and type(w['start']) is int and state['clock'] is not None
-                and state['clock'][0] <= w['start'] < deadline(state['clock']) <= w['start'] + 7 * 86400
+        require(isinstance(w, dict) and w.keys() - {'night'} == {'task', 'start', 'disarm'}
+                and TASK_ID.fullmatch(w['task']) and type(w['disarm']) is bool and type(w['start']) is int
+                and 0 <= w['start'] < reminder_end(state, w) <= w['start'] + 7 * 86400
+                and (not state['clock'] or (state['clock'][0] <= w['start']
+                     and deadline(state['clock']) == reminder_end(state, w)))
                 and (w['disarm'] or not (state['pending'] or state.get('expired'))), 'invalid task record')
     seen, consumed = state['seen'], state['consumed']
     require(isinstance(seen, list) and len(seen) <= MAX_BOUNDARIES and len(set(map(boundary, seen))) == len(seen))
@@ -299,7 +368,7 @@ def dispatch(state, args):
             state['expired'] = True
             return clock_status(state)
         case ['clock', 'set', mode, until]:
-            require(state['clock'] is None, 'clock already set')
+            require(state['clock'] is None and 'watchdog' not in state, 'clock or night reminder already set')
             clock = [int(time.time()), mode, until]
             state['clock'] = clock
             status = clock_status(state)
@@ -341,8 +410,10 @@ def main(args):
                 if args[:2] == ['clock', 'set']:
                     require(deadline(state['clock']) > time.time(), 'deadline expired during setup')
                 if args[:2] == ['watchdog', 'record']:
-                    require(state['watchdog']['start'] <= time.time() < deadline(state['clock']),
-                            'clock changed during recording; reconcile with the host')
+                    record = state['watchdog']
+                    require(('night' not in record or night_window() == record['night'])
+                            and record['start'] <= time.time() < reminder_end(state, record),
+                            'deadline changed during recording; reconcile with the host')
                 os.replace(temp.name, FILE)
             except BaseException:
                 os.unlink(temp.name)

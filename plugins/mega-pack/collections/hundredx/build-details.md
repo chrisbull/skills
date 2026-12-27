@@ -5,8 +5,6 @@
 
 **Protect existing work before starting.** Verify which directory, checkout and branch the owner authorized. A directory with only a brief may still be inside an existing repository. Use the project’s branch and worktree rules. Run `run.py status` before any initialization; resume existing state or choose a fresh owned directory. `run.py init GOAL` refuses to overwrite the old journal. No automatic archival, forced fresh start or assumption that main is writable.
 
-For a new standalone job in a folder containing only the brief, stay there. The upstream default branch is main; existing worktree and branch rules take precedence. Reuse one slug of up to four lowercase hyphen-separated words for folder, branch suffix and log ID. Never overwrite an earlier run to implement this convention.
-
 ### Modes
 
 For a mode-selection question, name the invocation, explain what it does, and state the boundary: only explicit invocation selects a mode, never a word inside a brief. The names below are original skill names. In this pack use the corresponding `hundredx:` playbook, not an uninstalled slash command.
@@ -26,16 +24,16 @@ For a mode-selection question, name the invocation, explain what it does, and st
 
 ### The app folder
 
-For an app (something new, several features at once, or a rewrite), work in the current folder when it is empty or holds only the brief. Otherwise work in `./<slug>/`, on the main branch. In a repo with history, use branch `100x/<slug>`, stage only the files you changed, and leave the owner's uncommitted files untouched. The slug is the goal in at most four lowercase hyphenated words, like `tip-splitter`, made once and reused for the folder, the branch and the log id.
+For a new standalone job, stay in the approved current folder when it is empty or holds only the brief. Reuse a slug of at most four lowercase hyphenated words, such as `tip-splitter`, for folder, branch suffix and log ID when permitted. In a repository follow its task-branch and worktree policy even if the current folder looks empty. Stage only your authorized files. A historical default of main is not permission to edit main.
 
 ### Starting the run
 
-Start with `python3 -IB "$HX/run.py" init "GOAL"` from the bundled guide. Read the local project for its actual stack and test commands. The helper does not discover deploy targets.
+From the approved directory, inspect the current run first. If the journal exists use `python3 -IB "$HX/run.py" recover` and compare the goal, boundary, outstanding requests and review IDs with the actual revision. Check the project for its real stack and test commands; the helper does not discover deploy targets.
 
-An earlier journal is not permission to reset it. Check its goal and resume the matching run or choose a fresh approved folder.
+Only if there is no journal and this is an authorized new run, use `python3 -IB "$HX/run.py" init "GOAL"`. A malformed or inaccessible journal is a blocker, not an empty directory. Never move old files or tags aside to get a fresh start.
 
 If the bundled helper cannot run, report the missing prerequisite. Work from these steps with an explicit record of checks; do not claim an automated receipt or install anything.
 
 ### Loop finishes
 
-`100x finish` refuses a loop that owes a judge and has none. Every fill round ends with a fresh judge, and so does each polish pass when `polish.judge` is on.
+Each fill round and each judged polish pass needs a named ask, a fresh review and an answer to each finding before the next loop. Follow `hundredx:100x-judge` and inspect `run.py recover` before dispatch. `run.py finish` refuses an outstanding recorded review, not an omitted one. Reconcile every owed loop yourself. A missing review is unreviewed, never clean.

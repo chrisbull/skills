@@ -15,7 +15,7 @@ Keep the old phase (`ops` for an environment choice, `pivot` for a change of dir
 Log a row only when another reasonable choice existed. Routine edits belong in Git. From the approved job directory use `python3 -IB "$HX/receipts.py" decision STAGE CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE RESULT`. For example:
 
 ```sh
-python3 -IB "$HX/receipts.py" decision build 'Use demo prices' 'Contact a real provider' 'No approved account' 'Selected local fixtures' 'inferred. Project setup lists a required provider key; no access granted' keep
+python3 -IB "$HX/receipts.py" decision ops 'Use demo prices' 'Contact a real provider' 'No approved account' 'Selected local fixtures' 'inferred. Project setup lists a required provider key; no access granted' open
 ```
 
 Adapt every field to the real evidence; a setup reference is not proof a credential exists or is missing. Never inspect a secret file. Use `measured. ` for an observed result, `inferred. ` with a stated basis, or `guess. ` with the gap. Use `keep`, `revert`, `open`, `done` or a signed decimal result. For polish only, `--screens PASS BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER` records the measured counts. Inspect every state and resolve each weak finding. A polish decision is not a completed screen pass. `receipts.py status` returns separate counts; `report` returns operator-supplied records, not authenticated proof. `run.py log NOTE` is a plain journal note, never a structured decision. See `toolkit/hundredx/RECEIPTS.md`.
