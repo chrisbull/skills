@@ -103,7 +103,7 @@ Design calls and the final say never leave the router, and every worker report g
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 6 commands, 10 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins and from ECC, a skill-suggest prompt hook that is on by default, 2 session hints and 2 guards that are off by default, and 10 skills of my own. Most of ECC is [deferred](./docs/megapack-scope.md#deferred), and matching behaviour is not yet proven in a live session.
+- **[mega-pack](./plugins/mega-pack/README.md)**: The 24 domain guides plus 2 commands, 3 agents and 2 skills ported from Anthropic's feature-dev, frontend-design and claude-md-management plugins, a skill-suggest prompt hook that is on by default, 2 session hints that are off by default, and 10 skills of my own. ECC was removed in 0.14.0, and matching behaviour of the ported parts is not yet proven in a live session.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
 
 ## Contributing
