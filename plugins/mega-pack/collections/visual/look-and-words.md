@@ -1,9 +1,9 @@
 <!-- Changed from nicobailon/visual-explainer@916b212 (MIT) -->
 # Look and words for a page
 
-## Set the look, type, theme and words for the subject
+## Set the look, type, layout and figures
 
-Choose the register from the content, then let the subject tint it. Precedence: the user's words, then the project's design system, then this guide. Reuse the kit's classes first, and write custom CSS tokens only through the kit's steps. Use a named palette or a switchable theme only when the user asks for one.
+Choose the register from the content, then let the subject tint it. Reuse the kit's classes first, and write custom CSS tokens only through the kit's steps. Use a named palette or a switchable theme only when the user asks for one.
 
 **Registers**
 
@@ -57,7 +57,11 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 
 **Topic motif.** Two or three touches at most: the subject's accent hue, adjusted to 4.5:1 in both schemes (keep the register accent if the hue reads as a status); a stage texture at 15% contrast or less (grid, ruled lines, isometric); line glyphs from the domain's own symbols; one typographic habit of the domain and its shape language, such as swimlanes, a ledger or a timing staff. No puns, mascots or illustration.
 
-**Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
+Slide and video decks copy the register block from `kit/kit.css`.
+
+## Words, the never-list and known traps
+
+Precedence: the user's words, then the project's design system, then the style guide. **Never use:** Inter, Roboto, Arial or system-ui as the only font; violet or fuchsia accents; neon; glassmorphism; gradient text, backgrounds or blobs; clip-art, mascots or emoji markers; centred everything; an accent bar on a rounded card; `01 / 02 / 03` when the order does not matter.
 
 **Words.**
 
@@ -68,7 +72,9 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 
 **Known traps.** Put code in a scroll container and let long paths wrap (`overflow-wrap:anywhere`). No `display:flex` on an `<li>` whose marker matters. Inside KaTeX or MathJax, write `<` as `&lt;`. Section navigation only for four or more sections.
 
-**Themes (only when the user asks for switchable themes or names a palette).**
+## Themes and font pickers, only when asked
+
+Use this only when the user asks for switchable themes or names a palette.
 
 - One fixed palette per theme, not a light and dark pair. The picker is the reader's light/dark control, so theme values never go inside `prefers-color-scheme`.
 - Dark ids: dracula, nord, one-dark, catppuccin-mocha, tokyo-night, gruvbox-dark, synthwave-84. Light ids: solarized-light, github-light, catppuccin-latte, gruvbox-light. Font pairs: dm, instrument, plex, bricolage, jakarta. Load all the font families in one Google Fonts link.
@@ -77,5 +83,3 @@ Choose the register from the content, then let the subject tint it. Precedence: 
 - `applyTheme` sets every token with `root.style.setProperty`; `applyFont` sets `--font-body` and `--font-mono`. Both update `aria-pressed` and redraw baked or measured content, such as canvas charts. Read fonts only through `var(--font-body)` and `var(--font-mono)` in rules.
 - Set the default theme and font in `:root` as plain CSS, so the page renders without JavaScript. The picker bar sits top right, each control with `aria-pressed`, hidden in print, and built from the theme data.
 - Seed the defaults from the project config (`visual-explainer.config.md`, `theme:` and `font:`), with a personal override in `.claude/visual-explainer.local.md`. An unknown value falls back to the page's own choice.
-
-Slide and video decks copy the register block from `kit/kit.css`.

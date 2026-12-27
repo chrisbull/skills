@@ -93,21 +93,21 @@
   "visual-explainer.words-look": {
     "domain": "design",
     "file": "look-and-words.md",
-    "heading": "Set the look, type, theme and words for the subject",
+    "heading": "Words, the never-list and known traps",
     "retain": false,
     "reason": "SKILL.md's Look, Words and Known traps: precedence, the never-list, sentence rules and traps."
   },
   "references.style-guide.md": {
     "domain": "design",
     "file": "look-and-words.md",
-    "heading": "Set the look, type, theme and words for the subject",
+    "heading": "Set the look, type, layout and figures",
     "retain": false,
     "reason": "Registers, principles, type, layout, figures and topic motif, condensed."
   },
   "references.themes.md": {
     "domain": "design",
     "file": "look-and-words.md",
-    "heading": "Set the look, type, theme and words for the subject",
+    "heading": "Themes and font pickers, only when asked",
     "retain": false,
     "reason": "Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
   },
