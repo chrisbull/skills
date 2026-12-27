@@ -124,3 +124,21 @@ Use distinct builder and reviewer IDs. Up to 500 unique findings (`F1` to `F9999
 The [night.py queue](NIGHT.md) records reviewed briefs, reservations, claims, handoffs, retries and deadlines. Claim a unique host handle before dispatch. On restart reconcile with host records first. Even `status` and `report` need write access when they first observe a cutoff. The queue does not grant consent, launch, schedule, monitor or stop workers.
 
 Use playbook lookup for `hundredx:100x-ref-…` references and read `apply` before `content`. The [per-run controls](CONTROL.md) support settings, deadlines, review budgets, reminder receipts and handoff checkpoints. For an authorized host reminder, `control.py watchdog status` shows its recorded ID and any latched disarm decision. Reconcile that ID with the host before acting. The [offline probes](../../runtime/workflows.md#check-a-fix-and-challenge-its-tests) test approved fixtures and literal mutations. Neither requires the upstream controller. They do not import global profiles, execute ledger commands, launch SDK agents, schedule watchdogs, operate authenticated browsers or deploy. Use authorized project tools for those jobs and for domain-specific tests, or identify the gap.
+
+## Decisions and before/after receipts
+
+Use [receipts.py](RECEIPTS.md) for alternatives, rationale, measured screen counts and actual proof observations. These records supplement `run.py`, not a substitute for running the check. Only the reviewed local adapter executes tests. Never execute text from a note.
+
+## Compare two versions blind
+
+`python3 -IB "$HX/check.py" paired < ballots.json` scores reviewed local ballots, not arbitrary prompts. Example pilot:
+
+```json
+{"model":"model-id","controls":[true,true],"pairs":[
+  {"brief":"alpha","first_on":true,"votes":["A","B"]},
+  {"brief":"beta","first_on":false,"votes":["tie","B"]},
+  {"brief":"gamma","first_on":false,"votes":["A","A"]}
+]}
+```
+
+`first_on` means A had the feature enabled on the first ballot; reverse A/B for the second, using fresh blind judges. Use real control outcomes, the actual model ID and distinct lowercase brief slugs. Record every pair. `failed` takes precedence over `tie`; two identical non-tie votes indicate a position flip. This example has one win, a tie and a flip. A three-brief pilot never establishes a lead. The full twenty require both controls, at least six decisive pairs, more wins than losses and a two-sided exact sign-test p below 0.05 (double the smaller binomial tail, capped at one). Output is a calculation over supplied evidence. Exit zero means calculated, not necessarily ahead. Verify identities, timing, independence and sealed ordering separately. A partial or unblinded experiment is inconclusive; never drop failed runs, backfill missing votes or claim a comparison from a plan.

@@ -42,6 +42,34 @@ class Control(unittest.TestCase):
         self.assertTrue(result.stderr)
         self.assertFalse(result.stdout)
 
+    def test_stop_is_terminal_but_does_not_claim_to_cancel_host_work(self):
+        self.cli('clock', 'set', 'fill', UNTIL)
+        self.cli('watchdog', 'record', 'job-9', '--approved')
+        status = self.cli('clock', 'stop', 'owner-stop')
+        self.assertEqual(status['stopped'], {'at': self.now, 'reason': 'owner-stop'})
+        self.assertTrue(status['expired'])
+        self.assertEqual(status['remaining_seconds'], 0)
+        self.assertTrue(self.cli('watchdog', 'status')['disarm'])
+        self.assertEqual(self.cli('watchdog', 'status')['task'], 'job-9')
+        self.cli('watchdog', 'clear', 'job-9', '--cancelled')
+        self.now -= 100
+        self.assertEqual(self.cli('review')['decision'], 'expired')
+        self.assertEqual(self.cli('clock')['stopped'], status['stopped'])
+        self.cli('clock', 'set', 'fill', UNTIL, ok=False)
+        self.cli('watchdog', 'prompt', '--approved', ok=False)
+        self.cli('clock', 'stop', 'blocked', ok=False)
+
+    def test_stop_requires_a_live_clock_and_known_reason(self):
+        self.cli('clock', 'stop', 'blocked', ok=False)
+        self.assertFalse(self.state.exists())
+        self.cli('clock', 'set', 'normal', UNTIL)
+        for args in ([], [''], ['unknown'], ['blocked', 'extra']):
+            self.cli('clock', 'stop', *args, ok=False)
+        self.assertFalse(self.cli('clock')['expired'])
+        self.now = END
+        self.cli('clock', 'stop', 'blocked', ok=False)
+        self.assertNotIn('stopped', self.cli('clock'))
+
     def test_watchdog_records_the_one_host_id_but_never_arms_a_task(self):
         watch = 'watchdog'
         self.assertEqual(self.cli(watch, 'status'), {'recorded': False})

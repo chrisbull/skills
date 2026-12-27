@@ -14,6 +14,7 @@ FILE = '.megapack-100x-control.json'
 LIMIT = 128 * 1024
 STAGES = ('core', 'build', 'depth', 'polish', 'must-not-break', 'review', 'ship')
 MAX_BOUNDARIES = 1024
+STOP_REASONS = ('owner-stop', 'blocked', 'safety')
 DEFAULTS = {'review.enabled': True, 'review.rounds': 2, 'review.timeoutMinutes': 20,
             'review.target': None, 'overnight.target': None, 'subagents.atOnce': 1,
             'context.handoffAt': None, 'context.handoffAfter': None}
@@ -22,7 +23,7 @@ MAXIMUM = {'review.rounds': 32, 'review.timeoutMinutes': 1440, 'subagents.atOnce
 USAGE = '''control.py config print | validate | get KEY | unset KEY | set KEY VALUE
            config set review.target|overnight.target PROVIDER MODEL EFFORT CONTEXT
            helpers HOST_CEILING
-           clock [set normal|fill ISO_DEADLINE]
+           clock [set normal|fill ISO_DEADLINE | stop owner-stop|blocked|safety]
            watchdog prompt --approved | record ID --approved | status | clear ID --cancelled
            review [--working] [clean|findings ...]
            handoff status | request | clear | check COMMIT STAGE ROWS [USED] | resume ID CURRENT_COMMIT
@@ -98,7 +99,8 @@ def clock_status(state):
     remaining = max(0, int(end - now))
     fifth = (end - start + 4) // 5
     reserve = fifth if mode == 'normal' else 300
-    return dict(mode=mode, deadline=until, expired=now >= end, final_fifth=now >= end - fifth,
+    return dict(**({'stopped': state['stopped']} if 'stopped' in state else {}),
+                mode=mode, deadline=until, expired=now >= end, final_fifth=now >= end - fifth,
                 remaining_seconds=remaining, reserve_seconds=reserve,
                 until_final_fifth_seconds=max(0, remaining - fifth),
                 review_seconds=max(0, remaining - reserve))
@@ -239,13 +241,18 @@ def load():
         raw = stream.read(LIMIT + 1)
     require(len(raw) <= LIMIT, 'state too large')
     state = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
-    require(isinstance(state, dict) and state.keys() - {'watchdog', 'expired'} == empty.keys()
+    require(isinstance(state, dict) and state.keys() - {'watchdog', 'expired', 'stopped'} == empty.keys()
             and type(state['version']) is int
             and state['version'] == 1 and isinstance(state['settings'], dict))
     if state['clock'] is not None:
         deadline(state['clock'])
     if 'expired' in state:
         require(state['expired'] is True and state['clock'] is not None, 'invalid clock marker')
+    if 'stopped' in state:
+        stop = state['stopped']
+        require(state.get('expired') is True and isinstance(stop, dict) and stop.keys() == {'at', 'reason'}
+                and type(stop['at']) is int and state['clock'][0] <= stop['at'] < deadline(state['clock'])
+                and stop['reason'] in STOP_REASONS, 'invalid early stop marker')
     if 'watchdog' in state:
         w = state['watchdog']
         require(isinstance(w, dict) and w.keys() == {'task', 'start', 'disarm'} and TASK_ID.fullmatch(w['task'])
@@ -282,6 +289,14 @@ def dispatch(state, args):
         case ['helpers', ceiling]:
             return dict(child_limit=min(config['subagents.atOnce'], number(ceiling)))
         case ['clock']:
+            return clock_status(state)
+        case ['clock', 'stop', reason]:
+            clock, now = state['clock'], int(time.time())
+            require(reason in STOP_REASONS, 'use owner-stop, blocked or safety')
+            require(clock is not None and not state.get('expired') and clock[0] <= now < deadline(clock),
+                    'expected a live clock')
+            state['stopped'] = dict(at=now, reason=reason)
+            state['expired'] = True
             return clock_status(state)
         case ['clock', 'set', mode, until]:
             require(state['clock'] is None, 'clock already set')

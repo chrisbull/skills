@@ -150,6 +150,45 @@ def review(data):
     print(f'complete record: {len(findings)} findings, {deferred} deferred; verify the supplied evidence separately')
 
 
+def paired(data):
+    """Count both blind orientations; the underlying protocol is checked by the operator."""
+    require(data.keys() == {'model', 'controls', 'pairs'}, 'expected model, controls and pairs')
+    model, controls, pairs = data['model'], data['controls'], data['pairs']
+    require(isinstance(model, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_./:-]{0,127}', model),
+            'expected one model ID')
+    require(isinstance(controls, list) and len(controls) == 2 and all(type(c) is bool for c in controls),
+            'expected two boolean control outcomes')
+    require(isinstance(pairs, list) and len(pairs) in (3, 20), 'expected three pilot or twenty full pairs')
+    counts = dict(on=0, off=0, ties=0, flips=0, failed=0)
+    seen = set()
+    for row in pairs:
+        require(isinstance(row, dict) and row.keys() == {'brief', 'first_on', 'votes'}, 'invalid pair')
+        name, first, votes = row['brief'], row['first_on'], row['votes']
+        require(isinstance(name, str) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', name) and name not in seen,
+                'expected distinct brief IDs')
+        seen.add(name)
+        require(type(first) is bool and isinstance(votes, list) and len(votes) == 2 and
+                all(vote in ('A', 'B', 'tie', 'failed') for vote in votes), 'invalid votes or ordering')
+        if 'failed' in votes:
+            bucket = 'failed'
+        elif 'tie' in votes:
+            bucket = 'ties'
+        elif votes[0] == votes[1]:
+            bucket = 'flips'  # Same position picked after swapping A and B.
+        else:
+            bucket = 'on' if (votes[0] == 'A') == first else 'off'
+        counts[bucket] += 1
+    n = counts['on'] + counts['off']
+    tail = sum(math.comb(n, i) for i in range(min(counts['on'], counts['off']) + 1))
+    p = min(1, 2 * tail / 2**n)
+    reasons = [reason for blocked, reason in (
+        (len(pairs) != 20, 'pilot'), (not all(controls), 'control failed'),
+        (n < 6, 'fewer than six decisive pairs'), (counts['on'] <= counts['off'], 'no positive lead'),
+        (p >= 0.05, 'two-sided p >= 0.05')) if blocked]
+    print(json.dumps(dict(model=model, counts=counts, decisive=n, two_sided_p=p, reasons=reasons,
+                          verdict='not shown' if reasons else 'ahead', basis='supplied ballots only')))
+
+
 def unique_keys(pairs):
     obj = {}
     for key, value in pairs:
@@ -167,6 +206,7 @@ def main():
     age.add_argument('--max-age-hours', type=float, default=24)
     commands.add_parser('model')
     commands.add_parser('review')
+    commands.add_parser('paired')
     args = cli.parse_args()
     raw = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
@@ -176,6 +216,8 @@ def main():
         fresh(data, args)
     elif args.command == 'review':
         review(data)
+    elif args.command == 'paired':
+        paired(data)
     else:
         model(data)
 
