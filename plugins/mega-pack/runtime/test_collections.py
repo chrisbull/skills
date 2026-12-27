@@ -17,15 +17,6 @@ UNTRIED = 'addyosmani'
 NO_TRIALS = ('motion', 'craft', 'webmotion', 'hundredx', 'visual')
 
 
-# Batch 1 of the coverage plan (Superpowers, MegaPack 0.5.0) changed these sections without rerunning
-# their model trials, by the owner's decision. The map marks each one "Unverified, text new".
-# After a rerun, remove the section here and its mark in the map.
-UNVERIFIED = {'brainstorming', 'diagnosing-superpowers', 'executing-plans', 'subagent-driven-development',
-              'systematic-debugging', 'writing-plans', 'writing-skills', 'finishing-a-development-branch',
-              'test-driven-development', 'using-git-worktrees', 'using-superpowers', 'requesting-code-review',
-              'verification-before-completion'}
-
-
 class Release(unittest.TestCase):
     def test_direct_guides_discover_bundled_workflows_first(self):
         for domain in pack.DOMAINS + ('router',):
@@ -69,7 +60,7 @@ class Release(unittest.TestCase):
         report, issues = {}, []
         pack.inspect_books(report, lambda *args: issues.append(args))
         # Only the warnings for sections changed since their last trials are allowed.
-        allowed = ('superpowers', 'mattpocock', UNTRIED) + NO_TRIALS
+        allowed = ('mattpocock', UNTRIED) + NO_TRIALS
         self.assertEqual([i for i in issues if not (i[1] == 'stale_trials' and i[2] in allowed)], [])
         for family, count in [('taste', 17), ('superpowers', 15), ('gstack', 77), ('mattpocock', 40), (UNTRIED, 12)]:
             prefix = 'collections/' + pack.BOOKS[family] + '/'
@@ -89,37 +80,36 @@ class Release(unittest.TestCase):
                 self.assertTrue(row['retain'])
                 self.assertTrue(row['reason'].startswith('Unverified, text new.'))
 
-    def test_every_gstack_section_has_a_fresh_trial(self):
-        rows = pack.decode(pack.read(pack.BASE, 'collections/delivery/map.json'))
-        cases = pack.decode(pack.read(pack.BASE, 'collections/delivery/cases.json'))
-        records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['gstack']
-        self.assertEqual({c['source'] for c in cases}, set(rows))
-        self.assertEqual(len(records), len(cases))
-        self.assertFalse(any(r['reason'].startswith(pack.UNVERIFIED) for r in rows.values()))
-        for record, case in zip(records, cases):
-            row = rows[case['source']]
-            body = pack.sections('collections/delivery/' + row['file'])[row['heading']]
-            with self.subTest(source=case['source']):
-                self.assertTrue(pack.current_trial(record, body, case))
+    def test_all_scored_workflows_have_fresh_trials(self):
+        scores = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))
+        for key in ('superpowers', 'taste', 'gstack'):
+            prefix = 'collections/' + pack.BOOKS[key] + '/'
+            rows = pack.decode(pack.read(pack.BASE, prefix + 'map.json'))
+            cases = pack.decode(pack.read(pack.BASE, prefix + 'cases.json'))
+            records = scores[key]
+            self.assertEqual({c['source'] for c in cases}, set(rows))
+            self.assertEqual(len(records), len(cases))
+            for record, case in zip(records, cases):
+                row = rows[case['source']]
+                body = pack.sections(prefix + row['file'])[row['heading']]
+                with self.subTest(family=key, source=case['source']):
+                    self.assertFalse(row['reason'].startswith(pack.UNVERIFIED))
+                    self.assertTrue(pack.current_trial(record, body, case))
+
+    def test_studio_sections_use_packaged_tools(self):
+        for name in ('direction', 'identity', 'tasks', 'material', 'drawing'):
+            body = pack.read(pack.BASE, f'collections/studio/{name}.md').decode()
+            self.assertIn('runtime/studio.py', body)
+            self.assertNotIn("the kit's", body.lower())
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_lookup_says_which_sections_are_unverified(self, _):
-        for name in pack.decode(pack.read(pack.BASE, 'collections/methods/map.json')):
-            with self.subTest(source=name):
-                item = pack.playbook('superpowers:' + name, show=True)['matches'][0]
-                self.assertEqual(item.get('note'), pack.UNVERIFIED if name in UNVERIFIED else None)
-
-    def test_only_batch_1_sections_skip_fresh_trials(self):
-        rows = pack.decode(pack.read(pack.BASE, 'collections/methods/map.json'))
-        cases = pack.decode(pack.read(pack.BASE, 'collections/methods/cases.json'))
-        records = pack.decode(pack.read(pack.BASE, 'benchmarks/workflows.json'))['superpowers']
-        self.assertEqual({k for k, r in rows.items() if r['reason'].startswith(pack.UNVERIFIED)}, UNVERIFIED)
-        self.assertEqual(len(records), len(cases))
-        for record, case in zip(records, cases):
-            row = rows[case['source']]
-            body = pack.sections('collections/methods/' + row['file'])[row['heading']]
-            with self.subTest(source=case['source']):
-                self.assertEqual(pack.current_trial(record, body, case), case['source'] not in UNVERIFIED)
+    def test_lookup_reports_fresh_and_unverified_guides(self, _):
+        for family in ('superpowers', UNTRIED):
+            rows = pack.decode(pack.read(pack.BASE, f'collections/{pack.BOOKS[family]}/map.json'))
+            for name in rows:
+                with self.subTest(family=family, source=name):
+                    item = pack.playbook(f'{family}:{name}', show=True)['matches'][0]
+                    self.assertEqual(item.get('note'), pack.UNVERIFIED if family == UNTRIED else None)
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_every_exact_alias_returns_its_own_section(self, _):

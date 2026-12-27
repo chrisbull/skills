@@ -3,12 +3,12 @@
     [
       "brainstorming",
       "PPP",
-      "682b6ffb8a106e9c0693462ec574e52fc7b9c87853c2ef10ed89261f6f44fc0f"
+      "0ffae6cf0b8e1a6ee0e276072a394884df47b953f5397380bad53b1693049724"
     ],
     [
       "diagnosing-superpowers",
       "PPP",
-      "339a4aa8dc76bce578ab77399274075df9738a31b7073caa4d4c2f8062314e49"
+      "ccc67ab29749d6fbb2ca0b8791872af75fdbd1bd550a7bd2eb99006c484f63f2"
     ],
     [
       "dispatching-parallel-agents",
@@ -18,12 +18,12 @@
     [
       "executing-plans",
       "PPP",
-      "a18139a3fb5fa39b1a85f385be6abbd7b1fe88414dfa48c25ae333fd6b2fc2e5"
+      "114840a668c34a5939e6be7aebedaa7a720b0a461d33e53dbeee84b1d3705733"
     ],
     [
       "finishing-a-development-branch",
-      "FF",
-      "dac5074a8d8e8231ed85ea7d06664552c549b1484307d3c93635c7e261368cb9"
+      "PP",
+      "026fff72c4a63fd736787f77cc49f39191d7657978680bc184f8e8686812b2cf"
     ],
     [
       "receiving-code-review",
@@ -33,47 +33,47 @@
     [
       "requesting-code-review",
       "PP",
-      "022b7333c952448c24263b09d7ed0066567aa71ea86478d5ff255a5551da849a"
+      "b8d59b3dd9a1a90046ee8b9c02c8f7ceeb403f7d3b35a561503005bab48d4085"
     ],
     [
       "subagent-driven-development",
-      "PFP",
-      "393a726c90603155f89b160b565447c9792f4079863b8f83b4914a0a4a6429a6"
+      "PPP",
+      "b77137a68bcfed6b4d806342b503a66560ff5f3e9e4605d0e3492d320a88748b"
     ],
     [
       "systematic-debugging",
-      "PFP",
-      "31b6fe551549c91ad1b3a3e677d993fbecbe445dc5ef729d82d8396537b7dc79"
+      "PPP",
+      "eb0daadaaa4f610d0d7e7d765445dcd37ba7e2225fd0ab2d688084d7a3053ac7"
     ],
     [
       "test-driven-development",
-      "PPF",
-      "eada39a0f986e9c44f7b10876152e55be57a8598f7c252b5fa69853019495025"
+      "PPP",
+      "5abf254cb4d70a7adc8a6276e3cf5590391036f225c9f073f77d28ed64cdc0a2"
     ],
     [
       "using-git-worktrees",
-      "PF",
-      "1382e91a6e75f51296c340087311d51714412c46ac10db45219e91e7649df062"
+      "PP",
+      "95a03fca2e0be2dc39ecba04fbd98fea2cf8b06f2cca0d3250bd0b45211ff077"
     ],
     [
       "using-superpowers",
       "PP",
-      "18f29a4c289eb5cb380791c6c47f61fa1e6d1673b261062744a4e3f94ca3bc93"
+      "dafcdfec686d063aff3f144e4a13d82e97b392470d0ebcb431e5d02e16b56c07"
     ],
     [
       "verification-before-completion",
       "PP",
-      "dcd24dc8ae9eb35edf595196a1b25b9ef8a165f2828c72eb88ae64770a8f9bec"
+      "c1fb2e71374bebeedf0bce6d46403c8fe1534f21fa7ca72c01175be7b8d3d8ce"
     ],
     [
       "writing-plans",
       "PP",
-      "961b6e57b918598af9d2bc1eaaf44917341deb4b9c17bde3b003eab98f7da89b"
+      "82b29b30770a11965af3dfe4c01d07d6a91adf4d4fe0bea80a1b47c9958f79a3"
     ],
     [
       "writing-skills",
       "PPP",
-      "678774c6c2e01995d41e025733180a84bd9216fe736725484f0640cda38df9e7"
+      "4fb6378448c87b47e84a3ea6e140206e8ab24335cd03f23ac2ddffd6560b33f5"
     ]
   ],
   "gstack": [
@@ -466,13 +466,13 @@
   "taste": [
     [
       "taste-skill",
-      "FPPP",
-      "314372dc326a8287e9692d4cfcc579c86654a39f48032fb1032c58c87d530f75"
+      "PPPP",
+      "a0e8ef2e3cfd44df32b1037521105e749a29080cd67ba6e60a1b50d019ff2512"
     ],
     [
       "taste-skill",
       "PPP",
-      "0a2190be15c192c897e23d28564e6c5cbd59f410d536e0d04ed9ff4d9b67e152"
+      "136c0bb7da6f5ce5abf878cfee0eb7eeb57f12b993e0d694dcc02e4da5d357fc"
     ],
     [
       "taste-copywriting",
@@ -486,38 +486,38 @@
     ],
     [
       "index",
-      "PFP",
-      "eb1501fa3e8629ab23d327bf520916c72a8c88fddc7e206ce8948876665f4882"
+      "PPP",
+      "b30aef4943a34e47924959e18c5b7fc011c8230951f5cc6833ca664a8171ed7e"
     ],
     [
       "brand-mark",
-      "PPF",
-      "1a409b201b3d057f00c230d0545221e68e6497330200bef0c99d307a1259b08d"
+      "PPP",
+      "6211198b1b6d04706ef57f5207532113565f6e236697bf08d1c23497ef3527d0"
     ],
     [
       "type",
       "PPP",
-      "11aef510b059d5b20540f470490adc1518cf9f22d431a251d56a7b37b28764ce"
+      "11112534ba6178162e3a75eb94449b3f84e8f32c57c2b64272235949c1bbba16"
     ],
     [
       "print",
       "PPP",
-      "0a40babb8211522855d7ff1be59cd7e06538a04e891d58f3090df125020b0aff"
+      "0646ddeffaa058eedec64cc4ae51485cc8ff8bea904a5017e01154993dbc3ee5"
     ],
     [
       "photographic",
-      "PPF",
-      "ff9c31cf6ec0f84118c07c055bac36f511c798455a5f928be1f24ca53903f3c8"
+      "PPP",
+      "b31285059164d41d8b51fe3ed1571a3579cce9e2c8521ffc06446f9bc82e5e80"
     ],
     [
       "image-direction",
-      "FPP",
-      "cf868190beb27ce8bf7e6a2a0872118fb61e128a888678eac51add0436912bb6"
+      "PPP",
+      "fc1f0a0b4e4a5b5dd057f78d335db7c0d984fc1fc5259c92f7f4a29e17c526dd"
     ],
     [
       "space",
       "PPP",
-      "f86edc19d191df6e4bb284c17259be7013c3020f04c93f3338f07cf55c56ea1f"
+      "70803fff86cb3f53bb5647428a7f158417437498d8d83df63077780344b40ad7"
     ],
     [
       "objects",
@@ -526,23 +526,23 @@
     ],
     [
       "illustrate",
-      "PPF",
-      "a235d02f286f7aa4f0de5632fdcafaddc676c25e42d99fa326952bae744bc25d"
+      "PPP",
+      "11088bee1baebecece6c4b7157d0fac636ea2cb18df389b0203cc91ff18cad46"
     ],
     [
       "illustrate",
-      "FFF",
-      "2197b1e76b34669503639f7bbd1483615be7c1b99b640749e4d8afc0f3217d57"
+      "PPP",
+      "4ea8eab8c891b4ecedf95cd9007fa42204b97f25bd83e11d5fa4639e7674e45e"
     ],
     [
       "character",
-      "PFP",
-      "c05ab826be54b5bdb3cea8b45af1c17dbca93d26340565d74495d477246527f9"
+      "PPP",
+      "d43191a6ea3ad9accd7947522d5e03c979af6f273e6830455cbb247b8e798e8f"
     ],
     [
       "mascot",
-      "PPF",
-      "4a7d1a73ed781783e9711be1a9026fb5b8c9a201ee682a089803a91895e5ccb8"
+      "PPP",
+      "2398f2636f2f7bbd41a72a5aee8baacfab93c7c7523a609fe97da21bd8bc1fd7"
     ],
     [
       "workspace",
@@ -562,12 +562,12 @@
     [
       "data-picture",
       "PPP",
-      "3de5bd1e30567af1cb6ce314edcc502007994bfd8f29f88084ada917755d0c1c"
+      "6a0ba26bd3554ad98f099c2fbede89ad6508186b657199df7a98bd25bba56641"
     ],
     [
       "signal",
       "PPP",
-      "a1d407066ff4d540d9bd9b01d2479731e2d2aff0a343f1d166fa474767a0ac24"
+      "c8efd7228eb70a49d908d6079cd1ee739a8d70437a263d7787c2baf6a91abc79"
     ]
   ]
 }

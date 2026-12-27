@@ -2,6 +2,8 @@
 
 ## Find where observed behavior first diverges
 
+For intermittent failures, include a concrete wait contract in the diagnosis: a fixed deadline, a fresh operation ID plus a version past baseline, immediate exit on terminal failure and last observed state and timestamps on timeout. Show how this falsifies the suspected race. After three failed interventions, stop tuning and revisit which component owns state and whether the design can enforce it. Finish the plan with an ordered regression, a neighboring success case and a full-suite run.
+
 Iron Law: no fixes without a completed root-cause investigation. Separate authorized incident containment from diagnosis. A rollback (containment) may limit harm but does not establish why a failure happened. In report-only mode, make no code, state or logging changes: use permitted observations and propose experiments. Never dump secrets, private payloads or whole environments. Read error messages and stack traces completely before acting.
 
 1. **Capture the failure.** Record the first actionable error and stack; expected versus actual result; revision; changed dependencies; environment differences; input; order; seed; frequency. Reproduce it consistently. If it does not reproduce, gather more data rather than guess. Use the smallest safe reproduction, and separate setup failure from the assertion that matters. Keep a successful control on the same version when possible.
@@ -11,7 +13,7 @@ Iron Law: no fixes without a completed root-cause investigation. Separate author
 ### Two intermittent cases
 
 - **Order pollution:** run the victim alone, then replay the failing order and seed. Keep the victim last and halve the prefix, resetting state between runs. For a non-monotonic failure, remove chunks to find a minimal interacting set. Compare single-worker and concurrent runs. Inspect leftover fixtures, timers, global overrides, paths, ports and transaction cleanup around the suspect. Prove the isolated pair fails, then passes in either order after correction.
-- **Readiness races:** define the actual completion condition, not elapsed time. Subscribe before the action and check current state, so fast events are not missed. Otherwise re-read state with a wait helper: a monotonic deadline, a terminal-error exit, cancellation, and the last safe observation on timeout. The helper returns the matched data, not `true`, and releases listeners and timers even on failure. Don't raise a timeout to hide a missing event. For a duration threshold, test with a controlled clock just before and at the threshold.
+- **Readiness races:** before triggering the action, capture a baseline version and new operation ID. Require the expected visible state for that ID newer than baseline. Reject stale successes. On timeout report the ID, elapsed time, last observed version and state at each boundary. Define the actual completion condition, not elapsed time. Subscribe before the action and check current state, so fast events are not missed. Otherwise re-read state with a wait helper: a monotonic deadline, a terminal-error exit, cancellation, and the last safe observation on timeout. The helper returns the matched data, not `true`, and releases listeners and timers even on failure. Don't raise a timeout to hide a missing event. For a duration threshold, test with a controlled clock just before and at the threshold.
 
 ### Name the test that leaves something behind
 
