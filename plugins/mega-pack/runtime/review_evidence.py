@@ -64,14 +64,17 @@ def axe(pages):
         url = urlsplit(page['url'])
         require(url.scheme in ('http', 'https') and url.hostname and url.port != 0)
         require(not page.get('error') and page.get('errors', []) == [])
-        require(isinstance(page['violations'], list))
-    return count_levels((violation['impact'] for page in pages for violation in page['violations']),
-                        {'minor', 'moderate', 'serious', 'critical'}, {'serious', 'critical'})
+        require(isinstance(page['violations'], list) and isinstance(page.get('incomplete', []), list))
+    levels = (violation['impact'] for page in pages for violation in page['violations'])
+    counts = count_levels(levels, {'minor', 'moderate', 'serious', 'critical'}, {'serious', 'critical'})
+    counts['manual_checks'] = sum(len(page.get('incomplete', [])) for page in pages)
+    return counts
 
 
 def semgrep(report):
     scanned = report['paths']['scanned']
     require(isinstance(scanned, list) and scanned and all(map(text, scanned)))
+    require(report['paths'].get('skipped', []) == [])
     require(report['errors'] == [] and isinstance(report['results'], list))
     return count_levels((item['extra']['severity'] for item in report['results']),
                         {'INFO', 'WARNING', 'ERROR', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'},
@@ -92,7 +95,7 @@ def main():
         print(f'{mode}: invalid, incomplete or oversized report', file=sys.stderr)
         return 2
     print(json.dumps(result))
-    return 1 if result['blocking'] else 0
+    return 1 if result['blocking'] or result.get('manual_checks') else 0
 
 
 if __name__ == '__main__':

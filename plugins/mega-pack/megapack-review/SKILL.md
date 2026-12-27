@@ -42,7 +42,7 @@ From this trusted guide directory, `python3 -IB ../runtime/review_evidence.py ma
 
 List every kind and action from the code. Missing pairs and `null` tests block. Check each cited line yourself: the helper verifies structure, not paths, behavior or whether the axes are exhaustive.
 
-For existing reports only, substitute `axe` (array of HTTP(S) pages; serious or critical violations block) or `semgrep` (completed JSON scan; ERROR, HIGH or CRITICAL block). No scanner runs. Exit 0 means no blockers in the supplied data, 1 means blockers, 2 means unusable input. Never count a failed or skipped check as passing.
+For existing reports only, substitute `axe` (array of HTTP(S) pages; serious, critical or unresolved manual checks block) or `semgrep` (skipped files invalidate the report; ERROR, HIGH or CRITICAL block). No scanner runs. Exit 0 means no blockers in the supplied data, 1 means blockers, 2 means unusable input. Never count a failed or skipped check as passing.
 
 Check a supplied text diff for [lowered quality thresholds](../runtime/workflows.md#project-checks), or prepare [per-task review ranges](../runtime/workflows.md#plan-receipts-and-review-preparation) from completed receipts.
 

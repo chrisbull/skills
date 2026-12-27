@@ -31,6 +31,12 @@ class TaskBrief(unittest.TestCase):
                 '  ~~~txt\n## Task A2\n  ~~~\nfinish\n')
         self.brief('A2', card + '## Review Focus\nunrelated\n', card)
 
+    def test_control_sequences_are_rejected_before_any_output(self):
+        for control in ('\x1b[2J\x1b[H', '\x9b2J', '\rspoof', '\x7f'):
+            with self.subTest(control=repr(control)):
+                self.brief('3', '## Task 3\nhello' + control + 'world\n')
+        self.brief('3', '## Task 3\r\n\ttext\r\n', '## Task 3\n\ttext\n')
+
     def test_no_partial_output_for_ambiguous_absent_empty_or_unclosed_cards(self):
         card = '### Task 3: first\nprivate-example\n'
         for plan in (card + card, '### Task 3a: other\nprivate-example',

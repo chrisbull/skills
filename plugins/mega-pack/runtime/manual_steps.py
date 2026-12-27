@@ -15,7 +15,10 @@ def main():
     outcomes = []
     for index, step in enumerate(args.steps, 1):
         print(f'[{index}/{len(args.steps)}] {step} ({"/".join(states)})', file=sys.stderr, flush=True)
-        answer = sys.stdin.readline(32).strip().lower()
+        line = sys.stdin.readline(33)
+        if len(line) > 32:
+            parser.error('answer too long; use one listed answer per line')
+        answer = line.strip().lower()
         if answer not in states:
             parser.error('expected one of the listed answers, not a value or explanation')
         outcomes.append(answer)

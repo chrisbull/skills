@@ -1,7 +1,7 @@
 """Initialize a project's idea folder or inspect an explicitly supplied text diff."""
 import argparse
 import json
-from pathlib import Path
+import os
 import re
 import sys
 
@@ -14,12 +14,21 @@ TEST = re.compile(r'(?:^|/)(?:tests?/|test_[^/]+$)|\.(?:test|spec)\.')
 
 
 def ideas():
-    folder = Path('docs/ideas')
-    for part in (folder.parent, folder):
-        if part.is_symlink():
-            raise ValueError
-        part.mkdir(exist_ok=True)
-    return {'directory': str(folder), 'ready': True}
+    # Pin each directory while creating its child; never resolve docs twice.
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    parent = os.open('.', flags)
+    try:
+        for name in ('docs', 'ideas'):
+            try:
+                os.mkdir(name, dir_fd=parent)
+            except FileExistsError:
+                pass
+            child = os.open(name, flags, dir_fd=parent)
+            os.close(parent)
+            parent = child
+    finally:
+        os.close(parent)
+    return {'directory': 'docs/ideas', 'ready': True}
 
 
 def floor(lines):
@@ -81,14 +90,22 @@ def floor(lines):
             if added or removed:
                 if re.match(r'^[-+]\s*(?:assert\b|expect\s*\(|self\.assert\w+\()', change):
                     assertions += 1 if added else -1
-                for metric, value in COVERAGE.findall(change):
-                    before, after = thresholds.setdefault(metric.lower(), ([], []))
-                    (after if added else before).append(float(value))
+                # Keep inline scopes distinct; a backend increase cannot clear
+                # a frontend cut. For repeated unnamed keys preserve diff order.
+                scope, offset = '', 1
+                for match in COVERAGE.finditer(change):
+                    prefix = change[offset:match.start()]
+                    if offset == 1 or '{' in prefix:
+                        scope = ''.join(prefix.rsplit(',', 1)[-1].split())
+                    offset = match.end()
+                    key = (scope, match[1].lower())
+                    before, after = thresholds.setdefault(key, ([], []))
+                    (after if added else before).append(float(match[2]))
             number += not removed
         if assertions < 0:
             findings.append(dict(rule='fewer assertions', path=path, hunk=int(header[3])))
-        for metric, (before, after) in thresholds.items():
-            if len(before) > len(after) or any(b > a for b, a in zip(sorted(before), sorted(after))):
+        for (_, metric), (before, after) in thresholds.items():
+            if len(before) > len(after) or any(b > a for b, a in zip(before, after)):
                 findings.append(dict(rule='coverage threshold removed or lowered', metric=metric,
                                      path=path, hunk=int(header[3])))
     if not hunks or pending:

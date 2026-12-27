@@ -48,7 +48,10 @@ def select(plan, requested):
                 end = index
     if start is None or not ''.join(lines[start + 1:end]).strip():
         raise ValueError('missing or empty task')
-    return ''.join(lines[start:end])
+    card = ''.join(lines[start:end])
+    if re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]|\r(?!\n)', card):
+        raise ValueError('unsafe control character in task')
+    return card
 
 
 def main():

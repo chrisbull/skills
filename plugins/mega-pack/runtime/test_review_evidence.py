@@ -46,6 +46,18 @@ class ReviewEvidence(unittest.TestCase):
             with self.subTest(report=report):
                 self.check('semgrep', report, 2)
 
+    def test_skipped_files_cannot_be_treated_as_a_complete_scan(self):
+        scan = {'paths': {'scanned': ['a.py'], 'skipped': []}, 'errors': [], 'results': []}
+        self.check('semgrep', scan, 0)
+        scan['paths']['skipped'] = [{'path': 'b.py', 'reason': 'Too_big'}]
+        self.check('semgrep', scan, 2)
+
+    def test_axe_manual_checks_across_pages_are_not_a_clean_result(self):
+        page = {'url': 'https://example.org/', 'violations': [], 'incomplete': []}
+        result = self.check('axe', [page, dict(page, incomplete=[{'impact': 'critical'}])], 1)
+        self.assertEqual((result['manual_checks'], result['blocking']), (1, 0))
+        self.check('axe', [dict(page, incomplete=None)], 2)
+
     def test_ambiguous_or_broken_input_never_returns_clean(self):
         for data in ('', 'private-example', 'null', '[{"url":"https://example.org/",'
                      '"violations":[{"impact":"critical"}],"violations":[]}]'):

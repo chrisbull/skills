@@ -8,9 +8,11 @@ import os
 from pathlib import Path
 import re
 import runpy
+import selectors
 import subprocess
 import sys
 import tempfile
+import time
 
 
 reports = runpy.run_path(str(Path(__file__).with_name('review_evidence.py')))
@@ -23,14 +25,34 @@ def trial(executable, case=None, markup=b'', marker=None):
         work = Path(folder)
         env = {'HOME': folder, 'TMPDIR': folder, 'PATH': os.defpath, 'LC_ALL': 'C'}
         cmd = [str(executable)] + ([case] if case else [])
-        with tempfile.TemporaryFile(dir=folder) as output:
-            subprocess.run(cmd, cwd=work, input=markup, env=env, timeout=60, check=True,
-                           stdout=output if marker is None else subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if marker is not None:
-                return os.path.lexists(work / marker)
-            output.seek(0)
-            raw = output.read(16 * 1024 * 1024 + 1)
-            require(len(raw) <= 16 * 1024 * 1024)
+        if marker is not None:
+            subprocess.run(cmd, cwd=work, input=b'', env=env, timeout=60, check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return os.path.lexists(work / marker)
+        # Only the bounded input touches disk. Drain stdout while the adapter is
+        # alive, so neither a blocked pipe nor a runaway report can fill a disk.
+        with tempfile.TemporaryFile(dir=folder) as source, selectors.DefaultSelector() as selector:
+            source.write(markup)
+            source.seek(0)
+            with subprocess.Popen(cmd, cwd=work, env=env, stdin=source, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL) as process:
+                try:
+                    deadline = time.monotonic() + 60
+                    limit = 16 * 1024 * 1024
+                    raw = bytearray()
+                    selector.register(process.stdout, selectors.EVENT_READ)
+                    while True:
+                        remaining = deadline - time.monotonic()
+                        require(remaining > 0 and selector.select(remaining))
+                        chunk = os.read(process.stdout.fileno(), min(65536, limit + 1 - len(raw)))
+                        if not chunk:
+                            break
+                        raw.extend(chunk)
+                        require(len(raw) <= limit)
+                    require(process.wait(timeout=deadline - time.monotonic()) == 0)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
             return json.loads(raw.decode('utf-8-sig'), object_pairs_hook=reports['unique_fields'])
 
 

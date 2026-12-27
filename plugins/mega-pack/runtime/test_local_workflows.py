@@ -1,6 +1,9 @@
 """Only synthetic plans, diffs, terminal answers, and throwaway local runners."""
 import json
+import os
 from pathlib import Path
+import runpy
+from unittest.mock import patch
 import subprocess
 import sys
 import tempfile
@@ -99,6 +102,49 @@ class Workflows(unittest.TestCase):
         self.cli('local_checks', 'isolate', runner, '../found', 'a', code=2)
         self.cli('local_checks', 'isolate', self.runner('exit 1'), 'found', 'a', code=2)
         self.assertEqual([p.name for p in self.root.iterdir()], ['fixture tool'])
+
+    def test_swapping_docs_during_creation_does_not_redirect_the_write(self):
+        (self.root / 'docs').mkdir()
+        other = self.root / 'other'
+        other.mkdir()
+        original = os.mkdir
+        def swap(path, *args, **kwargs):
+            if Path(path).name == 'ideas':
+                (self.root / 'docs').rename(self.root / 'saved')
+                (self.root / 'docs').symlink_to(other)
+            return original(path, *args, **kwargs)
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            with patch('os.mkdir', swap):
+                runpy.run_path(str(HERE / 'project_checks.py'))['ideas']()
+        finally:
+            os.chdir(previous)
+        self.assertFalse((other / 'ideas').exists())
+        self.assertTrue((self.root / 'saved/ideas').is_dir())
+
+    def test_threshold_changes_are_scoped_even_when_lines_move(self):
+        diff = ('--- a/coverage.yml\n+++ b/coverage.yml\n@@ -1,2 +1,2 @@\n'
+                '-frontend: {lines: 95}\n-backend: {lines: 60}\n')
+        self.cli('project_checks', 'floor', data=diff + '+frontend: {lines: 60}\n+backend: {lines: 95}\n', code=1)
+        self.cli('project_checks', 'floor', data=diff + '+backend: {lines: 60}\n+frontend: {lines: 95}\n')
+
+    def test_manual_steps_do_not_split_one_long_line(self):
+        self.assertEqual(self.cli('manual_steps', 'repro', 'one', 'two',
+                                  data='pass' + ' ' * 28 + 'pass\n', code=2), '')
+
+    def test_adapter_stops_at_the_output_limit_before_it_finishes(self):
+        runner = self.runner('exec "' + sys.executable + '" -IB -c \'import sys, pathlib; '
+                             'sys.stdout.buffer.write(b"x" * (18 * 1024 * 1024)); '
+                             'pathlib.Path(sys.argv[1]).touch()\' "${0%/*}/finished"')
+        self.cli('local_checks', 'accessibility', runner, data='<main>\n', code=2)
+        self.assertFalse((self.root / 'finished').exists())
+
+    def test_receipt_example_captures_test_failure_before_other_commands(self):
+        guide = (HERE / 'workflows.md').read_text()
+        self.assertIn('"$test_command" || test_status=$?', guide)
+        self.assertIn('finish "$head" unit "$test_status" "$tests"', guide)
+        self.assertNotIn('"$status"', guide)
 
     def test_boundary_template_separates_package_apis_and_internals(self):
         script = """

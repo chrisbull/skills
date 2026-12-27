@@ -19,8 +19,10 @@ Use one private scratch area per plan in the assigned worktree. Use only fresh o
 
 ```sh
 python3 -IB "$runtime/plan_ledger.py" start 2 "$base" < "$plan" > "$start"
-# After independently running the approved tests, record their actual exit status and count.
-python3 -IB "$runtime/plan_ledger.py" finish "$head" unit "$status" "$tests" < "$start" >> "$ledger"
+# Set test_command to an approved local test executable. Record its actual count in tests.
+test_status=0
+"$test_command" || test_status=$?
+python3 -IB "$runtime/plan_ledger.py" finish "$head" unit "$test_status" "$tests" < "$start" >> "$ledger"
 python3 -IB "$runtime/plan_ledger.py" review < "$ledger"
 ```
 
