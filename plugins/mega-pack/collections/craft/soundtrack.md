@@ -14,7 +14,7 @@ node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized
 ffprobe -v error -protocol_whitelist file -show_entries stream=codec_name,channels,sample_rate,duration -of json take.mp3
 ```
 
-One compact JSON object per `data:` line, one choice (index 0), ending with `data: [DONE]`. The importer reads `choices[0].delta.audio.data` in file order. By default these are fragments of **one** canonical base64 string; use `--separate` only when each chunk is independently base64 encoded. That mode joins the decoded bytes, not complete media files. Use `.wav` for a complete RIFF/WAVE payload with known length, `.mp3` for standard Layer III frames; the script doesn't transcode. It rejects mixed IDs, failed responses, incomplete framing, noncanonical data and invalid decodes. It checks frame boundaries and runs a forced audio demuxer through local ffmpeg with pipes only. Limits: 32 MiB capture, 100,000 audio parts, 30 s decode timeout, 32 MiB validation PCM. No overwrite. This cannot prove that a complete valid frame was not omitted or replaced. Compare known length or supplied file hash and audition the joins. If the format or ordering is uncertain, request the complete authorized local file instead.
+One compact JSON object per `data:` line, one choice (index 0), ending with `data: [DONE]`. The importer reads `choices[0].delta.audio.data` in file order. For one continuous encoded payload, concatenate the base64 text fragments exactly in order, check that the response completed and decode once. A split after character 7 interrupts a four-character group; individual decoding would corrupt the stream. Do not add padding at event boundaries. Use `--separate` only if the producer encoded each part independently: decode each complete, correctly padded part first, then append its raw bytes in order. Joining encoded parts with interior `=` padding can silently discard later bytes in permissive decoders. Neither mode joins complete recordings. Use `.wav` for a complete RIFF/WAVE payload with known length, `.mp3` for standard Layer III frames; the script doesn't transcode. It rejects mixed IDs, failed responses, incomplete framing, noncanonical data and invalid decodes. It checks frame boundaries and runs a forced audio demuxer through local ffmpeg with pipes only. Limits: 32 MiB capture, 100,000 audio parts, 30 s decode timeout, 32 MiB validation PCM. No overwrite. This cannot prove that a complete valid frame was not omitted or replaced. Compare known length or supplied file hash and audition the joins. If the format or ordering is uncertain, request the complete authorized local file instead.
 
 ### Place authorized cues, not extra accents
 
@@ -55,6 +55,12 @@ ffmpeg -nostdin -n -v error -protocol_whitelist file -i narrated.mp4 -protocol_w
 ```
 
 Recompute the fade start as duration minus fade length. These gains are starting points, not clipping protection. Inspect peaks and speech clarity, audition the first and last words, and re-probe the mux for the original picture duration and one intended audio stream. Carry any requested captions or other streams explicitly.
+
+### Audit action coverage before listening for sync
+
+For an authorized mix, make a row for every cut and every visible action, including an impact or reaction inside a shot. Record its picture frame, seconds, matching `EVENTS` name and corresponding `window.CUES` time. Identify the supplied clip or mark intentional silence. Compare the exported cue file with those rows: a passing check on cuts alone says nothing about missing actions. Audition the transitions in the final mux, not just the bed, and note any intentionally silent actions separately rather than claiming that the detector verified them.
+
+At an unexpectedly loud cut, mute the added accent and measure again. Even the ordinary downbeat can push a decaying preceding bar over the +6 dB STARTLE threshold; don't stack a second hit. For a +8 dB cut at 9.5 s, compare 8.5–9.5 s with 9.5–9.8 s and check the preceding four seconds for a break. Prefer a quieter boundary already present in the authorized material, such as an existing dominant-to-tonic resolution, to a volume spike. Recheck the final mix after every change. A gentle scene is not an exception. If no cleared material is available, keep the picture silent.
 
 ### Measure the final file and adjust the picture
 

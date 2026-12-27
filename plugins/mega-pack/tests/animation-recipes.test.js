@@ -100,6 +100,51 @@ test('cross-procedure tooling requires permitted exact reads before its first us
   }
 });
 
+const guideText = name => fs.readFileSync(path.resolve(media, `../../collections/craft/${name}.md`),'utf8');
+function exercise(name, fn) {
+  const block = [...guideText(name).matchAll(/```js\n([\s\S]*?)\n```/g)].find(m => m[1].includes(`function ${fn}(`));
+  assert.ok(block, `missing executable ${name} study: ${fn}`);
+  return require('node:vm').runInNewContext(`${block[1]}\n${fn}`, {}, {timeout:1000});
+}
+
+test('recipe timeline has exact half-beat onsets and a stable hold regardless of seek order', () => {
+  const countAt = exercise('code', 'countAt');
+  const onsets = [];
+  for (let f=1; f<360; f++) if (countAt(f)!==countAt(f-1)) onsets.push(f);
+  assert.deepEqual(onsets,[80,140,180,210,230,240]);
+  assert.deepEqual([359,79,80,239,240,0].map(countAt), [64,1,2,32,64,1]);
+  for (const f of onsets) assert.equal(f % 10,0);
+});
+
+test('illustration proof evaluates pixels and protected boxes even between contact-sheet samples', () => {
+  const audit = exercise('illustration', 'checkFrame');
+  const bg = new Uint8Array([43,56,80,255,43,56,80,255]);
+  const art = new Uint8Array([43,56,80,255,32,42,92,255]);
+  const boxes = [[0,0,1,1],[1,0,1,1]];
+  assert.doesNotThrow(() => audit(11, art, bg, boxes));
+  assert.throws(() => audit(12, bg, bg, boxes), /blank.*12/i);
+  assert.throws(() => audit(13, art, bg, [[0,0,2,1],boxes[1]]), /overlap.*13/i);
+  assert.throws(() => audit(14, art, bg.slice(0,4), boxes), /pixels/i);
+});
+
+test('review recipes require explicit visual gates, consent, pose coverage and authorized action checks', () => {
+  const review = guideText('canvas-review'), character = guideText('canvas-characters');
+  assert.match(review, /asset-audit.*layout-check.*sync-check.*(?:before|until).*visual/i);
+  assert.match(review, /two thirds.*(?:height|frame)/i);
+  assert.match(review, /every visible action.*EVENTS.*CUES/i);
+  assert.match(character, /isolated contact sheet.*every pose.*expression/i);
+  assert.match(character, /rounded rectangle.*ellipse.*thumb/i);
+  assert.match(character, /tummy time.*profile.*front/i);
+  assert.match(character, /consent.*(?:subject|guardian)/i);
+  for (const name of ['illustration','soundtrack']) {
+    const text = guideText(name);
+    assert.match(text, /concatenate.*base64.*decode once/i);
+    assert.match(text, /--separate.*decode each.*bytes/i);
+  }
+  assert.match(guideText('illustration'), /tree canopy.*false positive/i);
+  assert.match(guideText('soundtrack'), /downbeat.*\+6 dB/i);
+});
+
 test('build one standalone, seekable two-sprite scene without changing inputs or reusing a destination', t => {
   const {sprite, file} = setup(t);
   ok(sprite('scene', 'proof.html', 'art.svg', 'art.svg', '--size', '1080x1350', '--frames', '375'));
