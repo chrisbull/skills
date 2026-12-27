@@ -67,6 +67,21 @@ class BusinessRecipes(unittest.TestCase):
         for item in ('2.39:1', '9:16', '4:5', '1:1', 'R128', 'A/85', 'textless', 'relink'):
             self.assertIn(item, body)
 
+    def test_broadcast_master_and_caption_carriage_are_separate_checks(self):
+        body = self.recipe('video-delivery-specs')
+        self.assertRegex(body, r'(?i)prefer ProRes 422 HQ (?:over|rather than) H\.264')
+        self.assertRegex(body, r'(?i)provisional[^.\n]*90% title-safe')
+        captions = next((line for line in body.splitlines() if 'caption carriage' in line.lower()), '')
+        for term in ('.srt', '.vtt', 'sidecar', 'handover', 'station', 'embedded', 'decode', 'sync', 'unverified'):
+            self.assertIn(term, captions.lower())
+
+    def test_sow_excludes_additions_as_well_as_replacements(self):
+        terms = self.form(self.recipe('client-revisions'), 'REVIEW TERMS')
+        exclusions = ' '.join(terms.lower().split()).partition('excluded:')[2].partition('extra rounds')[0]
+        for item in ('new assets', 'replacement assets', 'new scenes', 'added runtime',
+                     'new aspect ratios', 'change order'):
+            self.assertIn(item, exclusions)
+
     def test_revision_terms_and_log_keep_changes_separate(self):
         body = self.recipe('client-revisions')
         terms = self.form(body, 'REVIEW TERMS')
@@ -95,9 +110,12 @@ class BusinessRecipes(unittest.TestCase):
             self.assertIn(field, quote.lower())
         self.assertNotRegex(quote.lower(), r'day rate|/day|per day|billable|effort|margin|person.days|[0-9]+ days of work')
 
-    def test_worked_quote_reconciles_labour_and_non_compounded_uplifts(self):
-        body = self.recipe('motion-pricing')
-        # Check the worked numbers, not just the presence of a plausible headline total.
+    def worked_estimate(self, scope):
+        # Reconcile each estimate in isolation; one example must not stand in for the other.
+        sections = re.split(r'^### ', self.recipe('motion-pricing'), flags=re.M)
+        matches = [s for s in sections if scope in s.splitlines()[0].lower()]
+        self.assertEqual(len(matches), 1, scope)
+        body = matches[0]
         rows = re.findall(r'^\| [^|]+ \| ([\d.]+) \| £([\d,]+) \|$', body, re.M)
         self.assertGreaterEqual(len(rows), 8)
         days = sum(float(d) for d, _ in rows)
@@ -105,10 +123,43 @@ class BusinessRecipes(unittest.TestCase):
         for d, fee in rows:
             self.assertEqual(float(d) * 600, int(fee.replace(',', '')))
         base = int(days * 600)
-        self.assertIn(f'£{base:,}', body)
+        self.assertIn(f'16 days × £600 = £{base:,}', body)
+        return body, base
+
+    def test_single_explainer_has_its_own_bottom_up_price_and_client_line(self):
+        body, base = self.worked_estimate('single')
+        for term in ('30 s', 'flat 2D', 'organic social', 'no rush', 'no usage uplift'):
+            self.assertIn(term, body)
+        self.assertNotRegex(body, r'(?im)^\| .*?(?:adaptation|cutdown|reframe|still|vertical edits)')
+        client = next((line for line in body.splitlines() if line.startswith('> ')), '')
+        self.assertIn(f'£{base:,}', client)
+        self.assertIn('rounds', client)
+        self.assertNotRegex(client, r'(?i)days|£600|/day|margin')
+
+    def test_later_paid_use_checks_existing_rights_and_margin(self):
+        body = self.recipe('motion-pricing')
+        paragraph = next((line for line in body.splitlines() if 'later paid use' in line.lower()), '')
+        for term in ('already', 'rights', 'broadcast', 'margin', 'clearance', 'written', '£450'):
+            self.assertIn(term, paragraph.lower())
+        self.assertNotRegex(body.lower(), r'(?:always|guaranteed to|will) lose(?:s)? money')
+
+    def test_worked_quote_reconciles_labour_and_non_compounded_uplifts(self):
+        body, base = self.worked_estimate('package')
         self.assertIn(f'£{base / ((30 + 3 * 6) / 60):,.0f}', body)
         for amount in (base * .40, base * .75, base * (1 + .40 + .75)):
             self.assertIn(f'£{amount:,.0f}', body)
+
+    def test_brand_critique_replaces_vague_advice_with_numeric_rules(self):
+        body = self.recipe('brand-motion-guidelines')
+        critique = body.partition('### Worked critique')[2].partition('\n### ')[0]
+        for phrase in ('no named tokens', 'entrance', 'exit', 'one numeric rule per principle',
+                       'duration-base', 'ease-decelerate', 'duration-fast', 'ease-accelerate'):
+            self.assertIn(phrase, critique.lower())
+        principles = body.partition('### 1. Make principles testable')[2].partition('\n### ')[0]
+        rules = [line for line in principles.splitlines() if line.startswith('- **')]
+        self.assertTrue(3 <= len(rules) <= 5)
+        for rule in rules:
+            self.assertRegex(rule, r'\d+', rule)
 
     def test_brand_form_and_library_share_a_token_vocabulary(self):
         body = self.recipe('brand-motion-guidelines')
