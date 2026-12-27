@@ -23,6 +23,32 @@ For a 300→320 px visual expansion, `scaleX(1.0667)` doesn't reflow neighbours 
 
 Keep overflow visible around the shell. If profiling justifies `will-change: transform`, apply shortly before play, restore its previous value on finish **and** cancellation/unmount (also cover intent that never becomes a transition). Don't promote every card with `translateZ(0)`.
 
+**Remove a temporary promotion even if interrupted.** For a single-owner Web Animations move, restore the old inline value on finish, cancel or setup failure. Call the returned animation's `cancel()` on unmount or a reduced-motion change. Cancel and clean up the old owner before replacing it. For CSS transitions handle both `transitionend` and `transitioncancel`, filter by target and property, and also clear the hint on teardown or abandoned pointer intent; neither event is guaranteed when no transition starts.
+
+```js
+const promotions = new WeakMap();
+function hintedMove(node, offset) {
+  promotions.get(node)?.stop();
+  const previous = node.style.willChange;
+  let restored = false;
+  function restore() {
+    if (restored) return;
+    restored = true;
+    promotions.delete(node);
+    node.style.willChange = previous;
+  }
+  node.style.willChange = 'transform';
+  try {
+    const move = node.animate([{transform:`translateX(${offset}px)`}, {transform:'none'}], 180);
+    move.onfinish = move.oncancel = restore;
+    promotions.set(node, {stop() { move.cancel(); restore(); }});
+    return move;
+  } catch (error) { restore(); throw error; }
+}
+```
+
+**Sharp text is a separate requirement from FLIP.** A full-box FLIP using `scale(first.width / last.width, first.height / last.height)` also scales descendants. For a resizing card use the position-only FLIP below on the text wrapper and animate the background shell separately. At mid-frame check stem widths and line wrapping, not just the endpoint.
+
 **FLIP a reorder.** First, read all visible boxes, including an interrupted animation's current transform. Cancel only your own animations. Commit the new order synchronously, then read all Last boxes before any style writes. Invert each position difference and Play it to identity with the Web Animations API. Pass surviving nodes on otherwise untransformed wrappers, not a live collection indexed by the new order. For React, split the two reads around the real React commit using a layout effect.
 
 ```js
@@ -72,6 +98,16 @@ Start collapsed with `<button type="button" aria-controls="detail" aria-expanded
 - Tier 3, keep the cue: focus rings, text, colour changes, short headline fades and loading status. A progress label or static icon can preserve meaning without an endless spinner. Don't rely on colour alone. Check flashing separately; reducing travel won't fix flashes.
 
 **CSS.** Start static and readable. Under `(prefers-reduced-motion: no-preference)` opt into motion. In existing CSS, a low-specificity safety net under `@media (prefers-reduced-motion: reduce)` can set `animation-duration: 0.01ms; animation-iteration-count: 1; transition-duration: 0.01ms; scroll-behavior: auto` on `*, *::before, *::after`. Remove long delays too and restore the tier exceptions later in the cascade. Avoid a blanket `!important`. Zero-duration transitions can suppress `transitionend`; cancellation or removal can also prevent `animationend`. A tiny duration is a compatibility aid, not a guarantee. Commit state independently of end events.
+
+**Keep a minimal functional loading indication.** Put a persistent `role="status"` label outside the busy region. Use an `aria-hidden="true"` spinner as an optional cue. Call this on request start, completion and live preference changes; use an explicit error message on failure. A zero-duration CSS transition with zero delay won't dispatch transition events. A zero-duration CSS animation can still dispatch animation events, but `animation:none` or cancelling mid-flight can remove the expected end. Never wait for either event to publish status.
+
+```js
+function showActivity(region, label, spinner, busy, reduce) {
+  region.setAttribute('aria-busy', String(busy));
+  label.textContent = busy ? 'Loading' : 'Loaded';
+  spinner.hidden = !busy || reduce;
+}
+```
 
 **One reversible JS subscription.** Supply a media query and a function returning cleanup. `watchMotion(matchMedia('(prefers-reduced-motion: reduce)'), mount)` runs the current mode immediately. Dispose the previous owner **before** building its replacement. In reduced mode render the settled canvas/GL frame, skip Lenis creation and leave content visible. In full mode return a function that cancels RAF, destroys the scroller, stops autoplay and restores any changed inline styles. Return the subscription cleanup from the component effect.
 
@@ -129,6 +165,17 @@ For a carousel stop its timer too, retain Previous/Next, pause on focus or hover
 ## Orchestrate scroll and timelines with GSAP
 
 **Start with one owner.** Use approved local GSAP modules and check the installed version and licensing. Register the plugins you actually load (`gsap.registerPlugin(ScrollTrigger, SplitText, Flip)`). Give the component a root; `gsap.context(setup, root)` scopes work created inside setup. Return `ctx.revert()` on unmount, or use `useGSAP` with `scope` and `revertOnUpdate` when dependencies rebuild. Late callbacks need context binding or explicit cleanup. Avoid global `killAll` in a shared app.
+
+For a component-local entrance, pass the actual DOM node as scope. In React call `useEffect(() => mountCards(root.current, reduce), [reduce])` after the root mounts. The returned cleanup runs before a preference rebuild and on unmount, restoring inline styles and removing this context's GSAP work, not sibling timelines.
+
+```js
+function mountCards(root, reduce) {
+  const ctx = gsap.context(() => {
+    if (!reduce) gsap.from('.card', {y:12, opacity:0, duration:.24, stagger:.04});
+  }, root);
+  return () => ctx.revert();
+}
+```
 
 **A responsive hero, not a stale set of nodes.** Supply a heading (`h1`), optional `[data-intro]` kicker, `[data-copy]` paragraph, `[data-action]` buttons and `[data-art]` illustration inside the root. Use SplitText 3.13+ line masks (a separate clipping wrapper with overflow hidden), and leave readable markup when JS is off. Call this function after DOM ready. It returns teardown immediately, including if the route leaves before fonts load. Return the animation from `onSplit` so a font swap or resize retargets the **new** lines. Do not revert the text while a scrub or seek still needs those lines.
 
@@ -281,6 +328,31 @@ export function Stage({path, order, view}: {path:string; order:string[]; view:Re
 
 Use `custom` on presence so the departing child also sees the new direction. `order` defines hierarchy, not browser history; unknown pairs get a fade. For simultaneous crossfade use `mode="sync"`, a grid parent and `grid-area:1 / 1` on both motion children, with no translation. Prevent clicks or tab stops in the departing view (`useIsPresent` plus inert); after commit restore focus to the main heading if the router hasn't already done so. Preserve scroll restoration and avoid duplicate IDs. `mode="wait"` needs one child and postpones the incoming view.
 
+**Interruptions and fallback navigation.** For an app-owned forward action that must finish an exit **before** routing, keep the old route mounted until the exit resolves. Use one owner across intents and invalidate stale completions. This is an alternative to snapshot transitions, not an extra click handler on a link that already navigates. Pass trusted internal destinations only. Preserve native links, modified clicks, download and history behaviour.
+
+```js
+function exitNavigator(router) {
+  let request = 0, active;
+  function cancel() { request++; active?.cancel(); active = null; }
+  async function go(href, startExit) {
+    cancel();
+    const mine = request;
+    if (startExit) {
+      try {
+        active = startExit();
+        await active.finished;
+      } catch { /* Cancelled or unavailable effect: only a current intent may proceed. */ }
+    }
+    if (mine !== request) return;
+    active = null;
+    router.push(href);
+  }
+  return {go, cancel};
+}
+```
+
+Example: `nav.go('/cart', reduce || !panel.animate ? undefined : () => panel.animate([{opacity:1},{opacity:0}], 140))`. Without a supported effect, use plain `router.push(href)` immediately. Call `nav.cancel()` on unmount, back/forward or a competing route change. Use a finite animation without a persistent hidden fill, and test A→B→C while B is still exiting: only C should be pushed. In a snapshot integration don't push again if an animation is skipped after commit.
+
 **If the exiting view shows the new data:** verify identity with distinct text and a slow network. A historical FrozenRouter workaround snapshots private `LayoutRouterContext`; it can go stale, break across releases or interfere with nested routing and is not a public exit guarantee. Prefer a supported snapshot integration or preserve an app-owned immutable preview until exit. Otherwise ship entry-only motion and disclose the missing exit. Keep `loading.tsx` and Suspense fallbacks stable in the shared shell; avoid a second slide when data replaces a skeleton. Exercise error and interrupted routes too.
 
 **Prove the shape, then prove the route.** For an offline HTML test use two stub views and a normal toggle. A query-controlled still should actually hold the transition, not just label it. Here `outgoing` and `incoming` are stacked panels in one grid cell; for this crossfade check `?view=a`, `?phase=exit` and `?view=b`:
@@ -298,6 +370,8 @@ Capture each named state individually in a reviewed browser, then `"$media/scrip
 ## Give feedback with micro-motion
 
 **Tie motion to state.** Identify the trigger, immediate acknowledgment, settling state and cancellation path. A useful starting range is 100–250 ms; a click that waits 400 ms for feedback often feels late. Respond on press, commit on activation, and never delay an action for an animation. Prefer transform and opacity over width/height. Try `cubic-bezier(.16,1,.3,1)` for entrance, a shorter ease-in for exit and `cubic-bezier(.4,0,.2,1)` for a move. Start a spring at stiffness 400, damping 30; increase stiffness for speed or damping to remove bounce at fixed mass.
+
+**Separate animation duration from input latency.** A 400 ms button tween can feel sluggish even if it starts immediately; a 100 ms tween can still feel late if blocked for 300 ms. Record the interval from input to first visible response separately from time to settle. For example, apply a press scale on pointer-down, start the action on click without waiting, and ease back over 140 ms. Remove main-thread blocking work rather than merely shortening the tween.
 
 **Press, focus, like and toggle.** Use a native button so Space/Enter work. For a like button keep a stable name, set `aria-pressed`, animate its icon from state, and roll back with a visible error if persistence fails. A switch uses role `switch` and `aria-checked` **instead**, with an adjacent label. Don't move its hit target. Hover alone is not feedback.
 

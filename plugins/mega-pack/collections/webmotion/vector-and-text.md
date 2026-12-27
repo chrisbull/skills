@@ -32,6 +32,17 @@ function drawProgress(path, length, progress) {
 - **Arbitrary shapes in GSAP:** register `MorphSVGPlugin`; run `MorphSVGPlugin.convertToPath` on any circle, rect or line before selecting the resulting paths. Then `gsap.to(source,{duration:.6,ease:'power2.inOut',morphSVG:{shape:target,shapeIndex:'auto',type:'rotational'}})`. Inspect halfway; if twisting persists choose a numeric start index. For compound shapes try matching by `map:'position'` vs `'size'` or separate holes and animate corresponding contours individually.
 - **Without GSAP:** `const at = interpolate(pathA, pathB, {maxSegmentLength:4})` from Flubber yields a path string for each progress via `at(p)`. Smaller segments increase cost. In Motion use `const progress = useMotionValue(0); const d = useTransform(progress, p => at(p))` with `<motion.path d={d}/>` and animate `progress`. Memoize the interpolator and stop the animation on teardown. Keep the actual end geometry for the static state.
 
+For a single closed outline with incompatible points, pass the approved local Flubber `interpolate` export below. Build the interpolator once per path pair. If that dependency is not approved, use matched native commands or a direct swap instead of installing it. Exact endpoints retain the original commands. For a reduced-motion toggle call `path.setAttribute('d', at(1))` immediately; otherwise feed normalized progress and inspect halfway for twisting.
+
+```js
+function morphPath(from, to, interpolate) {
+  const between = interpolate?.(from, to, {maxSegmentLength:4});
+  return p => p <= 0 ? from : p >= 1 ? to : between ? between(p) : from;
+}
+// const at = morphPath(pathA, pathB, interpolate);
+// path.setAttribute('d', at(.5));
+```
+
 **Travel along a route.** Use a group with its origin at the marker's anchor. `rotate="auto"` aligns its X axis to the tangent; `auto-reverse` faces backward. For static SVG embedding place the shape at the route start by default and only include or enable animated travel for users who allow it.
 
 ```html
@@ -58,6 +69,8 @@ For inline SVG call `trip.beginElement()` on the motion node when travel is allo
 ## Play Lottie and After Effects exports
 
 **Choose by target.** A zipped `.lottie` can package multiple animations, assets, named themes and state machines. Prefer it for distribution where supported but compare actual bytes, including player/WASM and HTTP compression, against raw Bodymovin `.json`. `@lottiefiles/dotlottie-web` renders on canvas; `lottie-web` supports JSON and an SVG renderer for addressable shapes. Match APIs to the **specific player/version**, not just the file extension. Use approved local assets and runtime binaries; verify that any WASM fetch resolves offline before promising a one-file demo.
+
+**Compare the same scene on a cold load and a repeat visit.** Zipped dotLottie often shrinks uncompressed JSON and bundles related assets into one request. A 35 KB archive plus a new 100 KB decoder costs more on first load than 50 KB of Brotli-compressed JSON with an already cached renderer. On a second view with both players cached the archive may win. Measure transfer, decode time and first visible frame; an archive containing unused scenes or already-compressed images can erase savings. Keep JSON when an existing target needs its layer data or lacks archive support.
 
 **Export deliberately.** In After Effects set the work area and frame rate, shorten holds, reduce redundant keys and vertices, and name layers, segments and markers. Convert Illustrator artwork to shape layers. Prefer shapes, transforms, parenting, masks, basic gradients and Trim Paths. Trim Paths is the AE equivalent of drawing a stroke; CSS dash tricks won't alter a canvas. Check track mattes, repeaters and merge paths per renderer. Bake expressions, auto-orient and time remaps into tested keys; simplify 3D, cameras, layer styles, blend modes and unsupported effects, or pre-render a small approved raster fallback. Avoid giant embedded bitmaps and unnecessary nested precomps.
 
@@ -130,6 +143,8 @@ For many illustrations, delay creation until near visibility. Treat `freeze()` a
 ## Render motion as characters
 
 **Choose the surface.** Start with a single `<pre>` and one `textContent` write per frame for selectable, monochrome fields. Roughly 120×60 cells at 30 fps is a starting **experiment**, not a browser limit. Test layout and frame times on target hardware. For coloured cells or larger grids compare canvas `fillText`, not thousands of DOM nodes. Lower grid resolution or update rate under load. Give decorative output `aria-hidden="true"` and meaningful art a stable text alternative, not a live region per frame.
+
+For example, set `pre.textContent = field(seconds,120,60)` once per update with `white-space:pre` and a fixed monospace line height. At 30 fps the whole frame has about 33.3 ms. Record generation, DOM update, layout and paint in a live trace at the target font size. Compare the same frames with canvas before changing surfaces: timing just the assignment misses deferred layout and paint.
 
 **Map an image or video.** Wait for `document.fonts.ready`, set the same monospace font on the measurement context as the output and measure `cellWidth = ctx.measureText('M').width`. Use the actual line box height `cellHeight`, not just font size. Rows are `cols × (imageHeight / imageWidth) × (cellWidth / cellHeight)`. A typical ratio is 0.5. Verify a circle remains round and turn off ligatures, wrapping and extra letter spacing.
 

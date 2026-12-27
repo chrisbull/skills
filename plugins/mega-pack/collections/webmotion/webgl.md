@@ -57,6 +57,8 @@ function replay(seed, seconds, create, step, paintTrail) {
 
 **Connected dots without duplicate links.** Naive all-pairs is O(n²): n(n−1)/2 gives 44,850 checks at 300 and 1,999,000 at 2,000. Neither 300 nor a particular FPS is a universal cutoff. A 120 px link radius means 120 px cells and a squared cutoff of 14,400. Rebuild after positions update. A full grid scanned from every point discovers both directions. Instead index only **previous** points (or visit each cell plus the four forward neighbours east, south-west, south and south-east). Don't combine both filters or you'll drop links. Use signed cell coordinates, not a row-major integer that aliases across the right/left boundary.
 
+Count the loops explicitly: testing every `i` against every `j != i` does `n(n−1)` directed checks, **3,998,000** at 2,000. It visits A→B and B→A; drawing both makes translucent lines brighter too. `j > i` halves that work but is still quadratic. The grid below also rejects distant cells. For luminous particles choose `new THREE.ShaderMaterial({vertexShader, fragmentShader, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})` on `THREE.Points`; retain depth testing for occlusion. For opaque confetti avoid additive blending so overlapping colours don't wash out.
+
 ```js
 function connect(nodes, radius, link) {
   if (!(radius > 0) || !Number.isFinite(radius)) throw new RangeError('radius');
@@ -192,6 +194,15 @@ For a wipe use UV.x instead of noise. For displacement sample `u_disp.r-.5` and 
 - Raw WebGL 2 / GLSL ES 3.00: put `#version 300 es` first, supply float precision, change vertex `attribute` to `in`, `varying` to paired `out`/`in`, `texture2D` to `texture`, and declare `out vec4 fragColor` instead of `gl_FragColor`. Dynamic loops, `texelFetch`, `textureLod` and integer operations are available; still bound cost. For Three.js `glslVersion: THREE.GLSL3` lets Three insert the version; don't insert it twice. Check the installed shader chunks before migrating.
 - Request `highp` for large domains, time and noise. If unavailable, keep coordinates near zero and use a simpler fallback. Check gradient banding at actual precision. For heavy shaders test lower DPR, fewer samples/octaves, avoiding dependent reads or a half-size render target; update `u_resolution` for that target. Measure rather than assuming `mix` always beats a branch.
 - Negative bases to `pow`, nonpositive inputs to `log`, zero divisors and invalid normalization can yield undefined results, NaN or infinity. Depending on the pipeline this can produce white blow-out, garbage colours, black flecks or no obvious sign. In GLSL ES 3.00 temporarily mark `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard inputs according to the intended math; don't merely clamp a poisoned result. Test zero and both signs.
+
+**Guard the operation, not just the final colour.** A negative base in `pow` or a negative input to `log` can generate NaN; downstream mixing or tone mapping can turn that into garbage colours or white pixels. Zero is also outside the log domain. For finite linear intensity, a fixed positive exponent and a positive noise floor, guard before either operation:
+
+```glsl
+float highlight = pow(max(intensity, 0.0), 2.2);
+float exposure = log(max(luminance, 0.0001));
+```
+
+If negative values carry meaning, choose an explicit signed mapping instead of blindly clipping. Test inputs −1, 0 and 1 at a frozen time, visualize invalid intermediates, then compare after the fix. A black frame alone does not establish a compile error or a NaN.
 
 **Verify.** For a reviewed offline HTML file, follow `runtime/media.md`. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" shader.html 0 0.5 1` for a one-second transition and `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Compare progress 0, 0.5 and 1, repeated times, a narrow aspect, reduced motion and a missing texture. Check actual pixels as well as console and logs. Dispose owned maps, targets, geometry and materials, and only retire the renderer if this view owns it.
 
