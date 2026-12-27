@@ -9,7 +9,7 @@ Both jobs turn a source into scenes with one claim each. The picture changes as 
 
 ### Slide deck
 
-Follow `references/slides.md` for the slide design rules. Output the deck as one self-contained HTML page.
+Load and run the visual-explainer skill to build a slide deck from the user's source (`$@`). Follow `references/slides.md` for the slide design rules. Output the deck as one self-contained HTML page. Before delivery, check that each slide fits, that all source items are covered, and that the delivery check passes. When `--pptx` is requested, follow the PPTX section of `slides.md`.
 
 **Narrative.**
 
