@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.16.1 — Superpowers sections re-scored on one judge
+
+- Rewrite the `methods` sections from obra/superpowers so every scored skill covers its original's capabilities on one judge. Changed files: `branches`, `debug`, `design`, `guides`, `handoffs`, `plan` (writing-plans, scored 0.95 on an independent 33-item list from the original), `proof`, `review`, `session`. Their `map.json` entries are updated to match.
+- Grade records for changed sections are removed, so trials are rerun before they count as verified.
+
 ## 0.16.0 — Taste re-scored; stale-trial check restored
 
 - Rewrite the `studio` taste-skill section (now 894 words) so it covers the original's capabilities. It scores 0.92 on the judge; the two lowest sections, brand-mark and mascot, score 0.81. The kit files the original names (style, look, button, sign, rates and gate scripts, the sequence, body, font and menu templates, and `references/*.md`) are marked as not shipped, so no section points at a missing file.
