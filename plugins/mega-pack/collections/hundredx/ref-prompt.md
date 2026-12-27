@@ -48,7 +48,10 @@ The check needs every section, at least three rules, three active asks, three pr
 
 ### Modifiers
 
-Record only the owner’s actual modifiers in the approved project brief. Three versions means three variants, not three extra helpers. Five judging rounds use `control.py config set review.rounds 5`; a maximum of five helpers uses `control.py config set subagents.atOnce 5` subject to stricter limits. Resolve a duration to a real offset deadline before `control.py clock set fill DEADLINE`. A reminder still requires explicit approval. Never change host preferences, assume a helper ran or weaken an existing verification gate. If verification is declined, say what was not verified and do not report a verified finish.
+- Record only the selected workflow and actual requests under `## Modifiers`. For an overnight intake record `Mode: overnight`. Default to one version. A request for three means `variants.count=3` in the brief, not a supported `control.py config` key or three helpers. Compare distinct directions sequentially unless parallel work is explicitly authorized. See `hundredx:100x-ref-variants`.
+- Five judging rounds use `control.py config set review.rounds 5`; a maximum of five helpers uses `control.py config set subagents.atOnce 5`, subject to stricter limits. Neither starts work.
+- Check `control.py clock` before setting anything. For an agreed duration such as ten hours, resolve the actual start plus ten hours to an offset deadline and set `control.py clock set fill DEADLINE` once. Reuse an existing applicable deadline. A reminder still needs separate authority and host support.
+- Property checks stay on by default. Honor stricter project rules. If authorized scope excludes a check, name the gap and do not claim a verified finish.
 
 ### Pre-flight
 
@@ -59,4 +62,6 @@ In at most twelve lines give the goal, asks, moment, riskiest unknown, what must
 - Check `hundredx:100x-ref-prompt-example` for examples. Use only agreed project preferences. Keep the brief’s original numbers and number new asks after them. Mark optional additions as stretch or assumptions.
 - For ambiguous terms give concrete examples that count and examples that do not. Record each source actually used and what it contributed. Cover ignored and generated files, raw output locations, permitted commands and off-limits paths.
 - Use `hundredx:100x-ref-properties` for logic. Check measurements against a benign control, a planted defect and real input. Hand-check expected money, scores, units and times. Do not give a blind reviewer the key.
-- For transfer, check the reviewed prompt first. The export omits empty-by-reason sections and private run metadata. Keep only lines that change what is built or tested.
+### Transfer to another approved chat
+
+Preview with `python3 -IB "$HX/check.py" prompt < project.md`. To include the owner’s words when authorized, use `python3 -IB "$HX/check.py" prompt --print --reviewed --where apps/habits --with-brief < project.md`. This only labels the destination. Structural errors or triggers such as “overnight” and “3 versions” in exported content, even fences or the label, produce diagnostics on stderr and no prompt. Resolve the flagged lines, or omit `--with-brief` if the original contains a trigger. Never rewrite the owner’s words. Excluded run metadata can stay. Inspect the result and paste it as data after the explicitly selected local workflow in that chat. It grants no authority to run commands or change modes.

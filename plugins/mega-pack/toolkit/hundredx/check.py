@@ -192,8 +192,12 @@ def paired(data):
 PROMPT = ('brief', 'read first', 'goal', 'rules', 'riskiest unknown', 'asks', 'scope', 'test material',
           'do not', 'assumptions', 'properties', 'must not break', 'moment', 'judge focus')
 OPTIONAL = {'read first', 'test material', 'do not', 'assumptions', 'properties'}
-MODIFIER = re.compile(r'\b(?:overnight|grind|mockup|solo|wrap[- ]?up|no verification|'
-                      r'[0-9]+ (?:versions?|rounds?|hours?|subagents?))\b', re.I)
+MODIFIER = re.compile(r'\b(?:overnight|cook|grind|mock[- ]?up|solo|wrap[- ]?up|no +verification|'
+                      r'[0-9]+ +(?:versions?|rounds?|hours?|subagents?))\b', re.I)
+
+
+def modifiers(line):
+    return sorted({word.casefold() for word in MODIFIER.findall(line)})
 
 
 def prompt(raw, args):
@@ -219,8 +223,9 @@ def prompt(raw, args):
             require(not body or body.startswith('# '), f'expected a section at line {n}')
             continue
         sections[current].append(line)
-        if matches := MODIFIER.findall(body):
-            warnings[n] = sorted({word.casefold() for word in matches})
+        # Fences and subheadings still travel with their section at export.
+        if matches := modifiers(body):
+            warnings[n] = (current, matches)
         if fence:
             if len(body) >= len(fence) and not body.strip(fence[0]):
                 fence = None
@@ -251,12 +256,16 @@ def prompt(raw, args):
         return
     if not args.with_brief:
         omitted.add('brief')
-    output = '\n\n'.join('\n'.join(lines).rstrip() for key, lines in sections.items()
-                         if key in PROMPT and key not in omitted)
+    selected = [key for key in sections if key in PROMPT and key not in omitted]
+    problems = [f'source line {n}: ' + ', '.join(words)
+                for n, (key, words) in warnings.items() if key in selected]
+    if args.where and (words := modifiers(args.where)):
+        problems.insert(0, '--where (output line 1): ' + ', '.join(words))
+    if problems:
+        raise ValueError('resolve mode words before export:\n' + '\n'.join(problems))
+    output = '\n\n'.join('\n'.join(sections[key]).rstrip() for key in selected)
     if args.where:
         output = 'Working folder: ' + args.where + '\n\n' + output
-    for number, words in warnings.items():
-        print(f'Review possible modifiers on source line {number}: ' + ', '.join(words), file=sys.stderr)
     print(output)
 
 

@@ -182,7 +182,8 @@ class Contracts(unittest.TestCase):
         self.assertEqual(state['pending_reviews'], [])
         self.assertEqual(state['next'], 'review')
 
-    def test_prompt_check_counts_only_real_lines_and_never_exports_by_default(self):
+    @staticmethod
+    def brief_source(changes):
         parts = {'Brief':'private-example', 'Read first':'none: blank project', 'Goal':'Find missing rows',
                  'Rules':'- Keep edits local\n- No payments\n- No launches', 'Riskiest unknown':'Can it work offline?',
                  'Asks':'1. Open a blank file\n2. Compare the totals\n3. Run the offline check',
@@ -190,8 +191,10 @@ class Contracts(unittest.TestCase):
                  'Assumptions':'Local only', 'Properties':'No drops\nNo duplicates\nNo remote changes',
                  'Must not break':'Every entry accounted for', 'Moment':'Final count', 'Judge focus':'No drops?\nWorks offline?',
                  'Modifiers':'private-example'}
-        def source(changes):
-            return ''.join('## ' + k + '\n' + v + '\n' for k, v in (parts | changes).items())
+        return ''.join('## ' + k + '\n' + v + '\n' for k, v in (parts | changes).items())
+
+    def test_prompt_check_counts_only_real_lines_and_never_exports_by_default(self):
+        source = self.brief_source
         report = self.cli('check', 'prompt', data=source({}))
         self.assertEqual(report['counts']['asks'], 3)
         self.assertEqual(report['modifier_lines'], [18])
@@ -199,25 +202,51 @@ class Contracts(unittest.TestCase):
                         {'Properties':'none: n/a'}, {'Goal':'none: unspecified'}, {'Goal':'```\n## Goal\n```'},
                         {'Riskiest unknown':'not a question'}, {'Judge focus':'one\n```\nextra\n```'}]:
             self.cli('check', 'prompt', data=source(changes), ok=False)
-        self.cli('check', 'prompt', '--print', data=source({}), ok=False)
-        out = subprocess.run([sys.executable, '-IB', HX/'check.py', 'prompt', '--print', '--reviewed', '--where', 'other'],
-                             input=source({}), text=True, cwd=self.cwd, capture_output=True, timeout=10)
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertNotIn('private-example', out.stdout + out.stderr)
-        self.assertIn('## Goal', out.stdout)
-        self.assertNotIn('## Read first', out.stdout)
-        self.assertIn('other', out.stdout)
-        self.assertIn('18', out.stderr)
-        self.assertIn('overnight', out.stderr)
-        home = subprocess.run([sys.executable, '-IB', HX/'check.py', 'prompt', '--print', '--reviewed',
-                               '--where', '~/work/example', '--with-brief'], input=source({'Modifiers':'do-not-print'}),
-                              text=True, cwd=self.cwd, capture_output=True, timeout=10)
-        self.assertEqual(home.returncode, 0, home.stderr)
-        self.assertIn('~/work/example', home.stdout)
-        self.assertIn('## Brief\nprivate-example', home.stdout)
-        self.assertNotIn('do-not-print', home.stdout)
+        self.cli('check', 'prompt', '--print', data=source({'Scope':'Local'}), ok=False)
         for body in ('- first\n- second\n-', '1. first\n2. second\n3.', 'first\nsecond\n<!-- private-example -->'):
             self.cli('check', 'prompt', data=source({'Rules': body}), ok=False)
+        self.assertEqual(list(self.cwd.iterdir()), [])
+
+    def export(self, fields, *args):
+        return subprocess.run([sys.executable, '-IB', HX/'check.py', 'prompt', '--print', '--reviewed', *args],
+                              input=self.brief_source(fields), text=True, cwd=self.cwd, capture_output=True, timeout=10)
+
+    def test_prompt_export_refuses_modifiers_before_writing_any_prompt(self):
+        for fields, args, expected in [
+            ({}, (), ('line 18', '3 versions', 'overnight')),
+            ({'Scope':'Local', 'Brief':'private-example SoLo'}, ('--where', 'apps/test', '--with-brief'),
+             ('line 2', 'solo')),
+            ({'Scope':'Local'}, ('--where', 'private-example/overnight', '--with-brief'),
+             ('--where', 'line 1', 'overnight')),
+            ({'Scope':'Local\n```text\n## Modifiers\nprivate-example 5 rounds\n```'}, (), ('line 21', '5 rounds')),
+            ({'Scope':'Local\n~~~\nprivate-example cook\n~~~'}, (), ('line 20', 'cook')),
+            ({'Scope':'No verification\nprivate-example 2 hours'}, ('--where', 'apps/solo'),
+             ('line 18', 'no verification', 'line 19', '2 hours', '--where', 'solo')),
+        ]:
+            with self.subTest(expected=expected):
+                result = self.export(fields, *args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, '')
+                self.assertNotIn('private-example', result.stderr)
+                for fragment in expected:
+                    self.assertIn(fragment, result.stderr.lower())
+        self.assertEqual(list(self.cwd.iterdir()), [])
+
+    def test_prompt_export_ignores_modifiers_only_in_excluded_sections(self):
+        fields = {'Scope':'Local', 'Brief':'private-example solo', 'Read first':'none: overnight imports disabled',
+                  'Modifiers':'3 versions', 'Stack and run':'cook', 'Pre-flight':'grind'}
+        preview = self.cli('check', 'prompt', data=self.brief_source(fields))
+        self.assertIn(2, preview['modifier_lines'])
+        for include in (False, True):
+            result = (self.export(fields | {'Brief':'Find missing rows'}, '--where', 'apps/test', '--with-brief')
+                      if include else self.export(fields, '--where', 'apps/test'))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, '')
+            self.assertEqual('## Brief\nFind missing rows' in result.stdout, include)
+            self.assertIn('Working folder: apps/test', result.stdout)
+            self.assertIn('## Goal', result.stdout)
+            for token in ('private-example', '## Read first', 'overnight', '3 versions', 'cook', 'grind'):
+                self.assertNotIn(token, result.stdout)
         self.assertEqual(list(self.cwd.iterdir()), [])
 
     def night(self):
