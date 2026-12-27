@@ -72,6 +72,27 @@ test('comparison aligns evidence by ID, keeps gaps visible and never assumes con
   run('render.py', ['reply', 'format=other'], source, /unknown answer/);
 });
 
+for (const mode of ['compare', 'plan']) {
+  test(`${mode}: a suggestion labels only its option and never supplies an answer`, t => {
+    const { start, render, run } = fixture(t);
+    const spec = extra => mode === 'compare' ? { ...compare, decision: { ...decision, ...extra } } :
+      { title: 'Review', claims: [{ ...claim, decision: { ...decision, options, ...extra } }] };
+    const plain = start(mode, spec({}));
+    const source = start(mode, spec({ suggested: 'pptx' }));
+    assert.equal(source, plain.replace('<ve-opt value="pptx">', '<ve-opt value="pptx" default="">'));
+    const html = render(source);
+    assert.equal(html.match(/· Suggested/g)?.length, 1);
+    assert.match(html, /<span>Slides · Suggested<\/span>/);
+    assert.doesNotMatch(html, /<input[^>]*\schecked\b/);
+    assert.deepEqual(JSON.parse(run('render.py', ['reply'], source)), { format: null });
+    assert.deepEqual(JSON.parse(run('render.py', ['reply', 'format=html'], source)), { format: 'html' });
+    for (const suggested of ['missing', '', null, false, 1, ['pptx'], {}]) {
+      start(mode, spec({ suggested }), /suggested/);
+    }
+    if (mode === 'plan') start(mode, spec({ multi: true, suggested: 'pptx' }), /suggested/);
+  });
+}
+
 test('a plan pairs proposed behavior with a check and its own evidence or uncertainty', t => {
   const { start, render, run } = fixture(t);
   const source = start('plan', { title: 'Protect prior outputs', claims: [claim,
