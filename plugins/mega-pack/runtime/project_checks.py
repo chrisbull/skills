@@ -31,6 +31,20 @@ def ideas():
     return {'directory': 'docs/ideas', 'ready': True}
 
 
+def record_thresholds(line, side, stack, thresholds):
+    # Indentation identifies ancestry, not scope identity. A context line
+    # may be unchanged but now belong to a different parent.
+    scope, offset = '', 0
+    for match in COVERAGE.finditer(line):
+        prefix = line[offset:match.start()]
+        if offset == 0 or '{' in prefix:
+            scope = ''.join(prefix.rsplit(',', 1)[-1].split())
+        offset = match.end()
+        key = ((tuple(name for _, name in stack), scope), match[1].lower())
+        before, after = thresholds.setdefault(key, ([], []))
+        (after if side == '+' else before).append(float(match[2]))
+
+
 def floor(lines):
     findings = []
     index = hunks = 0
@@ -68,6 +82,7 @@ def floor(lines):
             raise ValueError
         pending = None
         thresholds = {}
+        scopes = {'-': [], '+': []}
         assertions = 0
         while old_count or new_count:
             if index >= len(lines):
@@ -87,20 +102,20 @@ def floor(lines):
                 for name, pattern in [('skip or focus', SKIP), ('suppression', SUPPRESS)]:
                     if pattern.search(change):
                         findings.append(dict(rule=name, path=path, line=number))
-            if added or removed:
-                if re.match(r'^[-+]\s*(?:assert\b|expect\s*\(|self\.assert\w+\()', change):
-                    assertions += 1 if added else -1
-                # Keep inline scopes distinct; a backend increase cannot clear
-                # a frontend cut. For repeated unnamed keys preserve diff order.
-                scope, offset = '', 1
-                for match in COVERAGE.finditer(change):
-                    prefix = change[offset:match.start()]
-                    if offset == 1 or '{' in prefix:
-                        scope = ''.join(prefix.rsplit(',', 1)[-1].split())
-                    offset = match.end()
-                    key = (scope, match[1].lower())
-                    before, after = thresholds.setdefault(key, ([], []))
-                    (after if added else before).append(float(match[2]))
+            # A unified diff is two input streams. Context advances both, even
+            # when a reordered block has a different parent on each side.
+            text = change[1:].strip()
+            if (added or removed) and re.match(r'^[-+]\s*(?:assert\b|expect\s*\(|self\.assert\w+\()', change):
+                assertions += 1 if added else -1
+            if text and not text.startswith('#'):
+                indent = len(change[1:]) - len(change[1:].lstrip())
+                for side in ('-+' if change[0] == ' ' else change[0]):
+                    stack = scopes[side]
+                    while stack and stack[-1][0] >= indent:
+                        stack.pop()
+                    if re.fullmatch(r'[^:#]+:\s*(?:\{\s*)?(?:#.*)?', text):
+                        stack.append((indent, text.partition(':')[0].strip()))
+                    record_thresholds(change[1:], side, stack, thresholds)
             number += not removed
         if assertions < 0:
             findings.append(dict(rule='fewer assertions', path=path, hunk=int(header[3])))

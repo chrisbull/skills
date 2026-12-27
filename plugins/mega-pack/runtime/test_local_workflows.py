@@ -129,6 +129,20 @@ class Workflows(unittest.TestCase):
         self.cli('project_checks', 'floor', data=diff + '+frontend: {lines: 60}\n+backend: {lines: 95}\n', code=1)
         self.cli('project_checks', 'floor', data=diff + '+backend: {lines: 60}\n+frontend: {lines: 95}\n')
 
+    def test_yaml_thresholds_belong_to_their_indented_parent(self):
+        diff = ('--- a/coverage.yml\n+++ b/coverage.yml\n@@ -1,5 +1,5 @@\n'
+                ' modules:\n-  frontend:\n-    lines: 95\n-  backend:\n-    lines: 60\n')
+        self.cli('project_checks', 'floor', data=diff + '+  backend:\n+    lines: 95\n+  frontend:\n+    lines: 60\n', code=1)
+        self.cli('project_checks', 'floor', data=diff + '+  backend:\n+    lines: 60\n+  frontend:\n+    lines: 95\n')
+
+    def test_yaml_metric_context_can_move_to_a_different_owner(self):
+        header = '--- a/coverage.yml\n+++ b/coverage.yml\n@@ -1,4 +1,4 @@\n'
+        self.cli('project_checks', 'floor', data=header + '-frontend:\n+backend:\n   lines: 95\n-backend:\n+frontend:\n   lines: 60\n', code=1)
+
+    def test_scope_ignores_cosmetic_indentation(self):
+        header = '--- a/coverage.yml\n+++ b/coverage.yml\n@@ -1,3 +1,3 @@\n'
+        self.cli('project_checks', 'floor', data=header + ' modules:\n-  api:\n-    lines: 95\n+    api:\n+        lines: 95\n')
+
     def test_manual_steps_do_not_split_one_long_line(self):
         self.assertEqual(self.cli('manual_steps', 'repro', 'one', 'two',
                                   data='pass' + ' ' * 28 + 'pass\n', code=2), '')
