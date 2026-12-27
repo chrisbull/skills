@@ -180,6 +180,19 @@ for (const [origin, videoStart, audioStart] of [[0, 0, 0], [3, 0.4, 0], [3, 0, 0
   });
 }
 
+test('fractional movie origin preserves both sides of an exact frame boundary', offline, t => {
+  const {media, prepare, file, inspect} = fixture(t);
+  media('ffmpeg', ['-nostdin', '-n', '-f', 'lavfi', '-i', 'color=blue:s=160x96:r=10:d=2',
+    '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono:d=2', '-c:v', 'mpeg4', '-c:a', 'pcm_s16le',
+    '-video_track_timescale', '1000', '-output_ts_offset', '2.007', 'inputs/me.mov']);
+  assert.equal(Number(inspect('inputs/me.mov').format.start_time), 2.007);
+  refused(prepare('before', ['--audio-start', '0.05', '--audio-duration', '0.05']), /frame/i);
+  assert.ok(!fs.existsSync(file('before')));
+  const present = prepare('at', ['--audio-start', '0.1', '--audio-duration', '0.05']);
+  assert.equal(present.status, 0, present.stderr.toString());
+  assert.deepEqual(JSON.parse(present.stdout).frames.map(f => f.time), [0.1]);
+});
+
 test('rounded microsecond timestamps cannot pull an earlier frame into a short selection', offline, t => {
   const {media, prepare, file} = fixture(t);
   media('ffmpeg', ['-nostdin', '-n', '-f', 'lavfi', '-i', 'color=red:s=160x96:r=30:d=1',

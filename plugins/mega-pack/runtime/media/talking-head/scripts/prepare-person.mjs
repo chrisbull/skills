@@ -101,12 +101,21 @@ function defaultFrames(read, picture, origin, from, to) {
   // Use integer ticks: ffprobe's six-decimal pts_time can round across a selection boundary.
   const [unit, scale] = String(picture.timeBase).split('/').map(Number);
   if (![unit, scale].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid video frame clock.');
+  // ffprobe reports the movie origin in microseconds. Compare on the same
+  // 12-decimal clock as the selection, keeping PTS rational until after the
+  // half-open interval check (e.g. 2.007 * 1000 is not exactly 2007 in JS).
+  const micros = Math.round(origin * 1e6);
+  if (!Number.isSafeInteger(micros)) throw new Error('Invalid movie origin.');
+  const rate = BigInt(scale), originTicks = BigInt(micros) * rate;
+  const boundary = seconds => BigInt(seconds.toFixed(12).replace('.', '')) * rate;
+  const first = boundary(from), limit = boundary(to);
   const available = new Map();
   for (const {pts, flags} of packets) {
     if (flags?.includes('D')) continue; // Discarded pre-roll is not a candidate.
     if (!Number.isSafeInteger(pts) || !Number.isSafeInteger(pts * unit)) throw new Error('Invalid video frame time.');
-    const time = (pts * unit - origin * scale) / scale;
-    if (time >= from && time < to) available.set(time, pts);
+    const ticks = BigInt(pts * unit) * 1000000n - originTicks;
+    const instant = ticks * 1000000n;
+    if (instant >= first && instant < limit) available.set(Number(ticks) / (scale * 1e6), pts);
   }
   const choices = [];
   for (const fraction of [0.1, 0.5, 0.9]) {
