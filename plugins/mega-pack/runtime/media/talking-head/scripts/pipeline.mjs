@@ -1,6 +1,6 @@
 // Changed from iart-ai/talking-head-skills@eac1f6b (MIT)
 import { writeFile, readFile, mkdir, open, unlink, copyFile, access, readdir, lstat } from 'node:fs/promises';
-import { localFile } from '../../local.mjs';
+import { checkWords, localFile } from '../../local.mjs';
 import { constants } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,7 @@ export async function withLock(path, work) {
   finally { await lock.close(); await unlink(path); }
 }
 const exists = async path => { try { await access(path); return true; } catch { return false; } };
+const requestIdValid = id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,150}$/.test(id);
 const pendingMessage = phase => `${phase} was started but its response was not saved. Check the provider dashboard before retrying; it may already have been billed.`;
 
 // Probe the upload buffer, not a path that can change between inspection and use.
@@ -30,7 +31,7 @@ function probeSample(bytes) {
 }
 
 export async function cloneVoice({ name, sample, out, consent }, api, runtime = {}) {
-  if (!consent) throw new Error('Voice cloning requires --consent: use your own voice or one you have permission to clone.');
+  if (consent !== true) throw new Error('Voice cloning requires --consent: use your own voice or one you have permission to clone.');
   if (!name?.trim() || !sample || !out) throw new Error('Supply --name, --sample and --out.');
   sample = localFile(sample);
   if ((await lstat(sample)).size > 32 * 1024 * 1024) throw new Error('Use a short audio-only sample under 32 MiB.');
@@ -56,6 +57,13 @@ export async function cloneVoice({ name, sample, out, consent }, api, runtime = 
   });
 }
 
+async function verifiedBytes(path, digest) {
+  if (!digest || (await lstat(path)).nlink !== 1) throw new Error('Unowned or aliased media.');
+  const bytes = await readFile(localFile(path));
+  if (hash(bytes) !== digest) throw new Error(`Saved media changed: ${basename(path)}`);
+  return bytes;
+}
+
 // Even a valid file digest does not authorize resubmission. If a stage was lost,
 // require reconciliation of this run before doing paid work for ANY scene.
 function checkProgress({id, kind}, job, files) {
@@ -78,7 +86,7 @@ function checkProgress({id, kind}, job, files) {
   }
   if (Object.hasOwn(job, 'fal')) {
     require(has('request.json') && ['submitting', 'queued', 'completed'].includes(job.fal?.status));
-    if (job.fal.status !== 'submitting') require(typeof job.fal.request_id === 'string' && job.fal.request_id.trim());
+    if (job.fal.status !== 'submitting') require(requestIdValid(job.fal.request_id));
     require((job.fal.status === 'completed') === Boolean(job.fal.result?.video?.url));
   } else require(!has('request.json'));
   if (has('mp4')) require(job.fal?.status === 'completed');
@@ -88,7 +96,9 @@ function checkProgress({id, kind}, job, files) {
 export async function generate({ planFile, out, maxVideoSeconds = 30, waitSeconds = 1200, retryTts, retryTranscription, dryRun = false }, api, runtime = {}) {
   const { plan, images, fingerprint } = await loadPlan(planFile);
   if (!Number.isFinite(maxVideoSeconds) || !Number.isFinite(waitSeconds) || !(maxVideoSeconds >= 5) || !(waitSeconds >= 0)) throw new Error('Invalid time limit.');
-  for (const id of [retryTts, retryTranscription].filter(Boolean)) if (!plan.scenes.some(s => s.id === id)) throw new Error(`Unknown scene: ${id}`);
+  if (retryTts !== undefined && retryTranscription !== undefined) throw new Error('Retry only one operation at a time.');
+  const retry = retryTts !== undefined ? retryTts : retryTranscription;
+  if (retry !== undefined && !plan.scenes.some(s => s.id === retry)) throw new Error('Unknown retry scene.');
   if (dryRun) return { scenes: plan.scenes.map(s => ({ id: s.id, kind: s.kind, text: s.text })), images: images.length, endpoint: ENDPOINT, tts_model: TTS_MODEL, maxVideoSeconds, paidRequests: 0 };
   const measure = runtime.probe || probe;
   const sleep = runtime.sleep || (ms => new Promise(r => setTimeout(r, ms)));
@@ -112,12 +122,10 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
       if (!Object.hasOwn(state.scenes, id) || !record(state.scenes[id])) throw new Error('Corrupt scene map. Check provider history before retrying.');
       checkProgress(scene, state.scenes[id], state.files);
     }
-    const verified = async (path, digest = state.files[basename(path)]) => {
-      if (!digest || (await lstat(path)).nlink !== 1) throw new Error('Unowned or aliased media.');
-      const bytes = await readFile(localFile(path));
-      if (hash(bytes) !== digest) throw new Error(`Saved media changed: ${basename(path)}`);
-      return bytes;
-    };
+    if (retry !== undefined && !state.scenes[retry][retryTts !== undefined ? 'tts' : 'transcription']) {
+      throw new Error('No such operation was started in this run. Check the original run before requesting a retry.');
+    }
+    const verified = (path, digest = state.files[basename(path)]) => verifiedBytes(path, digest);
     // Never infer ownership from a filename. Check the complete run before further requests.
     const names = ['film.json', 'speech.vtt', 'verification.json'];
     for (const scene of plan.scenes) for (const suffix of ['mp3', 'mp4', 'reference.mp3', 'tts.json', 'transcript.json', 'request.json']) names.push(`${scene.id}.${suffix}`);
@@ -145,9 +153,9 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
       const job = state.scenes[scene.id];
       const audioPath = resolve(out, `${scene.id}.mp3`);
       if (job.tts?.status === 'submitting' && state.files[`${scene.id}.tts.json`]) { job.tts = { status: 'saved' }; await save(); }
-      if (retryTts === scene.id && job.tts?.status === 'submitting') { delete job.tts; await save(); }
-      if (job.tts?.status === 'submitting') throw new Error(`${scene.id}: ${pendingMessage('TTS')} Use --retry-tts ${scene.id} only after checking.`);
-      if (!job.tts) {
+      // Never clear a pending marker between authorizing a retry and recording the next attempt.
+      if (job.tts?.status === 'submitting' && retryTts !== scene.id) throw new Error(`${scene.id}: ${pendingMessage('TTS')} Use --retry-tts ${scene.id} only after checking.`);
+      if (!job.tts || job.tts.status === 'submitting') {
         log(`${scene.id}: synthesizing speech`);
         job.tts = { status: 'submitting' }; await save();
         const response = await api.tts(plan.voice_id, scene.text);
@@ -162,7 +170,7 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
         await store(audioPath, bytes);
         const media = measure(audioPath);
         if (!media.audio) throw new Error(`${scene.id}: TTS output contains no audio.`);
-        job.tts = { status: 'done', duration: media.duration, words: alignmentWords(response.normalized_alignment || response.alignment) }; await save();
+        job.tts = { status: 'done', duration: media.duration, words: alignmentWords(response.normalized_alignment || response.alignment, media.duration) }; await save();
       }
       if (!await exists(audioPath)) throw new Error(`${scene.id}: saved audio is missing. Restore it; do not regenerate the whole run.`);
       if (scene.kind === 'talking') job.duration = shotDuration(job.tts.duration);
@@ -190,11 +198,12 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
           job.audioUrl = await api.upload(reference, await verified(reference)); await save();
         }
         const input = { prompt: spokenPrompt(scene.text, plan.language, images.length), duration: job.duration, aspect_ratio: plan.aspect_ratio, resolution: plan.resolution, reference_image_urls: state.images, reference_audio_urls: [job.audioUrl], prompt_expansion_mode: 'disabled', enable_safety_checker: true };
+        // The request digest and its pending marker must land in the same state snapshot.
+        job.fal = { status: 'submitting' };
         await storeJSON(resolve(out, `${scene.id}.request.json`), input);
-        job.fal = { status: 'submitting' }; await save();
         log(`${scene.id}: submitting ${job.duration}s to H3`);
         const response = await api.submit(input);
-        if (!response.request_id) throw new Error(`${scene.id}: H3 returned no request ID. Check fal before submitting again.`);
+        if (!requestIdValid(response?.request_id)) throw new Error(`${scene.id}: H3 returned no valid request ID. Check fal and use recover.`);
         job.fal = { status: 'queued', request_id: response.request_id }; await save();
       }
       if (job.fal.status === 'submitting') throw new Error(`${scene.id}: ${pendingMessage('H3')} Use recover with the request ID from fal.`);
@@ -219,9 +228,8 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
       if (!media.audio || !media.video) throw new Error(`${scene.id}: H3 output must contain both picture and sound.`);
       job.mediaDuration = media.duration;
       if (job.transcription?.status === 'submitting' && state.files[`${scene.id}.transcript.json`]) { job.transcription = { status: 'saved' }; await save(); }
-      if (retryTranscription === scene.id && job.transcription?.status === 'submitting') { delete job.transcription; await save(); }
-      if (job.transcription?.status === 'submitting') throw new Error(`${scene.id}: ${pendingMessage('Transcription')} Use --retry-transcription ${scene.id} after checking.`);
-      if (!job.transcription) {
+      if (job.transcription?.status === 'submitting' && retryTranscription !== scene.id) throw new Error(`${scene.id}: ${pendingMessage('Transcription')} Use --retry-transcription ${scene.id} after checking.`);
+      if (!job.transcription || job.transcription.status === 'submitting') {
         job.transcription = { status: 'submitting' }; await save();
         const transcript = await api.transcribe(videoPath, await verified(videoPath));
         await storeJSON(resolve(out, `${scene.id}.transcript.json`), transcript);
@@ -229,8 +237,10 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
       }
       if (job.transcription.status === 'saved') {
         const transcript = await optionalJSON(resolve(out, `${scene.id}.transcript.json`));
-        const words = (transcript.words || []).filter(w => w.type === 'word').map(w => ({ text: w.text, start: w.start, end: w.end }));
-        if (!words.length || words.some(w => !Number.isFinite(w.start) || !Number.isFinite(w.end) || w.end < w.start || w.start < 0 || w.end > media.duration + 0.5)) throw new Error(`${scene.id}: invalid measured word timings. Response saved; inspect it before retrying.`);
+        const cues = Array.isArray(transcript?.words) ? transcript.words : [];
+        const words = cues.filter(w => w?.type === 'word').map(w => ({ text: w.text, start: w.start, end: w.end }));
+        try { checkWords(words, media.duration); }
+        catch { throw new Error(`${scene.id}: invalid measured word timings. Response saved; inspect it before retrying.`); }
         job.transcription = { status: 'done', words, comparison: speechComparison(scene.text, transcript.text || words.map(w => w.text).join(' ')) }; await save();
       }
     }
@@ -252,10 +262,15 @@ export async function generate({ planFile, out, maxVideoSeconds = 30, waitSecond
 }
 
 export async function recover({ out, scene, requestId }) {
-  if (!/^[a-zA-Z0-9_-]{8,150}$/.test(requestId || '')) throw new Error('Supply the fal request ID from its dashboard.');
+  if (!requestIdValid(requestId) || requestId.length < 8) throw new Error('Supply the fal request ID from its dashboard.');
+  if (typeof scene !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(scene)) throw new Error('Supply the original scene ID.');
   return withLock(resolve(out, '.lock'), async () => {
     const file = resolve(out, 'state.json'), state = await optionalJSON(file);
-    if (state?.version !== 2 || !Object.hasOwn(state.scenes, scene) || state.scenes[scene]?.fal?.status !== 'submitting') throw new Error('Recovery only applies to an H3 submission with an unknown result.');
-    state.scenes[scene].fal = { status: 'queued', request_id: requestId }; await saveJSON(file, state, {replace: true});
+    const job = state?.scenes && Object.hasOwn(state.scenes, scene) && state.scenes[scene];
+    if (state?.version !== 2 || !state.files || job?.fal?.status !== 'submitting' || job.fal.request_id) throw new Error('Recovery only applies to an H3 submission with an unknown result.');
+    checkProgress({id: scene, kind: 'talking'}, job, state.files);
+    const name = `${scene}.request.json`;
+    await verifiedBytes(resolve(out, name), state.files[name]);
+    job.fal = { status: 'queued', request_id: requestId }; await saveJSON(file, state, {replace: true});
   });
 }
