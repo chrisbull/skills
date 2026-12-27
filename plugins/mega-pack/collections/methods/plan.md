@@ -6,15 +6,17 @@
 
 **Context:** if you work in an isolated worktree, it should have been created with `superpowers:using-git-worktrees` at execution time.
 
-Start from the approved outcome, not a file list. Check the actual entry points, related tests, conventions and commands before planning. Name missing evidence instead of inventing paths or files. Plan-only work produces no implementation; provide the plan inline unless a file is authorized.
+Write for an engineer who has not seen this codebase or this spec. Assume idiomatic code in the project's language once they know the exact interface and test; document the decisions they cannot make alone: files, names, signatures, spec values and the tests that prove each task. Give the whole plan as bite-sized tasks: DRY, YAGNI, TDD, frequent commits.
+
+Start from the approved spec and outcome, not a file list; state the reading you take. Check the actual entry points, related tests, conventions and commands before planning. Name missing evidence instead of inventing paths or files. Plan-only work produces no implementation; provide the plan inline unless a file is authorized.
 
 **Scope check:** if the spec covers several independent subsystems, suggest one plan per subsystem; each must produce working, testable software on its own. Separate independent projects that can ship on their own.
 
-**Where it goes:** in a repo, save the plan as `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`; for plan-only work, provide it inline.
+**Where it goes:** in a repo, save the plan as `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md` (user preferences override); for plan-only work, provide it inline.
 
 **Plan header:** `Goal | Architecture | Tech Stack | Spec link | Global Constraints copied verbatim from the spec | outcome and exclusions | acceptance examples | verification and review gates | rollback boundary`. Open it with a note that names the required sub-skill (`subagent-driven-development` or `executing-plans`) and says steps use checkboxes. Add a **Review Focus** section: five uncovered input classes or failure modes the spec implies that most likely bite a user, one line each, with the expected behavior. Pin each to a test in the task that owns the code.
 
-**Structure.** Before defining tasks, map each file to one responsibility and group files that change together. Split by responsibility, not by technical layer. Follow the patterns already in the codebase; don't restructure a large file unilaterally. Fold setup and docs into the task that owns the behavior. Split when a reviewer could accept one result while rejecting another.
+**Structure.** Before defining tasks, map each file to one responsibility and group files that change together. A task is the smallest unit with its own test cycle. Split by responsibility, not by technical layer. Follow the patterns already in the codebase; don't restructure a large file unilaterally. Fold setup and docs into the task that owns the behavior. Split when a reviewer could accept one result while rejecting another.
 
 Use this card for each independently testable result. In a plan file, head each card `### Task 3: outcome` so one task can be pulled out by number:
 
@@ -34,7 +36,7 @@ Each step is one checkable action: write the failing test, run it to see it fail
 
 For a pure move or rename, use passing characterization checks on both sides instead of new failing tests. For example, if a parser feeds a view, specify `read_count(raw: str) -> int` raising `ValueError` outside 1–8. Pin `assert read_count('8') == 8` and rejection of `'9'`; `pytest -q tests/test_count.py -k ceiling` should expose the missing rejection, then pass with the named case selected. Give the view task the same error type and a visible message assertion. Use real project commands in the final plan.
 
-**Before handing off:** trace each requirement to a task and an assertion. Run a producer and consumer consistency check: compare each producer with all its consumers, including defaults and version support, and check type and name consistency across tasks. Rank up to five likely missing failure cases (empty, retry, interrupted write, old input, permission loss) and assign a test to the owner of each relevant case. Remove placeholders, duplicated implementation and unneeded features. Mark each assumption, and whether a shipped mistake would be costly. Check that the plan is not a transcript of the code: replace bodies with signatures, test names and assertions where the step stays unambiguous.
+**Before handing off:** trace each requirement to a task and an assertion. Run a producer and consumer consistency check: compare each producer with all its consumers, including defaults and version support, and check type and name consistency across tasks. Rank up to five likely missing failure cases (empty, retry, interrupted write, old input, permission loss) and assign a test to the owner of each relevant case. Remove placeholders, duplicated implementation and unneeded features. Mark each assumption, and whether a shipped mistake would be costly. **Step scan:** each step must let the implementer write exactly one reasonable thing; a line that decides nothing is a gap, and a body the signature and tests already determine is a transcript. **Proportion:** a plan several times longer than its spec is a transcript of the program: replace bodies with signatures, test names and assertions where the step stays unambiguous.
 
 **Execution handoff:** give the plan's location or text, unresolved assumptions and the first ready task. Ask the user to choose subagent-driven or inline execution, with your recommendation and its rationale. Where the choice is genuinely open, explain the cost of independent per-task review versus inline work with a final review. Name the required sub-skill for the chosen mode and honor its required review. A plan is not dispatch authority.
 
