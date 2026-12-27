@@ -3,7 +3,9 @@
 
 ## Worked prompt examples
 
-Finished prompt that passes `100x prompt check`. Copy its shape.
+Finished prompt that passes `100x prompt check`. Copy its shape, not its words: every line changes something the builder does.
+
+Before building, the builder reads the repeat corrections in `~/.100x/profile.md` (placeholders get rejected, and the art and testing rules come from it), the named look in `references/looks.md` in the skill (palette and type used as written), and earlier idle prototypes from `100x registry list --all` (their Judge focus lines, never their code). Where the brief leaves an input out, the Assumptions section names the guess and why, so the owner can correct it.
 
 ```markdown
 #### lighthouse
@@ -16,7 +18,7 @@ Make a cozy idle game for a phone where you keep one lighthouse lit, guide ships
 
 #### Read first
 - `~/.100x/profile.md`, the repeat corrections. Placeholders get rejected, so the lighthouse, three ships and the sea get real art. Sound is never played while testing.
-- The section "Named visual looks". Deep sea for the night scene, Travel poster for the day one. Use the palette and type as written.
+- `references/looks.md` in the skill. Deep sea for the night scene, Travel poster for the day one. Use the palette and type as written.
 - `100x registry list --all`, for earlier idle prototypes. Take their Judge focus lines and reuse no code.
 
 #### Rules
