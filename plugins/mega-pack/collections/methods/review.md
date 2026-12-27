@@ -2,10 +2,11 @@
 
 ## Request an evidence-based review
 
+
 Choose the question first. A task gate checks one promised result, an early design or refactor check tests assumptions, and a release review checks the whole change after integration of its parts. None waives the repository's reviewer, timing or merge rules. Preparing a brief does not authorize sending it, delegating, posting or making changes.
 
 1. Resolve the intended destination and record immutable endpoints. Use the pre-task commit for a task, or the verified merge base with the intended destination for a branch. Check the commit list and diff stat against the expected files. `HEAD~1` misses earlier commits in a multi-commit change. State what uncommitted edits or new files are included separately; do not silently review the wrong snapshot.
-2. Supply the actual diff with enough context and a short requirement-to-evidence list through the approved channel. Remove private data; name any omission that affects confidence. Include exact test commands and what actually ran, including skipped checks. Don't anchor the reviewer on your preferred verdict.
+2. Supply the actual diff with enough context and a short requirement-to-evidence list through the approved channel, never your session history. The brief names the description, the requirements, the base and the head. Remove private data; name any omission that affects confidence. Include exact test commands and what actually ran, including skipped checks. Don't anchor the reviewer on your preferred verdict.
 
 ```text
 Read only. No fixes, publication or further delegation.
@@ -18,7 +19,9 @@ Return supported strengths; findings by severity with path:line, trigger, effect
 smallest remedy and proving test; unknowns; ready / blocked / insufficient evidence and why.
 ```
 
-For an incomplete hunk request the specific caller or contract required. Respect diff-only limits. A serious safety or data-loss issue halts promotion immediately. Resolve material regressions and missing requirements before acceptance. Log small non-blocking issues with a reason and owner. Ask the reviewer to list anything it declined to judge, and why. Spec silence is not approval: flag behavior the requirements do not cover. Use the severity labels Critical, Important and Minor. Review is mandatory at each task gate and before merge; it is optional when stuck or before a refactor. Verify corrections against the changed range and rerun relevant checks; a clean task review cannot certify the combined branch.
+For an incomplete hunk request the specific caller or contract required. Respect diff-only limits. A serious safety or data-loss issue halts promotion immediately. Resolve material regressions and missing requirements before acceptance. Log small non-blocking issues with a reason and owner. Ask the reviewer to list anything it declined to judge, and why. Spec silence is not approval: flag behavior the requirements do not cover. Use the severity labels Critical, Important and Minor: fix Critical now, fix Important before proceeding, and note Minor for later. Never ignore Critical findings or proceed with unfixed Important ones. Review is mandatory at each task gate and before merge; it is optional when stuck or before a refactor. Never skip review because the change is simple. If the user authorizes a reviewer subagent, dispatch it so the diff and evaluation stay out of your context and only findings return. Verify corrections against the changed range and rerun relevant checks; a clean task review cannot certify the combined branch.
+
+If a finding is wrong, push back with technical reasoning and show the code or tests that prove the change works, or ask for clarification. Don't argue with valid technical feedback.
 
 ## Resolve review feedback without guessing
 

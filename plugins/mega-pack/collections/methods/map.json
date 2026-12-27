@@ -46,7 +46,7 @@
     "file": "review.md",
     "heading": "Request an evidence-based review",
     "retain": false,
-    "reason": "The embedded review card covers range, requirement and quality checks, severity and follow-up."
+    "reason": "Unverified, text new. The embedded review card covers range, requirement and quality checks, severity and follow-up."
   },
   "subagent-driven-development": {
     "domain": "agents",
