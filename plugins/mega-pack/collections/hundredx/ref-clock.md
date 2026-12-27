@@ -45,12 +45,13 @@ When the time is over, stop rounds. The report counts rounds against hours, and 
 
 `3 versions` in the brief, or `variants.count`: N prototypes of one brief. Done when each has finished or has a stated needs-work verdict, and all are on the report page.
 
-1. Pick N directions that differ on the biggest taste axis (mechanic, world, layout or tone), never only colour. Write one line per direction under Assumptions in `project.md`, each with its own look from "Named visual looks".
+1. Pick N directions that differ on the biggest taste axis (mechanic, world, layout or tone), never only colour. Assign each variant a different visual world from `references/looks.md`, and write one line per direction under Assumptions in `project.md`, with that look's name.
 2. The first variant uses the project folder; the rest are `<project>-v2`, `<project>-v3`, each set up with `100x init`.
 3. Run stage 1 for every variant first, each with its own state, log and `100x port` port.
 4. Then run stages 2 to 8 through `100x finish`, highest core score first. Ties go to the owner's profile pick.
-5. A dud after `polish.dudPasses` skips depth, must-not-break and review. Finish it with verdict dud, the core evidence, the likeliest fix, and `skipped` or `unreviewed` with reasons.
-6. Survivors run the full pipeline. `polish 1` keeps them cheap.
-7. The report ranks variants on measured results.
+5. A dud after `polish.dudPasses` skips depth, must-not-break and review. A dud still gets the full finish: verdict `dud`, the core evidence, the likeliest single fix, and must-not-break and review marked `skipped` or `unreviewed`, each with its reason.
+6. Keep a dud's core screenshots in the hero and the matrix, so the gallery shows it honestly.
+7. Survivors run the full pipeline. `polish 1` keeps them cheap.
+8. The report ranks all variants together on measured results. Each variant's summary names its direction, the look or mechanic it took.
 
-Solo runs do variants one after another. Parallel children are opt-in and have not been run end to end. With `variants.parallel` true, a variant may run as a child through your app's subagent tool (in Cursor, `100x helper run`) with role `implementation` and isolation `shared`. Its target is what `100x config target overnight` prints; an empty target means the thread's model, unless `helper.only` is set, which means the locked selection. The task names the sibling folder, the brief and the direction, says to use the 100x skill unattended, and says to start no subagents. Prefer the sequential order unless the owner asked for parallel.
+Solo runs do variants one after another. Each variant is its own solo run in its own folder, following `100x ref solo`. Parallel children are opt-in and have not been run end to end. With `variants.parallel` true, a variant may run as a child through your app's subagent tool (in Cursor, `100x helper run`) with role `implementation` and isolation `shared`. Its target is what `100x config target overnight` prints; an empty target means the thread's model, unless `helper.only` is set, which means the locked selection. The task names the sibling folder, the brief and the direction, says to use the 100x skill unattended, and says to start no subagents. Prefer the sequential order unless the owner asked for parallel.

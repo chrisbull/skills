@@ -5,6 +5,16 @@
 
 Use these tables both ways: say the phrase to the owner, and map the owner's words back to the value. Never put a setting name, a setting value or an internal stage name in a message to the owner. Keys and values stay in commands and files.
 
+### Owner's words and internal values
+
+Both ways, the same pairs:
+
+- "3 versions" is `variants.count` 3. "5 rounds of judging" is `review.rounds` 5. "max 5 subagents" is `subagents.atOnce` 5. "no verification" is `verify.enabled false`.
+- "for 10 hours" or "until 6am" is a length of work: a clock with `--fill`, plus the watchdog.
+- "overnight" is `100x-overnight`; "cook" is `100x-cook`; "grind" is `100x-grind`; "solo" is `100x-solo`; "mockup" is `100x-mockup`.
+- "fast", "quick", "prototype" and "mvp" change nothing; `100x-mockup` says so in its first line.
+- Reading back: `review.enabled false` is "no judge"; `watchdog.mode off` is "no nudges"; `deploy.prod never` is "never goes live".
+
 ### Jobs
 
 Say the phrase, not the internal word.

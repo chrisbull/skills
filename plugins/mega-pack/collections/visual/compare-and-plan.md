@@ -23,6 +23,9 @@ This section covers two jobs. Both end with a question the reader answers in the
 
 **Plan a change**
 
+Build the plan in the visual-explainer format: load that skill, and follow `references/plans.md` for the plan structure. Then, after you build, set each claim's status and render again.
+
+
 1. **Research first.** Find the entry points, affected modules, public APIs, data model and config, tests, similar features, and the README and CHANGELOG constraints. Note each exact `file:line` and the user's own words.
 2. **Write the level-1 claims** and fix them before anything else.
 3. **Draw the hero** with `<ve-flow>`: three columns by three rows, nodes placed at their column and row, edges linked to claims, a figcaption, and an SVG fallback for any shape `ve-flow` cannot draw. Mark new and removed parts, and link each part to its claim.
@@ -32,7 +35,11 @@ This section covers two jobs. Both end with a question the reader answers in the
 
 **Page structure**
 
-The header has an eyebrow, an `h1`, a lead, `ve-files` and `ve-why`. Then the hero figure, then a tree of two to five claims.
+The header has an eyebrow, an `h1`, a lead, `<ve-files>` (the diff stat and file map) and `<ve-why>` (the user's own words, in `<ve-quote>`). Then the hero figure, drawn with `<ve-flow>`: three columns by three rows, each node placed with `at="col row"`, a `shape`, and `claim="N"` linking it to a claim. The claim tree sits beside the sticky hero, and hovering a claim lights its parts.
+
+Exhibit tags: `<ve-mock w="...">` holds real markup in a shadow root at width `w` (at most 480), with the ready classes `ui hd row ft btn btn.pri muted small ok bad`, and `data-pin="N"` puts badge N on an element. `<ve-code src="..." lines="..." hl="...">` shows real code, and `<ve-pin line="N">` gives a note on a line. `<ve-calls>` draws call trees. `<ve-revision v="2">` lists the changes after a response.
+
+Conditional display: `data-if="retention=90"` (also `!=`, joined with `&&`) on any element, flow part, SVG part or mock markup shows it only under that answer, so the hero and mocks redraw when an option changes the design. `<ve-pin n="N">` inside a mock gives badge N its note.
 
 **Claim tree**
 
@@ -59,6 +66,6 @@ The header has an eyebrow, an `h1`, a lead, `ve-files` and `ve-why`. Then the he
 
 **Render**
 
-Run the renderer on the written `.src.html`, with the repo root, to check the tags, read the cited code from disk, and add the CSS and script. Use the explicit path and `--open`. Through Pi or MCP, use `prepare`, `render` or `visual_explainer_render_html` with the root and path parameters. Fix every ✗, and each ⚠ you cannot defend. For file names in the page, set `VISUAL_EXPLAINER_EDITOR`. For flow models and page shape, use the `kit.md`, `machines.md` and `templates/plan.html` references.
+Write `<name>.src.html`, then run `node <this skill's directory>/plan/render.mjs ~/.agents/diagrams/<name>.src.html --root <repo> --open`. The renderer checks the tags, reads the cited code from disk, and adds the CSS and script. Through Pi, use `prepare`'s output directory, then `render`, with root set to the session's cwd. Through MCP, call `visual_explainer_render_html` with `root` and `path:"<name>.src.html"`. Copy the shape of `templates/plan.html`, and use `kit.md` and `machines.md` for flow models and page shape. Fix every ✗, and each ⚠ you cannot defend. For file names in the page, set `VISUAL_EXPLAINER_EDITOR`.
 
 **Done when:** each level-1 claim has a check; each decision has a default; and the render shows no ✗.
