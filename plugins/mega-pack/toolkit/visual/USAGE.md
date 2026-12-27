@@ -1,6 +1,6 @@
 # Offline visual pages and slides
 
-Use this original, standard-library alternative to the `visual:` playbooks’ package, template, install and `--open` steps. Use Python 3.10+ from a trusted install. Set `VISUAL` to this physical directory (`../toolkit/visual` from the resolved guide). Run in the **approved output directory**; stdin is reviewed UTF-8 HTML, not a URL. A new local filename is required. Never pipe unreviewed markup or private material into a deliverable.
+Use this original, standard-library alternative to the `visual:` playbooks’ package, template, install and `--open` steps. Use Python 3.10+ from a trusted install. Set `VISUAL` to this physical directory (`../toolkit/visual` from the resolved guide). Run in the **approved output directory**; stdin is reviewed UTF-8 HTML, not a URL. Use a new local filename or `python3 -IB "$VISUAL/render.py" - < page.src.html` for the complete rendered HTML on stdout, without creating a file. This uses the same passive checks; it does not inspect layout. Do not redirect over a file or send unreviewed markup or private material.
 
 ```sh
 python3 -IB "$VISUAL/render.py" page.html < page.src.html

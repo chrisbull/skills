@@ -3,9 +3,13 @@
 
 ## Put a slow, seamless motion layer behind readable text
 
-Start with the **actual foreground** and a static base that passes contrast. For soft light choose CSS; for linked dots choose 2D canvas; for shifting bands use a shader only if the target GPU handles it. Keep a single background below the content, decorative and noninteractive. Add a stationary scrim above it when necessary. Check the brightest and darkest patch behind each line, not the average scene. Keep a still available for reduced motion, missing libraries, lost contexts and weak devices.
+Start with real copy over a static base. Check contrast against the brightest and darkest patch behind each line; add a stationary scrim if needed. Choose one noninteractive layer:
 
-Deliver the requested layer or a standalone local HTML example with the approved text. Inline reviewed code and local assets if a single file is required. No remote dependencies or automatic installs. Use **one** motion driver, subtle contrast and a period of about 8–30 seconds. Keep camera/pointer offsets small; they must never move the text or steal clicks.
+- **Soft pools of light:** CSS gradients, slow 8–30 s drift. No canvas required.
+- **Linked dots:** 2D canvas. All-pairs is usually fine up to about 120 dots. Above that, switch to a spatial hash; at 300 use a grid, not 44,850 pair tests per frame. Cap device pixel ratio at 2 and keep distances in CSS pixels.
+- **Flowing bands:** one shader pass if the target GPU can sustain it; otherwise use the still.
+
+Use one clock. Stop when hidden or offscreen; draw one static frame for reduced motion. For a standalone page inline only reviewed local code and assets. No remote dependencies or automatic installs.
 
 ### First choice: a CSS mesh without JavaScript
 
@@ -30,7 +34,7 @@ For softer overlapping pools, instead position three empty circles, each about h
 
 ### Canvas constellation: random access, not a random walk
 
-Start with 80–120 dots and a 120 CSS px link distance. At 120 dots all-pairs costs 7,140 checks; at 300 it's 44,850. Profile on the target phone. For the larger field use a cell width equal to the link distance. Insert each point **after** searching its cell and eight neighbors: every pair has exactly one later endpoint. A dense clump can still be quadratic. Compare the edge set to brute force, including points across cell boundaries and negative coordinates.
+`draw(seconds)` budgets 8–100 dots by CSS area. To set an explicit density use `draw(seconds,300)` or pass `t => draw(t,300)` to the clock. Use a fixed, tested count, not raw URL input. For the larger field, make grid cells one link radius (120 CSS px) wide. Insert each dot **after** testing its cell and eight neighbors so no pair is drawn twice. Compare against brute force across cell boundaries and negative coordinates.
 
 ```js
 function dot(i, seconds, w, h, pointer = null) {
@@ -64,21 +68,28 @@ function links(points, radius, line) {
 }
 ```
 
-**Budget the distance tests separately from drawing.** A 120-point all-pairs baseline costs `120 × 119 / 2 = 7,140` comparisons per frame (428,400/s at 60 fps). For a repeatable grid comparison use `points[i] = [80*(i%12), 80*Math.floor(i/12)]` with radius 120. `links` returns 852 candidate checks on this 12×10 arrangement and calls `line` 416 times. Brute force must draw the same 416 links. At 300 points in 20 columns the grid does 2,351 checks versus 44,850, drawing 1,097 links. A single crowded cell still costs all 7,140 at 120. Start with all-pairs up to about 120 if the full frame fits the 16.7 ms budget at 60 Hz; at 300 start with the grid. Time the same seeded frames on device, including bucket creation and strokes. These are counts, not measured speedups.
+**Check the search.** Lay dots 80 px apart in 12 columns: `points[i] = [80*(i%12), 80*Math.floor(i/12)]`. With radius 120 and 120 dots, all-pairs costs `120 × 119 / 2 = 7,140` checks. `links` tests 852 candidates; both draw 416 lines. With 300 dots in 20 columns, expect 2,351 grid checks vs 44,850, drawing 1,097 lines. A single crowded cell is still quadratic. These are counts, not speedups. Time the whole frame including buckets and strokes against 16.7 ms at 60 Hz on the target phone.
 
 On resize, set `canvas.width` and `height` to rounded CSS dimensions times `dpr = Math.min(devicePixelRatio,2)` and reset `ctx.setTransform(dpr,0,0,dpr,0,0)`; keep all coordinates in CSS pixels. For hover, read pointer position relative to the host rectangle and reset to `null` on leave. For captures fix it to `null`. With the dimensions `w, h`, Canvas 2D context `ctx` and optional `pointer` in scope:
 
 ```js
-function draw(seconds) {
-  // Use CSS area, not device pixels: a narrow banner cannot support a full field.
-  const count = Math.max(8, Math.min(100, Math.round(w*h/5000)));
+function draw(seconds, count = Math.max(8, Math.min(100, Math.round(w*h/5000)))) {
+  // Fail before allocation, not by silently thinning the requested field.
+  if (!Number.isInteger(count) || count < 1 || count > 1000)
+    throw new RangeError('Use 1–1000 dots or profile a larger budget first');
+  const radius = 120;
   const p = Array.from({length: count}, (_,i) => dot(i,seconds,w,h,pointer));
   ctx.clearRect(0,0,w,h);
   ctx.fillStyle = ctx.strokeStyle = '#9ecfc5';
-  links(p,120,(i,j,alpha) => {
+  function line(i,j,alpha) {
     ctx.globalAlpha = 0.22*alpha;
     ctx.beginPath(); ctx.moveTo(...p[i]); ctx.lineTo(...p[j]); ctx.stroke();
-  });
+  }
+  if (count > 120) links(p,radius,line);
+  else for (let i=0; i<count; i++) for (let j=0; j<i; j++) {
+    const d = Math.hypot(p[i][0]-p[j][0], p[i][1]-p[j][1]);
+    if (d < radius) line(j,i,1-d/radius);
+  }
   ctx.globalAlpha = 0.65;
   for (const [x,y] of p) ctx.fillRect(x-1,y-1,2,2);
   ctx.globalAlpha = 1;

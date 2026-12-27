@@ -3,32 +3,22 @@
 
 ## Plan notes and limits
 
-**Distinguish preference from enforcement.** When reporting a model substitution include both: “The app doesn’t offer [requested ID]; I’m using [nearest approved ID below it].” These tables are suggestions to confirm, not limits enforced by the old controller or a subscription detector. The app decides availability; a specific owner cap takes precedence over a generic setup preference. Do not treat a historical profile cap as a statement about what a current model supports.
+**The active app’s list wins.** If a listed model is missing, propose the nearest available model below it. Use it only if the owner’s policy allows the substitution and say so in one line: “The app doesn’t offer [requested ID]; I’m using [approved lower ID].” An exact-model requirement, missing permission or uncertain ordering blocks that assignment. Do not silently substitute a backup.
 
-**Treat model tables as dated planning notes.** Plan names, prices, context and usage limits change. No measured comparison is established by these standards. Verify the owner’s current entitlements and the actual launcher’s model list before allocating roles, then record what really ran. Budget a fresh reviewer, primary builder and economical routine worker separately; do not silently substitute a backup or incur costs because a plan name looks familiar.
+**These standards are suggestions to confirm, not enforced limits.** No plan is auto-detected. The original guide says nobody measured the tokens for any row. All token budgets are unmeasured starting points. Verify the owner’s current plan, host inventory, effort options and remaining allowance; never promise a cost or number of runs from a plan name.
 
-### Standards are suggestions
+### Claude profile in the original guide
 
-- These are suggestions to confirm, not limits 100x enforces. Nothing detects the plan: the owner says which one. The standard is for `100x-setup`.
-- The active app’s own list wins. If a model is absent, identify the nearest lower approved option and report both IDs in one line. If the owner required an exact model or the fallback is not authorized, stop that assignment rather than silently substituting.
-- In the historical Fable profile the owner's ceiling is `high`, overriding the setup default of max when offered. It is not a universal model limit.
+- Max proposed the standard preset, two children at once, Opus building at high, Fable judging at high and Sonnet as backup at high. The historical owner capped **Fable at high in every role**, even when setup offered max. That explicit ceiling outranked the generic setup default; it is not a claim about a current product limit.
+- Several briefs mean several complete runs. The old lighter preset was `lite`; `medium` sat between it and `standard`. Confirm the actual workload and owner’s budget before choosing a lighter route.
 
-### Setting a standard, in full
+### OpenAI profile in the original guide
 
-- Do not infer parallelism from a plan. Record the approved number of versions in the brief and check the real host limit with `control.py helpers HOST_CEILING`.
-- Compare the requested builder with the active session identifier when available. A preference is not evidence of the model that ran.
+- For ChatGPT Pro 200 with Codex the proposal was **Astra judges, never builds; Sol builds; Luna handles quick jobs**. Judge and builder were both set to high. The intent was to reserve a smaller assumed allowance for review and use routine capacity for implementation. Those cost and strength assumptions are not measurements.
+- No backup judge was specified. The proposal counted a fallback from the builder’s own family as self-review. Another vendor is an option only if available, permitted and actually independent. Otherwise report the gap.
+- No OpenAI row requested the model’s top effort. The owner could request it in words, subject to actual availability and caps. Ultrafast was omitted because it targeted speed, not quality. Do not infer access from the profile.
+- **The OpenAI table was untested.** Its author reported that nobody had run those standards and that the source pages disagreed. Plan names and prices change. Do not treat old IDs, dates or shared-limit forecasts as current facts.
 
-### Owner notes, one line each
+### Apply locally without a setup program
 
-- Max with several briefs a night: every child does the full run. `lite` keeps each one light, and `medium` sits between, for every run.
-- The historical suggestions include no measured token budget for any row. Use them as starting points, never as a guarantee of remaining time or cost.
-
-### OpenAI notes
-
-- The owner says the plan, and nothing detects it. A plan the owner does not name gets no standard.
-- The GPT-6.2 names, `gpt-6.2-astra` and `gpt-6.2-sol`, are out November 17, 2026.
-- Astra is the stronger model for harder work, and it has the smaller allowance, so it judges and does not build. A run only needs a few judge looks. Sol is cheaper for routine coding, so it builds. Luna does the quick jobs because its allowance is the largest.
-- There is no backup judge. The only other models are Sol, which is the builder, and Luna, which is too weak to judge. A backup from the builder's own family is a self-review. Add one from another vendor, such as Claude, when the owner has it.
-- No standard asks for a model's top effort. The owner can say so in words when they want more.
-- Ultrafast is Pro 200 with Sol and Pro 500 with either model. The standard leaves it out, because it is for speed and not for quality.
-- Treat these OpenAI role choices as an untested proposal. The source notes report no trial, and the cited pages disagreed. Plan names, prices and shared limits may change; do not quote them as current entitlements.
+Use `hundredx:100x-ref-plans` to interpret the original rows. In the approved run directory, `python3 -IB "$HX/control.py" config print` shows per-run preferences (`HX` is the physical `toolkit/hundredx` directory). Compare the known host child ceiling with `control.py helpers HOST_CEILING`. That result is a cap, not a live capacity check or permission to launch. Record actual model IDs and effort from the host, compare the builder with the active session and disclose missing review. Leave deployment and account settings alone.

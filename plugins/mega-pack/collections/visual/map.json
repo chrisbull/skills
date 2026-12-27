@@ -17,8 +17,8 @@
     "domain": "design",
     "file": "page-figures.md",
     "heading": "Recap a project for someone coming back",
-    "retain": false,
-    "reason": "The recap command in full, with its time window, gather list, sections table and next question. Its own section, so the figure rules are not repeated here."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The recap command in full, with its time window, gather list, sections table and next question. Its own section, so the figure rules are not repeated here."
   },
   "visual-explainer.deliver": {
     "domain": "design",
@@ -108,14 +108,14 @@
     "domain": "design",
     "file": "look-and-words.md",
     "heading": "Themes and font pickers, only when asked",
-    "retain": false,
-    "reason": "Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Theme and font picker rules, kept because they apply only when a user asks for switchable themes or names a palette. The colour table stays in the source."
   },
   "state-machine": {
     "domain": "design",
     "file": "state-machines.md",
     "heading": "Walk a state machine read from the code",
-    "retain": false,
+    "retain": true,
     "reason": "Command wrapper: gather, model, agree rules, render, prove each broken rule with a replayed test, and hand off."
   },
   "references.machines.md": {
@@ -214,7 +214,7 @@
     "file": "decks-and-video.md",
     "heading": "Make a narrated video from a source",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Review stills and timing before local export. Use the complete HTML deck as the fallback when encoding is unavailable."
+    "reason": "Review stills and timing before local export. Use the complete HTML deck as the fallback when encoding is unavailable."
   },
   "references.video.md": {
     "domain": "media",

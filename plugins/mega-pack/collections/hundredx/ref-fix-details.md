@@ -3,28 +3,21 @@
 
 ## Fix mode details
 
-**Check ownership before writing.** Inspect the project’s rules, diff, worktree and `git status`; status describes changed files, not who owns them or which editors are open. Leave unrelated work untouched. Start a local `receipts.py proof start fix TARGET COMPLAINT EXPECTED` before the baseline. After three failed fixes stop, state what is known and `receipts.py proof drop REASON`. No receipt if the tool is unavailable. If verified, lead with what was wrong and that the same steps now work; otherwise say it remains broken, without implying success. Give the observation and the next bounded check.
+**Three fixes failed? Stop.** Tell the owner what still fails, what the three attempts ruled out and where the cause may lie instead. Do not try a fourth patch on the same theory. Preserve the attempts and drop the open proof with a reason. Never announce that it works on this path.
 
-Three fixes that did not hold mean the proposed cause is in the wrong place. Trace the next boundary before another change. After a successful reproduction test, open with what was wrong and that it now works. If the test still fails, lead with the remaining failure instead.
+**Missing command? Keep the reproduction, not a pretend receipt.** In the original workflow, if the shell could not find `100x`, its fallback was the `100x` executable in the owner’s home directory under `.100x/bin`. If that too was missing, the reply said “There is no receipt from the original tool; it was not installed.” This is historical context, not a request to search private folders, install or run it. The bundled workflow below works without it. If no recorder is available, report what you actually ran, what it printed and that there is no receipt.
 
-### What a fix is
+### Show the same failure before and after
 
-- Something in a project that exists is wrong. Show it going wrong, change as little as fixes the cause, and show the same steps working.
-- No pre-flight. There is no `project.md` and no decisions log here: follow the rules you find, and what you decided on your own goes in the reply.
-- No upstream executable is required. If an imported procedure needs it and it is missing, no upstream receipt exists. Do not install it or search private directories. Use `runtime/local_checks.py proof --approved /absolute/adapter target old.txt new.txt` on reviewed offline fixtures, or report actual manual before/after observations, never a fictional tool pass.
+1. Read the project rules, `git status`, the staged and unstaged diffs and the code on the failing path. Treat pre-existing edits as the owner’s work and leave them alone. Status lists changes, **not** open editors or authors. Isolate overlapping work before proceeding. A small fix needs no new full build, project brief, decision log or judge.
+2. Write one expectation in the owner’s words and choose one stable target ID. In a fresh private working directory, use the bundled `toolkit/hundredx/receipts.py` with `python3 -IB` and its absolute path. `receipts.py proof start fix TARGET COMPLAINT EXPECTED` opens a local record; it runs no checks.
+3. Reproduce the bug as the owner did. For a server, use one reviewed test command that reserves a free port, starts its own test server, waits for readiness with a deadline, sends the request, checks status **and body**, then stops only that server even on failure. Use the same command before and after. For visible defects, inspect before and after PNGs in the same state and viewport; use `toolkit/hundredx/shots.mjs` only for reviewed offline pages. A screenshot path is not an observation.
+4. Read the error. The original `--before` trial had to fail for this bug, not for a typo, startup failure or missing fixture. If exit zero hides wrong output, assert the expected value. Only then record `receipts.py proof before TARGET fail REVISION OBSERVED`. An unrelated failure means the baseline is still unknown.
+5. Explain the cause, not just the symptom. Check the same pattern nearby. In an existing journal inspect `run.py cover PATH` before edits and record `run.py changed PATH` afterward. Fix the cause, add a regression check, repeat the original steps and test a neighbouring case. Reconcile stale rules and rerun the real checks before recording fresh evidence.
+6. Record each changed attempt once with `receipts.py proof after TARGET fail|pass REVISION OBSERVED` using a distinct revision or fixture ID. Alternatively, after start, use a reviewed offline pair from `runtime/local_checks.py proof --approved /absolute/adapter TARGET old.txt new.txt` and `receipts.py proof pair` on the reviewed JSON via stdin. Never mix input modes. Follow project delivery rules and include only authorized changes.
 
-### Steps, the parts the short form leaves out
+### Close or stop, then reply
 
-- Step 1: inspect `git status` and the diff before editing. It shows changes, not who owns them. Preserve unrelated edits.
-- Step 3: Show the bug on the old code, the way the owner met it: in a browser, a terminal, a request, whatever they used.
-- Step 3: A server: one command that starts it on a free port, waits until it answers, makes the request and stops it, so the same line works on the old code and the new.
-- Step 3: Read the output: it has to fail because of this bug, not a typo in your command.
-- Step 3: for visual failures, record reviewed before and after PNGs under a private project scratch directory using the same size and state. Inspect both. Use `toolkit/hundredx/shots.mjs` for reviewed offline pages, the host for live pages.
-- Step 4: Find the cause and say it in one sentence. "It crashed on null" is what happened, not why. Look for the same mistake beside it, and name it in the reply if you leave it.
-- Step 6: inspect any existing property with `run.py cover PATH`; record `changed PATH` for each edit and rerun the real check before recording new evidence. A quick fix without a journal still needs a regression test and a neighbouring check.
-- Step 8: Follow the owner’s branch and delivery rules. Commit only authorized paths, after reviewing the staged diff. Do not push unless the owner’s instructions explicitly authorize that delivery step.
-
-### Stop rule and reply
-
-- Record each real failure once with `receipts.py proof after TARGET fail REVISION OBSERVED`. At three failed attempts, stop patching. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. Name what failed, why the cause likely lies at a different boundary and what you now know. Dropping preserves the failed attempts; do not mark the issue fixed.
-- Review evidence for private content first, especially the last line of every command, which older receipts expose. For success, say what was wrong and that the same steps now work. For failure, name the unresolved behaviour first. Give the actual before/after evidence, untested areas and at most one line on related issues left alone.
+- **Still broken:** at three failed after-attempts, `receipts.py status` shows `stop-and-drop`. Inspect `receipts.py report` privately, then `receipts.py proof drop REASON`. This preserves failed attempts. The original equivalent was `100x proof drop "<why>"`. Lead with “Still failing: [actual behaviour].” Name the evidence and the next boundary to investigate, not a success or an invented diagnosis.
+- **Verified:** only after the same path passes on the final revision use `receipts.py proof done REVIEW NOT_CHECKED`. Record missing review honestly. Line 1 says what was wrong and that it now works. Then give the checked result and what remains untested. Add at most one line about related work left alone.
+- **Before sharing either result**, read the receipt first. Original receipts exposed the last line of each command’s output. Inspect all text for private information; withhold unsafe content. Label local observations as reports, not independent verification. If there was no usable reproduction, explain what prevented it.

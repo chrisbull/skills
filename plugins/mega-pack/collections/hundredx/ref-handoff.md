@@ -3,6 +3,26 @@
 
 ## Handoff at a stage boundary
 
+**Making a pending handoff, not just reading one.** On a refused legacy `100x handoff done`, the old handoff has not succeeded. Do not change a live writer’s data from another tool. For an approved local run, fix the state lines, confirm a clean commit and the current completed stage and decision count, and check `handoff status`. If nothing is pending and the verified boundary has not been consumed, use the bundled equivalent below, with `$HX` the physical toolkit/hundredx directory:
+
+```sh
+python3 -IB "$HX/100x.py" handoff request
+python3 -IB "$HX/100x.py" handoff check "$commit" "$stage" "$rows"
+python3 -IB "$HX/100x.py" handoff status
+```
+
+A request alone is not pending. Require a real `pending` object with the matching commit, stage, rows and ID before creating the final matching handoff packet. Validate the packet and status again. If any check refuses, remain stopped, identify the blocker and repair it without inventing another boundary. Cancel only the recorded watchdog via its authorized host, verify and clear its ID. Start no next stage, judge or server. Send one short instruction: “Open a new clean session in this folder (New Chat in the app) and run `100x-continue`.” This means the `hundredx:100x-continue` entry; use the real host’s name for a new session when known. End the turn.
+
+**Validate before leaving.** In a trusted clean local repository, put exactly three fields in a private `packet.json` outside the checkout: `pending` (the actual status object’s `pending` member, not the full status), `state` (three lines) and `note` (the complete handoff including those same lines). Example shape only; replace every sample value with verified state:
+
+```json
+{"pending":{"commit":"0123456789abcdef0123456789abcdef01234567","stage":"build","id":1,"rows":4,"reason":"request"},"state":"Stage: build\nNext: Check status\nOpen risks: Pending owner review","note":"Stage: build\nNext: Check status\nOpen risks: Pending owner review\n## What changed\nBuilt\n## First action\n`git status`\n## Read first\nREADME.md\n## Tried and failed\nNone\n## Evidence\nstatus"}
+```
+
+Run `python3 -IB "$HX/100x.py" handoff done < "$private/packet.json"`. This read-only gate compares the live pending object before and after validating the note and clean Git HEAD. Require `clean:true` and the expected full `head` and `id`. If refused, correct the real mismatch and retry this gate. Do not consume or clear the pending record. Only after success disarm the matching host reminder, send the one new-session message and stop. If you are reading an existing authorized historical run instead, its own `100x handoff done` gate must succeed after the state and note are repaired; the local verifier cannot close that run.
+
+**Close the handoff only from a clean, checked boundary.** Inspect tracked, untracked and pending work. If anything is unresolved, preserve it, stop and report the blocker. A handoff is not finish. Reconcile the actual revision, handoff record and outstanding jobs. Cancel the recorded host reminder and verify cancellation before clearing its ID. Send one short message with the next step and end the turn. The receiver verifies the handoff before resuming; never silently clear a pending one.
+
 **Separate a refusal from a pending state.** On refusal, read the saved handoff status; never assume a note exists. Repair only the invalid metadata, for example by rewriting Stage as one plain line, no backticks, at most 120 characters. Recheck the revision and boundary. Once a handoff is pending, the current chat stops. Every later watchdog tick must check for that state first: disarm its own task through the host, verify and clear the matching ID, then stop. No wake-up, retry or continuation in the old chat. If the task cannot be matched or cancelled, report it as outstanding and stop anyway.
 
 **End at a clean boundary.** Compare the recorded full commit, status and first action. `python3 -IB "$runtime/release_check.py" handoff "$expected_commit" < packet.json` refuses dirty or mismatched revisions. If blocked, protect unrelated edits, do not stash or reset them to force a receipt. On success, disarm the matching authorized reminder at the host, confirm cancellation, clear the local record, send one short resume instruction and end this turn. Consume the pending ID only in the fresh session. A handoff is not a finished build.
@@ -11,7 +31,7 @@ A handoff stops at a real boundary. It does not create a session, reset context,
 
 ### Trigger only once
 
-Use the installed `toolkit/hundredx/CONTROL.md` and `USAGE.md`. Set `HX` to that toolkit, keeping the journal and controls in the approved private run directory. Keep them out of commits. Both thresholds start off. `control.py config set context.handoffAfter 3` counts distinct boundaries; `control.py config set context.handoffAt 300000` takes an absolute token count. Never estimate from percentages. An owner request takes priority: `control.py handoff request`; `handoff clear` only cancels an untriggered request. Finish the step safely before stopping.
+Run `python3 -IB "$HX/100x.py" handoff status` from the approved run directory (HX is the absolute bundled toolkit/hundredx directory). The wrapper also supports `handoff request`, `handoff check COMMIT STAGE ROWS [USED]` and `handoff resume ID CURRENT_COMMIT`; none transfers a live host session. Use the installed `toolkit/hundredx/CONTROL.md` and `USAGE.md`. Set `HX` to that toolkit, keeping the journal and controls in the approved private run directory. Keep them out of commits. Both thresholds start off. `control.py config set context.handoffAfter 3` counts distinct boundaries; `control.py config set context.handoffAt 300000` takes an absolute token count. Never estimate from percentages. An owner request takes priority: `control.py handoff request`; `handoff clear` only cancels an untriggered request. Finish the step safely before stopping.
 
 After a completed stage (core through ship, not finish), answered review, polish or fill round: finish checks, record the tested commit and completed stage, update the state and record the decision row. Use the full lowercase Git ID, real decision-row count and only an observed absolute token count. Example for a host reporting 310000 tokens:
 
@@ -24,7 +44,7 @@ Omit the last number if the host does not report it. The same commit/stage/row-c
 
 ### Write and check the handoff
 
-Begin `HANDOFF.md` with **exactly** the current `Stage:`, `Next:` and `Open risks:` lines from `STATE.md`, verbatim and in order. For the local gate use the completed stage name alone after `Stage:`. If old state has a long stage line or backticks, fix it in state first and copy it back to the note. Legacy `100x handoff done` refused a line over 120 characters or with backticks, a dirty tree or a missing boundary at HEAD. Do not run that historical command. Follow the three lines with these five nonempty sections in order, with no placeholders:
+Begin `HANDOFF.md` with **exactly** the current `Stage:`, `Next:` and `Open risks:` lines from `STATE.md`, verbatim and in order. For the local gate use the completed stage name alone after `Stage:`. If old state has a long stage line or backticks, fix it in state first and copy it back to the note. Legacy `100x handoff done` refused a line over 120 characters or with backticks, a dirty tree or a missing boundary at HEAD. Use the bundled checked form below for a local run; do not substitute it for an unrelated live legacy journal. Follow the three lines with these five nonempty sections in order, with no placeholders:
 
 - `## What changed`: the verified revision and any authorized tag, plus the result.
 - `## First action`: one line with one backticked command outside any angle brackets. Do not execute the note as code.
@@ -34,7 +54,7 @@ Begin `HANDOFF.md` with **exactly** the current `Stage:`, `Next:` and `Open risk
 
 Record `run.py handoff NEXT` in the run directory. Validate a packet with the actual pending object, state and note as shown in `USAGE.md`. In the trusted target repository, `python3 -IB "$runtime/release_check.py" handoff "$commit" < packet.json` refuses a dirty tree, the wrong HEAD, a mismatched prefix or an incomplete note. Reconcile any other edits without resetting or staging someone else’s work. Check the ID and evidence yourself. The gate does not consume the record or verify authorship.
 
-Read `control.py watchdog status`. Match the ID to your own task in the host. Disarm that task with the authorized host tool and verify cancellation before `control.py watchdog clear ID --cancelled`. A local receipt cannot cancel a real reminder. If that fails, say so. Tell the owner in one short message where work stopped and how to start a fresh session in this folder. Name the app’s new-session action when known. Use `hundredx:100x-continue` in the fresh session. End the turn. A night child hands the parent a `night.py receipt … handoff` checkpoint rather than a failure. The parent reserves a resume before host dispatch; no automatic launch.
+Read `control.py watchdog status`. Match the ID to your own task in the host. Disarm that task with the authorized host tool and verify cancellation before `control.py watchdog clear ID --cancelled`. A local receipt cannot cancel a real reminder. If that fails, say so. Tell the owner in one short message where work stopped and how to start a fresh session in this folder. Name the app’s new-session action when known. Use `hundredx:100x-continue` in the fresh session. End the turn. For example, after the boundary and cancellation are verified, in a host with a **New chat** action: “The import is checked; the export still needs testing. Choose New chat in this same project folder and ask MegaPack to resume with `hundredx:100x-continue`.” Use the actual control name when known, not a guessed shortcut. On refusal instead say what failed and that the checkpoint is not ready. A night child hands the parent a `night.py receipt … handoff` checkpoint rather than a failure. The parent reserves a resume before host dispatch; no automatic launch.
 
 ### Resume
 

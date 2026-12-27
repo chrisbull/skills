@@ -3,6 +3,8 @@
 
 ## Cook: one sentence to a finished product
 
+**Before any judge.** In the pre-flight, count what the owner explicitly requested separately from what you inferred. Explain each inference and cap scope at the owner’s actual main job. Verify that job from a clean build first. For a booking app, create an available slot with authorized fixtures, make the booking through the real interface, check the confirmation and persistence after reload and prove a second booking cannot claim the same slot. Record the evidence; a mock or an unverified build cannot start the first ship review.
+
 **Turn the sentence into a walkthrough.** Review every applicable finished-product criterion. List observable asks in the order a user meets them, primary job first, then failure, recovery and repeat use. A real product often has 10–25 checks; never invent features to reach a quota. Distinguish the user’s asks, necessary inferences and optional stretch ideas. Tie each to evidence and cut scope before cutting verification.
 
 Messages to the owner follow "Voice and plain words".
@@ -27,6 +29,12 @@ If a paid service, domain or store account blocks one step, build and test the r
 Reply with the verdict and number of real completed rounds. Say a fresh judge approved only when that is true. If stopped, name why and what is missing. Never call a stopped cook finished.
 
 ## Wrapup: a path that works by the deadline
+
+**Clean-path evidence.** After an approved commit, install, build, start and complete the real path inside the detached check worktree. For a reviewed self-contained build make a separate private output directory, place its self-contained `page.html` there, and run `MEGAPACK_TRUST_PAGE=1 python3 -IB "$HX/100x.py" shots page.html --label wrapup --matrix mockup --playwright "$PLAYWRIGHT"` after reviewing the page and tool paths. Expect 1170×2532 pixels for 390×844 at 3× and 1440×900 for desktop. Inspect both. For a server-dependent path, use the approved project browser harness against only the clean local instance: two fresh contexts, those CSS viewports and scale factors, phone touch on, no stored login; replay the documented path, assert the visible outcome, await fonts and capture viewport PNGs at device scale. Verify dimensions and preserve the actual evidence under the run’s private shots directory before stopping the server. Static preview alone never proves the live workflow.
+
+**Deadline and independent proof.** Resolve a clear “by five” at 2pm to by 5pm that day in the established local timezone; convert to a dated ISO instant with offset. `hx clock set END_ISO` records the deadline without extending it. Use a dedicated dated wrapup branch following local branch policy. Stage only owned changes. After the path works, commit the candidate and verify that exact revision from a clean detached worktree inside the repository’s ignored `.worktrees/`. Install only approved dependencies, build, start, exercise the real path, capture both viewports for visual work and inspect the output. Preserve reviewed evidence before removing the clean worktree without force. Only then write and commit WRAPUP.md and tag the verified result when authorized.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
 
 **Prove one path by the deadline.** Hide broken detours with reversible changes, not data deletion. The result must work from a clean checkout of the tested revision. A successful run in your working copy is not enough.
 

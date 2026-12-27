@@ -3,40 +3,51 @@
 
 ## Make a slide deck from a source
 
-**Two separate deliveries.** Use `python3 -IB "$VISUAL/start.py" deck --source slides.src.html < slides.json` in the approved output directory; require success. Provide title and `slides`, each with title and optional text and figure. For bars use `{ "max":10, "bars":[{"label":"A","value":10},{"label":"B","value":5}], "caption":"B is half of A" }`. Preserve labels and a common zero baseline. Render the original source with `python3 -IB "$VISUAL/render.py" slides.html < slides.src.html`. After reviewing it run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.mjs" slides.html quick --slides 2` for exactly two slides (change the count to match). Inspect every phone and desktop image, including lower edges. Treat nonzero fit excess as a defect, not a successful export.
+**For an existing deck, begin the reply with the deck itself.** Attach the actual HTML or paste it in full from doctype through `</html>`. If an exporter is missing, do not probe an unknown command or postpone HTML while investigating. Keep every slide, SVG, caption and link. State the missing export and what was not produced after the deck. For a new deck, plan first. For a planning-only request, deliver the populated storyboard and stop.
 
-Deliver usable HTML first: provide the verified file or its complete self-contained source, not a future command or an invented attachment. A missing third-party exporter does **not** rule out PPTX. For requested, supported editable shapes run the bundled `python3 -IB "$VISUAL/deck.py" --figures slides.pptx < slides.src.html`; no third-party slide package is needed. Inspect the slide XML for separate shapes and text, check bar widths against value ratios, then open in the target viewer and edit a label to confirm. Report any unperformed checks. Never substitute screenshots or a text-only export without agreement.
+1. **Inventory before HTML.** List every source section, row, decision, exception and detail with a stable ID, location and destination slide number. Map each item even when a section exceeds its slide budget; never represent a whole section with one opaque ID. Seven sections typically need 18–25 slides (opening + three per section + conclusion gives 23). Combine only facts supporting one takeaway. Add slides rather than drop details.
+2. **Return the populated storyboard.** Give every slide a number, source IDs, exact declarative heading, composition and evidence. Use a `statement` for a centred claim, `split` for claim and illustration, `standard` for left-aligned evidence. Vary these in the actual rows. Never use questions, topic labels or fill-in headings.
+3. **Reconcile both directions.** Every inventory item must appear in the rows; every factual heading must trace back to evidence. List any unmapped items and resolve them. Can a new reader reconstruct the main decisions without the source? If the document is absent, request it. Give the known counts, allocation and supported takeaways only; label gaps explicitly outside the slide list. Do not invent the missing inventory.
 
-**If the PPTX exporter is missing, include the deck in this reply.** Attach the actual HTML or paste the complete document, not a plan, filename or command. Say which exporter is missing, whether a PPTX was produced and why HTML remains the source: the PowerPoint paths lose navigation, motion, live diagrams, custom fonts and scripts. Preserve each supplied SVG and caption; ask before redrawing. If the actual material is unavailable, request it and provide a labelled, ready-to-save example, never a reconstruction. Save this example as `slides.src.html`, open locally and follow Next. It needs no renderer.
+**Worked source:** the figure below joins a circle (D1) and a square (D2) with a line (D3); the line has no arrowhead (D4). Inventory: D1, D2, D3 → slide 1; D3, D4 → slide 2. All four items are accounted for.
+
+| Slide / anchor | Source IDs | Actual heading | Composition | Evidence |
+|---|---|---|---|---|
+| 1 / drawing | D1, D2, D3 | The circle and square are connected | Diagram with caption | Both ends meet a shape |
+| 2 / review | D3, D4 | The line does not specify a direction | Left-aligned claim and implication | Neither end has an arrowhead |
+
+**No tools or attachments:** write one complete saveable HTML block in this answer. Use all supplied material, not ellipses, an outline, a future command or a filename. If the actual deck is inaccessible, say so and request it; still give a complete, clearly labelled fallback built from the known content. With no content at all, give a standalone demonstration like this, never a claimed reconstruction. Save as `slides.src.html` and open locally.
 
 ```html
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example: keeping a diagram readable</title></head>
 <body><main>
-<section class="slide" id="drawing"><h1>A caption keeps the relationship clear</h1>
+<section class="slide" id="drawing"><h1>The circle and square are connected</h1>
 <figure><svg role="img" aria-label="A circle connected to a square" width="100%" viewBox="0 0 240 56">
 <path d="M48 28H192" stroke="currentColor" stroke-width="3"></path>
 <circle cx="38" cy="28" r="12" fill="currentColor"></circle><rect x="190" y="16" width="24" height="24" fill="currentColor"></rect>
 </svg><figcaption>The line connects the circle and square; it does not specify a direction.</figcaption></figure>
-<a href="#review">Next: check the caption</a></section>
-<section class="slide" id="review"><h2>Read the caption without the drawing</h2>
-<p>Can you tell what is connected and what the line leaves open?</p><a href="#drawing">Back to the drawing</a></section>
+<a href="#review">Next: direction</a></section>
+<section class="slide" id="review"><h2>The line does not specify a direction</h2>
+<p>Neither end has an arrowhead. A connection alone does not show which shape sends data.</p><a href="#drawing">Back to the drawing</a></section>
 </main></body></html>
 ```
 
-Budget before markup. For a typical seven-section narrative start with 23 slides: one opening, three per section and one conclusion. Map the actual decisions, combining related items only if each remains readable. Aim for 18–25 here. The ten-box ceiling is per slide, not per panel. For twelve nodes split at a meaningful boundary across slides, or group related nodes into at most ten labelled units and preserve the details outside the drawing.
+**Editable bar example.** For a supplied six in January and three in February, use this section in a passive slide document (start with `<!doctype html><html><head><title>Months</title></head><body>` and end with `</body></html>`). Set `$VISUAL` to the trusted `toolkit/visual` directory.
 
-A slide deck turns a source into scenes with one claim each. The picture changes as the reader moves on.
+```html
+<section class="slide">
+<h2>January recorded twice February’s count</h2>
+<figure><ve-bars max="6"><ve-bar value="6">January</ve-bar><ve-bar value="3">February</ve-bar></ve-bars>
+<figcaption>Counts supplied for January and February.</figcaption></figure>
+</section>
+```
 
-**Tools.** Follow `toolkit/visual/USAGE.md`. The bundled `render.py` converts a supported source to offline HTML and, by default, editable text-only PPTX. For supported diagrams use the separate native export in `toolkit/visual/DECK.md`. The optional `movie.py` assembles reviewed stills. The original package is not needed.
+Run `python3 -IB "$VISUAL/deck.py" --figures months.pptx < months.src.html` with a new output name. Inspect the slide in the target editor. Select one rectangle and edit one label separately, then undo. These are editable shapes, not a screenshot or a linked spreadsheet. Change the source and re-export to rescale values.
 
-Build from the supplied source. Follow the rules below. Produce one self-contained HTML page. Before delivery check that each slide fits, all source items are covered and delivery checks pass. Unless already constrained by the design, alternate left-aligned content with centred statements; never centre consecutive slides. Use the PPTX section only on request.
+**Build only when requested.** Set `VISUAL` to the trusted `toolkit/visual` directory. In a new approved folder use `python3 -IB "$VISUAL/start.py" deck --source slides.src.html < slides.json`. Supply a title and `slides` with title, optional text, `layout` and figure as in `examples/slides.json`. Keep labels and a common zero baseline. On success use `python3 -IB "$VISUAL/render.py" slides.html < slides.src.html`; replace `slides.html` with `-` for complete HTML on stdout. For an existing finished HTML deck preserve it as-is; do not feed active HTML to the passive renderer.
 
-**Narrative.**
-
-1. Inventory every source item (sections, rows, decisions, details) and map each to a slide. Add slides rather than drop content; seven sections usually need 18–25 slides.
-2. Before any HTML, write one row per slide: number | covered source IDs | takeaway as the actual heading | composition | evidence. A section name alone is not a takeaway. Vary `layout` as in `toolkit/visual/examples/slides.json`: `statement` for centred text, `split` beside a figure, `standard` for the next left-aligned claim. Use only supplied decisions. If the source is missing, give the allocation and request the document rather than inventing headings.
-3. Test it: a reader who never saw the source must be able to rebuild every major point.
+For reviewed output run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.mjs" slides.html quick --slides 2 --playwright "$PLAYWRIGHT"` for exactly two slides (change the count to match). Set `PLAYWRIGHT` to the absolute directory of an approved local package. Inspect each narrow phone and desktop image including lower edges. Fix nonzero fit excess before delivery. The ten-box ceiling is per slide, not per panel: split larger diagrams at a meaningful boundary or group related nodes and retain the details.
 
 **Budget.** Each slide is one `100dvh` with no scrolling.
 
@@ -61,38 +72,42 @@ Build from the supplied source. Follow the rules below. Produce one self-contain
 
 **Delivery check.** `overflow: hidden` clips silently. With `prefers-reduced-motion: reduce` on, load the deck at its target size and again at about 1280 × 600. Inspect every slide and split or cut any overflow. Use a supplied template’s diagnostics only when present; the passive renderer does not run an in-page fit check.
 
-**PPTX (only when asked).** Deliver the HTML deck as the source of truth even when the requested exporter is missing. Neither bundled PowerPoint path preserves animation, navigation, custom fonts, live diagrams or JavaScript. Put the takeaway in a heading or paragraph outside each figure.
+**Deliver the HTML, then address PPTX only on request.** Attach the actual file or paste the entire document in the reply. A filename, proposed command or offer to export later is not the deck. If the requested exporter is missing, name it and say whether any PPTX was made. HTML remains the source: the PowerPoint paths lose animation, navigation, custom fonts, live diagrams and JavaScript.
 
-- `deck.py --figures` accepts one static 2–4 node linear flow or 1–5 bars per visual slide. A `figcaption` beside that supported chart inside its `figure` becomes editable text. **Raw SVG is rejected**, not converted: neither its internal labels nor its caption become a PowerPoint figure. Check arrows, numbers, proportions and captions against the source.
-- For agreed text-only output use `python3 -IB "$VISUAL/render.py" slides.pptx < slides.src.html`. It exports headings, paragraphs, list items, table rows and `pre` from each `section.slide`, excluding SVG, figures and `figcaption`. Preserve essential caption text as a separate paragraph; this does not preserve the drawing.
-- If evidence cannot transfer faithfully, keep the actual SVG and captions in the delivered HTML. `toolkit/visual/examples/replay.src.html` shows the complete structure, not substitute content. When no compatible export succeeded, name the missing exporter or unsupported feature and state no PPTX was made. Ask before simplifying. If the deck itself is unavailable, request its source instead of inventing a replacement.
+- **SVG or interactive content:** keep every drawing and caption intact in HTML. `deck.py --figures` rejects raw SVG; the text path drops figures, SVG and captions. If neither is faithful, report no PPTX and ask before simplifying. Never substitute screenshots.
+- **Supported figures:** even without a third-party exporter, `python3 -IB "$VISUAL/deck.py" --figures slides.pptx < slides.src.html` makes editable shapes for one linear flow (2–4 nodes) or bars (1–5) per slide, including a sibling `figcaption` inside the figure. Verify XML shape counts, arrows, proportions, values and captions, then edit a label in the target reader. Report unperformed checks.
+- **Agreed text-only output:** `python3 -IB "$VISUAL/render.py" slides.pptx < slides.src.html` keeps headings, paragraphs, list items, table rows and `pre`. Keep the takeaway outside each figure.
 
 ## Make a narrated video from a source
 
-**Missing exporter: deliver the HTML now.** For a finished deck attach the original or paste its complete HTML unchanged, including captions and narration text. For example, if blocked: “Open the attached HTML locally. The `visual-explainer-video` command is missing; no MP4 was made.” Say “attached” only for a real attachment. Never substitute instructions for the page. If the actual deck is inaccessible, ask for it and offer this clearly labelled example instead of claiming to have delivered it. Save as `story.src.html` and open locally; use Next and Back to read the captions. This is a silent storyboard, not timed playback or an MP4.
+**A finished deck is not a movie.** Deliver the HTML now if the requested exporter is missing. To make the MP4 locally, distinguish animated playback from approved stills. For an event-driven deck, prepare a reviewed self-contained export version exposing the seek contract below: remove live timers and navigation side effects, use a cumulative table of start frames, select the last start not after frame `f`, reset the scene from source data and draw it at `(f-start)/30` seconds. Schedule reveals from that local time, not previous clicks. Check the two sides of every cut and a reverse seek. If the deck cannot be adapted, ask before substituting a slide video. Never describe that substitute as a recording of the motion.
+
+**Slide video with narration.** Use the approved host to export each settled slide to a matching opaque 8-bit RGB PNG (same even dimensions); retain captions. Record a clean approved WAV for each scene, or request authorized local recordings. No credential implies permission. Use a common sample rate and mono 16-bit PCM. Listen, measure and retake overlong lines rather than truncating them. For exactly 90 seconds at 30 fps, allocate 2700 frames across eight scenes, e.g. 300, 360, 360, 360, 360, 360, 300, 300. Put one `[png, frames, wav]` row per scene in a JSON array in `scenes.json`. Run `python3 -IB "$VISUAL/movie.py" narrated.mp4 < scenes.json` from that private folder; check every transition, title, caption, voice and pause, then verify durations and streams with ffprobe. Missing voice is not a narrated delivery.
+
+**Two stills, silent.** For a six-second equal split use exactly `[ ["a.png",90], ["b.png",90] ]` (compact form `[["a.png",90],["b.png",90]]`) in `scenes.json` and `python3 -IB "$VISUAL/movie.py" silent.mp4 < scenes.json`. This assembler always uses 30 fps. Require 180 decoded frames, six seconds, no audio, image A at 0 and 89, B at 90 and 179. Use `ffprobe -v error -count_frames -show_entries stream=codec_type,duration,nb_read_frames -of json silent.mp4` and inspect extracted stills, not just the exit code.
+
+**Existing deck or missing exporter: deliver first.** Start the reply with the actual HTML attachment or the entire document in one fenced block. Preserve every scene, caption, narration line, asset and navigation control. Then explain how to open it and what is missing. If `visual-explainer-video` is absent, name it. If no compatible path succeeded, say “No MP4 was made.” Do not investigate an unknown renderer’s inputs, try an installer or promise an export instead of returning HTML.
+
+**Without tools**, write the complete HTML in this turn. If the original is unavailable, request it and still provide a clearly labelled, ready-to-save fallback from the supplied content. Never invent absent scenes or claim a sample is the original. With no source material, this independent example shows the full handoff. Save as `story.src.html`; open locally and use Next and Back. It includes a readable script and captions, not recorded speech or timed playback.
 
 ```html
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example: reviewing a cut</title></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example: reading a cut</title></head>
 <body><main>
-<section class="slide" id="last"><h1>Check the end of the first scene</h1>
-<p>Caption: Read the last line before the cut.</p><a href="#first">Next: after the cut</a></section>
-<section class="slide" id="first"><h2>Check the opening of the next scene</h2>
-<p>Caption: The new line should replace the old one.</p><a href="#last">Back to the previous scene</a></section>
+<section class="slide" id="before"><h1>The first caption belongs to the outgoing scene</h1>
+<p>Narration: Finish reading the first line before changing the picture.</p>
+<p>Caption: Finish the first line.</p><a href="#after">Next: after the cut</a></section>
+<section class="slide" id="after"><h2>The new caption replaces the old one</h2>
+<p>Narration: After the cut, show the new line on its own.</p>
+<p>Caption: Start the next line.</p><a href="#before">Back to the previous scene</a></section>
 </main></body></html>
 ```
 
-**Choose the actual clock.** The original renderer advances supported CSS animations and timers on its virtual frame clock. Video, audio and late-loaded content do **not** follow it. Resolve asynchronous assets before frame zero; pre-render or exclude independent media. Advancing a clock is not random access: ordinary CSS progresses from its start time, while timer callbacks mutate state as they fire. Seeking backwards does not undo those mutations. A slow capture can also advance wall time between frames. Derive the whole scene from the requested timestamp; for CSS effects pause and set their animation time explicitly. Test A → B → A and compare both A frames.
+**Make an MP4 only on request and with a known, compatible path.** Check the HTML on a desktop and a narrow phone; verify the captions and links and distinguish actual inspection from planned checks. For video, also inspect at the exact capture size.
 
-The bundled `animate.mjs` does **not** advance that clock. It awaits optional `window.ready` at frame zero, calls and awaits `window.seek(frame / 30)` on every frame and waits for image decoding and fonts. Pause animations and set their positions explicitly. A running animation, unchanged film or different pixels on repeating frame zero fails capture. Check reverse seeks and cuts too; no wall-time timer or late arrival should determine a reveal.
-
-For a complete silent example inspect `toolkit/visual/examples/scene.html` and the command in `toolkit/visual/ANIMATE.md`. Frame 60 of 180 reveals the diagram on sentence two, frames 120–131 crossfade with `data-was` on the outgoing scene. Check the adjacent frames and reverse to zero. Only after the inspection below, for two approved stills instead, `printf '%s\n' '[["first.png",90],["second.png",90]]' | python3 -IB "$VISUAL/movie.py" clip.mp4` cuts at frame 90. Verify six seconds at 30 fps and no audio stream with ffprobe.
-
-**Stop before encoding.** Keep an ordered scene manifest with ID, narration line, frame range, evidence source and voice status. First capture stills at the output size with final captions visible. Open each image at native size, read every line and inspect the drawing, edges and caption clearance. For motion include each reveal, both sides of every cut and the last caption frame. Record the inspected frame IDs and any fixes. A directory listing, dimensions or a planned check is not inspection. If even one still is missing, unreadable or unchecked, stop at HTML; fix, recapture and inspect again before encoding. A configured `ELEVENLABS_API_KEY` is not consent and is not an input to these local exporters. Do not read or print it. If voice is requested, use authorized local clips or obtain separate authorization for the specific recording workflow, text, voice rights, uploads and charges. Without it, deliver captions and a silent version, explicitly marked. Report missing recordings, not synthesized results that do not exist.
-
-Make an MP4 only on request. Hand over the existing HTML first, unchanged, with a working playback instruction. If `visual-explainer-video` or another third-party exporter is missing, name it but **use the compatible bundled path** when available. Do not require installation. Both local paths need FFmpeg and ffprobe. `movie.py` assembles approved, matching RGB PNG stills and optional WAV clips; it cannot animate HTML. For a reviewed, seekable active page use `animate.mjs` as below. A passive `render.py` deck has no executable motion. Never substitute stills for requested animation. If no compatible render succeeded, report the actual blocker and no MP4. If no deck was supplied, request it; never invent a path.
-
-Keep the source HTML, script and time of each cut. Write one spoken sentence and a corresponding visible claim per beat, from hook through conclusion. Build the timeline from approved audio lengths, never by guessing a provider’s voice speed.
+- **New film:** start with the script and evidence, then schedule each beat from approved recordings or the silent timing below. Preserve scene order, line IDs, source, caption, frame range and voice status.
+- **Timed HTML:** give the clock contract with the scene, not just the encoding command. On the original virtual clock, CSS animations, Web Animations, timers and animation-frame callbacks advance with the renderer. Embedded video, audio and late-loaded content do not. Resolve assets before frame zero and pre-render or exclude independent media. Advancing a clock is not seeking: reversing time does not undo a callback’s mutations. The bundled `animate.mjs` instead calls `await window.seek(frame / 30)` after optional `window.ready`. Pause effects, set their positions explicitly and derive all state from that time. Compare A → B → A; do not rely on wall time. A running animation, static film or changed first frame on replay fails export.
+- **Approved stills:** `movie.py` assembles matching opaque RGB PNGs with optional WAV clips, not HTML motion. Never substitute stills for requested animation. Both MP4 paths use local FFmpeg and ffprobe.
 
 **Script.**
 
@@ -113,14 +128,19 @@ Keep the source HTML, script and time of each cut. Write one spoken sentence and
 - Each beat changes one thing and settles within about 1.5 s; draw paths in with `pathLength` and `stroke-dashoffset`, count numbers up, and keep one focal point per beat. Keep diagrams under eight visible boxes.
 - For a stepped SVG replay, set the active part from the beat index and completed parts from earlier indices on each seek. Define these styles inline. Do not rely on an external kit.
 
-**Check and render.**
+**Voice decision.** For silence or no authorized recording, burn in captions and omit audio. If narration is required but unavailable, report it and offer a clearly labelled silent preview. Prefer authorized local clips. For separately approved ElevenLabs narration, specify `ELEVENLABS_API_KEY` **by environment variable name only** in the recording workflow; the authorized provider client resolves it, not the assistant, page or local exporter. Never read, print, embed or transmit the key yourself. A configured variable does not authorize voice use, uploads, cloning or charges. Confirm the voice rights, lines, service and cost before any external work.
 
-1. Burn in captions before capturing the review stills. Use only approved local voice clips; otherwise keep the export silent. A saved key does not authorize uploads, cloning, generation or charges.
-2. Capture each scene at its target size after fonts settle. Open and read every still before encoding. Fix clipped, crowded, empty or misleading frames and repeat. For motion, also seek between holds and across cuts. Any change to text, timing or layout requires another check.
-3. For stills, run `python3 -IB "$VISUAL/movie.py" story.mp4 < scenes.json` with the approved scene order, frame counts and optional voice clips. For an approved active page, a three-second silent example is `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" scene.html film.mp4 --frames 90 --playwright "$PLAYWRIGHT"`. Set `PLAYWRIGHT` to the absolute trusted local package directory. Add `--audio voice.wav` for the approved mix only after verifying its length fits. Set the frame count from the script and mix at 30 fps. Check the frame, audio and runtime limits in `ANIMATE.md` before starting; split overlong work into timed segments with a separately verified join, or report the limit. Inspect the first and last scene, every transition, voice alignment and duration.
-4. Deliver the HTML beside a verified MP4 in the authorized output directory. Report its path, length and voice status. Do not claim a file or check that did not succeed.
+Keep one clip per line ID. Skip an existing valid clip only when its line and settings match. Write new clips to private temporary files, validate words and duration, then rename on success without overwriting approved originals. For the still assembler use mono PCM16 WAV at one common sample rate. Extend short scenes; never cut speech.
 
-**Voice clips.** Maintain a list of stable line IDs and text so only changed lines need new recordings. For a separately approved recording workflow make one clip per line. Reuse an existing clip only if its line and settings still match. Write new recordings to private temporary files, validate each result and rename only on success, without replacing approved originals. Check words and duration against the script. Match each approved local clip to its line and preserve the original files. For the still assembler use mono 16-bit PCM WAV, one sample rate throughout, and extend short scenes rather than cutting speech.
+**Inspect before encoding.** On a reviewed trusted page capture the actual frames with final captions. For example, in `toolkit/visual/examples/scene.html`, frame 60 of 180 reveals the diagram, and frames 120–131 carry the outgoing `data-was`. Set `VISUAL` to the trusted toolkit directory and `PLAYWRIGHT` to the approved absolute local package directory. This writes one PNG without starting an encoder:
+
+```sh
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" "$VISUAL/examples/scene.html" reveal.png --frames 180 --still 60 --playwright "$PLAYWRIGHT"
+```
+
+Choose fresh names and actual indices from the timing sheet for **every scene**, each reveal, both sides of cuts and the last caption frame. Open each PNG at native size, read every line and check edges, diagram state and caption clearance. Record inspected IDs. A file listing or receipt is not inspection. Stop at HTML if any frame is missing, unreadable or unchecked. Fix, recapture and inspect again after changes.
+
+**Encode only after inspection.** For the reviewed example replace `reveal.png` with `beats.mp4` and remove `--still 60`. Verify six seconds, 180 frames at 30 fps and no audio. For other pages use the actual frame count and size; add `--audio voice.wav` only for a checked, authorized mix. See `toolkit/visual/ANIMATE.md` for limits. For approved stills use `python3 -IB "$VISUAL/movie.py" story.mp4 < scenes.json` with rows `[filename, frames, optionalClip]`. Decode and inspect the endpoints, transitions, duration and voice alignment. Deliver the verified MP4 next to the HTML; give the path, duration and voice status only for a real output.
 
 **Live web app walkthrough.** Record the real app with a Playwright script, not the renderer.
 
@@ -130,8 +150,3 @@ Keep the source HTML, script and time of each cut. Write one spoken sentence and
 4. With ffmpeg, place each clip at its start (`adelay`, then `amix`), mux, and trim the blank lead-in. Without approved clips, show each sentence as an on-page caption.
 
 **Done when:** every scene is read in its stills; the MP4 path, length and voice status are reported, or the missing command is named; no key is printed.
-
-### Details to cover
-
-- Start from verified source facts. Preserve grounding, sequence, intent and timing when adapting to a local renderer.
-- If live checks or export were unavailable, return the HTML and script and specify exactly what was not run.

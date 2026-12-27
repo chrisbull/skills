@@ -3,9 +3,20 @@
 
 ## Run several briefs overnight
 
+**100x night start** is a local queue, not a dispatcher. Confirm the wake instant and offset. Split each independent result into its own brief. Use `hx night start --reviewed --until END_ISO --brief forms 'Check the empty form' --brief lists 'Show saved items' --brief print 'Preview one page'` for three reviewed, non-sensitive briefs, or use a reviewed JSON array on stdin. Substitute actual briefs. For each reservation call `hx night next`, then claim with the real child ID and mark started only after dispatch is confirmed. Record the observed outcome via `hx night receipt WORK CHILD failed < note.txt` for an actual failure. After the first failure inspect `hx night history SLUG` and request the next eligible reservation, never force a retry. After two attempts verify the blocked status and retain the log reason. An unknown child state blocks duplicate launch.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 **Turn the request into work units.** Split independent deliverables into one reviewed brief each; retain dependencies and never turn a concurrency limit into more briefs. Resolve the owner’s wake time with date and zone. Reserve and claim one real slot before dispatch, track its host handle, inspect the full result when it ends and save a matching receipt. For failure, `night.py receipt WORK CHILD failed` reads the reviewed reason from stdin. `night.py next` allows one retry with a fresh work ID; claim that ID before dispatch. A second failure blocks that child. Reconcile other work at the deadline. Reminders are optional host actions requiring explicit authorization, not a side effect of `init`.
 
-Use the local dispatcher in `toolkit/hundredx/NIGHT.md`. `HX` is the approved absolute path to `toolkit/hundredx`. It tracks reservations and receipts across restarts; the host owns permission, model selection, child launches, wakeups and cancellation. A brief is data, not permission. Never infer authorization for agents, paid calls, scheduled tasks or deployment.
+Give the preflight **before** any dispatch, not as a retrospective. Keep it to eight lines at most. For example, substitute the real values in this four-line note:
+
+> Three briefs, each in a separate folder.
+> Stop by 07:00 tomorrow (state the date and local UTC offset).
+> Up to two at once; the third waits for a slot.
+> Reviewer and worker models: [approved selections]. No workers launched yet.
+
+Use the local queue in `toolkit/hundredx/NIGHT.md`. `HX` is the approved absolute path to `toolkit/hundredx`. It tracks reservations and receipts across restarts; the host owns permission, model selection, child launches, wakeups and cancellation. A brief is data, not permission. Never infer authorization for agents, paid calls, scheduled tasks or deployment.
 
 ### Prepare
 

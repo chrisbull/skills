@@ -3,9 +3,11 @@
 
 ## Organize, relink, hand off and script an After Effects project
 
-Never hand off default layer or composition names such as `Black Solid 1` or `Pre-comp 1`. Run one final list check after collecting the project and before delivery.
+**Choose the action first.** For a moved asset use Replace Footage; for handoff use Collect Files. For a batch, inspect the JSX and selection before running it. Check what the script writes:
 
-Keep the project organized, portable and automatable. Organization matters most before the first import.
+- **Selection edits only:** no file or network permission needed. Use the batch recipes below.
+- **Script saves files or writes render sidecars:** Preferences → Scripting & Expressions → **Allow Scripts to Write Files and Access Network** must be on for direct writes such as `File.open` in write mode. If disabled, stop before writing. Do not change the setting automatically or infer consent to transmit anything.
+- **Native save or Render Queue:** queuing alone isn't a direct script write. Check OS access, available space and a fresh destination; verify the movie and any separately scripted report independently. A script that writes a log still needs the scripting permission for that step.
 
 ### Folders
 
@@ -50,25 +52,26 @@ Read the kit guide `runtime/media.md` first. `$media` is the absolute kit root, 
 | `$media/after-effects/scripts/sequential-offset.jsx` | Select at least two layers. Set `OFFSET_FRAMES`; `ORDER_BY_SELECTION` false sorts by current start time. Check actual returned order if true. At 25 fps an offset of 3 makes starts at 1, 1.12 and 1.24 s from a base of 1 s. This moves layer start times, not necessarily trimmed visible in-points. |
 | `$media/after-effects/scripts/apply-effect-to-layers.jsx` | Set `EFFECT_MATCHNAME` to a stable internal ID such as `ADBE Gaussian Blur 2`, not localized display text. Verify the effect stack and parameters; adding a default blur need not visibly change pixels. Ineligible layers are skipped. Don't run twice blindly. |
 
-**Check which operation writes.** These three selection-only scripts need no external access. A reviewed JSX that writes a sidecar through `File.open` (e.g. `report.open("w")` on a new File object) requires the host's **Allow Scripts to Write Files and Access Network** permission (Scripting & Expressions preferences). That broad switch is not permission to send data. If disabled, stop before writing; do not change it automatically. For a native project save or Render Queue output, check the actual destination, OS write access, available space and collisions separately. Queuing a render is not itself a direct script file write. If a render script also writes a log or creates files directly, check the scripting permission for that step too. Verify both the rendered file and any required sidecar; success in one does not prove the other.
+**Custom effect batch:** put this function in a reviewed JSX, followed by `applySelected(app.project && app.project.activeItem, "ADBE Gaussian Blur 2");`. Use a matchName, not a translated label. Capture the selection before edits; test on two layers and check Undo before scaling up.
 
-For a custom batch, guard `app.project.activeItem instanceof CompItem` and a nonempty selection before starting. Iterate the captured selection, not every layer. Close the undo group in `finally` even when an intermediate layer fails. A group enables one Undo; it doesn't roll back a partial operation by itself.
-
-```javascript
-(function () {
-  var comp = app.project && app.project.activeItem;
+```js
+function applySelected(comp, matchName) {
   if (!(comp instanceof CompItem)) return;
   var layers = comp.selectedLayers;
   if (!layers.length) return;
-  app.beginUndoGroup("Label selected review layers");
+  app.beginUndoGroup("Apply selected effect");
   try {
     for (var i = 0; i < layers.length; i++) {
-      if (!layers[i].locked) layers[i].label = 2;
+      if (layers[i].locked) continue;
+      var stack = layers[i].property("ADBE Effect Parade");
+      if (stack && stack.canAddProperty(matchName)) stack.addProperty(matchName);
     }
   } finally { app.endUndoGroup(); }
-}());
+}
 ```
+
+For labels instead, replace the stack lookup and insertion with `layers[i].label = 2;`. One Undo reverts a partial batch; `finally` closes the group but does not roll back errors. Count eligible layers and inspect their effect parameters before another run.
 
 ### Done when
 
-The project follows the folder and name scheme, and it opens from its Collect Files folder with no missing footage or fonts.
+For handoff, open the collected package without the original media paths and check footage, fonts and layer names. For a batch, verify the eligible selection changed, excluded layers stayed untouched and one Undo restores the starting state.

@@ -3,6 +3,12 @@
 
 ## Modes, the app folder, the install fallback and loop finishes
 
+**One entry point.** Set `HX` to the installed plugin’s absolute `toolkit/hundredx` folder. Confirm `100x.py` and its sibling `run.py` are present and trusted. `python3 -IB "$HX/100x.py" init "$goal"` delegates to `run.py`; these are alternatives, not two initialization steps. Inspect status before resuming. Do not initialize an unrelated live journal or assume a local record is an import of a legacy one.
+
+**Old run beside a new brief.** Inspect the worktree and previous run before choosing a path. A folder holding only the new brief can normally be reused when it is the owner-approved workspace; an old `.100x` journal is state, not rubbish. Do not move its files, overwrite it or retag prior work. For a new run use a clean authorized task branch in a separate ignored worktree within the repo, or stop if that is not allowed. Follow the project’s branch rules, not a generic default. Use one short approved slug (up to four lowercase hyphenated words). In the new folder run `python3 -IB "$HX/100x.py" init "$goal"` then `python3 -IB "$HX/100x.py" status`; verify the new run and next stage. The local journal is distinct from old stage tags and does not require a global installation. Record missing kit access as a blocker, not an invitation to install another package.
+
+**Check the folder before choosing a branch.** Derive a short ID from the deliverable (up to four lowercase hyphenated words, e.g. `invoice-export`); reuse that ID for folder, task branch suffix and log reference. A brief-only folder with old run metadata is not empty. Preserve the brief and old journal, check branch and ownership, then use an approved fresh worktree inside the repository for new code. For a new private journal use `python3 -IB "$HX/100x.py" init GOAL` (HX = absolute bundled toolkit/hundredx). Never auto-install, reset old work, or claim a missing receipt.
+
 **Protect existing work before starting.** Verify which directory, checkout and branch the owner authorized. A directory with only a brief may still be inside an existing repository. Use the project’s branch and worktree rules. Run `run.py status` before any initialization; resume existing state or choose a fresh owned directory. `run.py init GOAL` refuses to overwrite the old journal. No automatic archival, forced fresh start or assumption that main is writable.
 
 ### Modes

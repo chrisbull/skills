@@ -3,6 +3,12 @@
 
 ## Start and run a build
 
+**Pre-flight contents.** Read the request and applicable rules before creating anything. Keep the message within 12 lines: goal, asks, moment, riskiest unknown, must-not-break and its properties, number phrases, time. Add up to three assumptions, one or two change lines and the model if applicable; use fewer assumptions to keep the total within twelve. Always include “Call 100x-setup to change models or the judge.” That is the `hundredx:100x-setup` playbook, not an automatic dispatch. Save the sent text under `## Pre-flight` in the approved project brief.
+
+**Before writing `.100x/project.md`**, reconcile owner instructions with the project. One material conflict when the owner is available → ask one concrete question. Otherwise use the stricter compatible reading and log the decision. Do not take an irreversible step to resolve ambiguity. **At every stage boundary** update `.100x/STATE.md` (Stage, Next, Open risks), close satisfied asks against evidence and add one journal row. In the active private journal `hx stage STAGE EVIDENCE NEXT RISKS` advances one checked stage. Confirm with `hx recover`; do not duplicate entries or infer completion from time spent.
+
+In these examples `hx` means `python3 -IB "$HX/100x.py"`, where HX is the absolute bundled `toolkit/hundredx` directory. Substitute real observations; never run a launcher from PATH.
+
 **Order matters.** Settle the owner’s rules before writing any project brief or `project.md`. For a material disagreement ask one question if the owner is available. Otherwise use the stricter compatible rule, record the uncertainty and pause any affected action that requires permission. Fit ordinary choices around it. When filling an agreed duration, continue useful improvement rounds after stage 7. Stage 8 waits until the wrap-up reserve, an explicit stop or a documented blocker; do not end early because one review came back clean. Recheck the clock and evidence at each boundary.
 
 After intake, register each agreed ask with `run.py ask ID REQUEST`. Use `run.py resolve ID done EVIDENCE` only for a demonstrated result, or `run.py resolve ID dropped REASON` for an authorized cut. Unresolved asks block finish. `run.py recover` shows the evidence and the last detailed boundary; compare these operator notes with the actual revision.
@@ -42,7 +48,7 @@ These are bundled playbook IDs, not new slash commands. Read `hundredx:<name>` b
 
 Record the exact numeric modifiers in the approved project brief. Set `HX` to the installed `toolkit/hundredx` directory. Invoke each Python helper as `python3 -IB "$HX/control.py" …` or `python3 -IB "$HX/run.py" …` from the approved working directory. Only keys in `CONTROL.md` are writable; other choices stay in the brief.
 
-- `3 versions`: record `variants.count=3` in the brief. Test three meaningfully different directions, compare the core first and finish the best. Read `hundredx:100x-ref-variants`.
+- `3 versions`: record `variants.count=3` in the brief. In the active local run set `python3 -IB "$HX/100x.py" config set variants.count 3 --local` (HX is the absolute bundled toolkit/hundredx directory). Test three meaningfully different directions, compare the core first and finish the best. Read `hundredx:100x-ref-variants`.
 - `5 rounds of judging`: `control.py config set review.rounds 5`. Record all outcomes in order.
 - `max 5 subagents`: `control.py config set subagents.atOnce 5`, default 1. Never raise the host ceiling.
 - `no verification`: note the request. Respect required checks. Mark skipped work honestly; do not manufacture passes to close a journal.

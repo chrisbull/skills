@@ -3,86 +3,88 @@
 
 ## Animate generated illustration as separate, meaningful parts
 
-Use this for a visual metaphor, illustrated motion poem or small brand scene, including previously generated artwork supplied for this use. Work with original local drawings or authorized files, no uploads or service calls. Use the chart, type or 3D workflow when the main problem is data, a headline or volumetric motion. If simple marks explain the idea by themselves, `craft:javascript-animation` needs no image assets.
+Keep the picture export silent by default. When narration or a score is requested, retain the silent master and deliver a separate checked mix. Deliver a seekable HTML scene with its approved artwork embedded, plus the requested frames or movie. Use original drawings or authorized local art only. No uploading artwork, remote asset generation or credentials. This is not a zero-asset film.
 
-**Permission gate for additional tools.** Before using the JavaScript animation renderer, obtain a permitted exact read with `playbook_read({"id":"craft:javascript-animation"})`. Before any audio import, mix or sync tool, separately obtain `playbook_read({"id":"craft:soundtrack"})`. Require a matched result for the exact ID and follow its current restrictions. If a procedure is disabled, excluded or unavailable, skip that toolchain; never bypass the decision by opening files, invoking scripts directly or using another alias. The independent illustration workflow can still deliver silent output through the permitted direct capture route.
+### Storyboard the cause, contact and result
 
-### Design the change before making assets
+Sketch those three stills first. If a generic sprout or growing tree could replace the action, reject it and find the mechanism. Use one dominant subject, subdued surroundings and editable type. Resolve the action, hold a beat of stillness, **then** reveal the closing line. Use neutral process labels on failed attempts, not the product's features.
 
-Sketch three frames: starting state, contact or decision, consequence. The input must visibly change something at its point of arrival. Eliminate unrelated moving parts; dim or desaturate the crowd so a single surviving item reads. Let the action finish, hold a beat of stillness, then bring in the closing line. Use short editable words, not text baked into the art. If some attempts fail on screen, use process labels such as “draft” and “revision”, not the product's features.
+- **Compounding:** code the dots and live counter; a tree suggests growth but never shows doubling. Start with one, fork every dot into two at each event and derive the count and positions from the same event index. Shorten the intervals and ease separation in with `u*u` for clamped progress `u`. Check the last split still fits and matches the total.
+- **Blank page:** a cursor waits alone. The first word breaks through at the cursor; rows flood out from that spot. If a bird lifts from the word, fix its foot to the last letter until takeoff. Remove motion that competes with that moment.
 
-Choose motion from the mechanism, not a reusable growth symbol:
+### Inspect before cutting out a sprite
 
-- **Compounding:** code dots and a live counter, not a tree or sprout. Choose a bounded number of doublings `K`; at normalized time `p`, use `k = floor(K*p*p)` and `count = 2**k`. The ease-in accelerates the changes. Draw the same count you display, derive positions from stable indices, and transition to a density field before individual dots become illegible. Separate illustrative timing from factual quantities.
-- **Breaking a blank page:** leave the cursor alone until the first word appears. Let rows of text flood out from that exact baseline, then hold. A supplied bird might cross the margin as a punctuation mark, not drive a second unrelated plot.
-- **Attention:** multiply overlapping windows around a fixed task, close the distractions in reverse order and lift the task into contrast. A botanical opening belongs to an actual botanical subject. For a settling value use ease-out; reserve small overshoot for a physical snap.
+Give each independently moving part a separate file, z-order and pivot. A flattened scene has no reliable wing or arm groups. Redraw or isolate the part locally; never guess from adjacent paths. Match perspective, light, palette and line weight. Reject clipped edges, baked-in labels and inconsistent silhouettes.
 
-**Reject a generic growing metaphor.** If a sprout could replace the action without changing the explanation, the mechanism is missing. A tree getting taller does not show compounding: split each dot into two at the parent's location, move the children apart and update the counter on that very frame. For a beat-locked variant at 90 BPM and 30 fps, schedule 1 → 2 → 4 → 8 → 16 → 32 → 64 at frames 80, 140, 180, 210, 230 and 240. Every onset is a multiple of 10 frames (a half-beat). Shorter intervals create the acceleration; ease each separation inside its interval, never add random start delays. Keep seeded variation spatial. Check frame 239 against 240, then hold before revealing the closing line.
-
-### Prepare independent local elements
-
-Give each moving part a separate file or deliberately named group, with a pivot, z-order and scale. Don't assume a flat export has semantic layers or infer arms by clustering nearby paths. Separate overlapping shapes by hand first. For crisp contours use simple SVG geometry; for a brush wash or paper texture use a still transparent PNG. An asset brief should specify a recognizable subject, posture, one identifying feature, camera angle and material: e.g. “one folded red paper boat, right-facing, raised seam and pale triangular underside, isolated, no text, transparent background”. If only a plain white ground is possible, request a separate ground shape. Keep the lettering in code.
-
-Set `$media` to the absolute bundled `runtime/media` directory. Run the helper from a fresh private working directory containing only approved art. Give it nonhidden relative input and output names below that directory; parent folders must already exist. No absolute asset paths, traversal, links (including hard links), devices or pipes. Outputs must be fresh and are private (0600), limited to 4 MiB for SVG or 48 MiB for HTML. The standard-library helper reads static SVG geometry (including grouped, transformed and paired or self-closing paths) or packs reviewed still PNGs. It neither traces a flat scene nor guesses which white pixels to erase.
+Read `runtime/media.md`. In a fresh private work directory use nonhidden relative filenames with no traversal, links or special files; outputs must be new. Set `$media` to the absolute bundled `runtime/media` path. Inspect up to eight reviewed static SVGs or transparent PNGs (4 MiB each, PNG ≤4096 px per side); remove private metadata. Unsupported CSS, references, active content or complex paint require clean, locally redrawn geometry or a reviewed still PNG. Don't run an untrusted SVG.
 
 ```sh
 sprite="$media/illustration/sprite.py"
-python3 -IB "$sprite" inspect boat.svg
-# Only after checking that listed shape 0 really is the backing, not a highlight:
-python3 -IB "$sprite" strip boat.svg cutout.svg --remove 0
-python3 -IB "$sprite" scene scene.html cutout.svg wake.png --size 1080x1350 --frames 375
+python3 -IB "$sprite" inspect bird.svg
+# Only if shape 0 is the confirmed backing:
+python3 -IB "$sprite" strip bird.svg cutout.svg --remove 0
+python3 -IB "$sprite" scene scene.html cutout.svg --size 1080x1350 --frames 375
 ```
 
-`inspect` lists zero-based **shape** indices in document order, excluding group nodes. It recognizes explicit near-white `#rgb`, `#rrggbb`, `rgb()` and white, requiring channels ≥242. Match the near-white **fill**, not path order or a bounding box. A dark tree canopy spanning the viewBox is a false positive for a size test: deleting it destroys the subject. Conversely, a white eye highlight matches the fill but must survive. For a white backing, dark canopy and white highlight in that order, inspect candidates 0 and 2, confirm the backing visually and remove only 0; never select 1 by its bounds. Check the original and new copy over light, dark and checkerboard backgrounds; look for lost white highlights, halos and clipped edges. Repeat `--remove` only for additional confirmed indices. With no confirmed backing, skip stripping. The helper rejects active content, CSS, gradients, external references, declarations such as DTDs and unsupported elements rather than discarding them. Flatten unsupported art to a reviewed static PNG locally. These checks are not a sanitizer. Use up to eight files, 4 MiB each; PNGs up to 4096 px per side. Check for private metadata before embedding.
+Match **near-white fill**, not bounding boxes: a full-width tree canopy is a false positive for a size test. The helper flags explicit white or RGB channels ≥242. Inspect zero-based shape indices: with a pale backing, dark silhouette and white eye glint, candidates 0 and 2 need inspection; strip only 0. Keep the glint. Compare before/after on light, dark and checkerboard grounds. If halos or missing details appear, reject the cutout and redo from the original. Skip removal if uncertain.
 
-### Adapt the working scene, then seek it
+### Replace the study's motion, then capture
 
-`scene` makes a single **embedded-asset** HTML study, not a zero-asset movie or the finished choreography. It arranges parts separately, then settles them on a baseline. Replace `compose(seconds)` and the `pivots` entries to give each item a role. For the boat, keep its bottom centre on the waterline, trail the wake behind it, then hold the joint pose. Draw the rear layer first. In `place`, save, translate to the world pivot, rotate, scale, draw at `(-u*width,-v*height)` and restore; `[.5,1]` is bottom centre, `[.5,.5]` the centre. Fit from natural dimensions without stretching. Use a seeded static speckle layer for paper grain. If a simulation is needed, reset its seed and replay a fixed number of steps to the requested frame; do not carry mutable state across arbitrary seeks.
+For this portrait use a **1080×1350 canvas**, `window.__T = 12.5` seconds, 30 fps, frames 0…374. Replace `compose(seconds)` and `pivots` in the generated study. Measure the normalized foot pivot `[u,v]` in the sprite, e.g. `[.42,.91]`. From back to front, `place` does save → translate to world contact → rotate → uniformly scale → draw at `(-u*width,-v*height)` → restore. Verify that the foot stays pinned through rotation.
 
-At 30 fps, 12.5 seconds is 375 frames, indices 0–374. `window.__T` is seconds. `window.ready` waits for image decode and fonts, installs `window.seek(seconds)` / `window.__seek(seconds)` and `window.draw(frame)`, and draws the `?t=...` still before setting the boolean `window.__ready`. The study is a seekable page, not autoplay. Never animate it with CSS or a competing `requestAnimationFrame` clock. To adapt an existing page, create a real setup Promise, bridge its draw function to these names, and propagate decode failures. Inspect the same time reached from both directions, including after the last frame.
+Await `window.ready` (image decode and fonts), check boolean `window.__ready` and the `?t=...` still. `window.draw(f)` seeks `f/30` via the same function as `window.seek(seconds)` and `window.__seek`. Recompute from time; seed grain once, reset and replay simulations at fixed steps. No CSS transitions or `requestAnimationFrame` loop. Reject a failed decode, a changed canvas size or a backward seek that gives different pixels.
 
-### Choose one offline capture route
+**Export checklist:** the exact lookup lists `render.mjs` and `bed.py` only when their respective companion procedures are permitted. Use the commands below after confirming access. Record the frame count, first and last filenames, intended duration, audio sample rate and whether narration remains audible over the bed. If export is blocked, deliver the authorized scene and mark video or audio outstanding. Do not label an unrendered scene a finished movie.
 
-Read `runtime/media.md` and `toolkit/visual/ANIMATE.md`. Set `$VISUAL` to the bundled `toolkit/visual` directory and `$PLAYWRIGHT` to an absolute trusted installed Playwright package directory. Use local Chrome/Chromium, ffmpeg and ffprobe; don't auto-install. Inspect all code and image inputs before setting the trust flag. Browser isolation isn't a sandbox. Set the canvas backing store and viewport to the requested even dimensions, for example 1080×1350 portrait or 1080×1080 square. The study uses 16–1920 px per side and 2–3600 frames.
+**Additional tools:** first require a permitted exact `playbook_read({"id":"craft:javascript-animation"})` for numbered export and `playbook_read({"id":"craft:soundtrack"})` for audio import, mixing or sync. If disabled, excluded or unavailable, skip the affected path, never bypass via scripts, files or aliases. Review the page before trusting it; offline execution isn't a sandbox. `$PLAYWRIGHT` is an absolute trusted installed package directory.
 
 ```sh
-# Direct MP4: 30 fps PNG stream, H.264 yuv420p CRF 16; no retained frame directory.
-MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" scene.html silent.mp4 --frames 375 --size 1080x1350 --playwright "$PLAYWRIGHT"
-
-# Alternatively retain lossless canvas frames and assemble H.264 CRF 18 from a NEW directory.
 MEGAPACK_TRUST_PAGE=1 MEGAPACK_PLAYWRIGHT="$PLAYWRIGHT" node "$media/javascript-animation/scripts/render.mjs" scene.html frames --pngs
 ffmpeg -nostdin -n -v error -framerate 30 -start_number 0 -protocol_whitelist file -i frames/%06d.png -frames:v 375 -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart assembled.mp4
 ```
 
-Both paths start at `f/30` and repeat frame zero to catch drift. The direct path captures the viewport and checks for changing imagery. The numbered path captures only the first canvas and refuses to reuse a directory. Verify the count, first and last filenames, no gaps or resizes and enough free disk space. Never clear an existing folder. Use the first canvas for all visible content if the two outputs must agree.
+Require a fresh directory, contiguous `000000.png`…`000374.png` and even dimensions. Alternatively, for a direct silent viewport capture read `toolkit/visual/ANIMATE.md`, set `$VISUAL` to that directory and use `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" scene.html assembled.mp4 --frames 375 --size 1080x1350 --playwright "$PLAYWRIGHT"`. This streams PNGs to H.264 at CRF 16, not an image sequence.
 
-### Check every frame, then read the whole sequence
+### Check the whole piece
 
-A contact sheet can miss a one-frame blank or overlap. On **every frame**, including both endpoints, seek `f/30`, read the full canvas RGBA pixels with `getImageData(0,0,w,h).data`, and compare against a clean ground-only render of that same time (same seed, grain and camera). Pass the screen-space `[x,y,width,height]` boxes for all mutually exclusive text rows, counter and protected subjects after transforms. Do not include deliberately intersecting parts of the same silhouette as separate exclusion zones.
+For **every** frame, compare full RGBA data with a ground-only render at the same time. Call `checkFrame(f,pixels,ground,boxes,canvas.width)` with the real backing width (1080 here), not CSS width. Supply final canvas-pixel boxes `[x,y,w,h]` for elements that must not intersect. Exclude intentional contacts. A stray pixel can fool a blank check, so test the expected hero region too.
 
 ```js
-function checkFrame(f, pixels, ground, boxes) {
-  if (!pixels.length || pixels.length % 4 || pixels.length !== ground.length) throw Error('Invalid pixels');
+function checkFrame(f, pixels, ground, boxes, width) {
+  if (!Number.isInteger(width) || width <= 0) throw Error('Pass the actual canvas width');
+  const height = pixels.length/(4*width);
+  if (!pixels.length || pixels.length !== ground.length || !Number.isInteger(height)) throw Error('Invalid pixels');
   if (!pixels.some((v,i) => Math.abs(v-ground[i]) > 8)) throw Error(`Blank frame ${f}`);
   for (const [i, [x,y,w,h]] of boxes.entries()) {
     if (![x,y,w,h].every(Number.isFinite) || w <= 0 || h <= 0) throw Error(`Invalid box ${f}`);
-    for (const [u,v,a,b] of boxes.slice(i+1)) {
-      if (x < u+a && u < x+w && y < v+b && v < y+h) throw Error(`Overlap at frame ${f}`);
-    }
+    if (x<0 || y<0 || x+w>width || y+h>height) throw Error(`Clipped at frame ${f}`);
+    for (const [u,v,a,b] of boxes.slice(i+1))
+      if (x<u+a && u<x+w && y<v+b && v<y+h) throw Error(`Overlap at frame ${f}`);
   }
 }
 ```
 
-The 8-level tolerance is a starting point, not a visibility guarantee: a stray pixel or surviving label can hide a missing hero. Run the same comparison on the expected subject region, check boxes against viewport bounds and inspect suspect frames at full size. Record intentional dips explicitly. Build a full-duration contact sheet from the encoded movie, review it for blanks, overlapping rows and whether cause → effect reads, then fix, rerender and repeat both checks.
+### Add sound only when wanted
 
-### Inspect the result, not just the first few seconds
-
-Export silent by default. For an authorized, already supplied `stream: true` response, `node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized` validates and decodes `choices[0].delta.audio.data` offline. For a single encoded payload, concatenate the ordered base64 fragments from that field, then decode once after a successful `finish_reason: "stop"` and the `data: [DONE]` marker; an event may split a four-character group. For documented independently encoded parts only, `--separate` means decode each part strictly and append the resulting bytes in order. Never concatenate whole recordings or guess missing chunks. See `craft:soundtrack` for supported framing, consent and local mix patterns. A file extension or generated provenance is not clearance. For an existing narrator retain their stream, trim the bed to picture length, start around .5 gain, fade in over 1.2 s and out over 1.5 s, and duck under speech. For the 12.5 s example start the fade-out at 11 s. Verify duration and intelligibility. The direct tool's optional `--audio` expects a single prepared matching PCM WAV, not a narration mixer.
+- **Original score:** after the soundtrack gate, prefer Sound (`audiogen:generate-audio`) when available and permitted. Describe duration, mood, tempo and space for the voice without sending private media. If unavailable or the project calls for direct composition, use the bundled local procedural route in `craft:soundtrack`, not an external provider. For the portrait, plan a 12.5 s original instrumental with a quiet closing hold. Verify actual duration and accents. Keep silence if requested or if no permitted route exists.
+- **Authorized local source:** for an existing header-free `stream: true` SSE body use `node "$media/soundtrack/scripts/import-audio.mjs" take.sse take.mp3 --authorized`. Concatenate ordered `choices[0].delta.audio.data` base64 fragments and decode once after `stop` and `[DONE]`. Only for independently encoded parts use `--separate` to decode each and append the bytes. Reject errors or incomplete input; never replay a request.
+- **Local instrumental and narration example:** for direct scoring when Sound is unavailable or the workflow specifies local synthesis, run `python3 -IB "$media/soundtrack/scripts/bed.py" --seconds 12.5 --bpm 96 --output bed.wav` after the soundtrack lookup. Verify the silent 375-frame picture and a trimmed, authorized voice starting at zero, at most 12.5 s. In the private project with reviewed local files:
 
 ```sh
-"$media/scripts/probe-mp4.sh" silent.mp4 1080x1350 30
-# Sample every second plus the last frame; substitute the actual filename and final index.
-ffmpeg -nostdin -n -v error -protocol_whitelist file -i silent.mp4 -vf 'select=not(mod(n\,30))+eq(n\,374),scale=270:-2,tile=4x4' -fps_mode passthrough review-%03d.png
+ffmpeg -nostdin -n -v error -protocol_whitelist file -i assembled.mp4 -protocol_whitelist file -i narration.wav -protocol_whitelist file -i bed.wav -filter_complex '[1:a]asplit=2[v][key];[key]apad=whole_dur=12.5[k];[2:a]afade=t=in:d=1.2,afade=t=out:st=11:d=1.5,volume=0.5[b];[b][k]sidechaincompress=threshold=0.04:ratio=5:attack=15:release=250[d];[v][d]amix=inputs=2:duration=longest:normalize=0[m]' -map 0:v:0 -map '[m]' -c:v copy -c:a aac mixed.mp4
 ```
 
-Use a fresh private output directory. Inspect **every numbered sheet** from `review-001.png` through the last, including a partial last grid. At 30 fps, frame indices 0, 30, …, 570 plus 599 give 21 samples across two sheets. Do not count the unused trailing cells as blank frames. For other rates change the sampling interval; count the last frame only once. Can you identify the cause, the effect and the payoff without playback? Inspect full-size action frames, the intentional hold, overlapping rows, sprite pivots, outlines and blank frames. Recheck after changes, using fresh names. Report what was actually inspected and whether audio was supplied, separately mixed or absent.
+- **Narration:** retain the authorized voice and use the ducking mix in `craft:soundtrack` with the chosen bed. Set trim and control padding to 12.5 s; try 0.5 gain, a 1.2 s fade-in and a 1.5 s fade-out starting at 11 s. Check sync, diction, peaks and tail.
+
+### Inspect the delivery file
+
+Both capture routes above use the same names: choose one picture route, not both. `assembled.mp4` is the silent master. Check that master before mixing. For a narrated delivery, also check `mixed.mp4`, use it instead of `assembled.mp4` in the contact sheet command, and listen on headphones and a phone. Probe 375 frames and 12.5 s; open **every** sheet from first through last, including the final hold.
+
+```sh
+"$media/scripts/probe-mp4.sh" assembled.mp4 1080x1350 30
+# For a narrated export only:
+"$media/scripts/probe-mp4.sh" mixed.mp4 1080x1350 30
+ffmpeg -nostdin -n -v error -protocol_whitelist file -i assembled.mp4 -vf 'select=not(mod(n\,30))+eq(n\,374),scale=270:-2,tile=4x4' -fps_mode passthrough review-%03d.png
+```
+
+Check blanks, collisions, glyphs and whether the cause reads without explanation. Play at speed and inspect contact frames full-size. Correct the art, pivot or timing, re-render and repeat before handoff. Include settings, asset credits, audio status and any unverified checks.

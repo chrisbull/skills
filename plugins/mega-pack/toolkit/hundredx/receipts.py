@@ -17,6 +17,7 @@ receipts.py proof start fix|feature TARGET GOAL EXPECTED
 receipts.py proof before TARGET fail REVISION OBSERVED
 receipts.py proof after TARGET fail|pass REVISION OBSERVED
 receipts.py proof pair < local-checks-proof.json
+receipts.py proof before|after TARGET REVISION OBSERVED --expect EXPECTED
 receipts.py proof done REVIEW NOT_CHECKED | proof drop REASON
 receipts.py status | report'''
 STAGES = 'start frame core pivot build depth polish round must-not-break review ship ops resume cut done'.split()
@@ -63,6 +64,9 @@ def command(args):
                 require(all(re.fullmatch(r'0|[1-9][0-9]{0,5}', v) for v in counts), 'invalid screen counts')
                 screens = {'screens': dict(zip(SCREENS, map(int, counts)))}
                 values = values[:count]
+        case ['proof', 'before' | 'after' as op, target, revision, observed, '--expect', expected]:
+            return dict(at=int(time.time()), op=op, target=target, revision=revision,
+                        observed=observed, expected=expected, outcome='pass' if observed == expected else 'fail')
         case ['proof', 'pair']:
             op = 'pair'
             raw = sys.stdin.buffer.read(65537)
@@ -103,16 +107,24 @@ class Receipts:
         self.revisions = set()
         self.failed_observations = set()
         self.baseline = None
+        self.expected = None
+        self.exact = False
 
     def apply(self, row):
         require(isinstance(row, dict) and type(row.get('at')) is int and 0 < row['at'] < 2**63)
         op = row.get('op')
         require(isinstance(op, str) and op in FIELDS)
         keys = FIELDS[op].split()
+        if op in ('before', 'after') and 'expected' in row:
+            keys.append('expected')
         require(row.keys() == {'op', 'at', *keys} | ({'screens'} if op == 'decision' and 'screens' in row else set()))
         if op != 'pair':
             for key in keys:
                 text = row[key]
+                if key == 'observed' and 'expected' in row:
+                    require(isinstance(text, str) and len(text) <= 512 and text.isprintable()
+                            and not SENSITIVE.search(text), 'expected one reviewed, non-sensitive literal line')
+                    continue
                 require(isinstance(text, str) and 0 < len(text) <= 512 and text == text.strip()
                         and text.isprintable() and not SENSITIVE.search(text),
                         'use reviewed, non-sensitive, printable fields of 1–512 characters without padding')
@@ -151,6 +163,7 @@ class Receipts:
         if op == 'start':
             require(status == 'not-started', 'one proof per directory; cannot replace a proof')
             require(row['mode'] in ('fix', 'feature') and ID.fullmatch(row['target']), 'invalid mode or target')
+            self.expected = row['expected']
             proof.update(status='need-before', mode=row['mode'], target=row['target'])
             return
         require(status not in ('not-started', 'dropped', 'reported-done'), 'proof not started or already closed')
@@ -173,6 +186,12 @@ class Receipts:
             require(self.baseline is None and row['target'] == proof['target'], 'use the same input mode and target')
             revision, outcome = row['revision'], row['outcome']
             require(ID.fullmatch(revision) and outcome in ('fail', 'pass'), 'invalid revision or outcome')
+            if op == 'before':
+                self.exact = 'expected' in row
+            require(self.exact == ('expected' in row), 'cannot switch output checks')
+            if self.exact:
+                require(row['expected'] == self.expected, 'expected output differs from the proof start')
+                require((outcome == 'pass') == (row['observed'] == self.expected), 'incorrect output comparison')
             if outcome == 'fail':
                 self.failed_observations.add(row['observed'])
             else:

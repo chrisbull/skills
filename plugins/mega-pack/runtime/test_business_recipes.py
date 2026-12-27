@@ -33,6 +33,23 @@ class BusinessRecipes(unittest.TestCase):
         self.assertIn('anti-reference', body.lower())
         self.assertNotRegex(body.lower(), r'(?:prevent|avoid|eliminate|resolve|settle)\w* [^.\n]{0,65}(?:revision|tone argument)|(?:most|\d+%).{0,20}tone revision')
 
+    def test_measure_late_changes_against_a_comparable_sample(self):
+        text = self.recipe('creative-brief')
+        for part in ('late tone notes per deliverable', 'same approval stage', 'not a measured rate', 'new direction'):
+            self.assertIn(part, text)
+
+    def test_tone_decisions_use_the_signed_examples_and_scope(self):
+        body = self.recipe('creative-brief')
+        approval = next(line for line in body.splitlines() if 'Tone sign-off:' in line)
+        for field in ('[brief version]', '[output ID]', '[example]', '[counterexample]', '[approver]', '[date]'):
+            self.assertIn(field, approval)
+        # A delivery defect and a decision to change the brief are not the same request.
+        decisions = re.findall(r'^\| ([^|\n]+) \| ([^|\n]+) \|$', body.lower(), re.M)
+        for condition, action in [('unsigned', 'hold'), ('breaks', 'correction'),
+                                  ('within', 'round'), ('reverses', 'change order')]:
+            with self.subTest(condition=condition):
+                self.assertTrue(any(condition in note and action in result for note, result in decisions))
+
     def test_brief_handoffs_resolve_inside_the_pack(self):
         body = self.recipe('creative-brief')
         links = set(re.findall(r'`((?:craft|webmotion):[\w-]+)`', body))
@@ -155,6 +172,36 @@ class BusinessRecipes(unittest.TestCase):
                 form = next((line for line in self.recipe(source).splitlines() if label in line), '')
                 self.assertIn('[approver]', form)
                 self.assertIn('[date]', form)
+
+    def test_broadcast_options_reconcile_to_the_same_signed_scope(self):
+        body = self.recipe('motion-pricing')
+        signed, cost, clearance, crew = 9600, 9300, 450, 1200
+        rights, rush = signed * 75 // 100, signed * 40 // 100
+        # Each option replaces the original. Neither a rights fee nor a clearance is cumulative.
+        rows = [line.split('|')[2:-1] for line in body.splitlines()
+                if line.startswith('|') and line.count('|') == 6 and line.count('£') == 4]
+        self.assertEqual(len(rows), 3)
+        offers = set()
+        for row in rows:
+            fee, extra_cost, change, margin = (int(cell.replace('£', '').replace(',', '').replace('−', '-'))
+                                               for cell in row)
+            self.assertEqual(change, fee - signed - extra_cost)
+            self.assertEqual(margin, signed - cost + change)
+            offers.add((fee, extra_cost))
+        self.assertEqual(offers, {(signed, clearance), (signed + rights, clearance),
+                                  (signed + rights + rush, clearance + crew)})
+
+    def test_change_order_credits_the_deposit_without_exposing_internal_costs(self):
+        body = self.recipe('motion-pricing')
+        order = next(line for line in body.splitlines() if 'New total:' in line)
+        for field in ('[quote version]', '[output ID]', '[approver]', '[date]'):
+            self.assertIn(field, order)
+        fields = re.findall(r'(New total|Paid|Balance): £([\d,]+)', order)
+        self.assertCountEqual([key for key, _ in fields], ['New total', 'Paid', 'Balance'])
+        amounts = {key: int(value.replace(',', '')) for key, value in fields}
+        self.assertEqual((amounts['New total'], amounts['Paid']), (20640, 4800))
+        self.assertEqual(amounts['New total'] - amounts['Paid'], amounts['Balance'])
+        self.assertNotRegex(order, r'(?i)day rate|/day|margin|£9,300|£1,200')
 
     def test_worked_quote_reconciles_labour_and_non_compounded_uplifts(self):
         body, base = self.worked_estimate('package')

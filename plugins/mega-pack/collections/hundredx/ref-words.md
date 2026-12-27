@@ -3,9 +3,21 @@
 
 ## Plain words: the job and setting tables
 
-**Translate the whole message.** Say “this chat” to the owner, never “thread”. For an overnight batch say “working through the night, with a separate job for each idea”. For UNREVIEWED say “no independent reviewer checked it”. Call the registry or gallery “the report page”; it is not the list of project folders. Explain the actual stage as a verb and concrete outcome. Preserve exact error codes and evidence when translating the rest.
+**Say “this chat”, never “thread”, to the owner.** Start with the real result. Translate internal labels into what happened, what is still being checked and where to look. Never imply work is running or published from a plan, a queue entry or an old receipt.
 
-Example: “I’ll keep working through the night, one job per idea. The results will be on the report page. No judge has checked them yet.” Use only what is true of this chat; never suggest work is running based on a plan or an old receipt.
+| Internal label | What to tell the owner |
+|---|---|
+| `overnight` | Working through the night, one separate job for each idea. |
+| `UNREVIEWED` | No judge looked at it. If a check started but did not finish, name that partial check separately. |
+| `registry` or `gallery` | The report page, not a folder list. |
+| `thread` | This chat. If the job inherited the model, say “the model in this chat” and name it only when known. |
+| `Must not break` | Testing the one thing that must not break. Name the actual action if known. |
+
+Example for a finished batch with a verified report and no judge:
+
+> The overnight work finished, one job per idea. No judge looked at it. The report page is linked in this chat.
+
+If there is no link, give the real access route or say the report is unavailable. Keep literal errors, numbers and uncertainty intact.
 
 Use these tables both ways: say the phrase to the owner, and map the owner's words back to the value. Never put a setting name, a setting value or an internal stage name in a message to the owner. Keys and values stay in commands and files.
 
@@ -98,8 +110,8 @@ The owner asks in plain language. For example: “Show what finished” or “Re
 
 When the owner is here and you cannot tell what they want, ask once and wait. Three lines at most:
 
-- What you read, in their words. "I do not know the word `gallery`."
-- Your best guess, as an action. "Do you want me to show the report of what finished?"
-- The other reading, and what picks it. "For a photo layout instead, describe the prototype."
+- Their words: “You asked for a gallery.”
+- The likely meaning: “I think you mean the report page.”
+- One question with the alternative: “Should I show that rather than plan a photo app?”
 
 Ask one question, never a list of settings. At night or on a fill clock, log the safest reasonable interpretation and continue only reversible, authorized work. Defer anything needing permission.

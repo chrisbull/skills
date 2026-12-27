@@ -4,11 +4,21 @@
 
 ## Turn a vague ask into a sign-off brief
 
+**Keep a message register outside the signed brief.** Use it to decide what the audience needs to hear first, not to squeeze every claim onto the end card. Example, if the audience doubts reliability:
+
+| Claim | Evidence to request | Decision |
+| --- | --- | --- |
+| Trusted by many teams | Count of distinct active organizations, date, definition and permission to publish | First only if substantiated; a count proves adoption, not trust |
+| Faster | Timed comparison on the same workload | Future product demonstration |
+| Cheaper | Comparable plan, date and total cost | Future pricing asset |
+
+Get the approver to force-rank the claims. If evidence is missing, hold that claim and re-rank; never invent proof. Only the first becomes the **one-sentence** message in the brief. Keep a separate tone line: “confident **but not** boastful”; show one line the client accepts and one they reject. Ask the approver to explain the contrast in their own words. If the two examples sound equally acceptable, rewrite the boundary before recording voiceover. Confirm and record the boundary before the first board.
+
 Return a one-page decision brief and, only if there are gaps, **one consolidated email draft**. Do not send it without authority. If the creative direction is already agreed in writing, capture it and request confirmation of the version, not a second discovery interview.
 
 Mark each answer **known** (record its source), **missing** (ask), **vague** (offer a choice) or **conflicting** (name the trade-off for the approver). Block design until the goal, budget, hard air date, one message and exact placements are resolved. Placement determines ratio, runtime, rights and price: “social” isn't enough. Flag a reversible detail as `[ASSUMPTION — confirm]`; never use that label to guess a cost, clearance or claim.
 
-**Force-rank messages in private working notes.** Put only the winner in the brief, in one sentence. Reserve the others for future assets, not a list on the endcard. Ask what would prove the winning promise and what one action follows. If a customer count is unverified, hold it back. Check recall with a viewer: can they repeat the intended point without a prompt?
+**Have the approver force-rank competing messages** against the viewer's main objection. Keep the ranking in working notes. Only the winner goes in the brief, in one sentence, with its proof and one action. Park the others for future assets, not the endcard. If the winner lacks evidence, get proof or ask the approver to choose a supported claim before signing. Check recall: can a viewer repeat the intended point without a prompt?
 
 ### Intake questions
 
@@ -50,9 +60,22 @@ Offer **two** plausible readings, not a design assignment. If neither fits, ask 
 | Human / organic | Uneven hand-drawn edges or warmer paper textures? |
 | Simple | One idea per scene or one repeated transition? |
 
-Give every tone word a **“but not” guardrail**. Ask the approver to accept a sample and reject a contrasting one before boards. For example, “direct but not pushy”: use “Choose a slot”, not “Book now or miss out”. This gives reviewers a concrete comparison, not a forecast of revision counts. Resolve disagreements on these samples before the expensive animation pass. Ask whether each late tone note was already covered by an approved boundary; count those separately from a genuine change in direction.
+### Sign the boundary before storyboarding
 
-> Tone sign-off: [voice] but not [boundary] · accept [example] · reject [counterexample] · applies to [voiceover / on-screen copy / imagery] · [approver] · [date].
+Pair each tone word with a **“but not” guardrail**. Test two lines that make the same offer: for “direct but not pushy”, compare “Choose a slot” with “Book now or miss out”. Ask the approver which belongs and why. If they prefer the pressure, revise the boundary now and retest. Catching that disagreement on paper can spare a rewrite and re-recording later. Don't promise a reduction in rounds.
+
+> Tone sign-off: [brief version] · [output ID] · [voice] but not [boundary] · accept [example] · reject [counterexample] · applies to [voiceover / on-screen copy / imagery] · [approver] · [date].
+
+**How to tell if the boundary helped.** The original briefing method credits these contrasts with heading off most late requests to change the tone. That is a practitioner’s rule of thumb, not a measured rate. Track late tone notes per deliverable with and without a signed contrast for similar work at the same approval stage. Label each as a missed boundary or a new direction. For example, 6 late notes over 3 assets versus 4 over 4 assets is 2 versus 1 per asset; report the samples, not a causal claim.
+
+At review, compare the timecoded note with that signed pair. Log the decision against the same version:
+
+| What changed? | What to do before editing |
+|---|---|
+| Unsigned boundary, conflicting notes or unclear intent | Hold the affected work. Ask the named approver to choose one example. |
+| Our cut breaks the rule, e.g. we used the rejected pressure line | Apply the SOW's correction terms; don't assume an extra fee. |
+| New wording stays within the rule and open stage | Include it in the consolidated round if available, otherwise quote the extra round. |
+| The client reverses the boundary or reopens a locked stage | Record a change order with price and date impact. Keep the signed version until written approval. |
 
 ```text
 BRIEF [project / version / date] · [client] · [author] · final decision: [name / role]
@@ -246,13 +269,25 @@ One 9:16 film for organic social. The client supplies brand files, cleared produ
 
 > One 30-second flat 2D explainer, 9:16 H.264 MP4, including script, illustration and two consolidated revision rounds: **£9,600 fixed before tax**. Use on the client's UK organic social channels for twelve months from first publication. Paid media, broadcast and additional versions require separate written agreement.
 
-**Later paid use:** check what the signed rights and third-party licences already cover. If paid ads or broadcast fall outside the organic grant, extending it at the original fee leaves that wider use unpriced. Absorbing a new £450 talent clearance at unchanged revenue would cut the project's gross margin by £450, not necessarily turn it into a loss. Confirm media, territory, dates, exclusivity and renewal; price the extension, clearances and any new edits separately. Obtain written approval and the required permissions before authorising reuse. If the proposed use is already covered, don't charge for the same rights twice.
+### Reprice a signed scope
 
-**Break-even check (private).** Subtract all direct costs from the unchanged fee, then subtract the extra clearance. At £9,300 cost on £9,600, a £300 margin minus £450 becomes a £150 loss. In that case, pricing broadcast at the organic rate loses money even before paying for rush work. Check the real figures and decline an impossible deadline.
+**Later paid use:** compare the requested media, territory, term and exclusivity with the signed rights and third-party licences. Don't resell coverage the client already has. If broadcast needs a £450 clearance, granting it at the organic fee cuts margin by £450 and leaves the wider use unpriced. Get written permission from the rights holders; client approval alone cannot extend their licences.
 
-**Draft replacement quote for the one film** (example only; subject to clearance and a feasible production schedule):
+**Check feasibility first.** Confirm the station can use this exact cut and that the crew and reviewers can meet the shorter schedule. If not, cost a new output ID for any reformatting, captions or compliance edits, or offer a later date. Don't sell an impossible rush.
 
-> Original scope £9,600. Half-time delivery adds £3,840 (40%). Regional broadcast rights for the agreed term add £7,200 (75%), including the quoted clearance. Both amounts use the original base; no compounding. New total: £20,640 before tax. Confirm [region], [term], [air dates], [first review], [delivery] and [approver]. No additional formats, edits or perpetual usage. The previous schedule and usage terms stand until both sides sign and rights are cleared.
+**Private comparison, before tax.** Start with the last signed fee and actual direct costs, not the selling rate as a cost. Change in margin = new fee − signed fee − added costs + costs genuinely saved. Compare alternatives to the same baseline; don't add the rows. Here £9,600 less £9,300 leaves a £300 margin. Absorbing £450 for broadcast at that organic rate turns it into a £150 loss. A larger opening margin could absorb the cost without going negative.
+
+| Alternative for this film | New fee | Added costs | Change in margin | Margin after |
+|---|---:|---:|---:|---:|
+| Broadcast at the unchanged fee | £9,600 | £450 | −£450 | −£150 |
+| Add regional rights at 75% | £16,800 | £450 | +£6,750 | £7,050 |
+| Same rights plus 40% rush | £20,640 | £1,650 | +£9,390 | £9,690 |
+
+The last option assumes £1,200 extra crew plus the same £450 clearance once. Both premiums use the original £9,600 production base. The example credits a £4,800 deposit already received; check the actual payment ledger before issuing a replacement. A deposit changes the balance, not the fee or margin.
+
+**Client change order, selected option only:**
+
+> Change [ID] to [quote version] for [output ID]. Original £9,600 + £7,200 regional broadcast rights (75%, clearance included) + £3,840 half-time delivery (40%). New total: £20,640 before tax. Paid: £4,800. Balance: £15,840 before tax. Scope: [region / term / air dates / exclusivity]; review [date], delivery [date]. All other terms stand. Keep the original scope and date or approve this change in writing: [approver] and [studio] on [date]. No new work or use until signed and cleared.
 
 ### Larger package, private estimate
 
@@ -272,7 +307,7 @@ A different brief supplies the script and reusable artwork for a 30 s flat 2D 16
 
 **16 days × £600 = £9,600** before tax, no rush or usage uplift. A £3,000 guess buys only five days, leaving a £6,600 shortfall. The timed edits total 30 + 3 × 6 = 48 seconds, not counting the still or duplicate encodes. £9,600 ÷ 0.8 = **£12,000 per finished minute**. That is high against a simple explainer range. Check fixed setup, short runtime and multiple layouts against similarly short jobs; investigate mistakes rather than silently cutting the fee.
 
-**Variant:** if half-time delivery is feasible and a defined paid regional broadcast extension is cleared, an illustrative 40% rush adds £3,840 and 75% rights adds £7,200 on the same £9,600 base. Total **£20,640** before tax, assuming no added production or third-party costs. Reprice any compliance edits, textless master, caption conversion or additional licences before committing. Confirm the changed dates and rights in writing.
+**Package check:** £9,600 + £3,840 rush + £7,200 rights = £20,640 before tax only if those terms cover the whole package. If only the hero goes to air, identify it by ID and agree its licence base separately; don't charge broadcast rights on the social edits.
 
 ### Client copy: fixed fee
 

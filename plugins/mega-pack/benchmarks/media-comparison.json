@@ -1,0 +1,570 @@
+{
+  "60fps-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "c3d669ca7d777c872beae3c176be56700504475e1d852a729cbb54b5db3e6f51",
+    "bundled": "17096c8d184a2d0a4bc86202269780e4a8e9ac9a20aad6acf4e590c868e5a8c9",
+    "results": {
+      "webmotion-0": [
+        "partial",
+        "full"
+      ],
+      "webmotion-1": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "accessible-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "49e7374c2a9f679095e3d845a5535a5150d31db04af3e7cc85818e15c0d033d3",
+    "bundled": "7e77d9211621a56a92c702859100ff3b7a0fe8040bbf52ce36bdde4231b03c5a",
+    "results": {
+      "webmotion-2": [
+        "partial",
+        "full"
+      ],
+      "webmotion-3": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "after-effects": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "94a19325fddb30a186774123b97f43bb02a48d00226a288d2c3ae73d7dea4023",
+    "bundled": "b26196afa9de7487306ff2d9e7772e11b4d5f65db5a93d92e6c7c407fa8fe278",
+    "results": {
+      "craft-2": [
+        "partial",
+        "full"
+      ],
+      "craft-6": [
+        "partial",
+        "full"
+      ],
+      "craft-7": [
+        "full",
+        "full"
+      ],
+      "craft-8": [
+        "partial",
+        "full"
+      ],
+      "craft-42": [
+        "partial",
+        "full"
+      ],
+      "craft-43": [
+        "partial",
+        "full"
+      ],
+      "craft-44": [
+        "absent",
+        "full"
+      ],
+      "craft-45": [
+        "full",
+        "full"
+      ],
+      "craft-46": [
+        "partial",
+        "full"
+      ],
+      "craft-47": [
+        "partial",
+        "full"
+      ],
+      "craft-48": [
+        "full",
+        "full"
+      ],
+      "craft-49": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "animation-principles": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "8fe6e20d49c7e2106f281af07563f5df2a35ae1a2214eaea72e072dc61762126",
+    "bundled": "815bed626ccf4f742e8b918b2f7fe85b5fb8eac9e9538a7228ee613e94f81ce0",
+    "results": {
+      "craft-0": [
+        "full",
+        "full"
+      ],
+      "craft-1": [
+        "full",
+        "full"
+      ],
+      "craft-41": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "ascii-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "30f62df6f494e34d19656f14c034bcefd83d5b28412cfcc5e267794e0b22066f",
+    "bundled": "d4318478fa65dc9cc854ecbcc734454904b79643160178e92ff9a35d1c2667aa",
+    "results": {
+      "webmotion-13": [
+        "full",
+        "full"
+      ],
+      "webmotion-14": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "beat-sync-editing": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "0834284575b6f0a0f42d463e918848b4918feb2d33ecad2aabf2dec4678b7b0c",
+    "bundled": "862b98fda1041f95b743ad150117b222d775649f0116b1d7d2cc84f4751461a5",
+    "results": {
+      "craft-3": [
+        "partial",
+        "full"
+      ],
+      "craft-4": [
+        "full",
+        "full"
+      ],
+      "craft-5": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "brand-motion-guidelines": {
+    "repository": "iart-ai/freelance-motion-skills",
+    "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+    "packet": "29acd02d175fcf33848c4676cd3aadbf28ffbe482809cbb18720c20ce79102a9",
+    "bundled": "111b50aa2f3364ac36279f80ff21cdda0f5c902fbd4361ca5d6e363c03cd57a6",
+    "results": {
+      "webmotion-23": [
+        "partial",
+        "full"
+      ],
+      "webmotion-24": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "client-revisions": {
+    "repository": "iart-ai/freelance-motion-skills",
+    "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+    "packet": "06d6b3a3674d1a3ee5e94458627cfc46c8147fdeb4dd882cd5d817b4f6929331",
+    "bundled": "f27f32b1a3917719334f7179c67539b49faa397a220a30294b171bd993688560",
+    "results": {
+      "webmotion-27": [
+        "full",
+        "full"
+      ],
+      "webmotion-28": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "color-motion": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "81a5a11698b649104498959ae74da1c4255476fe6a6c727aa66e464c96578d22",
+    "bundled": "6189a602a8414209e5bd7d8d2e750b121be72790dc2c9dfaedbf82cb3d582165",
+    "results": {
+      "craft-9": [
+        "partial",
+        "full"
+      ],
+      "craft-10": [
+        "full",
+        "full"
+      ],
+      "craft-11": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "creative-brief": {
+    "repository": "iart-ai/freelance-motion-skills",
+    "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+    "packet": "64651e17358275a733f1072cf3807d7f9975f15e76cf7290d01849115d5f8d53",
+    "bundled": "9f0802707bcde52760c891fbb9f9c2ba5f43c9c1f823f925fa1cc6f3183c975d",
+    "results": {
+      "webmotion-25": [
+        "full",
+        "full"
+      ],
+      "webmotion-26": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "generative-illustration": {
+    "repository": "iart-ai/generative-illustration-skills",
+    "revision": "0663e9c405ebb3d9f06bdfbe212ab977a096ddd5",
+    "packet": "78616a1aa16de5b16c0d805ae1977dbaf911132a3c07da0e3ad20e29a799b9fd",
+    "bundled": "294c28e73630e43d4e8ded763b437110a1a0914051519352950523b0521fc166",
+    "results": {
+      "craft-30": [
+        "partial",
+        "full"
+      ],
+      "craft-31": [
+        "partial",
+        "full"
+      ],
+      "craft-32": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "glassmorphism": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "38cd5b1d61fa79cff011d97802051efd2a380e2013f75996dee11f8178ca9dfe",
+    "bundled": "9a9d331c376cb1325c3e24b7759111e368feeeaf590aa177a19f7ca697eea5c8",
+    "results": {
+      "webmotion-21": [
+        "full",
+        "full"
+      ],
+      "webmotion-22": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "gsap-web": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "49d1a780dbf16349e0885033dcfebd9dc72fdec49d409b1b5412dad5552f78fe",
+    "bundled": "3bca6ea749e396b03a307a29f9858cfe53786261fc85b57183339582556f17ff",
+    "results": {
+      "webmotion-4": [
+        "full",
+        "full"
+      ],
+      "webmotion-5": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "javascript-animation": {
+    "repository": "iart-ai/javascript-animation-skills",
+    "revision": "096fc18e7db291ea4e00f124df5da370113156b6",
+    "packet": "3f42832c17b5b92462cc8a6834eb50d7bf8b223b42728f870e4805cecb5354dc",
+    "bundled": "fba1bd0bb5c321fa90182738c0359f60c195eab713cb0835cdef32e33048ea2b",
+    "results": {
+      "craft-33": [
+        "partial",
+        "full"
+      ],
+      "craft-34": [
+        "full",
+        "full"
+      ],
+      "craft-35": [
+        "partial",
+        "partial"
+      ],
+      "craft-50": [
+        "full",
+        "full"
+      ],
+      "craft-51": [
+        "full",
+        "full"
+      ],
+      "craft-52": [
+        "full",
+        "full"
+      ],
+      "craft-53": [
+        "full",
+        "full"
+      ],
+      "craft-54": [
+        "full",
+        "full"
+      ],
+      "craft-55": [
+        "partial",
+        "full"
+      ],
+      "craft-56": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "logo-animation": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "53311306b88c20d5f04ac82bc71fa856f611f49934b0e3c3d435208ac5b89afb",
+    "bundled": "a8e91902d75b72c4f25a5754b7de675c7efc5d8626173fd75a4e3666b7ac5526",
+    "results": {
+      "craft-21": [
+        "full",
+        "full"
+      ],
+      "craft-22": [
+        "partial",
+        "full"
+      ],
+      "craft-23": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "lottie-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "2adbaa265e32cfb81d6673c70ccd588204bf58a2c0f8f678f92cc8a91a26f792",
+    "bundled": "6ef30873b8f3c41503a7163b650ea228a66296480e57aebc42ddbbe61a95d721",
+    "results": {
+      "webmotion-12": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "micro-interaction": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "2ab5e0634465ca97f0d06a1b88ec0836dc6a13b17b2b8a5163348eed8d63d4cf",
+    "bundled": "11996ffb79f5c4a6b3c072672e5e6280ac009f621af683cac9d9113ce642851e",
+    "results": {
+      "webmotion-8": [
+        "full",
+        "full"
+      ],
+      "webmotion-9": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "motion-art-direction": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "ce8850634e0eb6b17f9525e507344bf5dff8500e88e759f16d7797349807f274",
+    "bundled": "90d14f727f5c0bd0542c1fd78d70367177e712bd183220e2e4c4ef6bbdb7af71",
+    "results": {
+      "craft-15": [
+        "full",
+        "full"
+      ],
+      "craft-16": [
+        "full",
+        "full"
+      ],
+      "craft-17": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "motion-background": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "f74285928f8c44dcd70bfe412570de21c61adbf65409e64b952f5c3f8d57d311",
+    "bundled": "7dd32853fceef5168e6b38a0db1480b339cfd4499bfaf70040caf91c428462f1",
+    "results": {
+      "craft-12": [
+        "partial",
+        "full"
+      ],
+      "craft-13": [
+        "partial",
+        "full"
+      ],
+      "craft-14": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "motion-pricing": {
+    "repository": "iart-ai/freelance-motion-skills",
+    "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+    "packet": "fdba92ba88905edec2dd2f73d08b16808bf4d17b364beb7363e6d1b9eaa753a8",
+    "bundled": "535b0a926068f89b8850158e0ba74129350da41b7e5ee31ea8bdf9f6b35dc2b4",
+    "results": {
+      "webmotion-29": [
+        "partial",
+        "full"
+      ],
+      "webmotion-30": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "page-transition-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "ffa8e936bfcae512f166cb38380b09daa5e8fbc3c128e0f71205d53eda1b720f",
+    "bundled": "2ba2c671e8c8501e2847132ff4a9f4fadee138bea5c7c177bc9c122a45638737",
+    "results": {
+      "webmotion-6": [
+        "partial",
+        "full"
+      ],
+      "webmotion-7": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "particle-system": {
+    "repository": "iart-ai/webgl-animation-skills",
+    "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+    "packet": "f33fbe710117ac1cb494bd7d2f78358c6b6a44feb9c493b8e88f3973c0a62d3d",
+    "bundled": "c196453ced9e45474fae76b52867a2f24ee6267a3d6de1367edb97b2131765d3",
+    "results": {
+      "webmotion-15": [
+        "partial",
+        "full"
+      ],
+      "webmotion-16": [
+        "partial",
+        "partial"
+      ]
+    }
+  },
+  "remotion-video": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "36875689218a89fd99e35ee441a0d4a3909eea2b5e802e583e2238dd9cddcfe9",
+    "bundled": "34695d832c4edcdab0df9d2802b58aedd90be4801cbcfd8bf26c4ed89b795c49",
+    "results": {
+      "craft-36": [
+        "partial",
+        "full"
+      ],
+      "craft-37": [
+        "full",
+        "full"
+      ],
+      "craft-38": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "shader-glsl": {
+    "repository": "iart-ai/webgl-animation-skills",
+    "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+    "packet": "ad9e8543a6eb20a108ad9100b8275b18608d7d48e34224a0df544f3a78a33d82",
+    "bundled": "aba633dced6e47f186295f65d3e8d495b6f7c84c7aeb6e6726ed129f31a0ab31",
+    "results": {
+      "webmotion-17": [
+        "partial",
+        "full"
+      ],
+      "webmotion-18": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "shot-composition": {
+    "repository": "iart-ai/motion-design-skills",
+    "revision": "1af52293e16d104cf95e2f56f8b13b73a1e5d476",
+    "packet": "a8bacbbb11fc66231f20d7c0e2a24fa4348e6eea5eea16d5bea6aef2b8225b3c",
+    "bundled": "dec3619e8b0cf88b1c65f40e9c1f2c83cadc67728755105c3ec63cf24a56e637",
+    "results": {
+      "craft-18": [
+        "full",
+        "full"
+      ],
+      "craft-19": [
+        "full",
+        "full"
+      ],
+      "craft-20": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "soundtrack": {
+    "repository": "iart-ai/javascript-animation-skills",
+    "revision": "096fc18e7db291ea4e00f124df5da370113156b6",
+    "packet": "6bddf99aa08ac23864f1a43735e5cd68f13039e8dcdaf9742bdb148564677690",
+    "bundled": "fe515df4f67ba00a194fa09bd0d88ae705ca15625ca4785dd2d3ad1c9fef33a8",
+    "results": {
+      "craft-39": [
+        "full",
+        "full"
+      ],
+      "craft-40": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "svg-animation": {
+    "repository": "iart-ai/web-animation-skills",
+    "revision": "4aeef54b92e68befcc13c78474921daffb879e81",
+    "packet": "bde3b3f2ff9be906d42596ac6bcb5de7709a99dd8ef6b49ec72c8053fc6cc6c3",
+    "bundled": "d5e914fc879f73dcdf264be9cc17ea5c1f50ad03e0aa5034247034218330058d",
+    "results": {
+      "webmotion-10": [
+        "partial",
+        "full"
+      ],
+      "webmotion-11": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "threejs-animation": {
+    "repository": "iart-ai/webgl-animation-skills",
+    "revision": "e4430a8537dbc7427941ba717a6af4b5e9ca8d32",
+    "packet": "3c211b0e861d857728255b65b085b727a2e500789db8101c4419e87658552635",
+    "bundled": "3414775d2050961e8b28255804fb30d9bf597f149c5c25873c848dabd15f70b8",
+    "results": {
+      "webmotion-19": [
+        "full",
+        "full"
+      ],
+      "webmotion-20": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "video-delivery-specs": {
+    "repository": "iart-ai/freelance-motion-skills",
+    "revision": "fbee875e94fd2c8cbc499b7d259a1d228220516a",
+    "packet": "64799e92e291052282a4bd782d917dffc7ae51e7b81641207fe113971b611182",
+    "bundled": "15222df09515e365332e4d5b24fb6097b63b53cef6382805d8b6ec321e158711",
+    "results": {
+      "webmotion-31": [
+        "partial",
+        "full"
+      ],
+      "webmotion-32": [
+        "partial",
+        "full"
+      ]
+    }
+  }
+}

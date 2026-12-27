@@ -3,6 +3,42 @@
 
 ## Walk a state machine read from the code
 
+**Executable finite walk.** After reviewing the actual local reducer, write a thin adapter that supplies its real initial state, every supported input and a collision-free key over the complete finite state. Never import untrusted code. Use the pure synchronous reducer, not a second model with guessed transitions. Example adapter contract: `playing`, `loud`, `muted` booleans and an event of type `TRACK_END`. Adapt the names and predicates to the agreed meaning. The edge check is on **every transition**, including transitions to already visited states.
+
+```js
+function walk(initial, events, step, key) {
+  if (!events.length || events.length > 64) throw Error('require 1–64 finite inputs');
+  const nodes = new Map([[key(initial),0]]), edges = [];
+  const queue = [[initial, []]], seen = new Set([key(initial)]), broken = new Map();
+  function inspect(state,path) {
+    if (!state.playing && state.loud && !broken.has('loud while stopped')) broken.set('loud while stopped',path);
+  }
+  inspect(initial,[]);
+  let reason = null;
+  explore: for (const [state, path] of queue) {
+    if (path.length >= 256) { reason = 'path limit'; break explore; }
+    for (const [index,event] of events.entries()) {
+      const next = step(structuredClone(state), structuredClone(event));
+      const route = path.concat([event]), id = key(next);
+      if (event.type === 'TRACK_END' && state.muted && !next.muted && !broken.has('unmuted on end'))
+        broken.set('unmuted on end',route);
+      inspect(next,route);
+      if (!seen.has(id)) {
+        if (seen.size >= 10000) { reason = 'state limit'; break explore; }
+        nodes.set(id,seen.size); seen.add(id); queue.push([next, route]);
+      }
+      edges.push(`s${nodes.get(key(state))} -> s${nodes.get(id)} [label="e${index}"];`);
+    }
+  }
+  const dot = ['digraph Walk {', ...edges, '}'].join('\n');
+  return {complete:reason===null, reason, states:seen.size, violations:Object.fromEntries(broken), dot, nodes};
+}
+```
+
+If `complete` is false, label the graph and all unproven properties incomplete and give the stopping reason. Keep confirmed counterexamples even when truncated. The returned `dot` is a Graphviz graph with numeric IDs only. Save it to a new `walk.dot`, check the graph size, render a small graph locally with `dot -Tsvg walk.dot` to an unused output, and pair it with the `nodes` key-to-ID legend and `events` indexed from zero. Label any filtered view and report omitted nodes and edges. Check that every event from each reachable state has an edge, including self-loops. Keep real user data out of the legend.
+
+Use a stable primitive key, e.g. a JSON tuple with all finite fields in fixed order. Reject unsupported async or mutable transitions, bound the input alphabet and resource use, and mark a truncated walk incomplete. For each shortest counterexample replay its concrete event list in a reducer test. If the path fails to reproduce, correct the adapter, fixture or model and walk again. Keep the agreed rule unchanged; do not weaken it to turn a failed reproduction into a pass. For a negative control make an isolated double unmute on end while returning to a previously visited state. Confirm the edge check still fires, then restore it.
+
 Do not call the drawing proof. Resolve every ✗, read the Page line and correct the model first. Save one repeatable test file per broken rule in the authorized project test location. Run each test against the real implementation, record the exact failure and rerun it after a fix. For a read-only review provide the proposed file contents and commands, marked not run.
 
 Draw a state machine that lives in the user's code (a reducer, an XState config or a `transition()` function) from the code itself. Walk every state the code can reach, and show each broken rule as a path the reader can replay. If no file or feature is named, ask which machine to draw.

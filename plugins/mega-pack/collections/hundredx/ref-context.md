@@ -3,6 +3,8 @@
 
 ## Reading a thread's context use
 
+**Read the unit before using the figure.** Claude Code’s `context_window.used_percentage` is a percentage in the status-line input, not a token count and not automatically visible to the model. Do not turn it into tokens. Only a directly supplied `Token usage: X/Y` or equivalent verified absolute counter gives a usable X. Codex `/status` is a user view of remaining capacity; it does not guarantee a model-visible count. Never assume Cursor exposes an absolute count. When no count is actually supplied, omit the optional token argument and use recorded stage boundaries.
+
 **Unknown is not zero.** Host documentation describes available interfaces, not an observation of what a live model read. Verify the effective window, current usage and scope independently. With no reliable count, omit `USED` from `control.py handoff check COMMIT STAGE ROWS [USED]`; use observed stage boundaries or an explicit `control.py handoff request`. Do not estimate tokens from elapsed time, use a plan maximum as actual usage or claim a token-triggered handoff.
 
 Label app rows as documentation claims. They do not measure how much a model actually read in a live session. Keep observed counts separate and do not infer a remaining budget from an undocumented window.

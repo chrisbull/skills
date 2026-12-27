@@ -30,17 +30,24 @@ function drawProgress(path, length, progress) {
 **Morph without twisting.** A native `d` interpolation needs corresponding commands of the same types and count in the same order; also check winding, starting vertex, closure and holes. Author the same control points at both ends. For a menu icon avoid `d` interpolation entirely: on three horizontal lines centred 6 units apart, use `transform-box:fill-box; transform-origin:center` and animate the top line to `translateY(6px) rotate(45deg)`, the bottom to `translateY(-6px) rotate(-45deg)` and the middle to opacity zero in an unscaled 24-unit icon. Keep the button's name and `aria-expanded` in sync. Swap directly on reduce.
 
 - **Arbitrary shapes in GSAP:** register `MorphSVGPlugin`; run `MorphSVGPlugin.convertToPath` on any circle, rect or line before selecting the resulting paths. Then `gsap.to(source,{duration:.6,ease:'power2.inOut',morphSVG:{shape:target,shapeIndex:'auto',type:'rotational'}})`. Inspect halfway; if twisting persists choose a numeric start index. For compound shapes try matching by `map:'position'` vs `'size'` or separate holes and animate corresponding contours individually.
-- **Without GSAP:** `const at = interpolate(pathA, pathB, {maxSegmentLength:4})` from Flubber yields a path string for each progress via `at(p)`. Smaller segments increase cost. In Motion use `const progress = useMotionValue(0); const d = useTransform(progress, p => at(p))` with `<motion.path d={d}/>` and animate `progress`. Memoize the interpolator and stop the animation on teardown. Keep the actual end geometry for the static state.
+- **Standalone alternative:** if Flubber is approved, `const at = interpolate(pathA, pathB)` needs no GSAP. For one closed contour use `path.setAttribute('d', at(progress))`. Smaller `maxSegmentLength` improves smoothness at a cost. With Motion, memoize the interpolator, bind `useTransform(progress, p => at(p))` to the path and cancel playback on unmount.
 
-For a single closed outline with incompatible points, pass the approved local Flubber `interpolate` export below. Build the interpolator once per path pair. If that dependency is not approved, use matched native commands or a direct swap instead of installing it. Exact endpoints retain the original commands. For a reduced-motion toggle call `path.setAttribute('d', at(1))` immediately; otherwise feed normalized progress and inspect halfway for twisting.
+For a menu toggle already using GSAP, prefer MorphSVG for unmatched paths. Otherwise pass Flubber's `interpolate` to the helper or swap directly. Under reduced motion set the target path immediately (`at(1)`), update `aria-expanded` and skip all travel and loops.
 
 ```js
 function morphPath(from, to, interpolate) {
   const between = interpolate?.(from, to, {maxSegmentLength:4});
   return p => p <= 0 ? from : p >= 1 ? to : between ? between(p) : from;
 }
-// const at = morphPath(pathA, pathB, interpolate);
-// path.setAttribute('d', at(.5));
+// Supply the approved module namespace once. Feed the returned function progress 0→1.
+function iconMorph(path, from, to, Flubber, reduce) {
+  if (reduce || !Flubber) {
+    path.setAttribute('d', to);
+    return () => {};
+  }
+  const at = morphPath(from, to, Flubber.interpolate);
+  return progress => path.setAttribute('d', at(progress));
+}
 ```
 
 **Travel along a route.** Use a group with its origin at the marker's anchor. `rotate="auto"` aligns its X axis to the tangent; `auto-reverse` faces backward. For static SVG embedding place the shape at the route start by default and only include or enable animated travel for users who allow it.
@@ -68,9 +75,9 @@ For inline SVG call `trip.beginElement()` on the motion node when travel is allo
 
 ## Play Lottie and After Effects exports
 
-**Choose by target.** A zipped `.lottie` can package multiple animations, assets, named themes and state machines. Prefer it for distribution where supported but compare actual bytes, including player/WASM and HTTP compression, against raw Bodymovin `.json`. `@lottiefiles/dotlottie-web` renders on canvas; `lottie-web` supports JSON and an SVG renderer for addressable shapes. Match APIs to the **specific player/version**, not just the file extension. Use approved local assets and runtime binaries; verify that any WASM fetch resolves offline before promising a one-file demo.
+**For a themed scroll animation, ship a zipped `.lottie` instead of raw `.json` when supported.** Repeated JSON keys and coordinates compress well; a text-heavy export can be 60–80% smaller than uncompressed JSON. Bundle the images and named themes; after load select `setTheme('dark')`, leave `autoplay:false` and scrub the full frame range. Pause offscreen. Use `@lottiefiles/dotlottie-web` with canvas and approved local WASM, or retain JSON for a target that needs `lottie-web`'s SVG layer access.
 
-**Compare the same scene on a cold load and a repeat visit.** Zipped dotLottie often shrinks uncompressed JSON and bundles related assets into one request. A 35 KB archive plus a new 100 KB decoder costs more on first load than 50 KB of Brotli-compressed JSON with an already cached renderer. On a second view with both players cached the archive may win. Measure transfer, decode time and first visible frame; an archive containing unused scenes or already-compressed images can erase savings. Keep JSON when an existing target needs its layer data or lacks archive support.
+**Compare actual transfer and first paint.** A 35 KB archive plus a new 100 KB decoder costs more on a cold load than 50 KB of Brotli-compressed JSON with an existing renderer. Recheck with warm caches. Raster-heavy or multi-scene archives may save little. Verify all runtime binaries and assets resolve offline.
 
 **Export deliberately.** In After Effects set the work area and frame rate, shorten holds, reduce redundant keys and vertices, and name layers, segments and markers. Convert Illustrator artwork to shape layers. Prefer shapes, transforms, parenting, masks, basic gradients and Trim Paths. Trim Paths is the AE equivalent of drawing a stroke; CSS dash tricks won't alter a canvas. Check track mattes, repeaters and merge paths per renderer. Bake expressions, auto-orient and time remaps into tested keys; simplify 3D, cameras, layer styles, blend modes and unsupported effects, or pre-render a small approved raster fallback. Avoid giant embedded bitmaps and unnecessary nested precomps.
 
@@ -142,9 +149,9 @@ For many illustrations, delay creation until near visibility. Treat `freeze()` a
 
 ## Render motion as characters
 
-**Choose the surface.** Start with a single `<pre>` and one `textContent` write per frame for selectable, monochrome fields. Roughly 120×60 cells at 30 fps is a starting **experiment**, not a browser limit. Test layout and frame times on target hardware. For coloured cells or larger grids compare canvas `fillText`, not thousands of DOM nodes. Lower grid resolution or update rate under load. Give decorative output `aria-hidden="true"` and meaningful art a stable text alternative, not a live region per frame.
+**Portrait first.** For a 1200×800 photo at 120 columns with 8×16 px cells, use `round(120 × 800/1200 × 8/16) = 40` rows, not 80. Use a long, density-ordered photographic ramp (about 70 levels). A static portrait needs one `pre.textContent` write and no animation loop.
 
-For example, set `pre.textContent = field(seconds,120,60)` once per update with `white-space:pre` and a fixed monospace line height. At 30 fps the whole frame has about 33.3 ms. Record generation, DOM update, layout and paint in a live trace at the target font size. Compare the same frames with canvas before changing surfaces: timing just the assignment misses deferred layout and paint.
+**Choose the surface.** A single monospace `<pre>` with `white-space:pre`, fixed line height and one `textContent` update per frame is a good starting choice up to roughly 120×60 characters at 30 fps. That's 7,200 cells and 33.3 ms for the **whole** frame, not a browser limit. Trace generation, layout and paint on the target device. For larger or coloured grids compare canvas `fillText` and lower resolution or update rate if needed. Hide decorative frames from assistive technology; give meaningful output a stable alternative instead of announcing every frame.
 
 **Map an image or video.** Wait for `document.fonts.ready`, set the same monospace font on the measurement context as the output and measure `cellWidth = ctx.measureText('M').width`. Use the actual line box height `cellHeight`, not just font size. Rows are `cols × (imageHeight / imageWidth) × (cellWidth / cellHeight)`. A typical ratio is 0.5. Verify a circle remains round and turn off ligatures, wrapping and extra letter spacing.
 
@@ -174,7 +181,7 @@ Use positive integer columns, a nonempty single-cell ramp and a complete grid. R
 
 **Image CLI.** Work in a fresh directory containing the reviewed image; pass a bare filename, not a nested path, `./` path, link or URL. For a local PNG, JPEG or WebP use trusted FFmpeg/ffprobe and `node "$media/ascii-animation/scripts/img-to-ascii.mjs" input.png --cols 80 --ramp ' .:-=+*#%@'`. The `--cols` range is 1–512; `--invert` switches foreground polarity. Check a known black/white strip and a round target before converting the actual art. Read `runtime/media.md` for the kit path.
 
-**One-file generative field.** Include `<pre></pre>` and the following inline script. Inject time in seconds and seed any randomness. No wall clock in the field function. Under reduce show one frame; on a live preference change stop the old loop before restarting. Provide a pause button for persistent autoplay.
+**One-file generative field.** Include `<button type="button" id="motion">Pause</button><pre></pre>` and the following inline script. Generate 120×60 at 30 fps by skipping duplicate frame indices, not by redrawing at the display refresh rate. Inject time in seconds and seed any randomness. No wall clock in the field function. Under reduce show one frame; on a live preference change stop the old loop before restarting. Provide a pause button for persistent autoplay.
 
 ```js
 function field(t, cols=84, rows=24) {
@@ -188,21 +195,37 @@ function field(t, cols=84, rows=24) {
 const pre = document.querySelector('pre');
 const q = new URLSearchParams(location.search);
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
-let pending;
+const toggle = document.querySelector('#motion');
+let pending, paused = false, elapsed = 0;
 function start() {
   cancelAnimationFrame(pending);
   const still = q.has('t') || preference.matches;
-  function draw(ms) {
-    pre.textContent = field(ms/1000);
+  toggle.disabled = still;
+  toggle.textContent = still ? 'Static' : paused ? 'Resume' : 'Pause';
+  function paint(seconds) {
+    pre.textContent = field(seconds, 120, 60);
     window.__ready = true;
-    if (!still) pending = requestAnimationFrame(draw);
   }
-  draw(still ? Number(q.get('t'))*1000 : 0);
+  if (still || paused) return paint(q.has('t') ? Number(q.get('t')) || 0 : Math.floor(elapsed * 30 / 1000) / 30);
+  let origin, last = -1;
+  function draw(ms) {
+    origin ??= ms - elapsed;
+    elapsed = ms - origin;
+    const index = Math.floor(elapsed * 30 / 1000);
+    if (index !== last) { paint(index / 30); last = index; }
+    pending = requestAnimationFrame(draw);
+  }
+  pending = requestAnimationFrame(draw);
 }
-document.fonts.ready.then(() => { preference.addEventListener('change', start); start(); });
+function togglePlayback() { paused = !paused; start(); }
+document.fonts.ready.then(() => {
+  toggle.addEventListener('click', togglePlayback);
+  preference.addEventListener('change', start);
+  start();
+});
 ```
 
-In a component remove the preference listener, cancel the frame and guard against the fonts promise resolving after unmount. For a smooth live start subtract the first RAF timestamp rather than using page age. Check `?t=0`, `?t=0.5`, `?t=1` and a repeated `?t=0.5` with the same font, viewport and seed. On a reviewed local page use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Look for wrong polarity, vertical stretch, clipping, distracting flashes, identical live frames or missing glyphs.
+In a component remove the click and preference listeners, cancel the frame and guard against the fonts promise resolving after unmount. Check `?t=0`, `?t=0.5`, `?t=1` and a repeated `?t=0.5` with the same font, viewport and seed. On a reviewed local page use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Look for wrong polarity, vertical stretch, clipping, distracting flashes, identical live frames or missing glyphs.
 
 **Three.js output.** Import `AsciiEffect` from `three/addons/effects/AsciiEffect.js` for the installed Three.js version. Use a lit mesh or a visible unlit test object; render through the effect instead of drawing the WebGL canvas on top. Here `host`, `renderer`, `camera`, `scene` and `mesh` already exist.
 

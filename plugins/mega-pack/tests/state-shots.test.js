@@ -51,6 +51,107 @@ test('step validation rejects unknown, unbounded, unsafe or unverified plans bef
   fs.unlinkSync(file('link.json')); noOutput(cwd);
 });
 
+test('storage fixtures reject malformed rows, script inputs and credentials before launch', t => {
+  const {file, run} = fixture(t);
+  for (const data of ['[]', '{}', 'alert(1)', '[["cart",10]]', '[["cart","1"],["cart","2"]]',
+    '[["token","sample"]]', '[["x","\\n"]]', '[["\\u0000","0"]]', JSON.stringify([['x','a'.repeat(65536)]])]) {
+    fs.writeFileSync(file('seed.json'), data);
+    const r = run('--seed','seed.json','--steps','steps.json');
+    assert.equal(r.status, 1); assert.match(r.stderr, /invalid storage fixture/i);
+    assert.ok(!r.stderr.includes('sample'));
+  }
+  for (const name of ['seed.json','seed.js']) fs.writeFileSync(file(name), '[["level","12"]]');
+  fs.symlinkSync('seed.json',file('linked.json'));
+  for (const name of ['linked.json','../outside.json','seed.js']) {
+    assert.match(run('--seed', name, '--steps','steps.json').stderr, /invalid storage fixture/i);
+  }
+  const noSteps = run('--seed','seed.json');
+  assert.equal(noSteps.status,1);
+  assert.match(noSteps.stderr, /require assertion steps/);
+  assert.ok(!fs.existsSync(file('shots.json')));
+});
+
+test('set synthetic local storage before the first script, without copying values to receipts', chrome, t => {
+  const page = `<!doctype html><p id="passed" hidden>Loaded sample</p><script>
+    const sample = JSON.parse(localStorage.getItem('fixture'));
+    document.querySelector('#passed').hidden = sample?.count !== 123456789;
+    localStorage.clear();
+  </script>`;
+  const {file, capture} = fixture(t, page, '[["visible","passed"]]');
+  const data = JSON.stringify([['fixture', JSON.stringify({count:12345678})]]);
+  fs.writeFileSync(file('seed.json'), data);
+  const args = ['--steps','steps.json','--seed','seed.json'];
+  const wrong = capture(...args);
+  assert.equal(wrong.status, 1); assert.match(wrong.stderr, /expected visible/);
+  assert.ok(!fs.existsSync(file('shots.json')));
+  fs.writeFileSync(file('seed.json'), data.replace('12345678','123456789'));
+  const r = capture(...args);
+  assert.equal(r.status, 0, r.stderr);
+  const receipt = JSON.parse(r.stdout);
+  assert.equal(receipt.seedSha256, digest(fs.readFileSync(file('seed.json'))));
+  assert.equal(receipt.receipts.length, 2);
+  assert.ok(!fs.readFileSync(file('shots.json'),'utf8').includes('123456789'));
+});
+
+const sheet = ui.replace('</script>', `
+  document.onkeydown = e => {
+    if (e.key !== 'Escape') return;
+    document.querySelector('#answer').hidden = true;
+    document.querySelector('#more').setAttribute('aria-expanded','false');
+  };
+</script>`);
+const pathSteps = [['hidden','answer'],['click','more'],['wait',25],['visible','answer'],
+  ['shot','open'],['press','Escape'],['hidden','answer'],['collapsed','more']];
+
+test('reviewed pilot captures the open sheet before Escape, then records the verified final state', chrome, t => {
+  const {matrix,file} = fixture(t, sheet, JSON.stringify(pathSteps));
+  const r = matrix('pilot','--steps','steps.json','--playwright',engine);
+  assert.equal(r.status, 0, r.stderr);
+  const doc = JSON.parse(r.stdout);
+  assert.deepEqual(doc.receipts.map(x => [x.file,x.verifiedSteps,x.deviceScaleFactor]),
+    [['shot-390x844-open.png',4,3],['shot-390x844.png',8,3]]);
+  const [opened,closed] = doc.receipts.map(x => fs.readFileSync(file(x.file)));
+  assert.notEqual(digest(opened), digest(closed));
+  assert.deepEqual([opened.readUInt32BE(16),closed.readUInt32BE(20)], [1170,2532]);
+  const replay = JSON.parse(fs.readFileSync(file('matrix.json')));
+  assert.deepEqual(replay.steps,pathSteps); assert.deepEqual(replay.receipts,doc.receipts);
+  const md = fs.readFileSync(file('matrix.md'),'utf8');
+  for (const text of ['press Escape','shot-390x844-open.png','shot-390x844.png']) assert.ok(md.includes(text));
+  for (const name of ['matrix.json','matrix.md']) assert.equal(fs.statSync(file(name)).mode & 0o777,0o600);
+});
+
+test('inserting a checkpoint does not finish a pending transition to unlock Escape', chrome, t => {
+  const guarded = sheet.replace('document.onkeydown = e => {', `
+    const btn = document.querySelector('#more');
+    btn.style.transition = 'opacity 120s linear';
+    let unlocked = false;
+    btn.addEventListener('transitionend', () => { unlocked = true; });
+    btn.addEventListener('click', () => { btn.style.opacity = '.75'; });
+    document.onkeydown = e => { if (!unlocked) return;`);
+  for (const rows of [pathSteps.filter(([op]) => op !== 'shot'), pathSteps]) {
+    const {capture,cwd} = fixture(t, guarded, JSON.stringify(rows));
+    const result = capture('--steps','steps.json');
+    assert.equal(result.status,1,result.stderr);
+    assert.match(result.stderr,/expected hidden/);
+    noOutput(cwd);
+  }
+});
+
+test('a failed final assertion reports stepFailed without publishing earlier checkpoints', chrome, t => {
+  const {cwd,capture} = fixture(t, ui, JSON.stringify(pathSteps));
+  const result = capture('--steps','steps.json');
+  assert.equal(result.status,1); assert.match(result.stderr,/stepFailed.*Step 7: expected hidden/); noOutput(cwd);
+});
+
+test('capture markers require bounded data, unique safe names, and actual checks before and after', t => {
+  for (const extra of [[['press','Enter']], [['wait',0]], [['wait',2501]], [['wait','500']],
+    [['shot','../file']], [['shot','Open']], [['click','more'],['shot','detail']],
+    [['shot','open'],['visible','more'],['shot','open']]]) {
+    const {cwd,run} = fixture(t,ui,JSON.stringify([['visible','more'],...extra,['visible','more']]));
+    assert.match(run('--steps','steps.json').stderr,/Invalid step plan/); noOutput(cwd);
+  }
+});
+
 test('mockup plans specify pixel density and exclude slide decks', t => {
   const {matrix, cwd} = fixture(t);
   const plan = spawnSync(process.execPath, [script, '--plan', 'mockup'], {encoding:'utf8'});

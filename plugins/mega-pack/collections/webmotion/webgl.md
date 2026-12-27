@@ -4,7 +4,22 @@
 
 ## Simulate particles
 
-**Choose the simulation, then the renderer.** Decide whether particles are a one-shot burst or a renewing field, whether neighbours interact, how to replay a moment, and what happens when reduced motion is requested. Start with canvas for simple 2D drawing or CPU interactions. For many independent data points, upload stable attributes once and derive motion in a vertex shader. Profile the actual scene before switching. The companion `runtime/media/particle-system/references/particle-recipes.md` contains canvas and GPU examples; use the collision-free neighbour search below, and treat example sizes, costs and frame rates as hypotheses, not guarantees.
+**Choose by workload.** For one-shot confetti use a seeded canvas burst with rotating rectangles, gravity and drag. For a constellation, keep neighbourhood queries on the CPU and replace all-pairs with the grid below. For 50,000 independent snowflakes use one Three.js `Points` draw with vertex-shader motion. Measure on the real device. The bundled `runtime/media/particle-system/references/particle-recipes.md` contains the complete canvas and GPU variants.
+
+**Button burst and snow, ready to run.** Serve the bundled `runtime/media/particle-system/examples/particles.mjs` beside your reviewed page. Give `#burst` a dedicated transparent canvas covering its button, sized for the viewport and DPR, with `pointer-events:none` and `aria-hidden="true"`. Use the project’s approved Three.js runtime and renderer, not another render loop:
+
+```js
+import {wireBurst, createSnow} from './particles.mjs';
+const burst = wireBurst(document.querySelector('#celebrate'), document.querySelector('#burst'), {seed:42});
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10);
+camera.position.z = 2;
+const scene = new THREE.Scene();
+const snow = createSnow(THREE, scene, {seed:42, count:50000, glow:false});
+function draw(seconds) { snow.seek(seconds); renderer.render(scene, camera); }
+function dispose() { burst.dispose(); snow.dispose(); }
+```
+
+`wireBurst` handles native button clicks (including keyboard activation). Each click restarts the same rotating rectangles; `burst.seek(.25)` freezes them at 250 ms without a live loop. Preserve dimensions for repeat captures. In the host clock call `draw(elapsedSeconds)`; pause it for user pause or reduced motion and show a still. For a repeatable combined frame call `burst.seek(t); draw(t)`. The snow-only scene submits one point draw per normal render pass. Stop calling `draw` before disposal; the renderer stays yours.
 
 **Set the units.** For CSS-pixel physics size the canvas style to its container and its backing store to rounded CSS size × capped DPR. After every resize reset `ctx.setTransform(dpr,0,0,dpr,0,0)` and continue drawing in CSS pixels; don't multiply positions twice. For an unscaled canvas convert `clientX - rect.left` by `canvas.width / rect.width` and similarly for Y. Use the same units for radius, velocity and pointer. Clamp or wrap resized positions. Account for the origin (down is positive Y on canvas).
 
@@ -55,9 +70,9 @@ function replay(seed, seconds, create, step, paintTrail) {
 | Curl | For scalar potential `N`, take centred finite differences with the same time and small spatial epsilon `h`: velocity `((N(x,y+h)-N(x,y-h))/(2*h), (N(x-h,y)-N(x+h,y))/(2*h))`. Tune gain in the sampled units. Continuous curl is divergence-free; discretization, wrapping and other forces can still cluster particles. |
 | Form text then scatter | Await the font, draw fitted text to an offscreen mask, sample nontransparent cells, seeded-shuffle their coordinates and assign stable targets. Blend a damped home spring with ambient flow; on release add one radial impulse. Recompute targets on resize. Keep a semantic text equivalent. For a glow draw a subset to a low-resolution halo layer and retain sharp core dots. |
 
-**Connected dots without duplicate links.** Naive all-pairs is O(n²): n(n−1)/2 gives 44,850 checks at 300 and 1,999,000 at 2,000. Neither 300 nor a particular FPS is a universal cutoff. A 120 px link radius means 120 px cells and a squared cutoff of 14,400. Rebuild after positions update. A full grid scanned from every point discovers both directions. Instead index only **previous** points (or visit each cell plus the four forward neighbours east, south-west, south and south-east). Don't combine both filters or you'll drop links. Use signed cell coordinates, not a row-major integer that aliases across the right/left boundary.
+**Connected dots: size the search.** O(n²) all-pairs can already miss a frame budget around 300 particles (44,850 unique distances per frame); use this as a profiling checkpoint, not a cutoff. At 2,000, a directed scan does 3,998,000 checks and draws A→B and B→A. `j > i` halves that to 1,999,000, still quadratic. At 60 Hz all simulation, draw calls and painting together have about 16.7 ms.
 
-Count the loops explicitly: testing every `i` against every `j != i` does `n(n−1)` directed checks, **3,998,000** at 2,000. It visits A→B and B→A; drawing both makes translucent lines brighter too. `j > i` halves that work but is still quadratic. The grid below also rejects distant cells. For luminous particles choose `new THREE.ShaderMaterial({vertexShader, fragmentShader, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})` on `THREE.Points`; retain depth testing for occlusion. For opaque confetti avoid additive blending so overlapping colours don't wash out.
+For a 120 px link radius use 120 px cells and a squared cutoff of 14,400. Rebuild after moving the points. Inspect the same and eight neighbouring cells, indexing only previous points. Alternatively scan a complete grid and visit only same-cell pairs plus four forward neighbours (E, SW, S, SE). Don't combine both filters or you'll drop links. Use signed cell coordinates, not a row index that aliases across edges.
 
 ```js
 function connect(nodes, radius, link) {
@@ -89,13 +104,25 @@ function connect(nodes, radius, link) {
 
 Validate finite, reasonably bounded coordinates in simulation units before binning. In `link(i,j,alpha)` draw one segment with `ctx.globalAlpha = alpha` and restore alpha before drawing dots. Compare the link set against brute force including coincident points, diagonals and edges. Count `tested` and links separately. Expected work is proportional to n plus candidates; a dense single cell is still quadratic. A budget on drawn links alone doesn't bound searches: reduce density/radius, sample candidates or cap per-cell occupancy when an approximation is acceptable. Report the visual trade-off.
 
-**GPU points.** Put seeded positions, phase and speed in typed `BufferAttribute`s on `BufferGeometry`. One `Points` with `ShaderMaterial` needs only a time uniform for independent particles. Derive cyclic age with `fract(phase + u_time*speed)`, fade with `sin(3.14159*age)`, place the particle along its path and project. For a perspective camera clamp `gl_PointSize` using a positive denominator `max(-mv.z, .001)` and the actual `ALIASED_POINT_SIZE_RANGE`. In the fragment use `float r=length(gl_PointCoord-.5); float alpha=1.0-smoothstep(.35,.5,r);` and multiply by lifetime fade. Use `transparent:true`, `depthWrite:false`, `blending:THREE.AdditiveBlending` for light, not opaque flakes. Enlarge bounds for vertex displacement or test with culling off. For stateful GPU interactions read a previous position/velocity target and write the next one, then swap; don't read and write the same texture or pull every point back to the CPU.
+**Customizing the cloud.** Upload seeded positions, phase and speed once as `BufferAttribute`s on a `BufferGeometry`. Pass the paired vertex and fragment shaders and their uniforms from the bundled GPU recipe as `shaders`. Add the returned `THREE.Points` to the scene. Use additive blending with `depthWrite:false` for luminous snow; for soft white flakes choose normal blending to avoid washing out the background. Retain depth testing for occlusion.
+
+```js
+function snowCloud(THREE, geometry, shaders, glow = true) {
+  const material = new THREE.ShaderMaterial({
+    ...shaders, transparent:true, depthWrite:false,
+    blending:glow ? THREE.AdditiveBlending : THREE.NormalBlending
+  });
+  return new THREE.Points(geometry, material);
+}
+```
+
+Advance `u_time` once. In the vertex shader use `fract(phase + u_time*speed)` to move each flake down its path and `sin(3.14159*age)` for fade. Clamp perspective size using `max(-mv.z,.001)` and `ALIASED_POINT_SIZE_RANGE`. In the fragment multiply fade by `1.0-smoothstep(.35,.5,length(gl_PointCoord-.5))`. Bound the full displaced path. For stateful GPU interactions swap separate input/output targets; avoid CPU readback every frame.
 
 **Deliver and check.** One HTML demo with inline canvas code or an approved pinned local Three.js import map. Support a static field or omit decorative motion under reduce. For recorded frames set `window.__ready = true` after drawing; see `runtime/media.md`. On a reviewed local file use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" scene.html 0 0.5 1.5`, then `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.5.png`. Check first, peak and settle, seek backward, repeat the seed, and test two DPRs. If blank, check sizes, emission, finite positions, alpha, clipping, load/console and shader status. Verify stable allocation, no leftover RAF, listeners or owned GL buffers after leaving.
 
 ## Write fragment shaders
 
-**Isolate a black frame before changing the art.** Black is a symptom, not a diagnosis. Check canvas and drawing-buffer size, context loss, console and asset readiness. Inspect shader compilation and program linking separately. On raw WebGL call this after compiling both stages and attempting `gl.linkProgram(program)`; on Three.js keep shader diagnostics enabled and inspect the generated sources and logs in the renderer's shader error callback. Match diagnostic line numbers to generated source, including injected prefixes. A warning alone does not mean compilation failed.
+**Black quad after pasting GLSL? Read the console first.** A compile or parse error is a common cause, not the only one. Check both shader stages and the program link. In a Three.js debug build enable `renderer.debug.checkShaderErrors = true` and set `renderer.debug.onShaderError = (gl, program, vs, fs) => checkProgram(gl, vs, fs, program)` before rendering; restore the previous hook afterwards. Use generated source lines including injected prefixes. In raw WebGL run the same check after `gl.linkProgram(program)`. Warnings alone don't establish failure.
 
 ```js
 function checkProgram(gl, vertex, fragment, program) {
@@ -110,7 +137,7 @@ function checkProgram(gl, vertex, fragment, program) {
 }
 ```
 
-If both pass, output opaque magenta in the fragment shader. Still blank? Check draw call, bound framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays. If magenta works, try UV as colour, then one known pixel texture, then restore one uniform and effect term at a time. Verify texture units, source decoding, range and coordinate orientation. Avoid diagnosing by colour alone.
+If both pass, check for lost context and a zero-size drawing buffer, then output opaque magenta in the fragment shader. Still blank? Check draw call, bound framebuffer completeness, viewport/scissor, culling, camera, depth, blending, alpha and CSS overlays. If magenta works, try UV as colour, then one known pixel texture, then restore one uniform and effect term at a time. Verify texture units, source decoding, range and coordinate orientation. Avoid diagnosing by colour alone.
 
 **A complete full-screen field.** Use an approved local `three` module via the project's import map in a standalone HTML file with a `<canvas>` sized by CSS, e.g. `display:block;width:100vw;height:100vh`. Use one renderer, a plain Camera and a 2×2 PlaneGeometry. Write clip-space position directly rather than projecting a plane through a camera at the same depth. The code below uses Three's ShaderMaterial GLSL1-style inputs; the fragment outputs linear colours and applies the renderer output conversion once.
 
@@ -175,27 +202,27 @@ In an SPA call `dispose()` when the owning scene leaves. `__ready` signals a dra
 - Value noise interpolates four hashed cell values with `f*f*(3.0-2.0*f)` for local fraction `f`. Gradient noise interpolates dot products of gradient directions and corner offsets; simplex uses weighted triangle corners. Normalize signed noise before thresholding. Build fbm by accumulating several octaves (double frequency, halve amplitude, divide by weight sum); profile starting at three. For marble compute two offset fields, then sample `fbm(p + amount*vec2(nx,ny))`. Hash spatial coordinates, not wall time.
 - SDFs are negative inside: circle `length(p)-r`, segment distance to the clamped projection (guard zero-length segments), rounded box `sdBox(p,b-r)-r` for outer half-extents `b`. Union = `min(a,b)`, intersection = `max(a,b)`, A minus B = `max(a,-b)`; check the helper's operand order. For smooth union use a strictly positive blend width. Inspect the zero contour then fill with `float w=max(.5*fwidth(d),.00001); float mask=1.0-smoothstep(-w,w,d);`. Never reverse `smoothstep` edges.
 
-**Transitions with exact endpoints.** Load approved images, set the colour textures to `THREE.SRGBColorSpace` if authored as sRGB, leave displacement/noise data linear and convert output exactly once. Fit both images with an explicit cover/contain UV mapping. Use `p = clamp(u_progress,0.0,1.0)` driven by seconds/duration or scroll, never both. Pass `varying vec2 vUv` from vertex to fragment or divide `gl_FragCoord.xy` by drawing-buffer resolution. Verify p=0 and p=1 match the undistorted originals.
+**Transitions with exact endpoints.** Load approved images, set the colour textures to `THREE.SRGBColorSpace` if authored as sRGB, leave displacement/noise data linear and convert output exactly once. Fit both images with an explicit cover/contain UV mapping. Use `p = clamp(u_progress,0.0,1.0)` driven by seconds/duration or scroll, never both. Pass `varying vec2 vUv` from vertex to fragment or divide `gl_FragCoord.xy` by drawing-buffer resolution. For direct display in a recent Three.js `ShaderMaterial`, set `toneMapped:false`, use sRGB renderer output and include `colorspace_fragment` **after** the linear mix. Use the equivalent output chunk in your installed version. For a linear intermediate target keep the result linear and let the final output pass encode once. Raw WebGL has no Three.js includes: supply the appropriate transfer function for the destination instead.
 
 ```glsl
-// n is a normalized noise sample. edge travels past both ends of the range.
+// Three.js ShaderMaterial. Bind a fixed grayscale noise map as data, not sRGB colour.
+precision highp float;
+uniform sampler2D u_from, u_to, u_noise;
+uniform float u_progress;
+varying vec2 vUv;
 vec4 dissolve(sampler2D a, sampler2D b, vec2 uv, float p, float n) {
   float edge = mix(-0.06, 1.06, clamp(p,0.0,1.0));
   float amount = smoothstep(n-0.05, n+0.05, edge);
   return mix(texture2D(a,uv), texture2D(b,uv), amount);
 }
+void main() {
+  float n = texture2D(u_noise, vUv).r;
+  gl_FragColor = dissolve(u_from, u_to, vUv, u_progress, n);
+  #include <colorspace_fragment>
+}
 ```
 
-For a wipe use UV.x instead of noise. For displacement sample `u_disp.r-.5` and shift A by `p*offset`, B by `-(1.0-p)*offset` before mixing. For a ripple use a radial wave along `v/max(length(v),.0001)` from the pointer. For glitch hash `floor(uv.y*rows)` and a quantized time, shift selected rows, sample R and B on opposite sides of G, and mix **both** images; the companion's single-image glitch is just the distortion stage. Multiply all aberration offsets by `4.0*p*(1.0-p)` so entrance and exit remain clean. For postprocessing render the scene to a separate target and sample that texture, never the currently bound destination.
-
-**Precision, portability and cost.**
-
-- WebGL 1 / GLSL ES 1.00 has restrictive loop/index rules: use constant bounded loops for portability. Acquire `OES_standard_derivatives` and enable `#extension GL_OES_standard_derivatives : enable` before code for `fwidth` or supply a resolution-based edge. Non-power-of-two textures there require clamp-to-edge wrapping and non-mipmapped minification. This is **not** a blanket WebGL 2 restriction.
-- Raw WebGL 2 / GLSL ES 3.00: put `#version 300 es` first, supply float precision, change vertex `attribute` to `in`, `varying` to paired `out`/`in`, `texture2D` to `texture`, and declare `out vec4 fragColor` instead of `gl_FragColor`. Dynamic loops, `texelFetch`, `textureLod` and integer operations are available; still bound cost. For Three.js `glslVersion: THREE.GLSL3` lets Three insert the version; don't insert it twice. Check the installed shader chunks before migrating.
-- Request `highp` for large domains, time and noise. If unavailable, keep coordinates near zero and use a simpler fallback. Check gradient banding at actual precision. For heavy shaders test lower DPR, fewer samples/octaves, avoiding dependent reads or a half-size render target; update `u_resolution` for that target. Measure rather than assuming `mix` always beats a branch.
-- Negative bases to `pow`, nonpositive inputs to `log`, zero divisors and invalid normalization can yield undefined results, NaN or infinity. Depending on the pipeline this can produce white blow-out, garbage colours, black flecks or no obvious sign. In GLSL ES 3.00 temporarily mark `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard inputs according to the intended math; don't merely clamp a poisoned result. Test zero and both signs.
-
-**Guard the operation, not just the final colour.** A negative base in `pow` or a negative input to `log` can generate NaN; downstream mixing or tone mapping can turn that into garbage colours or white pixels. Zero is also outside the log domain. For finite linear intensity, a fixed positive exponent and a positive noise floor, guard before either operation:
+**Dissolve QA at progress 0, 0.5 and 1.** Compare endpoint pixels with the original images at the same size and crop. A flat sRGB 128 grey patch should read back near 128, not 55 (linear written directly) or 188 (double encoding). Inspect the midpoint for banding, edge seams, missing samples and NaN blow-out. A negative base to `pow` or negative input to `log` can generate NaN; further colour math can produce white pixels, garbage colours or black flecks. `log(0)`, zero divisors and normalizing zero are unsafe too. In GLSL ES 3.00 temporarily flag `any(isnan(rgb)) || any(isinf(rgb))` before tone mapping. Guard the source operation, not the final colour. For finite unsigned intensity and a fixed positive exponent:
 
 ```glsl
 float highlight = pow(max(intensity, 0.0), 2.2);
@@ -203,6 +230,14 @@ float exposure = log(max(luminance, 0.0001));
 ```
 
 If negative values carry meaning, choose an explicit signed mapping instead of blindly clipping. Test inputs −1, 0 and 1 at a frozen time, visualize invalid intermediates, then compare after the fix. A black frame alone does not establish a compile error or a NaN.
+
+For a wipe use UV.x instead of noise. For displacement sample `u_disp.r-.5` and shift A by `p*offset`, B by `-(1.0-p)*offset` before mixing. For a ripple use a radial wave along `v/max(length(v),.0001)` from the pointer. For glitch hash `floor(uv.y*rows)` and a quantized time, shift selected rows, sample R and B on opposite sides of G, and mix **both** images (see the bundled cookbook). Multiply all aberration offsets by `4.0*p*(1.0-p)` so entrance and exit remain clean. For postprocessing render the scene to a separate target and sample that texture, never the currently bound destination.
+
+**Precision, portability and cost.**
+
+- WebGL 1 / GLSL ES 1.00 has restrictive loop/index rules: use constant bounded loops for portability. Acquire `OES_standard_derivatives` and enable `#extension GL_OES_standard_derivatives : enable` before code for `fwidth` or supply a resolution-based edge. Non-power-of-two textures there require clamp-to-edge wrapping and non-mipmapped minification. This is **not** a blanket WebGL 2 restriction.
+- Raw WebGL 2 / GLSL ES 3.00: put `#version 300 es` first, supply float precision, change vertex `attribute` to `in`, `varying` to paired `out`/`in`, `texture2D` to `texture`, and declare `out vec4 fragColor` instead of `gl_FragColor`. Dynamic loops, `texelFetch`, `textureLod` and integer operations are available; still bound cost. For Three.js `glslVersion: THREE.GLSL3` lets Three insert the version; don't insert it twice. Check the installed shader chunks before migrating.
+- Request `highp` for large domains, time and noise. If unavailable, keep coordinates near zero and use a simpler fallback. Check gradient banding at actual precision. For heavy shaders test lower DPR, fewer samples/octaves, avoiding dependent reads or a half-size render target; update `u_resolution` for that target. Measure rather than assuming `mix` always beats a branch.
 
 **Verify.** For a reviewed offline HTML file, follow `runtime/media.md`. Use `MEGAPACK_TRUST_PAGE=1 "$media/scripts/seek-shot.sh" shader.html 0 0.5 1` for a one-second transition and `"$media/scripts/contact-sheet.sh" sheet.png frame-0.png frame-0.5.png frame-1.png`. Compare progress 0, 0.5 and 1, repeated times, a narrow aspect, reduced motion and a missing texture. Check actual pixels as well as console and logs. Dispose owned maps, targets, geometry and materials, and only retire the renderer if this view owns it.
 

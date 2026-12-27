@@ -2,11 +2,20 @@
 
 This is a separate path from the script-free page and slide tools. It **executes JavaScript**. Use only a self-contained local page you have inspected and trust, with original or authorized assets. Offline mode and request blocking are not a sandbox. Do not run arbitrary downloads, point it at a website or set the trust flag globally.
 
-Use an existing trusted Node.js 22+ installation, Playwright or Playwright Core, Chrome or Playwright Chromium, FFmpeg with `libx264`, and ffprobe. No install, server, account or API key is needed. If a dependency is missing, stop and report it. `VISUAL` is this directory; `PLAYWRIGHT` is the absolute directory of the **trusted installed package** ending in `playwright` or `playwright-core`, not a script or a browser executable.
+Use existing trusted Node.js 22+, Playwright or Playwright Core, and Chrome or Playwright Chromium. MP4 export additionally requires FFmpeg with `libx264` and ffprobe. No install, server, account or API key is needed. If a dependency is missing, stop and report it. `VISUAL` is this directory; `PLAYWRIGHT` is the absolute directory of the **trusted installed package** ending in `playwright` or `playwright-core`, not a script or a browser executable.
 
 ## Inspect a two-scene cut
 
 Review [the six-second example](examples/scene.html) before execution. It has no playback timer. Inspect `window.seek(seconds)` at `0`, `2`, `4.2`, `5.9`, then `0` in a trusted offline preview. At frame 60 sentence two reveals the drawing via `data-beat="1 2"`. Frames 120–131 keep the outgoing `data-was="1 2"` while the next scene enters. After the cut the old tokens are gone; a backward seek restores the exact earlier state. The bottom 112 px carry the current caption. Check the frames around both boundaries and compare the two first frames before adapting the timings.
+
+Preview before encoding. Use `--still INDEX` with the intended total `--frames`, a fresh `.png` destination and **no audio**. The zero-based index must be below the frame count. A preview checks repeated seeks to zero and the selected frame without calling FFmpeg. It can show a static hold; it does not verify the whole timeline or certify a visual review.
+
+```sh
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" "$VISUAL/examples/scene.html" reveal.png \
+  --frames 180 --still 60 --playwright "$PLAYWRIGHT"
+```
+
+Open each sampled still at actual size. Check every scene, reveal, last caption and cut (here include 0, 59, 60, 119, 120, 126, 132 and 179), using a new filename each time. Fix defects and recheck. Only then encode:
 
 ```sh
 MEGAPACK_TRUST_PAGE=1 node "$VISUAL/animate.mjs" "$VISUAL/examples/scene.html" beats.mp4 \

@@ -3,11 +3,17 @@
 
 ## Plans and agent apps
 
-**Preflight the actual launcher.** Compare requested ID, context and effort with what the host can actually launch. A settings string or a different CLI’s model list is not a receipt. For historical helper output, exit code 3 means another model ran; void that result and stop, rather than relabeling it as independent review. For a native host compare the returned model identity and task handle directly. Unknown identity means unverified, not a substitute model.
+**For the historical Cursor workflow, neither the Task tool nor `cursor-agent` was the judge launcher.** It used the SDK through `100x helper run`. The following is the original recipe for interpreting an existing job, not an installed command or permission to start one:
 
-Copy model IDs exactly from the active host inventory (the legacy `100x helper models` listing in an existing run). Preserve every suffix, including capability qualifiers. If no matching ID is available, report the limitation. Do not infer permission to switch models.
+```text
+100x helper run --model <id> --effort <level> --context 300k --task-file <file> --cwd <folder>
+```
 
-The following inventory describes historical integrations, not installed capabilities. For a live run, use the actual host listing. `control.py config print` shows preferences only. The native tools never start helpers, authorize a model, read a key or change the host’s settings.
+1. Use the exact ID from `100x helper models`, including any suffix. Supply effort separately. Always specify `--context 300k`, never MAX mode or the 1m window. An effort named `max` is different from MAX mode. The old default could select a larger window if context was omitted.
+2. In that Cursor host, set `block_until_ms` to `0` on the shell call, not as a CLI flag. Wait for the finished notice. The helper itself ran in the foreground. Retain the real task ID and revision, not just the requested settings.
+3. Compare the requested ID with the SDK result. **Exit code 3 meant another model ran.** The run does not count for the requested model. Preserve the mismatch and stop. Do not run `100x review-verify` on SDK helpers; the SDK result is the record.
+
+**For a live job**, use only an authorized host integration that can enforce the requested identity, effort, window and delegation restrictions. If it cannot, report the missing review rather than silently substituting. `control.py config print` shows local preferences, not host capability. `run.py recover` shows existing review handles. Neither command dispatches work. The inventory below describes the pinned integrations, not current installations.
 
 ### Calling a skill, by app
 
@@ -38,24 +44,9 @@ Use only the host’s supported plugin installation. Do not create extra links; 
 - Antigravity CLI: `agy models`. Pass the suffix-less family id and set the level with `--effort`; a suffixed id with `--effort` is refused. `agy usage` shows the weekly allowance; exit 3 with "Individual quota reached" means none is left.
 - Any other app: its own model menu or list. With neither, ask the owner for the names.
 
-### Cursor helpers
+### Host restrictions
 
-- The legacy Cursor integration used `100x helper run`, not a generic task tool or `cursor-agent`. Do not improvise a substitute or launch from these notes. For a live job require an approved, identity-reporting host integration.
-- Preserve the exact model ID from `100x helper models`, including any suffix. Pass the returned ID verbatim as `--model <id>`; never derive a shorter ID or an effort level from its spelling. Verify the independent effort selection and the 300k context against the host inventory before proposing the command. The launch syntax here describes the original integration, not a bundled CLI.
-- The older policy required an explicit 300k context and prohibited MAX or 1m windows. A `max` effort label was not a context size. Check the actual approved context before each job; stop rather than guessing a default.
-- For a recorded historical helper, exit 3 voids the result: the requested model or window was not honored. This is not a universal exit-code convention. Preserve the original receipt, report the mismatch, and never count it as a clean review or blindly launch a replacement.
-- `helper.only` locks every helper to one selection; `helper.ceiling` caps helpers per night or run. A project file can set neither.
-- Do not call `100x review-verify` for SDK helpers; the SDK result is the record.
-- For a dropped stream, reconcile the existing host ID through `hundredx:100x-ref-waits` before considering any retry.
-
-### Other apps
-
-- Use only the host’s supported plugin installation. Do not create extra links; duplicate discovery paths can list a skill twice.
-- Effort and window per app: `--effort`, `--context`, `--thinking` and the `#variant` suffix; `agy --effort` for Antigravity.
-- Gateway providers: Pi takes `--provider <instance> --model <id>`; OpenCode Go takes `opencode-go/<model>` ids.
-- Antigravity: no call form is stated, so name the skill's `SKILL.md` in the task to load it.
-- Context visibility: record it per app (Codex `/status`; Cursor and others unknown). Unknown is not no.
-- Apps not tested in this environment have unverified call forms; `docs/harnesses.md` lists the rest.
+In the legacy policy `helper.only` locked the selection and `helper.ceiling` limited helpers per run or night. A project file could change neither. The local controls do not install or configure the SDK. See `hundredx:100x-ref-app-calls` for credential boundaries and `hundredx:100x-ref-waits` to reconcile a dropped stream before considering a retry.
 
 ### How many helpers
 
@@ -89,20 +80,18 @@ Use the owner’s approved review policy. A fresh same-model session can give an
 
 ## Plan standards for Claude and OpenAI
 
-An owner who names a plan can pick its standard instead of describing every job. This is for `100x-setup`. Nothing detects the plan, and these are suggestions to confirm, not limits.
+**Confirm the owner’s plan and the host’s live inventory before assigning roles.** These are historical suggestions, not enforced limits. The original author reported unmeasured token use for every row; the OpenAI proposal was untested. A plan name does not establish availability, price or permission. If the owner names no plan, apply no standard. If an ID is missing, propose the nearest approved model below it and disclose the substitution in one line. Do not substitute when an exact model is required.
 
 ### Claude plans
 
-Plans: Pro, Max (formerly 5x) and Ultra (formerly 20x). An owner who says "Max 5x" or "Max 20x" means Max and Ultra. Use a standard only when the owner names the plan: nothing detects it. These are suggestions to confirm, not limits. If a listed model is missing from the app's list, take the nearest one below and say so in a line.
-
-Never Fable at max effort, on any plan; its top setting is high.
+The original Max profile meant the `standard` preset, two children at once, Opus at high building, Fable at high judging and Sonnet at high as backup. The owner’s **Fable ceiling was high for every role**, overriding setup’s “max when offered” rule. Not even a judge could use Fable at max under that policy. The older names “Max 5x” and “Max 20x” meant Max and Ultra in these notes.
 
 | Claude | Pro | Max | Ultra |
 |---|---|---|---|
 | Usage preset | `lite` | `standard` | `standard` |
 | Polish passes, judge rounds, features ahead | 1, up to 2, 0 | 1, up to 2, 0 | 1, up to 2, 0 |
 | Judge looks in a run, at most | 2 | 2 | 2 |
-| Overnight, and grind rounds before extras | 2 | 8 | 8 |
+| Judge looks overnight or in grind before extra rounds, at most | 2 | 8 | 8 |
 | Builds | Sonnet, high | Opus, high | Opus, max |
 | Judge | Opus, medium | Fable, high | Fable, high |
 | Backup judge | none | Sonnet, high | Sonnet, high |
@@ -111,30 +100,20 @@ Never Fable at max effort, on any plan; its top setting is high.
 | Helpers at once (`subagents.atOnce`) | 1 | 2 | 3 |
 | Parallel versions (`variants.parallel`) | false | false | true |
 
-Use the newest listed version of each family. Ids as of now: Fable `claude-fable-5-2`, Opus `claude-opus-5-5`, Sonnet `claude-sonnet-5-5`, Haiku `claude-haiku-5-5`. The app's own list wins.
+For an existing Max record, `100x config preset standard --global` was the original preset command. The old setup then set `subagents.atOnce` and `variants.parallel`, followed by roles and effort. It compared the builder preference with the actual session. This is historical syntax, not a global write to perform. The local controls below have no global preset command.
 
-Setting a standard (`100x-setup`):
-1. The preset: `100x config preset <lite|standard> --global` (or `--local`).
-2. The helpers: `100x config set subagents.atOnce <n> --global` and `100x config set variants.parallel <true|false> --global`. Write Pro and Max too, so a later plan undoes an earlier one.
-3. The jobs: `100x config role <review|fallback|quick|overnight> --model <id> --option effort=<level> --global`, option id from the app's list. For the builder, `100x config role builder` records it, and Stage 0 compares it with the thread. "None" means `--clear`; never clear the judge.
-
-Leave `deploy.preview` and `deploy.prod` alone: putting anything online is the owner's call.
-
-Tell the owner, one line each:
-- Pro: an Opus judge uses much of the allowance; after a mid-run reset, call `100x-continue`.
-- Max with several briefs a night: every child runs the full run; `lite` keeps each one light.
-- Every plan: the judge is from another vendor than the builder when the app can name one. Nobody has measured the tokens; these are starting points.
+A judge can use a large part of the allowance. If a session resets, reconcile the recorded job before resuming. Each overnight child represents another full run. The old `medium` preset sat between `lite` and `standard`; choose workload with the owner, not from an estimated token count.
 
 ### OpenAI plans (ChatGPT with Codex)
 
-For an owner on ChatGPT with Codex. Run the same steps as above: preset, helpers, then the jobs. Astra and Sol are GPT-6.2 (`gpt-6.2-astra`, `gpt-6.2-sol`); never write an older version while a newer one is listed. Luna has no 6.2 yet, so it takes its latest. If Go lists no newest model, use its newest and say so. Plan names and prices change; OpenAI has said ChatGPT and Codex limits will be shared from December.
+For Pro 200 the proposal assigned **Astra to judge, not build; Sol to build; Luna to quick jobs**. It tried to reserve scarce review time for hard decisions and use lower-cost capacity for routine work. Those assumptions came from conflicting pages, not a comparison run. Plan names and prices change; never infer actual IDs or shared allowance from the old table.
 
 | OpenAI | Go or Plus | Pro 100 | Pro 200 or 500 |
 |---|---|---|---|
 | Usage preset | `lite` | `standard` | `standard` |
 | Polish passes, judge rounds, features ahead | 1, up to 2, 0 | 1, up to 2, 0 | 1, up to 2, 0 |
 | Judge looks in a run, at most | 2 | 2 | 2 |
-| Overnight, and grind rounds before extras | 2 | 8 | 8 |
+| Judge looks overnight or in grind before extra rounds, at most | 2 | 8 | 8 |
 | Builds | Sol, medium | Sol, high | Sol, high |
 | Judge, a different model | Astra, medium | Astra, high | Astra, high |
 | Backup judge | none | none | none |
@@ -143,33 +122,10 @@ For an owner on ChatGPT with Codex. Run the same steps as above: preset, helpers
 | Helpers at once (`subagents.atOnce`) | 1 | 2 | 3 |
 | Parallel versions (`variants.parallel`) | false | false | true |
 
-- Astra judges and does not build; Sol builds; Luna does quick jobs.
-- No backup judge: a backup from the builder's own family is a self-review.
-- No standard asks for a top effort; the owner can request one.
-- GPT-6.2 Astra hides known obstacles more often; tell the owner when a judge's report looks too clean.
-- Ultrafast mode is left out of the standards: it trades quality for speed.
+No backup judge was proposed. Reusing the builder’s family counted as self-review; the quick worker was not assigned to judge. Only consider another vendor when authorized, available and independent. A different vendor is not a quality guarantee. No OpenAI row asks for top effort; the owner can request it in words within actual limits. Ultrafast was left out because it targeted speed rather than quality. An old plan label is not proof of access.
 
-### Details to cover
+### Translate the profile into a local plan
 
-- Leave checking which models a plan includes and how much it allows to the owner.
-- Apply the Fable cap to every role (builder, judge or anything else) and let it override setup's 'max when the model offers it' default.
-- Apply the separate judge-look cap for overnight runs and for a grind before its extra rounds (2/8/8).
-- Tell the owner that the Claude judge is a different model from the builder but from the same vendor, and that a judge from another vendor is stronger when the app's subagent tool can name one.
-- Offer `medium` as the preset between `lite` and `standard`.
-- Treat the OpenAI standards as drawn from third-party and help pages that partly disagree, and as never run.
-- Justify the OpenAI role split by allowance size, cost and model strength.
-- Rule out Luna as a backup judge because it is too weak to judge.
-- Add a backup judge from another vendor, such as Claude, when an OpenAI-plan owner has one.
-- Keep the Astra judge standard despite the hiding risk, relying on the judge's ask to report everything it saw.
-- Know which plans offer Ultrafast (Pro 200 with Sol, Pro 500 with either model).
-- Leave deploy settings unchanged for OpenAI plans too.
-- Leave it to the owner to check which models a Claude plan includes and how much it allows.
-- Let the Fable effort cap override setup's "max when the model offers it" default.
-- Cap judge looks overnight and in a grind before its extra rounds (2 on Pro, 8 on Max and Ultra); the MEGAPACK row label no longer says the numbers are judge looks.
-- Tell the owner the judge is a different model from the same vendor, and that another vendor's judge is stronger when the app's subagent tool can name one; the MEGAPACK keeps only the other-vendor preference.
-- Treat the OpenAI standards as untested and drawn from third-party sources that partly disagree.
-- Cap judge looks overnight and in a grind before its extra rounds on OpenAI plans (2 or 8); the MEGAPACK row label no longer says the numbers are judge looks.
-- Explain the OpenAI role split by model strength, cost and allowance size.
-- Add a backup judge from another vendor, such as Claude, when the owner has one.
-- Keep Astra as judge despite that finding, because the judge's ask already tells it to report everything it saw.
-- Know which plans and models offer Ultrafast (Pro 200 with Sol, Pro 500 with either model).
+1. From the approved run directory, use `python3 -IB "$HX/control.py" config print` (`HX` is the physical `toolkit/hundredx` directory). Confirm per-run settings with the owner. Do not change account, global, preview or production settings.
+2. Check `control.py helpers HOST_CEILING` against known host capacity. For example, a proposal for two children still needs a real ceiling and two available slots. This calculation grants no permission and starts no work. Record the intended number of versions separately.
+3. Compare requested roles with the live host list and actual run identifiers. Tell the owner who built, who checked and which tasks did not run. If a report looks too clean, identify missing probes and reproduce the most important one. See `hundredx:100x-ref-system-card` for the limits of the old report.

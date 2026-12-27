@@ -3,6 +3,8 @@
 
 ## Mockup: the idea as running code
 
+**Decide from the interaction.** Create `MOCKUP.md` at intake. Before appending the verdict, inspect the desktop and phone results. `python3 -IB "$HX/100x.py" shots --plan --matrix mockup` shows 390×844 at 3× and 1440×900 at 1×. Planning is not evidence. For a reviewed self-contained moment, capture from a fresh directory using the bundled adapter, explicit per-invocation trust, the reviewed state steps and approved Playwright path. Check the actual gesture too. Write the verdict, why and screenshot path together. Record a disposable verdict in `MOCKUP.md`; the optional standalone receipt below is nonterminal and never closes a production run. HX is the absolute bundled toolkit/hundredx path.
+
 For “mock it up” or “just show me”, test one moment, not the whole product. Work alone. No deployment, helpers, comparing versions, judging rounds or background reminders. Aim for 15 minutes, stop by 30 or an earlier agreed deadline. Do not stretch the run to fill time. State any known model or effort mismatch without switching or waiting. Only the key interaction has to work; make clear what is fake. Code quality is not the verdict on a disposable idea.
 
 1. Turn the request into “Does <thing> feel <way>?” This is your test, not a question for the owner. Send one line, for example: “Mockup: does the recipe swipe feel natural? Back in about 15 minutes. Dropped: three versions and five rounds of judging.” Name only extras actually dropped. For production work, invite a separate full build request in plain words.
@@ -22,13 +24,15 @@ MEGAPACK_TRUST_PAGE=1 node "$HX/shots.mjs" index.html mockup --steps steps.json
 6. Use `ship` when the moment lands, `fine` when it works but does not land, `dud` (shown as “Needs work”) when the idea does not hold. Ship here describes the idea; it never authorizes publishing. Record the reason and real screenshot path, for example, only if observed:
 
 ```sh
-python3 -IB "$HX/receipts.py" decision done 'ship' 'fine' 'Swipe landed in gesture test' 'Prototype only' 'measured. Inspected after/shot-390x844.png and desktop; gesture checked separately' done
+python3 -IB "$HX/receipts.py" decision core 'ship' 'fine' 'Swipe landed in gesture test' 'Prototype only' 'measured. Inspected after/shot-390x844.png and desktop; gesture checked separately' keep
 ```
 
 Reply in up to six lines: verdict and UNREVIEWED first, then why, local run instruction, screenshot path and `MOCKUP.md`. No closing question, automatic promotion or fabricated finish receipt.
 
 
 ## Solo: one model, challenges in files
+
+**Round-one record.** Once the first solo challenge is complete, update the local review record in the run notes with `{"status":"reviewed","model":"<actual host model>","independent":false,"kind":"self-review"}` and the actual proof path. Replace the placeholder from host evidence. The old `reviewed` status describes this model checking its own work; it is not an independent reviewer receipt. With no model evidence mark it unknown. Never send a solo challenge through independent triage.
 
 For a local solo run initialize a separate `run.py` journal per variant, immediately log `Mode: solo` and the model, and finish or stop each variant before starting the next. No external reviewer or helper, including Task, `claude -p`, `codex exec` or `cursor-agent`. Write suspicions before investigating. Put each finding and its `Proof:` pointer into findings.md before triage. Only then triage, fix, retest and record the final dispositions. Do not label this an independent review.
 

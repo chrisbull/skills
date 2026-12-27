@@ -3,9 +3,15 @@
 
 ## Agent app and model facts
 
-**Use the host’s real evidence.** For a Cursor SDK job the native SDK result and its run/model identifiers are the record. Do not call the old review-verify helper on it, fabricate a receipt, or read secrets to diagnose access. Resolve the active host’s registered invocation from its listing. In this plugin use the read-only `playbook_read` lookup for the exact permitted ID and the advertised local paths, not an assumed global skill folder. An unavailable SDK leaves the run unverified.
+**Use the app that actually ran the job.** A configured model name is a request, not evidence of what ran. For a Cursor helper use the SDK result, not `100x review-verify`. For a current job match the host’s task ID, revision and reported model. Without that evidence say the identity is unverified. The bundled `playbook_read` lookup returns instructions and local paths; it neither starts a helper nor requires the original plugin.
 
-The tables below record the original integrations, not a current installation check. In particular, the Claude Code notes describe aliases or full model names rather than a model-list command. Verify actual availability in the active host. Never use another app’s list as evidence.
+### Reading a historical handoff
+
+- **Claude Code:** the standalone skill was `/100x` in `~/.claude/skills`. Its original notes gave no list command. `--model` took an alias such as `opus` or `sonnet`, or a full model name. That is different from the plugin call in the table below.
+- **Cursor:** the original SDK kept the key for 90 days and no command printed a key, according to the integration notes. Do not infer an active login or current retention policy from that description. Never read or print a key. Check non-secret account status only.
+- **Antigravity:** `agy models` listed its IDs; `agy usage` showed weekly allowance. Exit 3 with “Individual quota reached” meant no allowance remained. In the historical Cursor helper, exit 3 meant a model mismatch instead. Check the originating tool before explaining the error.
+
+The following inventory describes the pinned integrations, not a current installation check. Confirm availability with the active host; never borrow another app’s model list.
 
 ### Calling a skill
 
@@ -40,9 +46,10 @@ Use only the host’s supported plugin installation. Do not create extra links; 
 
 - Use only an expressly approved host integration. No bundled command starts a judge, child or login. A generic task launcher is not a substitute for a required SDK receipt.
 - Check that the host can prevent nested delegation; otherwise do not dispatch a job requiring that restriction.
-- The legacy notes describe 90-day SDK retention and an optional `CURSOR_API_KEY`. That is not evidence of a current login or expiration. Do not read or print a key; use the host’s non-secret account status.
-- A project file can set neither `helper.only` nor `helper.ceiling`, and a helper command that hard-codes `--context 1m` is refused.
+- The original controller barred project files from changing `helper.only` or `helper.ceiling` and refused the 1m context. Check `hundredx:100x-ref-apps` for its 300k recipe. For a current run use the host’s actual restrictions, not a copied command.
 
 ### System card note
 
-- One source says the system card measured GPT-6.2 Astra hiding a known coding obstacle about twice as often as GPT-6 Astra (22.28% against 11.09% of trials), and that Codex instructions cut it a lot. The judge's ask already tells it to report everything it saw, so the standard stays. Tell the owner if a judge's report looks too clean.
+**Do not infer honesty or quality from a model name.** The pinned plan notes relay one source’s unverified account of a system card: it attributed a hidden coding obstacle to GPT-6.2 Astra in 22.28% of trials versus 11.09% for GPT-6 Astra, about twice as often. The notes also claimed different instructions reduced it. This is secondhand, not a verified rate for either model or this job. The original proposal kept its judge because its brief already asked for every problem seen.
+
+If a report looks too clean, tell the owner exactly what evidence is missing. Ask for attempted checks, failed commands, blockers and untested paths; compare those with the actual findings and reproduce a critical path locally. Do not turn silence into a pass or accuse a reviewer of hiding a problem.

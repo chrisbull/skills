@@ -17,8 +17,8 @@
     "domain": "review",
     "file": "grind.md",
     "heading": "Grind until a fresh judge says ready to ship",
-    "retain": false,
-    "reason": "Merges the grind steps, the green light and stall rules, and the shutdown of the grind; a solo run cannot grind."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the grind steps, the green light and stall rules, and the shutdown of the grind; a solo run cannot grind."
   },
   "100x-setup": {
     "domain": "agents",
@@ -66,15 +66,15 @@
     "domain": "agents",
     "file": "quick.md",
     "heading": "Solo: one model, challenges in files",
-    "retain": false,
-    "reason": "Merges the one-model challenge procedure and the rules against any second model."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the one-model challenge procedure and the rules against any second model."
   },
   "100x-cook": {
     "domain": "agents",
     "file": "cook-wrapup.md",
     "heading": "Cook: one sentence to a finished product",
     "retain": true,
-    "reason": "Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Merges the one-sentence build to a ready product, with its product list, slices and stranger test."
   },
   "100x-wrapup": {
     "domain": "agents",
@@ -130,7 +130,7 @@
     "file": "ref-polish.md",
     "heading": "Polish passes",
     "retain": true,
-    "reason": "Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Several passes: pass themes by count, the judge of a pass with its answers, and the stop conditions."
   },
   "100x-ref-ship": {
     "domain": "agents",
@@ -165,14 +165,14 @@
     "file": "ref-properties.md",
     "heading": "Properties: prove the logic",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Six-property procedure, tool ladder, verify ledger commands, mutation testing, model rules against hidden defects, blocks, pass levels, keeping the ledger true and reporting."
+    "reason": "Six-property procedure, tool ladder, verify ledger commands, mutation testing, model rules against hidden defects, blocks, pass levels, keeping the ledger true and reporting."
   },
   "100x-ref-shots": {
     "domain": "agents",
     "file": "ref-screens.md",
     "heading": "Screen runs and phone-first web",
-    "retain": false,
-    "reason": "100x shots labels, matrices, --steps state reaching, late-game seeding, reading broken and weak findings, and run speed."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. 100x shots labels, matrices, --steps state reaching, late-game seeding, reading broken and weak findings, and run speed."
   },
   "100x-ref-mobile-web": {
     "domain": "agents",
@@ -200,7 +200,7 @@
     "file": "ref-prompt.md",
     "heading": "Write the prompt",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. The prompt writing rules: read-first list, section rules, proof-ask shapes, the check criteria and the none-allowed sections."
+    "reason": "The prompt writing rules: read-first list, section rules, proof-ask shapes, the check criteria and the none-allowed sections."
   },
   "100x-ref-profile.default": {
     "domain": "agents",
@@ -242,7 +242,7 @@
     "file": "ref-plans-apps.md",
     "heading": "Plans and agent apps",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
+    "reason": "Keeps the Cursor SDK helper rules, the MAX-mode rule, helper counts, the wait rules, the post-close prompts, the context and handoff rules and the judge choice. Details moved to the split files."
   },
   "100x-ref-fix": {
     "domain": "agents",
@@ -305,7 +305,7 @@
     "file": "ref-plan-notes.md",
     "heading": "Plan notes and limits",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the suggestions-not-limits rule, the nearest-model rule, the Fable override, the full setting notes (built-in defaults, builder record) and the one-line owner notes for Max and every row."
+    "reason": "Keeps the suggestions-not-limits rule, the nearest-model rule, the Fable override, the full setting notes (built-in defaults, builder record) and the one-line owner notes for Max and every row."
   },
   "100x-ref-openai-notes": {
     "domain": "agents",
@@ -318,8 +318,8 @@
     "domain": "agents",
     "file": "ref-helper-limits.md",
     "heading": "Helper limits and judge choice",
-    "retain": false,
-    "reason": "Keeps the Cursor measurements, the 1m window and MAX-mode checks, the SDK result rule, and the helper count, session-limit and helper.only rules."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the Cursor measurements, the 1m window and MAX-mode checks, the SDK result rule, and the helper count, session-limit and helper.only rules."
   },
   "100x-ref-judge-choice": {
     "domain": "agents",
@@ -340,7 +340,7 @@
     "file": "ref-waits.md",
     "heading": "Waiting and closed runs",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the two closed-run prompts, the host cause and log lines, the Cloudflare WARP note, the HTTP compatibility setting and the unproven status."
+    "reason": "Keeps the two closed-run prompts, the host cause and log lines, the Cloudflare WARP note, the HTTP compatibility setting and the unproven status."
   },
   "100x-ref-context-apps": {
     "domain": "agents",
@@ -389,7 +389,7 @@
     "file": "ref-principle-details.md",
     "heading": "Working principle details",
     "retain": true,
-    "reason": "Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps the stage pointer for each principle, the stance intro and the pstack credit line."
   },
   "100x-ref-principle-tails": {
     "domain": "agents",
@@ -409,8 +409,8 @@
     "domain": "agents",
     "file": "ref-product-details.md",
     "heading": "Finished product details",
-    "retain": false,
-    "reason": "Keeps where the product runs, the handover test-the-one-job rule, and the paid-key rules with the final-message example."
+    "retain": true,
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Keeps where the product runs, the handover test-the-one-job rule, and the paid-key rules with the final-message example."
   },
   "100x-ref-trust": {
     "domain": "agents",
@@ -473,14 +473,14 @@
     "file": "ref-solo.md",
     "heading": "Solo challenges in files",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Honest limit, the question, the nine challenge rules, seats, challenge files with the example and pass rule, and the window; first half of solo.md, split for length."
+    "reason": "Honest limit, the question, the nine challenge rules, seats, challenge files with the example and pass rule, and the window; first half of solo.md, split for length."
   },
   "100x-ref-solo-challenges": {
     "domain": "agents",
     "file": "ref-solo-challenges.md",
     "heading": "Solo challenge steps and fixes",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Stage-to-challenge map, property attack, loop and round challenges, the never list and the owner report; second half of solo.md, split for length (solo.md is 2925 words)."
+    "reason": "Stage-to-challenge map, property attack, loop and round challenges, the never list and the owner report; second half of solo.md, split for length (solo.md is 2925 words)."
   },
   "100x-ref-voice": {
     "domain": "agents",
@@ -494,7 +494,7 @@
     "file": "ref-words.md",
     "heading": "Plain words: the job and setting tables",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Owner phrase for each internal job, effort value, setting key and preset, stage and internal term; split from the voice section because voice and words together are 2426 words. The owner-says and asking-back tables are in ref-voice.md."
+    "reason": "Owner phrase for each internal job, effort value, setting key and preset, stage and internal term; split from the voice section because voice and words together are 2426 words. The owner-says and asking-back tables are in ref-voice.md."
   },
   "100x-build-details": {
     "domain": "agents",
@@ -514,7 +514,7 @@
     "domain": "agents",
     "file": "setup-details.md",
     "heading": "Options, routing and plan choices",
-    "retain": false,
+    "retain": true,
     "reason": "Overflow from setup.md (997 words, no room). Holds option repetition and pairs, the job with no model of its own, the newest-version rule, judge and backup routing, quick-job and builder-line comparison, and the small-plan lite offer."
   },
   "100x-overnight-details": {
@@ -522,7 +522,7 @@
     "file": "overnight-details.md",
     "heading": "Night status, child folders and the solo alternative",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Overflow kept out of overnight.md (948 words) so each rule has one clear home. Holds the night status detail, the owner's right to open a child's folder, and the 100x-solo alternative for an owner who wants no helpers."
+    "reason": "Overflow kept out of overnight.md (948 words) so each rule has one clear home. Holds the night status detail, the owner's right to open a child's folder, and the 100x-solo alternative for an owner who wants no helpers."
   },
   "100x-build-rules": {
     "domain": "agents",

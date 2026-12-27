@@ -49,7 +49,8 @@ test('every copied or adapted file is credited', () => {
   // hooks/session/ is Chris's own session-hint code (the former megapack-hooks plugin), not copied.
   const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
     ['runtime/media/browser.mjs', 'runtime/media/seek.mjs', 'runtime/media/local.mjs',
-      'runtime/media/illustration/sprite.py', 'runtime/media/soundtrack/scripts/import-audio.mjs',
+      'runtime/media/particle-system/examples/particles.mjs', 'runtime/media/gsap-web/examples/hero.mjs', 'runtime/media/beat-sync-editing/grid.py', 'runtime/media/illustration/sprite.py', 'runtime/media/soundtrack/scripts/import-audio.mjs',
+      'runtime/media/soundtrack/scripts/bed.py', 'runtime/media/javascript-animation/templates/explainer.html',
       'runtime/media/soundtrack/templates/score.js', 'runtime/media/soundtrack/templates/groove.js'].includes(file) || (file.startsWith('skills/') && ownSkill(file));
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
 });

@@ -136,7 +136,10 @@ def review(data):
         row = decisions[name]
         action = row.get('action')
         require(action in ('accept', 'reject', 'defer'), f'{name}: invalid action')
-        text(row, 'reason')
+        reason = text(row, 'reason')
+        require(' '.join(reason.casefold().rstrip('.!?').split()) not in
+                ('ok', 'blah', 'looks fine', 'looks fine to me', 'i disagree'),
+                f'{name}: explain the decision using the supplied proof')
         proof = text(row, 'proof')
         require(re.fullmatch(r'[0-9a-fA-F]{7,64}|`[^`\s][^`]*`|[\w./-]+\.[A-Za-z0-9_-]+(?::[1-9]\d*)?|'
                              r'-?\d+(?:\.\d+)?\s*(?:px|ms|s|%|fps|MB)', proof),
@@ -148,7 +151,47 @@ def review(data):
             require(severity != 'blocker', f'{name}: cannot defer a blocker')
             text(row, 'cost')
             deferred += 1
-    print(f'complete record: {len(findings)} findings, {deferred} deferred; verify the supplied evidence separately')
+    return len(findings), deferred
+
+
+def grind(data):
+    """Derive a stop decision from supplied, reviewed rounds. Never start a reviewer."""
+    rounds = data.get('rounds')
+    require(isinstance(rounds, list) and 1 <= len(rounds) <= 15, 'expected 1 to 15 reviewed rounds')
+    seen, best, stalls = set(), None, 0
+    result = 'continue'
+    builder = None
+    for index, item in enumerate(rounds, 1):
+        require(result == 'continue', 'rounds after a terminal decision')
+        require(isinstance(item, dict) and type(item.get('round')) is int and item['round'] == index,
+                'expected consecutive round numbers starting at 1')
+        require(item.get('lens') in ('code', 'ui', 'ship') and type(item.get('ready')) is bool,
+                'each round requires a lens and explicit boolean readiness')
+        count, _ = review(item)
+        writer = item['builder'].strip().casefold()
+        reviewer = item['reviewer'].strip().casefold()
+        if builder is None:
+            builder = writer
+        require(writer == builder and reviewer not in seen, 'expected one builder and fresh reviewer session IDs')
+        seen.add(reviewer)
+        if item['lens'] == 'ship':
+            # Rejected and fixed findings count until a fresh judge drops them.
+            serious = sum(f.get('severity', 'blocker') != 'minor' for f in item['findings'])
+            score = (serious, count)
+            if best is None or score < best:
+                best, stalls = score, 0
+            else:
+                stalls += 1
+            # A rechecked fix changed the product after this review, even for a minor issue.
+            changed = any(d['action'] == 'accept' for d in item['decisions'])
+            if item['ready'] and not serious and not changed:
+                result = 'green'
+            elif stalls >= 3:
+                result = 'stalled'
+        if index == 15 and result == 'continue':
+            result = 'limit'
+    print(json.dumps(dict(result=result, rounds=len(rounds), stalled_tests=stalls, ship_tested=best is not None,
+                          notice='Reported evidence only. Verify the original reviews; not permission to ship.')))
 
 
 def paired(data):
@@ -297,6 +340,7 @@ def main():
     age.add_argument('--max-age-hours', type=float, default=24)
     commands.add_parser('model')
     commands.add_parser('review')
+    commands.add_parser('grind')
     commands.add_parser('paired')
     brief = commands.add_parser('prompt', allow_abbrev=False, help='check reviewed Markdown from stdin')
     brief.add_argument('--print', dest='export', action='store_true')
@@ -313,7 +357,10 @@ def main():
     if args.command == 'fresh':
         fresh(data, args)
     elif args.command == 'review':
-        review(data)
+        count, deferred = review(data)
+        print(f'complete record: {count} findings, {deferred} deferred; verify the supplied evidence separately')
+    elif args.command == 'grind':
+        grind(data)
     elif args.command == 'paired':
         paired(data)
     else:

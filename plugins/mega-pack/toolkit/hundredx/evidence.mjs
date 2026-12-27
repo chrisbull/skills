@@ -18,16 +18,54 @@ function snapshot(path, limit) {
   } finally { closeSync(fd); }
 }
 
+const isAssertion = op => ['visible','hidden','expanded','collapsed'].includes(op);
+
 export function stepPlan(name) {
   try {
     if (!/^[A-Za-z0-9_][\w.-]{0,119}\.json$/.test(name)) throw new Error();
     const {raw, sha} = snapshot(name, 16384);
     const rows = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(raw));
-    if (!Array.isArray(rows) || rows.length < 1 || rows.length > 16 || rows.some(row =>
-      !Array.isArray(row) || row.length !== 2 || !['click','visible','hidden','expanded','collapsed'].includes(row[0]) ||
-      typeof row[1] !== 'string' || !/^[a-zA-Z][\w-]{0,63}$/.test(row[1])) || rows.at(-1)[0] === 'click') throw new Error();
+    if (!Array.isArray(rows) || !rows.length || rows.length > 16) throw new Error();
+    const checkpoints = new Set();
+    let checked = false, wait = 0;
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length !== 2) throw new Error();
+      const [op,arg] = row;
+      if (op === 'wait') {
+        if (!Number.isInteger(arg) || arg < 1 || arg > 2500 || (wait += arg) > 5000) throw new Error();
+      } else if (op === 'press') {
+        if (arg !== 'Escape') throw new Error();
+      } else if (op === 'shot') {
+        if (!checked || typeof arg !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(arg) ||
+            checkpoints.size >= 4 || checkpoints.has(arg)) throw new Error();
+        checkpoints.add(arg);
+      } else if (!['click','visible','hidden','expanded','collapsed'].includes(op) ||
+          typeof arg !== 'string' || !/^[a-zA-Z][\w-]{0,63}$/.test(arg)) throw new Error();
+      checked = isAssertion(op);
+    }
+    if (!checked) throw new Error();
+    return {rows, sha, checkpoints:[...checkpoints]};
+  } catch { throw new Error('Invalid step plan. Use 1–16 reviewed [action,argument] pairs ending in an assertion.'); }
+}
+
+// Data only. Never accept an init script, live storage dump, or a browser profile.
+export function storageFixture(name) {
+  try {
+    if (!/^[A-Za-z0-9_][\w.-]{0,119}\.json$/.test(name)) throw new Error();
+    const {raw, sha} = snapshot(name, 65536);
+    const rows = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(raw));
+    if (!Array.isArray(rows) || !rows.length || rows.length > 32) throw new Error();
+    const seen = new Set();
+    for (const row of rows) {
+      if (!Array.isArray(row) || row.length !== 2) throw new Error();
+      const [key, value] = row;
+      if (typeof key !== 'string' || !/^[a-zA-Z][\w.:-]{0,63}$/.test(key) || seen.has(key) ||
+          /auth|cookie|session|passw|secret|token|api[._-]?key|credential/i.test(key) ||
+          typeof value !== 'string' || /[\p{Cc}\p{Cs}]/u.test(value)) throw new Error();
+      seen.add(key);
+    }
     return {rows, sha};
-  } catch { throw new Error('Invalid step plan. Use 1–16 reviewed [action,id] pairs ending in an assertion.'); }
+  } catch { throw new Error('Invalid storage fixture. Use 1–32 synthetic [key,string] pairs.'); }
 }
 
 export function reviewedSource(input) {
@@ -35,14 +73,17 @@ export function reviewedSource(input) {
   new TextDecoder('utf-8',{fatal:true}).decode(raw);
   const url = 'https://capture.invalid/';
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:";
-  return {url, sha, async attach(page, errors) {
+  return {url, sha, async attach(page, errors, seed) {
     let loaded = false;
     page.on('dialog', d => { errors.push('dialog'); void d.dismiss().catch(() => {}); });
     page.on('download', () => errors.push('download'));
     page.on('framenavigated', f => { if (f !== page.mainFrame() || f.url() !== url) errors.push('navigation'); });
-    await page.addInitScript(() => {
+    await page.addInitScript(rows => {
+      if (rows && window === window.top && location.href === 'https://capture.invalid/') {
+        for (const [key,value] of rows) localStorage.setItem(key,value);
+      }
       window.addEventListener('securitypolicyviolation', () => { window.__packBlocked = true; });
-    });
+    }, seed?.rows ?? null);
     await page.context().route('**/*', route => {
       const req = route.request();
       if (!loaded && req.url() === url && req.isNavigationRequest() && req.frame() === page.mainFrame()) {
@@ -57,11 +98,15 @@ export function reviewedSource(input) {
 }
 
 // Steps run once on each fresh viewport, not again on rotation. Recheck all trailing assertions.
-export async function replay(page, rows, rotated = false) {
-  const start = rotated ? rows.findLastIndex(([op]) => op === 'click') + 1 : 0;
+export async function replay(page, rows, rotated = false, checkpoint) {
+  const start = rotated ? rows.findLastIndex(([op]) => !isAssertion(op)) + 1 : 0;
   for (let i = start; i < rows.length; ++i) {
     const [op,id] = rows[i];
+    if (op === 'shot') { await checkpoint(id, i); continue; }
+    if (op === 'wait') { await new Promise(done => setTimeout(done, id)); continue; }
+    if (op === 'press') { await page.keyboard.press('Escape'); continue; }
     const el = page.locator(`#${id}`);
+    await el.first().waitFor({state:'attached', timeout:10000}).catch(() => { throw new Error(`Step ${i+1}: missing target.`); });
     if (await el.count() !== 1) throw new Error(`Step ${i+1}: expected one target.`);
     let passed;
     if (op === 'click') {

@@ -7,6 +7,8 @@ Install [MegaPack](../plugins/mega-pack/README.md) through Claude Code, not as a
 - 24 flat guides, including the router and doctor, and 38 standalone skills. Domain guides use the ten local collections. A playbook ID is a lookup key, not another installed skill or slash command.
 - Two commands: `feature-dev` and `revise-claude-md`. Feature development is explicitly invoked. Use one controller per task. Exploration, architecture and review use the three bundled code agents. Proposed instruction changes need approval.
 - A [read-only MCP server](mega-pack-mcp-design.md), local Python lookup, media tools, visual starters and exporters, and a local build journal. Only a permitted exact lookup delivers the associated workflow and tool paths. Read the tool-specific instructions before acting.
+- [Media reference handbooks](../plugins/mega-pack/runtime/media.md#look-up-a-reference): 85 optional topics for 29 procedures and six related entries. The current procedure overrides historical notes. Included examples cover cut timing, local original audio, a self-contained illustrated film and deterministic particle effects. They do not install host libraries or grant permission to publish or spend.
+- [Local build interface](../plugins/mega-pack/toolkit/hundredx/COMPAT.md): commands share native journals, run settings, evidence and review records. A result records an observation, not an independently executed check. The visual kit supports passive HTML on stdout and deterministic stills from reviewed film sources.
 - Prompt suggestions and optional session hints. Leave optional checks off by default. Allowed operations must not be interrupted by diagnostics. See [operations](../plugins/mega-pack/OPERATIONS.md) for controls and recovery.
 
 ## Deferred

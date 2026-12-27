@@ -3,27 +3,41 @@
 
 ## The decisions log
 
-**Translate an existing log before continuing it.** The old five-field notation was `100x log <phase> "<decision>" "<why>" "<evidence>" "<result>"`. Treat this as a record format, not an executable dependency. If asked to explain an old call, show the complete row with the actual phase first, then its native equivalent. For example:
+**Log a choice when someone could reasonably have chosen differently.** Routine edits belong in Git. A pivot, a cut, a deferred finding or a decision to use a substitute needs a row. Tell the owner what changed, what you did not choose, why and what remains open. A note in `run.py log NOTE` is not a structured decision.
+
+### Reading an existing log
+
+The original `.100x/decisions.tsv` was append-only. The writer added the timestamp to five fields: `100x log <phase> "<decision>" "<why>" "<evidence>" "<result>"`. Keep the actual phase. Evidence must start with `measured. ` for an observation, `inferred. ` for a conclusion with its basis or `guess. ` for a stated gap. Result is `keep`, `revert`, `open`, `done` or a number. `open` means unresolved, not approved.
+
+These are historical record examples, not commands to run. The first assumes the owner supplied the setup facts and the demo choice. The second needs a real measurement in place of the placeholder.
 
 ```text
-100x log ops "Use local fixtures" "No approved service access" "inferred. Setup requires access not confirmed" "open"
-100x log pivot "Keep static page" "Meets loading budget" "measured. <recorded before and after>" "keep"
+100x log ops "Use demo prices" "Live pricing is unavailable" "inferred. Owner reports the setup example requires a pricing key and the local configuration is absent" "open"
+100x log pivot "Replace the dashboard with a static page" "The simpler page meets the loading budget" "measured. <observed load times under the same conditions>" "keep"
 ```
 
-Keep the old phase (`ops` for an environment choice, `pivot` for a change of direction). Split the decision into choice, rejected option and actual change for native storage; don't invent an alternative or a measurement. In either format, require an evidence prefix (`measured.`, `inferred.` or `guess.`) and one result (`keep`, `revert`, `open`, `done` or a number). An old run needs a final `done` row **after** `100x finish` succeeds, not before. Never close an old run just because it was imported.
+Never read a secret file. A setup example alone cannot establish what is configured. If the only fact is a missing approval, say that instead. For the first example the owner needs to know: “The demo uses sample prices. Live pricing is still untested.”
 
-Log a row only when another reasonable choice existed. Routine edits belong in Git. From the approved job directory use `python3 -IB "$HX/receipts.py" decision STAGE CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE RESULT`. For example:
+### Record the actual decision locally
+
+From the approved private job directory, set `HX` to the physical `toolkit/hundredx` directory. Use `receipts.py decision STAGE CHOICE ALTERNATE RATIONALE CHANGE EVIDENCE RESULT`. Preserve the real alternative and change separately. The equivalent of the first row, **only if those facts and that alternative apply**, is:
 
 ```sh
-python3 -IB "$HX/receipts.py" decision ops 'Use demo prices' 'Contact a real provider' 'No approved account' 'Selected local fixtures' 'inferred. Project setup lists a required provider key; no access granted' open
+python3 -IB "$HX/receipts.py" decision ops 'Use demo prices' 'Wait for live pricing' 'Live pricing is unavailable' 'Selected local sample prices' 'inferred. Owner reports the setup example requires a pricing key and the local configuration is absent' open
 ```
 
-Adapt every field to the real evidence; a setup reference is not proof a credential exists or is missing. Never inspect a secret file. Use `measured. ` for an observed result, `inferred. ` with a stated basis, or `guess. ` with the gap. Use `keep`, `revert`, `open`, `done` or a signed decimal result. For polish only, `--screens PASS BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER` records the measured counts. Inspect every state and resolve each weak finding. A polish decision is not a completed screen pass. `receipts.py status` returns separate counts; `report` returns operator-supplied records, not authenticated proof. `run.py log NOTE` is a plain journal note, never a structured decision. See `toolkit/hundredx/RECEIPTS.md`.
-
-**Closing the log.** After `run.py finish SUMMARY` succeeds, check `run.py status` for `finished`. Write the last row once with **stage `done` and result `done`**. Use the actual outcome, rejected alternative and supporting measurement. For example, only after measuring and verifying a version:
+The bundled `100x log` accepts the same five positional fields **plus** the alternative and the change. Supply real, reviewed one-line values. This example requires a measured comparison; a missing observation is not a measured result.
 
 ```sh
-python3 -IB "$HX/receipts.py" decision done 'Ship the tested page' 'Reopen the dashboard' 'Meets the agreed budget' 'Kept the static export' 'measured. Clean run met the agreed loading target' done
+python3 -IB "$HX/100x.py" log pivot 'Use a static dashboard' 'First view needs no interaction' "measured. $comparison" keep --alternate 'Retain hydration' --change 'Removed the client bootstrap'
 ```
 
-`receipts.py` cannot verify the journal for you. If interrupted between the two commands, inspect both statuses and add only a missing closing row, never a second finish. A `done` result on an earlier stage does not seal the log.
+Before recording a row, choose one evidence prefix (`measured.`, `inferred.`, `guess.`) and one result (`keep`, `revert`, `open`, `done` or a number). Only log decisions a reasonable person could have taken differently. Keep the routine patch in Git. Do not import invented evidence or private fields. `receipts.py status` counts accepted rows; `open_rows` counts historical entries, not current blockers. Review `receipts.py report` privately to reconcile later decisions. These are operator records, not authenticated evidence. For measured polish counts only, see `--screens PASS BROKEN_BEFORE WEAK_BEFORE BROKEN_AFTER WEAK_AFTER` in `toolkit/hundredx/RECEIPTS.md`. A decision alone cannot complete a screen pass.
+
+**Close once, after the real finish succeeds.** In an old run the final `done` row followed `100x finish`. Locally, after `run.py finish SUMMARY` succeeds, confirm `finished` with `run.py status`, then record the actual closing choice with stage `done` and result `done`. `receipts.py` does not verify the journal. If interrupted, reconcile both statuses and write only a missing closing row. Never repeat finish, and never seal the log just because a prior stage recorded a `done` result.
+
+For a journal that is verified closed and a decision log not yet sealed, use the actual saved finish evidence for the last row. Check `log status` for closure first. The example assumes the alternative really was leaving this run open.
+
+```sh
+python3 -IB "$HX/100x.py" log done "$verdict" 'Run closed' "measured. $finish_evidence" done --alternate 'Leave this run open' --change 'Closed the verified journal'
+```

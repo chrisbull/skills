@@ -10,7 +10,7 @@ import {parseArgs, promisify} from 'node:util';
 
 const exec = promisify(execFile), fps = 30, timeout = 10000, sampleRate = 48000;
 const samplesPerFrame = sampleRate / fps;
-const usage = 'Usage: animate.mjs PAGE.html OUT.mp4 --frames 90 --playwright ABSOLUTE_PACKAGE_DIRECTORY [--size 1280x720] [--audio FILE.wav]';
+const usage = 'Usage: animate.mjs PAGE.html (OUT.mp4 [--audio FILE.wav] | OUT.png --still INDEX) --frames 90 --playwright ABSOLUTE_PACKAGE_DIRECTORY [--size 1280x720]';
 
 function local(name, extension) {
   if (!name || /[:\\\0\r\n]/.test(name) || name.startsWith('//') || !extension.test(name)) {
@@ -37,7 +37,7 @@ function input(name, extension, maxMiB) {
 function options() {
   const {values, positionals} = parseArgs({allowPositionals: true, options: {
     frames: {type: 'string'}, size: {type: 'string', default: '1280x720'},
-    playwright: {type: 'string'}, audio: {type: 'string'},
+    playwright: {type: 'string'}, audio: {type: 'string'}, still: {type: 'string'},
   }});
   if (positionals.length !== 2) throw new Error(usage);
   if (process.env.MEGAPACK_TRUST_PAGE !== '1') throw new Error('Review the page and scripts before setting MEGAPACK_TRUST_PAGE=1.');
@@ -50,11 +50,16 @@ function options() {
   if (!/^\d+x\d+$/.test(size) || [width, height].some(n => n < 16 || n > 1920 || n % 2)) {
     throw new Error('Expected --size WIDTHxHEIGHT with even dimensions from 16 to 1920.');
   }
-  const page = input(positionals[0], /\.html?$/i, 8), output = local(positionals[1], /\.mp4$/i);
+  const still = values.still === undefined ? null : Number(values.still);
+  if (still !== null) {
+    if (!/^\d+$/.test(values.still) || still >= frames) throw new Error('Expected a zero-based frame index below --frames.');
+    if (values.audio !== undefined) throw new Error('A still does not take --audio.');
+  }
+  const page = input(positionals[0], /\.html?$/i, 8), output = local(positionals[1], still === null ? /\.mp4$/i : /\.png$/i);
   const audio = values.audio === undefined ? null : input(values.audio, /\.wav$/i, 64);
   if (lstatSync(output, {throwIfNoEntry: false})) throw new Error('Refusing to overwrite existing output.');
   if (!statSync(playwright).isDirectory()) throw new Error('Expected a Playwright package directory.');
-  return {page, output, audio, playwright, frames, width, height};
+  return {page, output, audio, playwright, frames, width, height, still};
 }
 
 async function bounded(work, step) {
@@ -66,7 +71,7 @@ async function bounded(work, step) {
   } finally { clearTimeout(timer); }
 }
 
-async function* capture(browser, {page: html, frames, width, height}) {
+async function* capture(browser, {page: html, frames, width, height, still}) {
   const page = await bounded(browser.newPage({viewport: {width, height}, deviceScaleFactor: 1,
     offline: true, serviceWorkers: 'block', acceptDownloads: false}), 'page creation');
   page.setDefaultTimeout(timeout);
@@ -113,6 +118,15 @@ async function* capture(browser, {page: html, frames, width, height}) {
     return png;
   }
   const first = await draw(0);
+  if (still !== null) {
+    // A hold is valid in isolation. Revisit both positions without replaying the timeline.
+    const selected = still === 0 ? first : await draw(still);
+    if (!first.equals(await draw(0)) || (still !== 0 && !selected.equals(await draw(still)))) {
+      throw new Error('Non-deterministic scene: repeated preview seek changed the image.');
+    }
+    yield selected;
+    return;
+  }
   yield first;
   let changed = false;
   for (let i = 1; i < frames; i++) {
@@ -177,7 +191,9 @@ async function verify(target, {frames, width, height, audio}, env) {
 
 async function main() {
   const config = options();
-  const dir = mkdtempSync(join(dirname(config.output), '.animate-')), target = join(dir, 'film.mp4');
+  const {frames, width, height, audio, still} = config;
+  const dir = mkdtempSync(join(dirname(config.output), '.animate-'));
+  const target = join(dir, still === null ? 'film.mp4' : 'frame.png');
   const cleanup = () => rmSync(dir, {recursive: true, force: true});
   process.once('exit', cleanup);
   try {
@@ -192,12 +208,13 @@ async function main() {
     const {chromium} = createRequire(import.meta.url)(config.playwright + sep);
     const launch = {env, timeout, args: ['--disable-background-networking', '--disable-component-update', '--host-resolver-rules=MAP * ~NOTFOUND']};
     const browser = await chromium.launch({...launch, channel: 'chrome'}).catch(() => chromium.launch(launch));
-    try { await encode(browser, config, target, env); }
-    finally { await browser.close(); }
-    await verify(target, config, env);
+    try {
+      if (still === null) await encode(browser, config, target, env);
+      else for await (const png of capture(browser, config)) writeFileSync(target, png, {flag: 'wx', mode: 0o600});
+    } finally { await browser.close(); }
+    if (still === null) await verify(target, config, env);
     linkSync(target, config.output); // Atomic create, never replace even if the destination appeared mid-render.
-    const {frames, width, height, audio} = config;
-    console.log(JSON.stringify({frames, fps, width, height, audio: Boolean(audio)}));
+    console.log(JSON.stringify(still === null ? {frames, fps, width, height, audio: Boolean(audio)} : {still, fps, width, height}));
   } finally {
     cleanup();
     process.removeListener('exit', cleanup);

@@ -121,10 +121,10 @@ test('illustration proof evaluates pixels and protected boxes even between conta
   const bg = new Uint8Array([43,56,80,255,43,56,80,255]);
   const art = new Uint8Array([43,56,80,255,32,42,92,255]);
   const boxes = [[0,0,1,1],[1,0,1,1]];
-  assert.doesNotThrow(() => audit(11, art, bg, boxes));
-  assert.throws(() => audit(12, bg, bg, boxes), /blank.*12/i);
-  assert.throws(() => audit(13, art, bg, [[0,0,2,1],boxes[1]]), /overlap.*13/i);
-  assert.throws(() => audit(14, art, bg.slice(0,4), boxes), /pixels/i);
+  assert.doesNotThrow(() => audit(11, art, bg, boxes, 2));
+  assert.throws(() => audit(12, bg, bg, boxes, 2), /blank.*12/i);
+  assert.throws(() => audit(13, art, bg, [[0,0,2,1],boxes[1]], 2), /overlap.*13/i);
+  assert.throws(() => audit(14, art, bg.slice(0,4), boxes, 2), /pixels/i);
 });
 
 test('review recipes require explicit visual gates, consent, pose coverage and authorized action checks', () => {
@@ -157,6 +157,58 @@ test('build one standalone, seekable two-sprite scene without changing inputs or
   }
   assert.ok(!fs.existsSync(file('wrong.html')));
 });
+
+test('compose a numbered portrait, mix a shorter narration fixture and decode the delivered streams',
+  {skip: !engine || !codecs}, t => {
+    const {sprite, film, run, file} = setup(t);
+    ok(sprite('strip', 'art.svg', 'clean.svg', '--remove', '0'));
+    // Keep the production frame count; use one-fifth dimensions for the recurring test.
+    ok(sprite('scene', 'scene.html', 'clean.svg', '--size', '216x270', '--frames', '375'));
+    ok(film('render', 'scene.html', 'frames', '--pngs'));
+    assert.deepEqual(fs.readdirSync(file('frames')).sort(),
+      Array.from({length:375}, (_,n) => String(n).padStart(6,'0') + '.png'));
+    assert.notDeepEqual(fs.readFileSync(file('frames/000000.png')), fs.readFileSync(file('frames/000374.png')));
+    const ff = (...args) => ok(run('ffmpeg', ['-nostdin','-n','-v','error', ...args]));
+    const local = filename => ['-protocol_whitelist','file','-i', filename];
+    ff('-framerate','30','-start_number','0', ...local('frames/%06d.png'), '-frames:v','375',
+      '-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart','assembled.mp4');
+    ok(run('python3', ['-IB', path.join(media,'soundtrack/scripts/bed.py'), '--seconds','12.5',
+      '--bpm','96','--output','bed.wav']));
+    ff('-f','lavfi','-i','anoisesrc=d=8:c=pink:r=48000:seed=1:a=0.2','narration.wav');
+    const graph = '[1:a]asplit=2[v][key];[key]apad=whole_dur=12.5[k];[2:a]afade=t=in:d=1.2,' +
+      'afade=t=out:st=11:d=1.5,volume=0.5[b];[b][k]sidechaincompress=threshold=0.04:ratio=5:' +
+      'attack=15:release=250[d];[v][d]amix=inputs=2:duration=longest:normalize=0[m]';
+    const guide = fs.readFileSync(path.resolve(media,'../../collections/craft/illustration.md'),'utf8');
+    assert.ok(guide.includes(`-filter_complex '${graph}'`)); // Never execute a filter read from prose.
+    ff(...local('assembled.mp4'), ...local('narration.wav'), ...local('bed.wav'), '-filter_complex', graph,
+      '-map','0:v:0','-map','[m]','-c:v','copy','-c:a','aac','mixed.mp4');
+    const streams = JSON.parse(ok(run('ffprobe', ['-v','error','-count_frames','-show_entries',
+      'stream=codec_type,duration,width,height,nb_read_frames','-of','json', ...local('mixed.mp4')]))).streams;
+    assert.deepEqual(streams.map(s => s.codec_type), ['video','audio']);
+    assert.deepEqual([streams[0].width, streams[0].height, +streams[0].nb_read_frames], [216,270,375]);
+    assert.ok(streams.every(s => Math.abs(+s.duration - 12.5) < 0.025));
+    const pcm = name => ff(...local(name), '-map','0:a','-ac','1','-ar','48000','-f','s16le','pipe:1');
+    const voice = pcm('narration.wav'), bed = pcm('bed.wav'), mixed = pcm('mixed.mp4');
+    function correlation(input, second) {
+      let a = 0, b = 0, cross = 0;
+      for (let i = second*48000; i < (second+1)*48000; i++) {
+        const x = input.readInt16LE(2*i), y = mixed.readInt16LE(2*i);
+        a += x*x; b += y*y; cross += x*y;
+      }
+      return cross / Math.sqrt(a*b);
+    }
+    function rms(samples, second) {
+      let sum = 0;
+      for (let i = second*48000; i < (second+1)*48000; i++) sum += samples.readInt16LE(i*2)**2;
+      return Math.sqrt(sum/48000);
+    }
+    const voiceLevel = rms(mixed,2) / rms(voice,2), tailLevel = rms(mixed,9) / rms(bed,9);
+    assert.ok(voiceLevel > .65 && voiceLevel < 1.55, `mixed narration level: ${voiceLevel}`);
+    assert.ok(tailLevel > .30 && tailLevel < .70, `mixed tail level: ${tailLevel}`);
+    assert.ok(correlation(voice, 2) > .55, 'narration missing or out of sync');
+    assert.ok(correlation(bed, 9) > .85, 'music tail missing or out of sync');
+    assert.ok(Math.abs(correlation(bed, 2)) < correlation(voice, 2), 'voice masked by backing track');
+  });
 
 // A short mono PCM fixture: silence and one isolated nonperiodic sample.
 function wave() {
@@ -368,4 +420,170 @@ test('offline canvas encoder rejects empty, corrupted, wrong-format and resized 
     if (fs.existsSync(file(name))) assert.deepEqual(fs.readdirSync(file(name)),[],name);
   }
   assert.ok(!fs.readdirSync(file('.')).some(x=>x.startsWith('.media-')));
+});
+
+test('the scrubber seeks one frame per input, including reverse seeks, without starting a clock', () => {
+  const bindFrames = exercise('code', 'bindFrames');
+  const slider = new EventTarget(), frames = [];
+  bindFrames(slider, 360, f => frames.push(f));
+  assert.deepEqual([slider.min, slider.max, slider.step].map(Number), [0,359,1]);
+  for (const value of ['359','240','239','0']) {
+    slider.value = value;
+    slider.dispatchEvent(new Event('input'));
+  }
+  assert.deepEqual(frames, [0,359,240,239,0]);
+});
+
+test('illustration proof rejects clipped protected text even if another subject is visible', () => {
+  const audit = exercise('illustration', 'checkFrame');
+  const bg = new Uint8Array(4*12), art = bg.slice(); art[0] = 255;
+  assert.doesNotThrow(() => audit(0,art,bg,[[0,1,4,2]],4));
+  for (const box of [[-1,0,1,1],[0,-1,1,1],[3,0,2,1],[1,2,1,2]]) {
+    assert.throws(() => audit(27,art,bg,[box],4), /clip.*27/i);
+  }
+  assert.throws(() => audit(28,art,bg,[],5), /pixels/i);
+});
+
+test('a supplied effect respects the original buffer and the remaining cue and fails on missing media', () => {
+  const playEffect = exercise('soundtrack','playEffect');
+  const starts = [], fades = [];
+  const gain = {connect() {},gain: {setValueAtTime() {}, linearRampToValueAtTime: (...args) => fades.push(args)}};
+  const src = {connect: () => gain, start: (...args) => starts.push(args)};
+  const ac = {createBufferSource: () => src, createGain: () => gain};
+  const clips = new Map([['tap',{duration:.25}]]);
+  playEffect(ac, {name:'tap',start:2,length:.5}, clips);
+  playEffect(ac, {name:'tap',start:3,length:.125}, clips);
+  assert.equal(src.buffer,clips.get('tap'));
+  assert.deepEqual(starts,[[2,0,.25],[3,0,.125]]);
+  assert.deepEqual(fades,[[0,2.25],[0,3.125]]);
+  assert.throws(() => playEffect(ac,{name:'absent',start:2,length:.1},clips),/missing/i);
+  assert.equal(starts.length,2);
+});
+
+test('the blueprint construction line survives narrow-screen downsampling and gives way to the fill', {skip: !engine || !codecs}, async t => {
+  const {run} = setup(t);
+  const {chromium} = require(engine);
+  const browser = await chromium.launch({channel:'chrome'}); t.after(() => browser.close());
+  const page = await browser.newPage({offline:true,viewport:{width:320,height:180}});
+  await page.goto(pathToFileURL(path.join(media,'javascript-animation/templates/starter.html')).href+'?render');
+  const study = guideText('canvas-techniques').match(/```js\n([\s\S]*?flatMass\([\s\S]*?)\n```/)[1];
+  await page.addScriptTag({content:`window.study = t => {${study}}`});
+  async function darkPixels(time) {
+    await page.evaluate(t => {
+      ctx.drawImage(paper,0,0);
+      withCamera({cx:0,cy:-120,k:3},()=>window.study(t));
+    }, time);
+    const png = await page.screenshot();
+    const gray = ok(run('ffmpeg',['-v','error','-protocol_whitelist','pipe','-f','image2pipe','-i','pipe:0','-pix_fmt','gray','-f','rawvideo','pipe:1'],png));
+    return gray.filter(v=>v<180).length;
+  }
+  assert.equal(await darkPixels(.9),0);
+  const dashes = await darkPixels(1);
+  // ~420 CSS pixels of perimeter. Corner specks alone are not a readable guide.
+  assert.ok(dashes>100 && dashes<1500, `construction line: ${dashes} dark pixels`);
+  assert.ok(await darkPixels(1.6)>9000);
+  assert.equal(await darkPixels(1),dashes);
+});
+
+test('effects select audible action instances without losing silent picture events or masking missing clips', () => {
+  const guide = guideText('soundtrack');
+  const schedule = [...guide.matchAll(/```js\n([\s\S]*?)\n```/g)].find(m=>m[1].includes('window.SCORE'));
+  assert.ok(schedule,'missing executable effects schedule');
+  const template = fs.readFileSync(path.join(media,'soundtrack/templates/groove.js'),'utf8');
+  const EVENTS = [[.5,'tap'],[1,'tap'],[2,'close']];
+  const heard = [], clips = new Map([['tap',{}],['close',{}]]);
+  const ctx = {window:{},DUR:3,BPM:90,EVENTS,clips,playEffect: (ac,hit,map)=>{
+    assert.equal(map,clips);
+    if (!map.has(hit.name)) throw Error('Missing effect');
+    heard.push(hit.time);
+  }};
+  require('node:vm').runInNewContext(`${template}\n${schedule[1]}`,ctx,{timeout:1000});
+  ctx.window.SCORE({currentTime:0});
+  assert.deepEqual(heard,[.5,2]);
+  assert.deepEqual(EVENTS,[[.5,'tap'],[1,'tap'],[2,'close']]);
+  clips.delete('close');
+  assert.throws(()=>ctx.window.SCORE({currentTime:0}),/missing/i);
+});
+
+test('illustration proof requires actual canvas width for portrait frame bounds', () => {
+  const audit = exercise('illustration','checkFrame');
+  const ground = new Uint8Array(1080*1350*4), art = ground.slice(); art[0]=255;
+  assert.throws(()=>audit(1,art,ground,[]),/width/i);
+  assert.doesNotThrow(()=>audit(2,art,ground,[[100,100,200,200]],1080));
+  assert.throws(()=>audit(3,art,ground,[[1000,100,200,200]],1080),/clip.*3/i);
+});
+
+test('split frames use absolute event times and preserve all six edges in both directions', () => {
+  const splitFrames=exercise('code','splitFrames'), countAt=exercise('code','countAt');
+  const beats=[4,7,9,10.5,11.5,12];
+  for (const [rate,bpm] of [[30,90],[24000/1001,87],[25,112]]) {
+    assert.deepEqual([...splitFrames(rate,bpm)],beats.map(b=>Math.round(b*60*rate/bpm)));
+  }
+  for (const [i,f] of [...splitFrames(30,90)].entries()) {
+    for (const delta of [-1,0,1,1,0,-1]) assert.equal(countAt(f+delta),2**(i+(delta>=0)));
+  }
+});
+
+test('both canvas handoffs point to a runnable starter and the temporary pose shot draws the actor grid', {skip: !engine}, async t=>{
+  const {put,file,film}=setup(t);
+  const starter='runtime/media/javascript-animation/templates/starter.html';
+  for (const name of ['code','canvas-characters']) {
+    const text=guideText(name);
+    for(const tag of [starter,'window.draw','window.FRAMES','window.FPS']) assert.ok(text.includes(tag),`${name}: ${tag}`);
+  }
+  const block=[...guideText('canvas-characters').matchAll(/```js\n([\s\S]*?)\n```/g)].find(m=>m[1].includes('function courier('));
+  assert.ok(block && block[1].includes('function poseSheet('));
+  const html=fs.readFileSync(path.resolve(media,'../..',starter),'utf8');
+  const actor=html.replace('function world(t) {',`${block[1]}\nfunction world(t) { if (t===0) return poseSheet();`);
+  put('actor.html',actor);
+  const {chromium}=require(engine);
+  const browser=await chromium.launch({channel:'chrome'});t.after(()=>browser.close());
+  const page=await browser.newPage({offline:true});
+  await page.goto(pathToFileURL(file('actor.html')).href+'?render');
+  const proof=await page.evaluate(async()=>{
+    await window.ready; await window.draw(0);
+    const count=window.LAYOUT.filter(b=>b.id==='courier').length;
+    const inside=window.LAYOUT.every(b=>b.x>=0 && b.y>=0 && b.x+b.w<=1920 && b.y+b.h<=1080);
+    await window.draw(1);
+    return [window.FRAMES,window.FPS,count,inside,window.LAYOUT.some(b=>b.id==='courier')];
+  });
+  assert.deepEqual(proof,[180,30,3,true,false]);
+  ok(film('render','actor.html','poses','--stills','0'));
+  assert.ok(fs.statSync(file('poses-0000.jpg')).size>1000);
+});
+
+test('illustrated explainer is an editable zero-asset film with repeatable shots and keyboard replay', {skip:!engine}, async t => {
+  const browser = await require(engine).chromium.launch({channel:'chrome'});
+  t.after(() => browser.close());
+  const page = await browser.newPage({offline:true, reducedMotion:'reduce'});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const url = pathToFileURL(path.join(media, 'javascript-animation/templates/explainer.html')).href;
+  for (const width of [320,1280]) {
+    await page.setViewportSize({width, height:800});
+    await page.goto(url + '?render');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const result = await page.evaluate(() => {
+      const canvas = document.querySelector('canvas');
+      const snapshot = f => { window.draw(f); return canvas.toDataURL(); };
+      const edges = [0,119,120,269,270,449,450,599];
+      const images = edges.map(snapshot);
+      window.draw(599);
+      const bottom = canvas.getContext('2d').getImageData(452,469,56,18).data;
+      for(let i=0;i<bottom.length;i+=4) {
+        if (bottom[i] === 244 && bottom[i+1] === 180 && bottom[i+2] === 88) throw Error('Dough below bowl');
+      }
+      const repeatable = [...edges].reverse().every(f => snapshot(f) === images[edges.indexOf(f)]);
+      return [window.FPS,window.FRAMES,new Set(images).size,repeatable,window.LAYOUT.every(b =>
+        b.w > 0 && b.h > 0 && b.x >= 0 && b.x + b.w <= canvas.width && b.y >= 0 && b.y + b.h <= canvas.height)];
+    });
+    assert.deepEqual(result, [30,600,8,true,true]);
+    await page.goto(url);
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('button').innerText(),'Pause');
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('button').innerText(),'Play');
+  }
+  assert.deepEqual(errors, []);
 });

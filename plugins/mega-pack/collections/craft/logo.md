@@ -3,11 +3,11 @@
 
 ## Animate a logo with one technique and a clean settle
 
-Start from an approved, editable mark. Keep an untouched reference of the intended final geometry for comparison (the supplied asset, not a newly traced interpretation). Separate compound subpaths only when that preserves counters, fill rule and stroke joins. Preserve the original viewBox and aspect ratio; an oversized stroke or clipped overshoot can breach clearspace even when the final frame is perfect. For an idle symbol test the 2.8 s shared spin/pulse seam. A one-shot splash instead ends on a hold.
+**Choose the stopping rule first.** Start with approved artwork and export a static final mark. Preserve its viewBox, counters, joins and aspect ratio. Treat an idle loop and a splash as separate timelines.
 
-Use this to bring a brand mark to life for a web hero, an SVG or Lottie loader, a video intro or outro, or an app splash. Build on one clear idea and on-brand geometry, end on a crisp settle, and ship a static end-frame fallback with every delivery.
-
-Done when the mark animates with one technique, the reveal runs 0.8–2.5 s, the geometry is undistorted, the final frame is the clean mark, and reduced motion shows that same mark with no motion.
+- **Idle loader:** make the first and end keyframes identical in appearance, including opacity. Spin the symbol once per 1.4 s, linear; ease opacity 0.85 → 1 → 0.85 over 2.8 s. The wordmark stays put. A solid circle needs an approved asymmetric detail for rotation to be visible; otherwise pulse only. Render up to but not including the repeated endpoint.
+- **Reduced motion:** remove rotation. Default to the static mark with a text status. For a separately opted-in loading cue, keep only a gentle opacity pulse, never scale or travel. Provide a way to stop it. A splash has no pulse.
+- **One-shot splash:** reveal the symbol before the wordmark, preserve their final lockup, then hold. For Lottie set `loop: false`, `autoplay: !reduce`; on load with reduced motion seek to `totalFrames - 1` without playing.
 
 ### 1. Pick one technique
 
@@ -19,7 +19,7 @@ Choose draw, build or morph for this logo. Do not combine them.
 | Mask wipe or reveal | Filled shapes, gradients | Animate a clipPath or mask rect |
 | Build-on stagger | Multi-piece marks, grids | Staggered opacity and transform per group |
 | Morph | Icon to wordmark, shape to logo | GSAP MorphSVG, or matched path interpolation |
-| Idle loop | Loaders, ambient splash | Seamless cyclic rotate or pulse |
+| Idle loop | Loading indicators | Seamless cyclic rotate or pulse |
 | Wordmark | Logotypes | Per-letter mask or translate stagger |
 
 ### 2. Set the timing
@@ -50,7 +50,7 @@ Choose draw, build or morph for this logo. Do not combine them.
 - Mask wipe: start a clipPath rect at width 0 and grow it to full width over 0.8 s with cubic-bezier(.22,1,.36,1). For a top-down build, animate y and height; for an iris, grow a circle.
 - Build-on timeline (GSAP, default back.out(1.6)): reveal the base first, from scale 0.8 and opacity 0 over 0.5 s; then the accents, from scale 0.7 over 0.45 s, staggered 0.08 s and starting 0.2 s early; then the wordmark last, from yPercent 120 and opacity 0 over 0.4 s, staggered 0.04 s and starting 0.15 s early, power3.out, so the eye lands on the name. Finish with the mark scaling 1.04 over 0.12 s and back to 1.0 over 0.14 s.
 - Morph: MorphSVG from a start shape to the logo path, shapeIndex "auto", 0.9 s, power2.inOut. Without the plugin, interpolate with Flubber (maxSegmentLength 2) and step it with requestAnimationFrame over 900 ms, easeInOutQuad.
-- Idle loop: frame 0 must equal frame N. Spin 1.4 s linear infinite, with pulse opacity 0.85 ↔ 1 over 2.8 s ease-in-out. For a breathing mark, scale 1.03 over 1.4 s, sine.inOut, yoyo, repeat forever.
+- Idle alternative: for a breathing mark instead of a spin, scale to 1.03 over 1.4 s, sine.inOut, yoyo. Disable this spatial motion in reduced mode.
 - Lottie: export from After Effects with Bodymovin as .json or .lottie. Use DotLottie or lottie-web (SVG renderer for sharp vectors). Set loop false and autoplay to `!reduce`. Keep layers Bodymovin-safe (no native blurs or expressions unless baked), name the layers, and ask the designer for a poster PNG of the final frame.
 
 ### 5. Sample the mark at any time
@@ -87,11 +87,16 @@ For an authorized sync cue, work backwards from the required **settle**, not the
 
 ### 7. Ship reduced motion
 
-Every delivery defaults to the static, fully revealed mark with reduced motion. No spin, scale, drift or automatic pulse. Only if someone explicitly opts into a nonspatial status cue, allow a slight opacity change on the loading indicator, never movement of the mark. Keep a stop control and a text status. Without that opt-in, draw once and do not schedule more frames.
+Listen for changes to `prefers-reduced-motion`, not just its initial value. Cancel the running timeline, clear residual transforms and draw the final static mark once. Only `allowPulse = true` on an explicitly requested loading cue should keep scheduling opacity updates (0.96–1) in reduced mode.
 
-**A matching endpoint isn't proof of a seamless loop.** A splash can hold its final pose; an idle loop must also carry speed and direction through the join. At 30 fps the 2.8 s cycle has 84 samples. Render frames 0–83, not 0–84. Duplicating the first pose at the end introduces a one-frame stall. Compare the signed steps `82→83`, `83→0` and `0→1` with wrap accounted for. Two 1.4 s turns should advance by 1/42 turn each step. The pulse should reverse smoothly at its minimum. If the export must have identical physical first and last frames, disclose the extra hold rather than promising continuous motion.
+**Close the cycle at the output rate.** Key frame N to match frame 0, then export `[0,N)`. At 30 fps that's 84 samples: compare `82→83`, `83→0` and `0→1`. Each should advance 1/42 turn. Encoding frame 84 too adds a one-frame hold. For other rates round one turn to an integer frame count, double it for a pulse and sample by phase so velocity stays continuous. Use `loaderFrame(i,fps,reduce)` for export or `idlePose(seconds,reduce)` for a live clock.
 
 ```js
+function loaderFrame(i, fps, reduced, allowPulse = false) {
+  if (!(fps >= 1 && Number.isFinite(fps))) throw new RangeError('Check output rate');
+  const n = 2 * Math.round(1.4 * fps);
+  return idlePose(2.8 * (i % n) / n, reduced, allowPulse);
+}
 function idlePose(seconds, reduced, allowPulse = false) {
   if (reduced && !allowPulse) return {turn:0, opacity:1};
   const cycle = (seconds % 2.8) / 2.8;

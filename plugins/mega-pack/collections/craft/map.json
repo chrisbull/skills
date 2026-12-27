@@ -39,7 +39,7 @@
     "file": "beats.md",
     "heading": "Cut and build an arc to the beat",
     "retain": true,
-    "reason": "Frame-accurate beats, shot planning, motivated transitions and integrated speed ramps."
+    "reason": "Rational frame grid and cut lists from reviewed beat markers. No automatic tempo detection. Keep the separate whole-workflow verification hold."
   },
   "color-motion": {
     "domain": "design",
@@ -67,7 +67,7 @@
     "file": "shot.md",
     "heading": "Stage one focal point and one camera move per beat",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Includes framing, projected subject scale and clamping the full swept area of protected artwork."
+    "reason": "Includes framing, projected subject scale and clamping the full swept area of protected artwork."
   },
   "logo-animation": {
     "domain": "design",
@@ -137,6 +137,6 @@
     "file": "soundtrack.md",
     "heading": "Score the picture so every cut lands on the beat",
     "retain": true,
-    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Timing templates, offline import of authorised recorded responses and cue checks. Missing audio is inconclusive. No provider generation or credential access."
+    "reason": "At least one incomplete scenario; verify the workflow before relying on it. Timing templates, local original instrumental rendering, offline authorized import and cue checks. Missing audio is inconclusive. No remote calls or credential access by the kit."
   }
 }

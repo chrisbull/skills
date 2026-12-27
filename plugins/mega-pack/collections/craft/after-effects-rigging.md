@@ -3,7 +3,19 @@
 
 ## Rig and ease keyframes in After Effects
 
-Decide who owns the property. Alt/Option-click its stopwatch and use the pick whip to get exact local names. An expression's final result overrides keyframes unless it incorporates the underlying animation. `value` is the pre-expression value now, `time` is composition time in seconds. For a relative change start with `value`; for an absolute driver return the control itself. A sampling method like `loopOut("cycle")` already reads the keys: adding `value` doubles the motion. Use one expression per property, not a stack of unrelated snippets.
+Alt/Option-click the property stopwatch. **Start from `value` to preserve keys.** An expression overrides keyframes unless it incorporates their value. `value` is the pre-expression result at the current comp time `time` in seconds. Return it unchanged outside the effect window. An offset adds to it; an absolute control deliberately replaces it. Use the pick whip for exact names.
+
+**Repeat keyed motion:** set the first and last key one full period apart. Paste this function followed by `repeatKeys();` on that property. It preserves the original pass and holds a single key safely.
+
+```js
+function repeatKeys() {
+  var result = value;
+  if (numKeys >= 2 && time > key(numKeys).time) result = loopOut("cycle");
+  return result;
+}
+```
+
+On an already keyed range the short form is `loopOut("cycle")` alone: the loop samples the keyed value itself. Don't add `value` again. Check the reset for a jump; match position and direction at the seam, hide a deliberate reset outside the frame or choose `"pingpong"` to reverse.
 
 ### One overshoot after the final key
 
@@ -33,7 +45,7 @@ result;
 
 ### Repetition, procedural movement and source time
 
-- On a keyed slide, `loopOut("cycle")` repeats the range; match its endpoint and slope to the start. Use `"pingpong"` to reverse, `"offset"` to accumulate the displacement each cycle, or `"continue"` to extend the end velocity without repeating. `loopIn` extends before the first key. `loopOut("cycle", 2)` goes back **two intervals** from the last key, involving three keys; `loopOutDuration("cycle", 2)` refers to seconds instead.
+- `"offset"` accumulates displacement each cycle; `"continue"` extends the end velocity. `loopIn` extends before the first key. `loopOut("cycle", 2)` repeats **two key intervals** (three keys); `loopOutDuration("cycle", 2)` repeats two seconds.
 - For only vertical noise on 2D Position use `var w = wiggle(1.5, 8, 2, 0.4); [value[0], w[1]];`. The extra octave adds smaller detail. For a closed 3 s orbit use `var a = 2*Math.PI*(time-inPoint)/3; [value[0]+6*Math.cos(a), value[1]+2*Math.sin(a)];`. Wiggle alone does not promise a seam.
 - For a different but stable scale multiplier per tile, add a unique numeric Slot slider and use `seedRandom(Math.round(effect("Slot")("Slider")), true); value * random(0.96, 1.04);`. Timeless affects random draws, not the clock driving wiggle. Use a time-varying seed only for deliberate flicker.
 - Echo a Lead's position in the **same parent space** with `thisComp.layer("Lead").transform.position.valueAtTime(time - framesToTime(4));`. For a 2D follower with another parent, sample the leader's anchor at the delayed time, convert it to comp coordinates there, then into the follower parent's space **now**:
