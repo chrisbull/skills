@@ -58,16 +58,16 @@
   "whiteboard-animation": {
     "domain": "media",
     "file": "explainers.md",
-    "heading": "Animate a sketch or diagram in one HTML file",
+    "heading": "Draw a whiteboard scribe in one HTML file",
     "retain": false,
-    "reason": "Merged with diagram-animation: stroke draw-on with a hand on the tip for sketches, and node-edge-label reveals for diagrams, both as one HTML file with a seek harness."
+    "reason": "Condensed the whiteboard-animation skill: a hand on the stroke tip, one open path per stroke, narration-timed scribe beats, one wipe grammar and a seekable HTML file. Its diagram rules sit in the diagram section."
   },
   "diagram-animation": {
     "domain": "media",
     "file": "explainers.md",
-    "heading": "Animate a sketch or diagram in one HTML file",
+    "heading": "Animate a diagram or chart in one HTML file",
     "retain": false,
-    "reason": "Merged with whiteboard-animation: progressive node, edge and label reveal and flowing connectors. Its chart rules sit in the data section."
+    "reason": "Condensed the diagram-animation skill: nodes, then edges, then labels; flowing connectors; bar, line and count-up charts; a seekable HTML file. Its scribe rules sit in the whiteboard section."
   },
   "isometric-animation": {
     "domain": "media",
@@ -79,30 +79,30 @@
   "chart-animation": {
     "domain": "media",
     "file": "data.md",
-    "heading": "Animate numbers as a chart or an infographic",
+    "heading": "Animate a chart or bar race from data",
     "retain": false,
-    "reason": "Merged with animated-infographic: frame-driven charts, bar races, counters and infographic reveal order in one data-visual section."
+    "reason": "Condensed the chart-animation skill: a chart that fills the frame, frame-driven values, exact formatted counters, bar-chart races from interpolated ranks, and template batches with duration from the row count. Its infographic rules sit in the infographic section."
   },
   "animated-infographic": {
     "domain": "media",
     "file": "data.md",
-    "heading": "Animate numbers as a chart or an infographic",
+    "heading": "Compose an animated infographic",
     "retain": false,
-    "reason": "Merged with chart-animation: design the still first, reveal by hierarchy, cascade on a stagger, count stats up, and verify the final hold."
+    "reason": "Condensed the animated-infographic skill: lay out the still first, reveal in hierarchy order, draw connectors into the gaps, and derive the duration from the item count. Its chart rules sit in the chart section."
   },
   "photo-slideshow": {
     "domain": "media",
     "file": "data.md",
-    "heading": "Turn a folder of photos or a data row into one recap",
+    "heading": "Cut a photo montage to music",
     "retain": false,
-    "reason": "Merged with wrapped-video: seeded Ken Burns motion, beat-synced pacing and blurred-pad layouts for photo folders, and a manifest-driven template."
+    "reason": "Condensed the photo-slideshow skill: seeded Ken Burns moves, one transition on the beat, beats baked offline, mixed shapes blur-padded, and a manifest-driven render. Its recap rules sit in the recap section."
   },
   "wrapped-video": {
     "domain": "media",
     "file": "data.md",
-    "heading": "Turn a folder of photos or a data row into one recap",
+    "heading": "Turn a data row into a recap",
     "retain": false,
-    "reason": "Merged with photo-slideshow: a one-row-per-video recap with a crescendo scene grammar, a validated schema and a 9:16 safe area."
+    "reason": "Condensed the wrapped-video skill: a typed row schema, a crescendo of five to seven scenes ending on a share card, frame-driven count-ups, and a batch of one MP4 per row. Its photo rules sit in the montage section."
   },
   "caption-animation": {
     "domain": "media",

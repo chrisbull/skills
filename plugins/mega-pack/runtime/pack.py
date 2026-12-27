@@ -156,7 +156,7 @@ def normal(text):
 
 
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
-BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio', 'ecc': 'stacks',
+BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio',
          'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
          'webmotion': 'webmotion', 'hundredx': 'hundredx', 'visual': 'visual'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
@@ -164,7 +164,6 @@ RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'f6dbce903f40d08e02f7f454d2fcadabb61b6c82556f1d1b8e0bcd258d615242',
-    'ecc': '60bdfb21c13e69ac6982c376e3a29258e05e6c2c56b8d0b7d8638b606014e678',
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
     'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
     'motion': '4747692300cca90a18e7498faed088d2215f57439345b06019c3ce3348ccbd17',
@@ -258,9 +257,6 @@ HINTS = {
     'gstack:ios-qa': 'iphone ipad xcode',
     'gstack:ios-fix': 'iphone ipad swift crash',
     'gstack:runaway-stopper': 'stuck loop tokens subagent',
-    'ecc:architecture-decision-records': 'adr adrs',
-    'ecc:configure-ecc': 'install inspect configuration',
-    'ecc:react-testing': 'framework integration tests',
     'mattpocock:triage': 'issues bug backlog',
     'mattpocock:to-tickets': 'prd issues backlog breakdown',
     'mattpocock:wayfinder': 'decision map',

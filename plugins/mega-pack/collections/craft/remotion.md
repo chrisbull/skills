@@ -22,20 +22,30 @@ Use this for MP4, GIF or WebM made from code: templated or data-driven videos (o
 
 ### Register and parameterise
 
-- **Register a `<Composition>`** with `id`, `component`, `durationInFrames`, `fps`, `width`, `height`, a zod `schema` and `defaultProps`. Use `zColor()` for colour fields.
+- **Register a `<Composition>`** with `id`, `component`, `durationInFrames`, `fps`, `width`, `height`, a zod `schema` and `defaultProps`. Use `zColor()` for colour fields. Read the duration and fps back with `npx remotion compositions` to pick the last frame.
+
+```tsx
+<Composition id="Title" component={Title} durationInFrames={150} fps={30} width={1920} height={1080}
+  schema={schema} defaultProps={defaults} />
+```
 - **Derive duration from data** with `calculateMetadata`, for example `durationInFrames: 30 + rows.length * 20`. Never hand-compute it.
 
 ### Sync to audio
 
 - **Detect beats offline, never at render time.** Use `guess(audioBuffer)` from `web-audio-beat-detector`: `period = 60 / bpm`, beats at `offset + i × period`. Store the beat times as props.
-- **Trim and fade with `<Audio>`:** `startFrom`, `endAt`, and `volume={(f) => interpolate(...)}`.
+- **Trim and fade with `<Audio>`:** `startFrom` and `endAt` trim the clip, and a `volume` callback fades it. Audio trimming and fading never touch the picture.
+
+```tsx
+<Audio src={staticFile("voice.mp3")} startFrom={30} endAt={300}
+  volume={(f) => interpolate(f, [0, 15], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+```
 
 ### Render and verify
 
 - **Commands.** Preview: `npx remotion studio`. Render: `npx remotion render <Comp> out/x.mp4 --props='{...}'`, or `--props=./data/$ID.json` per record. GIF: `--codec=gif --every-nth-frame=2`. WebM: `--codec=vp8`. Quality: `--crf=18`. Speed and scale: `--concurrency=4 --scale=2`.
 - **Batch renders.** Bundle once with `@remotion/bundler`. For each record, call `selectComposition({serveUrl, id, inputProps})` (it resolves `calculateMetadata`), then `renderMedia` with `codec: 'h264'` and `crf: 18`. Reuse `serveUrl`. Verify one representative props set first.
 - **Shaders and 3D.** Use `ThreeCanvas` from `@remotion/three`, and drive meshes from the frame. Set a shader's `uTime` to `frame / fps`. On a headless server without a GPU, add `--gl=angle` or `swangle`.
-- **Check stills before encoding.** Render frame 0, the middle and `durationInFrames − 1` with the props you ship (`npx remotion still`). Render a still inside every beat (at least eight across the film), tile them, and look at the whole sheet. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy or black with an unrequested neon accent, or consecutive stills differ only in text. Encode the MP4 only when the stills pass.
+- **Check stills before encoding.** Render frame 0, the middle and `durationInFrames − 1` with the props you ship (`npx remotion still`). If the upstream `scripts/` folder is present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Render a still inside every beat (at least eight across the film), tile them, and look at the whole sheet. Rebuild any beat where a frame would work as a static slide, most of the still is empty ground, the ground is navy or black with an unrequested neon accent, or consecutive stills differ only in text. Encode the MP4 only when the stills pass.
 - **Keep it deterministic.** Use `random('seed' + frame)` from `remotion`, never `Math.random`. Avoid `Date.now()`, `performance.now()` and real timers. Wrap asset loads in `delayRender`/`continueRender`, and load fonts with `staticFile` or `@remotion/google-fonts`, or fonts pop in mid-render.
 
 ### Done when

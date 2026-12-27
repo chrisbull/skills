@@ -37,23 +37,23 @@
   "svg-animation": {
     "domain": "frontend",
     "file": "vector-and-text.md",
-    "heading": "Draw, morph and play vector art",
+    "heading": "Draw, morph and move SVG",
     "retain": false,
-    "reason": "Unverified, text new. Merged with lottie-animation (both vector motion); keeps draw-on, morphing, motion paths and SVGO rules; reference file not read."
+    "reason": "Split the shared vector section: SVG draw-on, erase, morph, path motion, driver choice and a frozen-frame harness."
   },
   "lottie-animation": {
     "domain": "frontend",
     "file": "vector-and-text.md",
-    "heading": "Draw, morph and play vector art",
+    "heading": "Play Lottie and After Effects exports",
     "retain": false,
-    "reason": "Unverified, text new. Merged with svg-animation; keeps dotLottie playback, scroll mapping, theming and optimisation; the After Effects export checklist sits in a reference file that was not read."
+    "reason": "Split the shared vector section: Lottie formats, playback, scroll and interactivity, theming, mobile parity and the After Effects export checklist."
   },
   "ascii-animation": {
     "domain": "frontend",
     "file": "vector-and-text.md",
     "heading": "Render motion as characters",
     "retain": false,
-    "reason": "Unverified, text new. Keeps the ramp, aspect correction, pre and canvas rendering, AsciiEffect and the terminal loop; the image-to-ASCII script and reference file were not condensed."
+    "reason": "Added the sine-field example, the freeze harness, AsciiEffect, the image converter flags and a quick-reference table."
   },
   "particle-system": {
     "domain": "frontend",

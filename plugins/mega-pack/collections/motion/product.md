@@ -90,7 +90,7 @@ Use this for a 6–15 second sale spot that announces one offer and makes the vi
 
 **Two rules**
 
-1. The number is the message, so keep it exact. Never type a price or percentage twice. Derive the new price and the percentage off from the old price and the discount, so they cannot disagree. A sale video that shows the wrong price is worse than no video. Round currency to cents, format it with `Intl.NumberFormat`, and use tabular figures so digits do not jitter as they count.
+1. The number is the message, so keep it exact. Never type a price or percentage twice. Derive the new price and the percentage off from the old price and the discount, so they cannot disagree. A sale video that shows the wrong price is worse than no video. Round currency to cents, format it with `Intl.NumberFormat`, and use tabular figures (`font-variant-numeric: tabular-nums`) so digits do not jitter as they count.
 2. One offer and one focus per frame: one discount, one code, one CTA. Two deals mean two videos.
 
 **Build the arc** (a 10 s spot; scale it for 6 s by cutting the product beat, or 15 s by letting each beat breathe):
@@ -104,7 +104,7 @@ Use this for a 6–15 second sale spot that announces one offer and makes the vi
 | Code and urgency | Promo code and deadline, held still | 7–9 s |
 | CTA | "SHOP NOW" and the URL, on a clean hold | 9–10 s |
 
-Never lengthen the hook.
+Never lengthen the hook. Use one enter curve and one savings accent colour across every beat, so the discount always reads the same.
 
 **Compute the numbers**
 
@@ -112,26 +112,35 @@ Never lengthen the hook.
 - Flat amount: `was - now`.
 - Choose the framing by price. Use a percentage for higher-priced items ("40% OFF" beats "$32 off"). Use a flat amount for low-priced items ("$5 off" beats "8% off").
 
-**Animate the was-to-now drop in order**
+**Animate the was-to-now drop in order**, all driven by `useCurrentFrame()`:
 
 1. Draw the strike-through across the old price first (about 12 frames, left to right).
 2. Then count the new price from the old value down to the final value, with an ease.
 3. Finish with a small scale pop on the landing (about 1.12 settling to 1.0).
 
-Striking through and counting at the same instant reads as a glitch. Drive all three from the frame number, never from a CSS transition or a timer.
+Striking through and counting at the same instant reads as a glitch. Use no CSS transitions, timers, `Date.now()` or `Math.random()`.
 
 **Show the code as a chip.** Set the promo code in a monospaced font inside a dashed-border chip, and hold it still. A moving code cannot be read or screenshotted. Codes that carry urgency convert better (for example `FLASH40`, `TODAY20`, `LASTCHANCE`).
 
 **Make the urgency honest.** Show a real deadline ("Ends Sun 11:59pm") or a countdown derived from the deadline prop, computed per frame. Never show a fake timer. Give the deadline at least 2 s on screen, and keep the countdown on its own line near the code, not competing with the price.
 
-**Batch offers safely.** Make the offer an input prop and hardcode nothing. Keep colours, fonts and the CTA in one theme object. Validate each row before rendering: `now` must be less than `was`, the code must be present and the product image must exist. A bad row must fail loudly rather than ship a wrong price.
+**Build it as a Remotion composition.** Register it with a zod `schema` and `defaultProps`, so the offer is the output contract. Load the product image with `staticFile()`, gated by `delayRender`/`continueRender`, so the hero shot and font are present before any frame renders. The upstream promo reference holds runnable badge, code-reveal, countdown and CTA components; if it is absent, build those four pieces from the arc above.
+
+**Batch offers safely.** Make the offer an input prop and hardcode nothing. Keep colours, fonts and the CTA in one theme object. Validate each row before rendering: `now` must be less than `was`, the code must be present and the product image must exist. A bad row must fail loudly rather than ship a wrong price. Render one template across every row with a shell loop:
+
+```bash
+for row in offers/*.json; do
+  name=$(basename "$row" .json)
+  npx remotion render PromoSpot "out/${name}.mp4" --props="$row"
+done
+```
 
 **Verify**
 
-1. Render stills with the shipped offer props, not the defaults: the discount (about frame 60, the "40% OFF" lands), the price (about frame 120, the old price struck and the new price settled) and the CTA end card (about frame 270, the code, deadline and CTA).
+1. Render stills with the shipped offer props, not the defaults: the discount (about frame 60, the "40% OFF" lands), the price (about frame 120, the old price struck and the new price settled) and the CTA end card (about frame 270, the code, deadline and CTA). Read the frame count with `npx remotion compositions`.
 2. Check fidelity: `was`, `now` and the percentage are exact; the strike sits over the old price; the code is spelled right; the product image is the right one.
 3. Check artifacts: a blank or unloaded image, digits jittering or wrong, price overflow, a strike on the wrong line, the code or CTA outside the title-safe area, or a letterboxed aspect.
-4. Once the stills are clean, render the MP4 (and optionally a GIF for the README). Check that the MP4 plays.
+4. If the upstream scripts are present, tile the stills with `scripts/contact-sheet.sh` and assert the encode with `scripts/probe-mp4.sh`. Then render the MP4, and a GIF with `--codec=gif` for the README, and check that the MP4 plays.
 5. For a batch, verify one representative offer through stills before rendering the whole catalogue.
 
 **Done means** the percentage and new price are computed, rounded and formatted; the strike draws before the new price drops; one offer, one code and one CTA are on screen; the deadline is real and held for at least 2 s; every row passed validation; and the shipped offer's props render correctly.
@@ -140,7 +149,17 @@ Striking through and counting at the same instant reads as a glitch. Drive all t
 
 Use this for an app or SaaS demo, a feature announcement, an onboarding walkthrough (15–90 s), a click path through a UI you have only as screenshots or designs, or a zoom into one focal region of a dense dashboard. Work from static screenshots, not screen recordings: the cursor path and zoom are code, so every frame is deterministic and re-renders when a screenshot changes.
 
-**Why screenshots beat recordings.** A recorded cursor drifts, overshoots and jitters; a code cursor follows an eased path to an exact pixel. Re-recording a take fixes one step only by redoing the whole take, while a screenshot swap re-renders the same code. Capture every screen at twice the display size (device scale factor 2), so a 2× zoom stays sharp.
+**Why screenshots beat recordings.** A recorded cursor drifts, overshoots and jitters; a code cursor follows an eased path to an exact pixel. Re-recording a take fixes one step only by redoing the whole take, while a screenshot swap re-renders the same code. Capture every screen at twice the display size (device scale factor 2), so a 2× zoom stays sharp:
+
+```js
+import { chromium } from "playwright";
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await page.goto("http://localhost:3000/dashboard");
+await page.screenshot({ path: "public/dashboard.png" });
+await browser.close();
+```
 
 **Run the demo loop for each feature**
 
@@ -156,19 +175,53 @@ Move the camera or the cursor, rarely both at once, because two simultaneous mot
 
 **Frame every screen.** Wrap each screenshot in a browser or device frame on a branded background. Show a real URL in the address bar, add a soft shadow and keep one frame style in a theme object, so every screen matches. Use a phone frame for mobile screens.
 
-**Animate the cursor.** Drive the cursor position from the frame number over a smoothstep curve (ease in and out), so it accelerates out of rest and slows into the target. Fire the click ripple and the screen's state change on the same click frame, so cause and effect line up.
+**Animate the cursor.** Drive the cursor from the frame number over a smoothstep curve, so it accelerates out of rest and slows into the target. Fire the click ripple and the screen's state change on the same click frame, so cause and effect line up. The ripple is a spring-expanded ring that fades as it grows:
 
-**Zoom to a focal element.** Scale the screen from its focal element's centre, using `transform-origin` at that point, so the zoom converges on the detail. Cap the zoom near 2×: beyond about 3× the viewer loses context. Hold the zoomed state 2–4 s, then ease back before the next screen. Pair the zoom with a callout, never with raw motion.
+```tsx
+import { useCurrentFrame, interpolate, spring, useVideoConfig } from "remotion";
 
-**Annotate and caption.** Highlight the focal element with a soft ring or a dimmed surround. Caption one benefit per beat as a short noun phrase ("Real-time analytics"), entering on the zoom and leaving before the next step. Keep captions in the lower third and inside the title-safe area, so they survive a crop to 9:16.
+// Eased travel from `from` to `to` between startFrame and startFrame + dur
+const useCursor = (from, to, startFrame, dur) => {
+  const frame = useCurrentFrame();
+  const t = interpolate(frame, [startFrame, startFrame + dur], [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: (x) => x * x * (3 - 2 * x) }); // smoothstep
+  return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
+};
+
+// Ripple expands once, at the click frame
+const { fps } = useVideoConfig();
+const since = useCurrentFrame() - clickAt;
+const r = spring({ frame: since, fps, config: { damping: 18 }, durationInFrames: 18 });
+// ring: width/height = 12 + r * 60, opacity = 1 - r, shown while since is 0 to 17
+```
+
+**Zoom to a focal element.** Scale the screen from its focal element's centre, using `transform-origin` at that point, so the zoom converges on the detail. Ease it out with a cubic curve (`1 - (1 - x)³`), cap the zoom near 2×, since beyond about 3× the viewer loses context, and hold it 2–4 s before easing back. Pair the zoom with a callout, never with raw motion.
+
+**Highlight and caption.** Spotlight the focal element with a box-shadow of `0 0 0 9999px rgba(0,0,0,.55)` on a box the size of the target, or a soft ring. Caption one benefit per beat as a short noun phrase ("Real-time analytics"), entering on the zoom and leaving before the next step. Keep captions in the lower third and inside the title-safe area, so they survive a crop to 9:16.
+
+**Build it as a Remotion composition.** Register it with `<Composition>`, a zod `schema` and `defaultProps`, and load every screenshot with `staticFile()`. Gate each load so no frame renders blank:
+
+```tsx
+const [handle] = useState(() => delayRender("Loading screenshot"));
+<Img src={staticFile(src)} onLoad={() => continueRender(handle)} onError={() => continueRender(handle)} />
+```
 
 **Transition consistently.** Choose one screen-to-screen transition and keep it: push for linear walkthroughs, cross-zoom for jumping into a detail view, crossfade for switching context, or a match-cut when one element persists across screens. Hold the outgoing screen until its click has resolved, and never cut mid-motion.
 
+**Multi-aspect.** Design once inside the centre safe zone. For 9:16, keep the zoom focus in the centre 80% of the width and captions above the bottom 18%.
+
 **Verify**
 
-1. Render stills with the shipped props (real screenshot paths), not the defaults: the settle (about frame 15, the screen framed before it moves), the click (about frame 90, the cursor on the target with the ripple) and the zoom (about frame 150, zoomed on the focal region with its caption).
+1. Render stills with the shipped props (real screenshot paths), not the defaults: the settle (about frame 15, the screen framed before it moves), the click (about frame 90, the cursor on the target with the ripple) and the zoom (about frame 150, zoomed on the focal region with its caption). Read the end frame with `npx remotion compositions`.
+
+```bash
+npx remotion still ProductDemo out/f-settle.png --frame=15 --props=demo.json
+npx remotion still ProductDemo out/f-click.png --frame=90 --props=demo.json
+npx remotion still ProductDemo out/f-zoom.png --frame=150 --props=demo.json
+```
+
 2. Check fidelity: the correct screenshot is loaded; the cursor is on the exact pixel; the ripple and state change share a frame; the caption text is right.
 3. Check artifacts: a blank or unloaded image, an off-canvas screen, a pixelated or overshooting zoom, a caption outside the title-safe lower third, or a letterboxed aspect.
-4. Render the MP4 (and optionally a GIF) only after the stills are clean. For a batch of products, verify one product's props through stills before rendering the catalogue.
+4. Render the MP4 only after the stills are clean: `npx remotion render ProductDemo out/demo.mp4 --props=demo.json`. For the README first screen, add `--codec=gif`. If the upstream scripts are present, `scripts/contact-sheet.sh` and `scripts/probe-mp4.sh` tile and check the frames. For a batch of products, verify one product through stills before rendering the catalogue.
 
-**Done means** the screenshots are captured at 2× and loaded (not blank); the cursor lands on the exact target with the ripple and state change on one frame; the zoom stays at or under about 2× and is held 2–4 s; each caption is one benefit in the title-safe lower third; every transition uses the same language; and motion comes only from the frame number.
+**Done means** the screenshots are captured at 2× and loaded, not blank; the cursor lands on the exact target with the ripple and state change on one frame; the zoom stays at or under about 2× and is held 2–4 s; each caption is one benefit in the title-safe lower third; every transition uses the same language; and motion comes only from the frame number.
