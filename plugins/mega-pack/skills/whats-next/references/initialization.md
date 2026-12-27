@@ -62,7 +62,7 @@ Use `AskUserQuestion` with these three options.
 **If they pick option 2 or 3:** load the materials-based onboarding workflow:
 
 ```
-.claude/skills/whats-next/references/with-progress.md
+references/with-progress.md
 ```
 
 Pass the tier (2 or 3) as context. The reference file's instructions take over from this point — do not continue with the Tier 1 steps below.
@@ -102,57 +102,7 @@ Tell the founder what is about to happen — no need to wait for confirmation, j
 
 > "I'll set up your project workspace now. This creates a `startup/` folder with your project definition (`core.md`), a roadmap file (`plan.md`), and folders for competitors, hypotheses, and research."
 
-**STOP — create the workspace files now. Do not ask any questions. Do not engage with the idea further. Create all files below, then continue to Step 6.**
-
-**1. Create directories:**
-
-```bash
-mkdir -p startup/hypotheses startup/competitors startup/research
-```
-
-**2. Write `startup/core.md`** — substitute `<project_name>` and `<seed_description>` with the actual values:
-
-```markdown
----
-version: 1
-name: <project_name>
----
-
-# <project_name>
-
-## Seed Description
-
-<seed_description>
-
-## Core
-```
-
-**3. Write `startup/plan.md`** — substitute both `<today>` placeholders with today's date in `YYYY-MM-DD` format:
-
-```markdown
----
-version: 1
-last_assessed: <today>
----
-
-# Plan
-
-## Current Focus
-
-Define your idea — who it's for, what problem it solves, and how.
-
-## Steps
-
-- [ ] **Define the idea and target audience**
-
-## Log
-
-### <today>
-
-Project initialized. Starting with idea definition.
-```
-
-Always-on context (file conventions, voice handling, subagent dispatch) lives in the `using-startup-superpowers` skill and loads via skill activation — no project files to inject.
+For an approved new workspace only, follow the bundled scaffold procedure in `references/scaffold.md`. Never overwrite an existing plan. Confirm that the expected files exist before continuing. For advice only, show the plan in chat without creating anything.
 
 ### Step 6 — Classify the idea and load the elaboration reference
 
@@ -176,8 +126,8 @@ Read the `seed_description` and classify the idea:
 
 | Customer type | Reference file |
 |---|---|
-| B2C or not sure | `.claude/skills/whats-next/references/b2c-painkiller.md` |
-| B2B | `.claude/skills/whats-next/references/b2b-painkiller.md` |
+| B2C or not sure | `references/b2c-painkiller.md` |
+| B2B | `references/b2b-painkiller.md` |
 
 Read the reference file and follow the instructions within it. Pass `seed_description` and `project_name` as context so the conversation doesn't start cold.
 

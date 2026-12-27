@@ -1,6 +1,6 @@
 {
   "name": "mega-pack",
-  "version": "0.17.3",
+  "version": "0.18.1",
   "description": "24 domain guides with a router and doctor, plus the feature-dev and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), and opt-in session hints.",
   "author": {
     "name": "Chris Bull",
@@ -48,6 +48,7 @@
     "./skills/claude-md-improver",
     "./skills/continuous-learning",
     "./skills/crawl4ai-setup",
+    "./skills/create-rule",
     "./skills/darkmatter-ui",
     "./skills/doc-maintenance",
     "./skills/email-inbox-triage",

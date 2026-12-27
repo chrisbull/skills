@@ -11,7 +11,7 @@
 /plugin install mega-pack@chrisbull
 ```
 
-This gives you the 24 guides plus the commands, agents, skills, hooks and MCP server below. Skillshare links the skills. Whether it can install the commands, agents, hooks or server is untested, so use the plugin for those. **Use one route on Claude Code**: with both, every guide loads twice. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
+This gives you the 24 guides plus the commands, agents, skills, hooks and MCP server below. Keep one Claude Code installation. Update with `claude plugin update mega-pack@chrisbull`, check the installed version and restart Claude Code. See [operations](OPERATIONS.md#installation-independent-controls-and-removal).
 
 Pick the guide that owns the requested result. For example, diagnosing an incorrect total belongs to **data**; explaining its effect on fund returns belongs to **finance**. A named technology alone does not change the task. The guides are independent: a single-domain request does not need a router round trip.
 
@@ -19,8 +19,8 @@ Pick the guide that owns the requested result. For example, diagnosing an incorr
 
 1. Honor safety, project and required process rules, then explicit user choices and exclusions. A named workflow does not grant additional authority. Report-only means no edits, repairs, commits or new artifacts. Preserve read-only limits even if a QA or review workflow normally fixes findings.
 2. For a clear deliverable go directly to one MegaPack domain. Use `megapack-router` first for ambiguous or multi-domain tasks and `megapack-doctor` for pack diagnostics. On Claude call the Skill tool with the corresponding listed name; on Codex load the listed skill directly. Never bounce an assigned task back to the router. Select by output, not incidental keywords: an endpoint with ordinary verification is backend; a separately requested regression suite adds testing.
-3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `_chrisbull__plugins__projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
-4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `mega-pack:pixel-audit`, or the Skillshare name `_chrisbull__plugins__mega-pack__skills__pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
+3. `projects-task-router` owns eligible multi-step execution, not domain selection. Where applicable and permitted, on Claude call the Skill tool with the listed `projects-task-router` (for example `projects-task-router:projects-task-router`); on Codex load `projects-task-router` directly. Use one controller, never a second delegation loop. Respect no-delegation, plan-only and unavailable-worker constraints. A domain guide is not permission to dispatch.
+4. Required checks are not optional specialists. For behavior changes prove the intended failure first; for pure refactors keep characterization checks green before and after. After each batch of HTML, CSS, React or other UI component edits, including native UI, on Claude call the Skill tool with `mega-pack:pixel-audit`; on Codex load `pixel-audit` directly. If unavailable inspect the affected render manually and report evidence and gaps. Review does not replace repository acceptance or merge gates.
 
 ## Bundled workflows
 
@@ -182,6 +182,7 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 
 - [agent-harness-tuner](skills/agent-harness-tuner/SKILL.md) — tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
 - [continuous-learning](skills/continuous-learning/SKILL.md) — propose verified lessons and save them through the managed repository on request.
+- [create-rule](skills/create-rule/SKILL.md) — write a scoped Cursor project rule in `.cursor/rules/` and check matching and unrelated paths.
 - [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — preview, install and upgrade private React controls and editable shadcn blocks without losing local edits.
 - [one-at-a-time-questions](skills/one-at-a-time-questions/SKILL.md) — ask several questions one by one with lettered options and a recommended pick, then recap.
 - [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
@@ -196,7 +197,6 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
 - [minimalist-skill](skills/minimalist-skill/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
-- [keep-warm](skills/keep-warm/SKILL.md) — Keep the session's prompt cache warm while the owner is away.
 - [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
 - [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.
@@ -209,10 +209,10 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [email-inbox-triage](skills/email-inbox-triage/SKILL.md) — Prioritise email threads and draft replies safely.
 - [git-workflow](skills/git-workflow/SKILL.md) — Branching, commit conventions, merge vs rebase and clean history.
 - [brownfield-retrospective](skills/brownfield-retrospective/SKILL.md) — Audit an existing project slice and fix its gaps forward.
-- [rules-distill](skills/rules-distill/SKILL.md) — Distill principles that recur across skills into rule files.
+- [rules-distill](skills/rules-distill/SKILL.md) — Use the bundled Bash and `jq` inventory helpers to distill recurring principles into rules.
 - [opensource-pipeline](skills/opensource-pipeline/SKILL.md) — Fork, sanitize and package a private project for public release.
 - [project-guidelines-example](skills/project-guidelines-example/SKILL.md) — Example project-specific skill template from a production app.
-- [platform-factory](skills/platform-factory/SKILL.md) — Build deterministic OCI images with SBOM and provenance evidence.
+- [platform-factory](skills/platform-factory/SKILL.md) — Use the project’s `pf` CLI for deterministic OCI builds, manual freeze checks, SBOMs and provenance.
 - [inventory-demand-planning](skills/inventory-demand-planning/SKILL.md) — Demand forecasts, ABC/XYZ segments, safety stock and reorder points.
 - [production-scheduling](skills/production-scheduling/SKILL.md) — Job sequencing, line balancing and changeover for batch manufacturing.
 - [project-flow-ops](skills/project-flow-ops/SKILL.md) — Triage GitHub and Linear issues and link active work.
@@ -223,6 +223,7 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 ## User-invoked
 
 - [crawl4ai-setup](skills/crawl4ai-setup/SKILL.md) — run a local Crawl4AI Docker server and connect it to Claude Code over MCP. Type `/mega-pack:crawl4ai-setup`.
+- [keep-warm](skills/keep-warm/SKILL.md) — type `/mega-pack:keep-warm status` to inspect this session. `on` requests **one potentially billable ping** in about 40 minutes with explicit consent and a confirmed one-hour cache; `off` cancels only the verified job. Needs Python 3 and Claude Code session scheduling tools. No fleet hooks or automatic renewals; a cache hit is not guaranteed.
 - [skill-catalog-build](skills/skill-catalog-build/SKILL.md) — generate or refresh the skill-suggest catalog from the installed skills; locked entries are kept. Type `/mega-pack:skill-catalog-build`.
 - [skill-catalog-tune](skills/skill-catalog-tune/SKILL.md) — see what skill-suggest suggests, test prompts, fix catalog entries and move the thresholds. Type `/mega-pack:skill-catalog-tune`.
 

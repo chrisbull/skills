@@ -2,13 +2,13 @@
 
 This reference file guides the artifact-by-artifact walk-through after the founder has changed core project direction — a pivot. It ensures downstream artifacts are assessed for relevance and updated, archived, or kept as-is with the founder's explicit confirmation.
 
-It is loaded by the `whats-next` skill when the lean-startup-advisor's assessment includes an artifact relevance section (indicating a detected pivot). It is **not** a skill and should not be invoked independently.
+It is loaded by the `whats-next` skill when the inline assessment includes an artifact relevance section (indicating a detected pivot). It is **not** a skill and should not be invoked independently.
 
 ---
 
 ## Context
 
-You have just received the lean-startup-advisor's assessment, which includes an **Artifact Relevance** section because one or more foundational fields in `core.md` changed substantially since the last assessment. The advisor has flagged specific artifacts and recommended actions for each.
+You have just received the inline assessment, which includes an **Artifact Relevance** section because one or more foundational fields in `core.md` changed substantially since the last assessment. The advisor has flagged specific artifacts and recommended actions for each.
 
 You also have:
 - `startup/core.md` — the updated project definition (the pivot is already reflected here)
@@ -29,7 +29,7 @@ Not every edit to `core.md` is a pivot. A pivot is a substantial change to one o
 - **Problem** — the core pain being addressed changed (e.g., invoice tracking to project management)
 - **Solution** — the product approach changed fundamentally (e.g., automated emails to a marketplace)
 
-Minor refinements — tightening language, narrowing geography, adding a detail — are not pivots. The lean-startup-advisor makes this judgment when it compares the current `core.md` against the plan's log history.
+Minor refinements — tightening language, narrowing geography, adding a detail — are not pivots. The assessment makes this judgment when it compares the current `core.md` against the plan's log history.
 
 ---
 
