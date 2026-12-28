@@ -51,6 +51,8 @@ At `3f3b9c4`, `node scripts/check-installed.js` matched all 696 files and seven 
 - **Limit:** The full Chrome suite passed normally, not inside a second macOS sandbox. A blank page without plugin code reproduced `browser.newPage: Target crashed` with an additional allow-default profile and with read denials, but opened normally without the outer profile. Do not disable the browser sandbox to get a green run.
 - **External evidence:** The five [media cases](../plugins/mega-pack/benchmarks/acceptance-craft.json) require verification in Adobe authoring/encoding tools, a native player or an authorized music workflow. The eleven [build cases](../plugins/mega-pack/benchmarks/acceptance-hundredx.json) cover actual scheduling, host configuration, model and cost approvals, independent project acceptance and physical gesture evaluation. Selecting just those 16 cases with the installed workflow runner passed all 43 associated local checks. None involved activating a live service. These are not 16 missing scripts. A local test cannot grant access or stand in for the operator.
 
+**Independent review in practice (`hundredx-40`).** The first route probe counted an entrance as evidence of an exit. A separate reviewer flagged it, the builder fixed it and a fresh review checked the diff and the rerun. With entrance enabled but forward exit removed, the corrected probe failed with `no in-flight exit observed for Trail guide`. On the installed example it passed Link and Back at both widths. The installed `check.py review` accepted that round and rejected three controls: the builder reviewing their own work, no decision and a failed recheck. This demonstrates the review step for this feature, not a way to establish independence from session names alone. It does not change the historical grade or validate other host actions.
+
 ### Source decisions on the release machine · 2026-12-28
 
 All six checkouts below were clean and had no direct skill links in Claude, Cursor, the universal skill directory or Codex. That makes them retained sources, not required runtime installs. See the [media inventory](../plugins/mega-pack/benchmarks/media-source-audit.md) for the full media pins. No collection grade has been changed.
@@ -62,7 +64,7 @@ All six checkouts below were clean and had no direct skill links in Claude, Curs
 | Motion design | `1af5229` | Real native playback, editing and encoding are separate from Chrome and host doubles. |
 | Web animation | `4aeef54` | Historical cases 2, 6 and 22. Preserve the reduced-motion and route ownership alternatives and measure actual compositing rather than claiming a universal cost rule. |
 | WebGL animation | `e4430a8` | Historical cases 15 and 17. A fixed particle cutoff and black pixels as a compiler diagnosis are not reliable requirements. |
-| Build toolkit | `37253f2` | The six assets match `37ee2d6`, not the entire checkout. Reconcile revisions and check live host responsibilities separately. |
+| Build toolkit | `37253f2` | Compared with `37ee2d6`, the six assets and launcher match, but 13 primary guides, 16 references and 38 library files differ. Keep the checkout for the open host checks. |
 
 The browser sources contain 42 and 20 tracked files respectively. At the pinned revisions all 12 primary guide and 15 reference blob IDs matched their delivered handbook records. The installed reader returned all 27 exact topics. The five disputed [browser cases](../plugins/mega-pack/benchmarks/webmotion-boundaries.md) passed their 18 operational probes. Those results describe behavior, not a retroactive pass on the original instructions.
 
@@ -79,6 +81,13 @@ For the route check set `MEGAPACK_TEST_NEXT_MODULES` to an absolute `node_module
 On Next 16.4.6, React 19.3.1 and Motion 15.0.3 the layout kept the banner through a real Link navigation, the streamed loading state and browser Back at 320 and 1280 CSS px. The old title stayed visible for 8–9 exit frames before the new title settled. Putting the same component inside a template lost the original banner on all four transitions. This checks app-owned banner data, not arbitrary outgoing server content. Inspection covered Chrome at default zoom and the fixture theme, not other browsers or themes.
 
 Separately, on a five-band RGB PNG (120×60), the pinned Sharp converter and installed FFmpeg converter returned identical text for defaults, inversion, a ten-digit ramp and a two-character ramp at 40 columns. Both rejected a corrupt PNG. The installed run had no read access to the pinned script or Sharp. Different resampling kernels need not agree on other images.
+
+### Browser acceptance · 0.34.1
+
+An independent comparison of the two pins covered all twelve workflows, including their shared helpers. It identified two issues that name-only checks and server-based screenshots missed:
+
+- **Discovery:** Seven everyday requests, including `layout thrashing FLIP` and `backdrop-filter`, missed the intended first result in at least one search scope. The regression in `runtime/test_collections.py` checks the work description and guide name for all twelve, both without a domain and within the owning domain. Disabled, excluded and unrelated searches are separate controls.
+- **File capture:** An adjacent ES module loaded through an import map failed on a local file in Chrome (`Failed resource: script`). No frames were published. The [offline capture recipe](../plugins/mega-pack/runtime/media.md#capture-a-local-threejs-module) uses an existing esbuild 0.25.12 and Three.js 0.180.0 in this trial. At 0, 0.5 and 1 seconds the three inspected 1280×720 PNGs showed a moving ridge, with center RGB values `[223,148,44]`, `[177,134,48]` and `[146,126,55]`. Recheck the decoded pixels, not just filenames. The layout also fit 320×540 and 1280×540 under reduced motion. The renderer probe passed all four width/ratio pairs with this second Three.js release. No browser security exception or network dependency was needed for capture.
 
 ## Before turning an original off
 
