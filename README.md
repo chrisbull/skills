@@ -27,6 +27,8 @@ Install [MegaPack](./plugins/mega-pack/README.md) through Claude Code.
 
 Update with `claude plugin update mega-pack@chrisbull`, then restart Claude Code. Skills are namespaced, for example `/mega-pack:crawl4ai-setup`. Do not link this repository into Skillshare.
 
+To [verify the installed files](./docs/megapack-coverage-plan.md#check-the-installed-files) against the release checked out here, run `node scripts/check-installed.js` on macOS. This checks scripts and assets too, not just the version number.
+
 ## Why these exist
 
 ### 1. Your agent forgets everything it figured out
