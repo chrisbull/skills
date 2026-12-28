@@ -2,11 +2,17 @@
 
 This repo holds my agent skills and ships them as Claude Code plugins under `plugins/`. My own skills are part of MegaPack.
 
+## Where development happens
+- New development starts in Claude cloud: a Claude Code cloud session that clones this repo from GitHub. Chris, 2026-12-28: "I want us to start all new development in claude cloud".
+- In the cloud, work on your own branch in that clone and push often: the machine goes away. The worktree steps in this file are for the Mac mini.
+- The Mac mini is for work that truly needs that machine.
+- A merge on GitHub reaches a Mac only when the plugin is updated there.
+
 ## Branches
 
 This repo has one long-lived branch, `main`. There is no `dev`.
 
-- Work on a `task/<short-name>` branch in its own git worktree, branched from `main`.
+- Work on a `task/<short-name>` branch from `main`. On the Mac mini, give it its own git worktree.
 - When checks pass (`scripts/check.sh`, plus `node --test` and the Python runtime tests for MegaPack), merge into `main` and push `main`. Never force-push.
 - Remove the worktree and its branch after merging.
 
