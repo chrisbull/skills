@@ -298,6 +298,16 @@ HINTS = {
 }
 
 
+# Each tuple needs a match in every group, in any order. For example, a sprite
+# alone can mean an asset audit; a sprite with a drawing cue means illustration.
+CONTEXT_HINTS = {
+    'craft:generative-illustration': (('sprite', 'illustrated poppy moth wash'), ('portrait', 'narrated narration')),
+    'craft:after-effects': (('render', 'queue'), ('media', 'encoder')),
+    'webmotion:lottie-animation': (('lottie', 'ios android playback'),),
+    'hundredx:100x-ref-feature-details': (('feature', 'independent', 'review reviewer'),),
+}
+
+
 # Only advertise packaged resources after the normal playbook policy checks.
 # Never open project files, execute helpers or return a machine-specific path here.
 MEDIA_KITS = {
@@ -603,6 +613,13 @@ def playbook(text, domain=None, show=False, reference=None):
                 hints = HINTS.get(item['id'], '')
                 terms = (key + ' ' + normal(item['heading']) + ' ' + hints)
                 matches = words.intersection(terms.split())
+                for groups in CONTEXT_HINTS.get(item['id'], ()):
+                    hits = [words.intersection(group.split()) for group in groups]
+                    if all(hits):
+                        matches.update(*hits)
+                # Only the verb “set up” signals setup, not “set 100x speed up”.
+                if item['id'] == 'hundredx:100x-setup' and '100x' in words and re.search(r'\bset up\b', query):
+                    matches.update(('set', 'up'))
                 if named or matches:
                     ranked.append((key == query or ('-' in text and text in hints.split()), len(matches), item))
         seen = set()

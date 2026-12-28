@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.34.2 — Find media and build procedures by task · 2026-12-28
+
+- Match related search terms together. For example, “illustrated sprite” now finds the drawing workflow, while “sprite” still finds asset checks.
+- Find narrated portraits, the render queue, Media Encoder, mobile Lottie playback, 100x setup and independent feature review without knowing the procedure IDs. These are search fixes, not new host integrations.
+
 ## 0.34.1 — Find browser techniques and capture local modules · 2026-12-28
 
 - Find browser procedures by the work involved, including layout thrashing, backdrop filters, image conversion and shader diagnosis. Test these searches alongside the original guide names.
