@@ -84,3 +84,26 @@ printf '%s\n' '[["opening.png",90],["detail.png",150,"detail.wav"]]' | python3 -
 ```
 
 Each row is `[filename, frames, optional local voice clip]` at 30 fps. With no clips the MP4 is silent. Otherwise short or omitted voice clips are padded with silence. Supply mono 16-bit PCM WAV files at one common rate (8, 16, 24, 44.1 or 48 kHz); a long clip blocks the render instead of being cut. Inputs must be local filenames, not links or paths. Limit 60 slides, 1,800 frames each, 9,000 total. PNG limit 16 MiB each and 256 MiB combined. The output must not exist. Verify the reported frame count, then check actual playback, transitions and audible speech; an audio stream does not prove the clip is correct.
+
+### Narrate a finished static deck
+
+Keep the HTML intact. In an offline browser, open the reviewed deck, wait for fonts and artwork and export each settled slide at the same size. Keep captions visible and hide navigation only for capture. Check the framing and text of every PNG. A static deck needs no `window.seek` for this route.
+
+For a local example, use `high.png` and `low.png` at 1280×720 in a fresh private folder. With permission for local speech and an already installed macOS Samantha voice, make one recording per slide. Otherwise supply authorized WAVs or deliver the HTML and state what is missing.
+
+```sh
+/usr/bin/say -v Samantha -r 170 -o high.aiff 'High water hides the rocks.'
+/usr/bin/say -v Samantha -r 170 -o low.aiff 'As the tide falls, the rocks appear.'
+for name in high low; do
+  ffmpeg -nostdin -n -v error -i "$name.aiff" -af 'adelay=500:all=1' -ar 24000 -ac 1 -c:a pcm_s16le "$name.wav" || break
+done
+```
+
+Check both files before continuing. Allow time for speech and a pause before each cut. With four seconds for the first slide and five for the next:
+
+```sh
+printf '%s\n' '[["high.png",120,"high.wav"],["low.png",150,"low.wav"]]' | python3 -IB "$VISUAL/movie.py" tides.mp4
+ffprobe -v error -count_frames -show_entries stream=codec_name,nb_read_frames,duration -of json tides.mp4
+```
+
+Expect 270 H.264 frames with a cut between frames 119 and 120 (zero-based), plus AAC speech. Play the nine seconds, checking both lines against the captions. Deliver the original HTML alongside the verified movie. For actual animation use [the seekable scene path](ANIMATE.md), not this still sequence.

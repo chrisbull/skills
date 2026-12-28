@@ -9,6 +9,7 @@ import re
 import runpy
 import stat
 import sys
+import time
 
 
 JOURNAL = '.megapack-100x.jsonl'
@@ -19,6 +20,7 @@ USAGE = '''run.py init GOAL [--solo] | status | report | recover | log NOTE | ha
        run.py ask ID REQUEST | resolve ID done|dropped EVIDENCE | resume ID COMMIT NOTE
        run.py review-start ROUND HOST COMMIT START_UNIX END_UNIX
        run.py review-end ROUND HOST complete|partial|unreviewed NOTE
+       run.py review-timeout ROUND HOST --cancelled
        run.py rule ID KIND PROPERTY LEVEL CHECK PATH... | cover PATH | changed PATH
        run.py verify RULE fail|pass EVIDENCE [PASSED TOTAL] | verify RULE skipped REASON
        run.py sync RULE REVIEW | amend RULE NEW_ID PROPERTY EVIDENCE --approved
@@ -422,6 +424,16 @@ def main(args):
                 for row in rows:
                     print(' | '.join(row))
         else:
+            if args[0] == 'review-timeout':
+                # Confirm only the operator's report. No process control or reading findings.
+                require(len(args) == 4 and args[3] == '--cancelled', 'review-timeout ROUND HOST --cancelled')
+                key, host = args[1:3]
+                require(key in run.pending_reviews and run.review_jobs[key]['host'] == host,
+                        'expected matching open review')
+                now = int(time.time())
+                require(now >= run.review_jobs[key]['deadline'], 'review deadline has not elapsed')
+                args = ['review-end', key, host, 'unreviewed',
+                        f'Deadline elapsed; operator reported cancellation at {now}. Findings not accepted.']
             if len(args) in (4, 6) and args[0] == 'verify' and args[2] == 'fail' and run.index > STAGES.index('must-not-break'):
                 args = ['regression', args[1], *args[3:]]
             if run.apply(args) is not False:

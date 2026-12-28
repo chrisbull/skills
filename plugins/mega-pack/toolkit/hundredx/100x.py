@@ -346,6 +346,8 @@ def main(args):
             else:
                 plan = native('control.py', 'ship-budget', read=True)
             print(json.dumps(dict(plan, history=replay, launched=False)))
+        case ['review-timeout', *rest]:
+            native('run.py', 'review-timeout', *rest)
         case ['triage', '--grind']:
             native('check.py', 'grind')
         case ['triage']:

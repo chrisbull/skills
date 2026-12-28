@@ -35,6 +35,8 @@ function noOutput(cwd) {
 
 test('step validation rejects unknown, unbounded, unsafe or unverified plans before launching', t => {
   for (const plan of ['bad JSON', '[]', '[{"click":"more"}]', '[["click","more"]]',
+    '[["swipe-left","#a"],["visible","b"]]', '[["swipe-right","a",150],["visible","b"]]',
+    '[["swipe-left","a"],["wait",30],["swipe-right","a"],["visible","b"]]',
     '[["exec","code"],["visible","a"]]', '[["visible","a button"]]', '[["visible","#a"]]',
     '[["hidden","a",true]]', JSON.stringify(Array(17).fill(['visible','a'])), ' '.repeat(16385) + steps]) {
     const {cwd, run} = fixture(t, ui, plan);
@@ -245,6 +247,70 @@ test('mockup verifies the interaction at phone 3x and desktop 1x without changin
     const png = fs.readFileSync(file(row.file));
     return [row.width, row.height, row.deviceScaleFactor, png.readUInt32BE(16), png.readUInt32BE(20), row.verifiedSteps];
   }), [[390,844,3,1170,2532,4], [1440,900,1,1440,900,4]]);
+});
+
+const swipeDemo = `<!doctype html><meta charset="utf-8"><style>
+body{font:18px system-ui;margin:32px 16px;background:#f8f7f2;color:#18392e}
+main{max-width:410px;margin:auto} h1{font-size:25px} h2{margin:0 0 10px;font:600 32px Georgia,serif}
+#card{padding:28px 24px;border:1px solid #ccdaca;border-radius:20px;touch-action:pan-y;
+background:#e5eedf;user-select:none;cursor:grab}p{margin:0;line-height:1.5}footer{margin-top:20px;font-size:15px}
+</style><main><h1>Weekend recipes</h1><section id="card" data-swipe>
+<div id="first"><h2>Lemon orzo</h2><p>20 minutes · Serves 2</p></div>
+<div id="next" hidden><h2>Garden soup</h2><p>35 minutes · Serves 4</p></div>
+</section><footer>Swipe or drag to change recipes.</footer></main><script>
+const card = document.querySelector('#card'); let start, moved;
+// The expected input comes from the mockup matrix, independent of the driver's touch detection.
+const expected = e => e.isTrusted && e.pointerType === (innerWidth < 600 ? 'touch' : 'mouse');
+card.onpointerdown = e => {
+  start = undefined; moved = false;
+  if (!expected(e)) return;
+  start = e.clientX; card.setPointerCapture(e.pointerId);
+};
+card.onpointermove = e => { if (expected(e) && e.buttons && Math.abs(e.clientX-start)>50) moved=true; };
+card.onpointerup = e => {
+  if (!expected(e) || !moved || Math.abs(e.clientX-start)<55) return;
+  document.querySelector('#first').hidden = e.clientX < start;
+  document.querySelector('#next').hidden = e.clientX > start;
+};</script>`;
+
+test('mockup swipes use a touch pointer on phone and a mouse drag on desktop in both directions', chrome, t => {
+  const plan = [['visible','first'],['hidden','next'],['swipe-left','card'],['hidden','first'],
+    ['visible','next'],['shot','soup'],['swipe-right','card'],['hidden','next'],['visible','first']];
+  const {matrix,file} = fixture(t,swipeDemo,JSON.stringify(plan));
+  const run = matrix('mockup','--steps','steps.json','--playwright',engine);
+  assert.equal(run.status,0,run.stderr);
+  const doc = JSON.parse(fs.readFileSync(file('shots.json')));
+  for (const size of ['390x844','1440x900']) {
+    const first = fs.readFileSync(file(`shot-${size}.png`));
+    const next = fs.readFileSync(file(`shot-${size}-soup.png`));
+    assert.notEqual(digest(first),digest(next));
+  }
+  assert.deepEqual(doc.receipts.filter(r => r.verifiedSteps===9).map(r => r.touch), [true,false]);
+});
+
+test('recipe card flags mouse input on phone and touch on desktop', chrome, async t => {
+  const {replay} = await import('../toolkit/hundredx/evidence.mjs');
+  const {cwd} = fixture(t,swipeDemo);
+  const browser = await require(engine).chromium.launch({channel:'chrome',chromiumSandbox:true,
+    env:{HOME:cwd,TMPDIR:cwd,PATH:process.env.PATH}});
+  try {
+    for (const [width,hasTouch] of [[390,false],[1440,true]]) {
+      const page = await browser.newPage({viewport:{width,height:844},hasTouch,offline:true});
+      await page.setContent(swipeDemo);
+      await assert.rejects(replay(page,[['swipe-left','card'],['visible','next']]),/expected visible/);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
+
+test('swipe refuses unmarked, covered and inactive targets without publishing partial evidence', chrome, t => {
+  for (const [html,reason] of [[swipeDemo.replace(' data-swipe',''),/swipe surface/],
+      [swipeDemo+'<button style="position:fixed;inset:0">Cover</button>',/swipe surface/],
+      [swipeDemo.replace('>50','>5000'),/expected visible/]]) {
+    const {matrix,cwd} = fixture(t,html,'[["swipe-left","card"],["visible","next"]]');
+    const run = matrix('mockup','--steps','steps.json','--playwright',engine);
+    assert.notEqual(run.status,0); assert.match(run.stderr,reason); noOutput(cwd);
+  }
 });
 
 test('log done --mockup binds both inspected screenshots without sealing a production run', chrome, t => {

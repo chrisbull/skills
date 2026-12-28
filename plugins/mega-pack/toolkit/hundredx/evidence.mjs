@@ -56,10 +56,14 @@ export function stepPlan(name) {
     const rows = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(raw));
     if (!Array.isArray(rows) || !rows.length || rows.length > 16) throw new Error();
     const checkpoints = new Set();
-    let checked = false, wait = 0;
+    let checked = false, wait = 0, swiped = false;
     for (const row of rows) {
       if (!Array.isArray(row)) throw new Error();
       const [op,arg,id] = row;
+      if (op !== 'wait') {
+        if (swiped && !isAssertion(op)) throw new Error();
+        swiped = op === 'swipe-left' || op === 'swipe-right';
+      }
       if (op === 'click' && row.length === 3) {
         // An extra literal check, never a selector. Permit simple labels in replay Markdown.
         if (!validId(id) || typeof arg !== 'string' || !/^text=[\p{L}\p{N}][\p{L}\p{M}\p{N} -]{0,63}$/u.test(arg) ||
@@ -73,7 +77,7 @@ export function stepPlan(name) {
         if (!checked || typeof arg !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(arg) ||
             checkpoints.size >= 4 || checkpoints.has(arg)) throw new Error();
         checkpoints.add(arg);
-      } else if (!(op === 'click' || isAssertion(op)) || !validId(arg)) throw new Error();
+      } else if (!(['click','swipe-left','swipe-right'].includes(op) || isAssertion(op)) || !validId(arg)) throw new Error();
       checked = isAssertion(op);
     }
     if (!checked) throw new Error();
@@ -130,6 +134,69 @@ export function reviewedSource(input) {
   }};
 }
 
+// Horizontal drag on a deliberately marked, non-interactive surface. Input is sent
+// through Chromium, not synthetic DOM events. Do not accept coordinates from a plan.
+async function swipe(page, el, id, op, step) {
+  const target = await el.elementHandle({timeout:2000});
+  let session, evidence;
+  try {
+    evidence = await target.evaluateHandle((node, {id,sign}) => {
+      const control = 'a,button,input,textarea,select,label,summary,iframe,object,embed,[contenteditable],[inert],[role=button],[role=link]';
+      if (node.id !== id || !node.matches(':is(div,article,section)[data-swipe]') ||
+          node.closest(control) || node.querySelector(control) ||
+          !node.checkVisibility({opacityProperty:true,visibilityProperty:true})) return null;
+      const r = node.getBoundingClientRect();
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || r.width < 100 || r.height < 44) return null;
+      const dx = sign * Math.min(120, r.width * .3);
+      const y = Math.floor(r.top + r.height / 2);
+      const path = Array.from({length:9}, (_,i) => ({x:Math.floor(r.left + r.width/2 + dx*(i-4)/4), y}));
+      if (!path.every(p => node.contains(document.elementFromPoint(p.x,p.y)))) return null;
+      const touch = navigator.maxTouchPoints > 0;
+      const state = {path,touch};
+      const events = new AbortController();
+      state.close = () => events.abort();
+      function observe(e) {
+        if (!e.isTrusted || e.pointerType !== (touch ? 'touch' : 'mouse')) return;
+        if (e.type === 'pointerdown' && node.isConnected && node.id === id && node.contains(e.target)) {
+          state.pointer = e.pointerId;
+          state.start = e.clientX;
+        } else if (e.pointerId === state.pointer) {
+          if (e.type === 'pointermove' && sign * (e.clientX - state.start) >= 50) state.moved = true;
+          if (e.type === 'pointerup' && state.moved && sign * (e.clientX - state.start) >= 50) state.finished = true;
+        }
+      }
+      for (const type of ['pointerdown','pointermove','pointerup']) {
+        window.addEventListener(type, observe, {capture:true,signal:events.signal});
+      }
+      return state;
+    }, {id,sign:op === 'swipe-left' ? -1 : 1});
+    const route = await evidence.evaluate(s => s && {path:s.path,touch:s.touch});
+    if (!route) throw new Error(`Step ${step}: expected an unobstructed swipe surface.`);
+    const {path,touch} = route;
+    if (touch) {
+      session = await page.context().newCDPSession(page);
+      for (const [i,p] of path.entries()) {
+        await session.send('Input.dispatchTouchEvent',{type:i ? 'touchMove':'touchStart',touchPoints:[p]});
+      }
+      await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    } else {
+      await page.mouse.move(path[0].x,path[0].y);
+      await page.mouse.down();
+      try {
+        for (const p of path.slice(1)) await page.mouse.move(p.x,p.y);
+      } finally { await page.mouse.up(); }
+    }
+    if (!await evidence.evaluate(s => s.finished)) throw new Error(`Step ${step}: incomplete swipe.`);
+  } finally {
+    if (session) await session.detach();
+    if (evidence) {
+      await evidence.evaluate(s => s?.close());
+      await evidence.dispose();
+    }
+    await target.dispose();
+  }
+}
+
 // Steps run once on each fresh viewport, not again on rotation. Recheck all trailing assertions.
 export async function replay(page, rows, rotated = false, checkpoint) {
   const start = rotated ? rows.findLastIndex(([op]) => !isAssertion(op)) + 1 : 0;
@@ -144,6 +211,10 @@ export async function replay(page, rows, rotated = false, checkpoint) {
     // In quirks mode CSS #id matching can ignore case. Never treat a near match as evidence.
     if (await el.getAttribute('id') !== id) throw new Error(`Step ${i+1}: expected exact id.`);
     let passed;
+    if (op === 'swipe-left' || op === 'swipe-right') {
+      await swipe(page, el, id, op, i+1);
+      continue;
+    }
     if (op === 'click') {
       const button = page.locator(`button[type="button"]#${id}:enabled`);
       if (await button.count() !== 1) throw new Error(`Step ${i+1}: expected an enabled, non-submit button.`);

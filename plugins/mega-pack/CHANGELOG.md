@@ -1,5 +1,12 @@
 # MegaPack changelog
 
+## 0.32.0 — Exercise the local workflows · 2026-12-27
+
+- Replay left and right gestures on marked local cards. Check Chromium touch input and desktop drags separately, then verify the resulting state. This does not assess how a gesture feels on a device.
+- Record an expired review as unreviewed only after the operator confirms cancellation. Check the deadline and both IDs under the journal lock. Never signal a process or change findings.
+- Test a loopback endpoint across four commits, download and parse a monthly CSV in Chrome, and verify a clean offline install, build, start and wrapup captures from a detached checkout.
+- Render a two-week Git recap and verify the pictures and spoken audio of a narrated MP4 against the finished slides and local voice clips. No changes to historical grades or source holds.
+
 ## 0.31.0 — Check the replacement, not just the answer · 2026-12-27
 
 - Resolve several open asks in one stage update, export the three state lines, and check handoff packets against the run and decision journals.

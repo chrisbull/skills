@@ -4,7 +4,9 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.31: [check a slide inventory](toolkit/visual/START.md) before rendering, [preview SVG cutouts and measure frame colors](runtime/media.md), or [run a solo review, check a handoff and export a comparison report](toolkit/hundredx/COMPAT.md).
+New in 0.32: [replay a swipe on a local prototype](toolkit/hundredx/USAGE.md), [record a timed-out review](toolkit/hundredx/COMPAT.md#triage-and-stop-decisions) or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md). The checks use a private Git checkout, loopback web app and offline media tools.
+
+In 0.31: [check a slide inventory](toolkit/visual/START.md) before rendering, [preview SVG cutouts and measure frame colors](runtime/media.md), or [run a solo review, check a handoff and export a comparison report](toolkit/hundredx/COMPAT.md).
 
 When a procedure carries an incomplete-answer warning, its exact read now gives the expected local outcome and what still differs. [Inspect or run the checks](benchmarks/README.md#checking-a-replacement) for one case or all 54. Looking up a procedure never executes a test or changes a score.
 

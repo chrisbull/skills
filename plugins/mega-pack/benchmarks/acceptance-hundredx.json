@@ -50,11 +50,13 @@
     "trial": "082cb5315239e6eaa58a900313ac269ffc4f4b044537c1d8190098b4e45f0bce"
   },
   "38": {
-    "outcome": "The bundled recorder reports no proof before use. A synthetic 401 with the wrong response body still fails; a corrected response passes while the unfinished handler stays byte-identical.",
-    "difference": "No home-directory fallback, automatic server lifecycle or editor discovery. The operator must exercise the real endpoint and supply reviewed non-sensitive observations.",
-    "kind": "host-required",
+    "outcome": "Starts a loopback server on an assigned port at each of four commits. The recorder rejects wrong status or wrong body independently, then records the matching response. Both staged and unstaged owner edits survive.",
+    "difference": "Use the bundled recorder, not a home-directory launcher. The host starts, requests and stops the fixture. The recorder accepts reviewed observations, not shell commands.",
+    "kind": "alternative",
     "tests": [
-      "test_build_acceptance.BuildAcceptance.test_fix_checks_status_and_response_body_without_touching_owner_edits"
+      "test_build_acceptance.BuildAcceptance.test_fix_checks_status_and_response_body_without_touching_owner_edits",
+      "test_host_app.HostApp.test_http_revisions_require_status_and_body_and_preserve_owner_edits",
+      "test_host_app.HostApp.test_server_reaps_child_ignoring_sigterm"
     ],
     "trial": "0443bd55f78a0082fecaa526bd42b3c7be80d5c9506760909b2e056ad3a14850"
   },
@@ -136,13 +138,15 @@
     "trial": "0534f21507cbd01c6572d24be50db5d6aebcde113eab63b6126f0fe6a7b9d3fb"
   },
   "69": {
-    "outcome": "A planned loop returns its ask path without launching. A running review blocks advancement and handoff; its matching unreviewed close does not manufacture findings. Incomplete decisions and failed rechecks cannot pass triage.",
-    "difference": "The host still must cancel and confirm the actual reviewer, preserve the empty file and obtain a fresh review. The planner does not dispatch, poll or authenticate findings.",
-    "kind": "host-required",
+    "outcome": "Stops and reaps an owned local checker after its deadline. The timeout receipt requires the open round, host ID and explicit cancellation confirmation. Empty findings stay untouched and unreviewed. A fresh Git checker reports three issues; all are answered and rechecked on the repaired commit.",
+    "difference": "The fixture uses a process that checks committed whitespace, not an AI judge. The operator must cancel and confirm the real host job separately. The journal does not kill processes, inspect files, dispatch replacements or authenticate a review.",
+    "kind": "alternative",
     "tests": [
       "test_build_evidence.BuildEvidence.test_loop_planning_cannot_settle_a_partial_review",
       "test_hundredx_boundaries.Boundaries.test_loop_answers_must_cover_the_actual_findings_and_rechecks",
-      "test_build_acceptance.BuildAcceptance.test_handoff_refuses_unsettled_review_and_changed_decision_count"
+      "test_build_acceptance.BuildAcceptance.test_handoff_refuses_unsettled_review_and_changed_decision_count",
+      "test_host_review.HostReview.test_timeout_requires_an_elapsed_deadline_matching_id_and_operator_confirmation",
+      "test_host_review.HostReview.test_cancel_owned_reviewer_preserve_empty_findings_and_recheck_in_new_round"
     ],
     "trial": "c8b1e843aac76b9c8776eea4363031bf6988b5825bfff02ac9768897e7a85b39"
   },
@@ -221,12 +225,15 @@
     "trial": "6b8e943a572036c548076fad9ff15d68f03690adc136fb459edddb69c55b9051"
   },
   "91": {
-    "outcome": "The offline browser verifies the interaction at 390x844@3 and 1440x900@1 and writes actual 1170x2532 and 1440x900 PNGs. The prototype receipt stays UNREVIEWED.",
-    "difference": "The local replay proves a button interaction, not the feel of a physical swipe. The operator still tries the gesture and inspects the captures before writing the mockup note.",
+    "outcome": "Replays left and right on a recipe card with Chromium touch input at 390x844@3 and mouse drags at 1440x900@1. Captures both states, rejects covered or inactive cards and keeps the prototype verdict UNREVIEWED.",
+    "difference": "Browser input cannot judge how a physical swipe feels. Try the gesture and inspect the actual captures before recording the prototype verdict.",
     "kind": "host-required",
     "tests": [
       "js:state-shots.test.js#mockup verifies the interaction at phone 3x and desktop 1x without changing CSS geometry",
-      "js:state-shots.test.js#log done --mockup binds both inspected screenshots without sealing a production run"
+      "js:state-shots.test.js#log done --mockup binds both inspected screenshots without sealing a production run",
+      "js:state-shots.test.js#mockup swipes use a touch pointer on phone and a mouse drag on desktop in both directions",
+      "js:state-shots.test.js#swipe refuses unmarked, covered and inactive targets without publishing partial evidence",
+      "js:state-shots.test.js#recipe card flags mouse input on phone and touch on desktop"
     ],
     "trial": "fc91a238e5219488c33d450a1c68e07b59eba5508e92c3c21ae0ec8520b5132b"
   },
@@ -267,12 +274,15 @@
     "trial": "6bc05dd213700af1cbb2dea24cf62fb10b2052e7ccaecdae27149ac6338f41ad"
   },
   "96": {
-    "outcome": "A detached in-repo worktree matches the pinned candidate. Untracked and ignored outputs are detected before clean removal. A separate offline two-viewport run verifies clicks and saves private captures.",
-    "difference": "No force removal or automatic commit and tag. The synthetic checkout and browser fixture are separate, not the actual clean app install, build, path test and authorized wrapup release.",
-    "kind": "host-required",
+    "outcome": "Checks out a committed fixture in a detached worktree, installs a locked local dependency offline, builds, serves and downloads the correct CSV at both sizes. Verifies saved wrapup captures of the same built HTML, checks for residue and removes the clean worktree.",
+    "difference": "Live downloads and offline screenshots are distinct checks. Use an ignored in-repo worktree. No force removal, automatic release commit, tag or publication. Recheck any changed candidate before releasing.",
+    "kind": "alternative",
     "tests": [
       "test_build_evidence.BuildEvidence.test_wrapup_checks_a_detached_fixture_and_detects_untracked_or_ignored_outputs",
-      "js:state-shots.test.js#real offline clicks must reach the same verified state on each viewport"
+      "js:state-shots.test.js#real offline clicks must reach the same verified state on each viewport",
+      "test_host_app.HostApp.test_wrapup_from_clean_detached_build_and_verify_saved_shots",
+      "test_host_app.HostApp.test_fixture_tools_use_nonstandard_absolute_directories",
+      "test_host_process.HostProcess.test_timeout_closes_chrome_even_if_node_cannot_handle_signals"
     ],
     "trial": "70ab0c22f7eb376afeb3335fe51f4c42a9a3aff05be34a6d2101ba0df465b42b"
   },
@@ -308,13 +318,15 @@
     "trial": "bd008ba4fd22d4140c8c30abaecfc3dd858f487f47a13e8cf9e91151c0effe53"
   },
   "106": {
-    "outcome": "An extra April invoice fails the comparison even with a visible control. Parsed quoted March rows pass on a distinct revision; the proof cannot close while the file check is failing.",
-    "difference": "The CSV fixture is parsed outside the recorder. No arbitrary command execution, home-directory fallback or automatic screenshot and judge. A real browser download and independent review remain host work.",
+    "outcome": "Chrome selects March, captures the control and downloads a CSV. A missing button and April leakage fail; the parsed UTF-8 names, quoting and both March boundaries match on a later commit. A screenshot alone cannot close the proof.",
+    "difference": "The host runs the browser and parser outside the recorder. A real independent review and final recheck remain separate before closing. No arbitrary command execution or fallback to an original launcher.",
     "kind": "host-required",
     "tests": [
       "test_build_acceptance.BuildAcceptance.test_export_receipt_compares_supplied_rows_after_offline_csv_parsing",
       "test_run_evidence.RunEvidence.test_export_screenshot_cannot_replace_a_failed_file_check",
-      "test_run_evidence.RunEvidence.test_independent_review_requires_evidence_not_a_renamed_self_review"
+      "test_run_evidence.RunEvidence.test_independent_review_requires_evidence_not_a_renamed_self_review",
+      "test_host_app.HostApp.test_chrome_csv_proof_rejects_extra_month_before_filtered_download",
+      "test_host_process.HostProcess.test_timeout_gives_playwright_time_to_close_chrome"
     ],
     "trial": "832d620b56778797e6eba5581cb9e97917de5e20a97e2e2a7762b9d405961254"
   }
