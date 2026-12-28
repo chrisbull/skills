@@ -55,15 +55,15 @@ At `3f3b9c4`, `node scripts/check-installed.js` matched all 696 files and seven 
 
 ### Source decisions on the release machine · 2026-12-28
 
-All six checkouts below were clean and had no direct skill links in Claude, Cursor, the universal skill directory or Codex. That makes them retained sources, not required runtime installs. See the [media inventory](../plugins/mega-pack/benchmarks/media-source-audit.md) for the full media pins. No collection grade has been changed.
+All six checkouts were clean and unlinked in Claude, Cursor, the universal skill directory and Codex. After the 0.34.1 checks the manager removed the two browser packages. The other four remain unlinked. See the [media inventory](../plugins/mega-pack/benchmarks/media-source-audit.md) for the full media pins. No collection grade has been changed.
 
-| Source | Git pin | Why the manager checkout is retained |
+| Source | Git pin | Manager decision and scope |
 | --- | --- | --- |
 | Generative illustration | `0663e9c` | Local drawing and importing an asset do not establish arbitrary remote generation. |
 | JavaScript animation | `096fc18` | Timed callbacks and local rendering are not the upstream arrangements or live audio generation. |
 | Motion design | `1af5229` | Real native playback, editing and encoding are separate from Chrome and host doubles. |
-| Web animation | `4aeef54` | Historical cases 2, 6 and 22. Preserve the reduced-motion and route ownership alternatives and measure actual compositing rather than claiming a universal cost rule. |
-| WebGL animation | `e4430a8` | Historical cases 15 and 17. A fixed particle cutoff and black pixels as a compiler diagnosis are not reliable requirements. |
+| Web animation | `4aeef54` | Removed. For cases 2, 6 and 22 accept useful reduced-motion feedback, a persistent layout with immutable banner data, and measured compositing. Not a promise of arbitrary page exits or a universal rendering cost. |
+| WebGL animation | `e4430a8` | Removed. For cases 15 and 17 accept verified spatial links and compiler, linker and pixel checks. No fixed particle cutoff or diagnosis from black pixels alone. |
 | Build toolkit | `37253f2` | Compared with `37ee2d6`, the six assets and launcher match, but 13 primary guides, 16 references and 38 library files differ. Keep the checkout for the open host checks. |
 
 The browser sources contain 42 and 20 tracked files respectively. At the pinned revisions all 12 primary guide and 15 reference blob IDs matched their delivered handbook records. The installed reader returned all 27 exact topics. The five disputed [browser cases](../plugins/mega-pack/benchmarks/webmotion-boundaries.md) passed their 18 operational probes. Those results describe behavior, not a retroactive pass on the original instructions.
@@ -88,6 +88,14 @@ An independent comparison of the two pins covered all twelve workflows, includin
 
 - **Discovery:** Seven everyday requests, including `layout thrashing FLIP` and `backdrop-filter`, missed the intended first result in at least one search scope. The regression in `runtime/test_collections.py` checks the work description and guide name for all twelve, both without a domain and within the owning domain. Disabled, excluded and unrelated searches are separate controls.
 - **File capture:** An adjacent ES module loaded through an import map failed on a local file in Chrome (`Failed resource: script`). No frames were published. The [offline capture recipe](../plugins/mega-pack/runtime/media.md#capture-a-local-threejs-module) uses an existing esbuild 0.25.12 and Three.js 0.180.0 in this trial. At 0, 0.5 and 1 seconds the three inspected 1280×720 PNGs showed a moving ridge, with center RGB values `[223,148,44]`, `[177,134,48]` and `[146,126,55]`. Recheck the decoded pixels, not just filenames. The layout also fit 320×540 and 1280×540 under reduced motion. The renderer probe passed all four width/ratio pairs with this second Three.js release. No browser security exception or network dependency was needed for capture.
+
+### Installed and rechecked · 0.34.1
+
+Release `54c8f86` matched the installed 696 files and seven executable modes. Fresh Claude startup registered 62 skills, two commands and three agents once each. The source suites passed 607 runtime, 12 catalog, 407 plugin Node and 19 repository tests. An earlier visual test timed out under load; it passed in isolation and the full plugin suite passed serially without skipping tests.
+
+The decision above applies only to these two pinned browser packages on this machine. It follows a separate review of every sibling and helper, the five case decisions, real host runs and the installation checks, not a change to the original grading rules. Before removal both public recovery pins matched, with no local-only work or incoming bindings. Skillshare moved both checkouts to its recovery trash. Sync changed no unrelated bindings or other skill records. For recovery during retention, use `skillshare trash restore <name>` with `_iart-ai-web-animation-skills` or `_iart-ai-webgl-animation-skills`, verify the pin and preview sync before applying it.
+
+After removal, the installed MCP returned all 48 first hits and all 27 exact topics with network, source and recovery store reads blocked. The digest of the delivered content, reference and tool descriptors matched the pre-removal reader. All 25 referenced files were present. Separately, the four Next transitions, four Three.js cases and 83 installed browser tests passed. The installed 151-check report matched the release checkout byte for byte. These reruns are not additional source tests.
 
 ## Before turning an original off
 
