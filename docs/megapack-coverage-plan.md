@@ -42,6 +42,44 @@ Two deliberate differences: the [response check](../plugins/mega-pack/toolkit/hu
 
 Run `node --test plugins/mega-pack/tests/*companion*.test.js plugins/mega-pack/tests/state-shots.test.js` with the trusted browser prerequisites and `python3 -IB -m unittest discover -s plugins/mega-pack/runtime -p test_build_snapshot.py`. These checks don't change the original guidance grades or release any source hold.
 
+### Verified release: 0.34.0 · 2026-12-28
+
+At `3f3b9c4`, `node scripts/check-installed.js` matched all 696 files and seven executable modes to plugin tree `0ccfb7742cb8273299340aee5a7f474599a277e2`, including after the tests. A fresh Claude initialization with no model turn and no plugin override registered all 62 skills, two commands and three agents exactly once. The separate synced frontend skill remains outside Skillshare. All 26 selected additions have their own instructions and agent metadata plus 66 supporting files between them.
+
+- **Actual use:** 605 runtime, 12 catalog, 407 plugin Node and 19 repository Node tests passed in the checkout. Portable installed reruns passed 529 runtime, 12 catalog and 347 Node tests. Don't add reruns to the source total. The normal installed and source workflow reports again matched the 0.33 digest, with 151 local probes passing. The history fixture for the citation test was the release checkout, not an original skill package.
+- **Without the originals:** With network and original checkout reads denied, the installed build companions passed 41 tests and all six search → exact read paths returned the correct tools over MCP. Under read denial covering 31 roots, the installed reader returned all 307 approved procedures and 85 distinct handbook topics (121 reads including aliases), withheld content and tools on 27 excluded map rows, and routed all 38 standalone names. Separate offline exercises ran the six scripts from the selected additions: contrast CLI and MCP, two inventory scanners, the planning workspace initializer and the one-turn planner. Wrong contrast, a session mismatch and an attempted overwrite failed as expected. No reminder was created. With no catalog in a private home, synthetic `SessionStart`, `Stop` and neutral `UserPromptSubmit` calls to the installed hook commands exited zero with no output.
+- **Limit:** The full Chrome suite passed normally, not inside a second macOS sandbox. A blank page without plugin code reproduced `browser.newPage: Target crashed` with an additional allow-default profile and with read denials, but opened normally without the outer profile. Do not disable the browser sandbox to get a green run.
+- **External evidence:** The five [media cases](../plugins/mega-pack/benchmarks/acceptance-craft.json) require verification in Adobe authoring/encoding tools, a native player or an authorized music workflow. The eleven [build cases](../plugins/mega-pack/benchmarks/acceptance-hundredx.json) cover actual scheduling, host configuration, model and cost approvals, independent project acceptance and physical gesture evaluation. Selecting just those 16 cases with the installed workflow runner passed all 43 associated local checks. None involved activating a live service. These are not 16 missing scripts. A local test cannot grant access or stand in for the operator.
+
+### Source decisions on the release machine · 2026-12-28
+
+All six checkouts below were clean and had no direct skill links in Claude, Cursor, the universal skill directory or Codex. That makes them retained sources, not required runtime installs. See the [media inventory](../plugins/mega-pack/benchmarks/media-source-audit.md) for the full media pins. No collection grade has been changed.
+
+| Source | Git pin | Why the manager checkout is retained |
+| --- | --- | --- |
+| Generative illustration | `0663e9c` | Local drawing and importing an asset do not establish arbitrary remote generation. |
+| JavaScript animation | `096fc18` | Timed callbacks and local rendering are not the upstream arrangements or live audio generation. |
+| Motion design | `1af5229` | Real native playback, editing and encoding are separate from Chrome and host doubles. |
+| Web animation | `4aeef54` | Historical cases 2, 6 and 22. Preserve the reduced-motion and route ownership alternatives and measure actual compositing rather than claiming a universal cost rule. |
+| WebGL animation | `e4430a8` | Historical cases 15 and 17. A fixed particle cutoff and black pixels as a compiler diagnosis are not reliable requirements. |
+| Build toolkit | `37253f2` | The six assets match `37ee2d6`, not the entire checkout. Reconcile revisions and check live host responsibilities separately. |
+
+The browser sources contain 42 and 20 tracked files respectively. At the pinned revisions all 12 primary guide and 15 reference blob IDs matched their delivered handbook records. The installed reader returned all 27 exact topics. The five disputed [browser cases](../plugins/mega-pack/benchmarks/webmotion-boundaries.md) passed their 18 operational probes. Those results describe behavior, not a retroactive pass on the original instructions.
+
+## Browser host checks
+
+Run these optional repository checks only on **reviewed** examples, with trusted, already installed local libraries. They execute code from the selected guide. Verify the installation first and use a clean test environment with no secrets. They are separate from the portable tests: no dependency downloads or changes to the installed plugin are required. A missing prerequisite is not a passing result.
+
+Set `MEGAPACK_TEST_PLUGIN` to the absolute path of the verified plugin root and `MEGAPACK_TEST_PLAYWRIGHT` to the absolute path of a local `playwright-core` or `playwright` package. The checks use Chrome. For the graphics check, set `MEGAPACK_TEST_THREE` to the `three` package root, including its `build/three.module.js` and `build/three.core.js` files. Run `node scripts/probe-webgl-host.js` from this repository.
+
+On 0.34.0 with Chrome 159, Playwright Core 1.64.1 and Three.js 0.185.1, the real renderer exercised the bundled field and 50,000 snow points in one draw per scene. At 320 and 1280 CSS px with device pixel ratios 1 and 3 (rendering capped at 2), the field changed over time, replay matched byte for byte, and disposal released the resources. At 320 px and ratio 1 the center was `[224,148,44,255]`; dropping the output conversion produced `[190,76,6,255]` and failed. Freezing time failed the motion check. A linked black frame was distinct from a broken fragment shader. These are automated framebuffer checks, not a visual assessment or a guarantee of frame rate on another device.
+
+For the route check set `MEGAPACK_TEST_NEXT_MODULES` to an absolute `node_modules` directory with compatible `next`, its native `@next/swc` binary, `motion`, `react`, `react-dom`, `typescript`, `@types/node` and `@types/react`. Run `node scripts/probe-route-host.js` from a writable checkout. The probe builds an isolated fixture from the three TSX examples, listens temporarily on loopback and removes the fixture on exit. It does not start your own application.
+
+On Next 16.4.6, React 19.3.1 and Motion 15.0.3 the layout kept the banner through a real Link navigation, the streamed loading state and browser Back at 320 and 1280 CSS px. The old title stayed visible for 8–9 exit frames before the new title settled. Putting the same component inside a template lost the original banner on all four transitions. This checks app-owned banner data, not arbitrary outgoing server content. Inspection covered Chrome at default zoom and the fixture theme, not other browsers or themes.
+
+Separately, on a five-band RGB PNG (120×60), the pinned Sharp converter and installed FFmpeg converter returned identical text for defaults, inversion, a ten-digit ramp and a two-character ramp at 40 columns. Both rejected a corrupt PNG. The installed run had no read access to the pinned script or Sharp. Different resampling kernels need not agree on other images.
+
 ## Before turning an original off
 
 - Verify the installed version, all linked files and the host’s active binding, not just the repository checkout. Use synthetic data, private output directories and local tools for repeatable checks. Do not buy provider calls or deploy for verification.
