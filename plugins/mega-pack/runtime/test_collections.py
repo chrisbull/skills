@@ -47,6 +47,45 @@ class Release(unittest.TestCase):
                 self.assertEqual(ids[:1], [alias])
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_browser_motion_discovery(self, _):
+        for topic, name in [
+            ('layout thrashing FLIP', '60fps-animation'),
+            ('backdrop-filter', 'glassmorphism'),
+            ('hero scrolling Lenis', 'gsap-web'),
+            ('image to characters', 'ascii-animation'),
+            ('spatial hash neighbors', 'particle-system'),
+            ('GLSL black canvas', 'shader-glsl'),
+            ('spring button feedback', 'micro-interaction'),
+            ('reduced motion carousel', 'accessible-animation'),
+            ('SVG path morph', 'svg-animation'),
+            ('Lottie player', 'lottie-animation'),
+            ('App Router exit animation', 'page-transition-animation'),
+            ('Three.js instanced mesh', 'threejs-animation'),
+        ]:
+            owner = 'design' if name == 'glassmorphism' else 'frontend'
+            for domain in (None, owner):
+                for query in (topic, name):
+                    with self.subTest(query=query, domain=domain):
+                        ids = [item['id'] for item in pack.playbook(query, domain)['matches']]
+                        self.assertEqual(ids[:1], ['webmotion:' + name])
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_browser_hints_respect_search_boundaries(self, policy):
+        for query, alias in [('canvas animation', 'craft:javascript-animation'),
+                             ('image generation', 'taste:image-direction'),
+                             ('code review feedback', 'superpowers:receiving-code-review')]:
+            with self.subTest(query=query):
+                self.assertEqual(pack.playbook(query)['matches'][0]['id'], alias)
+        self.assertEqual(pack.playbook('SEO backdrop-filter')['status'], 'blocked')
+        self.assertFalse(pack.playbook('backdrop-filter', 'frontend')['matches'])
+        policy.return_value = (set(), set(), {'webmotion'}, set())
+        self.assertFalse(pack.playbook('backdrop-filter')['matches'])
+        section = next(item for item in pack.book_entries('webmotion') if item['id'] == 'webmotion:gsap-web')
+        policy.return_value = (set(), set(), set(), {(section['path'], section['heading'])})
+        self.assertFalse(pack.playbook('hero scrolling Lenis', 'frontend')['matches'])
+        self.assertEqual(pack.playbook('webmotion:gsap-web', show=True)['status'], 'disabled')
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_taste_skill_names_find_their_own_section(self, _):
         names = {'design-taste-frontend': 'taste-skill', 'taste-illustrate': 'illustrate', 'taste-mascot': 'mascot'}
         names.update({'taste-style-' + n: n for n in (

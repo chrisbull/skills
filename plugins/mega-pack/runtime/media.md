@@ -36,6 +36,24 @@ Implement `?t=N` in the page, setting `window.__ready = true` only after the req
 
 For a seekable illustration, read `toolkit/visual/ANIMATE.md` and point `$VISUAL` at that bundled directory. Its exporter uses a `window.ready` Promise and `window.seek(seconds)`, not the still sampler’s `window.__ready` flag. Render silent by default; only use authorized audio.
 
+### Capture a local Three.js module
+
+`seek-shot.sh` opens a `file:` URL. A local import map that works on the project server can fail with `Failed resource: script` here: Chrome may block adjacent ES modules. Do not relax the browser's security. Use a self-contained browser bundle instead. Keep the project's normal source and imports unchanged.
+
+For the full-screen field in `webmotion:shader-glsl`, save its complete JS block (including the `three` import) as `field.js` in a new private working directory. If a trusted local esbuild is already available, set `ESBUILD` to its absolute executable path and `THREE_MODULE` to the absolute path of the reviewed `three/build/three.module.js` next to its matching `three.core.js`. Use a fresh output name:
+
+```sh
+"$ESBUILD" --bundle --platform=browser --format=iife --alias:three="$THREE_MODULE" --outfile=field.bundle.js < field.js
+```
+
+Use this `field.html` beside the bundle; load it as a **classic** script after the canvas. Inspect the inputs and output first. Then use the shared check above with `field.html 0 0.5 1`. Confirm the three images differ and match the expected field. If bundling, browser access or WebGL is unavailable, report the missing check. A frame from the project server alone does not verify the file workflow.
+
+```html
+<!doctype html>
+<style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas><script src="./field.bundle.js"></script>
+```
+
 ### Check the painted colors at a known time
 
 For a trusted, self-contained `?t=` study, the shared `seek.mjs` module can measure the **composited PNG**, separately from the page's code. Use the same trust and offline setup as `seek-shot.sh`. Put the intended foreground and ground under the probe points at **every** sampled time. Use interior pixels of solid patches, not anti-aliased edges. This example assumes text and ground patches at (32,32) and (120,32) and a moving gradient at (416,166). Replace those locations with your own.

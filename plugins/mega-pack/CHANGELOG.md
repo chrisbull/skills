@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.34.1 — Find browser techniques and capture local modules · 2026-12-28
+
+- Find browser procedures by the work involved, including layout thrashing, backdrop filters, image conversion and shader diagnosis. Test these searches alongside the original guide names.
+- Show how to capture the Three.js field from a local file when Chrome blocks module imports. The example uses an existing bundler, not a download or a browser security exception.
+
 ## 0.34.0 — Ship the build checks beside the instructions · 2026-12-27
 
 - Bundle runnable checks for asset folders, game economies, money calculations and explicit state models. Exact build lookups now return the scripts, the doctor checks their presence, and packaging checks their upstream Git blobs and change notices.
