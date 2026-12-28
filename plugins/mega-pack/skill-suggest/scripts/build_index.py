@@ -274,6 +274,7 @@ def compile_index(cdir, warn=None):
             "name": str(e["name"]).strip(),
             "source": str(e.get("source", "")),
             "visible": bool(e.get("visible", False)),
+            "model_invocable": e.get("model_invocable"),
             "invoke_type": e["invoke_type"],
             "invoke": str(e["invoke"]).strip(),
             "slash": str(e.get("slash", "") or ""),

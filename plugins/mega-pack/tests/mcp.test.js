@@ -210,6 +210,19 @@ test('the domains offered are the ones pack.py knows', async t => {
   assert.deepStrictEqual(tools[0].inputSchema.properties.domain.enum, JSON.parse(stdout));
 });
 
+test('route advertises standalone and user-only matches without inventing a guide', async t => {
+  const server = startServer(t);
+  const { tools } = (await server.request('tools/list')).result;
+  const { description } = tools.find(tool => tool.name === 'route');
+  assert.match(description, /own_skills/);
+  assert.match(description, /user_only/);
+  const result = JSON.parse((await server.call('route', { objective: 'PR triage then use the minimalist style' })).text);
+  assert.strictEqual(result.status, 'plan');
+  assert.deepStrictEqual(result.domains, []);
+  assert.deepStrictEqual(result.own_skills, ['project-flow-ops', 'minimalist-skill']);
+  assert.deepStrictEqual(result.user_only, ['minimalist-skill']);
+});
+
 test('lookups return exactly what pack.py prints', async t => {
   const server = startServer(t);
   const cases = [

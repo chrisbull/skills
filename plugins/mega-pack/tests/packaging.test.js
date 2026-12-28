@@ -37,6 +37,29 @@ test('the manifest lists exactly the commands, agents and skills on disk', () =>
   assert.deepStrictEqual(listed('skills'), skills.sort());
 });
 
+test('the README groups every shipped skill by its invocation policy', () => {
+  const readme = read('README.md');
+  for (const dir of listed('skills')) {
+    const manual = /^disable-model-invocation: true$/m.test(read(`${dir}/SKILL.md`).split('---')[1]);
+    const group = manual ? 'User-invoked' : 'Model-invoked';
+    const sections = readme.split(/^## /m).filter(section => section.includes(`](${dir}/SKILL.md)`));
+    assert.deepStrictEqual(sections.map(section => section.split('\n')[0]), [group], dir);
+  }
+});
+
+test('skill-suggest respects invocation policy and stays local by default', () => {
+  const { spawnSync } = require('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'skill-suggest-'));
+  try {
+    const result = spawnSync('python3', ['-IB', path.join(__dirname, 'test_skill_suggest.py')], {
+      cwd: tmp, encoding: 'utf8', env: { HOME: tmp, TMPDIR: tmp, PATH: process.env.PATH }
+    });
+    assert.strictEqual(result.status, 0, result.stdout + result.stderr);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 // Chris's own skills. Of skill-finder, only SKILL.md is adapted from another project.
 const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setup', 'create-rule', 'darkmatter-ui',
   'minimalist-skill', 'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',

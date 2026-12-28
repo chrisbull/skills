@@ -1,129 +1,170 @@
 #!/usr/bin/env bash
-# scan-skills.sh — enumerate skill files, extract frontmatter and UTC mtime
-# Usage: scan-skills.sh [CWD_SKILLS_DIR]
-# Output: JSON to stdout
-#
-# When CWD_SKILLS_DIR is omitted, defaults to $PWD/.claude/skills so the
-# script always picks up project-level skills without relying on the caller.
-#
-# Environment:
-#   RULES_DISTILL_GLOBAL_DIR   Override ~/.claude/skills (for testing only;
-#                              do not set in production — intended for bats tests)
-#   RULES_DISTILL_PROJECT_DIR  Override project dir detection (for testing only)
-
+# Changed from affaan-m/ECC@c05b2d6 (MIT): scoped, link-safe MegaPack inventory.
+# Usage: scan-skills.sh [--include-pack|--no-pack] [--allow-linked-skill DIR]... [CWD_SKILLS_DIR]
+# Keep the standalone global/project overrides for fixtures. No cache discovery.
 set -euo pipefail
 
-GLOBAL_DIR="${RULES_DISTILL_GLOBAL_DIR:-$HOME/.claude/skills}"
-CWD_SKILLS_DIR="${RULES_DISTILL_PROJECT_DIR:-${1:-$PWD/.claude/skills}}"
-# Validate CWD_SKILLS_DIR looks like a .claude/skills path (defense-in-depth).
-# Only warn when the path exists — a nonexistent path poses no traversal risk.
-if [[ -n "$CWD_SKILLS_DIR" && -d "$CWD_SKILLS_DIR" && "$CWD_SKILLS_DIR" != */.claude/skills* ]]; then
-  echo "Warning: CWD_SKILLS_DIR does not look like a .claude/skills path: $CWD_SKILLS_DIR" >&2
-fi
+# Isolated stdlib: preserve arbitrary filenames and open each path component without following links.
+exec python3 -ISB - "${BASH_SOURCE[0]}" "$@" <<'PY'
+import argparse
+import datetime
+import errno
+import json
+import os
+import re
+import stat
+import sys
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
 
-# Extract a frontmatter field (handles both quoted and unquoted single-line values).
-# Does NOT support multi-line YAML blocks (| or >) or nested YAML keys.
-extract_field() {
-  local file="$1" field="$2"
-  awk -v f="$field" '
-    BEGIN { fm=0 }
-    /^---$/ { fm++; next }
-    fm==1 {
-      n = length(f) + 2
-      if (substr($0, 1, n) == f ": ") {
-        val = substr($0, n+1)
-        gsub(/^"/, "", val)
-        gsub(/"$/, "", val)
-        print val
-        exit
-      }
-    }
-    fm>=2 { exit }
-  ' "$file"
-}
+host_root = os.environ.get('CLAUDE_PLUGIN_ROOT')
+parser = argparse.ArgumentParser(prog='scan-skills.sh', allow_abbrev=False)
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument('--include-pack', dest='pack', action='store_true')
+mode.add_argument('--no-pack', dest='pack', action='store_false')
+parser.set_defaults(pack=bool(host_root))
+parser.add_argument('--allow-linked-skill', action='append', type=Path, default=[])
+parser.add_argument('project', nargs='?')
+args = parser.parse_args(sys.argv[2:])
+for target in args.allow_linked_skill:
+    if not target.is_absolute() or '..' in target.parts or target == Path('/'):
+        parser.error('--allow-linked-skill needs an absolute physical skill directory')
 
-# Get file mtime in UTC ISO8601 (portable: GNU and BSD)
-get_mtime() {
-  local file="$1"
-  local secs
-  secs=$(stat -c %Y "$file" 2>/dev/null || stat -f %m "$file" 2>/dev/null) || return 1
-  date -u -d "@$secs" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null ||
-  date -u -r "$secs" +%Y-%m-%dT%H:%M:%SZ
-}
+home = Path(os.environ['HOME']).resolve()
+global_dir = os.environ.get('RULES_DISTILL_GLOBAL_DIR') or home / '.claude/skills'
+project_dir = os.environ.get('RULES_DISTILL_PROJECT_DIR') or args.project or Path.cwd() / '.claude/skills'
+summary, skills, seen = {}, [], set()
 
-# Scan a directory and produce a JSON array of skill objects
-scan_dir_to_json() {
-  local dir="$1"
 
-  local tmpdir
-  tmpdir=$(mktemp -d)
-  local _scan_tmpdir="$tmpdir"
-  _scan_cleanup() { rm -rf "$_scan_tmpdir"; }
-  trap _scan_cleanup RETURN
+@contextmanager
+def directory(path):
+    with ExitStack() as stack:
+        fd = None
+        for part in path.parts:
+            fd = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            stack.callback(os.close, fd)
+        yield fd
 
-  local i=0
-  while IFS= read -r file; do
-    local name desc mtime dp
-    name=$(extract_field "$file" "name")
-    desc=$(extract_field "$file" "description")
-    mtime=$(get_mtime "$file")
-    dp="${file/#$HOME/~}"
 
-    jq -n \
-      --arg path "$dp" \
-      --arg name "$name" \
-      --arg description "$desc" \
-      --arg mtime "$mtime" \
-      '{path:$path,name:$name,description:$description,mtime:$mtime}' \
-      > "$tmpdir/$i.json"
-    i=$((i+1))
-  done < <(find "$dir" -name "SKILL.md" -type f 2>/dev/null | sort)
+def read_regular(fd, name, limit):
+    try:
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None, None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        return None, None
+    handle = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+    with os.fdopen(handle, 'rb') as source:
+        if not os.path.samestat(info, os.fstat(handle)):
+            return None, None
+        return info, source.read(limit)
 
-  if [[ $i -eq 0 ]]; then
-    echo "[]"
-  else
-    jq -s '.' "$tmpdir"/*.json
-  fi
-}
 
-# --- Main ---
+def pack_entries():
+    script = Path(sys.argv[1]).resolve(strict=True)
+    root = script.parents[3]
+    if (script != root / 'skills/rules-distill/scripts/scan-skills.sh'
+            or (host_root and Path(host_root) != root)):
+        parser.error('plugin root does not match the physical MegaPack helper')
+    try:
+        with directory(root / '.claude-plugin') as fd:
+            _, data = read_regular(fd, 'plugin.json', 1024 * 1024)
+        manifest = json.loads(data or b'{}')
+    except (OSError, ValueError, RecursionError):
+        parser.error('cannot read the MegaPack manifest')
+    if (not isinstance(manifest, dict) or manifest.get('name') != 'mega-pack'
+            or not isinstance(manifest.get('skills'), list) or './skills/rules-distill' not in manifest['skills']):
+        parser.error('not a MegaPack manifest listing rules-distill')
+    # A manifest selects direct folders only. It cannot add a root, traversal or nested example.
+    return [root / entry for entry in manifest['skills'] if isinstance(entry, str)
+            and re.fullmatch(r'\./(?:megapack-|skills/)[a-z0-9][a-z0-9-]*', entry)]
 
-global_found="false"
-global_count=0
-global_skills="[]"
 
-if [[ -d "$GLOBAL_DIR" ]]; then
-  global_found="true"
-  global_skills=$(scan_dir_to_json "$GLOBAL_DIR")
-  global_count=$(echo "$global_skills" | jq 'length')
-fi
+def frontmatter(data):
+    # Only two top-level text fields in a closed leading header. Never interpret YAML tags.
+    fields = {'name': '', 'description': ''}
+    header = re.match(rb'---\r?\n(.*?)^---(?:\r?\n|\Z)', data, re.M | re.S)
+    if not header:
+        return fields
+    lines = header[1].decode('utf-8', 'replace').splitlines()
+    for i, line in enumerate(lines):
+        key, sep, value = line.partition(': ')
+        if not sep or key not in fields or fields[key]:
+            continue
+        value = value.strip()
+        if key == 'description' and value in ('>', '>-', '>+', '|', '|-', '|+'):
+            block = []
+            for part in lines[i + 1:]:
+                if part and not part.startswith(' '):
+                    break
+                block.append(part.strip())
+            text = '\n'.join(block).strip()
+            if value.startswith('>'):
+                # Fold adjacent lines; blank lines separate paragraphs.
+                text = re.sub(r'\n+', lambda m: m[0][1:] or ' ', text)
+            fields[key] = text
+        else:
+            fields[key] = value.strip('"')
+    return fields
 
-project_found="false"
-project_path=""
-project_count=0
-project_skills="[]"
 
-if [[ -n "$CWD_SKILLS_DIR" && -d "$CWD_SKILLS_DIR" ]]; then
-  project_found="true"
-  project_path="$CWD_SKILLS_DIR"
-  project_skills=$(scan_dir_to_json "$CWD_SKILLS_DIR")
-  project_count=$(echo "$project_skills" | jq 'length')
-fi
+def record(path, fd):
+    info, data = read_regular(fd, 'SKILL.md', 65536)
+    if not info or (info.st_dev, info.st_ino) in seen:
+        return
+    seen.add((info.st_dev, info.st_ino))
+    # A truncated final line must not masquerade as a closing delimiter.
+    fields = frontmatter(data if len(data) == info.st_size else data.rpartition(b'\n')[0])
+    file = path / 'SKILL.md'
+    display = '~/' + str(file.relative_to(home)) if home in file.parents else str(file)
+    mtime = datetime.datetime.fromtimestamp(info.st_mtime, datetime.timezone.utc)
+    skills.append(dict(path=display, **fields, mtime=mtime.strftime('%Y-%m-%dT%H:%M:%SZ')))
 
-# Merge global + project skills into one array
-all_skills=$(jq -s 'add' <(echo "$global_skills") <(echo "$project_skills"))
 
-jq -n \
-  --arg global_found "$global_found" \
-  --argjson global_count "$global_count" \
-  --arg project_found "$project_found" \
-  --arg project_path "$project_path" \
-  --argjson project_count "$project_count" \
-  --argjson skills "$all_skills" \
-  '{
-    scan_summary: {
-      global: { found: ($global_found == "true"), count: $global_count },
-      project: { found: ($project_found == "true"), path: $project_path, count: $project_count }
-    },
-    skills: $skills
-  }'
+def scan(path, *, recursive=False, direct_links=False, final_link=False):
+    if any(part.lower().startswith('.env') for part in path.parts):
+        return False
+    try:
+        if final_link and args.allow_linked_skill:
+            # Only inspect the last component, relative to a verified, link-free parent.
+            with directory(path.parent) as parent:
+                if stat.S_ISLNK(os.stat(path.name, dir_fd=parent, follow_symlinks=False).st_mode):
+                    link = Path(os.readlink(path.name, dir_fd=parent))
+                    for target in args.allow_linked_skill:
+                        if link == target or link == Path(os.path.relpath(target, path.parent)):
+                            return scan(target)  # no link chains or descendants
+                    return False
+        with directory(path) as fd:
+            record(path, fd)
+            if recursive:
+                for entry in sorted(os.scandir(fd), key=lambda e: e.name):
+                    if entry.name.lower().startswith('.env'):  # exclude aliases before inspecting targets
+                        continue
+                    if entry.is_dir(follow_symlinks=False):
+                        scan(path / entry.name, recursive=True)
+                    elif direct_links and args.allow_linked_skill and entry.is_symlink():
+                        scan(path / entry.name, final_link=True)
+        return True
+    except OSError as exc:
+        if exc.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+            raise
+        return False
+
+
+entries = pack_entries() if args.pack else []
+for scope, base in [('global', global_dir), ('project', project_dir)]:
+    start = len(skills)
+    path = Path(base).absolute()
+    found = scan(path, recursive=True, direct_links=True)
+    summary[scope] = dict(found=found, count=len(skills) - start)
+    if scope == 'project':
+        summary[scope]['path'] = str(base) if found else ''
+        if found and path.parts[-2:] != ('.claude', 'skills'):
+            print('Warning: CWD_SKILLS_DIR does not look like a .claude/skills path', file=sys.stderr)
+if args.pack:
+    start = len(skills)
+    for entry in entries:
+        scan(entry, final_link=True)
+    summary['plugin'] = dict(found=True, count=len(skills) - start)
+print(json.dumps(dict(scan_summary=summary, skills=skills)))
+PY

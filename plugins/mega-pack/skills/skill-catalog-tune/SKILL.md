@@ -1,6 +1,6 @@
 ---
 name: skill-catalog-tune
-description: Tune skill-suggest. See which skills it suggests, test prompts against the catalog, fix entries and move the thresholds.
+description: Review skill-suggest decisions and near ties without showing prompt text, test examples and adjust the catalog.
 disable-model-invocation: true
 ---
 
@@ -17,11 +17,11 @@ python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py"            # la
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --days 7
 ```
 
-It reads `log.jsonl` and shows:
+The default report reads `log.jsonl` and its rotated `.1` file. New records keep only timestamps, decisions, candidate IDs, scores and which candidates were shown. The report ignores prompt excerpts and working directories in older records without rewriting them. It shows:
 
 - **(a) most suggested skills**, split into single and choice. A skill suggested far too often has triggers that are too broad.
 - **(b) skills never suggested** in the window. Either nobody needed them, or their triggers miss the words people actually type.
-- **(c) choice prompts with near-tie scores.** These prompts made the user pick between two close skills. Sharpen one entry's triggers, or add a `not_for` to the other.
+- **(c) near ties by date, candidate ID and score.** Test a synthetic example for a pair that comes up often. Sharpen one entry's triggers or add a `not_for` to the other.
 
 ## 2. Test prompts
 
@@ -29,16 +29,18 @@ It reads `log.jsonl` and shows:
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --test "why does this component re-render so much" "squash my last commits"
 ```
 
-For each prompt it prints the top 8 entries with their normalized score (0-1), raw BM25 score and matched terms, and then the decision: `skip`, `none`, `single` or `choice`. Nothing is logged. Add `--haiku` to also run the Haiku filter on a choice (needs `ANTHROPIC_API_KEY`).
+For each prompt it prints the top 8 entries with their normalized score (0-1), raw BM25 score and matched terms, and then the decision: `skip`, `none`, `single` or `choice`. Nothing is logged. Tests run locally by default. Only add `--haiku` to `--test` with explicit user authorization: a close match can send the test prompt and candidate details to the Haiku API and incur charges. An available `ANTHROPIC_API_KEY` is not permission.
 
-## 2b. Replay your past prompts
+## 2b. Replay your past prompts (only on explicit request)
+
+Unlike the report, `--history` reads local session transcripts and prints prompt excerpts. Never run it as part of a routine report.
 
 ```bash
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --history            # every prompt you typed, all sessions
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/tune.py" --history --days 14 --show all
 ```
 
-Reads only your own prompts from `~/.claude/projects/**/*.jsonl` (no subagents, tool output or injected text), runs each through the matcher without logging, and prints how often it would suggest, the most suggested skills, and each prompt with its suggestion. Use it after every catalog or threshold change: a good catalog suggests on a small share of prompts, and the suggestions read as obviously right.
+Reads only your own prompts from `~/.claude/projects/**/*.jsonl` (no subagents, tool output or injected text), runs each through the matcher without logging, and prints how often it would suggest, the most suggested skills, and each prompt with its suggestion. It never sends prompts to Haiku. For routine checks after a catalog or threshold change, use synthetic `--test` examples instead.
 
 Matched terms are stemmed (`rendering` shows as `render`, `make` as `mak`). A term like `land_pag` is a bigram from a trigger phrase ("landing page"), and a bigram match counts extra.
 
@@ -83,7 +85,7 @@ norm_k = 6.0          # score = raw / (raw + norm_k)
 - Too many choice questions where one skill was obvious: lower `high` or `gap`.
 - Wrong single picks: raise `high` or `gap`.
 
-Re-run step 2 on a handful of real prompts after each change.
+Re-run step 2 on a handful of synthetic examples after each change.
 
 ## Turn it off
 

@@ -82,6 +82,22 @@ OWN_CASES = [
     ('keep-warm', '/mega-pack:keep-warm status'),
     ('split-to-prs', 'split this branch into small reviewable PRs'),
     ('productivity-review', 'review my todoist productivity for the last week'),
+    ('whats-next', "What's next for our startup?"),
+    ('whats-next', 'What’s next for our startup?'),
+    ('doc-maintenance', 'Are our docs up to date?'),
+    ('doc-maintenance', 'Review docs for accuracy'),
+    ('brownfield-retrospective', 'Audit my existing project'),
+    ('brownfield-retrospective', 'Retro this codebase'),
+    ('improve-animations', 'Audit the motion'),
+    ('remove-animations', 'Tone down the motion'),
+    ('remove-animations', 'The app has too much animation'),
+    ('baoyu-infographic', 'Make an information graphic'),
+    ('project-flow-ops', 'PR triage'),
+    ('split-to-prs', 'Split my changes into reviewable pull requests'),
+    ('opensource-pipeline', 'Run the open-source pipeline'),
+    ('opensource-pipeline', '/mega-pack:opensource-pipeline'),
+    ('opensource-pipeline', 'Make this repository public'),
+    ('email-inbox-triage', 'Draft replies to these emails'),
 ]
 
 
@@ -159,14 +175,104 @@ class RoutingCoverage(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             self.assertFalse({'create-rule', 'keep-warm'}.intersection(json.loads(out)['own_skills']), text)
 
+    def route(self, request):
+        out = subprocess.run([sys.executable, '-IB', str(PACK), 'route', '--', request],
+                             capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
     def test_own_skills_are_routed(self):
-        misses = []
+        manual = {path.parent.name for path in (PACK.parents[1] / 'skills').glob('*/SKILL.md')
+                  if 'disable-model-invocation: true' in path.read_text().split('---', 2)[1].splitlines()}
+        self.assertTrue(manual <= {name for name, _ in OWN_CASES})
         for skill, request in OWN_CASES:
-            out = subprocess.run([sys.executable, str(PACK), 'route', '--', request],
-                                 capture_output=True, text=True, check=True).stdout
-            if skill not in json.loads(out).get('own_skills', []):
-                misses.append((request, skill))
-        self.assertEqual(misses, [])
+            with self.subTest(request=request):
+                result = self.route(request)
+                self.assertIn(skill, result['own_skills'])
+                self.assertEqual(result['status'], 'plan')
+                self.assertEqual(result['user_only'], [s for s in result['own_skills'] if s in manual])
+
+    def test_standalone_and_mixed_handoffs(self):
+        for request, domains, skills, user_only in [
+            ('PR triage', [], ['project-flow-ops'], []),
+            ('Audit the motion in this React component', ['frontend'], ['pixel-audit', 'improve-animations'], []),
+            ('Design a minimalist UI in React', ['design', 'frontend'], ['pixel-audit', 'minimalist-skill'], ['minimalist-skill']),
+            ('Keep my session cache warm', ['automation'], ['keep-warm'], ['keep-warm']),
+        ]:
+            with self.subTest(request=request):
+                result = self.route(request)
+                self.assertEqual(result['domains'], domains)
+                self.assertEqual(result['own_skills'], skills)
+                self.assertEqual(result['user_only'], user_only)
+
+    def test_explicit_standalone_commands_have_one_target(self):
+        root = PACK.parents[1]
+        manifest = json.loads((root / '.claude-plugin/plugin.json').read_text())
+        for entry in manifest['skills']:
+            if not entry.startswith('./skills/'):
+                continue
+            name = pathlib.Path(entry).name
+            header = (root / entry / 'SKILL.md').read_text().split('---', 2)[1].splitlines()
+            manual = 'disable-model-invocation: true' in header
+            for prefix in ('/mega-pack:', '/'):
+                with self.subTest(command=prefix + name):
+                    result = self.route(prefix + name)
+                    self.assertEqual(result['status'], 'plan')
+                    self.assertEqual(result['own_skills'], [name])
+                    self.assertEqual(result['user_only'], [name] if manual else [])
+                    self.assertEqual(result['domains'], [])
+
+    def test_explicit_exclusions_veto_synonyms_without_dropping_other_matches(self):
+        for request, domains, skills in [
+            ('Audit the motion, without improve-animations', [], []),
+            ('PR triage but do not use project-flow-ops', [], []),
+            ('PR triage and audit the motion, skip project-flow-ops, improve-animations', [], []),
+            ('PR triage and audit the motion, skip project-flow-ops, /improve-animations for now', [], []),
+            ('PR triage and audit the motion, skip project-flow-ops for now, /improve-animations', [], []),
+            ('PR triage, skip project-flow-ops, /improve-animations for this pass and write a changelog',
+             ['writing'], ['release-changelog']),
+            ('PR triage and audit the motion, skip /mega-pack:project-flow-ops, /improve-animations, '
+             'and /mega-pack:minimalist-skill, write a changelog', ['writing'], ['release-changelog']),
+            ('PR triage, do not use project-flow-ops, /mega-pack:improve-animations and write a changelog',
+             ['writing'], ['release-changelog']),
+            ('PR triage, skip project-flow-ops, audit the motion', [], ['improve-animations']),
+            ('PR triage, skip project-flow-ops; /mega-pack:improve-animations', [], ['improve-animations']),
+            ('PR triage, skip project-flow-ops, then /mega-pack:improve-animations', [], ['improve-animations']),
+            ('PR triage and audit the motion, skip /mega-pack:project-flow-ops', [], ['improve-animations']),
+            ('Audit the motion and write a changelog, don’t use `mega-pack:improve-animations`', ['writing'], ['release-changelog']),
+            ('PR triage and use the minimalist style, no minimalist-skill', [], ['project-flow-ops']),
+            ('Remove AI slop without antislop-human', [], ['antislop']),
+            ('/mega-pack:prompt-rewriter and PR triage, exclude project-flow-ops', [], ['prompt-rewriter']),
+        ]:
+            with self.subTest(request=request):
+                result = self.route(request)
+                self.assertEqual(result['domains'], domains)
+                self.assertEqual(result['own_skills'], skills)
+                self.assertEqual(result['user_only'], [])
+                self.assertEqual(result['status'], 'plan' if domains or skills else 'unknown')
+
+    def test_asking_about_a_command_does_not_request_it(self):
+        self.assertEqual(self.route('/mega-pack:prompt-rewriter What does my test do?')['own_skills'], ['prompt-rewriter'])
+        self.assertEqual(self.route('Can you run /pixel-audit?')['own_skills'], ['pixel-audit'])
+        for command in ('/mega-pack:keep-warm', '/pixel-audit', '/mega-pack:remove-animations'):
+            for question in (f'What does {command} do?', f'What is `{command}`?', f'How does {command} work?',
+                             f'What can {command} do?', f'Can you explain {command}?'):
+                with self.subTest(question=question):
+                    result = self.route(question)
+                    self.assertEqual(result['status'], 'unknown')
+                    self.assertEqual(result['own_skills'], [])
+                    self.assertEqual(result['user_only'], [])
+            self.assertEqual(self.route(command)['status'], 'plan')
+
+    def test_standalone_exclusions_and_near_misses(self):
+        for request in ('Make this public API endpoint return JSON', 'Make it public on the website',
+                        'Draft replies to Slack threads', 'Draft replies to GitHub issues',
+                        'Prioritize my Slack threads', 'Skip PR triage', 'Do not audit the motion',
+                        'Skip the open-source pipeline', 'What should I focus on for my training runs?'):
+            with self.subTest(request=request):
+                result = self.route(request)
+                self.assertEqual(result['own_skills'], [])
+                self.assertEqual(result['user_only'], [])
+                self.assertEqual(result['status'], 'plan' if result['domains'] else 'unknown')
 
 
 if __name__ == '__main__':

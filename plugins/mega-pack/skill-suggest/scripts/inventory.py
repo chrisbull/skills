@@ -3,7 +3,8 @@
 
 Run with `python3 -I inventory.py`. Stdlib only.
 
-Each item: {id, name, source, visible, invoke_type, invoke, slash, file, source_hash}
+Each item: {id, name, source, visible, model_invocable, invoke_type, invoke, slash, file, source_hash}
+  - model_invocable: explicit frontmatter check, absent in pre-policy catalogs
   - file: absolute path of the SKILL.md / command .md (what the catalog describes)
   - source_hash: sha1 of that file's bytes
 
@@ -28,19 +29,8 @@ import sys
 HOME = os.path.expanduser("~")
 SKILLSHARE_SRC = os.path.join(HOME, ".config/skillshare/skills")
 CLAUDE_SKILLS = os.path.join(HOME, ".claude/skills")
-OMC_GLOB = "~/.claude/plugins/cache/omc/oh-my-claudecode/*"
 INSTALLED = os.path.join(HOME, ".claude/plugins/installed_plugins.json")
 SETTINGS = os.path.join(HOME, ".claude/settings.json")
-
-# Claude Code dynamic context injection: !`shell command` in a command file.
-# Commands that use it only work when typed as a slash command (the shell runs
-# with the user's $ARGUMENTS before the prompt is built). Commands without it
-# are plain prompt templates, so Claude can Read the .md and follow it itself.
-SHELL_INJECTION = re.compile(r"(?:^|\s)!`[^`\n]+`", re.M)
-
-
-def tilde(path: str) -> str:
-    return "~" + path[len(HOME):] if path.startswith(HOME + "/") else path
 
 
 def sha1(path: str) -> str:
@@ -75,6 +65,9 @@ def split_frontmatter(text: str) -> tuple[dict, str]:
             i += 1
             continue
         key, val = m.group(1), m.group(2).strip()
+        if key in ("disable-model-invocation", "user-invocable"):
+            # Strip trailing comments before unquoting boolean flags.
+            val = re.sub(r"\s+#.*$", "", val)
         if val[:1] in (">", "|"):
             folded = val.startswith(">")
             block = []
@@ -107,9 +100,23 @@ def is_hidden(fm: dict) -> bool:
     return str(fm.get("disable-model-invocation", "")).lower() == "true"
 
 
-def item(**kw) -> dict:
-    kw["source_hash"] = sha1(kw["file"])
-    return kw
+def invocation(fm: dict, target: str) -> dict | None:
+    """A visible model skill or a user command. A file path is never a fallback."""
+    hidden = is_hidden(fm)
+    slash = f"/{target}" if str(fm.get("user-invocable", "true")).lower() == "true" else ""
+    if hidden and not slash:
+        return None
+    return dict(visible=not hidden, model_invocable=not hidden, invoke_type="slash" if hidden else "skill",
+                invoke=slash if hidden else target, slash=slash)
+
+
+def item(path: str, source: str, key: str, target: str) -> dict | None:
+    fm, _ = split_frontmatter(read_text(path))
+    how = invocation(fm, target)
+    if not how:
+        return None
+    return dict(id=key, name=fm.get("name") or key.split(":")[-1], source=source,
+                file=path, source_hash=sha1(path), **how)
 
 
 def skip_name(name: str) -> bool:
@@ -133,68 +140,37 @@ def skillshare_items() -> list[dict]:
         if skip_name(name) or skip_name(rel.split("/")[0]):
             continue
         path = os.path.join(SKILLSHARE_SRC, rel, "SKILL.md")
-        if not os.path.isfile(path):
+        linked = os.path.join(CLAUDE_SKILLS, name, "SKILL.md")
+        if not os.path.isfile(linked) or not os.path.isfile(path) or not os.path.samefile(path, linked):
             continue
-        fm, _ = split_frontmatter(read_text(path))
-        visible = os.path.lexists(os.path.join(CLAUDE_SKILLS, name))
-        items.append(item(
-            id=name,
-            name=fm.get("name") or name,
-            source="skillshare",
-            visible=visible,
-            invoke_type="skill" if visible else "read",
-            invoke=(fm.get("name") or name) if visible else tilde(path),
-            slash="",
-            file=path,
-        ))
+        entry = item(path, "skillshare", name, name)
+        if entry:
+            items.append(entry)
     return items
 
 
 # ------------------------------------------------- plugin skills + commands
-def plugin_items(root: str, source: str, prefix: str, slash_ns: str, root_glob: str) -> list[dict]:
-    """Skills and commands of a plugin with hidden/visible rules (omc).
-
-    A command whose name equals a skill's is dropped: the skill entry carries
-    the same id and slash command."""
-    items: dict[str, dict] = {}
-    for path in sorted(glob.glob(os.path.join(root, "skills/*/SKILL.md"))):
-        x = os.path.basename(os.path.dirname(path))
-        fm, _ = split_frontmatter(read_text(path))
-        hidden = is_hidden(fm)
-        items[x] = item(
-            id=f"{prefix}:{x}",
-            name=fm.get("name") or x,
-            source=source,
-            visible=not hidden,
-            invoke_type="read" if hidden else "skill",
-            invoke=f"{root_glob}/skills/{x}/SKILL.md" if hidden else f"{slash_ns}:{x}",
-            slash=f"/{slash_ns}:{x}",
-            file=path,
-        )
-    for path in sorted(glob.glob(os.path.join(root, "commands/*.md"))):
-        x = os.path.basename(path)[:-3]
-        if x in items:
+def plugin_items(root, source: str, prefix: str, slash_ns: str, include_commands=True) -> list[dict]:
+    """Reserve every name in the namespace before filtering by invocation policy."""
+    roots = [(root, True)] if isinstance(root, (str, os.PathLike)) else root
+    paths = {}
+    for root_path, eligible in roots:
+        folder = glob.escape(os.fspath(root_path))
+        for path in sorted(glob.glob(os.path.join(folder, "skills/*/SKILL.md"))):
+            name = os.path.basename(os.path.dirname(path))
+            paths[name] = path if eligible and name not in paths else None
+        for path in sorted(glob.glob(os.path.join(folder, "commands/*.md"))):
+            name = os.path.basename(path)[:-3]
+            # Even an unlisted command makes a same-name skill ambiguous.
+            paths[name] = path if eligible and include_commands and name not in paths else None
+    items = []
+    for name, path in paths.items():
+        if not path or (source != "omc" and (skip_name(name) or name.endswith("-router"))):
             continue
-        text = read_text(path)
-        fm, _ = split_frontmatter(text)
-        hidden = is_hidden(fm)
-        if not hidden:
-            invoke_type, invoke = "skill", f"{slash_ns}:{x}"
-        else:
-            # See SHELL_INJECTION above for the read-vs-slash rule.
-            invoke_type = "slash" if SHELL_INJECTION.search(text) else "read"
-            invoke = f"{root_glob}/commands/{x}.md"
-        items[x] = item(
-            id=f"{prefix}:{x}",
-            name=fm.get("name") or x,
-            source=source,
-            visible=not hidden,
-            invoke_type=invoke_type,
-            invoke=invoke,
-            slash=f"/{slash_ns}:{x}",
-            file=path,
-        )
-    return list(items.values())
+        entry = item(path, source, f"{prefix}:{name}", f"{slash_ns}:{name}")
+        if entry:
+            items.append(entry)
+    return items
 
 
 def load_json(path: str) -> dict:
@@ -205,62 +181,54 @@ def load_json(path: str) -> dict:
         return {}
 
 
-def install_paths() -> dict[str, str]:
+def install_paths() -> dict[str, list[str]]:
     data = load_json(INSTALLED)
     plugins = data.get("plugins", data)
-    out = {}
-    for key, entries in plugins.items():
-        if isinstance(entries, list) and entries and entries[0].get("installPath"):
-            out[key] = entries[0]["installPath"]
-    return out
+    return {key: [e["installPath"] for e in entries if e.get("installPath")]
+            for key, entries in plugins.items() if isinstance(entries, list)}
+
+
+def enabled_roots() -> dict[str, list[tuple[str, bool]]]:
+    enabled = load_json(SETTINGS).get("enabledPlugins", {}) or {}
+    roots = {}
+    for key, paths in sorted(install_paths().items()):
+        if enabled.get(key) is not True:
+            continue
+        plugin = key.split("@", 1)[0]
+        # Additional scopes and non-OMC marketplaces sharing OMC's namespace
+        # reserve names for collision checks, not for new suggestions.
+        recognized = plugin != "oh-my-claudecode" or key.startswith("oh-my-claudecode@omc")
+        for i, path in enumerate([paths] if isinstance(paths, str) else paths):
+            if os.path.isdir(path):
+                roots.setdefault(plugin, []).append((path, recognized and i == 0))
+    return roots
 
 
 def omc_items() -> list[dict]:
-    root = next((p for k, p in install_paths().items() if k.startswith("oh-my-claudecode@omc")), None)
-    if not root or not os.path.isdir(root):
-        return []
-    return plugin_items(root, "omc", "omc", "oh-my-claudecode", OMC_GLOB)
+    roots = enabled_roots().get("oh-my-claudecode", [])
+    return plugin_items(roots, "omc", "omc", "oh-my-claudecode")
 
 
 def other_plugin_items() -> list[dict]:
-    enabled = load_json(SETTINGS).get("enabledPlugins", {}) or {}
-    paths = install_paths()
     items = []
-    for key, on in sorted(enabled.items()):
-        if on is not True or key.startswith("oh-my-claudecode@"):
-            continue
-        root = paths.get(key)
-        if not root or not os.path.isdir(root):
-            continue
-        plugin = key.split("@", 1)[0]
-        for path in sorted(glob.glob(os.path.join(root, "skills/*/SKILL.md"))):
-            x = os.path.basename(os.path.dirname(path))
-            if skip_name(x) or x.endswith("-router"):
-                continue
-            fm, _ = split_frontmatter(read_text(path))
-            items.append(item(
-                id=f"{plugin}:{x}",
-                name=fm.get("name") or x,
-                source=f"plugin:{plugin}",
-                visible=True,
-                invoke_type="skill",
-                invoke=f"{plugin}:{x}",
-                slash=f"/{plugin}:{x}",
-                file=path,
-            ))
+    for plugin, roots in enabled_roots().items():
+        if plugin != "oh-my-claudecode":
+            items.extend(plugin_items(roots, f"plugin:{plugin}", plugin, plugin, include_commands=False))
     return items
 
 
 def inventory() -> list[dict]:
     items = skillshare_items() + omc_items() + other_plugin_items()
-    seen, out = set(), []
+    unique = {}
     for it in items:
-        if it["id"] in seen:
-            print(f"inventory: duplicate id {it['id']} ({it['file']}) skipped", file=sys.stderr)
-            continue
-        seen.add(it["id"])
-        out.append(it)
-    return out
+        key = it["id"]
+        if key in unique:
+            # Two installs can share an invocation but disagree on its policy.
+            print(f"inventory: ambiguous id {key} skipped", file=sys.stderr)
+            unique[key] = None
+        else:
+            unique[key] = it
+    return [it for it in unique.values() if it is not None]
 
 
 if __name__ == "__main__":

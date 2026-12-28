@@ -12,10 +12,10 @@ allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 
 ## How to use this skill
 
-- When building or editing UI, call the Skill tool with `mega-pack:antislop` for the core checks unless already active. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
+- When building, editing or reviewing UI, call the Skill tool with `mega-pack:antislop` for the core checks unless already active. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
 - Every entry has the same shape: **Tell** (the pattern), **Why** (who it excludes, and why it reads as unfinished), **Fix** (what to do instead), with the governing core rule cited as R-XX.
 - Accessibility is not a checklist of extras bolted on at the end. It is part of the core promise that "the UI holds up" (C-4). The Delivery Gate in the core remains the gate; the "Human Skill Checklist" at the end of this file is the supplement to run alongside it.
-- The contrast checker (formula + reference table + script) lives in this skill. Use it for every color pairing you cannot verify by eye.
+- Use the bundled contrast checker below for each text/background pairing. Do not estimate contrast by eye.
 - This skill keeps only the mobile details that exclude people: zooming, and the on-screen keyboard.
 
 ## Color & Contrast
@@ -36,7 +36,7 @@ allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 
 - **Tell:** "dark grey on black" or "light grey on white" claimed to pass AA without a computation.
 - **Why:** this is the most common accessibility hallucination. The eye overestimates contrast on grey pairs, and agents repeat the claim because it sounds plausible. #555555 on black is 2.8:1. It fails.
-- **Fix:** never assert a pairing passes. Run the contrast checker (below) or apply the formula. When neither is possible, use the reference table.
+- **Fix:** run the contrast checker below or apply the formula. Use the reference table only to cross-check known pairs.
 
 ### Non-Text Contrast
 
@@ -46,19 +46,16 @@ allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 
 ### The Contrast Checker
 
-The home of the contrast checker. Four layers, from most to least convenient:
-
-**The MCP tool.** When this skill is loaded through the Claude plugin, call the `check_contrast` tool. It takes two required arguments, `foreground` and `background`, both hex colors (for example `foreground: "#777777"`, `background: "#FFFFFF"`), and returns the ratio and the verdict for both text sizes. Only the Claude plugin ships this tool; when it is unavailable, use the script.
-
-**The script.** When a script runtime is available and the file is present, run it instead of computing by hand. The script ships in this skill's folder (`contrast-check.py`, next to this `SKILL.md`). Run it with `python3` on macOS and Linux, `python` on Windows:
+**Default: the bundled Python checker.** Use `contrast-check.py` beside this `SKILL.md`, not a file in the target project. If `${CLAUDE_SKILL_DIR}` is unavailable, substitute the absolute path to this skill's directory. Pass the foreground and background as two quoted hex colors:
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/contrast-check.py" "#FFFFFF" "#777777"
-# normal text: FAIL (4.48 < 4.5)
-# large text:  PASS (4.48 >= 3.0)
+python3 -IB "${CLAUDE_SKILL_DIR}/contrast-check.py" "#777777" "#FFFFFF"
+# ratio: 4.48:1
+# normal text (4.5:1): FAIL
+# large text  (3.0:1): PASS
 ```
 
-If the `${CLAUDE_SKILL_DIR}` variable is not available in this agent, point the script path at this skill's folder directly. The script exists so agents stop hallucinating AA. It takes two hex colors and prints the ratio and the verdict for both text sizes. If the file is missing, the formula and table below are complete on their own. Never block on the script.
+Read both verdicts: exit `0` means both pass, `1` means at least one fails (as above), and `2` indicates invalid input or invocation. Correct bad input before retrying. If the interpreter or checker is unavailable, use the formula below; report unverified pairs rather than guessing.
 
 **The formula (WCAG 2.x).**
 
@@ -127,7 +124,7 @@ Read the table as a sanity check, not as a substitute. Any pairing not listed, o
 
 ## Zoom & Mobile Use
 
-The layout mechanics behind mobile (breakpoints, scale, grids, overflow, tap targets) are the concern of `antislop-layoutmobile`. This section keeps only the mobile details that exclude people: zooming, and the on-screen keyboard.
+Use the core guide's R-03 for responsive layout: check for overflow, clipped text, overlapping cards and undersized tap targets at narrow widths. Then check zoom and the on-screen keyboard below.
 
 ### Text That Cannot Zoom
 

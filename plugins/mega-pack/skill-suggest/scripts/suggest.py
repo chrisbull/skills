@@ -4,8 +4,10 @@
 Reads the hook JSON on stdin, scores the prompt against index.json (BM25 over
 weighted catalog fields), and prints at most one JSON object:
 - no match            -> nothing
-- one clear match     -> "single": tell Claude to use it
+- one clear match     -> "single": suggest the allowed invocation
 - several close ones  -> "choice": tell Claude to ask the user with AskUserQuestion
+
+The hook is local. Only an explicit tuning request can enable the Haiku filter.
 
 Never prints anything else, always exits 0. Off switches: SKILL_SUGGEST=off, or a
 .skill-suggest-off file in the session's cwd.
@@ -22,12 +24,13 @@ if HERE not in sys.path:
 
 sys.dont_write_bytecode = True  # never write __pycache__ into the installed plugin
 import build_index as bi  # noqa: E402
+from inventory import invocation, split_frontmatter  # noqa: E402
 
 # Defaults; $SKILL_CATALOG_DIR/config.toml [suggest] overrides low/high/ratio/max_candidates/norm_k.
 LOW = 0.50          # below this normalized score a skill is ignored
 HIGH = 0.58         # top skill at or above this (and no close runner-up) -> single
 RATIO = 0.80        # runner-ups with raw >= RATIO * top raw count as close (-> choice)
-MAX_CANDIDATES = 4  # pool for a choice (sent to Haiku; at most MAX_SHOWN reach Claude)
+MAX_CANDIDATES = 4  # local choice pool; only an explicit tuning test sends it to Haiku
 NORM_K = 20.0       # normalized = raw / (raw + NORM_K): raw NORM_K scores 0.5
 DEFAULTS = {"low": LOW, "high": HIGH, "ratio": RATIO, "max_candidates": MAX_CANDIDATES, "norm_k": NORM_K}
 MAX_SHOWN = 3            # AskUserQuestion allows 4 options; one is "None — just do it"
@@ -164,7 +167,7 @@ def rank(index, prompt, norm_k=NORM_K):
     k = norm_k * min(1.0, max(n_content, 1) / SHORT_N)
     out = []
     for e in index.get("entries", []):
-        if not e.get("suggest", True):
+        if not e.get("suggest", True) or not eligible(e):
             continue
         w = e["w"]
         matched = [t for t in q if t in w]
@@ -278,35 +281,67 @@ def haiku_filter(prompt, candidates, api_key):
 
 # ---------------------------------------------------------------- output
 
+def eligible(e):
+    # Older catalogs used "read" to bypass invisibility. Never follow those paths.
+    if e["invoke_type"] == "slash":
+        return bool(re.fullmatch(r"/[\w.-]+(?::[\w.-]+)?", e.get("slash") or e["invoke"]))
+    if e["invoke_type"] != "skill" or e.get("visible", True) is not True:
+        return False
+    # Old generated rows incorrectly set visible=True. Only the bundled pack
+    # can be rechecked locally without looking up other installs or settings.
+    source = e.get("source", "")
+    external = source in ("skillshare", "omc") or (source.startswith("plugin:") and source != "plugin:mega-pack")
+    checked = e.get("model_invocable")
+    return checked is True or (checked is None and not external)
+
+
 def how_to(e):
-    t, inv = e["invoke_type"], e["invoke"]
-    if t == "skill":
-        return f"invoke the `{inv}` skill with the Skill tool"
-    if t == "read":
-        return (f"Read {inv} (resolve globs with `ls -d {inv} | sort -V | tail -1`) and follow it "
-                "as if it were a loaded skill; resolve its relative references against its folder")
-    return f"tell the user to run `{e.get('slash') or inv}`"
+    if not eligible(e):
+        return "skip this unavailable skill"
+    if e["invoke_type"] == "slash":
+        return f"tell the user to run `{e.get('slash') or e['invoke']}`"
+    inv = e["invoke"]
+    # Locked TOML and cached indexes can predate the inventory fix. Check the
+    # bundled descriptor, never a catalog-supplied path or a shared display name.
+    if inv.startswith("mega-pack:") or e.get("id", "").startswith("mega-pack:") or e.get("source") == "plugin:mega-pack":
+        match = re.fullmatch(r"mega-pack:([a-z0-9-]+)", inv)
+        if not match or e.get("id", inv) != inv:
+            return "skip this unavailable skill"
+        path = os.path.join(HERE, "..", "..", "skills", match[1], "SKILL.md")
+        try:
+            with open(path, encoding="utf-8") as f:
+                header = f.read(8192)
+        except (OSError, UnicodeError):
+            return "skip this unavailable skill"
+        fm, _ = split_frontmatter(header)
+        how = invocation(fm, inv) if fm else None
+        if not how:
+            return "skip this unavailable skill"
+        if how["invoke_type"] == "slash":
+            return f"tell the user to run `{how['slash']}`"
+    return f"invoke the `{inv}` skill with the Skill tool"
 
 
 def render(decision, candidates):
     if decision == "single":
         e = candidates[0][2]
         return (
-            "skill-suggest: the skill below likely fits this request. If it does, use it: "
+            "skill-suggest: the skill below likely fits this request. If it does, "
             f"{how_to(e)}. If it clearly doesn't fit, ignore this note silently.\n"
             f"- {e['name']} ({e['id']}): {e['summary']}"
         )
     if len(candidates) == 1:
         e = candidates[0][2]
         return (
-            "skill-suggest: the skill below may fit this request (weak match). Use it only if it "
-            f"clearly fits: {how_to(e)}. Otherwise ignore this note silently.\n"
+            "skill-suggest: the skill below may fit this request (weak match). Only if it "
+            f"clearly fits, {how_to(e)}. Otherwise ignore this note silently.\n"
             f"- {e['name']} ({e['id']}): {e['summary']}"
         )
     lines = [
         "skill-suggest: several skills may fit. Before starting, ask the user which to use with the "
-        "AskUserQuestion tool (one question, multiSelect true, one option per skill: label = name, "
-        "description = summary; add an option 'None — just do it'). Then use the chosen ones as described."
+        "AskUserQuestion tool (one question, multiSelect true, one option per skill: label = name "
+        "or id for duplicate names, description = summary; add an option 'None — just do it'). "
+        "Follow only the How lines for the selected options. Only the user can run slash commands."
     ]
     for _, _, e, _ in candidates:
         lines.append(f"- {e['name']} ({e['id']}): {e['summary']}\n  How: {how_to(e)}.")
@@ -314,7 +349,8 @@ def render(decision, candidates):
 
 
 def hook_output(decision, candidates):
-    names = ", ".join(c[2]["name"] for c in candidates)
+    labels = [c[2]["name"] for c in candidates]
+    names = ", ".join(e["id"] if labels.count(e["name"]) > 1 else e["name"] for _, _, e, _ in candidates)
     return {
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
@@ -324,15 +360,15 @@ def hook_output(decision, candidates):
     }
 
 
-def evaluate(index, prompt, use_haiku=True):
+def evaluate(index, prompt, use_haiku=False):
     """Full decision for a prompt. Returns dict(decision, candidates, ranked, haiku)."""
     cfg = config_from(index)
     ranked = rank(index, prompt, cfg["norm_k"])
     decision, cands = decide(ranked, cfg)
     haiku = None
     if decision == "choice":
-        key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
-        if use_haiku and key:
+        key = os.environ.get("ANTHROPIC_API_KEY", "").strip() if use_haiku else ""
+        if key:
             fit = haiku_filter(prompt, cands, key)
             haiku = {"used": True, "ok": fit is not None, "fit": fit}
             if fit is not None:
@@ -347,7 +383,8 @@ def evaluate(index, prompt, use_haiku=True):
     return {"decision": decision, "candidates": cands, "ranked": ranked, "haiku": haiku}
 
 
-def log_decision(cdir, cwd, prompt, result):
+def log_decision(cdir, result):
+    """Log only the decision metadata used by the local tuning report."""
     path = os.path.join(cdir, "log.jsonl")
     try:
         if os.path.getsize(path) > LOG_MAX_BYTES:
@@ -357,14 +394,11 @@ def log_decision(cdir, cwd, prompt, result):
     shown = {c[2]["id"] for c in result["candidates"]}
     rec = {
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "cwd": cwd,
-        "prompt": prompt[:200],
         "decision": result["decision"],
         "candidates": [
             {"id": r[2]["id"], "score": round(r[0], 3), "shown": r[2]["id"] in shown}
             for r in result["ranked"][:5]
         ],
-        "haiku": result["haiku"],
     }
     try:
         with open(path, "a") as f:
@@ -388,8 +422,8 @@ def main():
     index = load_index(cdir)
     if not index or not index.get("entries"):
         return
-    result = evaluate(index, prompt)
-    log_decision(cdir, cwd, prompt, result)
+    result = evaluate(index, prompt, use_haiku=False)
+    log_decision(cdir, result)
     if result["decision"] == "none" or not result["candidates"]:
         return
     sys.stdout.write(json.dumps(hook_output(result["decision"], result["candidates"]), ensure_ascii=False))

@@ -161,9 +161,9 @@ Five collections added in 0.13.0 (`motion`, `craft`, `webmotion`, `hundredx` and
 | --- | --- | --- | --- |
 | `skills/git-workflow/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/git-workflow/SKILL.md | Yes: standalone instructions and metadata |
 | `skills/brownfield-retrospective/SKILL.md` | affaan-m/ECC@e53dd0e | skills/brownfield-retrospective/SKILL.md | Yes: standalone instructions and metadata |
-| `skills/rules-distill/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/rules-distill/SKILL.md | Yes: standalone instructions and metadata |
-| `skills/rules-distill/scripts/scan-rules.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-rules.sh | No |
-| `skills/rules-distill/scripts/scan-skills.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-skills.sh | No |
+| `skills/rules-distill/SKILL.md` | affaan-m/ECC@c05b2d6 | skills/rules-distill/SKILL.md | Yes: standalone instructions, inventory scope and metadata |
+| `skills/rules-distill/scripts/scan-rules.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-rules.sh | Yes: skip links and preserve literal paths |
+| `skills/rules-distill/scripts/scan-skills.sh` | affaan-m/ECC@c05b2d6 | skills/rules-distill/scripts/scan-skills.sh | Yes: scoped MegaPack inventory and reviewed link targets |
 | `skills/opensource-pipeline/SKILL.md` | affaan-m/ECC@a1e84ca | skills/opensource-pipeline/SKILL.md | Yes: standalone instructions and metadata |
 | `skills/project-guidelines-example/SKILL.md` | affaan-m/ECC@2f0a40a | skills/project-guidelines-example/SKILL.md | Yes: standalone instructions and metadata |
 | `skills/platform-factory/SKILL.md` | affaan-m/ECC@d97367c | skills/platform-factory/SKILL.md | Yes: standalone instructions and metadata |
@@ -259,7 +259,7 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 | `skills/improve-animations/AUDIT.md` | emilkowalski/skills@8191efe | skills/improve-animations/AUDIT.md | Yes: remove sibling dependency |
 | `skills/improve-animations/PLAN-TEMPLATE.md` | emilkowalski/skills@8191efe | skills/improve-animations/PLAN-TEMPLATE.md | No |
 | `skills/improve-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/improve-animations/SKILL.md | Yes: remove sibling dependency |
-| `skills/remove-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/remove-animations/SKILL.md | No |
+| `skills/remove-animations/SKILL.md` | emilkowalski/skills@8191efe | skills/remove-animations/SKILL.md | Yes: use the bundled motion advisor on request |
 
 ## Added in 0.17.0: anja skill
 
@@ -278,7 +278,7 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 | [todoist/todoist-mcp](https://github.com/todoist/todoist-mcp) | `82d761d` | [MIT](licenses/todoist-mcp-MIT.txt) |
 | File | From | Upstream path | Changed |
 | --- | --- | --- | --- |
-| `skills/split-to-prs/SKILL.md` | saski/arnesto@b073e42 | .cursor/skills-cursor/split-to-prs/SKILL.md | No |
+| `skills/split-to-prs/SKILL.md` | saski/arnesto@b073e42 | .cursor/skills-cursor/split-to-prs/SKILL.md | Yes: verify source work and isolate approved slices before publication |
 | `skills/productivity-review/SKILL.md` | todoist/todoist-mcp@82d761d | src/skills/productivity-review.ts (SKILL.md template string) | Yes: taken from a TypeScript template, not a SKILL.md file; comment added in the frontmatter |
 
 ## Motion runtime files

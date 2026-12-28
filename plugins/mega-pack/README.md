@@ -4,7 +4,9 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.32: [replay a swipe on a local prototype](toolkit/hundredx/USAGE.md), [record a timed-out review](toolkit/hundredx/COMPAT.md#triage-and-stop-decisions) or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md). The checks use a private Git checkout, loopback web app and offline media tools.
+New in 0.33: [route straight to standalone skills](OPERATIONS.md#try-it-without-installing), scan the installed pack with `rules-distill` and [verify a narrated film with an offline score](benchmarks/craft-boundaries.md#current-audio-checks). Automatic suggestions stay local. A `user_only` result means you type the slash command yourself.
+
+In 0.32: [replay a swipe on a local prototype](toolkit/hundredx/USAGE.md), [record a timed-out review](toolkit/hundredx/COMPAT.md#triage-and-stop-decisions) or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md). The checks use a private Git checkout, loopback web app and offline media tools.
 
 In 0.31: [check a slide inventory](toolkit/visual/START.md) before rendering, [preview SVG cutouts and measure frame colors](runtime/media.md), or [run a solo review, check a handoff and export a comparison report](toolkit/hundredx/COMPAT.md).
 
@@ -102,11 +104,13 @@ Only in the plugin. Names start with `mega-pack:`. `code-explorer`, `code-archit
 
 | Hook | Switch | Default | What it does |
 | --- | --- | --- | --- |
-| **skill-suggest** (every prompt) | None. `SKILL_SUGGEST=off` in the environment, or a `.skill-suggest-off` file in a project folder, turns it off | **On** | Checks each prompt against your skill catalog. One clear match: Claude is told to use that skill. Several close matches: Claude asks you which to use. No match: silent. Prints one line, `💡 skill-suggest: <names>`. |
+| **skill-suggest** (every prompt) | None. `SKILL_SUGGEST=off` in the environment, or a `.skill-suggest-off` file in a project folder, turns it off | **On** | Matches prompts locally against your catalog. One clear match: suggests a model skill or tells you which slash command to type. Several close matches: Claude asks you which to use. No match: silent. Prints one line, `💡 skill-suggest: <names>`. |
 | **Session hints** (session start) | `MEGAPACK_HOOKS=start` or `all` | Off | Adds a short hint to run megapack-router or megapack-doctor. Reports npm, pnpm, Yarn or Bun lockfiles in the launch folder and flags several managers. On resume or compact, reminds the agent to recheck unfinished work and test results. |
 | **Unfinished Git work** (turn end) | `MEGAPACK_HOOKS=stop` or `all` | Off | Normally prints nothing. Warns when a merge, rebase, `am`, cherry-pick or revert is still in progress. Checks only Git's marker files, never your code. Never blocks a stop. |
 
-- **skill-suggest** needs Python 3.11 or newer; without it the hook stays silent. Build the catalog with `/mega-pack:skill-catalog-build`, and tune it with `/mega-pack:skill-catalog-tune`. The catalog lives in `~/.config/skill-catalog/`, not in this plugin. Its scripts are in `skill-suggest/scripts/`.
+- **skill-suggest** needs Python 3.11 or newer; without it the hook stays silent. The hook never calls a model, even with an API key present. It records timestamps, decisions, candidate IDs, scores and which candidates were shown in `~/.config/skill-catalog/log.jsonl` (or under `$SKILL_CATALOG_DIR`). New records contain no prompt text or working directory. Older logs may still contain both; the report ignores those fields and does not rewrite the files.
+- **Catalog refresh:** run `/mega-pack:skill-catalog-build` after updating or changing installed skills. MegaPack checks its own skill metadata before recommending a model call. Old Skillshare and other plugin entries without a model-invocation check are skipped until refreshed. Locked entries stay untouched; review and unlock any that need refreshing. Old file-read suggestions are ignored. The build can send skill descriptions and excerpts to Haiku via the Claude CLI and incur charges.
+- **Tuning:** `/mega-pack:skill-catalog-tune` uses `skill-suggest/scripts/` and reports near ties by date, candidate IDs and scores. Only `tune.py --test "…" --haiku` opts into sending a test prompt and close matches to the Haiku API for a potentially billable tie-break. Ordinary tests stay local. Explicit `--history` replay reads and displays prompts from local session transcripts, not from the decision log.
 - **Session hints and the Git check** run `/usr/bin/python3` with the standard library only. They read a small JSON event from the host, never save or echo it, never open transcripts or project code, and make no network calls. Output stays under 512 bytes.
 - Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. 
 - Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks.
@@ -227,7 +231,6 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [claude-md-improver](skills/claude-md-improver/SKILL.md) — score a repository's `CLAUDE.md` files, report, then update them on approval.
 - [frontend-design](skills/frontend-design/SKILL.md) — choose a distinctive visual direction for new or reworked UI.
-- [minimalist-skill](skills/minimalist-skill/SKILL.md) — Opt-in editorial UI with a warm monochrome palette.
 - [doc-maintenance](skills/doc-maintenance/SKILL.md) — Keep project documentation current with the code.
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
 - [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.
@@ -255,6 +258,7 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 
 - [crawl4ai-setup](skills/crawl4ai-setup/SKILL.md) — run a local Crawl4AI Docker server and connect it to Claude Code over MCP. Type `/mega-pack:crawl4ai-setup`.
 - [keep-warm](skills/keep-warm/SKILL.md) — type `/mega-pack:keep-warm status` to inspect this session. `on` requests **one potentially billable ping** in about 40 minutes with explicit consent and a confirmed one-hour cache; `off` cancels only the verified job. Needs Python 3 and Claude Code session scheduling tools. No fleet hooks or automatic renewals; a cache hit is not guaranteed.
+- [minimalist-skill](skills/minimalist-skill/SKILL.md) — Opt-in editorial UI with a warm monochrome palette. Type `/mega-pack:minimalist-skill`.
 - [skill-catalog-build](skills/skill-catalog-build/SKILL.md) — generate or refresh the skill-suggest catalog from the installed skills; locked entries are kept. Type `/mega-pack:skill-catalog-build`.
 - [skill-catalog-tune](skills/skill-catalog-tune/SKILL.md) — see what skill-suggest suggests, test prompts, fix catalog entries and move the thresholds. Type `/mega-pack:skill-catalog-tune`.
 
