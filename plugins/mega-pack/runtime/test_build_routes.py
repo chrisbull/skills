@@ -19,6 +19,51 @@ class BuildRoutes(unittest.TestCase):
                     self.assertNotIn('apply', blocked)
                     self.assertNotIn('local_tools', blocked)
 
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_build_companions_are_real_files_delivered_only_on_permitted_reads(self, _):
+        base = 'toolkit/hundredx/'
+        names = ('asset-check.mjs', 'economy-simulator.mjs', 'money-checks.test.mjs', 'property-checker.mjs')
+        paths = [base + 'companions/' + name for name in names]
+        for alias in ('100x-ref-must-not-break', '100x-ref-properties', '100x-ref-prompt-example'):
+            key = 'hundredx:' + alias
+            self.assertNotIn('local_tools', pack.playbook(key))
+            result = pack.playbook(key, show=True)
+            tools = result['local_tools']
+            self.assertTrue(set(paths).issubset(tools['scripts']))
+            self.assertIn('example', tools['usage'])
+            self.assertIn('companions', result['apply']['alternatives'])
+            for name in ('check.py', 'shots.mjs'):
+                self.assertIn(base + name, tools['scripts'])
+            with patch.object(pack, 'policy', return_value=(set(), set(), {'hundredx'}, set())):
+                denied = pack.playbook(key, show=True)
+                self.assertNotIn('local_tools', denied)
+                self.assertNotIn('apply', denied)
+        guide = pack.read(pack.BASE, tools['guide']).decode()
+        for name, path in zip(names, paths):
+            self.assertIn(name, guide)
+            self.assertTrue(pack.read(pack.BASE, path))
+        self.assertNotIn('companions', pack.playbook('hundredx:100x-status', show=True)['apply']['alternatives'])
+        self.assertTrue(set(paths).isdisjoint(pack.local_tools('visual')['scripts']))
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_find_companions_by_task_without_loosening_domain_or_section_filters(self, _):
+        for query, ref in [('audit asset folder for duplicate sprite frames', 'must-not-break'),
+                           ('run the game economy simulator', 'must-not-break'),
+                           ('money checks for rounding and splitting', 'must-not-break'),
+                           ('property checker for state machine liveness', 'properties'),
+                           ('fresh data snapshot timestamp', 'must-not-break'),
+                           ('seed local storage for screenshots', 'shots'),
+                           ('money-checks.test.mjs', 'must-not-break')]:
+            with self.subTest(query=query):
+                key = 'hundredx:100x-ref-' + ref
+                result = pack.playbook(query)
+                self.assertNotIn('local_tools', result)
+                self.assertEqual(result['matches'][0]['id'], key)
+                self.assertNotIn(key, [r['id'] for r in pack.playbook(query, 'design')['matches']])
+                item = result['matches'][0]
+                with patch.object(pack, 'policy', return_value=(set(), set(), set(), {(item['path'], item['heading'])})):
+                    self.assertNotIn(key, [r['id'] for r in pack.playbook(query)['matches']])
+
     def test_quoted_compatibility_commands_and_native_equivalents(self):
         commands = 'init status report recover stage finish log proof verify shots triage review-call night clock watchdog prompt config handoff eval'
         for command in commands.split():

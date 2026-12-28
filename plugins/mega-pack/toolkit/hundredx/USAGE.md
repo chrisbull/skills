@@ -123,6 +123,46 @@ Use up to four `shot` markers immediately after assertions, each with a unique l
 
 `--slides COUNT` (1–32, instead of steps) scrolls each `section.slide` into view, capturing a viewport PNG per slide and size. Limit 256 captures and 240 million pixels per batch. Use smaller matrices or split large decks. Use standards mode (`<!doctype html>`) without CSS transforms or zoom on slides, their ancestors or their HTML content. Quirks mode, unsupported geometry and missing, nested, hidden or extra slides invalidate the capture. `fit.x` and `fit.y` are the largest measured CSS-pixel excesses on each axis (rounded): the slide’s total width or height outside the browser-reported visible intersection, or HTML scroll extent exceeding a box. Deliberately scrollable regions can also be flagged. Exit 2 retains PNGs and JSON for overflow. Exit 1 indicates invalid or incomplete evidence. Check the actual images for occlusion, internal SVG content, contrast, readability and focus. No automatic visual approval.
 
+## Build companions
+
+Use the `agents` domain for these procedures. Read `hundredx:100x-ref-must-not-break`, `hundredx:100x-ref-properties` or `hundredx:100x-ref-shots` as appropriate. The four scripts below, the response validator and browser seeding cover six jobs. None requires a separate skill installation.
+
+Set `HX` to the absolute path of this toolkit. Run these Node checks from a trusted project root. Only the asset check uses your files directly. The other three commands exercise **examples**, not your application:
+
+```sh
+node "$HX/companions/asset-check.mjs" art --max-kb 1024 --max-total-mb 25 --min-px 16
+node "$HX/companions/economy-simulator.mjs" --json
+node --test "$HX/companions/money-checks.test.mjs"
+node "$HX/companions/property-checker.mjs" --json
+```
+
+For project tests, adapt the examples in a private project worktree, **never in the plugin**. Keep the [MIT notice](../../licenses/100x-engineer-skill-MIT.txt) alongside copies. Import reviewed, synchronous, pure functions from the project. Node executes that code with your privileges. Do not load an unknown module. Record the revision, settings, failing control, correction, and final counts with totals. A journal entry doesn't run a check.
+
+- **Assets.** Supply a stable, visible subfolder, not `.` or a changing download directory. Check PNG, JPEG, GIF, WebP, SVG, GLB, WAV, MP3 and Ogg headers, byte duplicates, budgets and measurable image dimensions, including numbered frame sets. This is not a decoder. The defaults above use KiB and MiB. Hidden contents and `node_modules` are excluded. Links, environment paths and special entries can refuse the scan. Limits: 4,096 entries, 16 nested levels, 64 MiB per asset and 256 MiB combined. A duplicate frame should give exit 1. Exit 2 means a refused scan, not a clean folder.
+- **Economy.** Replace the model block with the actual upgrades, price, production, taps and reset rules. Start with the default 48 hours of greedy play, then try `PRESTIGE=1` for resets. Review milestones, the first purchase (30 seconds), early gaps (5 minutes), later stalls (60 minutes), and 8 hours of offline earnings versus one-second steps. `HOURS` and `OFFLINE_HOURS` each accept one second through 168 hours, rounded to seconds. The sample must fail with `TAPS=0` or `GROWTH=2`. Invalid settings exit 2. Exceeding 200 buys in one second fails the run.
+- **Money.** Replace `splitCents` and `roundHalfEven` with real targets and add sourced golden cases for the applicable rounding policy. The sample checks integer shares, conservation, fairness, ordering, repeated rounding and exact half-cent ties. Use the reported seed and input to reproduce a failure. Replacing half-even with half-up must fail. These are sampled checks, not approval of tax policy.
+- **Properties.** Import `checkModel` from `./property-checker.mjs` in the project copy. Supply `init`, actions with `pre`, `apply`, `post` and optional `params`, invariants and progress rules as in the sample. Use plain JSON states. Check every `report.checks` entry, `report.exhaustive`, `report.stoppedBy`, the stated assumptions and each check's level. Remove a guard and look for the exact failing trace. Default limits: 200,000 states, 2,000 off-model states, 2,000 pinned transitions per action. Use explicit `MAX_DEPTH` and `MAX_STATES` for smaller searches. A cutoff leaves liveness undecided. Pinning is sampled even after visiting every state. The default `strong` assumes fairness per transition: every edge out of a state visited infinitely often must be taken infinitely often. Taking the same action from another state is not enough. Use `fairness: 'none'` to count loops with unused exits. For a pre-exported graph, use `check.py model` below instead.
+- **Browser state.** Use the [reviewed replay](#replay-or-check-slides) with `--steps steps.json --seed seed.json`. Assert a visible effect and repeat without the seed to prove it matters. Synthetic key/value pairs replace arbitrary initialization scripts and personal save imports.
+
+### Response freshness
+
+For one timestamp on an entire UTF-8 JSON response and an optional nonempty array, use dotted object keys. For instance, `meta.updated_at` and `data.items` are separate paths. The rows need no timestamps. For individual row timestamps use `fresh` below, which treats keys literally.
+
+```sh
+python3 -IB "$HX/check.py" snapshot --field meta.updated_at --array data.items --max-age-hours 24 < snapshot.json
+```
+
+`check.py` never fetches a URL. Without transport evidence, report only the snapshot result. To check a separately approved, credential-free synthetic endpoint, use a direct pipe from a trusted curl (7.75+), not a saved response that might contain forged status text. This Bash example is only for a known loopback fixture. Substitute its approved port and path, not a URL from the response. Do not send credentials, follow redirects or probe unrelated services.
+
+```bash
+set -o pipefail
+curl -q --globoff --silent --noproxy '*' --proto '=http' --max-time 10 --max-filesize 1048576 \
+  --write-out '\n%{response_code} %{exitcode}' -- 'http://127.0.0.1:8080/fixture' |
+  python3 -IB "$HX/check.py" snapshot --curl-status --field meta.updated_at --array data.items
+```
+
+Require success of **both** processes. The trailer must report HTTP 2xx and curl exit 0. Verify failure with a stale timestamp, an empty array, a redirect and an incomplete transfer. The payload limit is 1 MiB. Use positive age limits, explicit time zones and unique keys. No response body is printed.
+
 ## Validate local evidence (read-only)
 
 ```sh

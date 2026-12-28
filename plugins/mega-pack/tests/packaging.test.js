@@ -24,7 +24,8 @@ const listed = key => manifest[key].map(file => file.replace(/^\.\//, '')).sort(
 // The five collections added in 0.13.0 are condensed from upstream repositories, so their section files are credited too.
 const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'hundredx', 'visual'];
 const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks'),
-  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`)), ...filesUnder('runtime/media')];
+  ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`)), ...filesUnder('runtime/media'),
+  ...filesUnder('toolkit/hundredx/companions')];
 
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());

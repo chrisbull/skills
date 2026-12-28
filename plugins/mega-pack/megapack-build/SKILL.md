@@ -38,6 +38,8 @@ From this trusted physical directory use `python3 -IB ../runtime/pack.py playboo
 
 Keep scope and exclusions. No original skill or catalog needed. For `hundredx:` read `apply` and [the local toolkit](../toolkit/hundredx/USAGE.md) before `content`. Follow the local alternatives, not historical commands or setup steps. If a step needs a host capability you lack, name the gap rather than installing or claiming a result.
 
+For asset checks, economy simulation, money tests, state models, response freshness or synthetic browser seeds, search with `--domain agents` instead of `--domain build`. On a permitted read, follow the [build companions](../toolkit/hundredx/USAGE.md#build-companions). Don't count an example run as a project result.
+
 To isolate a `### Task 2: outcome` card from an approved Markdown plan, run `python3 -IB ../runtime/task_brief.py 2 < "$plan"` from this guide directory. It prints the card with nested subtasks, ignores fenced examples and fails on missing, empty or duplicate IDs or unclosed fences (UTF-8, up to 2 MiB). Read the global constraints separately. Nothing is run or marked complete.
 
 For multi-commit work, [save the task base and prepare review ranges](../runtime/workflows.md#plan-receipts-and-review-preparation). For reproduction with a person, use the [manual walkthrough](../runtime/workflows.md#manual-setup-and-reproduction).
