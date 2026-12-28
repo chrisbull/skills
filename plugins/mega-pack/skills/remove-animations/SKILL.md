@@ -1,7 +1,8 @@
 ---
 name: remove-animations
-description: Find the animations an interface doesn't need and remove them — motion on keyboard actions, high-frequency surfaces, functional data, and decoration with no purpose — then clean up what they leave behind. Edits code, but only to subtract; it never adds or retunes motion. Use when the user says the app "feels slow", "has too much animation", "feels over-animated", wants to "tone down the motion", or asks what animations to remove. For finding places that should animate, use find-animation-opportunities; for fixing animations that should stay, use improve-animations or review-animations.
+description: Find the animations an interface doesn't need and remove them — motion on keyboard actions, high-frequency surfaces, functional data, and decoration with no purpose — then clean up what they leave behind. Edits code, but only to subtract; it never adds or retunes motion. Use when the user says the app "feels slow", "has too much animation", "feels over-animated", wants to "tone down the motion", or asks what animations to remove. Not for adding motion or planning improvements to retained animations.
 ---
+<!-- Changed from emilkowalski/skills@8191efe (MIT): hand off motion audits to the bundled advisor only on request. -->
 
 # Removing Animations
 
@@ -13,7 +14,9 @@ If the user runs this skill on its own, with no request attached, reply only wit
 
 Otherwise, start on the request.
 
-A subtraction skill. It does one thing: put every existing animation on trial, then delete or reduce the ones that can't defend themselves. It is the counterpart to `find-animation-opportunities`. It does not add motion, and it does not fix easing, origin, or interruptibility on animations that stay (that's `improve-animations` and `review-animations`).
+Put existing animations through the gate below. Only delete or reduce motion when edits are requested. For a review, report the proposed verdicts and hazards without editing or cleaning up.
+
+If the user asks for missed opportunities, a single-diff motion review, or plans to improve retained animations, call the Skill tool with `mega-pack:improve-animations`. Pass the requested scope, affected interactions and `file:line` evidence. For opportunities, request the missed-opportunities audit only; for reviews, pass the diff and request findings only. Do not start an audit just because you kept an animation.
 
 ## Operating Posture
 
@@ -25,7 +28,7 @@ Deleting everything is also wrong. Motion that bridges a jarring change — a to
 
 ## Hard Rules
 
-1. **Only subtract.** Every edit deletes an animation, reduces it, or removes code it left orphaned. Never add motion, change an easing curve, or retune a spring. If an animation should stay but is badly built, list it for `improve-animations` and leave it untouched.
+1. **Only subtract.** Every edit deletes an animation, reduces it, or removes code it left orphaned. Never add motion, change an easing curve, or retune a spring. If an animation should stay but is badly built, list it under Kept and leave it untouched.
 2. **Check what depends on the animation before deleting it** (see "Removal Hazards"). A removal that leaves an element invisible or breaks unmount timing is a regression, not a cleanup.
 3. **Ask before removing a dependency.** Uninstalling a motion library touches the lockfile and other people's work; propose it, don't do it.
 4. **Respect documented decisions.** If a comment or design doc explains why a specific animation exists, keep it and note it.
@@ -130,7 +133,7 @@ If the motion library is no longer imported anywhere, say so and propose removin
 2. **Sweep** the hunt list. Done when every hunt class has either yielded candidates with `file:line` evidence or been explicitly cleared.
 3. **Gate** every candidate through the tree. Record the deciding branch.
 4. **Check hazards** for each Delete and Reduce. Done when each one lists the hazards that applied, or "none".
-5. **Edit.** Apply the deletions and reductions, then the cleanup.
+5. **Edit.** For a review only, skip to the report and label every change as proposed. Otherwise apply the deletions and reductions, then the cleanup.
 6. **Verify.** Run the type checker and tests if the project has them. Grep for every removed keyframe, class, and variant name to confirm nothing still references it.
 7. **Report** in the format below.
 
@@ -153,7 +156,7 @@ List up to 5 animations you considered and deliberately kept, each with the purp
 - `Toast.tsx:41` — enter from bottom edge. **Kept: prevents a jarring change; occasional frequency.**
 - `Onboarding.tsx:88` — success confetti. **Kept: rare, first-time moment.**
 
-Also list animations that stay but are badly built, for `improve-animations` (e.g. "`Dropdown.tsx:12` — `ease-in` on enter, kept but should be `ease-out`").
+Flag any retained animation that needs a separate fix (e.g. "`Dropdown.tsx:12` — `ease-in` on enter, kept but should be `ease-out`").
 
 This section is what separates this skill from deleting every transition in the codebase.
 

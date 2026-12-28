@@ -292,8 +292,8 @@ class CraftAcceptance(unittest.TestCase):
         return json.loads(self.command('ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-count_frames',
                                        '-show_streams', '-of', 'json', file).stdout)['streams']
 
-    def audio(self, file):
-        data = self.ff('-protocol_whitelist', 'file', '-i', file, '-map', '0:a', '-ac', '1', '-ar', '8000',
+    def audio(self, file, rate=8000):
+        data = self.ff('-protocol_whitelist', 'file', '-i', file, '-map', '0:a', '-ac', '1', '-ar', str(rate),
                        '-f', 's16le', 'pipe:1')
         samples = array('h', data)
         if sys.byteorder != 'little':
@@ -304,6 +304,44 @@ class CraftAcceptance(unittest.TestCase):
     def rms(samples, start):
         i = round(start*8000)
         return math.sqrt(sum(v*v for v in samples[i:i+800])/800)
+
+    def local_bed(self, seconds, bpm, seed):
+        self.command(sys.executable, '-IB', MEDIA / 'soundtrack/scripts/bed.py', '--seconds', str(seconds),
+                     '--bpm', str(bpm), '--seed', str(seed), '--output', 'original.wav')
+        return self.audio('original.wav')
+
+    def gain(self, actual, reference):
+        # Least-squares gain against a time-aligned, non-silent reference.
+        self.assertEqual(len(actual), len(reference))
+        energy = sum(x*x for x in reference)
+        self.assertGreater(energy, 0)
+        return sum(x*y for x, y in zip(reference, actual)) / energy
+
+    @staticmethod
+    def set_control_gain(samples, bed, start, end, gain):
+        window = slice(round(start*8000), round(end*8000))
+        samples[window] = array('h', (round(gain * sample) for sample in bed[window]))
+
+    def check_mix_timing(self, video, audio, seconds):
+        self.assertEqual((audio['codec_name'], audio['sample_rate']), ('aac', '48000'))
+        self.assertAlmostEqual(float(audio['duration']), seconds, delta=.025)
+        # Raw PCM discards container offsets. Both tracks must start on the movie's origin.
+        for kind, stream in [('video', video), ('audio', audio)]:
+            self.assertAlmostEqual(float(stream['start_time']), 0, delta=.005, msg=f'{kind} start')
+        self.assertAlmostEqual(float(audio['start_time']), float(video['start_time']), delta=.005)
+
+    def check_video_copy(self, source, final, frames):
+        def packets(file):
+            probe = self.command('ffprobe', '-v', 'error', '-protocol_whitelist', 'file', '-select_streams', 'v:0',
+                                 '-show_packets', '-show_data_hash', 'sha256', '-show_entries',
+                                 'packet=pts_time,dts_time,duration_time,data_hash', '-of', 'json', file)
+            rows = json.loads(probe.stdout)['packets']
+            self.assertEqual(len(rows), frames)
+            return rows
+
+        for before, after in zip(packets(source), packets(final)):
+            self.assertIn('data_hash', before)
+            self.assertEqual(before, after)
 
     @CHROME
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'Needs local FFmpeg and ffprobe')
@@ -354,23 +392,150 @@ class CraftAcceptance(unittest.TestCase):
             x = self.audio(source)[start:start+8000]
             y = mixed[start:start+8000]
             # Projection proves the right signal is present, with the expected gain AND timing.
-            self.assertAlmostEqual(sum(a*b for a,b in zip(x,y))/sum(a*a for a in x), gain, delta=.1)
+            self.assertAlmostEqual(self.gain(y, x), gain, delta=.1)
         self.assertLess(self.rms(mixed, 12.4), self.rms(mixed, 10)/8)
+        with self.subTest(mix='local narration and instrumental'):
+            self.check_narrated_portrait(graph, check_picture)
+
+    def check_narrated_portrait(self, graph, check_picture):
+        if sys.platform != 'darwin' or not Path('/usr/bin/say').is_file():
+            self.skipTest('requires macOS say')
+        line = 'A single dot becomes a pair. Each pair doubles again. Watch the pattern fill the page.'
+        spoken = subprocess.run(['/usr/bin/say', '-v', 'Samantha', '-r', '165', '-o', 'spoken.aiff', line],
+                                cwd=self.root, env=self.env, capture_output=True, timeout=60)
+        if spoken.returncode:
+            self.skipTest('offline Samantha voice unavailable')
+        self.ff('-i', 'spoken.aiff', '-ar', '48000', '-ac', '1', 'spoken.wav')
+        voice = self.audio('spoken.wav')
+        self.assertTrue(3 * 8000 < len(voice) < 9 * 8000)
+        bed = self.local_bed(12.5, 96, 8)
+
+        def mix(filters, file, *options):
+            self.ff('-i', 'master.mp4', '-i', 'spoken.wav', '-i', 'original.wav', '-filter_complex', filters,
+                    '-map', '0:v:0', '-map', '[m]', '-c:v', 'copy', '-c:a', 'aac', *options, file)
+            return self.audio(file)
+
+        start, stop = 10000, len(voice) - 2000  # After the fade-in, before release.
+        midpoint = (start + stop) // 2
+
+        def check_ducking(samples):
+            # Select independent 400 ms windows from the clean voice, not the mix.
+            width = 3200
+            for left, right in [(start, midpoint), (midpoint, stop)]:
+                active = 0
+                for i in range(left, right - width + 1, width):
+                    window = slice(i, i + width)
+                    speech = voice[window]
+                    if sum(x*x for x in speech) < width * (.07 * 32768)**2:
+                        continue  # Don't expect the compressor to hold through a pause.
+                    active += 1
+                    residual = [a-v for a, v in zip(samples[window], speech)]
+                    music = self.gain(residual, bed[window])
+                    self.assertGreater(music, .04, f'music absent under speech at {i/8000}s')
+                    self.assertLess(music, .35, f'music not ducked under speech at {i/8000}s')
+                self.assertGreaterEqual(active, 2, 'too few active speech windows in this half')
+
+        actual = mix(graph, 'narrated.mp4')
+        video, audio = self.streams('narrated.mp4')
+        check_picture(video)
+        self.check_video_copy('master.mp4', 'narrated.mp4', 375)
+        self.check_mix_timing(video, audio, 12.5)
+        with self.subTest(control='late AAC'), self.assertRaisesRegex(AssertionError, 'audio start'):
+            self.check_mix_timing(video, dict(audio, start_time='0.250'), 12.5)
+        self.assertLess(max(map(abs, self.audio('narrated.mp4', 48000))), .98 * 32768)
+        self.assertAlmostEqual(self.gain(actual[:len(voice)], voice), 1, delta=.06)
+        check_ducking(actual)
+        # A plausible average can hide a muted first half followed by no ducking at all.
+        switched = list(voice)
+        for i in range(midpoint, len(voice)):
+            switched[i] += .5 * bed[i]
+        with self.subTest(control='switched bed'), self.assertRaisesRegex(AssertionError, 'music .* under speech'):
+            check_ducking(switched)
+        self.assertAlmostEqual(self.gain(actual[76000:84000], bed[76000:84000]), .5, delta=.05)
+
+        def check_tail(samples):
+            for start, end, expected in [(11.25, 11.35, .4), (11.7, 11.8, .25), (12.15, 12.25, .1)]:
+                window = slice(round(start*8000), round(end*8000))
+                self.assertAlmostEqual(self.gain(samples[window], bed[window]), expected, delta=.05,
+                                       msg=f'narrated fade at {start}-{end}s')
+
+        check_tail(actual)
+        flat = actual[:]
+        self.set_control_gain(flat, bed, 11, 12.5, .25)
+        with self.subTest(control='flat narrated tail'), self.assertRaisesRegex(AssertionError, 'narrated fade'):
+            check_tail(flat)
+        for file, bad, reason in [
+            ('muted.mp4', graph.replace('volume=0.5', 'volume=0'), 'music absent under speech'),
+            ('unducked.mp4', graph.replace('ratio=5', 'ratio=1'), 'music not ducked under speech'),
+        ]:
+            control = mix(bad, file, '-t', str(len(voice) / 8000))
+            with self.assertRaisesRegex(AssertionError, reason):
+                check_ducking(control)
+
+    def mix_score(self, picture, score, final):
+        graph = '[1:a:0]atrim=duration=40,asetpts=PTS-STARTPTS,afade=t=in:d=1,afade=t=out:st=38.5:d=1.5,volume=0.8[bed]'
+        self.assertIn(graph, guide('soundtrack'))
+        self.ff('-i', picture, '-i', score, '-filter_complex', graph, '-map', '0:v:0', '-map', '[bed]',
+                '-c:v', 'copy', '-c:a', 'aac', '-shortest', final)
+
+    @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'Needs local FFmpeg and ffprobe')
+    def test_local_score_mix_preserves_picture_and_fades(self):
+        require_x264()
+        bed = self.local_bed(40, 80, 11)
+        self.ff('-f', 'lavfi', '-i', 'testsrc2=s=96x64:r=30:d=40', '-an', '-c:v', 'libx264', '-threads', '2',
+                '-pix_fmt', 'yuv420p', 'picture.mp4')
+        self.mix_score('picture.mp4', 'original.wav', 'scored.mp4')
+        master, = self.streams('picture.mp4')
+        video, audio = self.streams('scored.mp4')
+        for stream in [master, video]:
+            self.assertEqual((stream['codec_name'], stream['avg_frame_rate'], stream['nb_read_frames']),
+                             ('h264', '30/1', '1200'))
+            self.assertEqual(float(stream['duration']), 40)
+        self.check_video_copy('picture.mp4', 'scored.mp4', 1200)
+        self.check_mix_timing(video, audio, 40)
+        with self.subTest(control='late video'), self.assertRaisesRegex(AssertionError, 'video start'):
+            self.check_mix_timing(dict(video, start_time='0.250'), audio, 40)
+
+        def check_score(samples):
+            # Check the whole plateau and each second, then 20%, 50% and 80% of each fade.
+            seconds = [(max(1.5, s), min(s+1, 38.4), .8) for s in range(1, 39)]
+            for start, end, expected in [
+                (1.5, 38.4, .8), *seconds,
+                (.15, .25, .16), (.45, .55, .4), (.75, .85, .64),
+                (38.75, 38.85, .64), (39.2, 39.3, .4), (39.65, 39.75, .16),
+            ]:
+                window = slice(round(start*8000), round(end*8000))
+                self.assertAlmostEqual(self.gain(samples[window], bed[window]), expected, delta=.05,
+                                       msg=f'score gain at {start}-{end}s')
+
+        actual = self.audio('scored.mp4')
+        check_score(actual)
+        changed = actual[:]
+        self.set_control_gain(changed, bed, 1.5, 20, .6)
+        self.set_control_gain(changed, bed, 20, 38.4, 1)
+        plateau = slice(12000, 307200)
+        self.assertAlmostEqual(self.gain(changed[plateau], bed[plateau]), .8, delta=.05)
+        with self.subTest(control='compensating levels'), self.assertRaisesRegex(AssertionError, 'score gain at'):
+            check_score(changed)
+        for start, end in [(0, 1), (38.5, 40)]:
+            flat = actual[:]
+            self.set_control_gain(flat, bed, start, end, .4)
+            with self.subTest(flat_fade=start), self.assertRaisesRegex(AssertionError, 'score gain at'):
+                check_score(flat)
+        with self.assertRaisesRegex(AssertionError, 'score gain at 1.5'):
+            check_score(actual[521:] + actual[:521])
 
     @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'Needs local FFmpeg and ffprobe')
     def test_measured_recut_moves_the_picture_not_the_sound(self):
         # Single isolated calibration step deliberately 250 ms later than the planned 6 s hit.
         self.import_take(r'aevalsrc=0.10*sin(2*PI*1000*t)*(1+2*between(t\,6.25\,6.27)):s=48000:d=41')
-        graph = '[1:a:0]atrim=duration=40,asetpts=PTS-STARTPTS,afade=t=in:d=1,afade=t=out:st=38.5:d=1.5,volume=0.8[bed]'
-        self.assertIn(graph, guide('soundtrack'))
         sync = ('node', MEDIA / 'soundtrack/scripts/sync-check.mjs')
 
         def render(cut, stem, expect):
             picture, final = stem + '-picture.mp4', stem + '.mp4'
             self.ff('-f', 'lavfi', '-i', 'color=black:s=64x64:r=20:d=40', '-vf',
                     f"drawbox=color=white:t=fill:enable='gte(n,{cut})'", '-c:v', 'mpeg4', picture)
-            self.ff('-i', picture, '-i', 'take.mp3', '-filter_complex', graph, '-map', '0:v:0', '-map', '[bed]',
-                    '-c:v', 'copy', '-c:a', 'aac', '-shortest', final)
+            self.mix_score(picture, 'take.mp3', final)
             stream, audio = self.streams(final)
             self.assertEqual(stream['nb_read_frames'], '800')
             self.assertAlmostEqual(float(audio['duration']), 40, delta=.05)

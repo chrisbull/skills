@@ -83,6 +83,23 @@ class Acceptance(unittest.TestCase):
         self.assertIn('movie.py', actions('visual:generate-video')['video'])
         self.assertIn('USAGE.md', actions('visual:generate-video')['video'])
 
+    def test_offline_scores_do_not_claim_live_generation(self):
+        records = json.loads((ROOT / 'benchmarks/workflows.json').read_text())['craft']
+        checks = pack.checked_index('craft', records)
+        for guide, number, kind, probe in [
+            ('generative-illustration', '32', 'alternative', 'test_dots_to_numbered_portrait_and_saved_audio_mix'),
+            ('soundtrack', '40', 'host-required', 'test_local_score_mix_preserves_picture_and_fades'),
+        ]:
+            with self.subTest(guide=guide):
+                result = pack.playbook('craft:' + guide, show=True)
+                self.assertEqual(result['matches'][0]['note'], pack.PARTIAL)
+                self.assertEqual(result['verification']['status'], 'not-run')
+                cases = {c['case']: c for c in result['verification']['cases']}
+                self.assertEqual(cases['craft-' + number]['kind'], kind)
+                for script in ('bed.py', 'import-audio.mjs'):
+                    self.assertIn('runtime/media/soundtrack/scripts/' + script, result['local_tools']['scripts'])
+                self.assertIn('test_craft_acceptance.CraftAcceptance.' + probe, checks[number]['tests'])
+
     def test_solo_and_gallery_are_scoped_to_the_right_reads(self):
         def actions(name):
             return pack.playbook('hundredx:100x-' + name, show=True)['apply']['alternatives']

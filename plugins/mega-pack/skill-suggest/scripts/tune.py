@@ -9,8 +9,8 @@
   python3 -I tune.py --history --days 14 --show all   (all = include prompts with no match)
 
 The report shows (a) the most suggested skills, (b) catalog skills never
-suggested in the window, (c) 'choice' prompts whose top scores nearly tied, and
-the current thresholds. Fix a bad match by editing the entry's triggers,
+suggested in the window, (c) dates and candidate IDs for near ties, and the
+current thresholds. Fix a bad match by editing the entry's triggers,
 examples or not_for in catalog/*.toml (set locked = true so the generator keeps
 your edit), or move the thresholds in config.toml [suggest].
 """
@@ -56,7 +56,8 @@ def read_log(cdir, days):
                         continue
                     t = parse_ts(rec.get("ts"))
                     if t is not None and t >= cutoff:
-                        recs.append(rec)
+                        # Ignore legacy prompt excerpts and working paths without rewriting the logs.
+                        recs.append({k: rec[k] for k in ("ts", "decision", "candidates") if k in rec})
         except OSError:
             continue
     return recs
@@ -71,7 +72,7 @@ def report(cdir, index, days, tie, top):
     cfg = sg.config_from(index)
     recs = read_log(cdir, days)
     names = {e["id"]: e["name"] for e in index["entries"]}
-    print(f"skill-suggest report  catalog={cdir}  entries={index['n']}  window={days}d  logged prompts={len(recs)}")
+    print(f"skill-suggest report  entries={index['n']}  window={days}d  logged decisions={len(recs)}")
     print_thresholds(cfg)
     if index.get("warnings"):
         print(f"index warnings: {len(index['warnings'])} (run build_index.py to see them)")
@@ -106,10 +107,10 @@ def report(cdir, index, days, tie, top):
         c = r.get("candidates", [])
         if r.get("decision") == "choice" and len(c) >= 2 and c[0]["score"] - c[1]["score"] < tie:
             ties.append(r)
-    print(f"\n(c) 'choice' prompts with near-tie top scores (gap < {tie}): {len(ties)}")
+    print(f"\n(c) choices with near-tie top scores (gap < {tie}): {len(ties)}")
     for r in ties[-top:]:
-        print(f"    {r.get('ts', '')[:16]}  \"{short(r.get('prompt', ''), 70)}\"")
-        print("        " + "   ".join(f"{c['score']:.2f} {c['id']}" for c in r["candidates"][:4]))
+        scores = "   ".join(f"{c['id']} ({c['score']:.2f})" for c in r["candidates"][:4])
+        print(f"    {r['ts'][:10]}  {scores}")
     print("\nTry a prompt with: tune.py --test \"<prompt>\"")
 
 

@@ -12,11 +12,13 @@ The scripts are in `${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/`. If that varia
 
 ## Run it
 
+**Before building**, tell the user that drafting catalog entries sends installed skill descriptions and excerpts to Haiku through the Claude Code CLI (`claude -p --model haiku`) and may incur charges. Run the build only with explicit authorization for that sharing and cost. For a local preview without model calls or writes, use `--dry-run`.
+
 ```bash
 python3 -I "${CLAUDE_PLUGIN_ROOT}/skill-suggest/scripts/generate.py"
 ```
 
-New skills, and skills whose file changed, get their descriptions drafted by Haiku through the Claude Code CLI (`claude -p --model haiku`), several skills per call.
+New and changed skills are drafted in batches, several skills per call.
 
 Flags:
 

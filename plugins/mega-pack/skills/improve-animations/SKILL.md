@@ -16,7 +16,11 @@ Otherwise, start on the request.
 
 An advisor skill modeled on the audit-then-plan workflow: use the capable model for the part where judgment compounds — understanding the codebase's motion, deciding what's worth fixing, writing the spec — and hand execution to any agent, including cheaper models.
 
-It does one thing: survey animation and motion code, then produce prioritized findings and implementation plans. It does not review a single diff (that's `review-animations`), and it does not implement fixes itself.
+Survey animation and motion code, then produce prioritized findings and implementation plans. Do not implement fixes yourself.
+
+**For a single diff**, inspect the changed interactions and their callers against [AUDIT.md](AUDIT.md): compare before/after timing, origin, interruption, keyboard behavior and reduced motion. Report each regression with `file:line`, trigger, observed impact and a suggested fix. Distinguish untested behavior from verified findings and stop there.
+
+For any review-only request, including a missed-opportunities audit, return findings in chat. Do not write plans or delegate execution, even when running non-interactively.
 
 ## Operating Posture
 

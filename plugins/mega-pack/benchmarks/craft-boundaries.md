@@ -16,6 +16,19 @@ These are the eleven zero-based [scenarios](../collections/craft/cases.json) wit
 | 49 | Group the selected blur batch in one Undo with `finally`. Before a direct JSX file write, verify **Allow Scripts to Write Files and Access Network**; stop on unknown or off. Do not grant it for selection edits or assume every native save or render needs it. | Mock preferences and layers do not prove the internal key, disk access, native Undo or render results on an AE build. |
 | 52 | Compare the same raised cup from front, three-quarter and profile. Choose three-quarter to separate wrist from face; profile directs gaze. Keep the bun, curved locks and thumb over the grip. | The sheet checks a constant cup height and changing facial projection, not a universal best pose. Inspect the silhouette at delivery size. |
 
+## Current audio checks
+
+The table above records the 0.28.0 boundary. From the plugin root, with the video prerequisites below plus the local macOS Samantha voice, run:
+
+```sh
+python3 -IB benchmarks/check_workflows.py --case craft-32 --case craft-40 --run
+```
+
+- **32:** The same 375-frame master now gets a second mix with spoken narration and a locally composed instrumental. Compare decoded speech and music in active speech windows, then check that music returns to half gain after the voice ends. Reject silent, unducked and switched beds. This is an offline alternative to requesting a live stream.
+- **40:** Check the local 80 bpm score over 1,200 video frames at 30 fps. Measure both fades and the plateau. Reject flat fades and a shifted score. The separate calibration film checks moving a picture cut, not automatic beat detection for arbitrary music.
+
+Both local mixes check stream starts and unchanged video packets. Neither proves a provider call or replaces listening. Original source holds and historical grades still apply.
+
 ## Run the proofs
 
 From `plugins/mega-pack/runtime` use a writable `TMPDIR`, Python 3, Node, FFmpeg/ffprobe with libx264, AAC and MP3 encoding, installed Chrome and `MEGAPACK_TEST_PLAYWRIGHT` set to the absolute approved Playwright package directory. A skip is **not** a pass. The Node filters intentionally select only local fixtures.

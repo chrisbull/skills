@@ -74,13 +74,15 @@ Process artifact types in this order: hypotheses, competitors, interview scripts
 
 ### Step 3 — Execute confirmed changes
 
-For each confirmed action:
+For advice only, propose changes in chat; do not write. Otherwise show the exact edits for each file and get confirmation before saving. Re-read the approved file under `startup/`; if it changed, pause and confirm the revised proposal. Preserve the path, unrelated frontmatter, links and dated evidence. Never edit interviews or transcripts.
 
-- **Keep:** No file change needed. Move on.
-- **Reframe:** Read the file, propose specific edits, get confirmation, write the file back. Route hypothesis edits through the `hypotheses` skill conventions; route competitor edits through the `competitors` skill conventions.
-- **Archive:** Read the file, add `archived_reason` to the frontmatter (one line explaining why — e.g., `archived_reason: Pivoted from B2C to B2B; hypothesis targets individual consumers`), set the status to the archive value for that artifact type, and write the file back.
+- **Keep:** No file change needed.
+- **Reframe a hypothesis:** State the audience, prediction and observable result. If the claim changes, retain the old claim and its verdict with the prior evidence; propose `status: untested` for the new claim rather than carrying over confirmation or invalidation. For wording alone, keep the status. Update `## Next Action` with one cheap test, owner, decision threshold and date. Separate support from contrary findings; mark unknowns rather than inventing facts.
+- **Reframe a competitor:** Check `type` (direct or indirect) and `url` (or `unknown`). Update `## Description` with the audience, offer, price and relevance to the new direction. Cite the source URL and date for verified facts; label unverified claims. Use only approved evidence; don't start a search as part of an edit.
+- **Reframe an interview script:** Adapt the target persona and questions to the revised assumption, not the historical responses.
+- **Archive:** Set the status from the table above and add a one-line `archived_reason` in frontmatter. Leave the body intact.
 
-Always read before writing. Always propose before saving.
+Reopen each saved file and verify only the confirmed fields changed.
 
 ### Step 4 — Surface what's missing
 
@@ -90,7 +92,7 @@ After the walk-through, the new direction likely has gaps. Point these out conve
 - Are there competitors in the new space that haven't been researched?
 - Does the interview script need a full rewrite for a different persona, or can it be adapted?
 
-Don't push the founder to do all of these now — just make them aware. These are natural next steps the existing skills handle.
+Offer these as possible plan steps, not authorization to create files or start research.
 
 ### Step 5 — Update the plan
 
@@ -118,6 +120,6 @@ Archiving is not deletion. Archived artifacts stay in their original directory w
 
 - Every artifact flagged by the advisor has been discussed with the founder
 - Confirmed archives have `archived_reason` in frontmatter and the appropriate archive status
-- Confirmed reframes have been edited following the relevant skill's conventions
+- Each authorized reframe matches the confirmed edit, with prior evidence intact; advice-only runs changed no files
 - The founder is aware of gaps the new direction creates
 - The plan reflects any additional steps surfaced during the walk-through

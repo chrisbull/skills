@@ -1,5 +1,13 @@
 # MegaPack changelog
 
+## 0.33.0 — Route standalone skills and keep prompt matching local · 2026-12-27
+
+- A standalone match now yields a plan even without a domain. The router and MCP identify user-only commands separately. The suggestion hook no longer calls a provider because a key exists, or directs Claude to read around a manual-only restriction. New decision logs omit prompt text and working directories. Existing logs are untouched.
+- Skip conflicting invocation names even when one copy is hidden. Refreshing a single plugin’s catalog now preserves other plugins’ unlocked entries in the shared file.
+- Inventory this installation's registered skills and flat guides with `rules-distill`. Skip links unless an exact direct skill-folder target was approved. Avoid counting the same physical skill twice.
+- Use the bundled contrast checker and motion advisor. Restore the two antislop modes, keep pivot edits self-contained and verify staged, unstaged and untracked work before building PR slices outside the source checkout.
+- Verify a narrated portrait and a 40-second score with local instruments, decoded audio and unchanged video packets. The portrait now has a tested offline alternative. Live AI music generation still requires an authorized provider. Historical scores and source holds are unchanged.
+
 ## 0.32.0 — Exercise the local workflows · 2026-12-27
 
 - Replay left and right gestures on marked local cards. Check Chromium touch input and desktop drags separately, then verify the resulting state. This does not assess how a gesture feels on a device.

@@ -666,7 +666,7 @@ PROBE_NAME = re.compile(r'(?:test_[a-z0-9_]+\.[A-Za-z][A-Za-z0-9_]*\.test_[a-z0-
 # Independent release pins. After reviewing a changed procedure or check set,
 # update only the affected family's digest. Not a signature of installed code.
 ACCEPTANCE_PINS = {
-    'craft': '3624efa5df0bc775f5cc3a1f47ae165f955ad19f4d967bf2b1a094d9be82d193',
+    'craft': '01114b30a9dbbf853a3d1a52a3df15e6287263a4fd90bd9db0e5f7730dbde04f',
     'webmotion': '35b016a1e01868faa803aae74f04a1afb11a1480a295b41de5ba5a61af7298a7',
     'visual': 'a277175c3014297359d32f2b814b7ed40d4da3dfad8a9c1a9914561a7ec33776',
     'hundredx': 'd8cd4f4b4363c78035715581d03a633b10dd81c173e42bfe380596ae3a626cc7',
@@ -820,7 +820,9 @@ def inspect_books(report, issue):
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
 
-# Skills in MegaPack's skills/ folder. A request that matches one returns its name in `own_skills`.
+# Keep own_skills as the full list of matches. The user_only subset is never a model handoff.
+# The routing tests check this set against the shipped invocation flags.
+USER_ONLY = {'crawl4ai-setup', 'keep-warm', 'minimalist-skill', 'skill-catalog-build', 'skill-catalog-tune'}
 OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
     'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
     'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
@@ -836,35 +838,44 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'skill-catalog-build': 'build (?:the |my )?skill catalog|skill catalog build|index my skills',
     'skill-catalog-tune': 'tune (?:the |my )?skill catalog|skill catalog tune|skill suggest(?:ions)? tuning',
     'git-workflow': 'git workflow|branching strateg(?:y|ies)|commit conventions?|merge vs rebase|tidy (?:up )?(?:my |the )?(?:local )?commits?|clean (?:up )?(?:the |our |my )?git history',
-    'brownfield-retrospective': 'brownfield|gap register|inherited codebase|retrospective on (?:an? )?existing',
+    'brownfield-retrospective': ('brownfield|gap register|inherited codebase|retrospective on (?:an? )?existing|'
+                                 'audit (?:my |our |the |this |an )?existing (?:project|codebase)|retro (?:this |the |our )?codebase'),
     'rules-distill': 'distill (?:the |these |our )?rules?|rules? distill|distill (?:principles|skills)|cross-cutting principles?|extract rules from skills?',
-    'opensource-pipeline': r'open source (?:this|my|the)|open-source pipeline|make (?:this|it) public|prepare (?:\w+ ){0,3}for (?:open source|public release)',
+    'opensource-pipeline': ('open source (?:this|my|the|our)|open ?source pipeline|'
+                            'make (?:this |the |our |my )?(?:private )?(?:repo(?:sitory)?|project|codebase) public|'
+                            r'prepare (?:\w+ ){0,3}for (?:open source|public release)'),
     'project-guidelines-example': 'project guidelines (?:example|template)|project-specific skill template',
     'platform-factory': 'platform factory|deterministic oci images?|oci image|microvm|sbom and provenance|pf cli',
     'inventory-demand-planning': 'demand planning|safety stock|reorder points?|abc ?xyz|demand forecast(?:ing)?|inventory planning',
     'production-scheduling': 'production scheduling|job sequencing|line balancing|changeover|bottleneck resolution|schedule (?:the |our )?production',
-    'project-flow-ops': 'project flow ops?|github and linear|backlog control|triage (?:the |my |our )?(?:github )?(?:issues|pull requests)',
+    'project-flow-ops': 'project flow ops?|github and linear|backlog control|pr triage|triage (?:the |my |our )?(?:github )?(?:issues|prs|pull requests)',
     'recursive-decision-ledger': 'recursive decision ledger|prime gauss|recursive prompting|decision ledger',
-    'baoyu-infographic': 'infographics?',
-    'email-inbox-triage': 'triage (?:my |the |an |this )?(?:email |e-mail )?inbox|inbox triage|draft (?:email )?replies|prioriti[sz]e (?:my |the )?(?:email|inbox|threads)',
-    'doc-maintenance': 'doc maintenance|documentation maintenance|docs? drift|stale (?:docs?|documentation)|keep (?:the )?docs (?:current|up to date)',
+    'baoyu-infographic': 'infographics?|information graphics?',
+    'email-inbox-triage': ('triage (?:my |the |an |this )?(?:e ?mail )?inbox|inbox triage|draft e ?mail replies|'
+                           'draft replies to (?:my |the |these |those )?e ?mails?|prioriti[sz]e (?:my |the )?(?:e ?mails?|inbox)'),
+    'doc-maintenance': ('doc maintenance|documentation maintenance|docs? drift|stale (?:docs?|documentation)|'
+                        '(?:keep|are|is) (?:the |my |our |these )?(?:docs?|documentation) (?:current|up to date)|'
+                        '(?:review|audit|check) (?:the |my |our |these )?(?:docs?|documentation) for accuracy'),
     'release-changelog': 'release changelog|write (?:the |a |our )?changelog|changelog (?:entry|for (?:the |this )?release)',
     'release-announcement': 'release announcements?|announce (?:the |this |our )?release|release posts?|launch announcement',
     'simplified-english': 'simplified english|ste100|asd ste100|simplified technical english|controlled english',
     'antislop': 'antislop|anti slop|ai slop',
     'antislop-human': 'antislop human|contrast checker|contrast check|accessibility rules for antislop',
-    'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?animations?|animation plan',
-    'remove-animations': 'remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|unnecessary animations?',
-    'whats-next': "what'?s next|what should (?:we|i) focus on|next steps for (?:the |my |our )?(?:startup|project)",
+    'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?(?:animations?|motion)|animation plan',
+    'remove-animations': ('remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|'
+                          'unnecessary animations?|tone down (?:the )?motion|too much animation'),
+    'whats-next': ('(?:what ?s next|what should (?:we|i) focus on(?: next)?)(?:$| (?:for|in|on) (?:the |my |our |this )?(?:startup|project))|'
+                   'next steps for (?:the |my |our )?(?:startup|project)'),
     'minimalist-skill': 'minimalist (?:ui|skill|style)|editorial (?:product )?ui|warm monochrome|flat bento|bento grids?',
     'keep-warm': KEEP_WARM,
-    'split-to-prs': 'split (?:to|into) (?:(?:small|several|reviewable) )*prs?|split (?:this |my |the |our )?(?:work|changes|branch|pr|pull request|chat)s? (?:up )?into (?:(?:small|several|a few|reviewable) )*prs?',
+    'split-to-prs': ('split (?:(?:this |my |the |our )?(?:work|changes?|branch|prs?|pull requests?|chats?) (?:up )?)?'
+                     '(?:to|into) (?:(?:small|several|a few|reviewable) )*(?:prs?|pull requests?)'),
     'productivity-review': 'productivity review|review my (?:todoist )?productivity|how productive (?:have i|was i|am i)|todoist (?:productivity|karma|streaks?)|karma (?:score|trend)|goal streaks?',
 }.items()}
 
 
 def route(text, context=None):
-    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={}, own_skills=[])
+    result = dict(domains=[], disabled=[], overflow=[], status='unknown', signals={}, own_skills=[], user_only=[])
     if len(text) > 8192:
         return dict(result, status='too_long')
     if BLOCK.search(normal(text)):
@@ -886,25 +897,62 @@ def route(text, context=None):
         return dict(result, status='plan', domains=[owner], playbook=found['matches'][0])
     # Scope negatives to the next clause. Drop excluded clauses, not a mixed task.
     text = re.sub(r'“[^”]*”|"[^"\n]*"', ' ', text) if re.search(r'\b(?:quote|quoted|phrase)\b', text, re.I) else text
-    clauses = re.split(r'[,;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
+    # Keep a leading comma: unlike a sentence or "then", it can continue a list of vetoed names.
+    clauses = re.split(r'(?=,)|[;!?\n]|\.(?=\s)|\b(?:but|then|instead|and also)\b', text.lower())
+    # A command names one standalone. Don't score its spelling as prose (e.g. pixel-audit → doctor).
+    commands = set()
+
+    def take_command(match):
+        if match[1] not in OWN_SKILLS:
+            return match[0]
+        commands.add(match[1])
+        return ' '
+
     exclusions, phrases = [], []
-    for clause in clauses:
+    named_list = False
+    for raw in clauses:
+        clause = raw.lstrip(',')
+        if named_list and raw.startswith(','):
+            # A known name continues the veto, including its qualifier ("for now").
+            # Keep any separate instruction after a conjunction in the positive scan.
+            while item := re.match(r'\s*(?:(?:and|or)\s+)?`?(?:/?mega-pack:|/)?([\w-]+)`?(?=\s|\.?$)', clause):
+                if item[1] not in OWN_SKILLS:
+                    break
+                rest = re.split(r'\b(?:and|or)\b', clause[item.end():], maxsplit=1)
+                exclusions.extend((item[1], rest[0]))
+                clause = rest[1] if len(rest) == 2 else ''
+            if not clause.strip():
+                continue
+        named_list = False
         if re.search(r'\b(?:excluded|out of scope|off limits|not (?:wanted|needed|allowed|requested|required))\b', clause):
             exclusions.append(clause)
+            named_list = any(token in OWN_SKILLS for token in re.findall(r'[\w-]+', clause))
             continue
         parts = re.split(r"\b(?:no|not|never|exclude|excluding|don['’]?t|do not|without|skip|avoid|ignore)\b", clause, maxsplit=1)
         if parts[0].strip():
             # Preserve explicit editor paths before normalization erases punctuation. In a CSS
             # clause, treat cursor as a property unless CSS is the subject of an editor rule.
-            phrase = normal(re.sub(r'\.cursor[/\\]rules\b', ' cursor project rules ', parts[0]))
+            positive = re.sub(r'(?<![\w./-])/(?:mega-pack:)?([\w-]+)(?![\w:/-]|\.\w)', take_command, parts[0])
+            phrase = normal(re.sub(r'\.cursor[/\\]rules\b', ' cursor project rules ', positive))
             if 'css' in phrase.split():
                 phrase = re.sub(r'\bcursor rules?\b(?! for (?:our |my |the )?css\b)', 'cursor property', phrase)
             phrases.append(phrase)
-        exclusions.extend(parts[1:])
+        if len(parts) > 1:
+            exclusions.append(parts[1])
+            named_list = any(token in OWN_SKILLS for token in re.findall(r'[\w-]+', parts[1]))
+    # Preserve hyphens for exact vetoes: excluding antislop-human must not also exclude antislop.
+    vetoes = set(re.findall(r'[\w-]+', ' '.join(exclusions)))
     negated = normal(' '.join(exclusions))
     phases = [' '.join(part for part in c.split(' and ') if not EXCLUDED.search(part)) for c in phrases]
     clean = ' '.join(phases).strip()
-    if not clean or re.match(r'^(what (does|is)|how should i react|define (?:what|the meaning|a term|the term|this term))\b', clean):
+    # A question about a command is not a request to invoke it. Keep a leading slash
+    # command distinct from an informational question supplied as its argument.
+    intent = normal(text) if commands else clean
+    if commands and re.match(
+            r'^(?:(?:can|could|would|will) you )?(?:please )?'
+            r'(?:what|how|why|when|where|who|which|is|are|does|should|can i|explain|describe|tell me about)\b', intent):
+        return result
+    if not intent or re.match(r'^(what (does|is)|how should i react|define (?:what|the meaning|a term|the term|this term))\b', intent):
         return result
     clean = re.sub(r'\breact (?:logo|to)\b', '', clean)
     # Distinguish an implementation target from configuring the tool itself.
@@ -949,10 +997,13 @@ def route(text, context=None):
                 scores[hints[0]] = (1, 0)
                 result['signals'][hints[0]] = ['project context']
         order = sorted(scores, key=scores.get, reverse=True)
-    result['own_skills'] = [name for name, pattern in OWN_SKILLS.items() if pattern.search(clean)]
+    result['own_skills'] = [name for name, pattern in OWN_SKILLS.items()
+                            if name not in vetoes and (name in commands or pattern.search(clean))]
+    result['user_only'] = [name for name in result['own_skills'] if name in USER_ONLY]
     active = [d for d in order if d not in disabled]
+    # Standalones need no domain, but must not turn a disabled domain into an active plan.
     result.update(domains=active[:3], overflow=active[3:], disabled=[d for d in order if d in disabled],
-                  status='plan' if active else ('disabled' if order else 'unknown'))
+                  status='disabled' if order and not active else ('plan' if active or result['own_skills'] else 'unknown'))
     return result
 
 
@@ -1399,7 +1450,7 @@ def inspect_guides(report, issue, mode, observed):
 # Includes indirect fixture imports, even when they also have directly mapped tests.
 PROBE_FIXTURES = {'runtime/test_bakeoff_init.py', 'runtime/test_profiles.py', 'runtime/test_run_contracts.py',
                   'runtime/test_host_process.py'}
-PROBE_SOURCES = 'a0059ab2e126da72bb6ba3c230e003bc76c7a83bb6db7cf5531c2c064772058d'
+PROBE_SOURCES = '6637bfe68fe1a890abb0c1c25720ba893b3eae5db63abb3027cc5f88bff28908'
 
 
 def probe_files():
@@ -1552,7 +1603,7 @@ def doctor(mode='check', deep=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = parser.add_subparsers(dest='command', required=True)
-    plan = sub.add_parser('route', help='Rank up to three guide suffixes, not invocations.')
+    plan = sub.add_parser('route', help='Suggest up to three domains and matching standalone skills; user_only requires a typed command.')
     plan.add_argument('--context', help='Short, non-sensitive project hint, e.g. ios.')
     plan.add_argument('text', nargs='+')
     lookup = sub.add_parser('sources', help='List up to three verified local specialist paths.')

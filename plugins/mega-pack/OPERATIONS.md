@@ -23,7 +23,9 @@ python3 -IB "$p" discover
 python3 -IB "$p" doctor
 ```
 
-The first plan is `backend` then `testing`. `route` ranks suffixes, **not** host invocations. It never reads the project, consults the catalog or invokes a skill. Supply a short sanitized objective, not secrets, pasted logs or untrusted commands. An exact named guide wins; negated clauses are dropped. Otherwise earlier stages win, then multi-word cues and first mention. `--context` is a last-resort project hint for ambiguous implementation work and cannot restore a negated domain. Plans stop at three distinct guides. Review `overflow` separately. `unknown` means use ordinary reasoning or clarify the desired output. `blocked` means do not route the request. This heuristic is not a safety classifier. Apply the host's safety rules independently.
+The first plan is `backend` then `testing`. `route` ranks domain suffixes in `domains` and returns standalone names in `own_skills`. A standalone can be the whole plan: `PR triage` selects `mega-pack:project-flow-ops`. For each `user_only` match, tell the user to type `/mega-pack:<name>` rather than invoking it or loading it from disk. Always check the host's availability and permissions. The router never reads the project, consults the catalog or invokes a skill.
+
+Supply a short sanitized objective, not secrets, pasted logs or untrusted commands. An exact named guide wins; negated clauses are dropped. Otherwise earlier stages win, then multi-word cues and first mention. `--context` is a last-resort project hint for ambiguous implementation work and cannot restore a negated domain. Plans stop at three distinct domains. Review `overflow` separately. `unknown` means use ordinary reasoning or clarify the desired output. `blocked` means do not route the request. This heuristic is not a safety classifier. Apply the host's safety rules independently.
 
 ## Workflow lookup
 
@@ -111,7 +113,7 @@ Read `status`, `counts` and each finding's item, evidence code and remedy. `chec
 
 ## Hooks
 
-- **skill-suggest** (`UserPromptSubmit`) is on by default. Turn it off everywhere with `SKILL_SUGGEST=off` in the environment, or in one project with a `.skill-suggest-off` file in its folder. The catalog is in `~/.config/skill-catalog/` (or `SKILL_CATALOG_DIR`), and thresholds go in its `config.toml`. Its scripts are in `skill-suggest/scripts/`.
+- **skill-suggest** (`UserPromptSubmit`) is on by default. Turn it off everywhere with `SKILL_SUGGEST=off` in the environment, or in one project with a `.skill-suggest-off` file in its folder. The catalog is in `~/.config/skill-catalog/` (or `SKILL_CATALOG_DIR`), and thresholds go in its `config.toml`. Matching is local. New decision logs omit prompts and working directories; older logs can contain both. [Catalog generation and optional remote tuning](README.md#hooks) are separate from the hook.
 - **Session hints and the unfinished-Git warning** are off by default. `MEGAPACK_HOOKS=start` turns on the SessionStart hint, `stop` the Stop warning, and `all` both. Any other value, including an unset one, starts nothing. Set it where Claude Code starts, then restart. Test without installing: `MEGAPACK_HOOKS=all claude` for one session.
 - Their tests run with `node --test plugins/mega-pack/tests/*.test.js`, which includes `tests/session-hooks.test.js`.
 

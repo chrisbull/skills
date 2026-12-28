@@ -266,7 +266,7 @@ const TOOLS = [
   },
   {
     name: 'route',
-    description: 'Rank up to three MegaPack guides for a task. Returns guide suffixes, such as "build" for megapack-build.',
+    description: 'Rank up to three domains (megapack-<suffix>) and suggest standalone own_skills (mega-pack:<name>), even without domains. Never invoke user_only matches; tell the user to type /mega-pack:<name>.',
     properties: {
       objective: { type: 'string', minLength: 1, maxLength: 8192, description: 'The task in plain words.' },
       context: { type: 'string', minLength: 1, maxLength: 256, description: 'Short project hint, such as "ios". Nothing sensitive.' },
