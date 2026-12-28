@@ -194,11 +194,65 @@ def revision(item, claim):
         return key
 
 
-def build(mode, spec):
+def slide_layout(slide):
+    layout = slide.get('layout', 'standard')
+    require(layout in ('standard', 'statement', 'split'), 'unknown slide layout')
+    require(layout != 'split' or 'figure' in slide, 'split layout requires a figure')
+    require(layout != 'statement' or 'figure' not in slide, 'statement layout takes no figure')
+    return layout
+
+
+def storyboard(spec):
+    """Join reviewed source rows to ordered slides before constructing any markup."""
+    inventory, notes = {}, {}
+    for row in items(spec, 'inventory', 1, 1600):
+        fields(row, 'id source decision reason')
+        key = ident(row)
+        require(key not in inventory, f'duplicate inventory ID: {key}')
+        inventory[key] = {**row, 'slides': []}
+        note = ' '.join(text(row[k], k).strip() for k in ('decision', 'reason', 'source'))
+        # Bound reuse before expanding the same row on many slides.
+        require(len(note) <= 512, f'{key}: shorten the decision, reason and source to 512 characters')
+        notes[key] = note
+
+    headings, slides = set(), []
+    for number, slide in enumerate(items(spec, 'slides', 1, 200), 1):
+        fields(slide, 'title items', 'text figure layout')
+        title = text(slide['title'], 'title')
+        heading = ' '.join(title.casefold().split())
+        require(heading not in headings and not heading.endswith(('?', '？')),
+                f'slide {number}: give each slide a distinct takeaway heading, not a question')
+        headings.add(heading)
+        keys = items(slide, 'items', 1, 8)
+        for key in keys:
+            require(isinstance(key, str) and key in inventory, f'slide {number}: unknown inventory item')
+            destinations = inventory[key]['slides']
+            require(number not in destinations, f'slide {number}: duplicate item {key}')
+            destinations.append(number)
+        entry = dict(number=number, title=title, layout=slide_layout(slide), items=keys)
+        if 'text' in slide:
+            entry['text'] = text(slide['text'], 'text')
+        if 'figure' in slide:
+            chart = slide['figure']
+            require(isinstance(chart, dict), f'slide {number}: expected a figure')
+            entry['caption'] = text(chart.get('caption'), 'caption')
+        slides.append(entry)
+    missing = [key for key, row in inventory.items() if not row['slides']]
+    require(not missing, 'unmapped inventory items: ' + ', '.join(missing))
+    return dict(title=spec['title'], inventory=list(inventory.values()), slides=slides), notes
+
+
+def build(mode, spec, *, plan_only=False):
     required = {'page': 'figure', 'compare': 'options rows', 'plan': 'claims', 'deck': 'slides'}
-    optional = {'page': 'text', 'compare': 'decision figures recommendation', 'plan': 'figure', 'deck': ''}
+    optional = {'page': 'text', 'compare': 'decision figures recommendation', 'plan': 'figure', 'deck': 'inventory'}
     fields(spec, 'title ' + required[mode], 'register ' + optional[mode])
     title = text(spec['title'], 'title')
+    require(not plan_only or 'inventory' in spec, '--storyboard requires a deck with an inventory')
+    notes = {}
+    if 'inventory' in spec:
+        plan, notes = storyboard(spec)
+        if plan_only:
+            return (json.dumps(plan, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
     root = ET.Element('html', {'lang': 'en', 'data-register': text(spec.get('register', 'instrument'), 'register')})
     add(add(root, 'head'), 'title', title)
     main = add(add(root, 'body'), 'main')
@@ -222,15 +276,17 @@ def build(mode, spec):
                 decision(item, claim['decision'], answer=answer)
     elif mode == 'deck':
         for i, slide in enumerate(items(spec, 'slides', 1, 200), 1):
-            fields(slide, 'title', 'text figure layout')
-            layout = slide.get('layout', 'standard')
-            require(layout in ('standard', 'statement', 'split'), 'unknown slide layout')
-            require(layout != 'split' or 'figure' in slide, 'split layout requires a figure')
-            require(layout != 'statement' or 'figure' not in slide, 'statement layout takes no figure')
+            if not notes:
+                fields(slide, 'title', 'text figure layout')
+            layout = slide_layout(slide)
             section = add(main, 'section', **{'class': 'slide' if layout == 'standard' else 'slide ' + layout})
             add(section, 'h1' if i == 1 else 'h2', text(slide['title'], 'title'))
+            # Keep all evidence in the text column, outside figures lost by text-only exports.
+            body = add(section, 'div') if notes else section
             if 'text' in slide:
-                add(section, 'p', text(slide['text'], 'text'))
+                add(body, 'p', text(slide['text'], 'text'))
+            for key in slide.get('items', []):
+                add(body, 'p', notes[key])
             if 'figure' in slide:
                 figure(section, slide['figure'])
     ET.indent(root)
@@ -249,13 +305,15 @@ def build(mode, spec):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     cli.add_argument('mode', choices=['page', 'compare', 'plan', 'deck'])
-    cli.add_argument('--source', help='write a new local .src.html filename instead of stdout')
+    output = cli.add_mutually_exclusive_group()
+    output.add_argument('--source', help='write a new local .src.html filename instead of stdout')
+    output.add_argument('--storyboard', action='store_true', help='deck only: check inventory and print the JSON plan, not HTML')
     args = cli.parse_args()
     try:
         data = sys.stdin.buffer.read(LIMIT + 1)
         require(len(data) <= LIMIT, 'JSON exceeds 1 MiB')
         spec = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_float=Decimal)
-        source = build(args.mode, spec)
+        source = build(args.mode, spec, plan_only=args.storyboard)
         if args.source is None:
             sys.stdout.buffer.write(source)
         else:

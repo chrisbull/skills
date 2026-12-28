@@ -1,6 +1,7 @@
 """Local build journal. Evidence is reported by the operator, not executed or certified here."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import fcntl
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -13,7 +14,8 @@ import sys
 JOURNAL = '.megapack-100x.jsonl'
 LIMIT = 1024 * 1024
 STAGES = ('core', 'build', 'depth', 'polish', 'must-not-break', 'review', 'ship', 'finish')
-USAGE = '''run.py init GOAL | status | report | recover | log NOTE | handoff NEXT
+USAGE = '''run.py init GOAL [--solo] | status | report | recover | log NOTE | handoff NEXT
+       run.py solo ROUND start|probe|freeze|decide|recheck ... (see COMPAT.md)
        run.py ask ID REQUEST | resolve ID done|dropped EVIDENCE | resume ID COMMIT NOTE
        run.py review-start ROUND HOST COMMIT START_UNIX END_UNIX
        run.py review-end ROUND HOST complete|partial|unreviewed NOTE
@@ -21,7 +23,7 @@ USAGE = '''run.py init GOAL | status | report | recover | log NOTE | handoff NEX
        run.py verify RULE fail|pass EVIDENCE [PASSED TOTAL] | verify RULE skipped REASON
        run.py sync RULE REVIEW | amend RULE NEW_ID PROPERTY EVIDENCE --approved
        run.py waive NEW_ID PROPOSED_PROPERTY REASON --approved
-       run.py stage STAGE EVIDENCE [NEXT RISKS] | finish SUMMARY'''
+       run.py stage STAGE EVIDENCE [NEXT RISKS [--resolve ID done|dropped EVIDENCE]...] | finish SUMMARY'''
 ID = re.compile(r'[\w.-]{1,64}')
 
 
@@ -30,12 +32,90 @@ def require(ok, message):
         raise ValueError(message)
 
 
+@cache
+def review_checks():
+    path = Path(__file__).resolve().with_name('check.py')
+    require(not path.is_symlink() and path.is_file(), 'missing local evidence helper')
+    checks = runpy.run_path(str(path))
+    return checks['proof_ref'], checks['explain']
+
+
+def revision(value):
+    require(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', value) and value.strip('0'),
+            'expected a full lowercase revision')
+    return value
+
+
+def settled(review):
+    return ('verdict' in review and review['findings'].keys() == review['decisions'].keys()
+            and all(d['action'] != 'accept' or (review['rechecks'].get(key)
+                    and review['rechecks'][key][-1]['result'] == 'pass')
+                    for key, d in review['decisions'].items()))
+
+
+def self_review(rounds, number, action, *args):
+    """Append evidence in order. This never supplies an independent review or a rule result."""
+    proof, explain = review_checks()
+    if action == 'start' and len(args) >= 2:
+        commit, seat, *concerns = args
+        require(number == str(len(rounds) + 1) and (not rounds or settled(rounds[-1])),
+                'finish the current round before starting the next')
+        require(8 <= len(concerns) <= 64 and len({' '.join(c.casefold().split()) for c in concerns}) == len(concerns),
+                'supply 8–64 distinct suspicions before probing')
+        rounds.append(dict(round=number, revision=revision(commit), seat=seat, independent=False,
+                           suspicions=concerns, probes={}, findings={}, decisions={}, rechecks={}))
+        return
+    require(rounds and number == str(len(rounds)), 'expected the current self-review round')
+    entry = rounds[-1]
+    probes, findings, decisions = entry['probes'], entry['findings'], entry['decisions']
+    if action == 'probe' and len(args) in (4, 5):
+        index, result, pointer, observed, *severity = args
+        require('verdict' not in entry, 'findings already frozen')
+        require(index in map(str, range(1, len(entry['suspicions']) + 1)) and index not in probes,
+                'expected one probe per suspicion')
+        require((result == 'holds' and not severity) or (result == 'broken' and severity
+                and severity[0] in ('blocker', 'major', 'minor')), 'a broken probe needs severity')
+        probes[index] = dict(result=result, proof=proof(pointer), observation=explain(observed))
+        if severity:
+            findings['F' + index] = severity[0]
+    elif action == 'freeze' and args:
+        require('verdict' not in entry and len(probes) == len(entry['suspicions']), 'already frozen or missing probe')
+        if not findings:
+            require(len(args) == 4 and args[1].casefold().split() != entry['seat'].casefold().split(),
+                    'clean round requires a second seat, proof and observation')
+            entry['second_seat'] = dict(seat=args[1], proof=proof(args[2]), observation=explain(args[3]))
+        else:
+            require(len(args) == 1, USAGE)
+        entry['verdict'] = explain(args[0])
+    elif action == 'decide' and len(args) in (4, 5):
+        key, choice, reason, pointer, *cost = args
+        require('verdict' in entry, 'freeze all probes before triage')
+        require(key in findings and key not in decisions, 'expected an undecided finding')
+        require((choice in ('accept', 'reject') and not cost) or (choice == 'defer' and cost
+                and findings[key] != 'blocker'), 'defer only a non-blocker with cost')
+        decisions[key] = dict(action=choice, reason=explain(reason), proof=proof(pointer))
+        if cost:
+            decisions[key]['cost'] = explain(cost[0])
+    elif action == 'recheck' and len(args) == 5:
+        key, commit, result, pointer, observed = args
+        require(findings.keys() == decisions.keys() and decisions.get(key, {}).get('action') == 'accept',
+                'finish triage before rechecking accepted fixes')
+        checks = entry['rechecks'].setdefault(key, [])
+        require(result in ('fail', 'pass') and (not checks or checks[-1]['result'] == 'fail')
+                and commit != entry['revision'] and all(c['revision'] != commit for c in checks),
+                'expected a distinct repair revision for a pending fix')
+        checks.append(dict(revision=revision(commit), result=result, proof=proof(pointer), observation=explain(observed)))
+    else:
+        raise ValueError(USAGE)
+
+
 class Run:
     def __init__(self):
         self.goal = self.handoff = ''
         self.index = 0
         self.checks = {}
-        self.legacy = False
+        self.legacy = self.solo = False
+        self.self_reviews = []
         self.rules = {}
         self.uncovered = set()
         self.evidence = {}
@@ -51,6 +131,8 @@ class Run:
         self.boundary = self.finish_summary = None
 
     def rewind(self):
+        if self.self_reviews:
+            self.self_reviews[-1]['stale'] = True
         if self.index > STAGES.index('must-not-break'):
             self.index = STAGES.index('must-not-break')
             self.boundary = None
@@ -94,6 +176,15 @@ class Run:
         require(keys or not required, 'NO RULE: define an observable property before editing this path')
         return keys
 
+    def resolve(self, groups):
+        # Validate the entire set against the same open asks before changing any of them.
+        updates = {}
+        for key, outcome, note in groups:
+            require(key in self.asks and self.asks[key]['status'] == 'open' and key not in updates
+                    and outcome in ('done', 'dropped'), 'expected an open ask, outcome and evidence')
+            updates[key] = dict(self.asks[key], status=outcome, evidence=note)
+        self.asks.update(updates)
+
     def apply(self, row, *, replay=False):
         require(isinstance(row, list) and row and all(isinstance(x, str) and x.strip() and
                 x.isprintable() and len(x) <= 2048 for x in row), 'invalid journal row or empty note')
@@ -101,9 +192,13 @@ class Run:
         require(self.index < len(STAGES), 'run already finished')
         require(bool(self.goal) == (op != 'init'), 'expected a single initial goal')
         if op == 'init':
-            require(len(row) == 2 or (len(row) == 3 and row[2] == 'v2'), USAGE)
+            require(len(row) >= 2 and row[2:] in ([], ['v2'], ['v2', '--solo']), USAGE)
             self.legacy = len(row) == 2
+            self.solo = len(row) == 4
             self.goal = row[1]
+        elif op == 'solo' and len(row) >= 3:
+            require(self.solo and STAGES[self.index] == 'review', 'self-review requires a solo run at review')
+            self_review(self.self_reviews, *row[1:])
         elif op in ('handoff', 'log') and len(row) == 2:
             if op == 'handoff':
                 self.handoff = row[1]
@@ -112,10 +207,7 @@ class Run:
             require(ID.fullmatch(key) and key not in self.asks, 'duplicate or invalid ask')
             self.asks[key] = dict(request=request, status='open')
         elif op == 'resolve' and len(row) == 4:
-            _, key, outcome, note = row
-            require(key in self.asks and self.asks[key]['status'] == 'open'
-                    and outcome in ('done', 'dropped'), 'expected an open ask, outcome and evidence')
-            self.asks[key].update(status=outcome, evidence=note)
+            self.resolve([row[1:]])
         elif op == 'resume' and len(row) == 4:
             _, key, commit, note = row
             require(ID.fullmatch(key) and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', commit)
@@ -126,6 +218,7 @@ class Run:
                 return False  # The identical retry is a read, not another recovery.
             self.resumes[key] = entry
         elif op == 'review-start' and len(row) == 6:
+            require(not self.solo, 'external review prohibited in solo mode')
             _, key, host, commit, start, end = row
             require(ID.fullmatch(key) and key not in self.review_jobs and host not in self.host_ids
                     and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}', host), 'expected fresh round and host IDs')
@@ -191,7 +284,10 @@ class Run:
         elif op == 'regression' and len(row) in (3, 5):
             self.verify(['verify', row[1], 'fail', *row[2:]], False)
             self.rewind()
-        elif (op == 'stage' and len(row) in (3, 5)) or (op == 'finish' and len(row) == 2):
+        elif op == 'stage' or (op == 'finish' and len(row) == 2):
+            if op == 'stage':
+                require(len(row) == 3 or (len(row) >= 5 and (len(row) - 5) % 4 == 0
+                        and all(flag == '--resolve' for flag in row[5::4])), USAGE)
             require(not self.pending_reviews, 'reconcile pending reviews before advancing')
             failed = [rule for rule, result in self.checks.items() if result != 'pass']
             if self.index >= STAGES.index('must-not-break'):
@@ -203,11 +299,15 @@ class Run:
             expected = STAGES[self.index]
             require((op == 'finish' and expected == 'finish') or
                     (op == 'stage' and row[1] == expected != 'finish'), f'expected {expected}')
+            if self.solo and expected == 'review':
+                require(self.self_reviews and not self.self_reviews[-1].get('stale') and settled(self.self_reviews[-1]),
+                        'finish a current self-review before leaving review')
             if op == 'finish':
                 require(not self.open_asks(), 'resolve open asks with evidence or an explicit drop reason')
                 self.finish_summary = row[1]
             else:
-                self.boundary = dict(stage=row[1], next=row[3], risks=row[4]) if len(row) == 5 else None
+                self.resolve(row[i+1:i+4] for i in range(5, len(row), 4))
+                self.boundary = dict(stage=row[1], next=row[3], risks=row[4]) if len(row) >= 5 else None
             self.index += 1
             self.handoff = ''
         else:
@@ -217,17 +317,34 @@ class Run:
         return [key for key, ask in self.asks.items() if ask['status'] == 'open']
 
     def recover(self):
-        return dict(self.status(), notice='Operator records only; no commands run or host state verified.',
+        return dict(self.status(), **({'self_reviews': self.self_reviews} if self.solo else {}),
+                    notice='Operator records only; no commands run or host state verified.',
                     boundary=self.boundary, asks=self.asks, resumes=self.resumes, finish_summary=self.finish_summary,
                     review_jobs=self.review_jobs, observations=self.observations,
                     evidence=self.evidence, reviews=self.reviews, superseded=self.superseded, waivers=self.waivers)
 
     def status(self):
         next_stage = STAGES[self.index] if self.index < len(STAGES) else 'finished'
-        return dict(goal=self.goal, next=next_stage, handoff=self.handoff, reported_checks=self.checks,
+        detail = {}
+        if self.solo:
+            last = self.self_reviews[-1] if self.self_reviews else None
+            detail = dict(mode='solo', self_review_rounds=len(self.self_reviews),
+                          pending_self_review=last['round'] if last and not settled(last) else None)
+        return dict(**detail, goal=self.goal, next=next_stage, handoff=self.handoff, reported_checks=self.checks,
                     rules=self.rules, uncovered=sorted(self.uncovered), open_asks=self.open_asks(),
                     waived_proposals=sorted(self.waivers), pending_reviews=sorted(self.pending_reviews),
                     unbound_checks=sorted(self.checks.keys() - self.rules.keys()))
+
+
+@contextmanager
+def directory_lock(*, exclusive=False):
+    """Init owns the stable directory inode exclusively; dispatch holds it through reservation."""
+    folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(folder, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+        yield folder
+    finally:
+        os.close(folder)
 
 
 @contextmanager
@@ -236,9 +353,7 @@ def finish_guard(closing):
     if not closing:
         yield
         return
-    folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(folder, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    with directory_lock() as folder:
         try:
             os.lstat('.megapack-100x-control.json', dir_fd=folder)
         except FileNotFoundError:
@@ -248,8 +363,35 @@ def finish_guard(closing):
             require(not path.is_symlink() and path.is_file(), 'missing local control helper')
             runpy.run_path(str(path))['check_finish']()
         yield
-    finally:
-        os.close(folder)
+
+
+def replay(stream, run, *, read_only):
+    fd = stream.fileno()
+    info = os.fstat(fd)
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid(),
+            'journal must be an owned, unlinked regular file')
+    fcntl.flock(fd, (fcntl.LOCK_SH if read_only else fcntl.LOCK_EX) | fcntl.LOCK_NB)
+    data = stream.read(LIMIT + 1)
+    require(len(data) <= LIMIT and (not data or data.endswith(b'\n')), 'large or incomplete journal')
+    rows = []
+    for line in data.splitlines():
+        row = json.loads(line)
+        run.apply(row, replay=True)
+        rows.append(row)
+    return data, rows
+
+
+def solo_mode():
+    """Read the immutable init choice in this run directory, never from a log note or env var."""
+    try:
+        os.lstat(JOURNAL)
+    except FileNotFoundError:
+        return False
+    run = Run()
+    with os.fdopen(os.open(JOURNAL, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb', buffering=0) as stream:
+        replay(stream, run, read_only=True)
+        require(run.goal, 'missing initial goal')
+        return run.solo
 
 
 def main(args):
@@ -260,24 +402,16 @@ def main(args):
     covering = len(args) == 2 and args[0] == 'cover'
     read_only = covering or args in (['status'], ['report'], ['recover'])
     flags = os.O_RDONLY if read_only else os.O_RDWR | os.O_APPEND
-    if args[0] == 'init':
-        require(len(args) == 2, USAGE)
-        args = [*args, 'v2']
-        Run().apply(args)  # Invalid input must not leave an empty journal.
-        flags |= os.O_CREAT | os.O_EXCL
-    fd = os.open(JOURNAL, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
-    with os.fdopen(fd, 'rb' if read_only else 'r+b', buffering=0) as stream:
-        info = os.fstat(fd)
-        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid(),
-                'journal must be an owned, unlinked regular file')
-        fcntl.flock(fd, (fcntl.LOCK_SH if read_only else fcntl.LOCK_EX) | fcntl.LOCK_NB)
-        data = stream.read(LIMIT + 1)
-        require(len(data) <= LIMIT and (not data or data.endswith(b'\n')), 'large or incomplete journal')
-        rows = []
-        for line in data.splitlines():
-            row = json.loads(line)
-            run.apply(row, replay=True)
-            rows.append(row)
+    with ExitStack() as stack:
+        if args[0] == 'init':
+            require(len(args) >= 2 and not args[1].startswith('-') and args[2:] in ([], ['--solo']), USAGE)
+            args = [*args[:2], 'v2', *args[2:]]
+            Run().apply(args)  # Invalid input must not leave an empty journal.
+            stack.enter_context(directory_lock(exclusive=True))
+            flags |= os.O_CREAT | os.O_EXCL
+        fd = os.open(JOURNAL, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+        stream = stack.enter_context(os.fdopen(fd, 'rb' if read_only else 'r+b', buffering=0))
+        data, rows = replay(stream, run, read_only=read_only)
         if read_only:
             require(run.goal, 'missing goal')
             if covering:

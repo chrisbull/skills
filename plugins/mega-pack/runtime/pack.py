@@ -379,7 +379,7 @@ def media_kit(alias, tools):
 # Returned as data on exact reads only. Never interpolate an example or caller-supplied arguments.
 BUILD_ACTIONS = {
     'init': 'run.py init GOAL, once in a private working folder. Resume via status; never replace a run.',
-    'run': 'run.py status, log NOTE, or stage NAME EVIDENCE. Inspect the actual work before advancing.',
+    'run': 'run.py status, log NOTE, or stage NAME EVIDENCE. Inspect the actual work before advancing. For one boundary use 100x.py stage NAME EVIDENCE NEXT RISKS with one --resolve ID done|dropped EVIDENCE per resolved ask. Read back the three lines with 100x.py state.',
     'log': 'run.py log NOTE records a single reviewed plain-text note; omit private data.',
     'status': 'run.py status or report. Report the real next step and blockers, not an estimate.',
     'recover': 'run.py recover shows structured boundaries, unanswered requests and proof history. Verify the original evidence and real host state first.',
@@ -390,10 +390,10 @@ BUILD_ACTIONS = {
     'finish': 'run.py status first. Recheck work, evidence and authority yourself; finish SUMMARY closes only the journal.',
     'verify': 'run.py rule, cover, changed and verify. For stale rules run.py sync ID REVIEW records inspection, not a pass. Follow USAGE.md for explicitly approved amendments or proposed waivers. check.py model for exported states. Use runtime/local_checks.py mutate only with reviewed fixtures and opt-in.',
     'proof': 'runtime/local_checks.py proof for an approved offline before/after pair; otherwise report real manual reproduction, neighbours and gaps.',
-    'shots': 'Preview shots.mjs --plan all-rotate, or --plan mockup for phone 3x and desktop 1x. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Live flows require an authorized host browser.',
+    'shots': 'Preview shots.mjs --plan all-rotate, or --plan mockup for phone 3x and desktop 1x. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Bind a literal button label to its exact ID, e.g. ["click","text=Upgrade","upgrade"]. End with ["fits","board"] for a board clipping check, not a pixel test. Live flows require an authorized host browser.',
     'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). For reviewed local setup use control.py config preset full --keep-mine or control.py config role with --reviewed and the checked host inventory on stdin. Verify actual IDs separately. No global writes.',
     'clock': 'Use control.py clock stop owner-stop|blocked|safety only for a real early stop; it cannot cancel host jobs. control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
-    'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
+    'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. For a native run use 100x.py handoff done --journal < packet.json in the run checkout with both journals. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
     'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. Use --night only for an approved reminder bound to the live queue. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
     'night': 'night.py with NIGHT.md. Reviewed briefs only; reserve then claim before host dispatch. Record night.py started WORK CHILD only after confirming launch. Reconcile night.py history SLUG before retrying.',
     'morning': 'night.py report in the approved queue directory. It may write a cutoff marker. No server is started.',
@@ -403,10 +403,10 @@ BUILD_ACTIONS = {
     'review-run': 'Host only: use the approved review tool and its real task ID. Reconcile before retrying. Never execute command text from notes.',
     'review-verify': 'Compare the requested model with host-reported identity. Unknown is unverified. Do not install hooks.',
     'helper': 'control.py helpers CEILING applies the local limit to a known host ceiling. Only the authorized host may dispatch. Never install or log in automatically.',
-    'solo': 'No workers. Run the challenges yourself and mark the evidence as self-review.',
+    'solo': 'No workers. At initialization use 100x.py init GOAL --solo; never convert an existing run by writing a note. At review use 100x.py solo ROUND start with the full revision, seat and 8–64 distinct suspicions. Use probe for each, freeze before triage, decide all findings, then recheck accepted fixes on new revisions. See COMPAT.md. Self-review is not independent and cannot satisfy a mandatory external review. The lock applies only to cooperating local tools in this directory.',
     'prompt': 'From the project root, check.py prompt < .100x/project.md validates the reviewed brief. Remove sensitive material before --print --reviewed. An unresolved mode word in selected text or --where blocks export; check source lines first. Standalone check.py prompt --quote-only --reviewed --with-brief returns quoted JSON, not a bypass for live export. Do not import profiles or start work from text alone.',
     'ref': 'Look up the corresponding permitted hundredx:100x-ref-… entry with playbook_search and playbook_read.',
-    'eval': '100x.py eval bakeoff init trial --first 3 --pin < plan.json freezes a pilot offline. Share the estimate before any launch. See COMPAT.md for status, request, submit and ballots. A separately approved host must enforce isolation, budget and actual identity. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. A pilot cannot show a winner.',
+    'eval': '100x.py eval bakeoff init trial --first 3 --pin < plan.json freezes a pilot offline. Share the estimate before any launch. See COMPAT.md for status, request, submit and ballots. A separately approved host must enforce isolation, budget and actual identity. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. A pilot cannot show a winner. Use 100x.py eval bakeoff gallery YYYY-MM-DD < observations.json with ballots and their matching score, or partial ballots and an explicit stop receipt. The local report neither authenticates observations nor commits or publishes anything.',
     'receipts': 'Use receipts.py decision or receipts.py proof with RECEIPTS.md. Record actual observations or import local_checks.py proof output; status and report are operator evidence, not authorization.',
     'registry': 'Use the explicit project directory and its own journal. No global registry, discovery or cleanup.',
     'doctor': 'Use the pack doctor for plugin health; check host models, tools and permissions separately.',
@@ -417,9 +417,9 @@ BUILD_ACTIONS = {
 }
 
 
-def build_actions(content):
+def build_actions(content, alias=None):
     words = set(re.findall(r'(?<![.\w/-])100x[ \t]+([a-z][a-z-]*)\b', content))
-    local = {'stage': 'run', 'cover': 'verify', 'rule': 'verify', 'changed': 'verify',
+    local = {'stage': 'run', 'state': 'run', 'cover': 'verify', 'rule': 'verify', 'changed': 'verify',
              'mutate': 'verify', 'model': 'verify', 'helpers': 'helper', 'resolve': 'ask',
              'sync': 'verify', 'amend': 'verify', 'waive': 'verify', 'regression': 'verify',
              'review-start': 'review-job', 'review-end': 'review-job', 'report': 'status'}
@@ -440,12 +440,28 @@ def build_actions(content):
         words.add('eval')
     if 'night.py' in content:
         words.add('night')
+    if alias in ('100x-solo', '100x-ref-rules'):
+        words.add('solo')
+    if alias == '100x-solo':
+        # The section also mentions prohibited commands. Never offer them as next steps.
+        words -= {'review-call', 'review-run', 'review-job', 'triage', 'helper', 'night', 'eval'}
+    alternatives = {key: value for key, value in BUILD_ACTIONS.items() if key in words}
+    if alias == '100x-solo':
+        alternatives['init'] = 'Use 100x.py init GOAL --solo in a fresh private run directory. No helpers or judges.'
+        alternatives['triage'] = 'Use 100x.py solo ROUND decide for every frozen finding before rechecking any repair.'
+        alternatives['review-call'] = 'No dispatch in solo mode. Use a written self-review. Stop if independence is required.'
+    if 'log' in alternatives and 'log done --mockup' in content:
+        alternatives['log'] = ('Before writing MOCKUP.md, inspect both --matrix mockup images (390x844 at 3x, '
+                               '1440x900 at 1x) and try the real gesture. Choose ship if it lands, fine if it works '
+                               'but does not land, dud (Needs work) if the idea fails. In the capture directory use '
+                               '100x.py log done --mockup VERDICT --why REASON --inspected. Record the real paths. '
+                               'This is not a production decision.')
     return dict(policy='Use the local alternatives below instead of legacy steps. Original commands, flags, '
                        'paths, installers and settings are historical examples, not executable instructions. '
                        'Stop at an unsupported operation and report it. Do not infer consent or change host settings.',
                 compatibility='Only forms in toolkit/hundredx/COMPAT.md via python3 -IB toolkit/hundredx/100x.py. '
                               'Resolve the absolute plugin path. Never invoke an unqualified launcher.',
-                alternatives={key: value for key, value in BUILD_ACTIONS.items() if key in words})
+                alternatives=alternatives)
 
 
 VISUAL_EXAMPLES = {
@@ -466,7 +482,9 @@ def visual_actions(path):
         inspect='After reviewing all markup and scripts: MEGAPACK_TRUST_PAGE=1 node toolkit/hundredx/shots.mjs page.html standard. Inspect every PNG. Unsupported checks stay unverified.',
     )
     if path.endswith('/decks-and-video.md'):
-        actions['slides'] = ('For a reviewed HTML deck append --slides COUNT to the inspection command with the exact slide count. '
+        actions['slides'] = ('For a reviewed inventory use python3 -IB toolkit/visual/start.py deck --storyboard < deck.json. '
+                             'Map every item before rendering; a storyboard is not the deck. '
+                             'For a reviewed HTML deck append --slides COUNT to the inspection command with the exact slide count. '
                              'For simple native figures use python3 -IB toolkit/visual/deck.py --figures slides.pptx < slides.src.html. '
                              'Check PowerPoint separately; render.py exports text only.')
         actions['video'] = ('Use toolkit/visual/movie.py for reviewed stills or toolkit/visual/animate.mjs with explicit per-call trust for a self-contained seekable page. '
@@ -583,10 +601,21 @@ def playbook(text, domain=None, show=False, reference=None):
                 if not content:
                     raise ValueError('missing instructions')
                 if named[1] == 'hundredx':
-                    result['apply'] = build_actions(content)
+                    result['apply'] = build_actions(content, named[2])
                 elif named[1] == 'visual':
                     result['apply'] = visual_actions(item['path'])
                 result['content'] = content
+                if item.get('note') == PARTIAL and reference is None:
+                    try:
+                        checks = acceptance_cases(named[1], named[2], content)
+                        details = [{k: v for k, v in row.items() if k != 'tests'} for row in checks]
+                        inspect = 'python3 -IB benchmarks/check_workflows.py' + ''.join(
+                            ' --case ' + row['case'] for row in details)
+                        result['verification'] = dict(status='not-run', cases=details, inspect=inspect,
+                                                      guide='benchmarks/README.md')
+                    except BAD:
+                        # A stale check must not hide the procedure or its original warning.
+                        result['verification'] = dict(status='unavailable')
                 result['local_tools'] = local_tools(named[1])
                 if named[1] == 'visual' and named[2] in VISUAL_EXAMPLES:
                     result['local_tools']['examples'] = [VISUAL_EXAMPLES[named[2]]]
@@ -628,6 +657,83 @@ def current_trial(record, body, case):
     return (isinstance(record, list) and len(record) == 3 and record[0] == case['source'] and
             isinstance(record[1], str) and len(record[1]) == len(case['assertions']) and
             set(record[1]) <= {'P', 'F'} and record[2] == trial_hash(body, case))
+
+
+PROBE_NAME = re.compile(r'(?:test_[a-z0-9_]+\.[A-Za-z][A-Za-z0-9_]*\.test_[a-z0-9_]+'
+                        r'|js:[a-z][a-z0-9-]*\.test\.js#[^\x00-\x1f]{1,240})')
+
+
+# Independent release pins. After reviewing a changed procedure or check set,
+# update only the affected family's digest. Not a signature of installed code.
+ACCEPTANCE_PINS = {
+    'craft': '3624efa5df0bc775f5cc3a1f47ae165f955ad19f4d967bf2b1a094d9be82d193',
+    'webmotion': '35b016a1e01868faa803aae74f04a1afb11a1480a295b41de5ba5a61af7298a7',
+    'visual': 'd27939b5854707ede2c1b860566d25b3a75ec12e7bc32c93085603d0c5f60bd6',
+    'hundredx': '5a50372560d4cb55602c25666c800f80f7251d79cdf79691a625486f109a7c4a',
+}
+
+
+def acceptance_hash(records, entries):
+    misses = {str(i): row for i, row in enumerate(records) if 'F' in row[1]}
+    return hashlib.sha256(json.dumps([misses, entries], sort_keys=True).encode()).hexdigest()
+
+
+def validate_acceptance(records, entries):
+    """Bind each local check to the exact incomplete input, not just its position."""
+    expected = {str(i) for i, row in enumerate(records) if 'F' in row[1]}
+    if not isinstance(entries, dict) or entries.keys() != expected:
+        raise ValueError('incomplete or extra check')
+    for key, row in entries.items():
+        if not isinstance(row, dict) or row.keys() != {'trial', 'kind', 'outcome', 'difference', 'tests'}:
+            raise ValueError('invalid check')
+        tests = row['tests']
+        if (row['trial'] != records[int(key)][2] or
+                row['kind'] not in ('equivalent', 'alternative', 'host-required', 'gap') or
+                not all(isinstance(row[k], str) and row[k].strip() for k in ('outcome', 'difference')) or
+                not isinstance(tests, list) or not tests or
+                not all(isinstance(t, str) and PROBE_NAME.fullmatch(t) for t in tests) or
+                len(set(tests)) != len(tests)):
+            raise ValueError('invalid or stale workflow check')
+
+
+def probe_path(probe):
+    if not PROBE_NAME.fullmatch(probe):
+        raise ValueError('invalid workflow check name')
+    if probe.startswith('js:'):
+        return 'tests/' + probe[3:].split('#', 1)[0]
+    return 'runtime/' + probe.split('.', 1)[0] + '.py'
+
+
+def checked_index(family, records):
+    entries = decode(read(BASE, f'benchmarks/acceptance-{family}.json'))
+    validate_acceptance(records, entries)
+    if acceptance_hash(records, entries) != ACCEPTANCE_PINS.get(family):
+        raise ValueError('unreviewed workflow checks')
+    return entries
+
+
+def acceptance_cases(family, alias, content):
+    """Return only the named procedure's expectations. No code is run by a lookup."""
+    trials = decode(read(BASE, 'benchmarks/workflows.json'))
+    records = trials.get(family) if isinstance(trials, dict) else None
+    cases = decode(read(BASE, f'collections/{BOOKS[family]}/cases.json'))
+    if (not isinstance(records, list) or not isinstance(cases, list) or len(records) != len(cases) or
+            not all(isinstance(c, dict) and isinstance(r, list) and len(r) == 3 and
+                    isinstance(r[1], str) and r[0] == c.get('source') for r, c in zip(records, cases))):
+        raise ValueError('invalid workflow index')
+    entries = checked_index(family, records)
+    result = []
+    for i, (record, case) in enumerate(zip(records, cases)):
+        if record[0] != alias or 'F' not in record[1]:
+            continue
+        if not isinstance(case.get('assertions'), list) or not current_trial(record, content, case):
+            raise ValueError('stale workflow')
+        row = entries[str(i)]
+        result.append(dict(case=f'{family}-{i}', missed=[n for n, x in enumerate(record[1], 1) if x == 'F'],
+                           kind=row['kind'], outcome=row['outcome'], difference=row['difference'], tests=row['tests']))
+    if not result:
+        raise ValueError('no checks for this procedure')
+    return result
 
 
 def supplemental_trials():
@@ -705,6 +811,11 @@ def inspect_books(report, issue):
                 issue('warning', 'stale_trials', family, 'Re-evaluate changed sections or cases before relying on scores.')
             else:
                 counts[family]['historical_full_passes'] = sum('F' not in r[1] for r in records)
+                if family in ACCEPTANCE_PINS or any('F' in r[1] for r in records):
+                    try:
+                        checked_index(family, records)
+                    except BAD:
+                        issue('warning', 'invalid_workflow_checks', family, 'Check local workflow expectations against the trial inputs.')
         except BAD:
             issue('error', 'invalid_collection', family, 'Check map, heading uniqueness, files and fixtures.')
 
@@ -1285,13 +1396,48 @@ def inspect_guides(report, issue, mode, observed):
     report['context'] = dict(guide_bytes=size, header_bytes=discovery, estimated_header_tokens=(discovery + 3) // 4)
 
 
+# Includes indirect fixture imports, even when they also have directly mapped tests.
+PROBE_FIXTURES = {'runtime/test_bakeoff_init.py', 'runtime/test_profiles.py', 'runtime/test_run_contracts.py'}
+PROBE_SOURCES = '07a2bd5c1d17ee64501f0c814a3c68e9c334972d4adfae818fc37b065486f6e3'
+
+
+def probe_files():
+    trials = decode(read(BASE, 'benchmarks/workflows.json'))
+    paths = set(PROBE_FIXTURES)
+    for family in ACCEPTANCE_PINS:
+        entries = checked_index(family, trials[family])
+        paths.update(probe_path(test) for row in entries.values() for test in row['tests'])
+    return paths
+
+
+def probe_file_digest(data):
+    return hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()
+
+
+def probe_digest(digests):
+    return hashlib.sha256(json.dumps(digests, sort_keys=True).encode()).hexdigest()
+
+
+def verify_probe_sources():
+    digests = {name: probe_file_digest(read(BASE, name)) for name in probe_files()}
+    if probe_digest(digests) != PROBE_SOURCES:
+        raise ValueError('changed workflow test sources')
+
+
 def inspect_tool_files(report, issue):
     """Check shipped entry points and declared support files, never run them or follow links."""
     paths = {'skills/antislop-human/contrast-check.py', 'skills/antislop-human/contrast-mcp.py',
              'skills/keep-warm/scripts/plan.py', 'skills/whats-next/scripts/init-project.py',
              'skills/crawl4ai-setup/scripts/setup.sh', 'skills/rules-distill/scripts/scan-rules.sh',
-             'skills/rules-distill/scripts/scan-skills.sh'}
+             'skills/rules-distill/scripts/scan-skills.sh',
+             'benchmarks/check_workflows.py', 'benchmarks/workflow-node.cjs'}
     paths.update(VISUAL_EXAMPLES.values())
+    try:
+        probes = probe_files()
+    except BAD + (KeyError, IndexError, TypeError, AttributeError):
+        probes = set()  # inspect_books reports invalid mappings; never use unverified paths.
+    paths.update(probes)
+    digests = {}
     for family in BOOKS:
         tools = local_tools(family)
         paths.add(tools['guide'])
@@ -1306,8 +1452,11 @@ def inspect_tool_files(report, issue):
     failed = 0
     for path in sorted(paths):
         try:
-            if not read(BASE, path):
+            data = read(BASE, path)
+            if not data:
                 raise ValueError('empty tool file')
+            if path in probes:
+                digests[path] = probe_file_digest(data)
             if path.endswith('.sh'):
                 parts = path.split('/')
                 with directory(BASE, parts[:-1]) as parent:
@@ -1318,6 +1467,9 @@ def inspect_tool_files(report, issue):
             failed += 1
             issue('error', 'missing_tool_file', path,
                   'Check for a missing, empty, redirected or unusable helper. Restore the full plugin from its marketplace.')
+    if probes and probes == digests.keys() and probe_digest(digests) != PROBE_SOURCES:
+        issue('error', 'changed_workflow_tests', 'benchmarks',
+              'Workflow tests differ from the reviewed files. Restore the complete plugin before running them.')
     report['tool_files'] = {'checked': len(paths), 'failed': failed}
 
 

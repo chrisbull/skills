@@ -1,12 +1,14 @@
 """Local overnight queue. Only the host can dispatch work and attest to outcomes."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
+import runpy
 import secrets
 import stat
 import sys
@@ -95,6 +97,16 @@ def timestamp(value):
     return value
 
 
+@contextmanager
+def child_dispatch():
+    path = Path(__file__).resolve().with_name('run.py')
+    require(path.is_file() and not path.is_symlink(), 'missing local run helper')
+    run = runpy.run_path(str(path))
+    with run['directory_lock']():
+        require(not run['solo_mode'](), 'no child dispatch in solo mode')
+        yield
+
+
 def initial(args):
     deadline = datetime.fromisoformat(args.until.replace('Z', '+00:00'))
     require(deadline.tzinfo, 'expected deadline with UTC offset')
@@ -109,13 +121,14 @@ def initial(args):
     header = dict(at=time.time(), until=deadline.timestamp(), parallel=args.parallel,
                   briefs={slug: digest(brief) for slug, brief in briefs.items()})
     queue = Queue(header)
-    os.mkdir(ROOT, 0o700)  # Exclusive: never adopt or reset an existing run.
-    with private(ROOT, directory=True) as root:
-        for slug, brief in briefs.items():
-            os.mkdir(slug, 0o700, dir_fd=root)
-            with private(slug, root, directory=True) as folder:
-                create(folder, 'brief.txt', brief.encode('utf-8'))
-        save(root, [header])
+    with child_dispatch():  # Read operator input before taking the run lock.
+        os.mkdir(ROOT, 0o700)  # Exclusive: never adopt or reset an existing run.
+        with private(ROOT, directory=True) as root:
+            for slug, brief in briefs.items():
+                os.mkdir(slug, 0o700, dir_fd=root)
+                with private(slug, root, directory=True) as folder:
+                    create(folder, 'brief.txt', brief.encode('utf-8'))
+            save(root, [header])
     return queue.report(queue.at)
 
 
@@ -243,10 +256,12 @@ def dispatch(args):
         event['note'] = read(sys.stdin.buffer, MAX_NOTE)
     if args.op == 'next':
         event['work'] = secrets.token_hex(16)
-    with private(ROOT, directory=True) as root:
+    with private(ROOT, directory=True) as root, ExitStack() as stack:
         # The directory, unlike state.json, is stable across atomic replacements.
         # A reminder must not hang behind another operator. Normal queue calls serialize.
         fcntl.flock(root, fcntl.LOCK_EX | (fcntl.LOCK_NB if args.op == '_window' else 0))
+        if args.op in ('next', 'claim'):
+            stack.enter_context(child_dispatch())
         events = json.loads(load(root, STATE, MAX_STATE), object_pairs_hook=unique)
         require(isinstance(events, list) and events)
         queue = Queue(events[0])

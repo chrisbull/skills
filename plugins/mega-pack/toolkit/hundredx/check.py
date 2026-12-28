@@ -101,6 +101,20 @@ def model(data):
     print(f'pass: {len(parent)} reachable states, no marked failures or deadlocks, {len(rules)} progress rules')
 
 
+def proof_ref(value):
+    require(re.fullmatch(r'[0-9a-fA-F]{7,64}|`[^`\s][^`]*`|[\w./-]+\.[A-Za-z0-9_-]+(?::[1-9]\d*)?|'
+                         r'-?\d+(?:\.\d+)?\s*(?:px|ms|s|%|fps|MB)', value),
+            'expected proof: commit, command in backticks, file or measurement')
+    return value
+
+
+def explain(reason):
+    require(' '.join(reason.casefold().rstrip('.!?').split()) not in
+            ('', 'ok', 'blah', 'looks fine', 'looks fine to me', 'i disagree', 'unknown', 'none', 'n/a'),
+            'explain the decision using the supplied proof')
+    return reason
+
+
 def review(data):
     """Check the structure of a reported round, never infer that a review took place."""
     def text(row, key):
@@ -136,14 +150,11 @@ def review(data):
         row = decisions[name]
         action = row.get('action')
         require(action in ('accept', 'reject', 'defer'), f'{name}: invalid action')
-        reason = text(row, 'reason')
-        require(' '.join(reason.casefold().rstrip('.!?').split()) not in
-                ('ok', 'blah', 'looks fine', 'looks fine to me', 'i disagree'),
-                f'{name}: explain the decision using the supplied proof')
-        proof = text(row, 'proof')
-        require(re.fullmatch(r'[0-9a-fA-F]{7,64}|`[^`\s][^`]*`|[\w./-]+\.[A-Za-z0-9_-]+(?::[1-9]\d*)?|'
-                             r'-?\d+(?:\.\d+)?\s*(?:px|ms|s|%|fps|MB)', proof),
-                f'{name}: expected commit, command in backticks, file or measurement')
+        try:
+            explain(text(row, 'reason'))
+            proof_ref(text(row, 'proof'))
+        except ValueError as error:
+            raise ValueError(f'{name}: {error}') from None
         if action == 'accept':
             require(row.get('passed') is True, f'{name}: fix has not passed a recheck')
             text(row, 'recheck')
@@ -194,15 +205,20 @@ def grind(data):
                           notice='Reported evidence only. Verify the original reviews; not permission to ship.')))
 
 
-def paired(data):
-    """Count both blind orientations; the underlying protocol is checked by the operator."""
-    require(data.keys() == {'model', 'controls', 'pairs'}, 'expected model, controls and pairs')
+def tally(data, *, planned=None):
+    """Validate complete pairs. A partial tally can never be scored as a full run."""
+    require(isinstance(data, dict) and data.keys() == {'model', 'controls', 'pairs'},
+            'expected model, controls and pairs')
     model, controls, pairs = data['model'], data['controls'], data['pairs']
     require(isinstance(model, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_./:-]{0,127}', model),
             'expected one model ID')
     require(isinstance(controls, list) and len(controls) == 2 and all(type(c) is bool for c in controls),
             'expected two boolean control outcomes')
-    require(isinstance(pairs, list) and len(pairs) in (3, 20), 'expected three pilot or twenty full pairs')
+    if planned is None:
+        require(isinstance(pairs, list) and len(pairs) in (3, 20), 'expected three pilot or twenty full pairs')
+    else:
+        require(type(planned) is int and planned in (3, 20) and isinstance(pairs, list) and 0 < len(pairs) < planned,
+                'expected fewer observed pairs than planned')
     counts = dict(on=0, off=0, ties=0, flips=0, failed=0)
     seen = set()
     for row in pairs:
@@ -222,15 +238,56 @@ def paired(data):
         else:
             bucket = 'on' if (votes[0] == 'A') == first else 'off'
         counts[bucket] += 1
-    n = counts['on'] + counts['off']
-    tail = sum(math.comb(n, i) for i in range(min(counts['on'], counts['off']) + 1))
+    return counts
+
+
+def limits(size, controls, on, off):
+    n = on + off
+    tail = sum(math.comb(n, i) for i in range(min(on, off) + 1))
     p = min(1, 2 * tail / 2**n)
     reasons = [reason for blocked, reason in (
-        (len(pairs) != 20, 'pilot'), (not all(controls), 'control failed'),
-        (n < 6, 'fewer than six decisive pairs'), (counts['on'] <= counts['off'], 'no positive lead'),
+        (size != 20, 'pilot'), (not all(controls), 'control failed'),
+        (n < 6, 'fewer than six decisive pairs'), (on <= off, 'no positive lead'),
         (p >= 0.05, 'two-sided p >= 0.05')) if blocked]
-    print(json.dumps(dict(model=model, counts=counts, decisive=n, two_sided_p=p, reasons=reasons,
-                          verdict='not shown' if reasons else 'ahead', basis='supplied ballots only')))
+    return p, reasons
+
+
+def paired(data):
+    counts = tally(data)
+    p, reasons = limits(len(data['pairs']), data['controls'], counts['on'], counts['off'])
+    return dict(model=data['model'], counts=counts, decisive=counts['on'] + counts['off'], two_sided_p=p,
+                reasons=reasons, verdict='not shown' if reasons else 'ahead', basis='supplied ballots only')
+
+
+def gallery(data):
+    """Render supplied evidence only; never infer a stop or score incomplete pairs."""
+    require(data.keys() in ({'ballots', 'score'}, {'ballots', 'stop'}), 'gallery needs ballots and either score or stop')
+    ballots = data['ballots']
+    if 'score' in data:
+        score = paired(ballots)
+        require(json.dumps(data['score'], sort_keys=True) == json.dumps(score, sort_keys=True),
+                'score does not match the supplied ballots')
+        counts = score['counts']
+        lines = ['Verdict: ' + score['verdict'], 'Stop: not recorded']
+    else:
+        stop = data['stop']
+        require(isinstance(stop, dict) and stop.keys() == {'receipt', 'reason', 'planned'}
+                and type(stop['planned']) is int and isinstance(stop['receipt'], str)
+                and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}', stop['receipt'])
+                and stop['reason'] in ('ahead-unreachable', 'owner-stop', 'blocked', 'budget', 'safety'),
+                'expected an explicit stop receipt, planned size and reason')
+        planned = stop['planned']
+        counts = tally(ballots, planned=planned)
+        size = len(ballots['pairs'])
+        if stop['reason'] == 'ahead-unreachable':
+            # Even winning every remaining pair must fail the full-run criteria.
+            _, reasons = limits(planned, ballots['controls'], counts['on'] + planned - size, counts['off'])
+            require(planned == 20 and reasons, 'remaining pairs could still change the verdict or pilot was ineligible')
+        lines = [f'Incomplete: {size} of {planned} pairs; no score.', 'Stop: {reason} ({receipt})'.format(**stop)]
+    lines += [f"Decisive pairs: {counts['on'] + counts['off']} (six required, not sufficient).", '',
+              'Supplied observations only. Host identity, independence and stop receipts are not authenticated.',
+              '', '```json', json.dumps(data, indent=2), '```', '']
+    return '\n'.join(lines)
 
 
 PROMPT = ('brief', 'read first', 'goal', 'rules', 'riskiest unknown', 'asks', 'scope', 'test material',
@@ -368,6 +425,7 @@ def main():
     commands.add_parser('review')
     commands.add_parser('grind')
     commands.add_parser('paired')
+    commands.add_parser('gallery')
     brief = commands.add_parser('prompt', allow_abbrev=False, help='check reviewed Markdown from stdin')
     mode = brief.add_mutually_exclusive_group()
     mode.add_argument('--print', dest='export', action='store_true')
@@ -390,7 +448,9 @@ def main():
     elif args.command == 'grind':
         grind(data)
     elif args.command == 'paired':
-        paired(data)
+        print(json.dumps(paired(data)))
+    elif args.command == 'gallery':
+        print(json.dumps(gallery(data)))
     else:
         model(data)
 

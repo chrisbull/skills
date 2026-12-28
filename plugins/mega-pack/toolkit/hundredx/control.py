@@ -1,4 +1,5 @@
 """Local CLI decisions. Explicit Python bindings accept an operator-supplied host, never shell commands."""
+from contextlib import nullcontext
 import fcntl
 import hashlib
 from datetime import datetime, timezone
@@ -10,6 +11,7 @@ import runpy
 import stat
 import sys
 import tempfile
+from threading import local
 import time
 
 
@@ -516,8 +518,20 @@ def configure(state, config, args, inventory):
     return result
 
 
+def run_helper():
+    path = Path(__file__).resolve().with_name('run.py')
+    require(path.is_file() and not path.is_symlink(), 'missing local run helper')
+    return runpy.run_path(str(path))
+
+
+def solo_mode():
+    return run_helper()['solo_mode']()
+
+
 def dispatch(state, args, inventory=None):
     config = effective(state['settings'])
+    if args[:1] in (['review'], ['ship-budget']) and solo_mode():
+        return dict(decision='solo')
     # Incompatible saved budgets must never prevent inspection or a clock stop.
     if args[:1] in (['review'], ['ship-budget']):
         check_budget(config)
@@ -525,7 +539,7 @@ def dispatch(state, args, inventory=None):
         case ['config', *action]:
             return configure(state, config, action, inventory)
         case ['helpers', ceiling]:
-            return dict(child_limit=min(config['subagents.atOnce'], number(ceiling)))
+            return dict(child_limit=min(0 if solo_mode() else config['subagents.atOnce'], number(ceiling)))
         case ['clock']:
             return clock_status(state)
         case ['clock', 'stop', reason]:
@@ -561,6 +575,11 @@ def dispatch(state, args, inventory=None):
             raise Invalid(USAGE)
 
 
+# A synchronous bind already owns the exclusive directory lock, including its readback.
+# A separate connection or thread cannot borrow it to issue work.
+_binding = local()
+
+
 class LocalHost:
     """Client for one authorized local host job. No listener, address lookup or CLI.
 
@@ -586,7 +605,6 @@ class LocalHost:
         from base64 import b64encode
         with self._lock:
             require(op == self._next, 'host channel already used or wrong operation')
-            self._next = None  # Never replay, including a timeout or a malformed response.
             packet = dict(version=1, nonce=os.urandom(16).hex(), op=op, request=request, **extra)
             if task is not None:
                 require(request['task_sha256'] == hashlib.sha256(task).hexdigest(), 'task changed')
@@ -608,9 +626,17 @@ class LocalHost:
                 return result
 
             timeout = conn.gettimeout()
+            journal = run_helper()
+            adapter, folder = getattr(_binding, 'current', (None, None))
+            nested = op == 'bind' and adapter is self
+            if nested:
+                require(os.path.samestat(os.fstat(folder), os.stat('.')), 'binding directory changed')
             try:
-                conn.settimeout(2)
-                conn.sendall(len(raw).to_bytes(4, 'big') + raw)
+                with nullcontext() if nested else journal['directory_lock']():
+                    require(not journal['solo_mode'](), 'no host dispatch in solo mode')
+                    self._next = None  # Never replay, including a timeout or malformed response.
+                    conn.settimeout(2)
+                    conn.sendall(len(raw).to_bytes(4, 'big') + raw)
                 length = int.from_bytes(read(4), 'big')
                 require(0 < length <= 8192, 'invalid acknowledgement length')
                 reply = json.loads(read(length).decode('utf-8'), object_pairs_hook=unique)
@@ -683,9 +709,13 @@ def bind_review_once(adapter, *, snapshot, approval):
         # Serialize the short, non-reentrant host compare-and-set and readback with issuance.
         # The actual task start always runs outside this lock.
         session = snapshot['session']
-        observed = adapter.bind_review_once(session=session, expected_revision=snapshot['revision'],
-                                            replace_command=snapshot['has_command'],
-                                            profile=json.loads(json.dumps(expected)), max_mode=False)
+        _binding.current = adapter, folder
+        try:
+            observed = adapter.bind_review_once(session=session, expected_revision=snapshot['revision'],
+                                                replace_command=snapshot['has_command'],
+                                                profile=json.loads(json.dumps(expected)), max_mode=False)
+        finally:
+            del _binding.current
         require(type(observed) is dict and observed.keys() == {'session', 'profile', 'has_command', 'max_mode'}
                 and observed['session'] == session and observed['has_command'] is False
                 and observed['max_mode'] is False and check_profile(observed['profile']) == expected,
@@ -706,8 +736,6 @@ def start_review_once(adapter, *, bound, approval, task, history):
             and bound['has_command'] is False and bound['max_mode'] is False and bound['session'] == session
             and check_profile(bound['profile']) == check_profile(approval['profile']), 'binding mismatch')
     require(type(history) is list and all(item in ('clean', 'findings') for item in history))
-    start = adapter.start_review_once
-    require(callable(start), 'trusted review adapter required')
     folder = os.open('.', os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(folder, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -716,7 +744,10 @@ def start_review_once(adapter, *, bound, approval, task, history):
         require(plan['decision'] == 'budget', 'review blocked: ' + plan['decision'])
         require(plan['lens'] == approval['lens'], 'review lens changed')
         profile = target(effective(state['settings']), 'review', {'models': [bound['profile']]})
-        # Persist the single-use reservation before entering adapter code. No task text or session ID on disk.
+        # Like bind, consult no adapter (even a descriptor) until local gates pass under the lock.
+        start = adapter.start_review_once
+        require(callable(start), 'trusted review adapter required')
+        # Reserve before calling start. No task text or session ID on disk.
         name = reservation_name(session)
         try:
             fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=folder)

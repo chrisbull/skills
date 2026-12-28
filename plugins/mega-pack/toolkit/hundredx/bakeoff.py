@@ -1,10 +1,12 @@
 """Private offline comparison controller. No launcher, model calls, or verdicts."""
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import fcntl
 import hashlib
 import json
 import os
+from pathlib import Path
 import re
+import runpy
 import secrets
 import stat
 import subprocess
@@ -386,7 +388,7 @@ def operate(action, directory, seal, job=None, approved=False, receipt=None, *, 
         reason = decode(read(sys.stdin.buffer, 4096))
         fields(reason, 'reason')
         event = dict(op='invalidate', job=job, receipt=receipt, reason=reason['reason'])
-    with private(directory) as root, private('receipts.jsonl', root, append=True) as fd:
+    with private(directory) as root, private('receipts.jsonl', root, append=True) as fd, ExitStack() as stack:
         fcntl.flock(fd, fcntl.LOCK_EX)
         raw = load(root, 'frozen.json')
         require(sha(raw) == seal, 'changed freeze or wrong seal')
@@ -410,6 +412,11 @@ def operate(action, directory, seal, job=None, approved=False, receipt=None, *, 
                 require((packet['mission'], price) == authorization, 'mission or cost not approved')
             # Issue once under the receipt lock. A reread is not a new reservation or permission to launch.
             if run.outstanding is None:
+                path = Path(__file__).resolve().with_name('run.py')
+                require(path.is_file() and not path.is_symlink(), 'missing local run helper')
+                journal = runpy.run_path(str(path))
+                stack.enter_context(journal['directory_lock']())  # Through fsync, never the host callback.
+                require(not journal['solo_mode'](), 'no comparison dispatch in solo mode')
                 event = dict(op='request', job=job, approved_rejudge=approved, mission=packet['mission'])
         if action == 'ballots':
             return run.ballots()

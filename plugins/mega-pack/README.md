@@ -4,7 +4,11 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.30: [replay an interaction](collections/hundredx/ref-screens.md#reaching-states) with a checked button label and ID. Use `fits` to catch a canvas cropped after rotation, even when the page has no scrollbar. [Log a mockup verdict](toolkit/hundredx/COMPAT.md#decision-and-proof-receipts) with both screenshot hashes without closing a production run.
+New in 0.31: [check a slide inventory](toolkit/visual/START.md) before rendering, [preview SVG cutouts and measure frame colors](runtime/media.md), or [run a solo review, check a handoff and export a comparison report](toolkit/hundredx/COMPAT.md).
+
+When a procedure carries an incomplete-answer warning, its exact read now gives the expected local outcome and what still differs. [Inspect or run the checks](benchmarks/README.md#checking-a-replacement) for one case or all 54. Looking up a procedure never executes a test or changes a score.
+
+In 0.30: [replay an interaction](collections/hundredx/ref-screens.md#reaching-states) with a checked button label and ID. Use `fits` to catch a canvas cropped after rotation, even when the page has no scrollbar. [Log a mockup verdict](toolkit/hundredx/COMPAT.md#decision-and-proof-receipts) with both screenshot hashes without closing a production run.
 
 In 0.29: the [one-job review adapter](collections/hundredx/ref-plans-apps.md#start-the-judge-with-the-bundled-cursor-sdk-peer) now includes the Cursor SDK side. An authorized host supplies its SDK, a private connection and an approved task. The plugin does not start models on its own.
 

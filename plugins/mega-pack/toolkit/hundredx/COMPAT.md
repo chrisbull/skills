@@ -14,14 +14,47 @@ This entry point uses the bundled helpers, in the current directory, without a s
 ## Run and finish
 
 ```text
-100x init GOAL
-100x status | report | recover
-100x stage STAGE EVIDENCE [NEXT RISKS]
+100x init GOAL [--solo]
+100x status | report | recover | state
+100x stage STAGE EVIDENCE [NEXT RISKS [--resolve ID done|dropped EVIDENCE]...]
 100x finish SUMMARY
 100x finish --show
 ```
 
 These use [run.py](USAGE.md). `init` creates a new journal once; never use it to resume. `stage` records successive core, build, depth, polish, must-not-break, review and ship boundaries with the native verification gates. `finish SUMMARY` closes once and returns status JSON. `finish --show` only reads a genuinely closed journal and prints its exact saved summary with a trailing newline. It fails if none exists. The summary is **not** a recovered chat transcript, a gallery, a delivery record or authorization to resend. It does not close the run again.
+
+To close several existing asks **with** a stage, use the detailed form instead of separate `resolve` calls. Example for an approved scope cut and a checked month fixture:
+
+```sh
+python3 -IB "$HX/100x.py" stage build 'March only' 'Test quoting' 'Time zones untested' \
+  --resolve month done 'Only March invoices in the parsed file' \
+  --resolve title dropped 'Owner excluded branding'
+python3 -IB "$HX/100x.py" state
+```
+
+This appends **one** run record, not one per ask. Duplicate, unknown or already closed asks, missing evidence and refused stage gates reject the entire batch. Other asks stay open. Check `recover` before retrying if the response was lost; a truncated journal is refused. Do not repeat resolutions already written separately. `state` prints the last detailed boundary as three lines (`Stage:`, `Next:`, `Open risks:`), not the journal's next stage name. It refuses a missing, short or rewound boundary. Review the lines before using them in a handoff or updating your own `STATE.md`. No Markdown, decision receipt, approval or host state changes with that output.
+
+## Explicit solo runs
+
+For a new solo version use `100x init GOAL --solo` in its own fresh private directory, **instead of** ordinary init followed only by a note. `recover` must show `mode: solo`. This choice survives resume and cannot be added to or removed from an existing run. A historical `Mode: solo` note is still a note; respect the restriction, but do not claim the lock is active. Work on one sibling at a time.
+
+In this directory, the helper limit becomes zero, the review planner returns `solo`, and external review records, independent triage, grind, review binding/start, new night reservations/claims and new comparison issuance are refused. Init and local dispatch decisions lock the same directory without creating a lock file. On contention, inspect the journals before retrying: a reservation that won the race can still reach a separately authorized adapter. This does not cancel existing work or govern other directories, hosts or programs. Reconcile prior jobs before init. A self-review is **not** a substitute when project rules require an independent reviewer; keep that external gate open.
+
+At `next: review`, use the run journal for a chronological written challenge. The native `run.py solo` accepts the same arguments. One line per note, one argument per field. Use real proof pointers (file, commit, measurement or backtick-quoted command) and concise non-sensitive observations. The tool checks their form, not their truth.
+
+```text
+100x solo ROUND start COMMIT SEAT SUSPICION...
+100x solo ROUND probe INDEX holds PROOF OBSERVATION
+100x solo ROUND probe INDEX broken PROOF OBSERVATION blocker|major|minor
+100x solo ROUND freeze VERDICT [SECOND_SEAT PROOF OBSERVATION]
+100x solo ROUND decide FID accept|reject REASON PROOF
+100x solo ROUND decide FID defer REASON PROOF COST
+100x solo ROUND recheck FID FIX_COMMIT fail|pass PROOF OBSERVATION
+```
+
+1. Start with round `1`, a full lowercase commit, your perspective and 8–64 distinct suspicions. Probe each one-based index once. A broken probe at index 3 creates `F3` automatically. Freeze after **all** observations; a clean round requires the extra second perspective, proof and observation. It is still the same reviewer.
+2. Decide every finding before rechecking any fix. Use contrary evidence for a rejection. Only non-blockers can be deferred with cost. Each accepted fix needs a passing recheck on a different full revision. Failed rechecks stay recorded; use a new revision for each repair of that finding.
+3. Inspect `recover.self_reviews` and `independent: false`. For solo runs, `status` and `recover` report `pending_self_review` as the unfinished round ID or `null`. Journal-bound handoff refuses departure until that round is settled. A new round must be consecutive and the previous one settled. Record changed paths and rerun the normal verification gates after edits. A rewind marks the previous round stale: after returning to review, settle any open decisions and rechecks, then perform a new round before `stage review`. Never invent evidence to close the stage. Report explicitly that no independent reviewer participated.
 
 ## Decision and proof receipts
 
@@ -144,7 +177,7 @@ For an authorized extension, check `100x config get review.rounds` before starti
 100x config print | validate | get KEY
 100x config set KEY VALUE... --local
 100x config unset KEY --local
-100x handoff done < packet.json
+100x handoff done [--journal] < packet.json
 100x handoff status | request | clear
 100x handoff check COMMIT STAGE ROWS [USED]
 100x handoff resume ID CURRENT_COMMIT
@@ -156,11 +189,16 @@ For an authorized extension, check `100x config get review.rounds` before starti
 100x eval bakeoff invalidate DIR SEAL JUDGE_JOB --receipt RECEIPT_ID < reason.json
 100x eval bakeoff ballots DIR SEAL
 100x eval bakeoff score < ballots.json
+100x eval bakeoff gallery YYYY-MM-DD < observations.json
 ```
 
 Use the same current directory and controls as [CONTROL.md](CONTROL.md). Configuration writes require the explicit local scope. For example, `100x config set variants.count 3 --local` records three directions, **not** three workers. A handoff request is not a completed transfer. Check the actual boundary, reconcile jobs and let the next session verify the recorded commit before resuming. Scoring uses the same reviewed ballot schema as [the paired comparison](USAGE.md#compare-two-versions-blind). It never starts an evaluation, creates votes or establishes independence by itself.
 
 `handoff done` is a read-only exit gate, not a resume or a host action. Pass the exact pending object, the three state lines as `state` and the completed handoff text as `note` in one JSON object (4 MiB maximum). It checks the current pending record before and after the bundled Git and note validator. Confirm a clean authorized repository and reviewed local Git configuration first. On success require `clean:true`, the expected `head` and `id`. The handoff stays pending until an authorized new session consumes it. It never cancels a watcher or modifies an old installation.
+
+For a native run use `100x handoff done --journal < packet.json` **in the run's Git checkout**. Require both private journals. Set `state` to the three `100x state` lines and match pending `rows` to `100x log status` → `decision_rows`, not to the run line count. A contradictory note and state, a changed count, pending reviewer, missing detailed boundary or finished run blocks departure. Changes to the local journal files during the check also block it. Inspect the records before acting; never invent decisions to satisfy the count. This is a local snapshot check, not authentication, continuous monitoring or an approval to resume.
+
+Without `--journal` the same checks apply if either journal exists. Only a standalone controller with **neither** journal retains the older packet-and-Git check. Never use that standalone check to certify a separate run directory. For records and checkout in different places, use the [separate checkout procedure](USAGE.md#verify-a-handoff) and reconcile them yourself.
 
 ### Operator-only Python bridge
 
@@ -237,4 +275,13 @@ python3 -IB "$HX/100x.py" eval bakeoff invalidate trial "$seal" "$judge_job" --r
 
 Preserve the original file and workspace privately. Reblind and obtain separate authority for the extra cost and 30 minutes. Only in `needs-rejudge` use `--approved-rejudge` on **both** `request` and `submit` for that same job. The new mission binds the original blinded inputs to a distinct `-replacement` workspace. The path must not exist at first issuance. Have the host provision it fresh, never copy the old workspace. A reread of the same outstanding packet after provisioning permits an existing real directory, not a link or another launch. Reconcile with the host before doing anything else. Require a new session and actual new stop receipt. **One replacement at most for the entire run**, not per job. Another disclosure at any point permanently blocks export, including after successful replacement. The original quote excludes this extra session.
 
-`ballots` emits only the existing scorer's schema after all required jobs, including both controls. Keep the actual records, exceptions and stopping reason in the report; do not score an unverified or interrupted run. A pilot can never establish `ahead`. Only the complete twenty with both controls passed, at least six decisive pairs, a positive lead and two-sided exact p < 0.05 can. The controller does not write a report, commit or publish.
+`ballots` emits only the existing scorer's schema after all required jobs, including both controls. Keep the actual records, exceptions and stopping reason in the report; do not score an unverified or interrupted run. A pilot can never establish `ahead`. Only the complete twenty with both controls passed, at least six decisive pairs, a positive lead and two-sided exact p < 0.05 can. Scoring does not write a report, commit or publish.
+
+### Export a dated gallery report
+
+In an approved private output directory, run `100x eval bakeoff gallery YYYY-MM-DD < observations.json` with the actual reporting date. This creates `bakeoff-YYYY-MM-DD.md` once (0600, never replaces an existing path). It includes the supplied observations for review, **not** proof of their origin or permission to distribute them. Keep the original report and host receipts. Review for privacy before separately filing an authorized copy under `docs/evals/`. The tool never stages, commits, publishes or stops jobs.
+
+Use exactly one JSON object, at most 1 MiB, in one of two forms:
+
+- **Scored:** `ballots` is the full, reviewed 3- or 20-pair input to `score`; `score` is its exact JSON result. A mismatch is rejected. The report gives the verdict and count, preserves the full calculation and says `Stop: not recorded`. Four decisive pairs do not imply early termination.
+- **Stopped and incomplete:** `ballots` has the same `model`, two observed boolean `controls` and only the completed `pairs` (at least one and fewer than planned). Instead of `score`, include `stop`, for example `{"receipt":"stop-17","planned":20,"reason":"ahead-unreachable"}` **only** when a real stop was observed. Use a non-sensitive receipt ID, planned size 3 or 20, and `owner-stop`, `blocked`, `budget`, `safety` or `ahead-unreachable`. The last reason requires a full-size plan that cannot win even if all remaining pairs favor it. No fabricated votes, verdict or p value. If a control, stop record or complete pair is missing, keep the raw evidence and report the gap rather than constructing an observation.

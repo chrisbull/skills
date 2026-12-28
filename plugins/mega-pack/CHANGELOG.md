@@ -1,5 +1,16 @@
 # MegaPack changelog
 
+## 0.31.0 — Check the replacement, not just the answer · 2026-12-27
+
+- Resolve several open asks in one stage update, export the three state lines, and check handoff packets against the run and decision journals.
+- Start a solo run explicitly and record suspicions, probes, findings, triage and rechecks in order. Cooperating local tools refuse new dispatches in that directory. Self-review never counts as independent review.
+- Export a private dated comparison report from matched scores or an explicit stop record. No automatic stop, publication or commit.
+- The particle recipe redraws a still after resize and responds to live motion preferences. Inspect clock and resolution uniforms in a WebGL 2 field without assuming a black pixel means compilation failed.
+- Measure contrast and chroma from rendered frames. Preview exactly what a proposed SVG cut removes and bind the selection to the reviewed drawing.
+- `deck --storyboard` maps each supplied decision and citation to its slide before rendering. Missing or unknown items block delivery. Single-choice comparisons reject conflicting recommendations.
+- Attach scoped verification notes to exact reads with incomplete scenarios. Show the local result to check, the historical differences and any host requirements. Preserve the original warning and grade.
+- Run the local checks for an individual case or all 54 from one command. Missing tests, skipped checks and failed controls cannot count as a verified run. The doctor reports stale mappings.
+
 ## 0.30.0 — Screen replay and canvas clipping · 2026-12-27
 
 - Record a mockup verdict with the hashes of both inspected final screenshots. Keep it separate from production decisions and reject changed evidence.

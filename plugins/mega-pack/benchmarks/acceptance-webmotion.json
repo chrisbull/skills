@@ -1,0 +1,61 @@
+{
+  "2": {
+    "outcome": "In Chrome, reduce detaches scroll parallax and stops automatic quote changes. Manual navigation and loading text still work, the spinner disappears, and the title fades in place from 0.8 to 1 opacity over 150 ms. Pause works without reduce.",
+    "difference": "The indicator is useful without a spinning loop. The 0.01 ms legacy reset is not a completion guarantee: zero duration lost the transition end but retained the keyframe end in Chrome, and cancellation lost both. The tiers are design choices, not a WCAG certification.",
+    "kind": "equivalent",
+    "tests": [
+      "js:webmotion-boundaries.test.js#webmotion-2: live reduction detaches parallax without removing the in-place heading fade",
+      "js:webmotion-boundaries.test.js#webmotion-2: hydration cannot start rotation under a reader or override an existing focus",
+      "js:web-effects.test.js#autoplay stops on interaction and preference changes; status never waits for CSS events",
+      "js:web-evidence.test.js#loading remains useful without motion; real CSS end events distinguish zero, tiny and cancellation"
+    ],
+    "trial": "26d8e2afebbe360b130376b34ad061ed17ca8f5437dadc1a6db28bf1b974a129"
+  },
+  "6": {
+    "outcome": "A surviving caption owner keeps the old label during a pathname change while the new heading is already live. Replacing that owner loses the exit; a same-key update or reduced motion settles immediately. With duplicate snapshot names Chrome skips the animation but commits once and keeps focus.",
+    "difference": "Use a stable shared-layout owner and immutable display data or a commit-aware browser transition, not a remounting template or frozen private router context. These DOM tests do not verify Next.js segment lifetimes, streaming or a full Framer Motion page exit.",
+    "kind": "alternative",
+    "tests": [
+      "js:webmotion-boundaries.test.js#webmotion-6: the same route change loses its exit when the owner is replaced",
+      "js:webmotion-boundaries.test.js#webmotion-6: a duplicate snapshot name skips the animation, not the committed update",
+      "js:web-evidence.test.js#a stable control survives real View Transitions, skipped snapshots and the direct fallback",
+      "js:web-effects.test.js#a committed caption survives an exit, rejects stale completions and settles on a live preference change"
+    ],
+    "trial": "5a03108eba3c60b117a8c459370acbee28bcae9e219327528affa9965f75dbea"
+  },
+  "15": {
+    "outcome": "At 2,000 seeded points the 120 CSS px grid draws 397,551 links at 320×540 and 113,459 at 1280×540. A 60 px edge paints half opacity, a 90 px edge one quarter and exactly 120 px none. Independent checks reject duplicates, wrong neighbours and wrong fades even with identical totals.",
+    "difference": "The incremental grid queries all adjacent cells before insertion, so each candidate is compared once. It has no universal failure threshold at 300 particles: crowding can still force all 44,850 comparisons at 300. Search timings exclude actual stroke and presentation costs.",
+    "kind": "equivalent",
+    "tests": [
+      "js:webmotion-boundaries.test.js#webmotion-15: identical totals can conceal duplicate, substituted or incorrectly faded links",
+      "js:webmotion-boundaries.test.js#webmotion-15: the full canvas recipe paints one faded link per neighbour at high DPR",
+      "js:webmotion-boundaries.test.js#webmotion-15: the constellation redraws a still on resize and stops on a live preference change",
+      "js:gpu-evidence.test.js#sandboxed Chrome measures both searches and distinguishes compile, link, black and coverage at both sizes"
+    ],
+    "trial": "a4c91ccc4a0c1101d21cc4665759c3915813811c5fcd72ba2535f60ab801c194"
+  },
+  "17": {
+    "outcome": "Chrome distinguishes compile failure, link mismatch, linked black, discarded fragments and an unbound clock. The aurora draws at capped DPR 2, changes the centre pixel between 0 and 1 second, recovers after a broken shader and repeats the still at zero under reduced motion.",
+    "difference": "Black alone cannot diagnose a parse error. Two clear colours separate discard from a matching solid colour. This probe runs the field math in raw WebGL 2 before output conversion; it cannot establish that Three.js preprocessing, camera setup or CSS overlays in the host are correct.",
+    "kind": "alternative",
+    "tests": [
+      "js:webmotion-boundaries.test.js#webmotion-17: a clear-colour collision and a discarded pixel require different diagnoses",
+      "js:webmotion-boundaries.test.js#webmotion-17: render the actual aurora at two times and distinguish an unbound clock from a bad program",
+      "js:gpu-evidence.test.js#sandboxed Chrome measures both searches and distinguishes compile, link, black and coverage at both sizes"
+    ],
+    "trial": "11c8df9325c514f0be96f2b31cbba10e2131643d6a6603b5be7d70e0cbaddef2"
+  },
+  "22": {
+    "outcome": "White navigation text fails 4.5:1 on a bright composited crop without a plate or with a thin scrim, then passes with extra scrim coverage or the opaque plate. Solid mode removes the filter. Hover keeps the blur fixed, and the comparison rejects hidden extra filters and clipped or moving samples.",
+    "difference": "A fixed blur plus an optional transform avoids animating the blur radius. Frame intervals are not GPU timings and do not show that shadows are free, blur is always the bottleneck or nesting has quadratic cost. The synthetic crops and emulated preferences do not certify a production photo or phone.",
+    "kind": "equivalent",
+    "tests": [
+      "js:webmotion-boundaries.test.js#webmotion-22: measure contrast on the actual composited crop instead of the source colours",
+      "js:webmotion-boundaries.test.js#webmotion-22: reject hidden extra blur work in a supposed single-filter comparison",
+      "js:web-effects.test.js#disclosure morph and glass nav work at phone and desktop widths, including a live solid fallback",
+      "js:web-evidence.test.js#compare fixed blur to solid over the same motion, reject missing blur and restore the fixture"
+    ],
+    "trial": "c62fe9d3a4d290c7c2560b4cd85e5d855fd67bf4f6aa972bb815c2e9748a9990"
+  }
+}

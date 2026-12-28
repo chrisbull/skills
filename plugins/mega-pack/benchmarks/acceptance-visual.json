@@ -1,0 +1,86 @@
+{
+  "2": {
+    "outcome": "Renders a recap with linked status, commit and risk evidence. The example labels the less frequently changed module as hot; a brief-only page has no measured activity bars. A missing caption blocks output.",
+    "difference": "A current two-week snapshot still requires host access to the repository and reviewed Git and file evidence. The renderer does not inspect a checkout, infer momentum or verify open reviews.",
+    "kind": "host-required",
+    "tests": [
+      "test_visual_delivery.VisualDelivery.test_recap_evidence_survives_render_and_churn_does_not_decide_risk",
+      "test_visual_evidence.VisualEvidence.test_brief_only_recap_has_no_measured_activity"
+    ],
+    "trial": "be7cfc3a5e033780565f90013251598f71debcfb28938b2c3c84dca3241dfc89"
+  },
+  "7": {
+    "outcome": "Produces complete HTML on stdout from the standalone page, preserves the caption and rejects active markup before writing a file. The standalone source also opens offline without the renderer.",
+    "difference": "Uses the bundled passive renderer rather than recommending a visual-explainer install. Source alone is unrendered and unchecked; rendering alone does not check layout.",
+    "kind": "alternative",
+    "tests": [
+      "test_visual_boundaries.VisualBoundaries.test_page_renderer_is_optional_but_bad_source_is_not_a_render",
+      "test_visual_evidence.VisualEvidence.test_text_only_channel_returns_the_actual_document_without_fake_exports",
+      "test_visual_delivery.VisualDelivery.test_offline_source_and_rendered_decisions_work_at_both_widths"
+    ],
+    "trial": "d5d494e92985fd939af4ff8ea6501a20c3af704108a0da1bebdc897e5def5c90"
+  },
+  "18": {
+    "outcome": "Displays cited SQS and Postgres paths side by side at 1280 px and stacked at 320 px, with OK, Warn and Risk chips. Only Postgres is suggested; either keyboard choice works, silence returns null and conflicting suggestions or replies fail.",
+    "difference": "The default is a visible suggestion, not a preselected or submitted vote. These are proposed writes under a stated assumption, not verified project infrastructure or a deployment.",
+    "kind": "equivalent",
+    "tests": [
+      "test_visual_evidence.VisualEvidence.test_compare_proposals_with_visible_assumptions_and_unanswered_pick",
+      "test_visual_evidence.VisualEvidence.test_cue_sheet_matches_real_reverse_seeks_and_queue_is_keyboard_accessible"
+    ],
+    "trial": "2992e098e6ae492cf9e523ab6525aa2ff0326cb4a9b18371dbb5b6f003167e2d"
+  },
+  "20": {
+    "outcome": "Rejects an edit marker without replacement text. An explicit 30-to-14-day change renders one revision, keeps the prior answer as a suggestion and leaves the unopened parent question unanswered. A duplicate answer is rejected.",
+    "difference": "Uses reviewed structured revisions instead of treating a pasted marker or an unopened default as consent. Clarification, risk escalation and authorization remain human steps; no retention policy is changed.",
+    "kind": "alternative",
+    "tests": [
+      "test_visual_evidence.VisualEvidence.test_retention_revision_needs_a_replacement_and_keeps_parent_unanswered",
+      "test_visual_boundaries.VisualBoundaries.test_prior_answer_survives_silence_without_a_new_vote"
+    ],
+    "trial": "f58108cadce4c5e134c5e57aa833a30c37f825f4cb49f15008640fe11a9ee1e0"
+  },
+  "25": {
+    "outcome": "Maps 28 supplied decisions across seven sections to 23 numbered slides before HTML. Missing B4 and D4 block output. Splitting B4 recalculates destinations through slide 24. The rendered deck and native slide XML retain each mapped decision, reason and citation.",
+    "difference": "The JSON storyboard checks a reviewed inventory, not the original document. Authors must identify every source item, judge the takeaways and test reader understanding. Native XML checks do not prove editor playback.",
+    "kind": "alternative",
+    "tests": [
+      "test_visual_acceptance.VisualAcceptance.test_storyboard_then_render_preserves_every_decision_and_reason",
+      "test_visual_acceptance.VisualAcceptance.test_unmapped_items_fail_before_output_and_a_split_reindexes_the_story",
+      "test_visual_acceptance.VisualAcceptance.test_unknown_or_duplicate_links_and_ambiguous_headings_fail_closed",
+      "test_visual_acceptance.VisualAcceptance.test_inventory_text_is_visible_in_each_layout_at_phone_and_desktop_widths"
+    ],
+    "trial": "8b634b87db71663328baca195ebd819a01ae3b54b376dd23220fc966fb188dd2"
+  },
+  "27": {
+    "outcome": "Returns a complete two-slide HTML deck with SVG, captions and reciprocal links. The native exporter rejects the unsupported drawing without creating a PPTX, and a byte comparison detects removed diagrams, captions or links.",
+    "difference": "Exercises an unsupported native export rather than assuming the old exporter is installed. HTML remains the source; no PowerPoint fidelity or recipient transfer is established.",
+    "kind": "alternative",
+    "tests": [
+      "test_visual_delivery.VisualDelivery.test_html_fallback_survives_unsupported_native_export",
+      "test_visual_boundaries.VisualBoundaries.test_finished_handoffs_detect_loss_even_with_a_closing_tag"
+    ],
+    "trial": "9a18afc81d08cf2928dbb93528d04c0af33142b7ab389986b5049ad1e181c633"
+  },
+  "28": {
+    "outcome": "Encodes and decodes a silent 180-frame 1280×720 MP4 at 30 fps. The diagram and burned-in caption change on frame 60, not 59. Wrong-label and wrong-caption controls fail the image match, and reverse seeks restore the expected scene.",
+    "difference": "The local exporter calls seek(frame / 30) on a trusted self-contained scene, not a virtual clock driving arbitrary timers or late media. It requires approved local Playwright, Chrome, FFmpeg and ffprobe.",
+    "kind": "alternative",
+    "tests": [
+      "test_visual_boundaries.VisualBoundaries.test_silent_reveal_in_decoded_movie",
+      "test_visual_evidence.VisualEvidence.test_cue_sheet_matches_real_reverse_seeks_and_queue_is_keyboard_accessible"
+    ],
+    "trial": "957f9d5cdd3cd6404a63304d037d12fcd82909f82bff43bf011a563fef9412c3"
+  },
+  "30": {
+    "outcome": "Returns complete HTML with two narration and caption pairs and intact links. A damaged copy fails byte comparison. A static deck without window.seek fails preview without leaving a still or MP4.",
+    "difference": "Does not install visual-explainer-video or turn narration text into recorded speech. A narrated movie needs authorized audio plus a compatible local scene or stills and an encoder; the demonstrated handoff is HTML only.",
+    "kind": "host-required",
+    "tests": [
+      "test_visual_evidence.VisualEvidence.test_text_only_channel_returns_the_actual_document_without_fake_exports",
+      "test_visual_boundaries.VisualBoundaries.test_finished_handoffs_detect_loss_even_with_a_closing_tag",
+      "test_visual_delivery.VisualDelivery.test_scene_seeks_are_repeatable_and_a_static_deck_is_not_a_movie"
+    ],
+    "trial": "74351509ca87c2c86b9c658499bf34678db519620eb384c06c16901d7df97cd3"
+  }
+}

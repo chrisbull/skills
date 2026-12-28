@@ -89,6 +89,15 @@ class VisualEvidence(unittest.TestCase):
         for choice in ('sqs', 'row'):
             result = self.call('render.py', src, 'reply', 'pick=' + choice)
             self.assertEqual(json.loads(result), {'pick': choice})
+        self.call('render.py', src, 'reply', 'pick=row', 'pick=sqs', error='multiple answers')
+        self.call('render.py', src, 'reply', 'pick=redis', error='unknown answer')
+        # A hand-edited comparison can contradict its own recommendation. Neither the
+        # delivered page nor a receipt for it should silently accept two suggestions.
+        conflict = src.replace('<ve-opt value="sqs">', '<ve-opt value="sqs" default>')
+        self.assertNotEqual(conflict, src)
+        self.call('render.py', conflict, 'queue.html', error='multiple suggestions')
+        self.call('render.py', conflict, 'reply', 'pick=row', error='multiple suggestions')
+        self.assertFalse((self.cwd / 'queue.html').exists())
 
     def test_retention_revision_needs_a_replacement_and_keeps_parent_unanswered(self):
         sample = json.loads(block('references.plans.md', 'json', '"retention"'))

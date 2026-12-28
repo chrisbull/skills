@@ -24,7 +24,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")'''
 
 class Control(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(dir=PACK / 'tests')
+        temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
         self.state = self.project / '.megapack-100x-control.json'

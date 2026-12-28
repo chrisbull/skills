@@ -25,7 +25,7 @@ def guide(name):
 
 class Boundaries(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(dir=PACK / 'runtime')
+        temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.env = dict(HOME=temp.name, TMPDIR=temp.name, PATH='/usr/bin:/bin')

@@ -84,6 +84,39 @@ python3 -IB "$VISUAL/render.py" reply 'formats=web' < plan.src.html
 
 ## Deck
 
+### Plan a deck from a source
+
+Read the whole source, including exceptions, diagrams and notes. Record **each decision** separately in `inventory` with a unique `id`, its `source` location, the `decision` and its `reason` or constraint. Give each slide a takeaway `title`, a `layout` that fits the argument and `items` naming the relevant IDs. Include opening and closing claims. With just section counts, request the source; the tool cannot discover items you never entered.
+
+Here is a synthetic input for `design.json`. All three evidence fields become visible on each mapped slide, including in text-only exports. Use only safe, reviewed wording and citations.
+
+```json
+{
+  "title":"Retry limits",
+  "inventory":[
+    {"id":"A1","source":"design.md:8","decision":"Retry once.","reason":"Bound the extra work."},
+    {"id":"A2","source":"design.md:9","decision":"Skip invalid input.","reason":"A retry cannot fix it."}
+  ],
+  "slides":[
+    {"layout":"statement","title":"Limit the cost of a failed request","items":["A1"]},
+    {"title":"Retry only recoverable requests","items":["A1","A2"]}
+  ]
+}
+```
+
+```sh
+python3 -IB "$VISUAL/start.py" deck --storyboard < design.json
+# After reviewing the plan, and only for a requested build:
+python3 -IB "$VISUAL/start.py" deck --source design.src.html < design.json
+python3 -IB "$VISUAL/render.py" design.html < design.src.html
+```
+
+`--storyboard` prints JSON only: each item with its one-based destination slides (`A1` → 1 and 2; `A2` → 2), then the numbered slides with headings, layouts, IDs and any supporting text or caption. No HTML is built or saved. Remove `A2` from slide 2 without removing its inventory row: both planning and building stop with `unmapped inventory items: A2`. Add another slide if the decision needs a separate takeaway. Re-run to recalculate every destination.
+
+With an inventory, use 1–8 distinct IDs per slide and up to 512 characters total per decision, reason and citation including separators. Reusing an item on another slide is fine. Missing or unknown references, duplicate IDs, repeated headings and headings ending in a question mark fail. Planning checks the map, not figure validity or fit; the build still enforces [native limits](DECK.md), including at most two short supporting lines on a figure slide. Compare each slide with its source and test whether a reader can recover the decisions without it. The tool cannot judge accuracy, wording or understanding.
+
+### Build without an inventory
+
 Use 1–200 slides with a heading and optional `text` and `figure`. Use the page flow or 1–5 numeric bars, with a positive `max` and optional `unit`. Keep numbers to six significant digits to avoid HTML rounding. Use distinct node IDs across the deck. Stay within the [native figure and text limits](DECK.md).
 
 ```json

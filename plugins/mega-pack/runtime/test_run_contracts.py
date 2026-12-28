@@ -1,4 +1,4 @@
-"""Real local CLIs in private worktree fixtures; no host tasks, children or services."""
+"""Real local CLIs in private temporary fixtures; no host tasks, children or services."""
 import json
 from pathlib import Path
 import subprocess
@@ -21,7 +21,7 @@ RULE = ('rule', 'edge', 'state', 'Ten rejected', 'bounded', 'threshold', 'src/li
 
 class Contracts(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory(dir=PACK / 'tests')
+        folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.cwd = Path(folder.name)
         self.now = END - 9000

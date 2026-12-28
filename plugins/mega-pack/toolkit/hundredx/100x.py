@@ -1,8 +1,9 @@
 """Local 100x compatibility commands. Run with python3 -IB from the approved project.
 
-init | status | report | recover | stage | finish [--show] | log | proof | verify
+init GOAL [--solo] | solo ROUND ... | status | report | recover | stage [--resolve ...] | state
+finish [--show] | log | proof | verify
 shots | triage | review-call --plan | night | clock | watchdog | prompt | config | handoff
-eval bakeoff init [DIR] --first 3|20 --pin | status | request | submit | invalidate | ballots | score
+eval bakeoff init [DIR] --first 3|20 --pin | status | request | submit | invalidate | ballots | score | gallery DATE
 
 See COMPAT.md beside this file for the exact forms. Local records are not host
 verification. This tool never runs a supplied command or schedules a job.
@@ -208,7 +209,79 @@ def night(args):
     native('night.py', 'init', a.reviewed, '--until', a.until, *parallel, data=data)
 
 
+def gallery(day):
+    from datetime import date
+    from tempfile import NamedTemporaryFile
+    try:
+        if date.fromisoformat(day).isoformat() != day:
+            raise ValueError
+    except ValueError:
+        refuse('use a calendar date YYYY-MM-DD')
+    body = native('check.py', 'gallery', read=True)
+    target = f'bakeoff-{day}.md'
+    # Publish only the finished private file, without replacing even a dangling link.
+    with NamedTemporaryFile(dir='.', mode='w', encoding='utf-8') as tmp:
+        tmp.write(f'# Bake-off {day}\n\n' + body)
+        tmp.flush()
+        os.fsync(tmp.fileno())
+        try:
+            os.link(tmp.name, target)
+        except FileExistsError:
+            refuse('gallery file already exists')
+    print(json.dumps(dict(file=target, committed=False, published=False)))
+
+
+def state_lines(run):
+    if not run['boundary']:
+        refuse('no detailed stage boundary; inspect recover before continuing')
+    return 'Stage: {stage}\nNext: {next}\nOpen risks: {risks}'.format(**run['boundary'])
+
+
+def journal_snapshot():
+    # Missing sidecars are valid only for a standalone controller. Do not treat
+    # dangling links or permission errors as absence. Native readers validate files.
+    snapshot = []
+    for name in ('.megapack-100x.jsonl', '.megapack-100x-receipts.jsonl'):
+        try:
+            info = os.lstat(name)
+        except FileNotFoundError:
+            snapshot.append(None)
+        else:
+            snapshot.append((info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns))
+    return snapshot
+
+
+def check_journals(snapshot, doc, pending):
+    if not snapshot[0]:
+        refuse('expected the run journal in this directory')
+    run = native('run.py', 'recover', read=True)
+    if run['pending_reviews']:
+        refuse('reconcile pending reviews before handoff')
+    if run.get('mode') == 'solo':
+        if run['pending_self_review'] is not None:
+            refuse('settle the pending self-review before handoff')
+        if run['self_reviews']:
+            last = run['self_reviews'][-1]
+            repairs = {checks[-1]['revision'] for checks in last['rechecks'].values()}
+            reviewed = repairs or {last['revision']}
+            if last.get('stale') or reviewed != {pending['commit']}:
+                refuse('self-review revision differs from departure; review the final commit')
+    if run['next'] == 'finished':
+        refuse('cannot hand off a finished run')
+    state = state_lines(run)
+    if run['handoff'] and run['handoff'] != run['boundary']['next']:
+        refuse('handoff next action differs from the current journal boundary')
+    if doc.get('state') not in (state, state + '\n') or run['boundary']['stage'] != pending['stage']:
+        refuse('Invalid input: state differs from the current journal boundary')
+    if native('receipts.py', 'status', read=True)['decision_rows'] != pending['rows']:
+        refuse('decision count differs from the pending handoff')
+
+
 def main(args):
+    if args[:1] == ['triage'] or args == ['review-call', '--plan', '--grind']:
+        import runpy
+        if runpy.run_path(str(helper('run.py')))['solo_mode']():
+            refuse('independent triage and grind are unavailable in solo mode')
     match args:
         case [] | ['--help' | '-h']:
             print(__doc__)
@@ -217,8 +290,15 @@ def main(args):
             if result['next'] != 'finished' or not result.get('finish_summary'):
                 refuse('no saved finish summary; this does not close a run')
             print(result['finish_summary'])
+        case ['init', goal, '--solo'] if not goal.startswith('-'):
+            native('run.py', *args)
+        case ['solo', _, 'start' | 'probe' | 'freeze' | 'decide' | 'recheck', *_]:
+            native('run.py', *args)
+        case ['state']:
+            print(state_lines(native('run.py', 'recover', read=True)))
         case ['init' | 'status' | 'report' | 'recover' | 'stage' | 'finish', *values]:
-            if any(v.startswith('-') for v in values):
+            if any(v.startswith('-') and not (args[0] == 'stage' and i >= 4 and i % 4 == 0 and v == '--resolve')
+                   for i, v in enumerate(values)):
                 refuse('unknown journal option')
             native('run.py', *args)
         case ['config', 'print' | 'validate'] | ['config', 'get', _]:
@@ -228,7 +308,7 @@ def main(args):
             native('control.py', 'config', 'set', key, *values)
         case ['config', 'unset', key, '--local']:
             native('control.py', 'config', 'unset', key)
-        case ['handoff', 'done']:
+        case ['handoff', 'done'] | ['handoff', 'done', '--journal']:
             # Validate the original bytes (including duplicate keys) with the existing Git gate.
             raw = sys.stdin.buffer.read(4194305)
             if len(raw) > 4194304:
@@ -240,8 +320,12 @@ def main(args):
             pending = native('control.py', 'handoff', 'status', read=True)['pending']
             if not pending or not isinstance(doc, dict) or doc.get('pending') != pending:
                 refuse('expected the current pending handoff')
+            snapshot = journal_snapshot()
+            if any(snapshot) or args[-1] == '--journal':
+                check_journals(snapshot, doc, pending)
             result = native('../../runtime/release_check.py', 'handoff', pending['commit'], data=raw, read=True)
-            if native('control.py', 'handoff', 'status', read=True)['pending'] != pending:
+            if (native('control.py', 'handoff', 'status', read=True)['pending'] != pending
+                    or journal_snapshot() != snapshot):
                 refuse('handoff changed during verification')
             print(json.dumps(result))
         case ['handoff', 'status' | 'request' | 'clear' | 'check' | 'resume', *rest]:
@@ -268,6 +352,8 @@ def main(args):
             native('check.py', 'review')
         case ['eval', 'bakeoff', 'score']:
             native('check.py', 'paired')
+        case ['eval', 'bakeoff', 'gallery', day]:
+            gallery(day)
         case ['eval', 'bakeoff', 'init' | 'status' | 'preview' | 'request' | 'submit' | 'invalidate' | 'ballots', *_]:
             native('bakeoff.py', *args[2:])
         case ['log', *values]:
@@ -300,5 +386,5 @@ def main(args):
 if __name__ == '__main__':
     try:
         main(sys.argv[1:])
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         refuse('cannot start local helper or read its response; inspect state before retrying')

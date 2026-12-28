@@ -60,6 +60,30 @@ Full-pass gains: craft-51, craft-53, craft-55, webmotion-0, webmotion-11, hundre
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
 
+## Checking a replacement
+
+From a trusted plugin directory, inspect a case, then run its checks explicitly:
+
+```sh
+python3 -IB benchmarks/check_workflows.py --case visual-25
+python3 -IB benchmarks/check_workflows.py --case visual-25 --run
+```
+
+Repeat `--case` for several jobs or omit it to select every incomplete historical case. Inspection needs only Python. Execution runs **bundled test code**, not a shell command from a case. Use a private temporary directory and a reviewed local toolchain. For the full set, supply `MEGAPACK_TEST_PLAYWRIGHT` pointing to a trusted local Playwright package, Chrome, Node, FFmpeg and ffprobe. For the historical recap, `MEGAPACK_TEST_HISTORY` points to a local checkout containing `579790a`. No provider keys, uploads or original installations are required. A missing prerequisite does not earn credit.
+
+Before execution the runner checks the complete set of mapped test files and their declared fixture helpers against `pack.PROBE_SOURCES`. For a reviewed change, include any new indirect fixture in `PROBE_FIXTURES`, then recompute `pack.probe_digest` over the dictionary of plugin-relative `pack.probe_files()` paths to their `pack.probe_file_digest` values (SHA-256 after normalizing CRLF to LF). Review the code and the pin together. This catches drift in a trusted release, not tampering with the runner itself. Use synchronous `unittest` methods returning `None` and individual Node tests, not suites.
+
+If a check fails, `failures` identifies each affected test with a fixed category such as `browser-required`, `history-required`, `media-tools-required`, `skipped`, `timeout` or `assertion-failed`. A generic failure means the runner could not establish a more specific reason. The report omits raw logs and local paths.
+
+`local` reports **only** the named checks. Without `--run`, even exit 0 means `not-run`. With `--run`, exit 0 requires every selected check to pass; failure, skip, a missing name or a timeout is not a pass. The `checks` object counts a shared test once. `kind` describes what the evidence can establish:
+
+- `equivalent`: same scoped local outcome.
+- `alternative`: a different procedure or a counterexample to an invalid requirement. Read `difference` before substituting it.
+- `host-required`: verify the live integration separately, with authorization.
+- `gap`: the local checks cover only part of the requested behavior.
+
+Exact playbook reads surface these expectations **only for the named procedure**, as `verification` with status `not-run`. `unavailable` means the mapping could not be verified. Nothing runs on lookup. The [craft](acceptance-craft.json), [web](acceptance-webmotion.json), [visual](acceptance-visual.json) and [build](acceptance-hundredx.json) files bind test IDs to the historical `trial` digest. A changed input needs a fresh assessment and a review of its probes. After reviewing the expected local result, differences and actual controls, recompute that family's `pack.acceptance_hash(records, entries)` for `ACCEPTANCE_PINS`. This detects accidental edits or omissions, not a maliciously modified runtime. A local pass never clears a failed answer, a host prerequisite or a source hold.
+
 ## Current incomplete answers · 0.30.0
 
 Use the case index in the linked collection (`s-` means the [direct supplement](direct-cases.json)). Assertion numbers start at **1**; case indices start at **0**. Check the listed assertions before relying on that step. A failed response stays failed even when a separate fixture demonstrates a working alternative.

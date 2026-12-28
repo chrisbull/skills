@@ -248,6 +248,59 @@ Add `#version 300 es` as the **first line**, then:
 - Gains: `texelFetch`, `textureLod`, integer types, `flat` qualifiers, dynamic-length-safe loops still need constant bounds for unrolling on some drivers.
 For Three.js ShaderMaterial set `glslVersion: THREE.GLSL3` and omit a manual version line. Three.js supplies that directive.
 
+## Inspect a clock-driven field, one frame at a time
+
+First run the solid, discard and broken-program controls in `webmotion:shader-glsl`. For a procedural field that needs **both** `uniform float u_time` and `uniform vec2 u_resolution`, use `checkProgram` from that procedure and the function below. Use a fresh, dedicated canvas with explicit CSS dimensions and no border, not a renderer's canvas. This deliberately recompiles for each inspection, not for playback. It requires a complete WebGL 2 fragment source; no textures, shader chunks or implicit uniforms.
+
+```js
+function inspectField(canvas, fragment, seconds = 0) {
+  if (!Number.isFinite(seconds) || seconds < 0) throw new RangeError('time');
+  const host = canvas.ownerDocument.defaultView;
+  const dpr = Math.min(host.devicePixelRatio, 2);
+  const w = Math.round(canvas.clientWidth*dpr), h = Math.round(canvas.clientHeight*dpr);
+  if (!w || !h || w > 8192 || h > 8192 || w*h > 16777216) throw new RangeError('field dimensions');
+  canvas.width = w; canvas.height = h;
+  const gl = canvas.getContext('webgl2', {antialias:false});
+  if (!gl || gl.isContextLost()) throw new Error('WebGL 2 unavailable or lost');
+  const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight;
+  if (!width || !height) throw new Error('empty drawing buffer');
+  const time = host.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : seconds;
+  const vs = gl.createShader(gl.VERTEX_SHADER), fs = gl.createShader(gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  try {
+    if (!vs || !fs || !program) throw new Error('WebGL allocation failed');
+    gl.shaderSource(vs, `#version 300 es
+      void main() {
+        float x = (gl_VertexID & 1) == 0 ? -1.0 : 1.0;
+        gl_Position = vec4(x, gl_VertexID < 2 ? -1.0 : 1.0, 0.0, 1.0);
+      }`);
+    gl.shaderSource(fs, fragment);
+    for (const shader of [vs, fs]) { gl.compileShader(shader); gl.attachShader(program, shader); }
+    gl.linkProgram(program);
+    checkProgram(gl, vs, fs, program);
+    const location = name => {
+      const slot = gl.getUniformLocation(program, name);
+      if (slot === null) throw new Error(`Linked but ${name} is missing or inactive`);
+      return slot;
+    };
+    gl.useProgram(program);
+    gl.uniform2f(location('u_resolution'), width, height);
+    gl.uniform1f(location('u_time'), time);
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const pixel = new Uint8Array(4);
+    gl.readPixels(Math.floor(width/2), Math.floor(height/2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    if (gl.isContextLost() || gl.getError() !== gl.NO_ERROR) throw new Error('Check uniform types and draw state');
+    return {width, height, time, pixel:[...pixel]};
+  } finally {
+    gl.useProgram(null); gl.deleteProgram(program); gl.deleteShader(vs); gl.deleteShader(fs);
+  }
+}
+```
+
+To isolate the aurora math in the full-screen example, keep the contents of `fragmentShader`, add the version line above followed by `precision highp float; out vec4 color;`, replace `gl_FragColor` with `color` and omit the renderer's `colorspace_fragment` include. Compare `inspectField(canvas, source, 0)` with `inspectField(canvas, source, 1)`. The ridge leaves the centre; under reduced motion both draws pin time to zero. The reported bytes are **before** display conversion. A matching centre alone does not mean a static frame. Check other pixels and the rendered page; this does not test Three.js or composited overlays.
+
 ## Mobile precision gotchas
 
 - `mediump float` has ~10-bit mantissa; large UV coordinates (e.g. `uv * 1000.0`) lose precision and produce visible stepping. Use `highp` for noise domains or keep coordinates small.
