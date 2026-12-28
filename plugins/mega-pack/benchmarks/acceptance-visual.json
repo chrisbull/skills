@@ -1,11 +1,12 @@
 {
   "2": {
-    "outcome": "Renders a recap with linked status, commit and risk evidence. The example labels the less frequently changed module as hot; a brief-only page has no measured activity bars. A missing caption blocks output.",
-    "difference": "A current two-week snapshot still requires host access to the repository and reviewed Git and file evidence. The renderer does not inspect a checkout, infer momentum or verify open reviews.",
-    "kind": "host-required",
+    "outcome": "Renders a cited two-week recap from a real local Git history, pinned README, changelog and build instructions. Includes both UTC boundaries, excludes an older commit, groups changes by theme, shows three dirty paths and two unmerged branches, and marks the less active router hot from the brief.",
+    "difference": "The host reads a private fixture checkout. The renderer does not run builds, infer risk from churn or establish remote review status.",
+    "kind": "equivalent",
     "tests": [
       "test_visual_delivery.VisualDelivery.test_recap_evidence_survives_render_and_churn_does_not_decide_risk",
-      "test_visual_evidence.VisualEvidence.test_brief_only_recap_has_no_measured_activity"
+      "test_visual_evidence.VisualEvidence.test_brief_only_recap_has_no_measured_activity",
+      "test_host_deck.HostDeck.test_two_week_recap_from_local_history_and_dirty_tree"
     ],
     "trial": "be7cfc3a5e033780565f90013251598f71debcfb28938b2c3c84dca3241dfc89"
   },
@@ -73,13 +74,15 @@
     "trial": "957f9d5cdd3cd6404a63304d037d12fcd82909f82bff43bf011a563fef9412c3"
   },
   "30": {
-    "outcome": "Returns complete HTML with two narration and caption pairs and intact links. A damaged copy fails byte comparison. A static deck without window.seek fails preview without leaving a still or MP4.",
-    "difference": "Does not install visual-explainer-video or turn narration text into recorded speech. A narrated movie needs authorized audio plus a compatible local scene or stills and an encoder; the demonstrated handoff is HTML only.",
-    "kind": "host-required",
+    "outcome": "Preserves the finished HTML and assembles its captioned slides with local speech. Checks all 270 decoded H.264 frames at reduced resolution, the cut at frame 120 and both decoded AAC segments against the voice clips. Swapped references and shifted sound fail comparison.",
+    "difference": "Use the still sequence in toolkit/visual/USAGE.md, not a missing external launcher. The trial uses approved offline macOS speech, Chromium and FFmpeg. The assembler needs authorized recordings and does not synthesize speech or record animation.",
+    "kind": "alternative",
     "tests": [
       "test_visual_evidence.VisualEvidence.test_text_only_channel_returns_the_actual_document_without_fake_exports",
       "test_visual_boundaries.VisualBoundaries.test_finished_handoffs_detect_loss_even_with_a_closing_tag",
-      "test_visual_delivery.VisualDelivery.test_scene_seeks_are_repeatable_and_a_static_deck_is_not_a_movie"
+      "test_visual_delivery.VisualDelivery.test_scene_seeks_are_repeatable_and_a_static_deck_is_not_a_movie",
+      "test_host_deck.HostDeck.test_finished_html_and_decoded_narrated_slide_movie",
+      "test_host_process.HostProcess.test_timeout_reaps_driver_and_interrupts_stalled_encoder"
     ],
     "trial": "74351509ca87c2c86b9c658499bf34678db519620eb384c06c16901d7df97cd3"
   }

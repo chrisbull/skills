@@ -69,6 +69,20 @@ class Acceptance(unittest.TestCase):
         self.assertIn('deck --storyboard', actions('visual:generate-slides')['slides'])
         self.assertNotIn('slides', actions('visual:compare'))
 
+    def test_host_checks_are_reachable_without_implying_host_authority(self):
+        def actions(key):
+            return pack.playbook(key, show=True)['apply']['alternatives']
+        judge = actions('hundredx:100x-judge')['review-job']
+        self.assertIn('review-timeout ROUND HOST --cancelled', judge)
+        self.assertIn('unreviewed', judge)
+        self.assertNotIn('review-job', actions('hundredx:100x-solo'))
+        for key in ('hundredx:100x-mockup', 'hundredx:100x-ref-shots'):
+            advice = actions(key)['shots']
+            for term in ('swipe-left', 'swipe-right', 'data-swipe', 'physical'):
+                self.assertIn(term, advice)
+        self.assertIn('movie.py', actions('visual:generate-video')['video'])
+        self.assertIn('USAGE.md', actions('visual:generate-video')['video'])
+
     def test_solo_and_gallery_are_scoped_to_the_right_reads(self):
         def actions(name):
             return pack.playbook('hundredx:100x-' + name, show=True)['apply']['alternatives']
@@ -183,9 +197,12 @@ class Acceptance(unittest.TestCase):
         class Missing(unittest.TestCase):
             def test_missing(self):
                 self.skipTest('requires Playwright and Chrome PRIVATE_TEXT')
+            def test_voice(self):
+                self.skipTest('offline Samantha voice unavailable PRIVATE_TEXT')
             def test_failed(self):
                 self.fail('PRIVATE_TEXT')
-        for name, expected in [('test_missing', 'browser-required'), ('test_failed', 'assertion-failed')]:
+        for name, expected in [('test_missing', 'browser-required'), ('test_voice', 'voice-required'),
+                               ('test_failed', 'assertion-failed')]:
             reasons = []
             self.assertFalse(runner.python_check(Missing(name), reasons))
             self.assertEqual(reasons, [expected])

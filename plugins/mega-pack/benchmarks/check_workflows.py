@@ -49,6 +49,7 @@ def skip_reason(message):
     text = str(message).lower()
     for reason, terms in (('browser-required', ('playwright', 'chrome', 'chromium')),
                           ('media-tools-required', ('ffmpeg', 'ffprobe', 'codec', 'x264')),
+                          ('voice-required', ('macos say', 'offline samantha voice')),
                           ('history-required', ('git history', 'megapack_test_history', '579790a'))):
         if any(term in text for term in terms):
             return reason

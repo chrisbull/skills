@@ -163,6 +163,13 @@ For an inert transfer **instead** of executable Markdown use `python3 -IB "$HX/1
 
 ## Triage and stop decisions
 
+For a review registered by `run.py review-start`, check its actual host ID and deadline. If it expires while running, cancel only that job through its host and confirm it stopped. If you cannot confirm, leave it pending. Inspect the findings file, not the chat summary:
+
+- **Empty:** leave it empty. Run `python3 -IB "$HX/100x.py" review-timeout ROUND HOST --cancelled` to record **unreviewed**. The command checks both IDs and the elapsed deadline, not the external process or file. The flag attests to a verified cancellation; it does not perform one.
+- **Incomplete written findings:** preserve them and use `python3 -IB "$HX/run.py" review-end ROUND HOST partial NOTE` with the actual missing coverage. Never treat either outcome as clean.
+
+Keep the original ask open. Start a separate round only with fresh authority, time and IDs. For `fill-1`, plan with `100x review-call --plan --loop fill-1`, write `.100x/loops/fill-1/ask.md` and keep the new `judge.md` and `answers.md` beside it. Decide every finding, repair and recheck accepted ones, then validate the complete packet before another round.
+
 `100x triage < round.json` validates one reported review. Supply `status` (complete), distinct builder and reviewer session IDs, `findings` and `decisions` arrays. Each finding needs one decision keyed by the same ID. Set `no_findings:true` explicitly for an empty review. A decision needs a concrete reason, proof and action (`accept` with `passed:true` and `recheck`, `reject` with counterevidence, or `defer` with `cost` for a non-blocker). Do not include private evidence contents. A checkable reference is not proof the check was run.
 
 `100x review-call --plan --loop polish-2 clean` returns the next lens, time decision and conventional ask path after a clean first review. Supply **all** prior outcomes (`findings` or `clean`, in order) for that review budget. Use a simple label of 1–64 letters, digits, `_` or `-`, starting with a letter or digit. No ask file is opened or created. Check the real revision, path, scope, host and helper limits before requesting review. Without `--plan` there is no launcher.
