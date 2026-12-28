@@ -4,7 +4,9 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.33: [route straight to standalone skills](OPERATIONS.md#try-it-without-installing), scan the installed pack with `rules-distill` and [verify a narrated film with an offline score](benchmarks/craft-boundaries.md#current-audio-checks). Automatic suggestions stay local. A `user_only` result means you type the slash command yourself.
+New in 0.34: [run the build checks](toolkit/hundredx/USAGE.md#build-companions) for asset folders, game economies, money calculations and state transitions. The example models show how the tools work. Test your own rules before claiming a project passed.
+
+In 0.33: [route straight to standalone skills](OPERATIONS.md#try-it-without-installing), scan the installed pack with `rules-distill` and [verify a narrated film with an offline score](benchmarks/craft-boundaries.md#current-audio-checks). Automatic suggestions stay local. A `user_only` result means you type the slash command yourself.
 
 In 0.32: [replay a swipe on a local prototype](toolkit/hundredx/USAGE.md), [record a timed-out review](toolkit/hundredx/COMPAT.md#triage-and-stop-decisions) or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md). The checks use a private Git checkout, loopback web app and offline media tools.
 

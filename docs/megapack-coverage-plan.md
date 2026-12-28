@@ -25,6 +25,23 @@ Plugin tree `9f3afe38a94ae7dab0602a4b3c43ae6c66c217e6` at `7e024bb`: 685 files m
 - **Isolation:** A separate macOS profile denied reads of 53 roots including managed sources, alternate caches, synced plugins and checkout plugins. All 53 access probes were denied. The API, CLI and MCP agreed on all 307 procedures and 85 unique references. Under this extra profile only 120 of 150 execution probes passed. The control profile with no path denials produced the same 30 failures and identical JSON; a browser reproduction failed at `browser.newPage: Target crashed` under both profiles. Those 30 remain unverified under read denial, not additional passes.
 - **Removal:** The six craft and eleven build cases marked `host-required` in the [craft](../plugins/mega-pack/benchmarks/acceptance-craft.json) and [build](../plugins/mega-pack/benchmarks/acceptance-hundredx.json) records need separate evidence. The [media inventory](../plugins/mega-pack/benchmarks/media-source-audit.md) still has five retained originals without direct skill links. No new source was cleared by this release.
 
+### Verified release: 0.33.0 · 2026-12-27
+
+Plugin tree `ff59cd3ce26bfa6d8b68b5eb627a385521c3b68b` at `14a09cf`: 688 files matched, seven executable. A fresh Claude startup registered all 62 skills, two commands and three agents once each. Source and installed execution reports matched (SHA-256 `6e89dd74bf89e246267e52fa9d8a2ae686a00fc8a2723cbe21739e8995ef94ba`): 151 passing local probes for the 54 historical misses, covering 12 scoped equivalents, 26 alternatives and 16 host-required cases. A separate read-denial exercise covered lookup and inventory, not the full browser suite. Neither result establishes that every upstream script shipped.
+
+### Build companion comparison · 2026-12-27
+
+All six `skills/100x/assets/` blobs match between `37253f2` and `37ee2d6`. The [build companions](../plugins/mega-pack/toolkit/hundredx/USAGE.md#build-companions) replace four missing programs and cover two additional operations without installing the older package. Compare the pinned and bundled tools in separate private fixtures with network denied:
+
+- **Assets:** one real 40×32 PNG passes. Another frame with identical bytes fails. A 36×32 second frame fails the size check.
+- **Economy:** compare the default report, a dead start (`TAPS=0`) and a late stall (`GROWTH=2`). The last two must fail.
+- **Money:** run the sample unchanged, then remove the allocation of remainder cents. Both checks caught that defect on input zero, seed `20260101`, total `8738438040`, 44 parts.
+- **State model:** compare the complete order example with `MAX_STATES=1`. A cutoff must leave progress undecided, not proven.
+
+Two deliberate differences: the [response check](../plugins/mega-pack/toolkit/hundredx/USAGE.md#response-freshness) keeps retrieval separate. On a loopback server the two versions agreed on current, stale, empty, malformed and HTTP 503 responses. Only the bundled tool rejected a timestamp 24 hours in the future. Browser replay accepts synthetic JSON, not arbitrary initialization code or real user saves. With the original example’s synthetic save shape and a count derived from its gem total, the first page script saw the correct count in two viewports. A one-unit error failed the same assertion and produced no success receipt.
+
+Run `node --test plugins/mega-pack/tests/*companion*.test.js plugins/mega-pack/tests/state-shots.test.js` with the trusted browser prerequisites and `python3 -IB -m unittest discover -s plugins/mega-pack/runtime -p test_build_snapshot.py`. These checks don't change the original guidance grades or release any source hold.
+
 ## Before turning an original off
 
 - Verify the installed version, all linked files and the host’s active binding, not just the repository checkout. Use synthetic data, private output directories and local tools for repeatable checks. Do not buy provider calls or deploy for verification.

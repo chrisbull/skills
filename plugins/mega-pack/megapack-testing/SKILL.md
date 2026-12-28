@@ -32,6 +32,8 @@ From this trusted physical directory use `python3 -IB ../runtime/pack.py playboo
 
 Keep scope and exclusions. No original skill or catalog needed.
 
+For asset checks, economy simulation, money tests, state models, response freshness or synthetic browser seeds, search with `--domain agents` instead of `--domain testing`. On a permitted `hundredx:` read, follow `apply` and the [build companions](../toolkit/hundredx/USAGE.md#build-companions) rather than legacy command examples. Require a failing control against the actual project rules.
+
 To identify a case creating an unexpected file, use the [isolated fixture runner](../runtime/workflows.md#offline-test-adapters) only with an approved offline adapter. For a user-only failure, try the [manual reproduction loop](../runtime/workflows.md#manual-setup-and-reproduction).
 
 ## Optional local detail

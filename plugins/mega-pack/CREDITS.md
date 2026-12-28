@@ -7,7 +7,7 @@ Most of MegaPack is original. The files below are copied or adapted from two pro
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (feature-dev, frontend-design, claude-md-management) | 1.0.1, 1.1.1, 1.0.0 | `6690391` | [Apache-2.0](licenses/claude-plugins-official-Apache-2.0.txt), no NOTICE file |
 | [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
 
-Own work, nothing copied: `toolkit/hundredx/`, `toolkit/visual/`, `runtime/media/illustration/sprite.py`, `runtime/media/soundtrack/scripts/import-audio.mjs`, `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/create-rule/`, `skills/darkmatter-ui/`, `skills/keep-warm/scripts/plan.py`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
+Own work, nothing copied: `toolkit/hundredx/` except `companions/`, `toolkit/visual/`, `runtime/media/illustration/sprite.py`, `runtime/media/soundtrack/scripts/import-audio.mjs`, `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/create-rule/`, `skills/darkmatter-ui/`, `skills/keep-warm/scripts/plan.py`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 Written from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `57d90c8` (MIT, © 2025 Addy Osmani). Nothing is copied; the `collections/lifecycle/` sections are rewritten in MegaPack's own words, and the upstream licence is [licenses/addyosmani-MIT.txt](licenses/addyosmani-MIT.txt).
 
@@ -280,6 +280,17 @@ The hermes-agent copies of `baoyu-infographic` are ports of JimLiu/baoyu-skills 
 | --- | --- | --- | --- |
 | `skills/split-to-prs/SKILL.md` | saski/arnesto@b073e42 | .cursor/skills-cursor/split-to-prs/SKILL.md | Yes: verify source work and isolate approved slices before publication |
 | `skills/productivity-review/SKILL.md` | todoist/todoist-mcp@82d761d | src/skills/productivity-review.ts (SKILL.md template string) | Yes: taken from a TypeScript template, not a SKILL.md file; comment added in the frontmatter |
+
+## Build companions
+
+The four Node programs below come from `DeadInternetStudios/100x-engineer-skill` at `37ee2d690fa77baa732ebc6daa8e8fe3b3090eea` ([MIT](licenses/100x-engineer-skill-MIT.txt)). Keep the licence with any project copies. Snapshot checking and synthetic browser seeds use the pack's own Python and browser tools instead.
+
+| File | Source | Upstream file | Changed |
+| --- | --- | --- | --- |
+| `toolkit/hundredx/companions/asset-check.mjs` | DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) | skills/100x/assets/asset-check.mjs | Yes: restrict traversal, bound reads and strengthen header checks |
+| `toolkit/hundredx/companions/economy-simulator.mjs` | DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) | skills/100x/assets/economy-simulator.mjs | Yes: validate settings, elapsed time, purchase limits and resets |
+| `toolkit/hundredx/companions/money-checks.test.mjs` | DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) | skills/100x/assets/money-checks.test.mjs | Yes: test whole cents and half-even ties |
+| `toolkit/hundredx/companions/property-checker.mjs` | DeadInternetStudios/100x-engineer-skill@37ee2d6 (MIT) | skills/100x/assets/property-checker.mjs | Yes: export a quiet, reusable checker and distinguish project models from examples |
 
 ## Motion runtime files
 

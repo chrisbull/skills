@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.34.0 — Ship the build checks beside the instructions · 2026-12-27
+
+- Bundle runnable checks for asset folders, game economies, money calculations and explicit state models. Exact build lookups now return the scripts, the doctor checks their presence, and packaging checks their upstream Git blobs and change notices.
+- `check.py snapshot` checks one timestamp and a separate array, including nested keys, with optional transfer status from a trusted caller. `fresh` still checks every row. These and synthetic browser seeding cover the other two helper jobs without fetching arbitrary URLs or importing personal saves.
+- Tests use local fixtures and deliberate failures. No host or source-removal status changes.
+
 ## 0.33.0 — Route standalone skills and keep prompt matching local · 2026-12-27
 
 - A standalone match now yields a plan even without a domain. The router and MCP identify user-only commands separately. The suggestion hook no longer calls a provider because a key exists, or directs Claude to read around a manual-only restriction. New decision logs omit prompt text and working directories. Existing logs are untouched.

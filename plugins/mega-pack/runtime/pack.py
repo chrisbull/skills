@@ -244,6 +244,11 @@ HINTS = {
     'superpowers:test-driven-development': 'tdd red green refactor',
     'superpowers:using-git-worktrees': 'worktree checkout isolation',
     'superpowers:writing-plans': 'implementation plan',
+    'hundredx:100x-ref-must-not-break': ('asset assets folder duplicate sprite frames game economy simulator '
+                                        'money checks cents rounding splitting fresh snapshot timestamp '
+                                        'asset-check.mjs economy-simulator.mjs money-checks.test.mjs'),
+    'hundredx:100x-ref-properties': 'property checker state transitions invariant liveness property-checker.mjs',
+    'hundredx:100x-ref-shots': 'seed localstorage storage screenshots',
     'taste:brand-mark': 'branding logo wordmark favicon',
     'taste:type': 'typography lettering font taste-style-type',
     'taste:data-picture': 'chart graph quantitative',
@@ -446,6 +451,13 @@ def build_actions(content, alias=None):
         # The section also mentions prohibited commands. Never offer them as next steps.
         words -= {'review-call', 'review-run', 'review-job', 'triage', 'helper', 'night', 'eval'}
     alternatives = {key: value for key, value in BUILD_ACTIONS.items() if key in words}
+    if alias in ('100x-ref-must-not-break', '100x-ref-properties', '100x-ref-prompt-example'):
+        alternatives['companions'] = (
+            'See toolkit/hundredx/USAGE.md#build-companions for asset checks, the economy simulator, '
+            'money tests and the explicit-state checker. Adapt example models to reviewed project functions '
+            'in a private project worktree, never in the plugin. A sample pass is not project evidence. '
+            'Use check.py snapshot for one response timestamp, check.py fresh for row timestamps and '
+            'shots.mjs --steps with --seed for reviewed synthetic browser state.')
     if alias == '100x-solo':
         alternatives['init'] = 'Use 100x.py init GOAL --solo in a fresh private run directory. No helpers or judges.'
         alternatives['triage'] = 'Use 100x.py solo ROUND decide for every frozen finding before rechecking any repair.'
@@ -512,6 +524,10 @@ def local_tools(family):
                                                          'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py',
                                                          'toolkit/hundredx/control.py', 'toolkit/hundredx/receipts.py',
                                                          'toolkit/hundredx/bakeoff.py', 'toolkit/hundredx/cursor-review.mjs',
+                                                         'toolkit/hundredx/companions/asset-check.mjs',
+                                                         'toolkit/hundredx/companions/economy-simulator.mjs',
+                                                         'toolkit/hundredx/companions/money-checks.test.mjs',
+                                                         'toolkit/hundredx/companions/property-checker.mjs',
                                                          'runtime/local_checks.py',
                                                          'runtime/task_brief.py', 'runtime/studio.py',
                                                          'runtime/release_check.py']

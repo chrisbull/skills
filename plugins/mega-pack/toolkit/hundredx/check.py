@@ -14,9 +14,40 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def fresh(data, args):
+def snapshot_path(data, path):
+    for part in path.split('.'):
+        require(part, 'invalid path: use nonempty dotted object keys')
+        require(isinstance(data, dict) and part in data, 'missing path in response')
+        data = data[part]
+    return data
+
+
+def snapshot(raw, args):
+    # The transfer metadata must come from the approved caller, not a field in the response.
+    if args.curl_status:
+        raw, _, status = raw.rpartition(b'\n')
+        require(re.fullmatch(rb'2[0-9]{2} 0', status), 'failed or missing transfer status')
+    require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
+
+    def number(text):
+        value = float(text)
+        require(math.isfinite(value), 'invalid JSON number')
+        return value
+
+    try:
+        data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_keys, parse_float=number, parse_constant=number)
+    except (UnicodeError, json.JSONDecodeError):
+        raise ValueError('expected UTF-8 JSON') from None
+    require(isinstance(data, dict), 'expected a JSON object')
+    if args.array is not None:
+        items = snapshot_path(data, args.array)
+        require(isinstance(items, list) and items, 'expected a nonempty array')
+    stamp = snapshot_path(data, args.field)
+    fresh([{args.field: stamp}], args)
+
+
+def fresh(rows, args):
     require(math.isfinite(args.max_age_hours) and args.max_age_hours > 0, 'expected positive hour limit')
-    rows = data.get(args.array) if args.array else [data]
     require(isinstance(rows, list) and rows, 'empty or missing records')
     now = datetime.now(timezone.utc)
     for n, row in enumerate(rows, 1):
@@ -417,10 +448,13 @@ def unique_keys(pairs):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest='command', required=True)
-    age = commands.add_parser('fresh')
-    age.add_argument('--array')
-    age.add_argument('--field', default='updated_at')
-    age.add_argument('--max-age-hours', type=float, default=24)
+    age = commands.add_parser('fresh', help='check timestamps on each row, using literal keys')
+    envelope = commands.add_parser('snapshot', allow_abbrev=False, help='check one response timestamp and optional array, using dotted keys')
+    envelope.add_argument('--curl-status', action='store_true', help=r'require a final curl -w "\n%%{response_code} %%{exitcode}" trailer')
+    for parser in (age, envelope):
+        parser.add_argument('--array')
+        parser.add_argument('--field', default='updated_at')
+        parser.add_argument('--max-age-hours', type=float, default=24)
     commands.add_parser('model')
     commands.add_parser('review')
     commands.add_parser('grind')
@@ -434,6 +468,9 @@ def main():
     brief.add_argument('--with-brief', action='store_true')
     brief.add_argument('--where')
     args = cli.parse_args()
+    if args.command == 'snapshot':
+        # Allow six trailer bytes and still detect an overlong input.
+        return snapshot(sys.stdin.buffer.read(1024 ** 2 + 7), args)
     raw = sys.stdin.buffer.read(1024 ** 2 + 1)
     require(len(raw) <= 1024 ** 2, 'input exceeds 1 MiB')
     if args.command == 'prompt':
@@ -441,7 +478,7 @@ def main():
     data = json.loads(raw, object_pairs_hook=unique_keys)
     require(isinstance(data, dict), 'expected a JSON object')
     if args.command == 'fresh':
-        fresh(data, args)
+        fresh(data.get(args.array) if args.array else [data], args)
     elif args.command == 'review':
         count, deferred = review(data)
         print(f'complete record: {count} findings, {deferred} deferred; verify the supplied evidence separately')

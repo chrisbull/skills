@@ -166,6 +166,10 @@
     "638fe6e5b8d6120ab736bfaa3d77790a74049b76",
     "108fd0ba2e31f5dcdd5e6ec7c5a402fdf1bc1d6d"
   ],
+  "toolkit/hundredx/companions/asset-check.mjs": "967804b253467db8e5eaf0f7425dbee8bd9f5320",
+  "toolkit/hundredx/companions/economy-simulator.mjs": "5b43a7de88c0d4b9e6022b13d1696b79b24f08c7",
+  "toolkit/hundredx/companions/money-checks.test.mjs": "1bd161523eb2ea891ce12aaac22bdabf7d456ecc",
+  "toolkit/hundredx/companions/property-checker.mjs": "e1b86b733df14d268b27e6486a863a30af42183f",
   "collections/hundredx/adhd.md": "880c4f63cf88989391c35232ed23da21971e0b71",
   "collections/hundredx/bakeoff.md": "eb5fc4bfaaf63cf407911851b064577491506929",
   "collections/hundredx/build-details.md": "8bfb1e520936cc53c4a04efc6f6f58fd7d945d47",
