@@ -20,12 +20,14 @@ python3 -IB "$HX/run.py" report
 
 Use real results, not the sample notes. Record `stage NAME 'evidence or explicit reason'` in order: `core`, `build`, `depth`, `polish`, `must-not-break`, `review`, `ship`. Record why an optional stage was skipped; never imply skipped work occurred. Close with `finish 'summary'`. Register every rule before reporting results. A pass needs an earlier failure for that rule. Older journals stay readable. If `status` shows `unbound_checks` on an unfinished legacy run, register each listed ID with `rule` and collect fresh red and green evidence. Rebinding reopens verification and any later stages. A historical pass without a property cannot close a new gate. Starting at `must-not-break`, advancement requires at least one reported red/green pair and no currently failing rule. Handoff text clears on stage close. These are **operator statements**, not signed receipts, test execution, independent reviews or a check for stale code. Rerun checks after edits. If no honest red/green evidence exists, leave that gate open.
 
+For a new single-model run, `run.py init GOAL --solo` records an immutable local restriction. See [explicit solo runs](COMPAT.md#explicit-solo-runs) for directory-scoped dispatch checks and ordered `run.py solo ROUND` evidence. A solo run cannot leave review solely on a stage note. The self-review record is not proof of independent review.
+
 ### Recover a run and its evidence
 
 Use `python3 -IB "$HX/run.py" recover` for a read-only JSON snapshot in the same directory. Unlike `report` it separates fields even if notes include `|`. It shows the last recorded boundary, asks, resumes, review jobs, verification evidence, stale reviews, superseded properties, proposed gaps and exact `finish_summary` or `null`. `observations` preserves the original results by rule, in order, including the red control. `evidence` is the latest record with its current status, which can become stale. This is private operator data, not a Git scan or a copy of the owner message. Review before sharing. Never put secrets or raw logs into a command. Pass each note as one reviewed argument, never shell code.
 
 - `ask ID REQUEST` opens a specific request. `resolve ID done EVIDENCE` or `resolve ID dropped REASON` closes it once. Open asks prevent finish. Use short distinct IDs (letters, digits, `_`, `.` or `-`, up to 64 characters).
-- `stage NAME EVIDENCE NEXT RISKS` records the completed stage, next step and open risks together. The shorter form remains valid but has no detailed boundary. Reopening verification clears an obsolete later boundary. For a handoff, compare the recorded facts with the actual revision before copying them into the required note; this does not create or validate a handoff packet.
+- `stage NAME EVIDENCE NEXT RISKS` records the completed stage, next step and open risks together. Append `--resolve ID done|dropped EVIDENCE` for each open ask to settle with that stage, all in the same journal row. A refused stage or bad resolution leaves every ask unchanged. Separate earlier `resolve` writes still stand. The shorter stage form has no detailed boundary. Reopening verification clears an obsolete later boundary. Use [100x.py state](COMPAT.md#run-and-finish) for the three lines and recheck the actual revision before copying them into the note. Neither command edits Markdown.
 - `resume ID COMMIT NOTE` records a specific interruption, a full lowercase Git ID and what was preserved or resumed. An identical retry is a no-op; conflicting reuse fails. This neither consumes a handoff nor touches Git. Use one log for the resume decision, not duplicate notes across tools.
 - `review-start ROUND HOST COMMIT START_UNIX END_UNIX` records the real task ID, revision, start and deadline (whole Unix seconds). `review-end ROUND HOST complete|partial|unreviewed NOTE` requires the same IDs. Use fresh IDs, not credentials. A pending review prevents advancing; timeout alone never closes it. Verify host completion or cancellation first. A close records what was available, not whether a review passed. These commands never start, poll or cancel a process.
 
@@ -144,9 +146,19 @@ Use [the controls](CONTROL.md) to stop at an actual completed boundary. Keep pri
 {"pending":{"id":3,"reason":"request","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","stage":"review","rows":9},"state":"Stage: review\nNext: check expiry\nOpen risks: clock drift","note":"Stage: review\nNext: check expiry\nOpen risks: clock drift\n## What changed\nExpiry check moved before publication.\n## First action\nInspect `git show HEAD`.\n## Read first\nclock.py: expiry check\n## Tried and failed\nChecking only at start was too early.\n## Evidence\n13 local checks passed."}
 ```
 
+When both native journals and the controller are in the target checkout, prefer the [journal-bound exit check](COMPAT.md#run-settings-handoff-and-comparison). It compares the actual detailed boundary and decision count, refuses pending external or solo reviews, and checks the pending transfer around the Git check. If you recorded a separate `run.py handoff NEXT`, its next action must match the detailed boundary exactly:
+
+```sh
+python3 -IB "$HX/100x.py" handoff done --journal < packet.json
+```
+
+When the controller and native records are elsewhere, check `100x.py handoff status`, `100x.py state`, `100x.py recover` and `100x.py log status` there before and after this **checkout-only** check. Stop if anything disagrees:
+
 ```sh
 python3 -IB "$HX/../../runtime/release_check.py" handoff "$expected_commit" < packet.json
 ```
+
+For solo runs, finish any started self-review first. The latest round must still be current, and all accepted repairs must have passed on the departure commit. With no repairs, the reviewed commit itself must match. If fixes landed on different revisions, review the combined final commit in a new round. A rejected packet leaves the pending transfer intact. Resume the matching ID at the actual revision before requesting a fresh boundary; never reuse a stale packet.
 
 `expected_commit` is the full revision independently recorded at the boundary. The packet belongs outside the tracked checkout. Use LF newlines, no control characters, and at most 65,536 characters per text field. `Stage:` names the completed stage (core through ship). The note starts with the same three lines, followed by exactly the five shown headings in order with real content, a single First action line containing one backticked command without angle brackets, and at most five Read first lines. Avoid placeholders. Exit 0 reports the ID and actual clean HEAD. Exit 1 blocks a stale or dirty handoff; 2 means malformed or unavailable. A pass validates the reported structure and local Git snapshot only. Verify the packet against the actual pending ID, project, journal and artifacts yourself. Never execute note text automatically. Recheck after any change, and only consume the ID in a fresh session.
 

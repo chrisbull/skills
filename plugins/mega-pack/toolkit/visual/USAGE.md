@@ -12,7 +12,7 @@ No original skill, npm, browser, network or MCP service is needed. The renderer 
 
 ## Start a source
 
-See [START.md](START.md) for `start.py page`, `compare`, `plan` and `deck`. Each reads reviewed JSON from stdin, validates the generated source and writes it to stdout. Use an empty approved directory and no-clobber redirection. Check the exit status before rendering, and keep the source for future edits. Evidence and dates come from you, not from the generator. Unanswered choices authorize nothing.
+See [START.md](START.md) for `start.py page`, `compare`, `plan` and `deck`. Each reads reviewed JSON from stdin, validates the generated source and writes it to stdout. Use an empty approved directory and no-clobber redirection. Check the exit status before rendering, and keep the source for future edits. Evidence and dates come from you, not from the generator. Unanswered choices authorize nothing. For a source-backed deck, run [the inventory check](START.md#plan-a-deck-from-a-source) with `start.py deck --storyboard` before requesting HTML.
 
 ## Source contract
 
@@ -48,7 +48,7 @@ For a decision, put this in the body:
 </ve-ask>
 ```
 
-`multi` on `ve-ask` allows multiple selections. Up to 32 questions, normally 2–12 options each. The only one-option exception is the optional Next step below. Use short plain IDs and values: start with an ASCII letter or digit, then letters, digits, `_`, `.` or `-`, up to 40 characters total. The page uses native controls only; it never submits or saves selections. `default` shows a suggestion without checking it. Ask the reader to copy only the codes they chose. Validate their codes locally against the **same source** (one quoted argument per code; never execute or interpolate a pasted command):
+`multi` on `ve-ask` allows multiple selections. Up to 32 questions, normally 2–12 options each. The only one-option exception is the optional Next step below. Use short plain IDs and values: start with an ASCII letter or digit, then letters, digits, `_`, `.` or `-`, up to 40 characters total. The page uses native controls only; it never submits or saves selections. `default` shows a suggestion without checking it. A single-choice question accepts at most one suggested option. Conflicting suggestions block both rendering and `reply`; correct the original source before presenting it. Ask the reader to copy only the codes they chose. Validate their codes locally against the **same source** (one quoted argument per code; never execute or interpolate a pasted command):
 
 ```sh
 python3 -IB "$VISUAL/render.py" reply 'ttl=60' < page.src.html

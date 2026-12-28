@@ -265,9 +265,11 @@ function updateNodes(dt) {
     node.y = Math.min(H,Math.max(0,node.y));
   }
 }
-function renderNodes() {
-  const radius = 140*DPR;
+function renderNodes(radiusCSS = 120) {
+  if (!Number.isFinite(radiusCSS) || radiusCSS <= 0) throw new RangeError('link radius');
+  const radius = radiusCSS*DPR;
   const seen = new Map();
+  let tested = 0, drawn = 0;
   ctx.strokeStyle = '#6cf'; ctx.lineWidth = DPR;
   for (const point of nodes) {
     const col = Math.floor(point.x/radius), row = Math.floor(point.y/radius);
@@ -275,11 +277,13 @@ function renderNodes() {
       const cell = seen.get(`${col+du}:${row+dv}`);
       if (!cell) continue;
       for (const other of cell) {
+        tested++;
         const dx = point.x-other.x, dy = point.y-other.y;
         const squared = dx*dx + dy*dy;
         if (squared >= radius*radius) continue;
-        ctx.globalAlpha = .5*(1-Math.sqrt(squared)/radius);
+        ctx.globalAlpha = 1-Math.sqrt(squared)/radius;
         ctx.beginPath(); ctx.moveTo(other.x,other.y); ctx.lineTo(point.x,point.y); ctx.stroke();
+        drawn++;
       }
     }
     const key = `${col}:${row}`;
@@ -290,9 +294,42 @@ function renderNodes() {
   for (const point of nodes) {
     ctx.beginPath(); ctx.arc(point.x,point.y,2*DPR,0,2*Math.PI); ctx.fill();
   }
+  return {tested, drawn};
 }
-// start(updateNodes, renderNodes)
+
+// This owner replaces the boilerplate resize handler. Do not also start another loop.
+function mountConstellation(radiusCSS = 120) {
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const paint = () => renderNodes(radiusCSS);
+  let stop;
+  function preference() {
+    stop?.();
+    stop = media.matches ? undefined : start(updateNodes, paint);
+  }
+  function fit() {
+    const w = W, h = H, scale = DPR;
+    resize(); // Reallocating the backing store erases even a motionless frame.
+    for (const node of nodes) {
+      if (w && W) node.x *= W/w;
+      if (h && H) node.y *= H/h;
+      node.vx *= DPR/scale; node.vy *= DPR/scale;
+    }
+    paint();
+  }
+  fit();
+  removeEventListener('resize', resize);
+  addEventListener('resize', fit);
+  media.addEventListener('change', preference);
+  preference();
+  return () => {
+    stop?.(); removeEventListener('resize', fit);
+    media.removeEventListener('change', preference);
+  };
+}
+// const dispose = mountConstellation();  // dispose() on teardown
 ```
+
+`NODES` is the demo population, **not** a performance limit. Set it to 2,000 for the target fixture. Use the boilerplate's backing-pixel coordinates. `renderNodes()` links distances strictly below 120 CSS px; a 60 px link gets half opacity. For a different radius use e.g. `mountConstellation(80)`. Mount once on a dedicated canvas: reduce stops motion, and resize repaints the still without starting a loop. Inspect `{tested, drawn}` from `renderNodes` separately: a faster search doesn't make hundreds of thousands of strokes cheap.
 
 A point sees only earlier points, so every unordered pair is considered at most once. The two-part key prevents an out-of-range column from aliasing a cell in an adjacent row. The cost is proportional to nodes plus candidate pairs: near linear at bounded density, quadratic when all nodes occupy a single cell. Compare sparse and crowded runs, measuring links and paint time too.
 

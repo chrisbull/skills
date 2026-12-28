@@ -36,6 +36,30 @@ Implement `?t=N` in the page, setting `window.__ready = true` only after the req
 
 For a seekable illustration, read `toolkit/visual/ANIMATE.md` and point `$VISUAL` at that bundled directory. Its exporter uses a `window.ready` Promise and `window.seek(seconds)`, not the still sampler’s `window.__ready` flag. Render silent by default; only use authorized audio.
 
+### Check the painted colors at a known time
+
+For a trusted, self-contained `?t=` study, the shared `seek.mjs` module can measure the **composited PNG**, separately from the page's code. Use the same trust and offline setup as `seek-shot.sh`. Put the intended foreground and ground under the probe points at **every** sampled time. Use interior pixels of solid patches, not anti-aliased edges. This example assumes text and ground patches at (32,32) and (120,32) and a moving gradient at (416,166). Replace those locations with your own.
+
+```sh
+MEGAPACK_TRUST_PAGE=1 node "$media/seek.mjs" study.html 0 6 7.5 12 18 24 \
+  --contrast=32,32:120,32:4.5 --chroma=416,166:0.09
+```
+
+Repeat or omit either option. Coordinates are integer screenshot pixels from the top left. The last number is the minimum sRGB contrast ratio (1–21) or OKLab chroma (above 0, at most 1). Choose a chroma floor from a reviewed reference, **not** a universal target. For example, the gray sRGB midpoint between blue and amber can fail a 0.09 minimum where the OKLCH path passes. Each checked time prints one JSON line with sampled hex values, measurements and verdicts. An invalid point or failed minimum stops publication of the whole frame set; correct the study and rerun. Without checks the existing still workflow is unchanged. Probe the transition as well as the holds. A pass applies only to these points and times, not to every glyph, frame, display or compressed export.
+
+### Review a proposed SVG removal
+
+For `craft:generative-illustration`, start with `inspect`. Literal near-white fills give **candidates**, not a decision. If cleared for local embedding, preview a specific choice before committing to a cutout:
+
+```sh
+python3 -IB "$media/illustration/sprite.py" inspect art.svg
+python3 -IB "$media/illustration/sprite.py" review art.svg comparison.svg --remove 0 --authorized
+# Only after inspecting the three panels, set REVIEW to the returned review field.
+python3 -IB "$media/illustration/sprite.py" strip art.svg cutout.svg --remove 0 --review "$REVIEW"
+```
+
+`0` is an example, not a default. Repeat `--remove INDEX` for each selected shape on **both** commands. The sheet fits the source viewport into each panel and keeps its `preserveAspectRatio` behavior. Supply both root dimensions in positive pixels (unitless or `px`), or omit both to use the viewBox dimensions. For relative or incomplete dimensions, resolve the intended viewport with the owner before review. At native size, compare the original, proposed cutout and removal alone against the slate ground. A full-width pale wing or tiny white glint belongs to the drawing: if either appears in the last panel, reject that choice. The 4 MiB SVG limit also applies to the comparison; simplify an oversized drawing with its owner rather than skipping review. The optional `--review` fingerprint checks the parsed art and selection for changes, not rights or approval. `strip` without it still requires a manual review. Inspect the saved cutout at delivery size and verify the pivot in motion before use. The sheet itself isn't a sprite.
+
 ## Specialist paths
 
 | Directory | What to use |

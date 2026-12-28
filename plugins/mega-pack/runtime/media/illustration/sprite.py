@@ -3,6 +3,8 @@
 import argparse
 import base64
 from contextlib import contextmanager
+from copy import deepcopy
+import hashlib
 import json
 import math
 import os
@@ -434,6 +436,42 @@ def page(output, title, label, motion, assets, pivots, width=1080, height=1350, 
     save(output, '.html', markup.encode())
 
 
+def review_sheet(root, shapes, selected):
+    """Show what remains AND what would disappear. Keep all group transforms and paint."""
+    # Fit the *viewport* to the tile, not the viewBox. Let the source SVG apply its
+    # own alignment, stretching or cropping inside that viewport, just as strip does.
+    dimensions = [root.get(axis) for axis in ('width', 'height')]
+    if dimensions == [None, None]:
+        width, height = map(float, re.split(r'[,\s]+', root.get('viewBox').strip())[2:])
+    else:
+        sizes = [re.fullmatch(r'([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:px)?', (s or '').strip()) for s in dimensions]
+        if not all(m and math.isfinite(float(m[1])) and float(m[1]) > 0 for m in sizes):
+            raise ValueError('Review requires positive width and height in pixels, or omit both to use the viewBox.')
+        width, height = (float(m[1]) for m in sizes)
+    proof = ET.Element('{' + SVG + '}svg', viewBox='0 0 1160 376', width='1160', height='376')
+    ET.SubElement(proof, 'title').text = 'Backdrop review: original, proposed cutout, removal only'
+    ET.SubElement(proof, 'rect', width='1160', height='376', fill='#f3f2ed')
+    for col, label in enumerate(('Original', 'Proposed cutout', 'Removal only')):
+        x = str(20 + 380 * col)
+        ET.SubElement(proof, 'text', {'x': x, 'y': '37', 'fill': '#14212a', 'font-size': '22',
+                                      'font-family': 'system-ui', 'font-weight': '600'}).text = label
+        # Clip each comparison separately, even if the original SVG transforms its root.
+        tile = ET.SubElement(proof, 'svg', x=x, y='56', width='360', height='300', overflow='hidden')
+        ET.SubElement(tile, 'rect', width='360', height='300', fill='#6a7d87')
+        panel, parts = deepcopy((root, shapes))
+        for i, (parent, shape) in enumerate(parts):
+            if (col == 1 and i in selected) or (col == 2 and i not in selected):
+                parent.remove(shape)
+        for item in panel.iter():
+            item.attrib.pop('id', None)  # No cross-panel collisions. The actual cutout retains its IDs.
+        frame = ET.SubElement(tile, 'svg', width='360', height='300', viewBox=f'0 0 {width} {height}')
+        panel.attrib.update(x='0', y='0', overflow='hidden')
+        panel.attrib.setdefault('width', str(width))
+        panel.attrib.setdefault('height', str(height))
+        frame.append(panel)
+    return ET.tostring(proof, encoding='utf-8')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
@@ -442,10 +480,14 @@ def main():
     art.add_argument('output', type=Path)
     art.add_argument('--seed', type=int, default=0)
     commands.add_parser('inspect').add_argument('input', type=Path)
-    strip = commands.add_parser('strip')
-    strip.add_argument('input', type=Path)
-    strip.add_argument('output', type=Path)
-    strip.add_argument('--remove', type=int, required=True, action='append')
+    review = commands.add_parser('review', allow_abbrev=False, help='Preview a proposed removal on a dark ground.')
+    review.add_argument('--authorized', action='store_true', required=True, help='Confirm approval to embed the artwork.')
+    strip = commands.add_parser('strip', allow_abbrev=False)
+    strip.add_argument('--review', help='Check the drawing and selection against the reviewed sheet fingerprint.')
+    for action in (review, strip):
+        action.add_argument('input', type=Path)
+        action.add_argument('output', type=Path)
+        action.add_argument('--remove', type=int, required=True, action='append')
     scene = commands.add_parser('scene')
     scene.add_argument('output', type=Path)
     scene.add_argument('parts', type=Path, nargs='+')
@@ -492,6 +534,16 @@ def main():
     indices = set(args.remove)
     if not indices <= candidates.keys() or len(indices) >= len(shapes):
         parser.error('Select only reviewed near-white indices and retain some geometry.')
+    if args.action == 'review' or args.review is not None:
+        # Fingerprint the same validated tree we will transform, not a second read of its path.
+        selection = sorted(indices)
+        fingerprint = hashlib.sha256(ET.tostring(root, encoding='utf-8') + b'\0' + json.dumps(selection).encode()).hexdigest()
+        if args.action == 'review':
+            save(args.output, '.svg', review_sheet(root, shapes, indices))
+            print(json.dumps({'remove': selection, 'review': fingerprint}))
+            return
+        if args.review != fingerprint:
+            parser.error('The drawing or removal selection does not match this review. Inspect a fresh sheet.')
     for i in indices:
         parent, shape = shapes[i]
         parent.remove(shape)

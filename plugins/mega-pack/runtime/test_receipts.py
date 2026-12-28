@@ -1,4 +1,4 @@
-"""Exercise the receipt CLI in private, disposable projects under this checkout."""
+"""Exercise the receipt CLI in private, disposable projects."""
 import fcntl
 import json
 import os
@@ -22,7 +22,7 @@ DONE = ('proof', 'done', 'No independent review', 'Not checked on mobile')
 
 class Receipts(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(dir=PACK / 'tests')
+        temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.project = Path(temp.name)
         self.file = self.project / '.megapack-100x-receipts.jsonl'

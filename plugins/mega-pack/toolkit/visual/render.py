@@ -253,6 +253,8 @@ def question(node, questions):
                                      'value': value, 'autocomplete': 'off'})
         ET.SubElement(item, 'span').text = label(opt) + (' · Suggested' if 'default' in opt.attrib else '')
         ET.SubElement(item, 'code').text = key + '=' + value
+    require(multiple or sum('default' in opt.attrib for opt in node) <= 1,
+            'multiple suggestions for a single-choice question')
     questions[key] = (multiple, options)
     return group
 
