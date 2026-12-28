@@ -97,6 +97,21 @@ The decision above applies only to these two pinned browser packages on this mac
 
 After removal, the installed MCP returned all 48 first hits and all 27 exact topics with network, source and recovery store reads blocked. The digest of the delivered content, reference and tool descriptors matched the pre-removal reader. All 25 referenced files were present. Separately, the four Next transitions, four Three.js cases and 83 installed browser tests passed. The installed 151-check report matched the release checkout byte for byte. These reruns are not additional source tests.
 
+### Task search check · 0.34.2
+
+Knowing the exact ID hid a discovery problem. On the 0.34.1 installation only the Android query below found its target in the first three results. With the fix, all seven returned the right first result both with and without the listed domain. Separate tests cover independent feature review and generic terms such as “sprite” that must not switch to illustration.
+
+Repeat with `playbook_search` on each topic, then `playbook_read` on the first returned ID. Check the actual instructions, not just the title:
+
+| Search topics (one at a time) | Domain | Expected guide and content |
+| --- | --- | --- |
+| `generate an illustrated sprite`, `bouquet poppy sprite`, `narrated portrait` | design | `craft:generative-illustration`: sprite generator, poppy motif and narrated 12.5-second portrait |
+| `render queue Media Encoder` | media | `craft:after-effects`: queue and encoding instructions |
+| `Lottie iOS playback`, `Lottie Android playback` | frontend | `webmotion:lottie-animation`: native player controls and frame checks |
+| `set up 100x` | agents | `hundredx:100x-setup`: model, effort and judge choices |
+
+Exact reads for all 307 procedures kept the same content and tool descriptors as 0.34.1. Finding a procedure does not run the native software, authorize a provider or lift any of the four remaining source holds.
+
 ## Before turning an original off
 
 - Verify the installed version, all linked files and the host’s active binding, not just the repository checkout. Use synthetic data, private output directories and local tools for repeatable checks. Do not buy provider calls or deploy for verification.

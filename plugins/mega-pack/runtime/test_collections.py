@@ -86,6 +86,62 @@ class Release(unittest.TestCase):
         self.assertEqual(pack.playbook('webmotion:gsap-web', show=True)['status'], 'disabled')
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_contextual_discovery(self, _):
+        for domain, alias, topics in [
+            ('design', 'craft:generative-illustration', ('generate an illustrated sprite', 'bouquet poppy sprite',
+                                                        'sprite of a moth', 'narrated portrait', 'portrait narration')),
+            ('media', 'craft:after-effects', ('render queue Media Encoder', 'Render Queue', 'Adobe Media Encoder')),
+            ('frontend', 'webmotion:lottie-animation', ('Lottie iOS playback', 'Lottie Android playback',
+                                                       'playback for Lottie', 'iOS Lottie')),
+            ('agents', 'hundredx:100x-setup', ('set up 100x', '100x: set up the judge', 'set up a 100x project',
+                                              '100x SET-UP')),
+            ('agents', 'hundredx:100x-ref-feature-details', ('independent feature review',
+                                                            'review a feature with an independent reviewer')),
+        ]:
+            for scope in (None, domain):
+                for query in (*topics, alias, alias.split(':')[1]):
+                    with self.subTest(query=query, scope=scope):
+                        ids = [item['id'] for item in pack.playbook(query, scope)['matches']]
+                        self.assertEqual(ids[:1], [alias])
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_contextual_hints_stay_narrow(self, policy):
+        for query, alias in [('sprite', 'hundredx:100x-ref-must-not-break'),
+                             ('narrated explainer', 'motion:explainer-video'),
+                             ('render a video', 'motion:ad-creative-video'),
+                             ('iOS crash', 'gstack:ios-fix'),
+                             ('set up browser cookies', 'gstack:setup-browser-cookies'),
+                             ('set 100x speed up', 'addyosmani:performance-optimization'),
+                             ('100x feature', 'hundredx:100x-ref-feature'),
+                             ('independent code review', 'superpowers:receiving-code-review'),
+                             ('100x-ref-feature-reply', 'hundredx:100x-ref-feature-reply')]:
+            with self.subTest(query=query):
+                self.assertEqual(pack.playbook(query)['matches'][0]['id'], alias)
+        for query in ('set 100x speed up', 'set the volume up 100x'):
+            for domain in (None, 'agents'):
+                with self.subTest(query=query, domain=domain):
+                    self.assertNotEqual(pack.playbook(query, domain)['matches'][0]['id'], 'hundredx:100x-setup')
+        self.assertEqual(pack.playbook('SEO narrated portrait')['status'], 'blocked')
+        policy.return_value = ({'frontend'}, set(), {'craft'}, set())
+        for query, alias in [('Lottie iOS playback', 'webmotion:lottie-animation'),
+                             ('illustrated sprite', 'craft:generative-illustration')]:
+            with self.subTest(query=query):
+                self.assertNotIn(alias, [item['id'] for item in pack.playbook(query)['matches']])
+                self.assertEqual(pack.playbook(alias, show=True)['status'], 'disabled')
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
+    def test_contextual_hints_respect_domain_and_blocked_sections(self, policy):
+        alias = 'craft:generative-illustration'
+        query = 'poppy sprite'
+        self.assertEqual(pack.playbook(query, 'design')['matches'][0]['id'], alias)
+        self.assertNotIn(alias, [item['id'] for item in pack.playbook(query, 'frontend')['matches']])
+        item = next(row for row in pack.book_entries('craft') if row['id'] == alias)
+        policy.return_value = (set(), set(), set(), {(item['path'], item['heading'])})
+        self.assertNotIn(alias, [row['id'] for row in pack.playbook(query)['matches']])
+        self.assertEqual(pack.playbook(query, 'design'), {'status': 'unknown', 'matches': []})
+        self.assertEqual(pack.playbook(alias, show=True), {'status': 'disabled', 'matches': []})
+
+    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_taste_skill_names_find_their_own_section(self, _):
         names = {'design-taste-frontend': 'taste-skill', 'taste-illustrate': 'illustrate', 'taste-mascot': 'mascot'}
         names.update({'taste-style-' + n: n for n in (
