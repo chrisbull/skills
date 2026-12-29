@@ -1,5 +1,6 @@
 """Validate the bundled release, not any machine's source catalog or activations."""
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -83,6 +84,50 @@ class Release(unittest.TestCase):
         policy.return_value = (set(), set(), set(), {(section['path'], section['heading'])})
         self.assertFalse(pack.playbook('hero scrolling Lenis', 'frontend')['matches'])
         self.assertEqual(pack.playbook('webmotion:gsap-web', show=True)['status'], 'disabled')
+
+    def test_method_names_resolve_to_the_same_local_handoff(self):
+        with patch.object(pack, 'policy', side_effect=lambda include_books=False:
+                          tuple(set() for _ in range(4 if include_books else 2))):
+            for item in pack.book_entries('superpowers'):
+                alias = item['id']
+                name = alias.split(':')[1]
+                for query in (alias, '/' + alias, name, name.replace('-', ' ').title()):
+                    with self.subTest(query=query):
+                        result = pack.route(query)
+                        self.assertEqual(result.get('playbook'), item)
+                        self.assertEqual(result['domains'], [item['domain']])
+                        self.assertEqual(pack.playbook(query)['matches'], [item])
+                        self.assertNotIn('content', result)
+                        self.assertNotIn('local_tools', result)
+                        if query != alias:
+                            self.assertEqual(pack.playbook(query, show=True),
+                                             {'status': 'specify_id', 'matches': []})
+                self.assertTrue(pack.playbook(alias, show=True)['content'])
+            self.assertNotIn('playbook', pack.route('Do not use brainstorming'))
+            self.assertEqual(pack.route('/superpowers:unknown-review')['status'], 'unknown')
+            self.assertEqual(pack.playbook('/superpowers:unknown-review')['matches'], [])
+
+    def test_method_shortcuts_cannot_bypass_disables(self):
+        read = pack.read
+
+        def configured(base, path, *args):
+            if path == '.skillignore':
+                return b''
+            if path == 'runtime/activation.json':
+                return json.dumps({field: [value]}).encode()
+            return read(base, path, *args)
+
+        for field, value in [('disabled', 'build'), ('disabled_collections', 'superpowers'),
+                             ('disabled_playbooks', 'superpowers:writing-plans')]:
+            with patch.object(pack, 'read', side_effect=configured), self.subTest(field=field):
+                alias = 'superpowers:writing-plans'
+                self.assertEqual(pack.playbook(alias, show=True), {'status': 'disabled', 'matches': []})
+                for query in (alias, 'writing-plans', 'writing plans', 'Writing Plans', '/' + alias):
+                    self.assertEqual(pack.route(query)['status'], 'disabled')
+                    self.assertEqual(pack.playbook(query), {'status': 'disabled', 'matches': []})
+                    if query != alias:
+                        self.assertEqual(pack.playbook(query, show=True),
+                                         {'status': 'specify_id', 'matches': []})
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_contextual_discovery(self, _):

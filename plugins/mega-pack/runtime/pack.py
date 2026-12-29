@@ -164,9 +164,16 @@ def normal(text):
 BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio',
          'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
          'webmotion': 'webmotion', 'visual': 'visual'}
+# Standalone method titles in older plans identify bundled procedures, not host skills.
+METHOD_NAMES = frozenset('''
+    brainstorming diagnosing-superpowers dispatching-parallel-agents executing-plans
+    finishing-a-development-branch receiving-code-review requesting-code-review
+    subagent-driven-development systematic-debugging test-driven-development
+    using-git-worktrees using-superpowers verification-before-completion writing-plans writing-skills
+'''.split())
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
-    'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
+    'superpowers': hashlib.sha256('\n'.join(sorted(METHOD_NAMES)).encode()).hexdigest(),
     'taste': '812d1b4fb42fecdb22ec89d1728753c0ab84935df8d0d47170c69a3faf13620a',
     'gstack': 'f6dbce903f40d08e02f7f454d2fcadabb61b6c82556f1d1b8e0bcd258d615242',
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
@@ -434,13 +441,22 @@ def local_tools(family):
     return tools
 
 
+def lookup_label(text):
+    """Normalize whole method names for discovery only. Never extract one from prose."""
+    label = text.strip().lower()
+    if label.startswith('/superpowers:') and BOOK_ID.fullmatch(label[1:]):
+        return label[1:]
+    name = label.replace(' ', '-')
+    return 'superpowers:' + name if name in METHOD_NAMES else label
+
+
 def playbook(text, domain=None, show=False, reference=None):
     if reference is not None and not show:
         return dict(status='specify_id', matches=[])
     result = dict(status='unknown', matches=[])
     if len(text) > 8192:
         return dict(result, status='too_long')
-    text = text.strip().lower()
+    text = text.strip().lower() if show else lookup_label(text)
     query = normal(text)
     if BLOCK.search(query) or EXCLUDED.search(query):
         return dict(result, status='blocked')
@@ -775,10 +791,10 @@ def route(text, context=None):
         return dict(result, status='invalid_policy')
     if 'router' in disabled:
         return dict(result, status='disabled', disabled=['router'])
-    named = BOOK_ID.fullmatch(text.strip().lower())
-    if named:
+    label = lookup_label(text)
+    if BOOK_ID.fullmatch(label):
         # Do not interpret an unknown exact ID as a free-text domain request.
-        found = playbook(text)
+        found = playbook(label)
         if not found['matches']:
             return dict(result, status=found['status'])
         owner = found['matches'][0]['domain']

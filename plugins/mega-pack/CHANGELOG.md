@@ -1,5 +1,11 @@
 # MegaPack changelog
 
+## 0.35.1 — Resolve Superpowers methods without the original · 2026-12-29
+
+- Route all 15 method names to their bundled procedures, including titles and old slash-prefixed labels passed to lookup. A read still needs the exact returned ID. No new slash commands or automatic skill calls.
+- Restore the skill-selection reminder in the optional Claude session hint. It respects exclusions and assigned work, emits one bounded message and stays off by default.
+- Review the methods against 7.1.0, including design choices, diagnostic evidence, task handoffs, review ranges, test isolation and guide authoring. See [the comparison](benchmarks/README.md#superpowers-710). No change to host installations or settings on upgrade.
+
 ## 0.35.0 — Remove four bundled integrations · 2026-12-28
 
 - Remove 95 procedure IDs, their dedicated tools, handbooks and lookup routes. The nine remaining collections provide 212 procedures. All 62 registered skills, two commands and three agents stay in place.

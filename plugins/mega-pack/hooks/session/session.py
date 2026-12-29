@@ -29,14 +29,17 @@ def marker(name, kind=stat.S_ISREG, parent=None):
 def session_start(source):
     if source not in ('startup', 'resume', 'clear', 'compact'):
         return
-    text = 'MegaPack: if installed, megapack-router selects skills; megapack-doctor checks setup.'
+    text = ("MegaPack: Honor instructions and exclusions. Workers: don't reroute. "
+            'Before asking, replying or acting, use Skill for relevant/requested listed skills, '
+            'process first. Skip disabled/manual-only. Mixed/unclear: megapack-router; '
+            'setup: megapack-doctor. Bundled methods: playbook lookup, not Skill.')
     if source in ('compact', 'resume'):
-        text += ' After resume or compaction, recheck unfinished work and prior test results.'
+        text += ' Resume/compaction: recheck open work and test results.'
     managers = [name for name, files in LOCKS.items() if any(map(marker, files))]
     if managers:
-        text += ' Local lockfile hints: ' + ', '.join(managers) + '.'
+        text += ' Lockfiles: ' + ', '.join(managers) + '.'
         if len(managers) > 1:
-            text += ' Found multiple managers; confirm the intended one before installing.'
+            text += ' If multiple, confirm before installing.'
     return {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': text}}
 
 

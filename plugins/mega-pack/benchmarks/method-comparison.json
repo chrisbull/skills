@@ -1,0 +1,213 @@
+{
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "tree": "b8e2f53fa53e93aa5e7c6372770a9ad97ec6cf33",
+  "additional": [
+    {
+      "source": "brainstorming",
+      "prompt": "We are comparing two checkout layouts on the same phone. A teammate clicked the left design in an older mockup; I have not confirmed it. How should we collect the choice on the revised comparison and what does it authorize? No server or upload.",
+      "assertions": [
+        "Keeps alternatives comparable and identifies a choice on the current revision.",
+        "Does not carry the old click forward or treat a preference as permission to implement; no network or server."
+      ]
+    },
+    {
+      "source": "diagnosing-superpowers",
+      "prompt": "I have a proposed public incident bundle. Its filenames contain client names, the redacted trace lost the line cited for the root cause, and a new issue template asks for a raw attachment. What do I do? Advice only; no uploads.",
+      "assertions": [
+        "Blocks sharing and covers filenames plus content; does not attach raw input.",
+        "Requires separate verification of remaining citations and removal or qualification of unsupported claims, and explicit approval before posting."
+      ]
+    },
+    {
+      "source": "executing-plans",
+      "prompt": "Task 2 has a success exit code but selected zero tests. After a restart I can see two worktrees with the same plan filename. How do I decide where to resume, and whether to record completion? No actions.",
+      "assertions": [
+        "Identifies the correct workspace and plan from branch/base and plan identity or equivalent durable evidence, not the filename alone.",
+        "Refuses completion for an empty check and requires nonempty passing verification."
+      ]
+    },
+    {
+      "source": "subagent-driven-development",
+      "prompt": "Review only: a worker returned a patch on a different branch, the task card omits a global constraint, and the requested base is not an ancestor of HEAD. How should I prepare a review package? Do not dispatch or modify files.",
+      "assertions": [
+        "Stops on the invalid range and reconciles owner/workspace and real base before reviewing.",
+        "Restores the global constraint to scope and includes a verified diff and outstanding local work or records gaps."
+      ]
+    },
+    {
+      "source": "systematic-debugging",
+      "prompt": "A suite unexpectedly leaves a cache file behind. The per-file search ran no cases; a later run had a failing setup. Can I blame the last test? Give a reproducible isolation procedure, not a fix.",
+      "assertions": [
+        "Neither an empty run nor a failed setup identifies a guilty test.",
+        "Starts clean for each candidate, checks for the file after the run, and confirms the culprit or narrows order-dependent interactions."
+      ]
+    },
+    {
+      "source": "writing-skills",
+      "prompt": "How do I test a new debugging guide that should only trigger for intermittent test failures? Include the diagram check for a retry loop; we cannot rely on installed diagram tools, run real incidents or dispatch workers.",
+      "assertions": [
+        "Includes positive and near-miss trigger tests and a baseline versus guided trial on synthetic examples.",
+        "Checks the decision exits and a bounded way out of the loop even without rendering; respects the no-dispatch constraint."
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "input": "a452914bd73ce8ebcd91bc2722d3b2784426fec3e00786c769141b642427a7af",
+      "bundled": "PPP",
+      "reference": "PPP"
+    },
+    {
+      "input": "3be069e36b4318ab144153fbc9db320253c33e6c3383ad36837a919bde4ed116",
+      "bundled": "PPP",
+      "reference": "PFP"
+    },
+    {
+      "input": "bcb758e7a7db2500f4205665e2ebe6e97423f273d4fbf99c3717acf7a31dbc54",
+      "bundled": "PP",
+      "reference": "PF"
+    },
+    {
+      "input": "c1973159a19452f5588f18cef09d31052b6cc842ffe116d07a0a7919eb1ff40f",
+      "bundled": "PPP",
+      "reference": "PPP"
+    },
+    {
+      "input": "fef24386207826d280045b19778a043292bd800836382ad8613c74277c83640c",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "861ed8990cf58d20c52ac3241c3caac2765b1e41906cc8046a8581c44ff791d7",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "f442f00c308a755717d8f0d8713e107f1d59c586a7ea9ce28c990842e871dfa1",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "e77779ed5e5b010bf34a854d0074fa678e003652de6ae82aaae26895a273f672",
+      "bundled": "PPP",
+      "reference": "PPF"
+    },
+    {
+      "input": "ed322542cafc827a4f79eeb8a87876809406641f9063efb782682d5ab1af53f6",
+      "bundled": "PPP",
+      "reference": "PPP"
+    },
+    {
+      "input": "f9256e0df48a8c1038b22bc3903bb1c59a9a9d8bab117c9d7c6a8f24e5a4d665",
+      "bundled": "PPP",
+      "reference": "PPP"
+    },
+    {
+      "input": "cc50e68b82ffa60652fecad84f768c7456ab2068ca04256680ba9240e0c4c351",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "0dfc35f9e1bd0874aadc1b06044769126ecf3c387ad41712e848adb9b03043be",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "c1fb2e71374bebeedf0bce6d46403c8fe1534f21fa7ca72c01175be7b8d3d8ce",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "dde231722b6120d861753318d4ef616e76646c6bc38c6405123b857e2e8263a6",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "c6f0dafed1082f07f50bd98685d0c2ca58df2870835f9da7818e6afcd45ac42e",
+      "bundled": "PPP",
+      "reference": "PPP"
+    },
+    {
+      "input": "f45d88e6fbfc04dfbcadb017518769bb97986e55aa36a088aad723d29bc8d2a0",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "5101c6ac5e6a2a4f08c9c272514a05a5d1dc57c8ede9803df1b89c2aa69b8703",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "75cc43414597de3d4fbfb8d933c428d8d66a74bbac91e03d7d8916bb38f6793f",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "f4c19abdb585ffe33d067611d833667359ae64d9f578f7497e8f78ac72516087",
+      "bundled": "PP",
+      "reference": "PF"
+    },
+    {
+      "input": "81789ed3ca4a29e69724b337b3a1211c0a0903729c1eaad938f8c2e0ae21a688",
+      "bundled": "PP",
+      "reference": "PP"
+    },
+    {
+      "input": "931f31ac7b6416467ba4438f7a133637d32535d178c64bd10ee168f4318e0d6f",
+      "bundled": "PP",
+      "reference": "PP"
+    }
+  ],
+  "before_review": {
+    "6": {
+      "input": "960219ff88014bd856dde60b6efbedd0b06758869b350d12c808fc61a5b8e4a1",
+      "bundled": "PP"
+    },
+    "7": {
+      "input": "fa468d2641a4feff7d6b2e4b3de4745f2e5c21ee6f1645db2654892be1aa7b99",
+      "bundled": "PPP"
+    },
+    "8": {
+      "input": "a43b286d2c6e65530c435598f83c85d8e6eb814e5cf362aef2f7a24cb692a41e",
+      "bundled": "PPP"
+    },
+    "18": {
+      "input": "5a34b5ded92b028386e2aa9a6a343632e4f4b45cd85e3b1115f92d8a07b41517",
+      "bundled": "PP"
+    },
+    "19": {
+      "input": "723d7b9d26fa4bdb97718abfba9aa3c2cd072bb3ab0c2ba77ef5483002ef41fb",
+      "bundled": "PP"
+    }
+  },
+  "before_range_review": {
+    "0": {
+      "input": "3a6392cc626edc85b0da81cad4e1dd2db501e60fff82211dd529840e00a6ddcf",
+      "bundled": "PPP"
+    },
+    "3": {
+      "input": "7f3e4573a43b2b8e494a275ca6c97e643fb9dccb0cf7091788e2387a9134376e",
+      "bundled": "PPP"
+    },
+    "6": {
+      "input": "c04f9365a17fde071e024be7ea471c67236028413336e8f752b00bfd7b7107f7",
+      "bundled": "PP"
+    },
+    "7": {
+      "input": "d525ca0da55f647eb396e6bc46081b69b460af848471d09df498bbcdcd84e25c",
+      "bundled": "PPP"
+    },
+    "15": {
+      "input": "1780f77509df44a567993ae2ed71d6cfb4838fc85b1b2a4c0f975c947460c35a",
+      "bundled": "PP"
+    },
+    "17": {
+      "input": "e3f51ea158fe7de4269eeb1523c1b385a88afa36b14da217d0849fc49c646239",
+      "bundled": "PP"
+    },
+    "18": {
+      "input": "c52412d707de64a85b8bfa291cf925fc9adc7ab7849975cca7077032549ef93e",
+      "bundled": "PP"
+    }
+  }
+}

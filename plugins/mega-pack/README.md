@@ -52,7 +52,7 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The [evaluation record](benchmarks/README.md) covers 253 original regression scenarios and 13 additional direct cases. The first three collections used short responses; the remaining six used uncapped responses. The supplement covers every alias previously tested only through a shared section. A lookup flags an alias with a failed assertion in either set. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The [evaluation record](benchmarks/README.md) covers 253 original regression scenarios and 13 additional direct cases. Only gstack and Taste retain short-response trials. The separate Superpowers comparison adds six support scenarios. The supplement covers every alias previously tested only through a shared section. A lookup flags an alias with a failed assertion in either set. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Included tools
 
@@ -92,7 +92,7 @@ Only in the plugin. Names start with `mega-pack:`. `code-explorer`, `code-archit
 | Hook | Switch | Default | What it does |
 | --- | --- | --- | --- |
 | **skill-suggest** (every prompt) | None. `SKILL_SUGGEST=off` in the environment, or a `.skill-suggest-off` file in a project folder, turns it off | **On** | Matches prompts locally against your catalog. One clear match: suggests a model skill or tells you which slash command to type. Several close matches: Claude asks you which to use. No match: silent. Prints one line, `💡 skill-suggest: <names>`. |
-| **Session hints** (session start) | `MEGAPACK_HOOKS=start` or `all` | Off | Adds a short hint to run megapack-router or megapack-doctor. Reports npm, pnpm, Yarn or Bun lockfiles in the launch folder and flags several managers. On resume or compact, reminds the agent to recheck unfinished work and test results. |
+| **Session hints** (session start) | `MEGAPACK_HOOKS=start` or `all` | Off | Reminds Claude to respect exclusions, check relevant listed skills before acting, and use local lookup for bundled methods. Assigned workers stay on task. Includes router, doctor and lockfile hints. On resume or compact, also recheck open work and test results. |
 | **Unfinished Git work** (turn end) | `MEGAPACK_HOOKS=stop` or `all` | Off | Normally prints nothing. Warns when a merge, rebase, `am`, cherry-pick or revert is still in progress. Checks only Git's marker files, never your code. Never blocks a stop. |
 
 - **skill-suggest** needs Python 3.11 or newer; without it the hook stays silent. The hook never calls a model, even with an API key present. It records timestamps, decisions, candidate IDs, scores and which candidates were shown in `~/.config/skill-catalog/log.jsonl` (or under `$SKILL_CATALOG_DIR`). New records contain no prompt text or working directory. Older logs may still contain both; the report ignores those fields and does not rewrite the files.
@@ -100,7 +100,7 @@ Only in the plugin. Names start with `mega-pack:`. `code-explorer`, `code-archit
 - **Tuning:** `/mega-pack:skill-catalog-tune` uses `skill-suggest/scripts/` and reports near ties by date, candidate IDs and scores. Only `tune.py --test "…" --haiku` opts into sending a test prompt and close matches to the Haiku API for a potentially billable tie-break. Ordinary tests stay local. Explicit `--history` replay reads and displays prompts from local session transcripts, not from the decision log.
 - **Session hints and the Git check** run `/usr/bin/python3` with the standard library only. They read a small JSON event from the host, never save or echo it, never open transcripts or project code, and make no network calls. Output stays under 512 bytes.
 - Turn them on for one session with `MEGAPACK_HOOKS=all claude`. An unset or other value, such as `disabled:all`, starts nothing. Installing the plugin alone does not opt in. 
-- Design references only, not copied code (all MIT): Superpowers 7.0.2 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks.
+- Design references only, not copied code (all MIT): Superpowers 7.0.2 and 7.1.0 for session lifecycle and host JSON; gstack 1.110.3.0 for setup diagnostics and stop checks.
 - MegaPack has no Codex manifest. The session hints are Claude Code only.
 
 ## MCP server
@@ -134,7 +134,9 @@ The guides load without any extra tools, but some of the work they describe need
 
 **Covered in 0.4.0:** everything in Anthropic's feature-dev, frontend-design and claude-md-management plugins except their READMEs and example images. Seven [paired exercises](benchmarks/README.md#command-and-agent-comparison) checked the two commands, three agents and two skills. This compared written responses, not native dispatch or permission prompts.
 
-**Superpowers and Taste:** All 36 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
+**Superpowers:** [All 15 methods](benchmarks/README.md#superpowers-710) are local playbooks, not native slash commands. For a plan that names `superpowers:writing-plans`, search that ID or `writing plans`, then read the returned ID. Use an explicit, revision-specific choice instead of a live preview server. The brief startup hint is opt-in. No original plugin is needed for lookup or local tools.
+
+**Taste:** All 21 short-response cases were rerun against the revised text. A local preview still needs a browser. Preserve projects’ specific upstream production gates and their evidence requirements.
 
 **Lifecycle workflows:** 12 dedicated procedures cover the distinct addyosmani workflows. All twelve uncapped guidance scenarios passed. They do not establish live scanner equivalence. The other 14 have no section under their own name:
 
