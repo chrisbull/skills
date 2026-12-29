@@ -161,21 +161,6 @@ test('transcription refuses aliases before probing or billing', t => {
   assert.ok(!fs.existsSync(file('probed'))); assert.equal(fs.readFileSync(original, 'utf8'), 'unchanged');
 });
 
-test('empty and filtered cues are inconclusive, and every media input is file-only', t => {
-  const {run, put, file} = fixture(t);
-  const script = 'soundtrack/scripts/sync-check.mjs';
-  put('ffprobe', `#!/bin/sh\nprintf '%s\\n' "$*" >> audit\ncase "$*" in *r_frame_rate*) echo '{"streams":[{"r_frame_rate":"1/1"}]}' ;; *) echo 1 ;; esac`);
-  put('ffmpeg', `#!/bin/sh\nprintf '%s\\n' "$*" >> audit\ncase "$*" in *rawvideo*) dd if=/dev/zero bs=4096 count=2 2>/dev/null ;; *) dd if=/dev/zero bs=240 count=200 2>/dev/null ;; esac`);
-  assert.notEqual(run(script, ['https://invalid.test/not-a-file']).status, 0);
-  assert.ok(!fs.existsSync(file('audit'))); put('local.mp4', 'fixture');
-  for (const cues of [[], [0, 1.98]]) {
-    put('cues.json', JSON.stringify(cues));
-    const p = run(script, ['local.mp4', '--cues-file', 'cues.json']);
-    assert.equal(p.status, 2, p.stderr); assert.match(p.stderr, /inconclusive/i);
-  }
-  for (const item of fs.readFileSync(file('audit'), 'utf8').trim().split('\n')) assert.match(item, /-protocol_whitelist file(?: |$)/);
-});
-
 test('frame checks fail closed on invalid numbers, empty ink, short decodes and missing words', async () => {
   const {checkClock, samples, checkAlpha, checkHold, checkWords} = await import('../runtime/media/local.mjs');
   for (const n of [0, -2, Infinity, NaN]) {
@@ -196,7 +181,7 @@ test('a preexisting sidecar, still or symlink prevents the entire output batch',
   const {file, put} = fixture(t);
   const {destinations} = await import('../runtime/media/local.mjs');
   const source = put('source', 'original');
-  for (const suffix of ['.mp4', '.wav', '.cues.json', '.silent.mp4', '-0001.jpg']) {
+  for (const suffix of ['.mp4', '.wav', '.json', '.webm', '.mov', '-1.00s.jpg']) {
     const target = file('clip' + suffix); fs.symlinkSync(source, target);
     assert.throws(() => destinations([file('new.mp4'), target]), /existing|overwrite/i);
     assert.equal(fs.existsSync(file('new.mp4')), false);
@@ -228,7 +213,7 @@ function renderer(t) {
         if (src.includes('const frames = []')) return Array.from({length: 3}, () => ({ink: 0, cover: 0}));
         if (src.includes('const out = []')) return Array.from({length: 3}, () => ({any: 0, face: 0, texts: []}));
         if (src.includes('window.FRAMES')) return {FRAMES: 3, FPS: Number(process.env.FPS || 1), w: 2, h: 2,
-          W: 2, H: 2, hasDraw: true, hasScore: true, CUES: [1], VIDEO: 'video.mp4', SCENES: []};
+          W: 2, H: 2, hasDraw: true, VIDEO: 'video.mp4', SCENES: []};
         if (typeof arg === 'number' || Array.isArray(arg)) return 'YWJj';
       }
     })})});`);
@@ -239,8 +224,8 @@ function renderer(t) {
     for last do :; done
     case "$*" in *'-protocol_whitelist pipe'*) /bin/cat >/dev/null ;; *'-protocol_whitelist file'*) ;; *) exit 42 ;; esac
     case "$last" in -|pipe:1) exit 0 ;; *) printf 'output' > "$last" ;; esac`);
-  const invoke = (kit, args, env, script = 'render') => {
-    const name = kit + '/scripts/' + script + '.mjs';
+  const invoke = (kit, args, env) => {
+    const name = kit + '/scripts/render.mjs';
     return run(put(name, read(name)), ['page.html', ...args], env);
   };
   return {file, put, invoke};
@@ -248,26 +233,28 @@ function renderer(t) {
 
 test('renderer CLIs preflight every target, reject unsafe clocks and publish only fresh files', t => {
   const {file, put, invoke} = renderer(t);
-  const js = 'javascript-animation';
   const sentinel = put('source', 'original');
   for (const [kit, args, blocked] of [
-    [js, ['output.mp4'], 'output.cues.json'], [js, ['audio.mp4'], 'audio.wav'], [js, ['mux.mp4'], 'mux.silent.mp4'],
-    [js, ['frame', '--stills', '0,1'], 'frame-0001.jpg'], ['lower-thirds', ['title.mov'], 'title.mov'],
+    ['lower-thirds', ['title.mov'], 'title.mov'],
+    ['lower-thirds', ['frame', '--stills', '0,1'], 'frame-1.00s.jpg'],
     ['talking-head-b-roll', ['talk', '--stills', '0,1'], 'talk-1.00s.jpg'],
   ]) {
     fs.symlinkSync(sentinel, file(blocked));
     const r = invoke(kit, args); assert.notEqual(r.status, 0); assert.match(r.stderr, /overwrite/, r.stderr);
   }
-  for (const name of ['output.mp4', 'audio.mp4', 'mux.mp4', 'frame-0000.jpg', 'talk-0.00s.jpg']) assert.equal(fs.existsSync(file(name)), false);
+  for (const name of ['frame-0.00s.jpg', 'talk-0.00s.jpg']) assert.equal(fs.existsSync(file(name)), false);
   assert.equal(fs.readFileSync(sentinel, 'utf8'), 'original');
-  for (const every of ['0', '-2', '1e-100']) {
-    assert.match(invoke(js, ['sheet.png', '--sheet', every]).stderr, /sampling interval/);
-    assert.match(invoke(js, ['--every', every], {}, 'layout-check').stderr, /sampling interval/);
+  for (const kit of ['lower-thirds', 'talking-head-b-roll']) {
+    for (const every of ['0', '-2', '1e-100']) {
+      assert.match(invoke(kit, ['sheet.png', '--sheet', every]).stderr, /sampling interval/);
+      assert.equal(fs.existsSync(file('sheet.png')), false);
+    }
+    assert.match(invoke(kit, ['output.mp4'], {FPS: 'Infinity'}).stderr, /frame count and rate/);
+    assert.equal(fs.existsSync(file('output.mp4')), false);
   }
-  assert.match(invoke(js, ['output.mp4'], {FPS: 'Infinity'}).stderr, /frame count and rate/);
-  const result = invoke(js, ['fresh.mp4']); assert.equal(result.status, 0, result.stderr);
-  for (const suffix of ['.mp4', '.wav', '.cues.json']) assert.ok(fs.statSync(file('fresh' + suffix)).size);
-  assert.equal(fs.existsSync(file('fresh.silent.mp4')), false);
+  const result = invoke('lower-thirds', ['fresh.mp4', '--ground', '#00ff00']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(fs.statSync(file('fresh.mp4')).size);
 });
 
 test('render commands refuse invisible titles, missing decoded frames and unverified speech', t => {

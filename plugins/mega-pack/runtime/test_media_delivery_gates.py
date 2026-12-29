@@ -1,5 +1,4 @@
-"""Cross-check worked examples in the delivered guides against the local demos."""
-import math
+"""Cross-check pointer behavior and shader output in the delivered web guides."""
 import re
 import subprocess
 import unittest
@@ -14,24 +13,6 @@ def guide(alias):
 
 
 class MediaDeliveryGates(unittest.TestCase):
-    def test_spring_presets_map_period_and_damping_not_duration(self):
-        text = guide('craft:animation-principles')
-        rows = re.findall(r'\| `config\.(\w+)` \| (\d+) \| (\d+) \| ([.\d]+) \| ([.\d]+) \|', text)
-        self.assertTrue(rows, 'No named react-spring presets found')
-        self.assertCountEqual([(n, int(k), int(c)) for n, k, c, _, _ in rows], [
-            ('default', 170, 26), ('gentle', 120, 14), ('wobbly', 180, 12), ('stiff', 210, 20),
-        ])
-        for name, tension, friction, response, fraction in rows:
-            omega = math.sqrt(int(tension))  # unit mass
-            self.assertAlmostEqual(float(response), 2 * math.pi / omega, places=3, msg=name)
-            self.assertAlmostEqual(float(fraction), int(friction) / (2 * omega), places=3, msg=name)
-        firm = next(row for row in rows if row[0] == 'stiff')
-        swift = next(src for src in re.findall(r'^```swift\n(.*?)^```', text, re.M | re.S)
-                     if 'struct SpringPin' in src)
-        self.assertIn(f'.spring(response: {firm[3]}, dampingFraction: {firm[4]}', swift)
-        self.assertIn(r'@Environment(\.accessibilityReduceMotion)', swift)
-        self.assertRegex(swift, r'\.animation\(reduce \? nil : (?:Animation)?\.spring\(')
-
     def run_component(self, alias, component, checks):
         # Exercise the delivered code with minimal in-memory hook fixtures. No framework or DOM.
         blocks = re.findall(r'^```js\n(.*?)^```', guide(alias), re.M | re.S)
@@ -44,27 +25,6 @@ class MediaDeliveryGates(unittest.TestCase):
         out = subprocess.run(['node', '--input-type=module', '-'], cwd=pack.BASE,
                              input=setup + source + checks, capture_output=True, text=True, timeout=10)
         self.assertEqual(out.returncode, 0, out.stderr)
-
-    def test_pin_updates_without_waiting_for_the_spring_and_reduces_live(self):
-        self.run_component('craft:animation-principles', 'SpringPin', '''
-          const config = {stiff: {}}, animated = {span: 'span'};
-          let pinned = false, motion;
-          const useState = () => [pinned, update => {pinned = update(pinned)}];
-          const useSpring = options => {motion = options; return {scale: options.scale}};
-          const button = SpringPin({reduce:false});
-          assert.equal(button.type, 'button'); assert.equal(motion.scale, 1);
-          assert.equal(button.props.style.color, 'CanvasText');
-          assert.equal(button.props.style.backgroundColor, 'Canvas');
-          button.props.onClick(); assert.equal(pinned, true);
-          const active = SpringPin({reduce:false});
-          assert.equal(active.props['aria-pressed'], true); assert.equal(motion.config, config.stiff);
-          assert.equal(motion.immediate, false); assert.equal(motion.scale, 1.06);
-          assert.equal(active.children[0].props.style.scale, motion.scale);
-          const quiet = SpringPin({reduce:true});
-          assert.equal(quiet.props['aria-pressed'], true);
-          assert.equal(motion.scale, 1); assert.equal(motion.immediate, true);
-          quiet.props.onClick(); assert.equal(SpringPin({}).props['aria-pressed'], false);
-        ''')
 
     def test_follower_uses_delta_clamps_input_and_resets_before_demand_render(self):
         self.run_component('webmotion:threejs-animation', 'PointerScene', '''
@@ -102,48 +62,6 @@ class MediaDeliveryGates(unittest.TestCase):
           mount(false); tick(.5,-.5,.02); near(position.x,.3*(1-Math.exp(-.2)));
           ref.current = null; tick(1,1,.01);
         ''')
-
-    def test_locked_and_retinted_plate_swatches_are_real_srgb(self):
-        text = guide('craft:color-motion')
-        pairs = re.findall(r'`oklch\(([\d. ]+)\)` \(`(#[\da-fA-F]{6})`\)', text)
-        swatches = {tuple(map(float, values.split())): rgb.lower() for values, rgb in pairs}
-        self.assertIn((.16, .02, 264), swatches, 'Keep the supplied plate distinct from the proposal')
-        self.assertTrue(any(h == 190 and .005 <= c <= .02 and l == .16 for l, c, h in swatches))
-        # Exercise the same reviewed conversion readers use, not an installed library.
-        converter = next(src for src in re.findall(r'^```js\n(.*?)^```', text, re.M | re.S)
-                         if 'function swatch(' in src)
-        checks = [f'console.log(swatch({l},{c},{h}));' for l, c, h in swatches]
-        out = subprocess.run(['node', '--input-type=commonjs', '-'], cwd=pack.BASE,
-                             input='\n'.join([converter, *checks]), capture_output=True,
-                             text=True, check=True, timeout=10)
-        self.assertEqual(out.stdout.splitlines(), list(swatches.values()))
-
-    def test_bakery_shot_ranges_match_the_demo_and_beat_grid(self):
-        text = guide('craft:javascript-animation')
-        demo = (pack.BASE / 'runtime/media/javascript-animation/templates/explainer.html').read_text()
-        fps, total = map(int, re.search(r'const fps=(\d+), frames=(\d+)', demo).groups())
-        shots = re.search(r'const shots = (.*?);', demo, re.S).group(1)
-        starts = [int(n) for n in re.findall(r"\[(\d+),'", shots)]
-        grid = re.search(r'Beats at (\d+) BPM', text, re.I)
-        self.assertIsNotNone(grid, 'Specify the beat grid used by the shot table')
-        bpm = int(grid[1])
-        rows = re.findall(r'^\| (\d+)–(\d+) \| (\d+)–(\d+) \| (\d+)–(\d+) \|', text, re.M)
-        self.assertTrue(starts, 'No shot starts extracted from the demo')
-        self.assertTrue(rows, 'No shot ranges extracted from the guide')
-        self.assertEqual(starts[0], 0, 'The first shot must cover frame zero')
-        self.assertEqual([int(row[4]) for row in rows], starts)
-        for row, end in zip(rows, starts[1:] + [total]):
-            s, t, beat, next_beat, first, last = map(int, row)
-            self.assertEqual((s * fps, t * fps), (first, last + 1))
-            self.assertEqual((s * bpm, t * bpm), (beat * 60, next_beat * 60))
-            self.assertEqual(last + 1, end)
-
-    def test_undo_check_does_not_discard_the_delivered_batch(self):
-        text = guide('craft:after-effects-project')
-        selection = next(line for line in text.splitlines() if '**Selection only:**' in line)
-        self.assertRegex(selection, r'(?i)duplicate.*one undo.*original')
-        done = text.split('### Done when', 1)[-1]
-        self.assertRegex(done, r'(?i)original.*(?:still|remain|present)')
 
     def test_dissolve_reference_pixel_matches_the_actual_noise_threshold(self):
         text = guide('webmotion:shader-glsl')

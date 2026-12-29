@@ -36,10 +36,8 @@ test('playbook lookup locates shipped media kits without exposing host paths or 
     'motion:ad-creative-video': 'scripts/probe-mp4.sh',
     'motion:talking-head-b-roll': 'talking-head-b-roll/templates/b-roll.html',
     'motion:talking-head': 'talking-head/scripts/talking-head.mjs',
-    'craft:javascript-animation': 'javascript-animation/templates/starter.html',
-    'craft:soundtrack': 'soundtrack/scripts/sync-check.mjs',
+    'craft:kinetic-typography': 'scripts/seek-shot.sh',
     'craft:lower-thirds': 'lower-thirds/templates/lower-third.html',
-    'craft:after-effects': 'after-effects/scripts/batch-rename.jsx',
     'webmotion:ascii-animation': 'ascii-animation/scripts/img-to-ascii.mjs',
     'webmotion:gsap-web': 'gsap-web/examples/standalone-template.html',
     'webmotion:particle-system': 'particle-system/references/particle-recipes.md',
@@ -63,10 +61,12 @@ test('shared verification helpers accept spaces, reject wrong specs and fail bef
   const script = (name, ...args) => run('/bin/bash', [path.join(kits, `scripts/${name}.sh`), ...args]);
   put('clip a.mp4', 'dummy');
   put('ffprobe', `#!/bin/sh
+case "$*" in *'-protocol_whitelist file'*) ;; *) exit 41 ;; esac
 case "$*" in *width*) echo 1080;; *height*) echo 1920;; *codec_name*) echo h264;; *frame_rate*) echo 30000/1001;; *duration*) echo 10;; *) exit 1;; esac`);
   assert.equal(script('probe-mp4', 'clip a.mp4', '1080x1920', '30').status, 0);
   assert.notEqual(script('probe-mp4', 'clip a.mp4', '1080x1920', '24').status, 0);
   assert.notEqual(script('probe-mp4', 'clip a.mp4', '1920x1080', '30').status, 0);
+  assert.notEqual(script('probe-mp4', 'https://invalid.test/not-a-file').status, 0);
   put('a b.png', 'still');
   assert.equal(script('contact-sheet', 'sheet.png', 'a b.png').status, 0);
   assert.equal(fs.readFileSync(path.join(cwd, 'sheet.png'), 'utf8'), 'still');
@@ -148,7 +148,14 @@ test('offline seek encodes paths, waits for readiness, and captures only validat
     export const chromium = {launch: async () => ({close() {}, newPage(options) {
       assert.equal(options.offline, true); assert.equal(options.serviceWorkers, 'block');
       let ready, url;
-      return {on() {}, goto(value) { url = value; ready = false; }, evaluate() {},
+      const listeners = {};
+      return {on(key, fn) { listeners[key] = fn; }, goto(value) {
+          url = value; ready = false;
+          if (url.endsWith('?t=1.5')) {
+            if (process.env.MODE === 'broken') listeners.pageerror(new Error('page failed'));
+            if (process.env.MODE === 'missing') listeners.requestfailed({resourceType: () => 'script'});
+          }
+        }, evaluate() {},
         waitForFunction(fn) { assert.match(fn.toString(), /__ready/); ready = true; },
         screenshot({path}) { assert.ok(ready); writeFileSync(path, url); }};
     }})};`);
@@ -156,6 +163,12 @@ test('offline seek encodes paths, waits for readiness, and captures only validat
   const denied = run('/bin/bash', args);
   assert.notEqual(denied.status, 0);
   assert.match(denied.stderr, /MEGAPACK_TRUST_PAGE/);
+  for (const [mode, error] of [['broken', /page failed/], ['missing', /Failed resource: script/]]) {
+    const failed = run('/bin/bash', args, {MEGAPACK_TRUST_PAGE: '1', MODE: mode});
+    assert.notEqual(failed.status, 0);
+    assert.match(failed.stderr, error);
+    assert.equal(fs.existsSync(path.join(cwd, 'frame-0.png')), false);
+  }
   const result = run('/bin/bash', args, {MEGAPACK_TRUST_PAGE: '1'});
   assert.equal(result.status, 0, result.stderr);
   for (const time of ['0', '1.5']) {
@@ -192,40 +205,6 @@ test('fake presenter jobs resume without a second submission, using the bundled 
   assert.equal(fs.readFileSync(path.join(out, 'visuals.mjs'), 'utf8'), read('talking-head/templates/visuals.mjs'));
 });
 
-test('asset audit cannot certify a failed page or a second file with the same path prefix', t => {
-  const {put, run} = fixture(t);
-  const file = 'javascript-animation/scripts/asset-audit.mjs';
-  for (const name of [file, 'browser.mjs', 'local.mjs']) put(name, read(name));
-  put('still.html', '<canvas></canvas>');
-  put('node_modules/playwright-core/package.json', '{"type":"module","main":"index.js"}');
-  put('node_modules/playwright-core/index.js', `
-    export const chromium = {launch: async () => ({close() {}, newPage() {
-      const listeners = {};
-      const draws = [];
-      return {on(key, cb) { listeners[key] = cb; }, waitForTimeout() {},
-        async evaluate(fn, frame) {
-          globalThis.document = {fonts: {ready: Promise.resolve()}};
-          globalThis.window = {FRAMES: 7, FPS: 30, draw(f) {
-            draws.push(f);
-            if (process.env.MODE === 'draw' && f === 3) listeners.request({url: () => 'file:///fixture.png'});
-          }};
-          const result = await fn(frame);
-          if (frame === 6 && draws.join() !== '0,3,6') throw Error('missing representative frame');
-          return result;
-        }, goto(url) {
-        listeners.request({url: () => url});
-        if (process.env.MODE === 'extra') listeners.request({url: () => url.split('?')[0] + '.css'});
-        if (process.env.MODE === 'broken') listeners.pageerror?.(new Error('page failed'));
-      }};
-    }})};`);
-  for (const mode of ['ok', 'extra', 'broken', 'draw']) {
-    const p = run(process.execPath, [file, 'still.html'], {MEGAPACK_TRUST_PAGE: '1', MODE: mode});
-    assert.equal(p.status, mode === 'ok' ? 0 : 1, mode + p.stderr);
-    assert.equal(p.stdout.includes('CLEAN:'), mode === 'ok');
-    if (mode === 'ok') assert.match(p.stdout, /^SAMPLE CLEAN: .*sampled start, middle and end/);
-  }
-});
-
 test('installed ASCII CLI explains its local filename requirement without native tools', t => {
   const {put, run} = fixture(t);
   const file = put('image.mjs', read('ascii-animation/scripts/img-to-ascii.mjs'));
@@ -236,27 +215,6 @@ test('installed ASCII CLI explains its local filename requirement without native
   assert.match(result.stderr, /filename.*working directory/i);
 });
 
-test('After Effects helpers edit only the synthetic selection and balance undo groups', () => {
-  class CompItem {}
-  class AVLayer {}
-  const comp = new CompItem(), effects = [];
-  comp.frameDuration = 1 / 25;
-  comp.selectedLayers = [new AVLayer(), new AVLayer()];
-  for (const layer of comp.selectedLayers) {
-    layer.startTime = 1;
-    layer.property = () => ({canAddProperty: () => true, addProperty: name => effects.push(name)});
-  }
-  let opened = 0, closed = 0;
-  const app = {project: {activeItem: comp}, beginUndoGroup() { opened++; }, endUndoGroup() { closed++; }};
-  for (const name of ['batch-rename', 'sequential-offset', 'apply-effect-to-layers']) {
-    vm.runInNewContext(read(`after-effects/scripts/${name}.jsx`), {app, CompItem, AVLayer});
-  }
-  assert.equal(opened, 3); assert.equal(closed, opened);
-  assert.notEqual(comp.selectedLayers[0].name, comp.selectedLayers[1].name);
-  assert.equal(comp.selectedLayers[1].startTime, 1.08);
-  assert.deepEqual(effects, ['ADBE Gaussian Blur 2', 'ADBE Gaussian Blur 2']);
-});
-
 test('the instructions name the required opt-ins and the files actually bundled', () => {
   const collection = file => fs.readFileSync(path.join(root, 'collections', file), 'utf8');
   const talking = collection('motion/talking.md');
@@ -265,21 +223,7 @@ test('the instructions name the required opt-ins and the files actually bundled'
   assert.match(talking, /render --manifest [^`]*--trust-artwork/);
   assert.match(talking, /--engine elevenlabs --allow-paid/);
   assert.doesNotMatch(collection('craft/lower-third.md'), /not bundled/);
-  assert.match(collection('craft/soundtrack.md'), /templates\/groove\.js.*templates\/score\.js/);
   assert.doesNotMatch(collection('webmotion/dom-motion.md'), /examples\/hero-timeline\.js/);
-});
-
-test('both original timing templates follow project cues without audio hardware', () => {
-  const clock = {currentTime: 2};
-  const scope = vm.createContext({});
-  for (const name of ['groove', 'score']) vm.runInContext(read(`soundtrack/templates/${name}.js`), scope);
-  const bars = [], hits = [];
-  scope.buildScore(clock, {dur: 6, cues: [4, 0, 4], bar: 2, playBar: (_, b) => bars.push(b.start)});
-  assert.deepEqual(bars, [2, 4, 6]);
-  scope.buildGroove(clock, {dur: 3, bpm: 120, sections: [[0, 2, ['test']]], events: [[1.5, 'cue']],
-    play: (_, hit) => hits.push([hit.start, hit.name])});
-  assert.deepEqual(hits, [[2, 'test'], [2.5, 'test'], [3, 'test'], [3.5, 'test'], [3.5, 'cue'], [4, 'test'], [4.5, 'test']]);
-  assert.throws(() => scope.buildGroove(clock, {dur: 1, bpm: 0}));
 });
 
 function inlineScript(file) {
@@ -287,7 +231,7 @@ function inlineScript(file) {
 }
 
 test('canvas fixtures draw deterministic frame states with simulated fonts and drawing calls', async () => {
-  for (const [folder, template] of [['lower-thirds', 'lower-third'], ['talking-head-b-roll', 'b-roll'], ['javascript-animation', 'starter']]) {
+  for (const [folder, template] of [['lower-thirds', 'lower-third'], ['talking-head-b-roll', 'b-roll']]) {
     const painted = [], warnings = [], trace = [];
     let surfaceId = 0;
     const canvas = () => {
@@ -329,20 +273,14 @@ test('canvas fixtures draw deterministic frame states with simulated fonts and d
       vm.runInContext('CARDS[0].sub = "  "', context);
       assert.equal(draw(hold).length, 1);
     }
-    if (template === 'starter') {
-      assert.deepEqual(Array.from(window.CUES), [4]);
-      draw(0); draw(window.FRAMES - 1);
-      assert.ok(window.LAYOUT.length > 0);
-    } else {
-      assert.deepEqual([surface.width, surface.height], [960, 540]);
-      assert.deepEqual(draw(0), []);
-      const frame = template === 'b-roll' ? 90 : Math.floor(window.FRAMES / 2);
-      if (template === 'b-roll') assert.deepEqual(draw(frame - 1), [], 'no word before its spoken timestamp');
-      const visible = draw(frame);
-      assert.ok(visible.length > 0);
-      assert.deepEqual(draw(window.FRAMES - 1), []);
-      assert.deepEqual(draw(frame), visible, 'seek back to the same frame');
-    }
+    assert.deepEqual([surface.width, surface.height], [960, 540]);
+    assert.deepEqual(draw(0), []);
+    const frame = template === 'b-roll' ? 90 : Math.floor(window.FRAMES / 2);
+    if (template === 'b-roll') assert.deepEqual(draw(frame - 1), [], 'no word before its spoken timestamp');
+    const visible = draw(frame);
+    assert.ok(visible.length > 0);
+    assert.deepEqual(draw(window.FRAMES - 1), []);
+    assert.deepEqual(draw(frame), visible, 'seek back to the same frame');
   }
 });
 
@@ -399,12 +337,11 @@ test('offline templates and scripts parse; no sample media, network-loaded asset
         }
         continue;
       }
-      assert.match(file.name, /\.(mjs|js|sh|py|html|jsx)$|^(package\.json|pnpm-lock\.yaml)$/);
+      assert.match(file.name, /\.(mjs|js|sh|py|html)$|^(package\.json|pnpm-lock\.yaml)$/);
       if (file.name.endsWith('.html')) {
         assert.doesNotMatch(body, /(?:src|href)=["']https?:/);
         for (const [, script] of body.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)) new vm.Script(script);
-      } else if (file.name.endsWith('.jsx')) new vm.Script(body);
-      else if (/\.m?js$/.test(file.name)) {
+      } else if (/\.m?js$/.test(file.name)) {
         const p = run(process.execPath, ['--check', full]); assert.equal(p.status, 0, p.stderr);
       } else if (file.name.endsWith('.py')) {
         const p = run('python3', ['-IB', '-c', 'import ast,sys;ast.parse(open(sys.argv[1]).read())', full]); assert.equal(p.status, 0, p.stderr);

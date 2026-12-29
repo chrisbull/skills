@@ -31,16 +31,6 @@ class DeliveryContracts(unittest.TestCase):
         for term in ('split-flap', '00:59', 'odometer', 'seek backwards'):
             self.assertIn(term, timer)
 
-    def test_templated_video_uses_row_timing_and_the_right_frame_clock(self, _):
-        body = pack.playbook('craft:remotion-video', show=True)['content']
-        self.assertNotIn('use `useVideoConfig().durationInFrames` for absolute timing', body)
-        self.assertIn('absoluteFrame', body)
-        self.assertIn('calculateMetadata={({props})', body)
-        self.assertIn('durationInFrames: framesFor(props)', body)
-        self.assertNotIn('rows.length', body)
-        self.assertNotIn('durationInFrames={150}', body)
-        self.assertNotIn("`extrapolate: 'wrap'`", body)
-
     def test_supplement_matches_the_untested_aliases_exactly(self, _):
         direct = pack.decode(pack.read(pack.BASE, 'benchmarks/direct-cases.json'))
         results = pack.decode(pack.read(pack.BASE, 'benchmarks/direct-results.json'))
@@ -63,7 +53,7 @@ class DeliveryContracts(unittest.TestCase):
                     self.assertGreaterEqual(len(case['assertions']), 3)
                     self.assertTrue(pack.current_trial(record, pack.playbook(ident, show=True)['content'], case))
         self.assertEqual(seen, missing)
-        self.assertEqual(len(seen), 14)
+        self.assertEqual(len(seen), 13)
 
     def test_direct_results_must_be_current_and_accounted_for(self, _):
         cases, results = pack.supplemental_trials()
@@ -71,8 +61,8 @@ class DeliveryContracts(unittest.TestCase):
         pack.inspect_books(report, lambda *args: issues.append(args))
         self.assertFalse(issues)
         counts = report['playbooks'].values()
-        self.assertEqual(sum(c['additional_direct_cases'] for c in counts), 14)
-        self.assertEqual(sum(c['cases'] for c in counts), 414)
+        self.assertEqual(sum(c['additional_direct_cases'] for c in counts), 13)
+        self.assertEqual(sum(c['cases'] for c in counts), 253)
         self.assertEqual(sum(c['additional_full_passes'] for c in counts),
                          sum('F' not in row[1] for rows in results.values() for row in rows))
         cases['visual'][0]['prompt'] += ' changed'
@@ -155,16 +145,6 @@ class DeliveryContracts(unittest.TestCase):
         for item in ('seek-shot.sh', 'contact-sheet.sh', 'probe-mp4.sh'):
             self.assertTrue((pack.BASE / 'runtime/media/scripts' / item).is_file())
 
-    def test_illustrations_use_the_bundled_player_and_safe_outputs(self, _):
-        result = pack.playbook('craft:generative-illustration', show=True)
-        self.assertIn('toolkit/visual/animate.mjs', result['local_tools']['scripts'])
-        text = result['content']
-        for phrase in ('window.seek', 'window.ready', 'MEGAPACK_TRUST_PAGE=1', '--frames', 'silent by default'):
-            self.assertIn(phrase, text)
-        for unsafe in ('ffmpeg -y', 'Clear the `frames` folder', 'so it is royalty-free'):
-            self.assertNotIn(unsafe, text)
-        self.assertNotIn('Take the key from the environment', pack.playbook('craft:soundtrack', show=True)['content'])
-
     def test_countdown_does_not_drop_the_last_tick_to_fit_zero(self, _):
         text = pack.playbook('motion:countdown-video', show=True)['content']
         self.assertNotIn('The last frame must read 00:00', text)
@@ -175,8 +155,6 @@ class DeliveryContracts(unittest.TestCase):
     def test_media_has_verifiable_delivery_steps(self, _):
         for alias, terms in {
             'motion:product-demo-video': ('shot manifest', 'demo.json'),
-            'craft:motion-background': ('repeat length', 'seam'),
-            'craft:after-effects': ('ProRes 422 HQ', 'mathematically lossless'),
             'webmotion:particle-system': ('1,999,000', '120'),
             'webmotion:shader-glsl': ('getShaderInfoLog', 'getProgramInfoLog'),
             'webmotion:motion-pricing': ('broadcast', 'territory', 'renewal'),
@@ -198,9 +176,9 @@ class DeliveryContracts(unittest.TestCase):
             self.assertIn('not preselected', text)
             self.assertNotIn('✎ (was: …)` means changed: apply it', text)
 
-    def test_visual_and_build_expose_executable_paths_on_exact_reads_only(self, _):
+    def test_visual_exposes_executable_paths_on_exact_reads_only(self, _):
         for alias, script, command in [('visual:compare', 'toolkit/visual/start.py', 'start.py'),
-                                       ('hundredx:100x-ref-decisions', 'toolkit/hundredx/receipts.py', 'receipts.py')]:
+                                       ('visual:generate-slides', 'toolkit/visual/shots.mjs', 'shots.mjs')]:
             result = pack.playbook(alias, show=True)
             self.assertIn(script, result['local_tools']['scripts'])
             self.assertTrue((pack.BASE / script).is_file())

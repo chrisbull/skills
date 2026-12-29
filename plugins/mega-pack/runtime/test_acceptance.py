@@ -24,23 +24,46 @@ pack = load('pack', ROOT / 'runtime/pack.py')
 
 
 class Acceptance(unittest.TestCase):
+    def test_retained_population_includes_every_craft_and_webmotion_case(self):
+        scores = pack.decode(pack.read(ROOT, 'benchmarks/workflows.json'))
+        craft = pack.decode(pack.read(ROOT, 'collections/craft/cases.json'))
+        self.assertEqual([c['source'] for c in craft], ['lower-thirds'] * 3 + ['kinetic-typography'] * 3)
+        self.assertEqual([row[:2] for row in scores['craft']], [
+            [c['source'], 'P' * len(c['assertions'])] for c in craft])
+        self.assertEqual(sum(len(c['assertions']) for c in craft), 28)
+        self.assertEqual(len(scores['webmotion']), 33)
+        web = {row[0] for row in scores['webmotion']}
+        self.assertEqual(len(web), 17)
+        self.assertIn('lottie-animation', web)
+        self.assertEqual(sum(map(len, scores.values())), 253)
+        self.assertEqual(sum(len(row[1]) for group in scores.values() for row in group), 868)
+        _, supplement = pack.supplemental_trials()
+        main_ids = {(family, row[0]) for family, group in scores.items() for row in group}
+        extra_ids = {(family, row[0]) for family, group in supplement.items() for row in group}
+        self.assertEqual((len(main_ids), len(extra_ids), len(main_ids | extra_ids)), (199, 13, 212))
+        self.assertEqual(sum(map(len, supplement.values())), 13)
+        self.assertEqual(sum(len(row[1]) for group in supplement.values() for row in group), 39)
+        self.assertEqual({p.stem for p in (ROOT / 'benchmarks').glob('acceptance-*.json')},
+                         {'acceptance-visual', 'acceptance-webmotion'})
+
     def test_exact_read_has_scoped_expectations_not_a_pass(self):
-        shown = pack.playbook('hundredx:100x-mockup', show=True)
+        key = 'visual:references.video.md'
+        shown = pack.playbook(key, show=True)
         self.assertEqual(shown['matches'][0]['note'], pack.PARTIAL)
         checks = shown['verification']
         self.assertEqual(checks['status'], 'not-run')
-        self.assertEqual(checks['inspect'], 'python3 -IB benchmarks/check_workflows.py --case hundredx-91 --case hundredx-92')
+        self.assertEqual(checks['inspect'], 'python3 -IB benchmarks/check_workflows.py --case visual-28 --case visual-30')
         self.assertTrue((ROOT / checks['guide']).is_file())
-        self.assertEqual([row['case'] for row in checks['cases']], ['hundredx-91', 'hundredx-92'])
-        self.assertEqual(checks['cases'][1]['missed'], [2, 3])
+        self.assertEqual([(row['case'], row['missed']) for row in checks['cases']],
+                         [('visual-28', [3]), ('visual-30', [1, 3])])
         for entry in checks['cases']:
             self.assertIn('difference', entry)
             self.assertNotIn('tests', entry)
-        self.assertNotIn('verification', pack.playbook('hundredx:100x-mockup'))
-        self.assertNotIn('verification', pack.playbook('hundredx:100x-report', show=True))
-        with patch.object(pack, 'policy', return_value=(set(), set(), {'hundredx'}, set())):
-            self.assertEqual(pack.playbook('hundredx:100x-mockup', show=True),
-                             {'status': 'disabled', 'matches': []})
+        self.assertNotIn('verification', pack.playbook(key))
+        # This alias shares the same section but has no incomplete scenarios.
+        self.assertNotIn('verification', pack.playbook('visual:generate-video', show=True))
+        with patch.object(pack, 'policy', return_value=(set(), set(), {'visual'}, set())):
+            self.assertEqual(pack.playbook(key, show=True), {'status': 'disabled', 'matches': []})
 
     def test_execution_flag_cannot_be_abbreviated(self):
         for option in ('--r', '--ru'):
@@ -54,84 +77,49 @@ class Acceptance(unittest.TestCase):
     def test_real_commands_are_discoverable_on_their_normal_routes(self):
         def actions(key):
             return pack.playbook(key, show=True)['apply']['alternatives']
-        build = actions('hundredx:100x')
-        self.assertIn('100x.py state', build['run'])
-        self.assertIn('--resolve', build['run'])
-        self.assertIn('handoff done --journal', build['handoff'])
-        self.assertIn('100x.py state', pack.build_actions('100x.py state')['alternatives']['run'])
-        mockup = actions('hundredx:100x-mockup')['log']
-        for required in ('log done --mockup', '--inspected', 'Needs work', 'MOCKUP.md'):
-            self.assertIn(required, mockup)
-        self.assertNotIn('--mockup', build['log'])
-        shots = actions('hundredx:100x-ref-shots')['shots']
-        self.assertIn('["click","text=Upgrade","upgrade"]', shots)
-        self.assertIn('["fits","board"]', shots)
-        self.assertIn('deck --storyboard', actions('visual:generate-slides')['slides'])
+        deck = actions('visual:generate-slides')
+        self.assertIn('deck --storyboard', deck['slides'])
+        self.assertIn('--slides COUNT', deck['slides'])
+        self.assertIn('MEGAPACK_TRUST_PAGE=1', deck['inspect'])
+        self.assertIn('shots.mjs', deck['inspect'])
         self.assertNotIn('slides', actions('visual:compare'))
+        self.assertNotIn('video', actions('visual:compare'))
+        video = actions('visual:generate-video')['video']
+        for term in ('movie.py', 'USAGE.md', 'per-call trust'):
+            self.assertIn(term, video)
 
-    def test_host_checks_are_reachable_without_implying_host_authority(self):
-        def actions(key):
-            return pack.playbook(key, show=True)['apply']['alternatives']
-        judge = actions('hundredx:100x-judge')['review-job']
-        self.assertIn('review-timeout ROUND HOST --cancelled', judge)
-        self.assertIn('unreviewed', judge)
-        self.assertNotIn('review-job', actions('hundredx:100x-solo'))
-        for key in ('hundredx:100x-mockup', 'hundredx:100x-ref-shots'):
-            advice = actions(key)['shots']
-            for term in ('swipe-left', 'swipe-right', 'data-swipe', 'physical'):
-                self.assertIn(term, advice)
-        self.assertIn('movie.py', actions('visual:generate-video')['video'])
-        self.assertIn('USAGE.md', actions('visual:generate-video')['video'])
-
-    def test_offline_scores_do_not_claim_live_generation(self):
-        records = json.loads((ROOT / 'benchmarks/workflows.json').read_text())['craft']
-        checks = pack.checked_index('craft', records)
-        for guide, number, kind, probe in [
-            ('generative-illustration', '32', 'alternative', 'test_dots_to_numbered_portrait_and_saved_audio_mix'),
-            ('soundtrack', '40', 'host-required', 'test_local_score_mix_preserves_picture_and_fades'),
+    def test_only_the_requested_web_workflow_gets_its_reviewed_checks(self):
+        records = pack.decode(pack.read(ROOT, 'benchmarks/workflows.json'))['webmotion']
+        checks = pack.checked_index('webmotion', records)
+        for key, number, kind, missed in [
+            ('accessible-animation', '2', 'equivalent', [2, 4]),
+            ('page-transition-animation', '6', 'alternative', [1, 3, 4]),
         ]:
-            with self.subTest(guide=guide):
-                result = pack.playbook('craft:' + guide, show=True)
+            with self.subTest(key=key):
+                result = pack.playbook('webmotion:' + key, show=True)
                 self.assertEqual(result['matches'][0]['note'], pack.PARTIAL)
                 self.assertEqual(result['verification']['status'], 'not-run')
-                cases = {c['case']: c for c in result['verification']['cases']}
-                self.assertEqual(cases['craft-' + number]['kind'], kind)
-                for script in ('bed.py', 'import-audio.mjs'):
-                    self.assertIn('runtime/media/soundtrack/scripts/' + script, result['local_tools']['scripts'])
-                self.assertIn('test_craft_acceptance.CraftAcceptance.' + probe, checks[number]['tests'])
-
-    def test_solo_and_gallery_are_scoped_to_the_right_reads(self):
-        def actions(name):
-            return pack.playbook('hundredx:100x-' + name, show=True)['apply']['alternatives']
-        for name in ('solo', 'ref-rules'):
-            advice = actions(name)['solo']
-            for required in ('init GOAL --solo', 'probe', 'freeze', 'decide', 'recheck', 'not independent'):
-                self.assertIn(required, advice)
-        solo = actions('solo')
-        self.assertIn('solo ROUND decide', solo['triage'])
-        self.assertIn('No dispatch', solo['review-call'])
-        self.assertNotIn('helper', solo)
-        self.assertNotIn('100x.py triage', solo['triage'])
-        self.assertNotIn('--plan', solo['review-call'])
-        gallery = actions('bakeoff')['eval']
-        self.assertIn('eval bakeoff gallery YYYY-MM-DD', gallery)
-        self.assertIn('stop receipt', gallery)
-        for key in ('solo', 'eval'):
-            self.assertNotIn(key, actions('mockup'))
+                case, = result['verification']['cases']
+                self.assertEqual((case['case'], case['kind'], case['missed']),
+                                 ('webmotion-' + number, kind, missed))
+                self.assertEqual(case['difference'], checks[number]['difference'])
+                self.assertTrue(any(test.startswith('js:webmotion-boundaries.test.js#webmotion-' + number + ':')
+                                    for test in checks[number]['tests']))
+        self.assertNotIn('verification', pack.playbook('webmotion:lottie-animation', show=True))
 
     def test_broken_index_does_not_disable_guide_or_supply_stale_advice(self):
         real = pack.read
         def broken(root, rel, *args):
-            if rel == 'benchmarks/acceptance-hundredx.json':
-                return b'{"91":{},"91":{}}'
+            if rel == 'benchmarks/acceptance-visual.json':
+                return b'{"18":{},"18":{}}'
             return real(root, rel, *args)
         with patch.object(pack, 'read', broken):
-            shown = pack.playbook('hundredx:100x-mockup', show=True)
+            shown = pack.playbook('visual:compare', show=True)
             self.assertEqual(shown['status'], 'matched')
             self.assertEqual(shown['verification'], {'status': 'unavailable'})
             issues = []
             pack.inspect_books({}, lambda level, code, family, message: issues.append((code, family)))
-            self.assertIn(('invalid_workflow_checks', 'hundredx'), issues)
+            self.assertIn(('invalid_workflow_checks', 'visual'), issues)
 
     def test_pinned_family_cannot_disappear_when_all_failures_are_relabelled(self):
         real = pack.read
@@ -139,14 +127,14 @@ class Acceptance(unittest.TestCase):
             raw = real(root, rel, *args)
             if rel == 'benchmarks/workflows.json':
                 records = json.loads(raw)
-                for row in records['craft']:
+                for row in records['webmotion']:
                     row[1] = row[1].replace('F', 'P')
                 return json.dumps(records).encode()
             return raw
         issues = []
         with patch.object(pack, 'read', relabelled):
             pack.inspect_books({}, lambda level, code, family, message: issues.append((code, family)))
-        self.assertIn(('invalid_workflow_checks', 'craft'), issues)
+        self.assertIn(('invalid_workflow_checks', 'webmotion'), issues)
 
     def test_cli_ignores_cached_tests_and_cached_fixture_imports(self):
         import py_compile
@@ -154,13 +142,13 @@ class Acceptance(unittest.TestCase):
             stub = Path(folder) / 'unused.py'
             stub.write_text("raise RuntimeError('wrong cached module')\n")
             with patch.object(sys, 'pycache_prefix', folder):
-                for name in ('test_build_acceptance', 'test_bakeoff_init'):
+                for name in ('test_host_deck', 'test_host_process'):
                     cache = importlib.util.cache_from_source(str(ROOT / 'runtime' / (name + '.py')))
                     self.assertTrue(Path(cache).is_relative_to(folder))
                     py_compile.compile(str(stub), cfile=cache, doraise=True,
                                        invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
             proc = subprocess.run([sys.executable, '-IB', '-X', f'pycache_prefix={folder}', SCRIPT,
-                                   '--case', 'hundredx-38', '--run'], capture_output=True, timeout=60)
+                                   '--case', 'visual-2', '--run'], capture_output=True, timeout=60)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertEqual(json.loads(proc.stdout)['local'], 'passed')
 
@@ -177,9 +165,12 @@ class Acceptance(unittest.TestCase):
     def test_mapped_test_code_and_indirect_fixtures_are_checked_before_execution(self):
         runner = load('check_workflows', SCRIPT)
         real = pack.read
-        for name in ('runtime/test_build_acceptance.py', 'runtime/test_bakeoff_init.py',
-                     'runtime/test_profiles.py', 'runtime/test_run_contracts.py',
-                     'tests/webmotion-boundaries.test.js'):
+        paths = pack.probe_files()
+        self.assertEqual(len(paths), 9)
+        self.assertIn('runtime/test_host_deck.py', paths)
+        self.assertIn('runtime/test_host_process.py', paths)  # Also imported by the deck fixture.
+        self.assertIn('tests/webmotion-boundaries.test.js', paths)
+        for name in sorted(paths):
             def changed(root, rel, *args):
                 if rel == name:
                     return b'# substituted test\n'
@@ -198,15 +189,16 @@ class Acceptance(unittest.TestCase):
 
     def test_aliased_or_inherited_method_cannot_stand_in_for_a_check(self):
         runner = load('check_workflows', SCRIPT)
-        import test_build_acceptance as mod
-        name = 'test_handoff_requires_settled_solo_review_without_consuming_transfer'
-        probe = 'test_build_acceptance.BuildAcceptance.' + name
-        with patch.object(mod.BuildAcceptance, name, mod.BuildAcceptance.test_solo_option_is_not_a_goal_at_either_entry_point):
+        import test_visual_evidence as mod
+        name = 'test_brief_only_recap_has_no_measured_activity'
+        probe = 'test_visual_evidence.VisualEvidence.' + name
+        other = mod.VisualEvidence.test_retention_revision_needs_a_replacement_and_keeps_parent_unanswered
+        with patch.object(mod.VisualEvidence, name, other):
             self.assertFalse(runner.execute(probe))
-        class Inherited(mod.BuildAcceptance):
+        class Inherited(mod.VisualEvidence):
             pass
         Inherited.__module__ = mod.__name__
-        with patch.object(mod, 'BuildAcceptance', Inherited):
+        with patch.object(mod, 'VisualEvidence', Inherited):
             self.assertFalse(runner.execute(probe))
 
     def test_diagnostics_distinguish_skips_without_exposing_fixture_text(self):
@@ -232,7 +224,7 @@ class Acceptance(unittest.TestCase):
 
     def test_missing_runner_is_diagnosed_without_starting_it(self):
         names = {'benchmarks/check_workflows.py', 'benchmarks/workflow-node.cjs',
-                 'runtime/test_craft_acceptance.py', 'tests/webmotion-boundaries.test.js'}
+                 'runtime/test_visual_delivery.py', 'tests/webmotion-boundaries.test.js'}
         real = pack.read
         def missing(root, rel, *args):
             if rel in names:
@@ -251,7 +243,9 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr[:500])
         report = json.loads(result.stdout)
         self.assertEqual(set(report['cases']), expected)
-        self.assertEqual(len(expected), 54)
+        self.assertEqual(len(expected), 12)
+        self.assertEqual(len(report['checks']), 34)
+        self.assertEqual({row['kind'] for row in report['cases'].values()}, {'equivalent', 'alternative'})
         self.assertEqual(report['local'], 'not-run')
         for row in report['cases'].values():
             self.assertTrue(row['tests'])
@@ -279,7 +273,7 @@ class Acceptance(unittest.TestCase):
             data = real(root, rel, *args)
             if rel == 'benchmarks/workflows.json':
                 groups = json.loads(data)
-                del groups['craft']
+                del groups['webmotion']
                 return json.dumps(groups).encode()
             return data
         with patch.object(runner.pack, 'read', missing), self.assertRaisesRegex(ValueError, 'population'):
@@ -375,11 +369,18 @@ class Acceptance(unittest.TestCase):
 
     def test_local_checks_do_not_erase_a_host_requirement(self):
         runner = load('check_workflows', SCRIPT)
-        rows = {'x-0': {'kind': 'host-required', 'tests': ['a','b']},
-                'x-1': {'kind': 'alternative', 'tests': ['b']}}
-        self.assertEqual(runner.describe(rows, {'a': True, 'b': False})['local'], 'failed')
-        good = runner.describe(rows, {'a': True, 'b': True})
+        # No retained case requires a host verdict. Exercise that classification
+        # on a synthetic row using the real video probes, including a shared check.
+        records = pack.decode(pack.read(ROOT, 'benchmarks/workflows.json'))['visual']
+        entries = pack.checked_index('visual', records)
+        rows = {'example-0': dict(entries['18'], kind='host-required'), 'visual-28': entries['28']}
+        shared, = set(entries['28']['tests']) & set(entries['18']['tests'])
+        results = {test: True for row in rows.values() for test in row['tests']}
+        bad = runner.describe(rows, {**results, shared: False})
+        self.assertEqual(bad['local'], 'failed')
+        self.assertEqual([row['local'] for row in bad['cases'].values()], ['failed', 'failed'])
+        good = runner.describe(rows, results)
         self.assertEqual(good['local'], 'passed')
-        self.assertEqual(good['cases']['x-0']['kind'], 'host-required')
-        self.assertEqual(good['checks'], {'a': 'passed', 'b': 'passed'})
-        self.assertEqual(good['cases']['x-1']['kind'], 'alternative')
+        self.assertEqual(good['cases']['example-0']['kind'], 'host-required')
+        self.assertEqual(good['checks'], {test: 'passed' for test in results})
+        self.assertEqual(good['cases']['visual-28']['kind'], 'alternative')

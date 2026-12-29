@@ -30,13 +30,11 @@ For specialist tasks check the [bundled procedures](../README.md#bundled-workflo
 
 From this trusted physical directory use `python3 -IB ../runtime/pack.py playbook --domain agents -- 'topic'` with sanitized positive terms. For one relevant match use `python3 -IB ../runtime/pack.py playbook --show -- 'family:id'` with its exact ID.
 
-Keep scope and exclusions. No original skill or catalog needed. For `hundredx:` read `apply` and [the local toolkit](../toolkit/hundredx/USAGE.md) before `content`. Follow the local alternatives, not historical commands or setup steps. If a step needs a host capability you lack, name the gap rather than installing or claiming a result.
+Keep scope and exclusions. No original skill or catalog needed.
 
 For a numbered Markdown plan, `python3 -IB ../runtime/task_brief.py 2.1 < "$plan"` from this guide directory prints just the `### Task 2.1: …` card and its subtasks. Check it against the plan and add the global constraints and base revision separately. This selects text only, not a worker or permissions.
 
 Use [task receipts and review ranges](../runtime/workflows.md#plan-receipts-and-review-preparation) to keep a multi-commit task intact. Independently verify every receipt.
-
-For `hundredx:` use the [local build journal and checks](../toolkit/hundredx/USAGE.md), not the original CLI, installer or controller. Use [per-run controls](../toolkit/hundredx/CONTROL.md) for settings, clocks, review budgets and handoffs. Older CLI snippets are examples only. Use the [local overnight queue](../toolkit/hundredx/NIGHT.md) to reserve work and reconcile child IDs, handoffs and retries. Check round records with `check.py review`. Never infer dispatch authority or independent verification from a journal entry.
 
 ## Optional local detail
 

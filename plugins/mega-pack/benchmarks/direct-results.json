@@ -16,13 +16,6 @@
       "f95ff4d8f6d83ccda829b66d64e33e6a8d35fca861507df6247a3bc3c1845736"
     ]
   ],
-  "hundredx": [
-    [
-      "100x-ref-profile.default",
-      "PPP",
-      "d296ad6bcbdb10e0dee8d15401ba47f0108a84f7072e597ddade547533a38019"
-    ]
-  ],
   "visual": [
     [
       "kit",
@@ -32,17 +25,17 @@
     [
       "templates.page.html",
       "PPP",
-      "67aa632d430df53da0521625ceeacce3bc20eef04b8d75b1f054549c6893e2df"
+      "f3a4e57119708d995b1563755ca13811a19b8d2fbdada66db2b82ed50a0803fb"
     ],
     [
       "extension.ts",
       "PPP",
-      "c6b4960cdc65fa45c21b8157ba794acb31c500b416206455f219516e8227011b"
+      "36182f0eb281545ce1d184f4ad1f144acb9c15f7ebbc52357fa8fe30a6cb4fc6"
     ],
     [
       "mcp",
       "PPP",
-      "682baa91639cb3565feda529af17c53fb1a4e824748c846fe0a1877c8c8da5be"
+      "266e5fbcf7224e0a7ce99b17d29c5f94f350c4e27d186e8def28d8d164309dbb"
     ],
     [
       "visual-explainer.animate",
@@ -62,12 +55,12 @@
     [
       "templates.slide-deck.html",
       "PPP",
-      "6b8b633c34e0cdf7aea709e6e725464de568ceb121493814efe08d189aa284df"
+      "e93cf007a27fed1215a5e20812e96bc3d932d30306f4b90e0dcfb9248fa97e02"
     ],
     [
       "pptx",
       "PPP",
-      "a90e59ac27027421ff708a7bfddd990b1526ac49690100aae3d0c178f645c363"
+      "c2fce1469c3957b6f887e0905f09b8df1aeaf5bdbc7e73dbe7751c6a1bf567aa"
     ],
     [
       "video",

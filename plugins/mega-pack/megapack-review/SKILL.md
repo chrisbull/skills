@@ -30,7 +30,7 @@ For specialist tasks check the [bundled procedures](../README.md#bundled-workflo
 
 From this trusted physical directory use `python3 -IB ../runtime/pack.py playbook --domain review -- 'topic'` with sanitized positive terms. For one relevant match use `python3 -IB ../runtime/pack.py playbook --show -- 'family:id'` with its exact ID.
 
-Keep scope and exclusions. No original skill or catalog needed. For `hundredx:` read `apply` and [the local toolkit](../toolkit/hundredx/USAGE.md) before `content`. Follow the local alternatives, not historical commands or setup steps. If a step needs a host capability you lack, name the gap rather than installing or claiming a result.
+Keep scope and exclusions. No original skill or catalog needed.
 
 ## Check supplied evidence offline
 
@@ -46,7 +46,7 @@ For existing reports only, substitute `axe` (array of HTTP(S) pages; serious, cr
 
 Check a supplied text diff for [lowered quality thresholds](../runtime/workflows.md#project-checks), or prepare [per-task review ranges](../runtime/workflows.md#plan-receipts-and-review-preparation) from completed receipts.
 
-For `hundredx:` use read-only [status, report and checks](../toolkit/hundredx/USAGE.md); for requested `visual:` output use the [offline renderer](../toolkit/visual/USAGE.md). These replace upstream install and CLI instructions within their documented limits. No file creation for report-only work.
+For requested `visual:` output use the [offline renderer](../toolkit/visual/USAGE.md) within its documented limits instead of upstream install and CLI instructions. No file creation for report-only work.
 
 ## Optional local detail
 

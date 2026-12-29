@@ -302,7 +302,7 @@ Deliver a **motion specification**, not an implementation. Show the requested co
 
 - One campaign or site: principles, tokens and a short library with accessible alternatives. Add mark and state rules where relevant.
 - Product app or web product: the full seven-part document; tokens are mandatory. Record both directions, interruption and reduced motion for each pattern.
-- Product, marketing and broadcast together: also choose one named personality from the approved brief or bundled `craft:motion-art-direction`. For example, Corporate uses deliberate landings with little or no overshoot. A Premium treatment can lengthen a signature reveal without delaying input. Translate intent into a focal action, supporting response and quiet background; `craft:animation-principles` covers layering and stagger. Don't require a separate skill install.
+- Product, marketing and broadcast together: also choose one named personality from the approved brief. For example, Corporate uses deliberate landings with little or no overshoot. A Premium treatment can lengthen a signature reveal without delaying input. Translate intent into a focal action, supporting response and quiet background. Stagger supporting motion so it never competes with the focal action.
 
 For an app plus a marketing site, deliver one full seven-part standard even if the immediate request is just a modal. Use shared tokens; list the approved marketing exceptions rather than forking the product timing. Attach this line to the modal spec:
 

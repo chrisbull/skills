@@ -1,6 +1,5 @@
 """Validate the bundled release, not any machine's source catalog or activations."""
 import importlib.util
-import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -14,7 +13,7 @@ spec.loader.exec_module(pack)
 INVENTORY = {
     'superpowers': (15, 15), 'gstack': (77, 77), 'taste': (17, 21),
     'mattpocock': (40, 11), 'addyosmani': (12, 12), 'motion': (26, 47),
-    'craft': (20, 57), 'webmotion': (17, 33), 'hundredx': (77, 110), 'visual': (33, 31),
+    'craft': (2, 6), 'webmotion': (17, 33), 'visual': (33, 31),
 }
 
 
@@ -71,7 +70,7 @@ class Release(unittest.TestCase):
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_browser_hints_respect_search_boundaries(self, policy):
-        for query, alias in [('canvas animation', 'craft:javascript-animation'),
+        for query, alias in [('SVG animation', 'webmotion:svg-animation'),
                              ('image generation', 'taste:image-direction'),
                              ('code review feedback', 'superpowers:receiving-code-review')]:
             with self.subTest(query=query):
@@ -87,59 +86,43 @@ class Release(unittest.TestCase):
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_contextual_discovery(self, _):
-        for domain, alias, topics in [
-            ('design', 'craft:generative-illustration', ('generate an illustrated sprite', 'bouquet poppy sprite',
-                                                        'sprite of a moth', 'narrated portrait', 'portrait narration')),
-            ('media', 'craft:after-effects', ('render queue Media Encoder', 'Render Queue', 'Adobe Media Encoder')),
-            ('frontend', 'webmotion:lottie-animation', ('Lottie iOS playback', 'Lottie Android playback',
-                                                       'playback for Lottie', 'iOS Lottie')),
-            ('agents', 'hundredx:100x-setup', ('set up 100x', '100x: set up the judge', 'set up a 100x project',
-                                              '100x SET-UP')),
-            ('agents', 'hundredx:100x-ref-feature-details', ('independent feature review',
-                                                            'review a feature with an independent reviewer')),
-        ]:
-            for scope in (None, domain):
-                for query in (*topics, alias, alias.split(':')[1]):
-                    with self.subTest(query=query, scope=scope):
-                        ids = [item['id'] for item in pack.playbook(query, scope)['matches']]
-                        self.assertEqual(ids[:1], [alias])
+        alias = 'webmotion:lottie-animation'
+        for scope in (None, 'frontend'):
+            for query in ('Lottie iOS playback', 'Lottie Android playback', 'playback for Lottie',
+                          'iOS Lottie', alias, 'lottie-animation'):
+                with self.subTest(query=query, scope=scope):
+                    ids = [item['id'] for item in pack.playbook(query, scope)['matches']]
+                    self.assertEqual(ids[:1], [alias])
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_contextual_hints_stay_narrow(self, policy):
-        for query, alias in [('sprite', 'hundredx:100x-ref-must-not-break'),
-                             ('narrated explainer', 'motion:explainer-video'),
+        for query, alias in [('narrated explainer', 'motion:explainer-video'),
                              ('render a video', 'motion:ad-creative-video'),
-                             ('iOS crash', 'gstack:ios-fix'),
+                             ('iOS crash', 'gstack:ios-fix'), ('iOS playback', 'gstack:ios-qa'),
                              ('set up browser cookies', 'gstack:setup-browser-cookies'),
-                             ('set 100x speed up', 'addyosmani:performance-optimization'),
-                             ('100x feature', 'hundredx:100x-ref-feature'),
-                             ('independent code review', 'superpowers:receiving-code-review'),
-                             ('100x-ref-feature-reply', 'hundredx:100x-ref-feature-reply')]:
+                             ('independent code review', 'superpowers:receiving-code-review')]:
             with self.subTest(query=query):
                 self.assertEqual(pack.playbook(query)['matches'][0]['id'], alias)
-        for query in ('set 100x speed up', 'set the volume up 100x'):
-            for domain in (None, 'agents'):
-                with self.subTest(query=query, domain=domain):
-                    self.assertNotEqual(pack.playbook(query, domain)['matches'][0]['id'], 'hundredx:100x-setup')
-        self.assertEqual(pack.playbook('SEO narrated portrait')['status'], 'blocked')
+        self.assertEqual(pack.playbook('SEO Lottie playback')['status'], 'blocked')
         policy.return_value = ({'frontend'}, set(), {'craft'}, set())
         for query, alias in [('Lottie iOS playback', 'webmotion:lottie-animation'),
-                             ('illustrated sprite', 'craft:generative-illustration')]:
+                             ('kinetic typography', 'craft:kinetic-typography')]:
             with self.subTest(query=query):
                 self.assertNotIn(alias, [item['id'] for item in pack.playbook(query)['matches']])
                 self.assertEqual(pack.playbook(alias, show=True)['status'], 'disabled')
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_contextual_hints_respect_domain_and_blocked_sections(self, policy):
-        alias = 'craft:generative-illustration'
-        query = 'poppy sprite'
-        self.assertEqual(pack.playbook(query, 'design')['matches'][0]['id'], alias)
-        self.assertNotIn(alias, [item['id'] for item in pack.playbook(query, 'frontend')['matches']])
-        item = next(row for row in pack.book_entries('craft') if row['id'] == alias)
+        alias = 'webmotion:lottie-animation'
+        query = 'Lottie iOS playback'
+        self.assertEqual(pack.playbook(query, 'frontend')['matches'][0]['id'], alias)
+        self.assertNotIn(alias, [item['id'] for item in pack.playbook(query, 'design')['matches']])
+        item = next(row for row in pack.book_entries('webmotion') if row['id'] == alias)
         policy.return_value = (set(), set(), set(), {(item['path'], item['heading'])})
         self.assertNotIn(alias, [row['id'] for row in pack.playbook(query)['matches']])
-        self.assertEqual(pack.playbook(query, 'design'), {'status': 'unknown', 'matches': []})
-        self.assertEqual(pack.playbook(alias, show=True), {'status': 'disabled', 'matches': []})
+        self.assertEqual(pack.playbook(query, 'frontend'), {'status': 'unknown', 'matches': []})
+        for topic in (None, 'overview'):
+            self.assertEqual(pack.playbook(alias, show=True, reference=topic), {'status': 'disabled', 'matches': []})
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_taste_skill_names_find_their_own_section(self, _):
@@ -224,32 +207,17 @@ class Release(unittest.TestCase):
                     self.assertIn('incomplete scenario', item.get('note', ''))
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_build_command_alternatives_only_appear_on_authorized_reads(self, _):
-        for entry in pack.book_entries('hundredx'):
-            alias = entry['id']
-            with self.subTest(alias=alias):
-                self.assertNotIn('apply', pack.playbook(alias))
-                result = pack.playbook(alias, show=True)
-                instructions = result['apply']
-                self.assertIn('not executable', instructions['policy'])
-                self.assertIn('local', instructions['policy'])
-                for command in re.findall(r'`100x ([a-z][a-z-]*)\b', result['content']):
-                    self.assertIn(command, instructions['alternatives'])
-                with patch.object(pack, 'policy', return_value=(set(), set(), {'hundredx'}, set())):
-                    self.assertNotIn('apply', pack.playbook(alias, show=True))
-        result = pack.playbook('hundredx:100x', show=True)
-        self.assertIn('local_checks.py', result['apply']['alternatives']['proof'])
-        self.assertIn('control.py', result['apply']['alternatives']['config'])
-        advice = result['apply']['alternatives']['handoff']
-        self.assertIn('runtime/release_check.py handoff "$expected_commit" < packet.json', advice)
-        self.assertIn('full lowercase', advice)
-        self.assertIn('runtime/release_check.py', result['local_tools']['scripts'])
-        self.assertIn('control.py', pack.build_actions('control.py review')['alternatives']['review-call'])
-        self.assertIn('check.py model', pack.build_actions('check.py model')['alternatives']['verify'])
-        self.assertIn('control.py watchdog', pack.build_actions('control.py watchdog status')['alternatives']['watchdog'])
-        self.assertNotIn('config', pack.build_actions('100x-ref-config private')['alternatives'])
-        self.assertIn('runtime/local_checks.py', result['local_tools']['scripts'])
-        self.assertNotIn('apply', pack.playbook('hundredx:not-a-real-alias', show=True))
+    def test_approved_workflows_and_resources_match_release(self, _):
+        self.assertEqual(set(pack.BOOKS), set(pack.RELEASE_KEYS))
+        self.assertEqual(set(pack.ACCEPTANCE_PINS), {'webmotion', 'visual'})
+        approved = {entry['id'] for family in pack.BOOKS for entry in pack.book_entries(family)}
+        self.assertEqual(len(approved), 212)
+        self.assertEqual({key for key in approved if key.startswith('craft:')},
+                         {'craft:lower-thirds', 'craft:kinetic-typography'})
+        self.assertFalse((pack.MEDIA_KITS.keys() | pack.HINTS.keys()) - approved)
+        self.assertFalse((pack.KIT_ASSETS.keys() | pack.KIT_COMMANDS.keys()) - set(pack.MEDIA_KITS.values()))
+        handbooks = {key for key in approved if pack.handbook_owner(key)}
+        self.assertEqual(handbooks, {key for key in approved if key.startswith('webmotion:')})
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
     def test_exact_visual_delivery_uses_local_tools_only_after_permission(self, _):
@@ -261,10 +229,11 @@ class Release(unittest.TestCase):
                     self.assertNotIn('apply', pack.playbook(alias, show=True))
                 result = pack.playbook(alias, show=True)
                 self.assertIn('not executable', result['apply']['policy'])
-                self.assertIn('toolkit/hundredx/shots.mjs', result['local_tools']['scripts'])
+                self.assertIn('toolkit/visual/shots.mjs', result['local_tools']['scripts'])
+                self.assertIn('toolkit/visual/evidence.mjs', result['local_tools']['support'])
                 actions = result['apply']['alternatives']
                 self.assertIn('render.py page.html < page.src.html', actions['render'])
-                self.assertIn('MEGAPACK_TRUST_PAGE=1', actions['inspect'])
+                self.assertIn('MEGAPACK_TRUST_PAGE=1 node toolkit/visual/shots.mjs', actions['inspect'])
                 if alias in ('visual:pptx', 'visual:templates.slide-deck.html'):
                     self.assertIn('deck.py --figures', actions['slides'])
                     self.assertIn('--slides', actions['slides'])
@@ -272,16 +241,15 @@ class Release(unittest.TestCase):
                     self.assertIn('animate.mjs', actions['video'])
                     self.assertIn('movie.py', actions['video'])
         self.assertNotIn('apply', pack.playbook('visual:not-real', show=True))
-        details = pack.playbook('hundredx:100x-ref-polish', show=True)['apply']['alternatives']['shots']
-        self.assertIn('--steps', details)
-        self.assertIn('stepsSha256', details)
+        usage = pack.read(pack.BASE, 'toolkit/visual/USAGE.md').decode()
+        for cue in ('--steps', 'stepsSha256', '--slides', '--seed', 'MEGAPACK_TRUST_PAGE=1'):
+            self.assertIn(cue, usage)
 
     def test_local_guides_do_not_send_readers_to_missing_installers(self):
-        for family in ('visual', 'hundredx'):
-            for guide in (pack.BASE / 'collections' / family).glob('*.md'):
-                with self.subTest(guide=guide.name):
-                    body = guide.read_text(encoding='utf-8')
-                    self.assertNotRegex(body, r'(?i)~/.100x/bin|install the pinned release|100x install|scripts/install[.]sh|npx -y|--save-storage|load (?:and run )?the visual-explainer skill|git worktree remove --force|100x init --fresh|consent for children|copy the stepper CSS block')
+        for guide in (pack.BASE / 'collections/visual').glob('*.md'):
+            with self.subTest(guide=guide.name):
+                body = guide.read_text(encoding='utf-8')
+                self.assertNotRegex(body, r'(?i)install the pinned release|scripts/install[.]sh|npx -y|--save-storage|load (?:and run )?the visual-explainer skill|git worktree remove --force|consent for children|copy the stepper CSS block')
         source = (pack.BASE / 'collections/visual/page-source-render.md').read_text(encoding='utf-8')
         self.assertIn('deliver the `.src.html`', source)
         self.assertIn('neither rendering nor visual checking ran', source)
@@ -319,12 +287,7 @@ class Release(unittest.TestCase):
                 if family == 'visual':
                     self.assertIn('toolkit/visual/animate.mjs', tools['scripts'])
                     self.assertIn('toolkit/visual/deck.py', tools['scripts'])
-                if family == 'hundredx':
-                    self.assertIn('toolkit/hundredx/night.py', tools['scripts'])
-                    self.assertIn('toolkit/hundredx/control.py', tools['scripts'])
-                    for name in ('config', 'handoff', 'clock', 'review-call', 'helper'):
-                        self.assertIn('control.py', pack.BUILD_ACTIONS[name])
-                for name in [tools['guide'], *tools['scripts']]:
+                for name in [tools['guide'], *tools['scripts'], *tools.get('support', ())]:
                     self.assertFalse(Path(name).is_absolute() or '..' in Path(name).parts)
                     self.assertTrue((pack.BASE / name).is_file(), name)
                 with patch.object(pack, 'policy', return_value=(set(), set(), {family}, set())):

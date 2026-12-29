@@ -8,7 +8,7 @@ const {spawnSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const engine = process.env.MEGAPACK_TEST_PLAYWRIGHT;
 const chrome = {skip: !engine && 'requires an approved local Playwright installation'};
-const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+const script = path.resolve(__dirname, '../toolkit/visual/shots.mjs');
 const ui = `<!doctype html><button type="button" id="more" aria-expanded="false">Details</button>
 <p id="answer" hidden>Ready for review</p><script>
 document.querySelector('#more').onclick = function() {
@@ -104,6 +104,38 @@ const sheet = ui.replace('</script>', `
 </script>`);
 const pathSteps = [['hidden','answer'],['click','more'],['wait',25],['visible','answer'],
   ['shot','open'],['press','Escape'],['hidden','answer'],['collapsed','more']];
+
+test('rotation only rechecks the final state, including a panel removed on close', async () => {
+  const {replay} = await import('../toolkit/visual/evidence.mjs');
+  const opened = [['collapsed','more'],['click','more'],['expanded','more'],['visible','answer']];
+  const closed = [...opened,['shot','open'],['press','Escape'],['collapsed','more']];
+  let open = false;
+  const page = {keyboard: {press(key) { if (key === 'Escape') open = false; }},
+    locator(selector) {
+      const attached = () => selector === '#more' || selector === 'button[type="button"]#more:enabled' ||
+        (selector === '#answer' && open);
+      return {first() {return this;}, async waitFor() {if (!attached()) throw Error();},
+        count: () => +attached(), click() {open = true;}, isVisible: attached,
+        elementHandle() {if (!attached()) throw Error(); return this;}, dispose() {},
+        getAttribute(name) {
+          if (name === 'id') return selector === '#answer' ? 'answer' : 'more';
+          if (name === 'aria-expanded') return String(open);
+          throw Error('unexpected attribute');
+        }};
+    }};
+  for (const [rows, final, checks] of [[opened,true,2],[closed,false,1]]) {
+    open = false;
+    const seen = [];
+    await replay(page, rows, false, name => seen.push([name, open]));
+    assert.equal(await replay(page, rows, true), checks);
+    assert.deepEqual(seen, final ? [] : [['open',true]]);
+    assert.equal(open, final);
+    open = !open;
+    await assert.rejects(replay(page, rows, true), /expected (expanded|collapsed)/);
+  }
+  open = false;
+  await assert.rejects(replay(page, pathSteps), /Step 1: missing target/);
+});
 
 test('reviewed pilot captures the open sheet before Escape, then records the verified final state', chrome, t => {
   const {matrix,file} = fixture(t, sheet, JSON.stringify(pathSteps));
@@ -289,7 +321,7 @@ test('mockup swipes use a touch pointer on phone and a mouse drag on desktop in 
 });
 
 test('recipe card flags mouse input on phone and touch on desktop', chrome, async t => {
-  const {replay} = await import('../toolkit/hundredx/evidence.mjs');
+  const {replay} = await import('../toolkit/visual/evidence.mjs');
   const {cwd} = fixture(t,swipeDemo);
   const browser = await require(engine).chromium.launch({channel:'chrome',chromiumSandbox:true,
     env:{HOME:cwd,TMPDIR:cwd,PATH:process.env.PATH}});
@@ -313,18 +345,17 @@ test('swipe refuses unmarked, covered and inactive targets without publishing pa
   }
 });
 
-test('log done --mockup binds both inspected screenshots without sealing a production run', chrome, t => {
+test('mockup verdict binds both inspected screenshots without signing off on production', chrome, t => {
   const {cwd,matrix,file} = fixture(t);
   const capture = matrix('mockup','--steps','steps.json','--playwright',engine);
   assert.equal(capture.status,0,capture.stderr);
-  const cli = path.join(path.dirname(script),'100x.py');
-  const run = (...args) => spawnSync('python3', ['-IB',cli,'log','done','--mockup',...args], {
+  const run = (...args) => spawnSync(process.execPath, [script,'--mockup-verdict',...args], {
     cwd, encoding:'utf8', timeout:10000, env:{PATH:process.env.PATH,HOME:cwd,TMPDIR:cwd}
   });
   const before = fs.readdirSync(cwd).sort();
   const why = 'Swipe needed a second try';
-  const write = verdict => run(verdict,'--why',why,'--inspected');
-  assert.notEqual(run('fine','--why',why).status,0);
+  const write = verdict => run(verdict,why,'--inspected');
+  assert.notEqual(run('fine',why).status,0);
   assert.notEqual(write('done').status,0);
   const png = file('shot-390x844.png');
   const original = fs.readFileSync(png);
@@ -346,7 +377,7 @@ test('log done --mockup binds both inspected screenshots without sealing a produ
   assert.notEqual(write('fine').status,0);
   fs.writeFileSync(shots,raw);
   for (const sep of ['\u2028','\u2029']) {
-    assert.notEqual(run('fine','--why',`Works${sep}Needs polish`,'--inspected').status,0);
+    assert.notEqual(run('fine',`Works${sep}Needs polish`,'--inspected').status,0);
   }
   assert.deepEqual(fs.readdirSync(cwd).sort(),before);
   const r = write('fine');

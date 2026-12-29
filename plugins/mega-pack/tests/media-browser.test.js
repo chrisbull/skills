@@ -39,7 +39,7 @@ test('explicit media dependency must be absolute, available, reviewed and select
 
 // A bare '-' may select the fd protocol on new FFmpeg builds. Exercise the actual
 // restricted input, not a mock that accepts any stdin URL.
-for (const [kit, output] of [['lower-thirds','title.mov'], ['javascript-animation','scene.mp4'], ['talking-head-b-roll','film.mp4']]) {
+for (const [kit, output] of [['lower-thirds','title.mov'], ['talking-head-b-roll','film.mp4']]) {
   test(`${kit} encodes all canvas frames from a restricted stdin pipe`, {skip: !engine}, t => {
     const cwd = setup(t);
     const call = (cmd, args, options = {}) => {

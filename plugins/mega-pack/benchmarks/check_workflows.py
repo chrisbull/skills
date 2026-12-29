@@ -143,7 +143,7 @@ def describe(rows, results=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--case', action='append', help='historical case, e.g. visual-25 (repeatable)')
+    parser.add_argument('--case', action='append', help='incomplete case, e.g. visual-27 (repeatable)')
     parser.add_argument('--run', action='store_true', help='execute local checks; by default only inspect')
     args = parser.parse_args()
     try:
