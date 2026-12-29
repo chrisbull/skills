@@ -21,11 +21,11 @@ function filesUnder(dir) {
 
 const markdown = dir => filesUnder(dir).filter(file => file.endsWith('.md'));
 const listed = key => manifest[key].map(file => file.replace(/^\.\//, '')).sort();
-// The five collections added in 0.13.0 are condensed from upstream repositories, so their section files are credited too.
-const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'hundredx', 'visual'];
+// These collection sections are condensed from pinned upstream repositories.
+const CREDITED_FAMILIES = ['motion', 'craft', 'webmotion', 'visual'];
 const added = [...filesUnder('commands'), ...filesUnder('agents'), ...filesUnder('skills'), ...filesUnder('hooks'),
   ...CREDITED_FAMILIES.flatMap(family => markdown(`collections/${family}`)), ...filesUnder('runtime/media'),
-  ...filesUnder('toolkit/hundredx/companions')];
+  ...filesUnder('toolkit')];
 
 test('the manifest lists exactly the commands, agents and skills on disk', () => {
   assert.deepStrictEqual(listed('commands'), markdown('commands').sort());
@@ -46,6 +46,21 @@ test('the README groups every shipped skill by its invocation policy', () => {
     const sections = readme.split(/^## /m).filter(section => section.includes(`](${dir}/SKILL.md)`));
     assert.deepStrictEqual(sections.map(section => section.split('\n')[0]), [group], dir);
   }
+});
+
+test('the README lists nine collections with usable examples and the current procedure count', () => {
+  const readme = read('README.md');
+  const examples = [...readme.matchAll(/^\| \[([^\]]+)\]\((collections\/[a-z]+\/map\.json)\) \| .* \| `([^:]+):([^`]+)` \|$/gm)];
+  assert.strictEqual(examples.length, 9);
+  assert.deepStrictEqual(examples.map(row => row[2]).sort(), filesUnder('collections').filter(file => file.endsWith('/map.json')).sort());
+  let count = 0;
+  for (const [, name, file, family, id] of examples) {
+    const mapping = JSON.parse(read(file));
+    assert.strictEqual(family, name.toLowerCase());
+    assert.ok(mapping[id]?.file, `${family}:${id}`);
+    count += Object.values(mapping).filter(row => row.file).length;
+  }
+  assert.ok(readme.includes(`${count} approved IDs`));
 });
 
 test('skill-suggest respects invocation policy and stays local by default', () => {
@@ -72,11 +87,24 @@ test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
   // hooks/session/ is Chris's own session-hint code (the former megapack-hooks plugin), not copied.
   const own = file => file === 'hooks/hooks.json' || file.startsWith('hooks/session/') || file.endsWith('/agents/openai.yaml') ||
+    file.startsWith('toolkit/visual/') || (file.startsWith('skills/') && ownSkill(file)) ||
     ['runtime/media/browser.mjs', 'runtime/media/seek.mjs', 'runtime/media/local.mjs',
-      'runtime/media/particle-system/examples/particles.mjs', 'runtime/media/gsap-web/examples/hero.mjs', 'runtime/media/beat-sync-editing/grid.py', 'runtime/media/illustration/sprite.py', 'runtime/media/soundtrack/scripts/import-audio.mjs',
-      'runtime/media/soundtrack/scripts/bed.py', 'runtime/media/javascript-animation/templates/explainer.html',
-      'runtime/media/soundtrack/templates/score.js', 'runtime/media/soundtrack/templates/groove.js'].includes(file) || (file.startsWith('skills/') && ownSkill(file));
+      'runtime/media/particle-system/examples/particles.mjs', 'runtime/media/gsap-web/examples/hero.mjs'].includes(file);
   assert.deepStrictEqual(credited, added.filter(file => !own(file)).sort());
+});
+
+test('each credited collection and media source keeps its pinned MIT notice', () => {
+  const credits = read('CREDITS.md');
+  const pins = new Set();
+  for (const [, repo, rev, notice] of credits.matchAll(/^\| \[([^\]]+)\]\([^)]+\) \| `([a-f0-9]{7})` \| \[MIT\]\((licenses\/[^)]+)\) \|$/gm)) {
+    assert.match(read(notice), /Permission is hereby granted/i, notice);
+    pins.add(`${repo}@${rev}`);
+  }
+  for (const [, file, sources] of credits.matchAll(/^\| `((?:collections|runtime\/media)\/[^`]+)` \| ([^|]+) \|/gm)) {
+    for (const source of sources.split(', ')) {
+      assert.ok(pins.has(source.replace(/ \(MIT\)$/, '')), `${file}: ${source}`);
+    }
+  }
 });
 
 test('standalone guides use packaged helpers, not a separate skill install', () => {

@@ -139,36 +139,6 @@ with zipfile.ZipFile('nested.pptx') as z:
     assert 'hidden' not in text and all(part in text for part in ('onetwo','threefour','fivesix')), text`]);
 });
 
-test('review receipts require a complete independent report and evidence for each decision', t => {
-  const {tool} = fixture(t);
-  const check = (data, ok = false) => tool('hundredx/check.py', ['review'], JSON.stringify(data), ok);
-  const findings = [{id: 'F1'}, {id: 'F2', severity: 'minor'}];
-  const decisions = [{id: 'F1', action: 'accept', reason: 'Fixed the empty list', proof: 'src/list.js:17', recheck: 'list-empty', passed: true},
-    {id: 'F2', action: 'reject', reason: 'Hidden only on tablet', proof: 'shots/tablet.png'}];
-  const complete = {builder: 'example-a', reviewer: 'example-b', status: 'complete', findings, decisions};
-  assert.match(check(complete, true), /2 findings/);
-  const empty = {...complete, findings: [], decisions: []};
-  assert.match(check(empty), /unreviewed/i);
-  assert.match(check({...empty, no_findings: true}, true), /0 findings/);
-  for (const change of [{status: 'partial'}, {status: 'timeout'}, {reviewer: 'Example-A'}, {no_findings: true},
-    {decisions: decisions.slice(1)}, {decisions: [decisions[0], decisions[0]]}, {findings: [findings[0], findings[0]]}]) check({...complete, ...change});
-  for (const change of [{action: 'defer', cost: '2 days'}, {reason: 'ok'}, {proof: 'blah'}, {proof: 'F1'}, {proof: '`   `'},
-    {proof: ''}, {recheck: ''}, {passed: false}, {passed: 1}, {id: 'F3'}, {action: 'unknown'}]) {
-    check({...complete, decisions: [{...decisions[0], ...change}, decisions[1]]});
-  }
-  const deferred = {...decisions[1], action: 'defer'};
-  check({...complete, decisions: [decisions[0], deferred]});
-  assert.match(check({...complete, decisions: [decisions[0], {...deferred, cost: '2 days'}]}, true), /1 deferred/);
-});
-
-test('duplicate evidence keys fail even when nested in model and snapshot data', t => {
-  const { tool } = fixture(t);
-  const duplicate = '{"start":"a","states":{"a":{"next":[],"failure":"overdrawn"},"a":{"next":[],"terminal":true}}}';
-  assert.match(tool('hundredx/check.py', ['model'], duplicate, false), /duplicate/i);
-  const row = `{"items":[{"updated_at":"2000-01-01T00:00:00Z","updated_at":"${new Date().toISOString()}"}]}`;
-  assert.match(tool('hundredx/check.py', ['fresh','--array','items'], row, false), /duplicate/i);
-});
-
 const interactive = source.replace('<ve-flow ', '<ve-flow start="a" ').replace('at="1 0" key', 'at="1 0" key terminal')
   .replace('</main>', `<ve-ask id="ttl" q="Lifetime?"><ve-opt value="60">60 s</ve-opt><ve-opt value="300" default>5 min</ve-opt></ve-ask>
   <ve-ask id="scope" q="Include?" multi><ve-opt value="read">Read</ve-opt><ve-opt value="write">Write</ve-opt></ve-ask></main>`);
@@ -217,167 +187,9 @@ test('explicit state steps and questions use native local controls, never script
   }
 });
 
-test('local run tracks stages, handoff, reported red/green results and review without running commands', t => {
-  const { tool, cwd } = fixture(t);
-  const log = (...args) => tool('hundredx/run.py', args);
-  const refuse = (...args) => tool('hundredx/run.py', args, '', false);
-  log('init', 'Check cache');
-  assert.match(refuse('init', 'Another'), /exists/i);
-  assert.match(refuse('stage', 'ship', 'premature'), /core/);
-  for (const stage of ['core','build','depth','polish']) log('stage', stage, 'done locally');
-  assert.match(refuse('stage', 'must-not-break', 'no evidence'), /red/i);
-  assert.match(refuse('verify', 'ghost', 'fail', 'not registered'), /define.*rule/i);
-  assert.match(refuse('verify', 'ghost', 'pass', 'not registered'), /define.*rule/i);
-  log('rule', 'cache', 'state', 'Cache invalidates stale data', 'unit', 'cache-test', 'src/cache.js');
-  assert.match(refuse('verify', 'cache', 'pass', 'not red'), /fail/i);
-  log('verify', 'cache', 'fail', 'touch INERT');
-  log('verify', 'cache', 'pass', 'test shows 1 hit');
-  log('stage', 'must-not-break', 'tested');
-  log('handoff', 'check invalidation');
-  assert.match(log('status'), /check invalidation/);
-  assert.match(refuse('finish', 'done'), /review/);
-  log('stage', 'review', 'reviewed by owner');
-  log('stage', 'ship', 'no deployment requested');
-  log('verify', 'cache', 'fail', 'new regression');
-  assert.match(refuse('finish', 'done'), /cache/);
-  log('verify', 'cache', 'pass', 'rerun clean');
-  assert.match(refuse('finish', 'done'), /must-not-break/);
-  for (const stage of ['must-not-break', 'review', 'ship']) log('stage', stage, 'rechecked');
-  log('finish', 'done');
-  assert.match(log('report'), /test shows 1 hit/);
-  assert.match(refuse('stage', 'core', 'again'), /finished/);
-  assert.equal(fs.existsSync(path.join(cwd, 'INERT')), false);
-});
-
-test('legacy evidence stays readable but a new action cannot rely on an unbound check', t => {
-  const { cwd, tool } = fixture(t);
-  const rows = [['init','Legacy run'], ['verify','cache','fail','stale'], ['verify','cache','pass','fresh'],
-    ...['core','build','depth','polish','must-not-break','review','ship'].map(name => ['stage',name,'legacy evidence'])];
-  fs.writeFileSync(path.join(cwd, '.megapack-100x.jsonl'), rows.map(row => JSON.stringify(row)).join('\n') + '\n');
-  const call = (...args) => JSON.parse(tool('hundredx/run.py', args));
-  assert.equal(call('status').next, 'finish');
-  assert.match(tool('hundredx/run.py', ['finish','unchecked'], '', false), /define.*rule/i);
-  assert.match(tool('hundredx/run.py', ['verify','cache','pass','not bound'], '', false), /define.*rule/i);
-  const rebound = call('rule','cache','state','Reads fresh data','unit','reload','src/cache.js');
-  assert.equal(rebound.next, 'must-not-break');
-  assert.equal(rebound.reported_checks.cache, 'untested');
-  assert.match(tool('hundredx/run.py', ['verify','cache','pass','old evidence'], '', false), /fail/i);
-  call('verify','cache','fail','red'); call('verify','cache','pass','green');
-  for (const stage of ['must-not-break','review','ship']) call('stage',stage,'new results');
-  assert.equal(call('finish','verified').next, 'finished');
-});
-
-test('refuse a linked journal and a malformed journal', t => {
-  const { cwd, tool } = fixture(t);
-  const journal = path.join(cwd, '.megapack-100x.jsonl');
-  const target = path.join(cwd, 'important');
-  fs.writeFileSync(target, 'untouched');
-  fs.symlinkSync(target, journal);
-  tool('hundredx/run.py', ['handoff', 'attempt'], '', false);
-  assert.equal(fs.readFileSync(target, 'utf8'), 'untouched');
-  fs.unlinkSync(journal);
-  fs.writeFileSync(journal, '[]\n');
-  assert.doesNotMatch(tool('hundredx/run.py', ['status'], '', false), /Traceback/);
-});
-
-test('every allowed path must meet a declared progress goal, not just one path', t => {
-  const { tool } = fixture(t);
-  const graph = {start:'cart', states:{cart:{next:['paid','cancelled']},paid:{next:['shipped']},
-    shipped:{terminal:true,next:[]},cancelled:{terminal:true,next:[]}},
-    progress:[{from:'paid', reach:['shipped']}, {from:'cart',reach:['cancelled','shipped']}]};
-  const check = ok => tool('hundredx/check.py', ['model'], JSON.stringify(graph), ok);
-  graph.states.paid.next.push('paid');
-  assert.match(check(false), /paid -> paid.*cycle/);
-  graph.states.paid.next = ['shipped','cancelled'];
-  assert.match(check(false), /paid -> cancelled.*terminal/);
-  graph.states.paid.next = ['shipped'];
-  assert.match(check(true), /2 progress/);
-  graph.progress = [{from:'paid',reach:['paid']}];
-  assert.match(check(true), /1 progress/);
-  for (const bad of [null, [], [{}], [{from:'paid',reach:[]}], [{from:'missing',reach:['paid']}],
-    [{from:'paid',reach:['missing']}], [{from:'paid',reach:['paid','paid']}], [{from:'paid',reach:['paid'],fair:true}]]) {
-    graph.progress = bad;
-    assert.doesNotMatch(check(false), /Traceback/);
-  }
-  delete graph.progress;
-  graph.progres = [{from:'paid',reach:['paid']}];
-  assert.match(check(false), /unknown model field/);
-});
-
-test('progress handles long converging paths without recursion or repeated expansion', t => {
-  const { tool } = fixture(t);
-  const states = {'1999': {terminal:true, next:[]}};
-  for (let i=0; i<1999; i++) {
-    states[i] = {next:[String(i+1)]};
-    if (i<1998) states[i].next.push(String(i+2));
-  }
-  const progress = Array.from({length:32}, (_,i) => ({from:String(i),reach:['1999']}));
-  const check = ok => tool('hundredx/check.py', ['model'], JSON.stringify({start:'0',states,progress}), ok);
-  assert.match(check(true), /2000 reachable states.*32 progress/);
-  progress.push(progress[0]);
-  assert.match(check(false), /progress rules/);
-});
-
-test('offline checks reject stale records and return shortest failing state path', t => {
-  const { tool } = fixture(t);
-  const data = ['fresh', '--field', 'updated_at', '--array', 'items', '--max-age-hours', '24'];
-  const check = (args, obj, success) => tool('hundredx/check.py', args, JSON.stringify(obj), success);
-  assert.match(check(data, {items:[{updated_at:new Date().toISOString()}]}), /pass/i);
-  assert.match(check(data, {items:[{updated_at:'2020-01-01T00:00:00Z'}]}, false), /updated_at.*hours/);
-  assert.match(check(data, {items:[]}, false), /empty/);
-  const graph = {start:'a', states:{a:{next:['b','c']}, b:{next:['c']}, c:{next:[], failure:'overdrawn'}}};
-  assert.match(check(['model'], graph, false), /a -> c.*overdrawn/);
-  graph.states.c = { next:[], terminal:true };
-  assert.match(check(['model'], graph), /3 reachable/);
-  graph.states.c = { next:[] };
-  assert.match(check(['model'], graph, false), /deadlock/);
-});
-
-test('declared properties need fresh checks after covered files change', t => {
-  const { tool } = fixture(t);
-  const run = (...args) => tool('hundredx/run.py', args);
-  const reject = (...args) => tool('hundredx/run.py', args, '', false);
-  run('init', 'Do not lose preferences');
-  run('rule', 'restore', 'state', 'Saved values survive reopening', 'unit', 'settings-test', 'src/store.py', 'src/read.py');
-  reject('rule', 'restore', 'state', 'replace the first rule', 'unit', 'test', 'src/store.py');
-  reject('rule', 'invalid', 'state', 'not local', 'unit', 'test', '../data');
-  reject('cover', 'src/other.py');
-  assert.deepEqual(JSON.parse(run('cover', 'src/store.py')).rules, ['restore']);
-  run('verify', 'restore', 'fail', 'test exposes loss');
-  run('verify', 'restore', 'pass', 'reload passes');
-  run('changed', 'src/read.py');
-  assert.equal(JSON.parse(run('status')).reported_checks.restore, 'stale');
-  for (const stage of ['core', 'build', 'depth', 'polish']) run('stage', stage, 'checked');
-  reject('stage', 'must-not-break', 'outdated');
-  run('verify', 'restore', 'pass', 'reran the test on the exact revision');
-  run('stage', 'must-not-break', 'inspected passing evidence');
-  run('stage', 'review', 'first review');
-  run('changed', 'src/store.py');
-  run('verify', 'restore', 'pass', 'fresh pass');
-  reject('stage', 'ship', 'not reviewed again');
-  run('stage', 'must-not-break', 'fresh verification');
-  run('stage', 'review', 'second review');
-  run('stage', 'ship', 'local delivery check');
-  run('changed', 'src/new.py');
-  reject('finish', 'uncovered file');
-  assert.equal(JSON.parse(run('status')).next, 'must-not-break');
-  assert.deepEqual(JSON.parse(run('status')).uncovered, ['src/new.py']);
-  reject('stage', 'must-not-break', 'uncovered');
-  run('rule', 'new', 'state', 'Keep new values', 'unit', 'reload', 'src/new.py');
-  reject('verify', 'new', 'pass', 'never failed');
-  run('verify', 'new', 'fail', 'new test initially failed');
-  run('verify', 'new', 'pass', 'new test now passes');
-  assert.deepEqual(JSON.parse(run('status')).uncovered, []);
-  for (const stage of ['must-not-break','review','ship']) run('stage', stage, 'updated files');
-  run('changed', 'src/read.py');
-  run('verify', 'restore', 'pass', 'third pass');
-  reject('finish', 'stale review and delivery');
-  assert.equal(JSON.parse(run('status')).next, 'must-not-break');
-});
-
 test('matrix plans need no browser and capture requires a trusted local page', t => {
   const {cwd} = fixture(t);
-  const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+  const script = path.resolve(__dirname, '../toolkit/visual/shots.mjs');
   const cli = (...args) => spawnSync(process.execPath, [script, ...args], {
     cwd, encoding: 'utf8', env: { HOME: cwd, PATH: process.env.PATH }, timeout: 4000,
   });
@@ -387,6 +199,13 @@ test('matrix plans need no browser and capture requires a trusted local page', t
     const {sizes, rotate} = JSON.parse(plan.stdout);
     assert.equal(new Set(sizes).size, length);
     assert.equal(rotate, matrix === 'all-rotate');
+    if (rotate) assert.ok(sizes.includes('390x844') && sizes.includes('844x390'));
+  }
+  const preview = cli('--plan', 'pilot', '--label', 'pass-1');
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.deepEqual(JSON.parse(preview.stdout), {sizes:['390x844'], rotate:false, scales:[3], label:'pass-1'});
+  for (const args of [['--seed','seed.json'], ['--steps','steps.json'], ['--label','../escape']]) {
+    assert.equal(cli('--plan', 'quick', ...args).status, 1);
   }
   assert.deepEqual(fs.readdirSync(cwd), []);
   fs.writeFileSync(path.join(cwd, 'page.html'), source);
@@ -407,7 +226,7 @@ test('narrow flow edges distinguish repeated node names by subtitle', t => {
 
 test('geometry evaluation has its own deadline and closes the browser before failing', t => {
   const {cwd} = fixture(t);
-  const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+  const script = path.resolve(__dirname, '../toolkit/visual/shots.mjs');
   const fake = path.join(cwd, 'playwright-core');
   fs.mkdirSync(fake);
   fs.writeFileSync(path.join(cwd, 'page.html'), '<!doctype html>test');
@@ -432,7 +251,7 @@ const localPlaywright = process.env.MEGAPACK_TEST_PLAYWRIGHT;
 test('approved offline browser: matrix rotation, input modes, geometry and output handling',
   {skip: !localPlaywright && 'requires explicitly approved local browser tools'}, async t => {
     const {cwd, tool} = fixture(t);
-    const script = path.resolve(__dirname, '../toolkit/hundredx/shots.mjs');
+    const script = path.resolve(__dirname, '../toolkit/visual/shots.mjs');
     const env = {HOME: cwd, PATH: process.env.PATH, TMPDIR: cwd, MEGAPACK_TRUST_PAGE: '1'};
     const capture = (dir, page, matrix) => spawnSync(process.execPath,
       [script, page, matrix, '--playwright', localPlaywright], {cwd: dir, encoding: 'utf8', env, timeout: 90000});

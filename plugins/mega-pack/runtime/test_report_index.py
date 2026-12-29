@@ -46,16 +46,16 @@ class ReportIndex(unittest.TestCase):
     def test_all_incomplete_answers_link_to_the_exact_missed_assertions(self):
         text = (BENCH / 'README.md').read_text(encoding='utf-8')
         self.assertEqual(published(text), failures())
-        for family in ('craft', 'webmotion', 'hundredx', 'visual'):
+        for family in ('webmotion', 'visual'):
             name = family + '-boundaries.md'
             self.assertIn(f']({name})', text)
             self.assertTrue((BENCH / name).is_file())
 
     def test_supplement_and_original_have_distinct_indices(self):
-        row = '| [craft](../collections/craft/cases.json) | `0 → 2` · `s-0 → 1,3` |'
+        row = '| [webmotion](../collections/webmotion/cases.json) | `0 → 2` · `s-0 → 1,3` |'
         text = '## Current incomplete answers · example\n' + row + '\n## Old results\n' + row
-        self.assertEqual(published(text), {('craft', '0'): (2,), ('craft', 's-0'): (1, 3)})
+        self.assertEqual(published(text), {('webmotion', '0'): (2,), ('webmotion', 's-0'): (1, 3)})
         with self.assertRaisesRegex(ValueError, 'duplicate case'):
             published(text.replace('s-0', '0'))
         with self.assertRaisesRegex(ValueError, 'wrong linked collection'):
-            published(text.replace('/craft/', '/visual/'))
+            published(text.replace('/webmotion/', '/visual/'))

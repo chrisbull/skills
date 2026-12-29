@@ -74,8 +74,7 @@ class BusinessRecipes(unittest.TestCase):
         body = self.recipe('creative-brief')
         links = set(re.findall(r'`((?:craft|webmotion):[\w-]+)`', body))
         expected = {'webmotion:brand-motion-guidelines', 'webmotion:client-revisions',
-                    'webmotion:motion-pricing', 'webmotion:video-delivery-specs',
-                    'craft:motion-art-direction', 'craft:animation-principles'}
+                    'webmotion:motion-pricing', 'webmotion:video-delivery-specs'}
         self.assertFalse(expected - links, expected - links)
         with patch.object(pack, 'policy', return_value=(set(), set(), set(), set())):
             for alias in links:

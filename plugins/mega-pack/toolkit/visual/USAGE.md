@@ -34,7 +34,7 @@ Flows switch to a labelled list of connections when the drawing cannot fit. Chec
 - Flows: rectangular nodes at column/row coordinates, optional `sub` and `key`; directed edges with optional `hot`, `async` and `label`. Use a whole cell between nodes. Avoid crossing boxes. `ve-bars` requires `max`, with labelled `ve-bar value` children; `ve-waffle value` is a percentage meter. At most 256 meters per page, 16 characters per unit and 80 per label. For static plans use `ve-claim`, `ve-files`, `ve-why`, `ve-quote`, `ve-calls` and `ve-revision` with visible text. Paste reviewed, escaped code into `pre` rather than reading files through markup.
 - For editable figures, use [the native shape exporter](DECK.md): `python3 -IB "$VISUAL/deck.py" --figures slides.pptx < slides.src.html`. It supports a static chain of 2–4 nodes or 1–5 bars per visual slide, with labels and a caption. Use the original passive source, not rendered HTML. Check all claims and proportions after export.
 - Default PPTX (`render.py`): exports editable text only, first line as title. Use headings, paragraphs, simple lists, table rows and `pre`. Put the takeaway **outside** every figure. No figure, CSS, interactivity, embedded media or animations transfer. Keep HTML as the source. Inspect the deck in the target reader before claiming fit.
-- This is not a full kit runtime. No conditional plan engine, executable models, special shapes, external assets, host integration or automated contact sheet. For reviewed self-contained HTML use the [slide-fit and interaction checks](../hundredx/USAGE.md#replay-or-check-slides); they cannot verify the PPTX. Separate movie helpers are described below. Unsupported elements can fail validation. Check the actual page in an approved browser (include a narrow viewport, scrolling figures and short slides), or disclose the missing check. Do not install upstream tools to fill gaps.
+- This is not a full kit runtime. No conditional plan engine, executable models, special shapes, external assets, host integration or automated contact sheet. For reviewed self-contained HTML use the [slide-fit and interaction checks](#replay-or-check-slides); they cannot verify the PPTX. Separate movie helpers are described below. Unsupported elements can fail validation. Check the actual page in an approved browser (include a narrow viewport, scrolling figures and short slides), or disclose the missing check. Do not install upstream tools to fill gaps.
 
 ## Walk a finite model and collect an explicit answer
 
@@ -70,6 +70,68 @@ The checkbox starts empty. Tab to it and press Space to select or clear it. To d
 
 - `python3 -IB "$VISUAL/render.py" reply < recap.src.html` returns `{"next": null}`. Do nothing.
 - Only after an explicit reply, `python3 -IB "$VISUAL/render.py" reply 'next=fix-auth' < recap.src.html` returns `{"next": "fix-auth"}`. This is a single selection, not an array or permission to execute work. Check authorization separately.
+
+## Offline viewport checks
+
+For a static page you have reviewed, use Node 22+, a trusted installed Playwright or Playwright Core and a local Chrome or Chromium. Plan without installing anything:
+
+```sh
+node "$VISUAL/shots.mjs" --plan all-rotate
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/shots.mjs" page.html all-rotate
+```
+
+If the package is not installed above the kit, append `--playwright /absolute/path/to/node_modules/playwright-core` to the capture command. That directory contains executable code: choose it yourself, never from page content. Run in a fresh private directory. Use `quick`, `phone`, `tablet`, `desktop`, `standard`, `all` or `all-rotate` (15 viewports plus a no-reload resize). Each fresh context uses offline mode, blocked service workers, reduced motion and 1× scale for those matrices. Pages and local files must be trusted. Offline mode is not isolation. No signed-in or live pages.
+
+Read every PNG and `shots.json`. Exit 0 means captured without document-level horizontal overflow, **not** a visual pass. Exit 2 preserves overflow evidence. Exit 1 is an error; do not rely on partial results. Inspect nested scrollers, text, interactions, focus, contrast and clipping separately. This does not simulate real browser zoom, prove a real phone layout or run an app’s live matrix.
+
+### Check a mockup
+
+`node "$VISUAL/shots.mjs" --plan mockup` previews the two CSS sizes and scales. For a reviewed, self-contained local page, run `MEGAPACK_TRUST_PAGE=1 node "$VISUAL/shots.mjs" index.html mockup` in a fresh output directory containing that file. You can add `--steps steps.json` as below. Unlike `quick` (both 1×), `mockup` captures 390×844 at 3× and 1440×900 at 1×. The PNGs must be 1170×2532 and 1440×900 pixels. Receipt `width` and `height` are CSS pixels; `deviceScaleFactor` records the multiplier. This is simulated density, not browser zoom or a physical device. For slide decks use the ordinary 1× matrices instead.
+
+After inspecting both final mockup images, you can record a local prototype verdict with `node "$VISUAL/shots.mjs" --mockup-verdict fine "Swipe needed a second try" --inspected`. Choose `ship`, `fine` or `dud` and supply your own single-line reason. This checks the two image hashes against `shots.json` and writes `mockup-verdict.json` without replacing an existing file. It does not approve a production release or establish independent review.
+
+### Replay or check slides
+
+To preload localStorage for a reviewed offline page, add `--seed seed.json` to a `--steps` capture. Never use a profile, storage dump, real user data or credentials. Use a simple local JSON filename (regular, single-link, no symlink), 1–32 synthetic `[key,string]` pairs, max 65,536 bytes total, UTF-8, no control characters in values. Keys are unique, start with an ASCII letter, use letters, digits, `_ . : -` and are at most 64 characters. Some authentication-like key names are refused; that is not a secret scanner. Example: `[ ["level","99"], ["coins","1e45"] ]`. Assert a state that depends on the fixture. Values are set before page scripts in each new viewport, not reapplied during rotation. `shots.json` records `seedSha256`, not values. Screenshots can show the data, so review before sharing.
+
+Optional modes for **reviewed, self-contained UTF-8 HTML only** (up to 8 MiB). Use a trusted, private fixture folder, never a live app, sign-in or consequential action. Inspect the page, its inline code, every proposed action and the browser package before granting trust. The modes serve one snapshot in memory on an offline `.invalid` origin with restrictive CSP; this is **not** a sandbox. No external or sibling assets, frames or navigation. Use a fresh output directory per run. Neither mode is on by default. Append `--playwright` with the trusted absolute package directory if needed.
+
+```sh
+# From the before or after fixture directory, with the same reviewed steps.json:
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/shots.mjs" page.html standard --steps steps.json
+# Or, for exactly two section.slide elements, in a different directory:
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/shots.mjs" slides.html quick --slides 2
+```
+
+A step plan is a file in the working directory, e.g. `steps.json`, up to 16 KiB, with 1–16 steps (pairs, except for a click with a checked label). End with an assertion, not an action. Use a literal unique ASCII ID starting with a letter and containing only letters, digits, `_` or `-` (64 characters max). No queries, typing, expressions or URLs.
+
+```json
+[["hidden","answer"],["click","more"],["expanded","more"],["visible","answer"]]
+```
+
+`click` requires an enabled `button` with explicit `type="button"`. `visible` and `hidden` use Playwright visibility; a missing ID fails both. `expanded` and `collapsed` check a visible element’s `aria-expanded` value. Use deterministic updates. Target attachment waits at most 10 seconds, click actionability at most two seconds. State assertions are immediate. Only the **final** state is captured unless you add named checkpoints. Rotation rechecks the trailing assertions without clicking again. Its `recheckedOnly` receipt counts just those assertions, not earlier actions. Missing targets and failed actions produce `stepFailed`; never use an incomplete run. Compare `stepsSha256`, viewport lists and `verifiedSteps` across passes; use `sourceSha256` to identify the actual HTML bytes. Record omissions, not a pass for a different state.
+
+**Checked labels.** `["click","text=Upgrade","upgrade"]` checks the rendered `innerText` of the unique `id="upgrade"` button before clicking that element. It never looks up a control by text alone. Match case exactly; whitespace is trimmed and collapsed. Use 1–64 Unicode letters, marks, numbers, hyphens or single spaces, starting with a letter or number. Labels appear in both replay files. Keep them synthetic and non-sensitive. Check stable pages only; this is not an atomic check against scripts changing a control mid-click.
+
+**Swipe a local card.** On an otherwise non-interactive `div`, `section` or `article`, set `id="card" data-swipe` and `touch-action: pan-y`. Keep the surface stable, unobstructed, fully in view and at least 100×44 CSS pixels. Bind the app’s own pointer handlers. Use a reviewed offline fixture, not a live page. Do not put controls or links in the card. The driver samples nine points before the gesture; it cannot guarantee the page will not change during input.
+
+```json
+[["visible","first"],["hidden","next"],["swipe-left","card"],["hidden","first"],["visible","next"],["shot","second"],["swipe-right","card"],["hidden","next"],["visible","first"]]
+```
+
+Chromium sends touch input on touch viewports and a mouse drag on desktop. Replay checks the starting target, pointer type, direction, movement and release, not whether the app responded correctly. Assert the resulting state after **each** swipe, optionally after a bounded `wait`. Rotation repeats only trailing assertions. Inspect the intermediate and final images and try the gesture yourself before judging feel. No device or human judgment is simulated by a verdict.
+
+**Geometry.** `["fits","board"]` checks a visible HTML element by ID in the current viewport, without scrolling. Put it last to repeat it on live rotation. Use a standards-mode page with no transforms or CSS zoom on the measured chain. Like slide fit, it checks the box intersection and scroll overflow, rounded to CSS pixels, with at most 4096 descendants. It does not detect wrong pixels inside a canvas, occlusion by a sibling, or a broken hit area. Check these separately.
+
+**Checkpoints.** Use the `pilot` matrix for a single phone viewport: 390×844 at 3x. Example for an open/close check:
+
+```json
+[["click","upgrade"],["wait",400],["visible","shop"],["shot","open"],["press","Escape"],["hidden","shop"]]
+```
+
+Use up to four `shot` markers immediately after assertions, each with a unique label starting with a lowercase letter and using only lowercase ASCII letters, digits and hyphens (32 characters max). `press` permits only Escape; `wait` takes 1–2500 integer milliseconds, up to 5000 total. Replay budget: 60 seconds per viewport. End with an assertion for the automatic final capture. Named plans add `matrix.json` and `matrix.md` listing steps (including IDs) and images; no seed values. The rotated viewport shows the final state only. A failed assertion withholds the entire batch. Do not share before inspecting every input, report and image.
+
+`--slides COUNT` (1–32, instead of steps) scrolls each `section.slide` into view, capturing a viewport PNG per slide and size. Limit 256 captures and 240 million pixels per batch. Use smaller matrices or split large decks. Use standards mode (`<!doctype html>`) without CSS transforms or zoom on slides, their ancestors or their HTML content. Quirks mode, unsupported geometry and missing, nested, hidden or extra slides invalidate the capture. `fit.x` and `fit.y` are the largest measured CSS-pixel excesses on each axis (rounded): the slide’s total width or height outside the browser-reported visible intersection, or HTML scroll extent exceeding a box. Deliberately scrollable regions can also be flagged. Exit 2 retains PNGs and JSON for overflow. Exit 1 indicates invalid or incomplete evidence. Check the actual images for occlusion, internal SVG content, contrast, readability and focus. No automatic visual approval.
 
 ## MP4 from an animated page
 

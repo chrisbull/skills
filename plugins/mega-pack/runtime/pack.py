@@ -163,7 +163,7 @@ def normal(text):
 # Only these in-repository files are candidates. An alias never loads an upstream skill.
 BOOKS = {'superpowers': 'methods', 'gstack': 'delivery', 'taste': 'studio',
          'mattpocock': 'shaping', 'addyosmani': 'lifecycle', 'motion': 'motion', 'craft': 'craft',
-         'webmotion': 'webmotion', 'hundredx': 'hundredx', 'visual': 'visual'}
+         'webmotion': 'webmotion', 'visual': 'visual'}
 # Fingerprint sorted, newline-separated release keys (not local paths or source bytes).
 RELEASE_KEYS = {
     'superpowers': '5132b5c560aebf8802cb6dda203a5e7173ac79fd6bad4b3024619a0919deb23f',
@@ -172,9 +172,8 @@ RELEASE_KEYS = {
     'mattpocock': 'e30f3921ba543f3e7cfa1ab83fbe92f0457c4cdfc90c62efcc19c78c0678ec34',
     'addyosmani': '18748a9c1e564dfd8c6d2a83c41274f60b3ff1355d759f50eef62477ec68010b',
     'motion': '4747692300cca90a18e7498faed088d2215f57439345b06019c3ce3348ccbd17',
-    'craft': 'c54b5dfb4173d5ca558b36967de67c345bb1c1b996b82000b6dd7c7f58b0676f',
+    'craft': '0e7068d82920b418dc8e25c081366d3a687af1bd4e49c2e2328a24e17c76f1f9',
     'webmotion': '7e5591277d11693699fffbcc475d561de70149f09c33ce828dc1085637f52b59',
-    'hundredx': 'c59d0257e776a9af13b5243d9ddea4e1bd47cdf3ce43178bce63b3b7aa87be00',
     'visual': '2ca23e83f6108bb8c839adb5874d55ca958f5001ed8e3a5b14513efdc5789657',
 }
 BOOK_ID = re.compile(r'([a-z]+):([a-z0-9_][a-z0-9_.-]*)')
@@ -244,11 +243,6 @@ HINTS = {
     'superpowers:test-driven-development': 'tdd red green refactor',
     'superpowers:using-git-worktrees': 'worktree checkout isolation',
     'superpowers:writing-plans': 'implementation plan',
-    'hundredx:100x-ref-must-not-break': ('asset assets folder duplicate sprite frames game economy simulator '
-                                        'money checks cents rounding splitting fresh snapshot timestamp '
-                                        'asset-check.mjs economy-simulator.mjs money-checks.test.mjs'),
-    'hundredx:100x-ref-properties': 'property checker state transitions invariant liveness property-checker.mjs',
-    'hundredx:100x-ref-shots': 'seed localstorage storage screenshots',
     'webmotion:60fps-animation': 'thrashing flip',
     'webmotion:glassmorphism': 'backdrop',
     'webmotion:gsap-web': 'lenis',
@@ -298,24 +292,17 @@ HINTS = {
 }
 
 
-# Each tuple needs a match in every group, in any order. For example, a sprite
-# alone can mean an asset audit; a sprite with a drawing cue means illustration.
+# A platform or playback hint only counts alongside the animation format.
 CONTEXT_HINTS = {
-    'craft:generative-illustration': (('sprite', 'illustrated poppy moth wash'), ('portrait', 'narrated narration')),
-    'craft:after-effects': (('render', 'queue'), ('media', 'encoder')),
     'webmotion:lottie-animation': (('lottie', 'ios android playback'),),
-    'hundredx:100x-ref-feature-details': (('feature', 'independent', 'review reviewer'),),
 }
 
 
 # Only advertise packaged resources after the normal playbook policy checks.
 # Never open project files, execute helpers or return a machine-specific path here.
 MEDIA_KITS = {
-    'craft:beat-sync-editing': 'beat-sync-editing',
-    'craft:generative-illustration': 'illustration',
     'motion:talking-head': 'talking-head', 'motion:talking-head-b-roll': 'talking-head-b-roll',
-    'craft:lower-thirds': 'lower-thirds', 'craft:javascript-animation': 'javascript-animation',
-    'craft:soundtrack': 'soundtrack', 'craft:after-effects': 'after-effects',
+    'craft:lower-thirds': 'lower-thirds',
     'webmotion:ascii-animation': 'ascii-animation', 'webmotion:gsap-web': 'gsap-web',
     'webmotion:particle-system': 'particle-system', 'webmotion:shader-glsl': 'shader-glsl',
 }
@@ -324,22 +311,15 @@ MEDIA_KITS = {
 # List supported entry points, not every importable file in the package. Only the
 # permitted exact match can select a kit. Do not scan the user's project for tools.
 KIT_COMMANDS = {
-    'beat-sync-editing': ('grid.py',),
-    'illustration': ('sprite.py',),
     'talking-head': ('scripts/talking-head.mjs',),
     'talking-head-b-roll': ('scripts/transcribe.mjs', 'scripts/compare-timing.py', 'scripts/render.mjs'),
     'lower-thirds': ('scripts/render.mjs',),
-    'javascript-animation': ('scripts/asset-audit.mjs', 'scripts/layout-check.mjs', 'scripts/render.mjs'),
-    'soundtrack': ('scripts/sync-check.mjs', 'scripts/import-audio.mjs', 'scripts/bed.py'),
-    'after-effects': ('scripts/apply-effect-to-layers.jsx', 'scripts/batch-rename.jsx', 'scripts/sequential-offset.jsx'),
     'ascii-animation': ('scripts/img-to-ascii.mjs',),
 }
 KIT_ASSETS = {
     'talking-head': ('templates/visuals.mjs',),
     'talking-head-b-roll': ('templates/b-roll.html',),
     'lower-thirds': ('templates/lower-third.html',),
-    'javascript-animation': ('templates/starter.html', 'templates/explainer.html'),
-    'soundtrack': ('templates/groove.js', 'templates/score.js'),
     'gsap-web': ('examples/standalone-template.html', 'examples/hero.mjs'),
     'particle-system': ('references/particle-recipes.md', 'examples/particles.mjs'),
     'shader-glsl': ('references/glsl-cookbook.md',),
@@ -348,16 +328,13 @@ KIT_ASSETS = {
 
 def handbook_owner(alias):
     family, _, name = alias.partition(':')
-    if family not in ('craft', 'webmotion') or name in ('kinetic-typography', 'lower-thirds'):
-        return None
-    return re.sub(r'^(javascript-animation|after-effects)-.*', r'\1', name)
+    return name if family == 'webmotion' else None
 
 
-def media_reference(result, alias, entries, disabled, blocked_sections, reference):
+def media_reference(result, alias, reference):
+    # Each handbook now belongs to the exact section that passed the policy checks.
     owner = handbook_owner(alias)
-    # A shared handbook is never a back door to a disabled companion section.
-    if owner is None or any(item['domain'] in disabled or (item['path'], item['heading']) in blocked_sections
-                            for item in entries if handbook_owner(item['id']) == owner):
+    if owner is None:
         if reference is not None:
             raise ValueError('reference unavailable')
         return
@@ -398,101 +375,6 @@ def media_kit(alias, tools):
                 usage='Read the kit guide before running scripts. Bundled paths replace upstream paths. No auto-install or paid calls.')
 
 
-# Returned as data on exact reads only. Never interpolate an example or caller-supplied arguments.
-BUILD_ACTIONS = {
-    'init': 'run.py init GOAL, once in a private working folder. Resume via status; never replace a run.',
-    'run': 'run.py status, log NOTE, or stage NAME EVIDENCE. Inspect the actual work before advancing. For one boundary use 100x.py stage NAME EVIDENCE NEXT RISKS with one --resolve ID done|dropped EVIDENCE per resolved ask. Read back the three lines with 100x.py state.',
-    'log': 'run.py log NOTE records a single reviewed plain-text note; omit private data.',
-    'status': 'run.py status or report. Report the real next step and blockers, not an estimate.',
-    'recover': 'run.py recover shows structured boundaries, unanswered requests and proof history. Verify the original evidence and real host state first.',
-    'ask': 'run.py ask ID REQUEST opens one item. Use run.py resolve ID done EVIDENCE or dropped REASON only after an actual decision.',
-    'resume': 'run.py resume ID COMMIT NOTE records one interruption using a full lowercase commit ID. This does not resume a host task or change files.',
-    'review-job': 'Use run.py review-start ROUND HOST COMMIT START_UNIX END_UNIX only after dispatch. Match run.py review-end ROUND HOST complete|partial|unreviewed NOTE to that task. For an expired review with empty findings, cancel and verify the stop in the host first. Use 100x.py review-timeout ROUND HOST --cancelled to record unreviewed. Leave the file empty. No automatic launch or cancellation.',
-    'fresh': 'check.py fresh checks the supplied record; verify the actual revision and rerun affected tests.',
-    'finish': 'run.py status first. Recheck work, evidence and authority yourself; finish SUMMARY closes only the journal.',
-    'verify': 'run.py rule, cover, changed and verify. For stale rules run.py sync ID REVIEW records inspection, not a pass. Follow USAGE.md for explicitly approved amendments or proposed waivers. check.py model for exported states. Use runtime/local_checks.py mutate only with reviewed fixtures and opt-in.',
-    'proof': 'runtime/local_checks.py proof for an approved offline before/after pair; otherwise report real manual reproduction, neighbours and gaps.',
-    'shots': 'Preview shots.mjs --plan all-rotate, or --plan mockup for phone 3x and desktop 1x. Capture reviewed offline HTML only with per-call trust. For self-contained local controls, replay --steps steps.json and compare stepsSha256 before/after; check every PNG. Bind a literal button label to its exact ID, e.g. ["click","text=Upgrade","upgrade"]. On a stable data-swipe surface use ["swipe-left","card"] or ["swipe-right","card"], then assert the new state. Chromium input cannot establish physical feel. End with ["fits","board"] for a board clipping check, not a pixel test. Live flows require an authorized host browser.',
-    'config': 'control.py config print|get|set|unset|validate for allowlisted per-run keys (CONTROL.md). For reviewed local setup use control.py config preset full --keep-mine or control.py config role with --reviewed and the checked host inventory on stdin. Verify actual IDs separately. No global writes.',
-    'clock': 'Use control.py clock stop owner-stop|blocked|safety only for a real early stop; it cannot cancel host jobs. control.py clock set normal|fill DEADLINE once with an explicit authorized offset. Read control.py clock. No scheduler or reset.',
-    'handoff': 'control.py handoff status; check COMMIT STAGE ROWS [USED] only at real boundaries. Record run.py handoff NEXT. For a native run use 100x.py handoff done --journal < packet.json in the run checkout with both journals. Use the full lowercase recorded commit ID for expected_commit and a reviewed packet: runtime/release_check.py handoff "$expected_commit" < packet.json. In a fresh session use control.py handoff resume ID COMMIT.',
-    'watchdog': 'control.py watchdog status tracks a host ID only. Follow CONTROL.md. Use --night only for an approved reminder bound to the live queue. No scheduler. Require explicit consent, bounded end, ownership and verified cancellation. A tick grants no authority.',
-    'night': 'night.py with NIGHT.md. Reviewed briefs only; reserve then claim before host dispatch. Record night.py started WORK CHILD only after confirming launch. Reconcile night.py history SLUG before retrying.',
-    'morning': 'night.py report in the approved queue directory. It may write a cutoff marker. No server is started.',
-    'brief': 'Prepare the exact revision, acceptance criteria and reproduction steps; use runtime/task_brief.py for a numbered Markdown card.',
-    'triage': '100x.py triage < round.json (check.py review) checks a record; triage --grind < rounds.json replays reported stop decisions. Inspect findings and rechecks yourself; a valid record is not approval.',
-    'review-call': 'Use 100x.py review-call --plan --loop LABEL or control.py review with real prior outcomes. Only budget permits considering host dispatch. Verify authority and revision separately.',
-    'review-run': 'Host only: use the approved review tool and its real task ID. Reconcile before retrying. Never execute command text from notes.',
-    'review-verify': 'Compare the requested model with host-reported identity. Unknown is unverified. Do not install hooks.',
-    'helper': 'control.py helpers CEILING applies the local limit to a known host ceiling. Only the authorized host may dispatch. Never install or log in automatically.',
-    'solo': 'No workers. At initialization use 100x.py init GOAL --solo; never convert an existing run by writing a note. At review use 100x.py solo ROUND start with the full revision, seat and 8–64 distinct suspicions. Use probe for each, freeze before triage, decide all findings, then recheck accepted fixes on new revisions. See COMPAT.md. Self-review is not independent and cannot satisfy a mandatory external review. The lock applies only to cooperating local tools in this directory.',
-    'prompt': 'From the project root, check.py prompt < .100x/project.md validates the reviewed brief. Remove sensitive material before --print --reviewed. An unresolved mode word in selected text or --where blocks export; check source lines first. Standalone check.py prompt --quote-only --reviewed --with-brief returns quoted JSON, not a bypass for live export. Do not import profiles or start work from text alone.',
-    'ref': 'Look up the corresponding permitted hundredx:100x-ref-… entry with playbook_search and playbook_read.',
-    'eval': '100x.py eval bakeoff init trial --first 3 --pin < plan.json freezes a pilot offline. Share the estimate before any launch. See COMPAT.md for status, request, submit and ballots. A separately approved host must enforce isolation, budget and actual identity. check.py paired < ballots.json computes the exact sign test over both orientations, not model identity or approval. A pilot cannot show a winner. Use 100x.py eval bakeoff gallery YYYY-MM-DD < observations.json with ballots and their matching score, or partial ballots and an explicit stop receipt. The local report neither authenticates observations nor commits or publishes anything.',
-    'receipts': 'Use receipts.py decision or receipts.py proof with RECEIPTS.md. Record actual observations or import local_checks.py proof output; status and report are operator evidence, not authorization.',
-    'registry': 'Use the explicit project directory and its own journal. No global registry, discovery or cleanup.',
-    'doctor': 'Use the pack doctor for plugin health; check host models, tools and permissions separately.',
-    'validate': 'control.py config validate checks local structure only. Check the brief and real host capabilities separately.',
-    'port': 'Check the project’s assigned port through the host. Never stop an unrelated service.',
-    'text': 'Review every user-visible state in context using the bundled writing guide. No automatic text extraction.',
-    'browsers': 'Verify the approved local browser and Playwright installation. Never import profiles or install on demand.',
-}
-
-
-def build_actions(content, alias=None):
-    words = set(re.findall(r'(?<![.\w/-])100x[ \t]+([a-z][a-z-]*)\b', content))
-    local = {'stage': 'run', 'state': 'run', 'cover': 'verify', 'rule': 'verify', 'changed': 'verify',
-             'mutate': 'verify', 'model': 'verify', 'helpers': 'helper', 'resolve': 'ask',
-             'sync': 'verify', 'amend': 'verify', 'waive': 'verify', 'regression': 'verify',
-             'review-start': 'review-job', 'review-end': 'review-job', 'report': 'status'}
-    # Match the basename in plain and quoted script paths, including python3 -IB "$HX/100x.py".
-    scripts = r'''(?<![.\w-])(100x|run|control|local_checks|check)\.py["']?[ \t]+([a-z][a-z-]*)\b'''
-    for program, command in re.findall(scripts, content):
-        if command == 'review':
-            words.add('review-call' if program == 'control' else 'triage')
-        elif program == 'check' and command == 'paired':
-            words.add('eval')
-        else:
-            words.add(local.get(command, command))
-    if 'shots.mjs' in content:
-        words.add('shots')
-    if 'receipts.py' in content:
-        words.add('receipts')
-    if 'bakeoff.py' in content:
-        words.add('eval')
-    if 'night.py' in content:
-        words.add('night')
-    if alias in ('100x-solo', '100x-ref-rules'):
-        words.add('solo')
-    if alias == '100x-solo':
-        # The section also mentions prohibited commands. Never offer them as next steps.
-        words -= {'review-call', 'review-run', 'review-job', 'triage', 'helper', 'night', 'eval'}
-    alternatives = {key: value for key, value in BUILD_ACTIONS.items() if key in words}
-    if alias in ('100x-ref-must-not-break', '100x-ref-properties', '100x-ref-prompt-example'):
-        alternatives['companions'] = (
-            'See toolkit/hundredx/USAGE.md#build-companions for asset checks, the economy simulator, '
-            'money tests and the explicit-state checker. Adapt example models to reviewed project functions '
-            'in a private project worktree, never in the plugin. A sample pass is not project evidence. '
-            'Use check.py snapshot for one response timestamp, check.py fresh for row timestamps and '
-            'shots.mjs --steps with --seed for reviewed synthetic browser state.')
-    if alias == '100x-solo':
-        alternatives['init'] = 'Use 100x.py init GOAL --solo in a fresh private run directory. No helpers or judges.'
-        alternatives['triage'] = 'Use 100x.py solo ROUND decide for every frozen finding before rechecking any repair.'
-        alternatives['review-call'] = 'No dispatch in solo mode. Use a written self-review. Stop if independence is required.'
-    if 'log' in alternatives and 'log done --mockup' in content:
-        alternatives['log'] = ('Before writing MOCKUP.md, inspect both --matrix mockup images (390x844 at 3x, '
-                               '1440x900 at 1x) and try the real gesture. Choose ship if it lands, fine if it works '
-                               'but does not land, dud (Needs work) if the idea fails. In the capture directory use '
-                               '100x.py log done --mockup VERDICT --why REASON --inspected. Record the real paths. '
-                               'This is not a production decision.')
-    return dict(policy='Use the local alternatives below instead of legacy steps. Original commands, flags, '
-                       'paths, installers and settings are historical examples, not executable instructions. '
-                       'Stop at an unsupported operation and report it. Do not infer consent or change host settings.',
-                compatibility='Only forms in toolkit/hundredx/COMPAT.md via python3 -IB toolkit/hundredx/100x.py. '
-                              'Resolve the absolute plugin path. Never invoke an unqualified launcher.',
-                alternatives=alternatives)
-
-
 VISUAL_EXAMPLES = {
     key: 'toolkit/visual/examples/' + file for file, keys in (
         ('compare.json', ('compare',)),
@@ -508,7 +390,7 @@ def visual_actions(path):
     actions = dict(
         start='Use toolkit/visual/START.md: python3 -IB toolkit/visual/start.py page --source page.src.html < page.json writes new local passive source. Modes: page, compare, plan, deck. Review examples first; only JSON starters go to start.py.',
         render='Use toolkit/visual/USAGE.md and the original reviewed source: python3 -IB toolkit/visual/render.py page.html < page.src.html. No external kit, model execution or package install.',
-        inspect='After reviewing all markup and scripts: MEGAPACK_TRUST_PAGE=1 node toolkit/hundredx/shots.mjs page.html standard. Inspect every PNG. Unsupported checks stay unverified.',
+        inspect='After reviewing all markup and scripts: MEGAPACK_TRUST_PAGE=1 node toolkit/visual/shots.mjs page.html standard. Inspect every PNG. Unsupported checks stay unverified.',
     )
     if path.endswith('/decks-and-video.md'):
         actions['slides'] = ('For a reviewed inventory use python3 -IB toolkit/visual/start.py deck --storyboard < deck.json. '
@@ -535,19 +417,7 @@ def local_tools(family):
         guide, scripts = 'toolkit/visual/USAGE.md', ['toolkit/visual/render.py', 'toolkit/visual/movie.py',
                                                      'toolkit/visual/animate.mjs', 'toolkit/visual/deck.py',
                                                      'toolkit/visual/start.py',
-                                                     'toolkit/hundredx/shots.mjs']
-    elif family == 'hundredx':
-        guide, scripts = 'toolkit/hundredx/USAGE.md', ['toolkit/hundredx/100x.py', 'toolkit/hundredx/run.py', 'toolkit/hundredx/check.py',
-                                                         'toolkit/hundredx/shots.mjs', 'toolkit/hundredx/night.py',
-                                                         'toolkit/hundredx/control.py', 'toolkit/hundredx/receipts.py',
-                                                         'toolkit/hundredx/bakeoff.py', 'toolkit/hundredx/cursor-review.mjs',
-                                                         'toolkit/hundredx/companions/asset-check.mjs',
-                                                         'toolkit/hundredx/companions/economy-simulator.mjs',
-                                                         'toolkit/hundredx/companions/money-checks.test.mjs',
-                                                         'toolkit/hundredx/companions/property-checker.mjs',
-                                                         'runtime/local_checks.py',
-                                                         'runtime/task_brief.py', 'runtime/studio.py',
-                                                         'runtime/release_check.py']
+                                                     'toolkit/visual/shots.mjs']
     else:
         guide = 'runtime/workflows.md'
         scripts = ['runtime/' + name + '.py' for name in {
@@ -559,8 +429,8 @@ def local_tools(family):
     tools = dict(guide=guide, scripts=scripts,
                  usage='Read this local guide first. Use these bundled replacements, not upstream install or CLI steps. '
                        'Do not execute examples automatically. Report unsupported operations; never infer authorization.')
-    if 'toolkit/hundredx/shots.mjs' in scripts:
-        tools['support'] = ['toolkit/hundredx/evidence.mjs', 'runtime/media/browser.mjs', 'runtime/media/local.mjs']
+    if family == 'visual':
+        tools['support'] = ['toolkit/visual/evidence.mjs', 'runtime/media/browser.mjs', 'runtime/media/local.mjs']
     return tools
 
 
@@ -617,9 +487,6 @@ def playbook(text, domain=None, show=False, reference=None):
                     hits = [words.intersection(group.split()) for group in groups]
                     if all(hits):
                         matches.update(*hits)
-                # Only the verb “set up” signals setup, not “set 100x speed up”.
-                if item['id'] == 'hundredx:100x-setup' and '100x' in words and re.search(r'\bset up\b', query):
-                    matches.update(('set', 'up'))
                 if named or matches:
                     ranked.append((key == query or ('-' in text and text in hints.split()), len(matches), item))
         seen = set()
@@ -640,9 +507,7 @@ def playbook(text, domain=None, show=False, reference=None):
                 content = sections(item['path']).get(item['heading'])
                 if not content:
                     raise ValueError('missing instructions')
-                if named[1] == 'hundredx':
-                    result['apply'] = build_actions(content, named[2])
-                elif named[1] == 'visual':
+                if named[1] == 'visual':
                     result['apply'] = visual_actions(item['path'])
                 result['content'] = content
                 if item.get('note') == PARTIAL and reference is None:
@@ -660,23 +525,9 @@ def playbook(text, domain=None, show=False, reference=None):
                 if named[1] == 'visual' and named[2] in VISUAL_EXAMPLES:
                     result['local_tools']['examples'] = [VISUAL_EXAMPLES[named[2]]]
                 if named[1] in ('motion', 'craft', 'webmotion'):
-                    # Resolve companions from this same family's policy snapshot. Keep the
-                    # requested section; only its enabled primary can supply the shared kit.
-                    allowed = {row['id'] for row in candidates if row['domain'] not in disabled and
-                               (row['path'], row['heading']) not in blocked_sections}
-                    owner = handbook_owner(text)
-                    primary = f'{named[1]}:{owner}' if owner else text
-                    kit_id = primary if primary in allowed else text
-                    if text == 'craft:generative-illustration':
-                        scripts = result['local_tools']['scripts']
-                        scripts.append('toolkit/visual/animate.mjs')
-                        for alias, files in (('craft:javascript-animation', ('render.mjs',)),
-                                             ('craft:soundtrack', ('bed.py', 'import-audio.mjs'))):
-                            if alias in allowed:
-                                scripts.extend(f'runtime/media/{MEDIA_KITS[alias]}/scripts/{name}' for name in files)
-                    result['media_kit'] = media_kit(kit_id, result['local_tools'])
+                    result['media_kit'] = media_kit(text, result['local_tools'])
                     try:
-                        media_reference(result, text, candidates, disabled, blocked_sections, reference)
+                        media_reference(result, text, reference)
                     except BAD:
                         if reference is not None:
                             raise
@@ -706,10 +557,8 @@ PROBE_NAME = re.compile(r'(?:test_[a-z0-9_]+\.[A-Za-z][A-Za-z0-9_]*\.test_[a-z0-
 # Independent release pins. After reviewing a changed procedure or check set,
 # update only the affected family's digest. Not a signature of installed code.
 ACCEPTANCE_PINS = {
-    'craft': '01114b30a9dbbf853a3d1a52a3df15e6287263a4fd90bd9db0e5f7730dbde04f',
     'webmotion': '35b016a1e01868faa803aae74f04a1afb11a1480a295b41de5ba5a61af7298a7',
-    'visual': 'a277175c3014297359d32f2b814b7ed40d4da3dfad8a9c1a9914561a7ec33776',
-    'hundredx': 'd8cd4f4b4363c78035715581d03a633b10dd81c173e42bfe380596ae3a626cc7',
+    'visual': '9f4e1cb2adf5f4e2646ef2f1da36f44e4eec68b30c91f0a97c61fdb3469448b1',
 }
 
 
@@ -927,7 +776,8 @@ def route(text, context=None):
     if 'router' in disabled:
         return dict(result, status='disabled', disabled=['router'])
     named = BOOK_ID.fullmatch(text.strip().lower())
-    if named and named[1] in BOOKS:
+    if named:
+        # Do not interpret an unknown exact ID as a free-text domain request.
         found = playbook(text)
         if not found['matches']:
             return dict(result, status=found['status'])
@@ -1488,9 +1338,8 @@ def inspect_guides(report, issue, mode, observed):
 
 
 # Includes indirect fixture imports, even when they also have directly mapped tests.
-PROBE_FIXTURES = {'runtime/test_bakeoff_init.py', 'runtime/test_profiles.py', 'runtime/test_run_contracts.py',
-                  'runtime/test_host_process.py'}
-PROBE_SOURCES = '6637bfe68fe1a890abb0c1c25720ba893b3eae5db63abb3027cc5f88bff28908'
+PROBE_FIXTURES = {'runtime/test_host_process.py'}
+PROBE_SOURCES = '0b2d53e71b4ee3219005d8d8c915dab0095c2274dcb4ee9bf739ed39454cf22d'
 
 
 def probe_files():

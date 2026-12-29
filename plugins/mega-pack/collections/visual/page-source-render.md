@@ -38,7 +38,7 @@ After the block, report only the state reached: “Rendered locally; layout unch
 **Verify a new offline page.** No supplied preview? Produce the captures yourself when the bundled runner and an approved browser are available. From the fresh output folder containing the reviewed `page.html`, set `PLAYWRIGHT` to the absolute directory of the trusted local Playwright package. Grant trust only for this command:
 
 ```sh
-MEGAPACK_TRUST_PAGE=1 node "$VISUAL/../hundredx/shots.mjs" page.html quick --playwright "$PLAYWRIGHT"
+MEGAPACK_TRUST_PAGE=1 node "$VISUAL/shots.mjs" page.html quick --playwright "$PLAYWRIGHT"
 ```
 
 Check both receipts for overflow. Open `shot-390x844.png` (narrow phone) and `shot-1440x900.png` (desktop) **individually** at full size. Compare values, units, labels and captions with the source. Check contrast and clipping inside each figure, not just page width. Fix the source, rerender to fresh targets and inspect both again. A zero-overflow receipt alone is not a visual pass. If blocked, name the missing prerequisite and outstanding check. Never use this local path to bypass a failed host report; use that host’s look check. Export other formats only on request; see `DECK.md` for native shapes versus text-only PPTX.

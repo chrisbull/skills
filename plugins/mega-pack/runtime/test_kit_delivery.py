@@ -8,9 +8,9 @@ import pack
 class KitDelivery(unittest.TestCase):
     def test_doctor_detects_broken_installation_without_executing_tools(self):
         missing = {'skills/antislop-human/contrast-check.py', 'skills/antislop-human/contrast-mcp.py',
-                   'toolkit/hundredx/evidence.mjs', 'skills/keep-warm/scripts/plan.py', 'runtime/media/browser.mjs',
-                   'toolkit/hundredx/bakeoff.py', 'runtime/media/illustration/sprite.py',
-                   'runtime/media/javascript-animation/templates/explainer.html'}
+                   'toolkit/visual/evidence.mjs', 'skills/keep-warm/scripts/plan.py', 'runtime/media/browser.mjs',
+                   'toolkit/visual/shots.mjs', 'runtime/media/lower-thirds/scripts/render.mjs',
+                   'runtime/media/lower-thirds/templates/lower-third.html'}
         read = pack.read
 
         def damaged(root, rel, *args, **kwargs):
@@ -35,10 +35,10 @@ class KitDelivery(unittest.TestCase):
         import shutil
         import subprocess
         import tempfile
-        for alias in ('hundredx:100x-ref-polish', 'visual:generate-video'):
+        for alias in ('visual:generate-slides', 'visual:generate-video'):
             with self.subTest(alias=alias), tempfile.TemporaryDirectory() as tmp:
                 tools = pack.playbook(alias, show=True)['local_tools']
-                entry = 'toolkit/hundredx/shots.mjs'
+                entry = 'toolkit/visual/shots.mjs'
                 self.assertIn(entry, tools['scripts'])
                 self.assertFalse(set(tools['scripts']) & set(tools.get('support', [])))
                 for rel in [entry, *tools.get('support', [])]:
@@ -56,9 +56,6 @@ class KitDelivery(unittest.TestCase):
             'motion:talking-head': ('talking-head', 'talking-head.mjs'),
             'motion:talking-head-b-roll': ('talking-head-b-roll', 'transcribe.mjs'),
             'craft:lower-thirds': ('lower-thirds', 'render.mjs'),
-            'craft:javascript-animation': ('javascript-animation', 'asset-audit.mjs'),
-            'craft:soundtrack': ('soundtrack', 'sync-check.mjs'),
-            'craft:after-effects': ('after-effects', 'sequential-offset.jsx'),
             'webmotion:ascii-animation': ('ascii-animation', 'img-to-ascii.mjs'),
         }
         for alias, (kit, script) in required.items():
@@ -84,17 +81,12 @@ class KitDelivery(unittest.TestCase):
                     self.assertTrue(full.resolve().is_relative_to(pack.BASE.resolve()))
                     self.assertTrue(full.is_file() and not full.is_symlink(), rel)
                 delivered.update(assets)
-        for kit in ('lower-thirds', 'talking-head-b-roll', 'javascript-animation', 'talking-head',
-                    'gsap-web', 'shader-glsl', 'particle-system', 'soundtrack'):
+        for kit in ('lower-thirds', 'talking-head-b-roll', 'talking-head',
+                    'gsap-web', 'shader-glsl', 'particle-system'):
             self.assertTrue(any(name.startswith('runtime/media/' + kit + '/') for name in delivered), kit)
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_independent_tools_and_worked_examples_are_delivered_to_their_owner(self, _):
-        for key, path in [('generative-illustration', 'illustration/sprite.py'),
-                          ('soundtrack', 'soundtrack/scripts/import-audio.mjs')]:
-            result = pack.playbook('craft:' + key, show=True)
-            self.assertIn('runtime/media/' + path, result['local_tools']['scripts'])
-            self.assertEqual(result['media_kit']['directory'], path.split('/')[0])
+    def test_visual_worked_examples_are_delivered_to_their_owner(self, _):
         visual = pack.playbook('visual:compare', show=True)
         self.assertIn('--source', visual['apply']['alternatives']['start'])
         self.assertIn('toolkit/visual/examples/compare.json', visual['local_tools']['examples'])
@@ -102,32 +94,6 @@ class KitDelivery(unittest.TestCase):
             self.assertTrue((pack.BASE / example).is_file())
             self.assertNotIn(example, visual['local_tools']['scripts'])
         self.assertNotIn('local_tools', pack.playbook('visual:compare'))
-
-    def test_recovery_commands_get_real_local_handoffs(self):
-        for cmd, output in [('run.py recover', 'run.py recover'), ('run.py ask', 'run.py resolve'),
-                            ('run.py review-start', 'review-end'), ('run.py amend', 'run.py sync'),
-                            ('check.py prompt', '--reviewed'), ('night.py history', 'night.py started'),
-                            ('control.py watchdog', '--night'), ('run.py resume', 'run.py resume')]:
-            with self.subTest(command=cmd):
-                self.assertIn(output, str(pack.build_actions(cmd)['alternatives']))
-
-    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_native_owner_handoffs_do_not_send_users_to_an_absent_launcher(self, _):
-        for key in ('100x-ref-words', '100x-ref-voice', '100x-mockup', '100x-ref-trust'):
-            with self.subTest(key=key):
-                result = pack.playbook('hundredx:' + key, show=True)
-                text = result['content']
-                self.assertNotRegex(text, r'[/\$]100x[-:]|100x (?:config|shots|finish|log|browsers|helper)\b')
-                if key == '100x-mockup':
-                    self.assertIn('shots.mjs', text)
-                    self.assertIn('--plan mockup', result['apply']['alternatives']['shots'])
-                elif key == '100x-ref-trust':
-                    self.assertIn('receipts.py', text)
-                    self.assertIn('receipts', result['apply']['alternatives'])
-                else:
-                    self.assertIn('hundredx:100x-report', text)
-                    self.assertIn('hundredx:100x-continue', text)
-        self.assertIn('blocks export', pack.build_actions('check.py prompt')['alternatives']['prompt'])
 
     def test_project_copy_with_only_advertised_presenter_files_runs_offline(self):
         import os
@@ -155,36 +121,12 @@ class KitDelivery(unittest.TestCase):
             self.assertIn('shell environment', result['content'])
 
     @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_companion_read_resolves_the_parent_kit_only_while_enabled(self, policy):
-        for owner, children in {
-            'javascript-animation': ('review', 'characters', 'techniques'),
-            'after-effects': ('project', 'rigging', 'performance'),
-        }.items():
-            policy.return_value = (set(), set(), set(), set())
-            primary = pack.playbook('craft:' + owner, show=True)
-            row = primary['matches'][0]
-            for child in children:
-                alias = 'craft:' + owner + '-' + child
-                with self.subTest(alias=alias):
-                    policy.return_value = (set(), set(), set(), set())
-                    companion = pack.playbook(alias, show=True)
-                    self.assertNotEqual(primary['content'], companion['content'])
-                    self.assertEqual(primary['local_tools']['scripts'], companion['local_tools']['scripts'])
-                    self.assertEqual(primary['media_kit'], companion['media_kit'])
-                    policy.return_value = (set(), set(), set(), {(row['path'], row['heading'])})
-                    isolated = pack.playbook(alias, show=True)
-                    self.assertEqual(isolated['status'], 'matched')
-                    self.assertNotIn('handbook', isolated['media_kit'])
-                    self.assertNotIn('/' + owner + '/', str(isolated['local_tools']))
-                    self.assertEqual(isolated['media_kit']['assets'], [])
-
-    @patch.object(pack, 'policy', return_value=(set(), set(), set(), set()))
-    def test_media_copy_includes_the_real_seek_and_import_dependencies(self, _):
+    def test_media_copy_includes_the_real_seek_dependencies(self, _):
         import os
         import shutil
         import subprocess
         import tempfile
-        for alias in ('webmotion:threejs-animation', 'craft:generative-illustration', 'craft:javascript-animation-review'):
+        for alias in ('webmotion:threejs-animation', 'craft:lower-thirds', 'motion:talking-head'):
             with self.subTest(alias=alias), tempfile.TemporaryDirectory() as tmp:
                 result = pack.playbook(alias, show=True)
                 root = Path(tmp)
@@ -197,14 +139,13 @@ class KitDelivery(unittest.TestCase):
                     shutil.copyfile(pack.BASE / rel, dst)
                 for name in ('local.mjs', 'seek.mjs', 'browser.mjs'):
                     self.assertIn('runtime/media/' + name, support)
-                for rel in ['runtime/media/seek.mjs', *(p for p in scripts if p.endswith('/import-audio.mjs'))]:
-                    # Missing arguments must be rejected by the command, not by the module loader.
-                    proc = subprocess.run(['node', rel], text=True, capture_output=True, cwd=tmp, timeout=10,
-                                          env={'HOME': tmp, 'PATH': os.environ['PATH']})
-                    self.assertNotEqual(proc.returncode, 0)
-                    self.assertNotIn('MODULE_NOT_FOUND', proc.stderr)
-                    self.assertIn('Supply a local file and nonnegative times' if rel.endswith('/seek.mjs')
-                                  else 'Usage: node import-audio.mjs', proc.stderr)
+                rel = 'runtime/media/seek.mjs'
+                # Missing arguments must be rejected by the command, not by the module loader.
+                proc = subprocess.run(['node', rel], text=True, capture_output=True, cwd=tmp, timeout=10,
+                                      env={'HOME': tmp, 'PATH': os.environ['PATH']})
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertNotIn('MODULE_NOT_FOUND', proc.stderr)
+                self.assertIn('Supply a local file and nonnegative times', proc.stderr)
 
     def test_paths_never_leak_on_disabled_or_indirect_requests(self):
         for alias in pack.MEDIA_KITS:

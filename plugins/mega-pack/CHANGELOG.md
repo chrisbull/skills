@@ -1,9 +1,15 @@
 # MegaPack changelog
 
-## 0.34.2 — Find media and build procedures by task · 2026-12-28
+## 0.35.0 — Remove four bundled integrations · 2026-12-28
 
-- Match related search terms together. For example, “illustrated sprite” now finds the drawing workflow, while “sprite” still finds asset checks.
-- Find narrated portraits, the render queue, Media Encoder, mobile Lottie playback, 100x setup and independent feature review without knowing the procedure IDs. These are search fixes, not new host integrations.
+- Remove 95 procedure IDs, their dedicated tools, handbooks and lookup routes. The nine remaining collections provide 212 procedures. All 62 registered skills, two commands and three agents stay in place.
+- Use `toolkit/visual/shots.mjs` for page and slide screenshots. Keep lower thirds, kinetic typography, browser animation and WebGL available without the removed packages.
+- Keep separately managed originals unchanged. Earlier entries below describe their respective releases, not the current inventory.
+
+## 0.34.2 — Find procedures by task · 2026-12-28
+
+- Match related search terms together.
+- Find mobile Lottie playback without knowing the procedure ID. This changed search, not host support.
 
 ## 0.34.1 — Find browser techniques and capture local modules · 2026-12-28
 
@@ -78,7 +84,7 @@
 
 - Expose 85 detailed topics on request for 29 media procedures and six related specialist entries, including ready-to-fill briefs, quotes and approval templates. Index them on an authorized read only. Keep the current workflow separate from historical excerpts.
 - Add a frame-accurate cut-list generator for constant and variable tempo, a cancellable scoped hero entrance for an existing GSAP host, deterministic particle effects, a seekable illustrated film, a local original instrumental renderer, validated HTML on stdout and a deterministic PNG still export.
-- Provide a local `100x.py` front end to the existing journal, decision and proof records, verification, screenshots, queue, deadlines, watchdog records and prompt checker. Label real captures without renaming or overwriting them. No installation, host scheduling, execution of supplied command strings or implicit approval.
+- Add a local command for journal, decision and proof records. Label real captures without renaming or overwriting them.
 - Verify handoff packets against live pending state and clean Git commits. Capture intermediate UI states, replay Escape and pilot at one phone size before a full matrix.
 - Replay awkward layout states with synthetic localStorage values before page scripts, checked steps and hash-only seed receipts. No imported browser profiles or user-supplied init scripts.
 - Plan named review loops locally, check approved extensions against review history and the remaining clock, and bind exact expected output across proof attempts. Add read-only triage and review history replay, with explicit stop conditions and no automatic launch.
@@ -104,7 +110,7 @@
 
 ## 0.23.1 — Video exports and workflow corrections · 2026-12-27
 
-- Fix lower-third, B-roll and JavaScript animation exports on FFmpeg versions that interpret a bare stdin marker as a file descriptor. Select `pipe:0` explicitly without widening protocol access. Test all three renderers by decoding actual output frames.
+- Fix video exports, including lower thirds and B-roll, on FFmpeg versions that interpret a bare stdin marker as a file descriptor. Select `pipe:0` explicitly without widening protocol access. Test all three renderers by decoding actual output frames.
 - Separate ad deliverables from controlled experiments, protect whole subjects in vertical crops, and give speaker labels a dedicated handoff with inclusive frame numbers. Calculate each templated film’s length from its own record and distinguish local scene time from the full timeline.
 - Distinguish closing a run from delivering its result, preserve unfinished edits during recovery and report inconclusive comparisons without inventing a winner. Clarify how to revise a plan and what the bundled slide and video exporters preserve.
 
@@ -175,11 +181,11 @@
 
 - Register the selected guides, including release notes, planning, design, animation, inbox triage and handoff. Ten guides came from a previously retired upstream collection. The original minimalist guide lacked confirmed license information; that text is no longer distributed in current versions. See the release commit for the historical source list and `CREDITS.md` for current pins. This release did not yet include `split-to-prs`, `productivity-review` or `create-rule`.
 
-## 0.16.2 — 100x and visual-explainer sections re-scored on a clean judge
+## 0.16.2 — Re-score build and visual sections on a clean judge
 
-- Rewrite the `hundredx` and `visual` sections so all 71 scored keys reach 0.80 or above on one judge, scored with the user's global CLAUDE.md turned off, the mean of two runs each. Lowest: `references.video.md` 0.81, `100x-ref-open` 0.81, `video` 0.82.
+- Re-score 71 keys across two collections. Each reached 0.80 or above on that judge with global instructions turned off.
 - Earlier scores in this family came from a judge that loaded the global CLAUDE.md and could add items from outside the original. Those scores are replaced.
-- The `open` key was scored on the mean of three clean runs (0.83), not two.
+- One key was scored on the mean of three clean runs (0.83), not two.
 
 ## 0.16.1 — Superpowers sections re-scored on one judge
 
@@ -201,11 +207,11 @@
 
 - Remove the collection, its command and agent integrations, runtime aliases and benchmark rows. Retain legal notices for any remaining adapted material.
 
-## 0.13.0 — Five families from iart-ai, 100x and visual-explainer
+## 0.13.0 — Five new collections
 
-- Add five collections to the bundled workflows: `motion` (26 IDs, short-form and explainer video), `craft` (20, After Effects, Remotion, canvas animation and sound), `webmotion` (17, web motion, WebGL and brand motion), `hundredx` (77, the 100x build loop and its reference sections) and `visual` (33, visual-explainer pages, plans, diagrams and slide decks). They are `motion:`, `craft:`, `webmotion:`, `hundredx:` and `visual:` IDs.
+- Add five collections covering video, motion, browser graphics, engineering and visual explanations. The current collection list is in the [README](README.md).
 - Each collection has a map, a regression scenario file and section files condensed from MIT-licensed repositories pinned to one commit each. Their sources, licence texts in `licenses/` and blob IDs are in `CREDITS.md` and `tests/upstream-blobs.json`.
-- The five collections have no model trials yet, so the score record has no entries for them. The lookup warns `stale_trials` for each, and the release test allows that warning for these five only. `motion`, `craft`, `hundredx` and `visual` have no unverified mark in their maps; `webmotion` sections are marked unverified. `disabled_collections` accepts all five names.
+- Mark the five collections as not yet tested in this release and allow per-collection exclusions.
 - Add routing checks for one or more realistic requests per family. Each must route to its domain and return its section first.
 - Visual-explainer keys with a path or colon (`references/kit.md`, `visual-explainer:deliver`) are renamed to dotted keys (`references.kit.md`, `visual-explainer.deliver`), because a playbook ID allows only lowercase letters, digits, dots, dashes and underscores.
 

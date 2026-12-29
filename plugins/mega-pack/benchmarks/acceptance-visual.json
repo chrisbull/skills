@@ -19,7 +19,7 @@
       "test_visual_evidence.VisualEvidence.test_text_only_channel_returns_the_actual_document_without_fake_exports",
       "test_visual_delivery.VisualDelivery.test_offline_source_and_rendered_decisions_work_at_both_widths"
     ],
-    "trial": "d5d494e92985fd939af4ff8ea6501a20c3af704108a0da1bebdc897e5def5c90"
+    "trial": "671021863e1129dcc0eab764ab1ae2d8fb2a2d0d5a0f8f27479183c3fca22fb6"
   },
   "18": {
     "outcome": "Displays cited SQS and Postgres paths side by side at 1280 px and stacked at 320 px, with OK, Warn and Risk chips. Only Postgres is suggested; either keyboard choice works, silence returns null and conflicting suggestions or replies fail.",
@@ -41,18 +41,6 @@
     ],
     "trial": "f58108cadce4c5e134c5e57aa833a30c37f825f4cb49f15008640fe11a9ee1e0"
   },
-  "25": {
-    "outcome": "Maps 28 supplied decisions across seven sections to 23 numbered slides before HTML. Missing B4 and D4 block output. Splitting B4 recalculates destinations through slide 24. The rendered deck and native slide XML retain each mapped decision, reason and citation.",
-    "difference": "The JSON storyboard checks a reviewed inventory, not the original document. Authors must identify every source item, judge the takeaways and test reader understanding. Native XML checks do not prove editor playback.",
-    "kind": "alternative",
-    "tests": [
-      "test_visual_acceptance.VisualAcceptance.test_storyboard_then_render_preserves_every_decision_and_reason",
-      "test_visual_acceptance.VisualAcceptance.test_unmapped_items_fail_before_output_and_a_split_reindexes_the_story",
-      "test_visual_acceptance.VisualAcceptance.test_unknown_or_duplicate_links_and_ambiguous_headings_fail_closed",
-      "test_visual_acceptance.VisualAcceptance.test_inventory_text_is_visible_in_each_layout_at_phone_and_desktop_widths"
-    ],
-    "trial": "8b634b87db71663328baca195ebd819a01ae3b54b376dd23220fc966fb188dd2"
-  },
   "27": {
     "outcome": "Returns a complete two-slide HTML deck with SVG, captions and reciprocal links. The native exporter rejects the unsupported drawing without creating a PPTX, and a byte comparison detects removed diagrams, captions or links.",
     "difference": "Exercises an unsupported native export rather than assuming the old exporter is installed. HTML remains the source; no PowerPoint fidelity or recipient transfer is established.",
@@ -61,7 +49,7 @@
       "test_visual_delivery.VisualDelivery.test_html_fallback_survives_unsupported_native_export",
       "test_visual_boundaries.VisualBoundaries.test_finished_handoffs_detect_loss_even_with_a_closing_tag"
     ],
-    "trial": "9a18afc81d08cf2928dbb93528d04c0af33142b7ab389986b5049ad1e181c633"
+    "trial": "96682ece279bd1afe8f74520036e52eb859eb10e98722d66010acf5cae4b75e6"
   },
   "28": {
     "outcome": "Encodes and decodes a silent 180-frame 1280×720 MP4 at 30 fps. The diagram and burned-in caption change on frame 60, not 59. Wrong-label and wrong-caption controls fail the image match, and reverse seeks restore the expected scene.",

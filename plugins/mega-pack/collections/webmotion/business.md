@@ -121,7 +121,7 @@ Approved by [name / role] on [date] for [version]. Reopening intent requires wri
 
 This is a **draft**, not sign-off. Get written approval before design. For the next step, use only the relevant, enabled bundled playbook:
 
-- `craft:motion-art-direction` turns three agreed tone words into one named personality; `craft:animation-principles` handles timing and layers. Keep keyframes out of the brief.
+- Turn the three agreed tone words into one named personality. Describe the pace and what moves first. Keep keyframes out of the brief.
 - `webmotion:brand-motion-guidelines` records reusable tokens and rules if the direction spans multiple surfaces.
 - `webmotion:motion-pricing` costs the agreed output IDs. `webmotion:client-revisions` ties review rounds to the approved version.
 - `webmotion:video-delivery-specs` supplies the output schedule and QC checklist. Keep one ID per file from the brief through delivery.

@@ -9,11 +9,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-import wave
 
 import pack
 
@@ -21,6 +19,14 @@ import pack
 BROWSER = os.environ.get('MEGAPACK_TEST_PLAYWRIGHT')
 BROWSER_TEST = unittest.skipUnless(BROWSER, 'Set MEGAPACK_TEST_PLAYWRIGHT to a trusted absolute package directory')
 NATIVE = unittest.skipUnless(all(shutil.which(cmd) for cmd in ('ffmpeg', 'ffprobe', 'node')), 'Requires FFmpeg, ffprobe and Node')
+
+
+def require_x264():
+    encoders = subprocess.check_output(['ffmpeg', '-hide_banner', '-v', 'error', '-encoders'],
+                                       text=True, timeout=10)
+    entries = (line.split() for line in encoders.splitlines())
+    if not any(len(row) > 1 and row[0].startswith('V') and row[1] == 'libx264' for row in entries):
+        raise unittest.SkipTest('Local FFmpeg has no libx264 encoder')
 
 
 def lookup(alias):
@@ -39,6 +45,18 @@ def tool(alias, name, *, asset=False):
 
 
 class SourceIndex(unittest.TestCase):
+    def test_only_mapped_media_kits_and_sections_ship(self):
+        craft = pack.BASE / 'collections/craft'
+        mapping = json.loads((craft / 'map.json').read_text())
+        self.assertEqual(set(mapping), {'lower-thirds', 'kinetic-typography'})
+        self.assertCountEqual((p.name for p in craft.glob('*.md')), (item['file'] for item in mapping.values()))
+        web = json.loads((pack.BASE / 'collections/webmotion/map.json').read_text())
+        media = pack.BASE / 'runtime/media'
+        self.assertCountEqual((p.stem for p in (media / 'handbook').glob('*.json')), web)
+        self.assertCountEqual((p.name for p in media.iterdir() if p.is_dir() and p.name != '__pycache__'),
+                              ['scripts', 'handbook', 'talking-head', 'talking-head-b-roll', 'lower-thirds',
+                               'ascii-animation', 'gsap-web', 'particle-system', 'shader-glsl'])
+
     def test_freelance_package_proposal_has_no_unresolved_sibling(self):
         # This checks the source-level proposal only. Neither an install nor a removal.
         def read(path):
@@ -76,9 +94,13 @@ class SourceIndex(unittest.TestCase):
         ledger = (pack.BASE / 'benchmarks/media-source-audit.md').read_text(encoding='utf-8')
         pins = json.loads((pack.BASE / 'benchmarks/media-comparison.json').read_text())
         sources = re.findall(r'^\| `(iart-ai/[a-z-]+)` \| `([0-9a-f]{40})` \| ((?:\d+ \| ){7})', ledger, re.M)
+        self.assertCountEqual([repo for repo, _, _ in sources], [
+            'iart-ai/freelance-motion-skills', 'iart-ai/web-animation-skills', 'iart-ai/webgl-animation-skills'])
+        self.assertEqual(len(pins), 17)
         self.assertCountEqual([(repo, rev) for repo, rev, _ in sources],
                               {(row['repository'], row['revision']) for row in pins.values()})
         rows = re.findall(r'^\| `((?:craft|webmotion):[a-z0-9-]+)` \| ([^|]+) \|', ledger, re.M)
+        self.assertTrue(all(alias.startswith('webmotion:') for alias, _ in rows))
         self.assertCountEqual([alias.split(':')[1] for alias, _ in rows], pins)
         totals = []
         for repo, _, counts in sources:
@@ -87,7 +109,7 @@ class SourceIndex(unittest.TestCase):
             self.assertEqual((guides, refs), (len(owned), sum(map(len, owned))), repo)
             self.assertEqual(paths, guides + refs + assets + shared + empty + other, repo)
             totals.append((paths, paths - empty - other))
-        self.assertEqual(tuple(map(sum, zip(*totals))), (185, 114))
+        self.assertEqual(tuple(map(sum, zip(*totals))), (98, 63))
         for alias, references in rows:
             with self.subTest(alias=alias):
                 result = lookup(alias)
@@ -116,7 +138,7 @@ class SourceWorkflows(unittest.TestCase):
         return run.stdout if expect == 0 else run.stderr + run.stdout
 
     def pixels(self, path):
-        return self.command('ffmpeg', '-v', 'error', '-i', path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-')
+        return self.command('ffmpeg', '-v', 'error', '-i', path, '-vf', 'crop=96:96:0:0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-')
 
     @NATIVE
     def test_delivery_sheet_to_ascii_preserves_order_aspect_and_existing_output(self):
@@ -132,25 +154,47 @@ class SourceWorkflows(unittest.TestCase):
         self.command(sheet, 'sheet.png', 'white.png', expect=1)
         self.assertEqual((self.cwd / 'sheet.png').read_bytes(), original)
 
+    def test_encoder_probe_distinguishes_optional_x264_from_tool_failure(self):
+        rgb_only = ' V....D libx264rgb   libx264 H.264 RGB\n'
+        with patch.object(subprocess, 'check_output', return_value=rgb_only):
+            with self.assertRaisesRegex(unittest.SkipTest, 'libx264'):
+                require_x264()
+        with patch.object(subprocess, 'check_output', return_value=rgb_only + ' V....D libx264 H.264\n'):
+            require_x264()
+        with patch.object(subprocess, 'check_output', side_effect=subprocess.CalledProcessError(1, 'ffmpeg')):
+            with self.assertRaises(subprocess.CalledProcessError):
+                require_x264()
+
+    @NATIVE
+    def test_delivery_probe_checks_actual_picture_size_and_frame_rate(self):
+        require_x264()
+        self.command('ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=s=64x48:r=10:d=3',
+                     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', 'proof.mp4')
+        probe = tool('webmotion:video-delivery-specs', 'scripts/probe-mp4.sh')
+        self.assertIn(b'h264', self.command(probe, 'proof.mp4', '64x48', '10'))
+        self.command(probe, 'proof.mp4', '64x48', '10.5', expect=1)
+        self.command(probe, 'proof.mp4', '48x64', '10', expect=1)
+
     @NATIVE
     @BROWSER_TEST
-    def test_reviewed_sprite_to_seek_stills_numbered_frames_and_silent_master(self):
-        alias = 'craft:generative-illustration'
-        sprite = (sys.executable, '-IB', tool(alias, 'illustration/sprite.py'))
-        (self.cwd / 'part.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">'
-                                            '<rect fill="#ffffff" width="20" height="20"/>'
-                                            '<rect fill="#ff0000" x="4" y="4" width="12" height="12"/></svg>')
-        self.assertEqual(json.loads(self.command(*sprite, 'inspect', 'part.svg')), [{'index': 0, 'fill': '#ffffff'}])
-        self.command(*sprite, 'strip', 'part.svg', 'bad.svg', '--remove', '1', expect=2)
-        self.assertFalse((self.cwd / 'bad.svg').exists())
-        self.command(*sprite, 'strip', 'part.svg', 'sprite.svg', '--remove', '0')
-        self.command(*sprite, 'scene', 'scene.html', 'sprite.svg', '--size', '96x96', '--frames', '12')
-        self.command(tool(alias, 'scripts/seek-shot.sh'), 'scene.html', '0', '0.3', browser=True)
-        self.assertNotEqual(self.pixels('frame-0.png'), self.pixels('frame-0.3.png'))
-        renderer = tool(alias, 'javascript-animation/scripts/render.mjs')
-        self.command('node', renderer, 'scene.html', 'frames', '--pngs', browser=True)
-        self.assertEqual(sorted(f.name for f in (self.cwd / 'frames').iterdir()), [f'{i:06}.png' for i in range(12)])
-        exporter = tool(alias, 'toolkit/visual/animate.mjs')
+    def test_seek_stills_match_the_silent_master(self):
+        require_x264()
+        # Both public helpers must sample the same time, despite their different readiness contracts.
+        (self.cwd / 'scene.html').write_text('''<!doctype html><style>body{margin:0}</style>
+          <canvas width="96" height="96"></canvas><script>
+            const ctx = document.querySelector('canvas').getContext('2d');
+            window.seek = seconds => {
+              ctx.fillStyle = 'white'; ctx.fillRect(0,0,96,96);
+              ctx.fillStyle = 'red'; ctx.fillRect(30,12+3*Math.round(seconds*30),36,32);
+            };
+            window.ready = Promise.resolve().then(() => {
+              window.seek(Number(new URL(location.href).searchParams.get('t')));
+              window.__ready = true;
+            });
+          </script>''')
+        times = {i: str(i / 30) for i in (0, 6, 11)}
+        self.command(tool('craft:kinetic-typography', 'scripts/seek-shot.sh'), 'scene.html', *times.values(), browser=True)
+        exporter = tool('visual:generate-video', 'toolkit/visual/animate.mjs')
         self.command('node', exporter, 'scene.html', 'master.mp4', '--size', '96x96', '--frames', '12', '--playwright', BROWSER, browser=True)
         video = self.pixels('master.mp4')
         frame_size = 96 * 96 * 3
@@ -163,11 +207,73 @@ class SourceWorkflows(unittest.TestCase):
             self.assertGreater(len(rows), 600)
             return sum(rows) / len(rows)
 
-        for i in (0, 6, 11):
-            still = self.pixels(f'frames/{i:06}.png')
+        for i, seconds in times.items():
+            still = self.pixels(f'frame-{seconds}.png')
             actual = centre_y(video[i * frame_size:(i + 1) * frame_size])
             self.assertAlmostEqual(actual, centre_y(still), delta=1)
-            self.assertAlmostEqual(actual, 33 if i == 0 else 48, delta=2)
+            self.assertAlmostEqual(actual, 27.5 + i * 3, delta=1)
+
+    def seek(self, markup, *args, ok=True):
+        (self.cwd / 'study.html').write_text('<!doctype html><meta charset="utf-8">' + markup)
+        output = self.command('node', pack.BASE / 'runtime/media/seek.mjs', 'study.html', *args,
+                              browser=True, expect=0 if ok else 1)
+        return [json.loads(row) for row in output.splitlines() if row.startswith(b'{')]
+
+    @BROWSER_TEST
+    def test_composite_contrast_catches_a_fade_between_readable_holds(self):
+        template = '''<canvas width="160" height="80"></canvas><script>
+          const t=+new URL(location.href).searchParams.get('t');
+          const ctx=document.querySelector('canvas').getContext('2d');
+          ctx.fillStyle='GROUND'; ctx.fillRect(0,0,160,80);
+          ctx.fillStyle='#1a7c5d'; ctx.fillRect(135,0,25,80);
+          ctx.globalAlpha=t===7.5 ? FADE : 1;
+          ctx.fillStyle='#ecf4f3'; ctx.fillRect(0,0,80,80); window.__ready=true;
+        </script>'''
+        args = ('0', '7.5', '15', '--contrast=32,32:120,32:4.5', '--chroma=156,32:0.09')
+        bad = self.seek(template.replace('GROUND', '#090d16').replace('FADE', '.20'), *args, ok=False)
+        self.assertEqual([r['seconds'] for r in bad], [0, 7.5, 15])
+        self.assertEqual([r['checks'][0]['pass'] for r in bad], [True, False, True])
+        self.assertEqual(bad[0]['checks'][0]['colors'], ['#ecf4f3', '#090d16'])
+        self.assertLess(bad[1]['checks'][0]['value'], 2)
+        self.assertFalse(list(self.cwd.glob('frame-*.png')))
+        good = self.seek(template.replace('GROUND', '#060f0f').replace('FADE', '.90'), *args)
+        checks = [r['checks'][0] for r in good]
+        self.assertAlmostEqual(good[1]['checks'][1]['value'], .10, delta=.002)
+        self.assertEqual(checks[2]['colors'], ['#ecf4f3', '#060f0f'])
+        self.assertTrue(all(r['value'] > 12 for r in checks))
+        self.assertGreater(checks[0]['value'], checks[1]['value'])
+        self.assertEqual(len(list(self.cwd.glob('frame-*.png'))), 3)
+
+    @BROWSER_TEST
+    def test_interpolated_midpoint_is_painted_not_just_declared(self):
+        # Interpolate complementary colors in the browser, then probe the actual PNG.
+        study = '''<style>body{margin:0}div{width:800px;height:300px}</style><div></div>
+          <script>
+          const t=Number(new URL(location.href).searchParams.get('t'));
+          const amount=Math.abs(t-12)/12*100;
+          document.querySelector('div').style.background =
+            `color-mix(in oklch shorter hue, #0066ee ${amount}%, #ff9911)`;
+          window.__ready=true;
+          </script>'''
+        sample = '--chroma=416,166:0.09'
+        muddy = self.seek(study.replace('in oklch shorter hue', 'in srgb'), '6', sample, ok=False)
+        self.assertLess(muddy[0]['checks'][0]['value'], .04)
+        self.assertFalse(list(self.cwd.glob('frame-*.png')))
+        actual = self.seek(study, '0', '6', '12', '18', '24', sample)
+        results = [r['checks'][0] for r in actual]
+        self.assertTrue(all(c['pass'] and c['value'] > .09 for c in results))
+        self.assertEqual(results[0], results[-1])
+        self.assertEqual(results[1], results[3])
+        self.assertEqual(len({r['colors'][0] for r in results}), 3)
+
+    def test_bad_probe_never_opens_the_page(self):
+        (self.cwd / 'study.html').write_text('<!doctype html>')
+        for probe in ['--contrast=0,0:2,2:NaN', '--contrast=1,1:2,2:0', '--contrast=1,1:1,1:4.5',
+                      '--chroma=0,0:0', '--chroma=-1,1:0.12', '--chroma=4,0:Infinity', '--chroma=1,2']:
+            result = self.command('node', pack.BASE / 'runtime/media/seek.mjs', 'study.html', '0', probe, expect=1)
+            self.assertIn(b'Invalid color probe', result)
+            self.assertNotIn(b'Inspect the page', result)
+        self.assertFalse(list(self.cwd.glob('frame-*')))
 
     @BROWSER_TEST
     def test_cookbook_compiles_links_and_draws_all_three_transitions(self):
@@ -337,61 +443,3 @@ class SourceWorkflows(unittest.TestCase):
                     actual = pixels[4 * row + x]
                     for value, target in zip(actual, (red, 255 * p, blue, 255)):
                         self.assertAlmostEqual(value, target, delta=1, msg=(effect, p, row, x, actual))
-
-    @NATIVE
-    @BROWSER_TEST
-    def test_grid_to_canvas_to_mux_and_real_sync_verdicts(self):
-        grid = tool('craft:beat-sync-editing', 'beat-sync-editing/grid.py')
-        plan = json.loads(self.command(sys.executable, '-IB', grid, stdin=b'{"fps":10,"bpm":120,"intervals":[0,3,6]}'))
-        _, cut, end = [m['frame'] for m in plan['markers']]
-        self.assertEqual((cut, end), (15, 30))
-        # A 20 ms level step on a 1 kHz calibration tone; random noise creates false onsets.
-        page = '''<!doctype html><canvas width="64" height="48"></canvas><script>
-        const cut = CUT, c = document.querySelector('canvas').getContext('2d');
-        window.FRAMES = END; window.FPS = 10; window.CUES = [cut/FPS];
-        window.draw = async f => {
-          await Promise.resolve(); c.fillStyle = f < cut ? 'black' : 'white'; c.fillRect(0,0,64,48);
-          window.LAYOUT = [{id:'panel',kind:'keep',x:0,y:0,w:32,h:24},
-            {id:'label',kind:'text',x:4,y:4,w:16,h:8}];
-        };
-        window.SCORE = ac => {
-          const node = ac.createBufferSource(), b = ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);
-          const data = b.getChannelData(0);
-          for(let i=0;i<data.length;i++) {
-            const t = i/ac.sampleRate, dt = t - CUES[0];
-            data[i] = Math.sin(2*Math.PI*1000*t) * (dt>=0 && dt<.02 ? .6 : .2);
-          }
-          node.buffer=b; node.connect(ac.destination); node.start();
-        };</script>'''.replace('CUT', str(cut)).replace('END', str(end))
-        (self.cwd / 'film.html').write_text(page)
-        (self.cwd / 'overlap.html').write_text(page.replace('x:4,y:4', 'x:f===FRAMES-1?24:4,y:4'))
-        alias = 'craft:javascript-animation'
-        audit = tool(alias, 'javascript-animation/scripts/asset-audit.mjs')
-        layout = tool(alias, 'javascript-animation/scripts/layout-check.mjs')
-        self.assertIn(b'SAMPLE CLEAN', self.command('node', audit, 'film.html', browser=True))
-        (self.cwd / 'embedded.html').write_text(page + '<img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E">')
-        self.assertIn(b'NOT zero-asset', self.command('node', audit, 'embedded.html', browser=True, expect=1))
-        self.command('node', layout, 'film.html', '--every', '1', browser=True)
-        overlap = self.command('node', layout, 'overlap.html', '--every', '1', browser=True, expect=1)
-        self.assertIn(b'2.9s', overlap)
-        self.assertIn(b'1 collision', overlap)
-        render = tool(alias, 'javascript-animation/scripts/render.mjs')
-        self.command('node', render, 'film.html', 'shot', '--stills', '14,1.5s', browser=True)
-        self.assertLess(max(self.pixels('shot-0014.jpg')), 10)
-        self.assertGreater(min(self.pixels('shot-0015.jpg')), 245)
-        self.command('node', render, 'film.html', 'review.png', '--sheet', '1', browser=True)
-        self.assertEqual(len(self.pixels('review.png')), 720 * 540 * 3)
-        self.command('node', render, 'film.html', 'proof.mp4', browser=True)
-        self.assertEqual(json.loads((self.cwd / 'proof.cues.json').read_text()), [1.5])
-        with wave.open(str(self.cwd / 'proof.wav')) as capture:
-            self.assertEqual((capture.getnchannels(), capture.getframerate(), capture.getnframes()), (2, 48000, 144000))
-        probe = tool('webmotion:video-delivery-specs', 'scripts/probe-mp4.sh')
-        self.assertIn(b'h264', self.command(probe, 'proof.mp4', '64x48', '10'))
-        self.command(probe, 'proof.mp4', '64x48', '10.5', expect=1)
-        self.command(probe, 'proof.mp4', '48x64', '10', expect=1)
-        sync = ('node', tool('craft:soundtrack', 'soundtrack/scripts/sync-check.mjs'), 'proof.mp4')
-        self.assertRegex(self.command(*sync), rb'hard-cut\s+1\.50s.*\bok\b')
-        self.assertRegex(self.command(*sync, '--cues-file', 'proof.cues.json'), rb'cue\s+1\.50s.*\bok\b')
-        for cues, status, reason in [('[1.2]', 1, b'OFF-BEAT'), ('[0,2.9]', 2, b'Inconclusive')]:
-            (self.cwd / 'control.json').write_text(cues)
-            self.assertIn(reason, self.command(*sync, '--cues-file', 'control.json', expect=status))

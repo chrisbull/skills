@@ -101,25 +101,21 @@ OWN_CASES = [
 ]
 
 
-# Sample requests for the five families added in 0.13.0. Each must route to its domain, and its
+# Sample requests for the media, browser and visual families. Each must route to its domain, and its
 # section must be the first playbook match inside that domain.
 FAMILY_CASES = [
     ('motion:explainer-video', 'media', 'make a narrated explainer video'),
     ('motion:manim', 'media', 'explain a formula in a manim video'),
     ('motion:map-animation', 'media', 'map animation with routes and pins'),
     ('motion:caption-animation', 'media', 'caption a voiceover clip for a muted video feed'),
-    ('craft:after-effects', 'media', 'after effects video export with alpha'),
-    ('craft:remotion-video', 'media', 'build a remotion react video composition'),
-    ('craft:javascript-animation', 'frontend', 'canvas animation drawn in html with no assets'),
-    ('craft:beat-sync-editing', 'media', 'beat sync editing for a music video'),
+    ('craft:lower-thirds', 'media', 'lower third video edit'),
+    ('craft:kinetic-typography', 'media', 'kinetic typography for a video title'),
+    ('webmotion:lottie-animation', 'frontend', 'Lottie iOS playback in a web app'),
     ('webmotion:accessible-animation', 'frontend', 'accessible animation with reduced motion for a web page'),
     ('webmotion:gsap-web', 'frontend', 'scroll animation with GSAP in a web page'),
     ('webmotion:threejs-animation', 'frontend', 'dispose three.js scenes in a web app'),
     ('webmotion:motion-pricing', 'business', 'pricing for my motion project'),
     ('webmotion:glassmorphism', 'design', 'homepage design with glassmorphism surfaces'),
-    ('hundredx:100x', 'agents', 'run a 100x agent build from a brief'),
-    ('hundredx:100x-overnight', 'agents', 'run several agent briefs overnight'),
-    ('hundredx:100x-bakeoff', 'agents', 'bake-off test whether the agent skill beats no skill'),
     ('visual:state-machine', 'design', 'visual design of a state machine walked from the code'),
     ('visual:diff-review', 'review', 'code review of a diff with a visual page'),
     ('visual:generate-slides', 'media', 'make a slide deck video from a source document'),
@@ -135,6 +131,13 @@ class RoutingCoverage(unittest.TestCase):
             if domain not in json.loads(out).get('domains', []):
                 misses.append((request, domain))
         self.assertEqual(misses, [])
+
+    def test_unknown_exact_id_is_not_a_plain_language_request(self):
+        routed = json.loads(subprocess.run([sys.executable, str(PACK), 'route', '--', 'unknown:product'],
+                                           capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(routed['status'], 'unknown')
+        self.assertFalse(routed['domains'])
+        self.assertNotIn('playbook', routed)
 
     def test_family_sections_are_returned_in_their_domain(self):
         misses = []

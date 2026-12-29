@@ -4,21 +4,11 @@
 
 [Install and diagnose](OPERATIONS.md) · [Inventory and migration](catalog/README.md) · [Benchmarks](benchmarks/README.md) · [Hooks](#hooks) · [Credits](CREDITS.md) · [Changes](CHANGELOG.md)
 
-New in 0.34: [run the build checks](toolkit/hundredx/USAGE.md#build-companions) for asset folders, game economies, money calculations and state transitions. The example models show how the tools work. Test your own rules before claiming a project passed.
+[Route straight to standalone skills](OPERATIONS.md#try-it-without-installing) or scan the installed pack with `rules-distill`. Automatic suggestions stay local. A `user_only` result means you type the slash command yourself.
 
-In 0.33: [route straight to standalone skills](OPERATIONS.md#try-it-without-installing), scan the installed pack with `rules-distill` and [verify a narrated film with an offline score](benchmarks/craft-boundaries.md#current-audio-checks). Automatic suggestions stay local. A `user_only` result means you type the slash command yourself.
+For presentations, [check a slide inventory](toolkit/visual/START.md) before rendering or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md).
 
-In 0.32: [replay a swipe on a local prototype](toolkit/hundredx/USAGE.md), [record a timed-out review](toolkit/hundredx/COMPAT.md#triage-and-stop-decisions) or [turn a finished deck into a narrated movie](toolkit/visual/USAGE.md). The checks use a private Git checkout, loopback web app and offline media tools.
-
-In 0.31: [check a slide inventory](toolkit/visual/START.md) before rendering, [preview SVG cutouts and measure frame colors](runtime/media.md), or [run a solo review, check a handoff and export a comparison report](toolkit/hundredx/COMPAT.md).
-
-When a procedure carries an incomplete-answer warning, its exact read now gives the expected local outcome and what still differs. [Inspect or run the checks](benchmarks/README.md#checking-a-replacement) for one case or all 54. Looking up a procedure never executes a test or changes a score.
-
-In 0.30: [replay an interaction](collections/hundredx/ref-screens.md#reaching-states) with a checked button label and ID. Use `fits` to catch a canvas cropped after rotation, even when the page has no scrollbar. [Log a mockup verdict](toolkit/hundredx/COMPAT.md#decision-and-proof-receipts) with both screenshot hashes without closing a production run.
-
-In 0.29: the [one-job review adapter](collections/hundredx/ref-plans-apps.md#start-the-judge-with-the-bundled-cursor-sdk-peer) now includes the Cursor SDK side. An authorized host supplies its SDK, a private connection and an approved task. The plugin does not start models on its own.
-
-In 0.28: build a [seekable portrait](collections/craft/illustration.md) offline, [time a bed under narration](collections/craft/soundtrack.md), or [preview one comparison job](toolkit/hundredx/COMPAT.md#operator-only-python-bridge) before approving its exact cost and task. These examples use the bundled tools. A live reviewer still requires a separately authorized host.
+When a procedure carries an incomplete-answer warning, [inspect or run the checks](benchmarks/README.md#checking-a-replacement) to see what still differs. Looking up a procedure never executes a test or changes a score.
 
 ## Install as a Claude Code plugin
 
@@ -40,7 +30,7 @@ Pick the guide that owns the requested result. For example, diagnosing an incorr
 
 ## Bundled workflows
 
-The 24 guide entries stay small. A domain guide can retrieve one procedure without needing any upstream installation. The IDs below identify new material, not slash commands or permission to read another skill. One section may serve several related IDs.
+The 24 guide entries stay small. A domain guide can retrieve one procedure without needing any upstream installation. The nine collections have 212 approved IDs. These identify procedures, not slash commands or permission to read another skill. One section may serve several related IDs.
 
 | Collection | Use it for | Example ID |
 | --- | --- | --- |
@@ -50,9 +40,8 @@ The 24 guide entries stay small. A domain guide can retrieve one procedure witho
 | [mattpocock](collections/shaping/map.json) | Issue triage, tickets, vocabulary, prototypes and teaching | `mattpocock:triage` |
 | [addyosmani](collections/lifecycle/map.json) | Signals and alerts, retiring systems, quality bars and checking decisions | `addyosmani:observability-and-instrumentation` |
 | [motion](collections/motion/map.json) | Short-form, explainer, ad, talking-head and map video; condensed from iart-ai (MIT) | `motion:explainer-video` |
-| [craft](collections/craft/map.json) | After Effects, Remotion, canvas animation, beat sync and sound for motion work; condensed from iart-ai (MIT) | `craft:after-effects` |
+| [craft](collections/craft/map.json) | Lower thirds and kinetic typography; condensed from iart-ai (MIT) | `craft:lower-thirds` |
 | [webmotion](collections/webmotion/map.json) | Web, WebGL, SVG and Lottie motion, plus motion brand, pricing and brief work; condensed from iart-ai (MIT) | `webmotion:gsap-web` |
-| [hundredx](collections/hundredx/map.json) | The 100x build loop: start, judge, grind, overnight runs and their reference sections; condensed from 100x-engineer-skill (MIT) | `hundredx:100x-judge` |
 | [visual](collections/visual/map.json) | Visual-explainer pages, figures, state machines, plans, reviews and slide decks; condensed from visual-explainer (MIT) | `visual:visual-explainer` |
 
 From this physical folder in a trusted checkout:
@@ -63,25 +52,21 @@ python3 -IB runtime/pack.py playbook --show -- 'taste:brand-mark'
 python3 -IB runtime/pack.py route -- 'gstack:qa-only'
 ```
 
-Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The ten collections have [414 original regression scenarios and 14 additional direct cases](benchmarks/README.md). The first three groups used short responses; the remaining seven used uncapped responses. The supplement covers every alias previously tested only through a shared section. A lookup flags an alias with a failed assertion in either set. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
+Use [operations](OPERATIONS.md#workflow-lookup) for the lookup contract, opt-outs and migration limits. The [evaluation record](benchmarks/README.md) covers 253 original regression scenarios and 13 additional direct cases. The first three collections used short responses; the remaining six used uncapped responses. The supplement covers every alias previously tested only through a shared section. A lookup flags an alias with a failed assertion in either set. Absence of a warning does not establish equivalence. `retain: true` records a reason to keep a specialist. `false` proposes a comparison, not an activation change. No plugin, asset library, executable or hook is installed by lookup.
 
 ## Included tools
 
 - [Visual starters](toolkit/visual/START.md): use reviewed JSON to prepare an offline page, compare two options with paired figures, revise a plan without treating a reply as consent or start a deck with split and statement layouts. Check the rendered result before sharing.
-- [Decision and proof receipts](toolkit/hundredx/RECEIPTS.md): preserve meaningful alternatives, before/after observations and untested areas. [Paired scoring](toolkit/hundredx/USAGE.md#compare-two-versions-blind) checks ballot counts and the sign test separately from gathering actual evidence.
 
-Resolve paths from the installed plugin, not a checkout of the original skill. `playbook --show` returns instructions and a `local_tools` list of bundled scripts and their guide. It never runs a tool. Keep `local_tools.support` and `media_kit.support` in their original relative locations; these are imports, not commands. For example, `shots.mjs` needs `evidence.mjs` and two shared modules even to plan a capture. Run `python3 -IB runtime/pack.py doctor` from the plugin root to find missing helpers, including standalone skill scripts. Use these local equivalents when a section describes upstream CLI examples:
+Resolve paths from the installed plugin, not a checkout of the original skill. `playbook --show` returns instructions and a `local_tools` list of bundled scripts and their guide. It never runs a tool. Keep `local_tools.support` and `media_kit.support` in their original relative locations; these are imports, not commands. For example, `toolkit/visual/shots.mjs` needs its sibling `evidence.mjs` and two shared media modules even to plan a capture. Run `python3 -IB runtime/pack.py doctor` from the plugin root to find missing helpers, including standalone skill scripts. Use these local equivalents when a section describes upstream CLI examples:
 
 - [Developer workflows](runtime/workflows.md): manual reproduction and setup, idea folders, task receipts, test isolation, evidence and quality checks. An accessibility run needs an approved local adapter.
+- [Check a fix and challenge its tests](runtime/workflows.md#check-a-fix-and-challenge-its-tests) with a reviewed, approved offline adapter.
 - [Release checks](runtime/workflows.md#release-checks): Git ranges, exact-head CI, resume receipts and iOS simulator selection. Publication and live device operation still require authorized host tooling.
 - [Studio tools](docs/studio-tools.md): direction, responsive starters, type, data, local assets, five specialist validators and a browser probe. These are not upstream gate certification or copies of the original asset libraries.
 - [Visual export](toolkit/visual/USAGE.md): HTML, state walks, explicit replies and editable text PPTX. Use [native PowerPoint shapes](toolkit/visual/DECK.md) for simple flows and proportional bars. Make a 30 fps MP4 from reviewed PNGs, or use [the animation exporter](toolkit/visual/ANIMATE.md) for trusted, self-contained HTML with a seek function. Both accept optional local WAV audio. PPTX does not preserve the exact visual layout.
-- [Motion tools](runtime/media.md): prepare SVG and PNG sprites, export numbered frames, convert stills to text with FFmpeg, assemble overlays, check supplied audio and extract presenter portraits locally with explicit consent. Paid calls require separate approval. No credentials are needed for the offline checks.
-- [Local build commands](toolkit/hundredx/COMPAT.md): use `python3 -IB "$HX/100x.py"` with HX set to the absolute plugin `toolkit/hundredx` directory. The supported forms share the native journals. They do not require an upstream install or provide authority to spend, publish or schedule work.
-- [Local profiles](toolkit/hundredx/CONTROL.md): check role choices against a reviewed host inventory, preserve explicit settings when applying a preset, and compare a returned identity with the requested one. Use `control.py` directly for these operations. Use `check.py prompt --quote-only` with the documented review flags for a private data attachment, never as directions for another run.
-- [Blind comparison](toolkit/hundredx/COMPAT.md#offline-bake-off-preparation-and-receipt-checks): freeze 3 or 20 briefs at a Git commit, verify an estimate, prepare anonymous jobs and submit reviewed receipts before scoring. The host must isolate and run the jobs. No paid requests or model launches happen during preparation.
-- [Media handbook](runtime/media.md#look-up-a-reference): 85 optional topics, including editable production templates. Request only the topic you need. Use the current procedure for operations, not the historical notes.
-- [Build journal](toolkit/hundredx/USAGE.md): recover local checkpoints, outstanding requests, handoffs, property histories and review jobs without replaying host actions. Capture a Chrome viewport matrix on reviewed pages, [replay button steps or check each HTML slide](toolkit/hundredx/USAGE.md#replay-or-check-slides). The [overnight queue](toolkit/hundredx/NIGHT.md) records reservations and retries; the host must launch and stop workers. Use [run controls](toolkit/hundredx/CONTROL.md) for deadlines, review budgets, host reminder receipts and handoffs. [Check handoff notes](toolkit/hundredx/USAGE.md#verify-a-handoff) against the actual clean Git revision and [test fixes or seed defects](runtime/workflows.md#check-a-fix-and-challenge-its-tests) with an approved offline adapter. No unattended controller.
+- [Motion tools](runtime/media.md): convert stills to text with FFmpeg, render lower thirds, check video files and extract presenter portraits locally with explicit consent. Paid calls require separate approval. No credentials are needed for the offline checks.
+- [Media handbook](runtime/media.md#look-up-a-reference): 48 optional topics, including editable production templates. Request only the topic you need. Use the current procedure for operations, not the historical notes.
 
 ## Commands
 
