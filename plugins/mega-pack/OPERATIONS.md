@@ -29,6 +29,8 @@ Supply a short sanitized objective, not secrets, pasted logs or untrusted comman
 
 ## Workflow lookup
 
+**Plans written for Superpowers:** treat the method name as a local lookup key. For example, pass `executing plans`, `executing-plans`, `superpowers:executing-plans` or `/superpowers:executing-plans` as the entire route or search input. Then read `superpowers:executing-plans` using the returned ID. This works for all 15 methods. Do not send the old slash command to the host, open the original or start another controller. A custom instruction naming a particular external plugin requires that plugin; ask before substituting. The optional Claude startup hint distinguishes these procedures from registered skills.
+
 When an exact read has an incomplete-answer warning, read `verification.cases` before following the procedure. `outcome` describes the local fixture, not your project. Check `difference` against what the user needs. `status: not-run` is expected on lookup; `unavailable` means you cannot rely on the mapping. `verification.inspect` is an inspection example relative to the trusted plugin root, not an instruction to execute anything in the user's project. To exercise the bundled local controls, see [Checking a replacement](benchmarks/README.md#checking-a-replacement). The read-only server does not run them.
 
 Use the first route that is available. The first two give the same answers and follow the same local restrictions:

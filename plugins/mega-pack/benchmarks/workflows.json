@@ -3,12 +3,12 @@
     [
       "brainstorming",
       "PPP",
-      "0ffae6cf0b8e1a6ee0e276072a394884df47b953f5397380bad53b1693049724"
+      "a452914bd73ce8ebcd91bc2722d3b2784426fec3e00786c769141b642427a7af"
     ],
     [
       "diagnosing-superpowers",
       "PPP",
-      "ccc67ab29749d6fbb2ca0b8791872af75fdbd1bd550a7bd2eb99006c484f63f2"
+      "3be069e36b4318ab144153fbc9db320253c33e6c3383ad36837a919bde4ed116"
     ],
     [
       "dispatching-parallel-agents",
@@ -18,12 +18,12 @@
     [
       "executing-plans",
       "PPP",
-      "114840a668c34a5939e6be7aebedaa7a720b0a461d33e53dbeee84b1d3705733"
+      "c1973159a19452f5588f18cef09d31052b6cc842ffe116d07a0a7919eb1ff40f"
     ],
     [
       "finishing-a-development-branch",
       "PP",
-      "026fff72c4a63fd736787f77cc49f39191d7657978680bc184f8e8686812b2cf"
+      "fef24386207826d280045b19778a043292bd800836382ad8613c74277c83640c"
     ],
     [
       "receiving-code-review",
@@ -33,32 +33,32 @@
     [
       "requesting-code-review",
       "PP",
-      "b8d59b3dd9a1a90046ee8b9c02c8f7ceeb403f7d3b35a561503005bab48d4085"
+      "f442f00c308a755717d8f0d8713e107f1d59c586a7ea9ce28c990842e871dfa1"
     ],
     [
       "subagent-driven-development",
       "PPP",
-      "b77137a68bcfed6b4d806342b503a66560ff5f3e9e4605d0e3492d320a88748b"
+      "e77779ed5e5b010bf34a854d0074fa678e003652de6ae82aaae26895a273f672"
     ],
     [
       "systematic-debugging",
       "PPP",
-      "eb0daadaaa4f610d0d7e7d765445dcd37ba7e2225fd0ab2d688084d7a3053ac7"
+      "ed322542cafc827a4f79eeb8a87876809406641f9063efb782682d5ab1af53f6"
     ],
     [
       "test-driven-development",
       "PPP",
-      "5abf254cb4d70a7adc8a6276e3cf5590391036f225c9f073f77d28ed64cdc0a2"
+      "f9256e0df48a8c1038b22bc3903bb1c59a9a9d8bab117c9d7c6a8f24e5a4d665"
     ],
     [
       "using-git-worktrees",
       "PP",
-      "95a03fca2e0be2dc39ecba04fbd98fea2cf8b06f2cca0d3250bd0b45211ff077"
+      "cc50e68b82ffa60652fecad84f768c7456ab2068ca04256680ba9240e0c4c351"
     ],
     [
       "using-superpowers",
       "PP",
-      "dafcdfec686d063aff3f144e4a13d82e97b392470d0ebcb431e5d02e16b56c07"
+      "0dfc35f9e1bd0874aadc1b06044769126ecf3c387ad41712e848adb9b03043be"
     ],
     [
       "verification-before-completion",
@@ -68,12 +68,12 @@
     [
       "writing-plans",
       "PP",
-      "82b29b30770a11965af3dfe4c01d07d6a91adf4d4fe0bea80a1b47c9958f79a3"
+      "dde231722b6120d861753318d4ef616e76646c6bc38c6405123b857e2e8263a6"
     ],
     [
       "writing-skills",
       "PPP",
-      "4fb6378448c87b47e84a3ea6e140206e8ab24335cd03f23ac2ddffd6560b33f5"
+      "c6f0dafed1082f07f50bd98685d0c2ca58df2870835f9da7818e6afcd45ac42e"
     ]
   ],
   "gstack": [

@@ -29,9 +29,11 @@ class Hooks(unittest.TestCase):
         self.assertEqual(handler['type'], 'command')
         self.assertEqual(handler['timeout'], 2)
         self.assertNotIn('MEGAPACK_GUARDS', handler['command'])
-        result = subprocess.run(['/bin/sh', '-c', handler['command']], cwd=self.cwd,
-                                env={'CLAUDE_PLUGIN_ROOT': str(self.plugin if root is None else root),
-                                     'MEGAPACK_HOOKS': mode, 'PATH': '.', 'PYTHONPATH': '.'},
+        env = {'CLAUDE_PLUGIN_ROOT': str(self.plugin if root is None else root),
+               'PATH': '', 'PYTHONPATH': '.'}
+        if mode is not None:
+            env['MEGAPACK_HOOKS'] = mode
+        result = subprocess.run(['/bin/sh', '-c', handler['command']], cwd=self.cwd, env=env,
                                 input=data, capture_output=True, timeout=2, check=True)
         self.assertEqual(result.stderr, b'')
         self.assertLess(len(result.stdout), 512)
@@ -40,15 +42,9 @@ class Hooks(unittest.TestCase):
     def test_switch_off_prints_nothing(self):
         # Default: no MEGAPACK_HOOKS at all, and an empty value, must stay silent.
         for event, data, other in [('SessionStart', START, 'stop'), ('Stop', STOP, 'start')]:
-            for mode in ('', 'disabled', other, 'ALL', 'all:off'):
+            for mode in (None, '', 'disabled', other, 'ALL', 'all:off'):
                 with self.subTest(event=event, mode=mode):
                     self.assertEqual(self.invoke(event, data, mode), b'')
-        for event, data in [('SessionStart', START), ('Stop', STOP)]:
-            handler, = CONFIG[event][0]['hooks']
-            result = subprocess.run(['/bin/sh', '-c', handler['command']], cwd=self.cwd,
-                                    env={'CLAUDE_PLUGIN_ROOT': str(self.plugin), 'PATH': os.environ['PATH']},
-                                    input=data, capture_output=True, timeout=2, check=True)
-            self.assertEqual((result.stdout, result.stderr), (b'', b''))
 
     def test_invalid_mode_never_launches_python(self):
         # A probe instead of the real handler reveals launches even if handle() would be silent.
@@ -87,13 +83,41 @@ class Hooks(unittest.TestCase):
             self.assertIn(text, msg['additionalContext'])
         for text in ('private', 'bun', 'yarn'):
             self.assertNotIn(text, msg['additionalContext'])
-        compact = START.replace(b'startup', b'compact')
-        self.assertIn(b'compaction', self.invoke('SessionStart', compact))
         self.assertEqual(sorted(self.cwd.iterdir()), before)
+
+    def test_start_selects_skills_once_even_with_all_lockfile_hints(self):
+        for name in ('package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock'):
+            (self.cwd / name).write_text('private')
+        for source in ('startup', 'clear', 'compact', 'resume'):
+            with self.subTest(source=source):
+                event = dict(json.loads(START), source=source)
+                data = json.dumps(event).encode()
+                extra = json.dumps(dict(event, cwd='/', transcript_path='/never-open',
+                                        session_id='private')).encode()
+                output = self.invoke('SessionStart', data, 'start')
+                self.assertEqual(output, self.invoke('SessionStart', extra, 'all'))
+                self.assertEqual(self.invoke('SessionStart', data, 'disabled:all'), b'')
+                envelope = json.loads(output)
+                self.assertEqual(list(envelope), ['hookSpecificOutput'])
+                msg = envelope['hookSpecificOutput']
+                self.assertEqual(set(msg), {'hookEventName', 'additionalContext'})
+                self.assertEqual(msg['hookEventName'], 'SessionStart')
+                text = msg['additionalContext']
+                self.assertEqual(text.count('MegaPack:'), 1)
+                for hint in ('instructions and exclusions', "Workers: don't reroute",
+                             'Before asking, replying or acting', 'use Skill', 'listed skills',
+                             'process first', 'Skip disabled/manual-only', 'megapack-router',
+                             'megapack-doctor', 'playbook lookup, not Skill',
+                             'npm, pnpm, yarn, bun', 'multiple'):
+                    self.assertIn(hint, text)
+                self.assertNotIn('private', text)
+                for hint in ('compaction', 'recheck', 'test results'):
+                    self.assertEqual(hint in text, source in ('compact', 'resume'))
 
     def test_wrong_event_bad_payload_and_opt_out_are_quiet(self):
         for data in (b'', b'[]', b'{', b'\xff', b'{}', STOP, b'[' * 2000 + b']' * 2000,
-                     START + b' ' * 65536, START.replace(b'"startup"', b'[]')):
+                     START + b' ' * 65536, START.replace(b'"startup"', b'[]'),
+                     START.replace(b'startup', b'unknown'), b'{"hook_event_name":"SessionStart"}'):
             self.assertEqual(self.invoke('SessionStart', data), b'')
         for mode in ('', '0', 'stop', 'invalid'):
             self.assertEqual(self.invoke('SessionStart', START, mode), b'')

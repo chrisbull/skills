@@ -3,15 +3,15 @@
     "domain": "product",
     "file": "design.md",
     "heading": "Explore an unsettled design",
-    "retain": true,
-    "reason": "Visual choices work through a host preview or a static page. The live preview server, its page template and click capture are not bundled."
+    "retain": false,
+    "reason": "Host selection or a static preview with a revision-specific reply records a confirmed preference without a live server or click tracking."
   },
   "diagnosing-superpowers": {
     "domain": "agents",
     "file": "session.md",
     "heading": "Reconstruct a run from attributable evidence",
-    "retain": true,
-    "reason": "Case record, reader, issue, export, scrub and audit cards are bundled for any guide, not only Superpowers. Keep the original until the two are compared."
+    "retain": false,
+    "reason": "The run, issue, export and scrub cards preserve evidence and require independent privacy and citation checks before sharing."
   },
   "dispatching-parallel-agents": {
     "domain": "agents",
@@ -24,8 +24,8 @@
     "domain": "build",
     "file": "plan.md",
     "heading": "Carry out a plan inline and recover progress",
-    "retain": true,
-    "reason": "Task extraction and test-gated progress use short shell and Git commands in the section. Keep the original until the two are compared."
+    "retain": false,
+    "reason": "Local task extraction and test-gated receipts support progress. The coordinator checks global constraints, workspace, history and actual test results."
   },
   "finishing-a-development-branch": {
     "domain": "build",
@@ -52,15 +52,15 @@
     "domain": "agents",
     "file": "handoffs.md",
     "heading": "Gate delegated implementation and resume interrupted reviews",
-    "retain": true,
-    "reason": "Per-plan scratch files, a checked review range and re-review verdicts use Git commands in the section. Other version control needs manual steps. Keep the original until the two are compared."
+    "retain": false,
+    "reason": "Per-plan ownership, task briefs, verified Git ranges, outstanding edits and scoped re-review use the existing coordinator and local tools."
   },
   "systematic-debugging": {
     "domain": "build",
     "file": "debug.md",
     "heading": "Find where observed behavior first diverges",
-    "retain": true,
-    "reason": "A one-file-at-a-time leftover search for any test runner and a typed bounded wait are in the section. Keep the original until the two are compared."
+    "retain": false,
+    "reason": "An isolated local runner, manual controls for test selection and a bounded wait example cover polluter and readiness checks without the original scripts."
   },
   "test-driven-development": {
     "domain": "testing",
@@ -101,7 +101,7 @@
     "domain": "agents",
     "file": "guides.md",
     "heading": "Author and test reusable guidance",
-    "retain": true,
-    "reason": "Wording choice, pressure scenarios and diagram rules are bundled. Rendering uses Graphviz directly and is optional. Keep the original until the two are compared."
+    "retain": false,
+    "reason": "Trigger, pressure and revision checks are local. Render reviewed diagrams directly with Graphviz or trace the decisions manually."
   }
 }

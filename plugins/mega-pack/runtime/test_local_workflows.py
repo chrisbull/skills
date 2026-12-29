@@ -101,6 +101,9 @@ class Workflows(unittest.TestCase):
         self.cli('local_checks', 'isolate', runner, 'found', 'a', 'c')
         self.cli('local_checks', 'isolate', runner, '../found', 'a', code=2)
         self.cli('local_checks', 'isolate', self.runner('exit 1'), 'found', 'a', code=2)
+        # A setup failure can leave the same marker as the bug. It is not a hit.
+        self.cli('local_checks', 'isolate', self.runner(': > found; exit 1'), 'found', 'a', code=2)
+        self.cli('local_checks', 'isolate', runner, 'found', code=2)
         self.assertEqual([p.name for p in self.root.iterdir()], ['fixture tool'])
 
     def test_swapping_docs_during_creation_does_not_redirect_the_write(self):

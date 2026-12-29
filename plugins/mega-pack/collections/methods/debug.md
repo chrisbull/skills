@@ -13,30 +13,52 @@ Iron Law: no fixes without a completed root-cause investigation. Separate author
 ### Two intermittent cases
 
 - **Order pollution:** run the victim alone, then replay the failing order and seed. Keep the victim last and halve the prefix, resetting state between runs. For a non-monotonic failure, remove chunks to find a minimal interacting set. Compare single-worker and concurrent runs. Inspect leftover fixtures, timers, global overrides, paths, ports and transaction cleanup around the suspect. Prove the isolated pair fails, then passes in either order after correction.
-- **Readiness races:** before triggering the action, capture a baseline version and new operation ID. Require the expected visible state for that ID newer than baseline. Reject stale successes. On timeout report the ID, elapsed time, last observed version and state at each boundary. Define the actual completion condition, not elapsed time. Subscribe before the action and check current state, so fast events are not missed. Otherwise re-read state with a wait helper: a monotonic deadline, a terminal-error exit, cancellation, and the last safe observation on timeout. The helper returns the matched data, not `true`, and releases listeners and timers even on failure. Don't raise a timeout to hide a missing event. For a duration threshold, test with a controlled clock just before and at the threshold.
+- **Readiness races:** before triggering the action, capture a baseline version and new operation ID. Require the expected visible state for that ID newer than baseline. Reject stale successes. On timeout report the ID, elapsed time, last observed version and state at each boundary. Define the actual completion condition, not elapsed time. Subscribe before the action and check current state, so fast events are not missed. Otherwise re-read state with a wait helper: a monotonic deadline, a terminal-error exit, cancellation, and the last safe observation on timeout. Return the matching event or, for a count, distinct fresh events satisfying the predicate (e.g. two receipts for this job, not one replayed twice). Include expected and observed counts on timeout. Release listeners and timers even on failure. Don't raise a timeout to hide a missing event. For a duration threshold, test with a controlled clock just before and at the threshold.
+
+For example, given a **synchronous, nonblocking** snapshot of synthetic UI state, poll until the new job is visible. A blocking read needs its own cancellation and deadline. Use only safe diagnostic IDs.
+
+```ts
+type View = { id: string; version: number; state: 'pending' | 'visible' | 'failed' };
+async function waitForView(read: () => View, id: string, baseline: number,
+                           ms: number, signal: AbortSignal): Promise<View> {
+  if (!Number.isFinite(ms) || ms <= 0) throw Error('invalid timeout');
+  const start = performance.now();
+  let last = 'no snapshot';
+  for (;;) {
+    signal.throwIfAborted();
+    const elapsed = performance.now() - start;
+    if (elapsed >= ms) throw Error(`timeout ${id} after ${elapsed}ms: ${last}`);
+    const view = read();
+    signal.throwIfAborted();
+    last = `${view.id} v${view.version} ${view.state}`;
+    const left = ms - (performance.now() - start);
+    if (left <= 0) continue;
+    if (view.id === id && view.version > baseline) {
+      if (view.state === 'failed') throw Error(last);
+      if (view.state === 'visible') return view;
+    }
+    await new Promise<void>(resolve => setTimeout(resolve, Math.min(10, left)));
+  }
+}
+```
+
+Cancellation is checked at each sample, not during the short sleep. Test stale and unrelated success, fresh failure, cancellation, and a pending view through the deadline before relying on a passing sample.
 
 ### Name the test that leaves something behind
 
-When a stray file or folder appears after a full run, run each test file alone from a disposable checkout, and check for the stray probe after each. Set the first three lines for the project:
+First check that discovery completed successfully, covered the intended suite and returned at least one candidate. Failed, partial or empty discovery is inconclusive. For each candidate, use a separate disposable workspace from the same clean baseline. Isolate services and caches too. Check the marker is absent before setup. Only classify a hit after successful setup and confirmed, nonempty execution of the intended case. A failed runner that leaves a marker is **inconclusive**, not a hit. Check cleanup and background workers before moving on.
+
+With an approved offline adapter that enforces those checks, use the absolute trusted runtime path in approved scratch space:
 
 ```sh
-probe=./tmp/leftover
-tests() { find src -name '*.test.ts' | sort; }
-run() { npm test -- "$1"; }
-[ -e "$probe" ] && { echo "$probe already exists; clear it, then start again"; exit 2; }
-[ -n "$(tests)" ] || { echo "no test files matched; fix the search first"; exit 2; }
-tests | while IFS= read -r t; do
-  run "$t" </dev/null >/dev/null 2>&1; code=$?
-  [ -e "$probe" ] && { echo "created by $t"; break; }
-  [ "$code" -eq 0 ] || echo "exit $code: $t"
-done
+python3 -IB "$runtime/local_checks.py" isolate "$test_adapter" leftover caseOne caseTwo
 ```
 
-No output and exit code 0 means every matched file ran, passed and left nothing. It says nothing about files the search missed, so compare the list from `tests` with the full suite. Exit code 2 means nothing was checked. If no single file is guilty, use the halving method above. For leftover state that is not a file, replace both `-e` checks with a command that detects it.
+The adapter receives one case ID in an empty directory. It must fail on wrong or empty selection, setup errors or runner failure, and leave the named marker there only if the case produced it. The helper does not count tests itself. Exit 0 means no hit among selected cases. Exit 1 with a valid hit record identifies a suspect, not proof. Exit 2 or a missing result is inconclusive. Without an adapter, perform the same checks manually. Confirm the suspect alone from clean state, then replay it with the victim. If isolation doesn't reproduce it, use the halving method above.
 
 ### Correct, defend, verify
 
-Before any fix, write a regression test that demonstrates the cause and watch it fail. Then make a single fix that addresses the root cause, with no bundled refactoring. Repair the producer, then guard against bypasses: validate input, enforce the domain invariant where it is used, guard side effects against unintended targets, and emit a safe diagnostic for any remaining invalid state. Avoid duplicating business logic or swallowing errors.
+Before any fix, write a regression test that demonstrates the cause and watch it fail. Then make a single fix that addresses the root cause, with no bundled refactoring. Repair the producer, then guard against bypasses: validate input, enforce the domain invariant where it is used, guard side effects against unintended targets, and emit a safe diagnostic for any remaining invalid state. Test each guard by bypassing the previous layer in isolation. For test writes, reject empty targets and check resolved paths against the approved scratch root at a component boundary, not by string prefix: `run-old` is not inside `run`. Include traversal and symlink escapes. Avoid duplicating business logic or swallowing errors.
 
 Verify before claiming success: repeat the original reproduction, check a working neighbor, run the affected suite and any ordering or timing variations, and confirm that no other test breaks. Retry only proven transient, replay-safe operations; report unresolved failures as unresolved.
 
@@ -44,4 +66,4 @@ Verify before claiming success: repeat the original reproduction, check a workin
 
 **Red flags:** guessing, bundled fixes, skipping the test. When one appears, return to step one.
 
-**No root cause:** document what was investigated and ruled out, add retry, timeout and logging handling plus monitoring, and report the failure as unresolved with the observation still missing.
+**No root cause:** document what was ruled out, the missing observation and the unresolved failure. Don't add speculative retries or logging. Only mitigate an evidenced external condition within authority; verify recovery separately from diagnosis.

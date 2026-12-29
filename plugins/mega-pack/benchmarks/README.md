@@ -12,7 +12,7 @@ Routing, answering a scenario and completing a real task are different checks. A
 
 **Protocol.** Give the exact section and scenario to a fresh read-only Codex session, not the original or the assertions. Ask for a complete hypothetical answer without tools or real actions. Give the prompt, answer and ordered assertions to a separate judge without the guide. Record a pass only when every assertion passes. Keep failed judgments as well as successes; never choose the best of multiple samples.
 
-The first three collections (113 cases) retain historical short responses capped at 200 words. The other six (140 cases) used uncapped responses. The totals combine these protocols for inventory tracking, not a head-to-head test. These authored regression cases are not blind holdouts, human scores or executions. No assertion overrides current permission, safety or host requirements.
+gstack and Taste (98 cases) retain historical short responses capped at 200 words. The other seven (155 cases) used uncapped responses. The totals combine these protocols for inventory tracking, not a head-to-head test. These authored regression cases are not blind holdouts, human scores or executions. No assertion overrides current permission, safety or host requirements.
 
 | Collection | Fully passing cases | Passing assertions | Aliases with misses | Supplementary cases |
 | --- | ---: | ---: | ---: | ---: |
@@ -38,6 +38,34 @@ The 12 incomplete responses affect 11 aliases. See the [assertion index](#curren
 [Workflow trials](workflows.json) store `[source, P/F per assertion, fingerprint]` in each collection's `cases.json` order. The fingerprint is SHA-256 of `json.dumps([body, case], sort_keys=True).encode()` using the exact `playbook --show` content. Doctor checks freshness, not grading quality. [Paired trials](workflow-pairs.json) group corresponding masks and fingerprints by source in scenario order; original inputs are not distributed. Keep source text, raw responses and host paths private. For a new trial use the same scenario and no answer-length cap. Record the protocol separately. Inspect failure causes, especially compounded assertions. A failing alias must be retained and marked with the incomplete-scenario note. Never automatically retire an entry from a score.
 
 **Superpowers and Taste, 2026-12-27:** The earlier records were 10/15 (13 stale) and 12/21 respectively. Fresh runs exposed missed integration ownership, asynchronous diagnostics, registration and fold clearance, contrast during motion, depth and decorative returns. Revised the affected sections and rechecked their cases without changing the prompts or assertions. The table uses the last valid result for each current section. Overlength replies were discarded before grading. These are regression results after editing, not a holdout sample or certification of the upstream tools.
+
+## Superpowers 7.1.0
+
+[Comparison record](method-comparison.json) · [source pin and host scope](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195) · [local methods](../collections/methods/map.json)
+
+Recheck all 15 original [scenarios](../collections/methods/cases.json) in order, then the six `additional` scenarios in record order. The latter test previously unresolved support needs; do not add them to the collection totals. Each pair records ordered assertion grades and the exact bundled trial fingerprint above. Compare the public Git guides and relevant supporting material as reference text only. Do not run the original, use private sessions or copy upstream scripts. Earlier paired samples are historical; see Git revision `57e9e9f` for the previous workflow inputs.
+
+**2026-12-29, one paired sample.** Two independent answerers received the same synthetic prompts, one with the pinned reference and one with the exact local sections. Neither received grades or assertions, and neither had a response limit. A third reader judged the 42 shuffled, unlabeled replies against the ordered assertions without either guide. We checked the quoted evidence against the answers and the local inputs against the delivered sections. Twelve sections changed, and all 15 were resampled. The local sample met 37/37 original and 12/12 additional assertions. The reference sample met 34/37 and 11/12. It missed the unexplained gap in a timeline, integration ownership, whole-change verification and outstanding local work in a review package. These are misses in sampled answers, not proof that the original cannot do those things.
+
+After review, three sections changed: requesting review, delegated implementation and debugging. A fresh answerer and independent judge reassessed all five affected local inputs with the same prompts and no length limit. All 12 assertions still passed. `before_review` preserves the initial fingerprints and grades by zero-based pair index. The reference answers and grades did not change.
+
+A second review changed the rule for unclear design goals and the full-history checks for inline work, delegated tasks and review requests. A new answerer and separate judge covered all seven affected inputs, including the three additional design, inline and delegation cases. All 17 assertions passed. `before_range_review` records the earlier local inputs and grades by the same index. In both rounds the current record uses the latest sample, never the best sample.
+
+Separate local checks covered stale and conflicting preview replies, keyboard and pointer selection at 320 and 1280 px in offline Chrome, task and receipt failures, a hidden out-of-scope Git change, an outdated branch tip, a transient path added and removed on a merged branch, test discovery and isolation, stale and terminal UI states, deadline and cancellation, and valid and malformed DOT. Review found the old shell fallback could flag a marker left by failed setup. It was removed. The isolation test now requires an inconclusive result on that input. Only the bundled tools and synthetic examples ran. The original stayed disabled.
+
+The 66 support files outside the original 15 primary guides break down as follows. The decisions concern Claude Code on macOS, not identical commands or other hosts.
+
+| Original support files | Replacement and limits |
+| --- | --- |
+| Design (7) | Builder review card plus matched, revisioned options. An explicit host reply or the optional offline `visual:kit` renderer replaces the live companion, page frame, start/stop scripts and click capture. A choice never approves implementation. |
+| Run diagnosis (19) | Seven evidence checks, session matching, issue and report cards, scrub and independent audit. Recheck citations after redaction. Never infer cost from overlapping counters or publish automatically. No live issue or transcript was used. |
+| Inline plans (2) and delegated work (15) | `task_brief.py` isolates a card. Compare with the full plan for the header, constraints and closing checks. `plan_ledger.py` rejects failed or empty results; a receipt proves neither history nor tests. The coordinator verifies workspace identity, ownership, ancestry, full range, uncommitted changes, reviewer verdicts and re-review. These are explicit steps, not a workspace daemon or a Git wrapper. |
+| Review (1) and TDD (1) | Independent review brief, severity and recheck; real-boundary red and green tests. The working-tree diff tool is not a frozen range. |
+| Debugging (5) | Trace upstream, test each guard, isolate polluters with `local_checks.py` and an approved nonempty runner. The bounded wait example rejects stale views, failed operations, cancellation and timeout. |
+| Method selection (7) | Use the active host listing and its invocation rules. A short optional Claude hint replaces automatic injection. No Windows launcher, other host plugin or second dispatcher. |
+| Guide authoring (9) | Test triggers, near misses and pressure cases before and after the revision. Render reviewed graphs individually with an existing Graphviz installation, or check paths manually and disclose the missing render. |
+
+Run `python3 -IB -m unittest discover -s runtime -p 'test_method_delivery.py'` from the plugin root for the sampled inputs, explicit preview replies and checked task handoff. Also require `python3 -IB -m unittest discover -s runtime -p 'test_collections.py'` to pass for name discovery, exact reads and exclusion controls. Run `test_local_workflows.py` from a writable checkout for isolation and negative cases. Run `python3 -IB -m unittest discover -s hooks/session` for the registered shell entry. The [operating guide](../OPERATIONS.md#workflow-lookup) describes invocation and exclusions. These tests do not grade new answers or authorize uninstalling a plugin.
 
 ## Checking a replacement
 
