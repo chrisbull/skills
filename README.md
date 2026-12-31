@@ -93,7 +93,7 @@ Standalone, so you can install or enable one without the rest (`/plugin install 
 
 ## Contributing
 
-House rules for humans and agents live in [AGENTS.md](./AGENTS.md). Run `scripts/check.sh` before you open a PR.
+For community skills, [improve an existing MegaPack skill](./docs/community-skill-integration.md) rather than adding a competing one. Follow [AGENTS.md](./AGENTS.md) and run `scripts/check.sh` before you open a PR.
 
 ## License
 

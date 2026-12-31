@@ -27,7 +27,7 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 
 **`plugins/mega-pack/`** follows the rules above, plus these:
 
-- **Layout exception:** the 24 guides stay flat at `megapack-*/`, not in `skills/<skill-name>/`. Their relative links, the runtime and Skillshare's link names depend on that path, and a guide outside `skills/` can be disabled. Don't move them. My own skills, and skills taken from other projects, go in `skills/<skill-name>/`. All of them are listed in its `README.md`, not the top-level one.
+- **Layout exception:** the 24 guides stay flat at `megapack-*/`, not in `skills/<skill-name>/`. Their relative links, the runtime and Skillshare's link names depend on that path, and a guide outside `skills/` can be disabled. Don't move them. Standalone skills go in `skills/<skill-name>/`. Community integrations extend the current owner in place. All of them are listed in its `README.md`, not the top-level one.
 - **Skills in `skills/` have no off switch of their own.** Claude Code loads that whole folder, so `skill-state.sh` refuses them. To stop one loading, remove it, or move it out to `plugins/mega-pack/<skill-name>/`, list it there in the manifest, then disable it.
 - **Commands** are `commands/<command-name>.md` with a `description`, listed in the manifest's `commands` array. A command that starts agents or changes code is user-invoked (`disable-model-invocation: true`). Name agents in full, such as `mega-pack:code-reviewer`.
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file. Record each copied file's upstream Git blob ID in `tests/upstream-blobs.json`; a test uses it to check the "changed" column.
@@ -35,7 +35,11 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 - What is covered and what is deferred is in [docs/megapack-scope.md](./docs/megapack-scope.md#deferred). Don't add a deferred item without a decision to do so.
 - After a change, also run `node --test plugins/mega-pack/tests/*.test.js`.
 
-## Adding or changing a skill
+## Integrating a community skill
+
+Read the [integration playbook](./docs/community-skill-integration.md) before importing or updating community material. Improve the existing owner for each capability, not the number of skills. Prove the improvement and check for competing triggers without relying on the original. If no owner fits, defer that part until a new standalone skill is explicitly approved. An explicit request for a distinct standalone skill is that approval. Do not use the creation checklist as the default import path.
+
+## Creating a standalone skill
 
 1. Put a new skill in MegaPack, at `plugins/mega-pack/skills/<skill-name>/SKILL.md`, unless it belongs to another plugin. The folder name must match the `name` in the frontmatter.
 2. Add `agents/openai.yaml` beside it with `interface.display_name` and `interface.short_description`.
