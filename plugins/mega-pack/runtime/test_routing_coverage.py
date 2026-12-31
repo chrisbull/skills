@@ -50,6 +50,7 @@ OWN_CASES = [
     ('create-rule', 'scope a .cursor/rules/queries.mdc file to our reports'),
     ('create-rule', 'write a rule for Cursor'),
     ('darkmatter-ui', 'install darkmatter ui blocks'),
+    ('darkmatter-ui', 'create a new reports page in our Darkmatter UI app'),
     ('skill-finder', 'find me a skill for PDFs'),
     ('claude-md-improver', 'improve my CLAUDE.md'),
     ('frontend-design', 'make a distinctive UI design'),

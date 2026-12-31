@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.35.2 — Align Darkmatter UI pages · 2026-12-31
+
+- Use one shared container per ordinary page and check both content edges against a sibling on phone and desktop. Include a CSS fallback for 0.1.0.
+- Clarify that controls are public on npm and editable blocks install from the local app. Stop routing generic requests for private React controls to Darkmatter UI.
+
 ## 0.35.1 — Resolve Superpowers methods without the original · 2026-12-29
 
 - Route all 15 method names to their bundled procedures, including titles and old slash-prefixed labels passed to lookup. A read still needs the exact returned ID. No new slash commands or automatic skill calls.

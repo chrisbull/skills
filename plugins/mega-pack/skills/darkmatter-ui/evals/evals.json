@@ -10,13 +10,19 @@
     {
       "id": 2,
       "prompt": "Add the Darkmatter UI inbox to our Next app. Our components alias points at widgets and we already have read and archive actions.",
-      "expected_output": "Look up inbox, use the private scoped package and versioned block source, import the copied Inbox under widgets/darkmatter, reuse the stylesheet once, wire messages and host actions, and check keyboard navigation and themes.",
+      "expected_output": "Look up inbox, use the public npm controls and versioned local block source, import the copied Inbox under widgets/darkmatter, reuse the stylesheet once, wire messages and host actions, and check keyboard navigation and themes.",
       "files": []
     },
     {
       "id": 3,
       "prompt": "Refresh @darkmatter-ui/react and bring in upstream workspace sidebar changes, but keep our custom navigation.",
       "expected_output": "Check compatibility, update only the supported controls dependency, preview the workspace diff for the actual sidebar path, merge selectively without overwriting, then verify navigation and inspect the lockfile.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Create a new reports page in our Darkmatter UI app. We use @darkmatter-ui/react 0.1.0 and the shared layout already has <main className='dm-container'>.",
+      "expected_output": "Inherit exactly one dm-container from the layout. Check that the global fallback exists once for 0.1.0. Avoid a Container import, nested wrapper or page-specific width, side padding or centering. Compare both content edges with a sibling page on phone and desktop.",
       "files": []
     }
   ]
