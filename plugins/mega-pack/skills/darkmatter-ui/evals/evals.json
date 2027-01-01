@@ -22,7 +22,25 @@
     {
       "id": 4,
       "prompt": "Create a new reports page in our Darkmatter UI app. We use @darkmatter-ui/react 0.1.0 and the shared layout already has <main className='dm-container'>.",
-      "expected_output": "Inherit exactly one dm-container from the layout. Check that the global fallback exists once for 0.1.0. Avoid a Container import, nested wrapper or page-specific width, side padding or centering. Compare both content edges with a sibling page on phone and desktop.",
+      "expected_output": "Check installed exports. Version 0.1.0 lacks AppShell and Container. Reuse the existing single wrapper while pinned. For a shell migration, upgrade to a verified 0.2.0 package and replace the fallback without nesting.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Build a new app layout/sidebar with an overview, list, detail and settings.",
+      "expected_output": "Verify 0.2.0 exports and start from app-starter. Use AppShell, Settings left and ThemeToggle right in SidebarFooter, System on first paint, one Container per page and shared cards and rows. Run darkmatter-ui check.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "Move our existing signed-in app to Darkmatter UI. Keep admin-only routes and live totals.",
+      "expected_output": "Map the frame, nav, titles, cards and rows to shared parts. Remove local styles, preserve routes, permissions and data, run the checker and compare with a sibling app in light, dark and phone views.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "Hand-write a sidebar for our signed-in app with a new kind of group badge.",
+      "expected_output": "Use AppSidebar, SidebarGroup and SidebarItem. Check existing count and dot props. Add any missing capability to the library and catalog first. Do not write local sidebar CSS.",
       "files": []
     }
   ]

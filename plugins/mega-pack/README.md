@@ -207,7 +207,7 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 - [agent-harness-tuner](skills/agent-harness-tuner/SKILL.md) — tune an agent's role card and skills against its eval suite, then validate once on a held-out set.
 - [continuous-learning](skills/continuous-learning/SKILL.md) — propose verified lessons and save them through the managed repository on request.
 - [create-rule](skills/create-rule/SKILL.md) — write a scoped Cursor project rule in `.cursor/rules/` and check matching and unrelated paths.
-- [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — lay out pages, use public npm controls and install or upgrade editable blocks from the local app.
+- [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — build or migrate signed-in layouts, sidebars and pages with AppShell, check shared styles and upgrade controls and editable blocks.
 - [one-at-a-time-questions](skills/one-at-a-time-questions/SKILL.md) — ask several questions one by one with lettered options and a recommended pick, then recap.
 - [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
 - [prompt-rewriter](skills/prompt-rewriter/SKILL.md) — rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
