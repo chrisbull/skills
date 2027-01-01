@@ -4,7 +4,11 @@ This repo holds my agent skills and ships them as Claude Code plugins under `plu
 
 ## Where development happens
 - Do all development locally on your own `task/<short-name>` branch from `main`. Before editing, create a dedicated git worktree at `.worktrees/<topic>` inside this repo. Never edit the main checkout.
-- A merge on GitHub reaches a Mac only when the plugin is updated there.
+- Edit the plugin source under `plugins/`, never an installed copy. [Run dev locally](./README.md#run-dev-locally) to preview a plugin from the worktree without installing it.
+
+## Coding agent memory
+
+If MemPalace is available, search wing `skills`, room `decisions` before answering about past work. Save lasting decisions and lessons there, not in repo memory files. Keep secrets and private machine details out of both.
 
 ## Branches
 
@@ -18,7 +22,7 @@ This repo has one long-lived branch, `main`. There is no `dev`.
 ## Focused checks
 
 - From the diff, select only the cases or files covering the change and affected callers. Prove behavior changes red then green. Run a full suite only when explicitly requested, never as a fallback. If no test matches, smoke-test the changed path directly or check it manually and report the coverage gap.
-- Run `scripts/check.sh` for changes to plugin structure, manifests, marketplace, skill state, invocation metadata, agents, commands, README indexes or the validator itself. It checks packaging, not behavior. For a routing change, also check a sample request and a nearby non-match.
+- Run `scripts/check.sh` for changes to plugin structure, manifests, marketplace, skill state, invocation metadata, agents, commands, README indexes or the validator itself. It checks packaging, not behavior. Validate the affected plugin too, for example `claude plugin validate --strict plugins/megapack`. For a routing change, also check a sample request and a nearby non-match.
 - Examples from the repo root (choose what applies, not a checklist):
   - Script: `node --test --test-name-pattern='a plugin missing from the marketplace' scripts/repo-scripts.test.js`
   - MegaPack manifest: `node --test --test-name-pattern='the manifest lists' plugins/megapack/tests/packaging.test.js`
@@ -28,14 +32,14 @@ This repo has one long-lived branch, `main`. There is no `dev`.
 
 Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be installed or enabled (for example in a Claude Project) without the others. There is no plugin at the repo root, and no root `skills/` folder.
 
-- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, `commands/<command-name>.md` for slash commands, `hooks/` (`hooks.json` and its scripts), `mcp/` for a bundled MCP server (registered inline in the manifest's `mcpServers`, not in a `.mcp.json`), and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), so its skill name matches the plugin folder and skillshare can link the whole plugin as one skill folder, which Claude Code loads as `<name>@skills-dir`. A plugin with several skills uses `skills/<skill-name>/SKILL.md`; MegaPack's guides are the one exception (below). Each skill is a folder with a `SKILL.md` and an `agents/openai.yaml`.
-- The manifest's `name` matches the folder. Its `skills` and `agents` arrays list every skill folder and agent file in the plugin.
+- Layout: `.claude-plugin/plugin.json`, a `README.md`, `agents/<agent-name>.md` for subagents, `commands/<command-name>.md` for slash commands, `hooks/` (`hooks.json` and its scripts), `mcp/` for a bundled MCP server (registered inline in the manifest's `mcpServers`, not in a `.mcp.json`), and skills. A plugin with one skill keeps it at the plugin root (`SKILL.md`, `agents/openai.yaml`, manifest `"skills": ["./"]`), with the skill name matching the plugin folder. A plugin with several skills uses `skills/<skill-name>/SKILL.md`; MegaPack's guides are the one exception (below). Each skill is a folder with a `SKILL.md` and an `agents/openai.yaml`.
+- The manifest's `name` matches the folder. Its `skills` and `agents` arrays list every enabled skill folder and agent file in the plugin.
 - Add the plugin to `.claude-plugin/marketplace.json` with `source: "./plugins/<plugin-name>"`, and list it under **Plugins** in the top-level `README.md`, linked to its `README.md`.
 - Each plugin keeps its own `version`; bump it when it changes behaviour.
 
 **`plugins/megapack/`** follows the rules above, plus these:
 
-- **Layout exception:** the 24 guides stay flat at `megapack-*/`, not in `skills/<skill-name>/`. Their relative links, the runtime and Skillshare's link names depend on that path, and a guide outside `skills/` can be disabled. Don't move them. Only these flat guide folders use the short domain as their frontmatter and eval name: `megapack-build/` exposes `/megapack:build`. Keep these names unique across skills and commands. Standalone skills go in `skills/<skill-name>/`. Community integrations extend the current owner in place. All of them are listed in its `README.md`, not the top-level one.
+- **Layout exception:** the 24 guides stay flat at `megapack-*/`, not in `skills/<skill-name>/`. Their relative links and the runtime depend on that path. Keeping guides outside `skills/` also lets the manifest disable them individually. Don't move them. Only these flat guide folders use the short domain as their frontmatter and eval name: `megapack-build/` exposes `/megapack:build`. Keep these names unique across skills and commands. Standalone skills go in `skills/<skill-name>/`. Community integrations extend the current owner in place. All of them are listed in its `README.md`, not the top-level one.
 - **Skills in `skills/` have no off switch of their own.** Claude Code loads that whole folder, so `skill-state.sh` refuses them. To stop one loading, remove it, or move it out to `plugins/megapack/<skill-name>/`, list it there in the manifest, then disable it.
 - **Commands** are `commands/<command-name>.md` with a `description`, listed in the manifest's `commands` array. A command that starts agents or changes code is user-invoked (`disable-model-invocation: true`). Name agents in full, such as `megapack:code-reviewer`.
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file. Record each copied file's upstream Git blob ID in `tests/upstream-blobs.json`; a test uses it to check the "changed" column.
@@ -58,19 +62,16 @@ Read the [integration playbook](./docs/community-skill-integration.md) before im
 
 ## Disabling a skill
 
-To keep a skill in the repo and its README but stop it loading, disable it:
+To keep a skill in the repo and its README but stop it loading, disable it. For example, to disable the mobile guide:
 
 ```bash
-scripts/skill-state.sh disable <skill-name>   # or: enable <skill-name>
-scripts/skill-state.sh list                   # every skill with its state
+scripts/skill-state.sh disable mobile   # reverse with: scripts/skill-state.sh enable mobile
+scripts/skill-state.sh list             # every skill with its state
 ```
 
-- For a guide pass the short name (`mobile`) or Claude name (`megapack:mobile`). The skill folder name goes in `.skillignore` at the repo root. skillshare reads that file: `skillshare sync` links the skill into no target, and `skillshare list` still shows it, marked disabled. It travels with the repo, so other machines pick it up on `skillshare pull`.
-- The script also drops the skill from the manifest that ships it, `plugins/<plugin-name>/.claude-plugin/plugin.json` (and puts it back on enable), so plugin installs don't load it either.
-- It refuses a skill in a plugin's `skills/` folder, because Claude Code loads that whole folder whatever the manifest says. That covers every MegaPack skill in `skills/`, so only its guides can be disabled.
-- Move its lines in the plugin's `README.md` under a Disabled heading by hand. `scripts/check.sh` fails until `plugin.json` and `.skillignore` agree.
-- Disabling a shipped skill changes the plugin, so bump that plugin's `version`.
-- This is for skills in this repo. Skills from other sources are turned off with `skillshare disable <name>` or a target `exclude` in skillshare's config.
+- For a guide pass `mobile` or `megapack:mobile`. Disabling adds the folder name (`megapack-mobile`) to `.skillignore` and removes its path from the owning plugin's `.claude-plugin/plugin.json`. Enabling reverses both changes. The script refuses skills under `skills/` because Claude Code always scans that folder.
+- Move the README entry under **Disabled** by hand, or back to its invocation group on enable. Follow [versioning](#versioning) and run the [focused checks](#focused-checks), including `scripts/check.sh` to catch mismatches between `.skillignore` and the manifest.
+- The script changes only the checkout. After release, [update the plugin](#local-install) and verify the skill's presence or absence in a fresh session.
 
 ## Invocation
 
@@ -85,8 +86,10 @@ When one skill depends on another, write an explicit instruction to call the Ski
 
 ## Versioning
 
-`version` in each plugin's `.claude-plugin/plugin.json` follows semver. Bump it when a shipped skill is added, removed, or changes behaviour.
+`version` in each plugin's `.claude-plugin/plugin.json` follows semver. Bump it when a shipped skill is added, removed, enabled, disabled or changes behaviour. Record user-visible MegaPack changes in its [changelog](./plugins/megapack/CHANGELOG.md).
 
 ## Local install
 
-Install the plugins through Claude Code from the repository marketplace. For an existing MegaPack install, run `claude plugin update megapack@chrisbull`, verify the installed version, then restart Claude Code. Do not link this repo into Skillshare, sync it through a `_chrisbull` entry, or create skill symlinks by hand. Use Skillshare only for separately managed third-party skills.
+Use the [Claude Code marketplace](./README.md#install-in-30-seconds), not Skillshare or manual symlinks. Skillshare is only for separately managed third-party skills.
+
+A merge does not update installed plugins. After release, update each installation (for example `claude plugin update megapack@chrisbull`), check the version with `claude plugin list --json`, then restart Claude Code and check the actual skill list. For a default macOS MegaPack install, run [`node scripts/check-installed.js`](./docs/megapack-coverage-plan.md#check-the-installed-files) from the committed release checkout to compare files. For repo-only work, report installed verification as pending.

@@ -1,8 +1,4 @@
-# Disabled skills: still in the repo and its READMEs, but not loaded.
-# skillshare reads this file, so `skillshare sync` links none of these into
-# ~/.claude/skills or ~/.agents/skills, and `skillshare list` shows them as
-# disabled. It travels with the repo, so the Mac mini gets it on its next pull.
-#
-# One skill folder name per line (no paths). Use scripts/skill-state.sh
-# disable|enable <name> rather than editing by hand: it also updates the
-# plugin.json that ships the skill. scripts/check.sh checks this file against the manifests.
+# Disabled skills stay in the repo and README. One folder name per line, no paths.
+# Use scripts/skill-state.sh disable|enable <name> to update this list and the
+# owning plugin's manifest together. scripts/check.sh checks that they agree.
+# Installed copies change only after a plugin update and restart.

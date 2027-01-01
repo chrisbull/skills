@@ -91,6 +91,17 @@ Standalone, so you can install or enable one without the rest (`/plugin install 
 - **[MegaPack](./plugins/megapack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.
 
+## Run dev locally
+
+This repo ships plugins, not a web app. From the checkout root, validate MegaPack and preview it in one Claude Code session without installing it:
+
+```sh
+claude plugin validate --strict plugins/megapack
+claude --plugin-dir "$PWD/plugins/megapack"
+```
+
+Check that `/megapack:router` appears in the skill list. For a local routing check without Claude Code, use the [Python examples](./plugins/megapack/OPERATIONS.md#try-it-without-installing).
+
 ## Contributing
 
 For community skills, [improve an existing MegaPack skill](./docs/community-skill-integration.md) rather than adding a competing one. Follow [AGENTS.md](./AGENTS.md#focused-checks) for the checks that apply to your change.

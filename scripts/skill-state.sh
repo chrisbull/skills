@@ -6,8 +6,8 @@
 #        skill-state.sh list             every skill with its state
 #
 # A disabled skill stays in its plugin folder and README (under "Disabled").
-# skillshare reads .skillignore, so `skillshare sync` unlinks it from every
-# target, and `skillshare list` still shows it, marked disabled.
+# scripts/check.sh compares .skillignore with the plugin manifests. This script
+# changes the checkout, not installed copies. Update the plugin after release.
 #
 # The manifest is the one that ships the skill,
 # plugins/<name>/.claude-plugin/plugin.json. Claude Code loads everything in a
