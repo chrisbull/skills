@@ -7,7 +7,7 @@ Most of MegaPack is original. The files below are copied or adapted from the pro
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) (feature-dev, frontend-design, claude-md-management) | 1.0.1, 1.1.1, 1.0.0 | `6690391` | [Apache-2.0](licenses/claude-plugins-official-Apache-2.0.txt), no NOTICE file |
 | [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) | None | `947001b` | [MIT](skills/skill-finder/CREDITS.md) |
 
-Own work, nothing copied: `toolkit/visual/` (including `shots.mjs` and `evidence.mjs`), `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/create-rule/`, `skills/darkmatter-ui/`, `skills/keep-warm/scripts/plan.py`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, `skills/pixel-audit/`, `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
+Own work, nothing copied: `toolkit/visual/` (including `shots.mjs` and `evidence.mjs`), `skills/agent-harness-tuner/`, `skills/continuous-learning/`, `skills/crawl4ai-setup/`, `skills/create-rule/`, `skills/darkmatter-ui/`, `skills/keep-warm/scripts/plan.py`, `skills/minimalist-skill/`, `skills/one-at-a-time-questions/`, the original `skills/pixel-audit/` guide, metadata and evals (not its matching reference, requirements or scripts), `skills/prompt-rewriter/`, `skills/skill-catalog-build/`, `skills/skill-catalog-tune/`, `hooks/session/`, `skill-suggest/`, `skills/whats-next/`, and in `skills/skill-finder/` everything but its `SKILL.md`.
 
 Written from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) at `57d90c8` (MIT, © 2025 Addy Osmani). Nothing is copied; the `collections/lifecycle/` sections are rewritten in MegaPack's own words, and the upstream licence is [licenses/addyosmani-MIT.txt](licenses/addyosmani-MIT.txt).
 
@@ -261,3 +261,29 @@ The MIT notices and pins above also cover these optional local helpers. The thre
 | `runtime/media/handbook/svg-animation.json` | iart-ai/web-animation-skills@4aeef54 (MIT) | skills/svg-animation/SKILL.md, skills/svg-animation/references/svg-techniques.md | Yes: scoped reference excerpts; setup, provider and command material omitted or replaced with local procedures |
 | `runtime/media/handbook/threejs-animation.json` | iart-ai/webgl-animation-skills@e4430a8 (MIT) | skills/threejs-animation/SKILL.md, skills/threejs-animation/references/r3f-and-perf.md, skills/threejs-animation/references/resource-disposal.md | Yes: scoped reference excerpts; setup, provider and command material omitted or replaced with local procedures |
 | `runtime/media/handbook/video-delivery-specs.json` | iart-ai/freelance-motion-skills@fbee875 (MIT) | skills/video-delivery-specs/SKILL.md, skills/video-delivery-specs/references/platform-specs.md, skills/video-delivery-specs/references/qc-checklist.md, skills/video-delivery-specs/references/repurposing-matrix.md, skills/video-delivery-specs/references/safe-areas.md | Yes: scoped reference excerpts; setup, provider and command material omitted or replaced with local procedures |
+
+## Added in 0.38.0: focused quality checks and reference matching
+
+Same [Anti Slop pin](https://github.com/miqdadbadjuber/anti-slop/tree/aff9f88931fd0b168d4d350e6a94c17cd9682c7e) as the core ([MIT](licenses/anti-slop-MIT.txt)). The web references retain [Addy Osmani’s MIT notice](skills/antislop/LICENSE-web-quality-skills). Only the existing entry points ship; no installer, settings, account state or plugin metadata came across.
+
+| File here | Source | Upstream path | Changed |
+| --- | --- | --- | --- |
+| `skills/antislop/references/comments.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-code/SKILL.md | Yes: focused supplement, project scope and existing handoffs |
+| `skills/antislop/references/copy.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-copywriting/SKILL.md | Yes: focused supplement, project scope and existing handoffs |
+| `skills/antislop/references/layout.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-layoutmobile/SKILL.md | Yes: focused supplement, project scope and existing handoffs |
+| `skills/antislop/references/ui.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-ui/SKILL.md | Yes: focused supplement, project scope and existing handoffs |
+| `skills/antislop/references/CORE-WEB-VITALS.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-ui/references/CORE-WEB-VITALS.md | Yes: scoped field data and measurement privacy |
+| `skills/antislop/references/WEB-BASELINE.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-ui/references/WEB-BASELINE.md | No |
+| `skills/antislop/LICENSE-web-quality-skills` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-ui/LICENSE-web-quality-skills | No |
+| `skills/pixel-audit/references/matching.md` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/SKILL.md | Yes: opt-in local workflow, scope and evidence gates |
+| `skills/pixel-audit/requirements.txt` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/requirements.txt | Yes: document strict OCR and tested Python 3.13 versions. |
+| `skills/pixel-audit/scripts/capture.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/capture.py | Yes: fresh, read-only same-origin browser; authorized local states and opt-in HTTPS measurements only. |
+| `skills/pixel-audit/scripts/diff.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/diff.py | Yes: reject empty comparisons and avoid negative mask slices. |
+| `skills/pixel-audit/scripts/doctor.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/doctor.py | Yes: check OCR prerequisites, not installation commands. |
+| `skills/pixel-audit/scripts/freeze.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/freeze.py | Yes: require trusted local captures, confine state paths and limit the offline draft policy. |
+| `skills/pixel-audit/scripts/gate.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/gate.py | Yes: validate complete unique targets, isolate subprocesses and stop on render failure. |
+| `skills/pixel-audit/scripts/measure.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/measure.py | Yes: strict comparison requires matching canvas and available OCR. |
+| `skills/pixel-audit/scripts/record.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/record.py | Yes: limit media probes to local recordings; never override a failed preflight. |
+| `skills/pixel-audit/scripts/render.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/render.py | Yes: offline local HTML only, no silent resizing; distinguish simulated viewport checks. |
+| `skills/pixel-audit/scripts/shots.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/shots.py | Yes: align reference preparation with preflight status and local paths. |
+| `skills/pixel-audit/scripts/spec.py` | miqdadbadjuber/anti-slop@aff9f88 | skills/antislop-pixel/scripts/spec.py | Yes: fail on missing or failed measurements; isolate temporary files and name OCR gaps. |

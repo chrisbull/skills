@@ -209,7 +209,7 @@ Require every handoff to be visible, enabled, model-invocable and allowed by sco
 - [create-rule](skills/create-rule/SKILL.md) — write a scoped Cursor project rule in `.cursor/rules/` and check matching and unrelated paths.
 - [darkmatter-ui](skills/darkmatter-ui/SKILL.md) — build or migrate signed-in layouts, sidebars and pages with AppShell, check shared styles and upgrade controls and editable blocks.
 - [one-at-a-time-questions](skills/one-at-a-time-questions/SKILL.md) — ask several questions one by one with lettered options and a recommended pick, then recap.
-- [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions.
+- [pixel-audit](skills/pixel-audit/SKILL.md) — check rendered pages and states after every HTML, CSS, React frontend or UI component change and guard against regressions. For an explicit match or design spec from stills, a site or a recording use [reference matching and prerequisites](skills/pixel-audit/references/matching.md).
 - [prompt-rewriter](skills/prompt-rewriter/SKILL.md) — rewrite a prompt the way a prompt engineer and an expert in its field would, without inventing facts.
 - [skill-finder](skills/skill-finder/SKILL.md) — find skills on request, check installed guides first and verify public sources before an approved Skillshare install. Adapted from another project; see [credits](CREDITS.md).
 - [whats-next](skills/whats-next/SKILL.md) — Recommend the next focus for a startup project.
@@ -224,7 +224,7 @@ These come from other projects, not from the guides. See [credits](CREDITS.md).
 - [release-changelog](skills/release-changelog/SKILL.md) — Write a changelog entry for a release.
 - [release-announcement](skills/release-announcement/SKILL.md) — Announce a release that leads with user impact.
 - [simplified-english](skills/simplified-english/SKILL.md) — Write in ASD-STE100 Simplified Technical English.
-- [antislop](skills/antislop/SKILL.md) — Rules that keep AI-generated UI, copy and comments from reading as slop.
+- [antislop](skills/antislop/SKILL.md) — Check [comments](skills/antislop/references/comments.md), [copy and voice](skills/antislop/references/copy.md), [reflow](skills/antislop/references/layout.md) or [UI choices](skills/antislop/references/ui.md), including web performance and baseline checks.
 - [antislop-human](skills/antislop-human/SKILL.md) — Contrast, keyboard, focus and state checks for real people.
 - [improve-animations](skills/improve-animations/SKILL.md) — Audit motion code and plan prioritized animation fixes.
 - [remove-animations](skills/remove-animations/SKILL.md) — Remove motion an interface does not need.

@@ -18,6 +18,16 @@ allowed-tools: Read, Write, Edit, Glob, Grep
 
 Use the bundled copy. Updating MegaPack updates this skill. No separate installer or settings file is required. The VERSION file records the upstream source version, not the plugin version.
 
+### Load only the relevant checks
+
+Resolve the mode below once. Respect explicit exclusions, project rules and settled brand choices. Use one report, not a separate gate per reference. Review-only means findings without edits; skip unrelated rules. On Codex use the corresponding listed short name. Never re-enter an active skill or bypass unavailable, disabled or manual-only entries.
+
+- Cleaning or auditing [code comments](references/comments.md): preserve directives and executable behavior. Not a license to refactor or review unrelated backend code.
+- Authoring or reviewing [user-facing copy](references/copy.md): calibrate voice, verify claims and protect exact wording. Use the relevant pattern, not a blanket style pass.
+- Building or evaluating [visual UI](references/ui.md): confirm direction under R-37. For web performance or production readiness follow its Performance and Page Basics links. For [responsive layout](references/layout.md) use the reflow, touch and navigation checks.
+- For actual accessibility, focus, interaction, zoom or contrast work, call the Skill tool with `megapack:antislop-human` unless already active or excluded. Do not load it for prose or comments alone.
+- For an explicitly requested reference match or measured design spec, call the Skill tool with `megapack:pixel-audit` unless already active or excluded. Preserve fidelity; don't apply this style filter to a direct match unless independently requested. A supplied image alone is not a request to reproduce it. After UI edits keep the required render check; if unavailable inspect manually and report gaps.
+
 ## Two Usage Modes
 
 - **`during`** — Apply the rules as you design and implement the requested change. Preserve the project's visual direction, run the Delivery Gate on the result and recheck any fixes.

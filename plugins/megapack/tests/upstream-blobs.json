@@ -311,5 +311,24 @@
     "4cdb336068f769c1fb0cb461049c795ae0aaaa7f",
     "b8d93e9eb2e5ef8869cbb69d1f956e90a677fbe4",
     "d5dd8782187c9e918f7e95ce598a31b1fdc4c323"
-  ]
+  ],
+  "skills/antislop/references/comments.md": "fc5ac35e7532acdde401250d292b4c9ebdfe735b",
+  "skills/antislop/references/copy.md": "ccdeb14c078e269340667b9d1dd7d908ceebbe4f",
+  "skills/antislop/references/layout.md": "403605f9a44e43179ef5fd0ff8e52bc86632c1b4",
+  "skills/antislop/references/ui.md": "3b8245bd194f86d1bf0185b2314a447ec5dbe22e",
+  "skills/antislop/references/CORE-WEB-VITALS.md": "f453feab4859d02fbe22e6fb98bcfd23b1067268",
+  "skills/antislop/references/WEB-BASELINE.md": "18270bbece73c5d0618286d43b51639335180c59",
+  "skills/antislop/LICENSE-web-quality-skills": "90715bb429f374dcc4e05c35535b049d3c077313",
+  "skills/pixel-audit/references/matching.md": "21f0e6936bf122c72f9c3ef9eb7bb0fda94424aa",
+  "skills/pixel-audit/requirements.txt": "160db3bf0348d9771b00b96b9c684e1132b1e3b6",
+  "skills/pixel-audit/scripts/capture.py": "da4ca2c282a9fb1a6b0c535b3c24953d674aee89",
+  "skills/pixel-audit/scripts/diff.py": "61e4084d0457133c5a7fb0b1280d62fbe4065441",
+  "skills/pixel-audit/scripts/doctor.py": "f65fba95bbdb01017aea9c8c438b36ac7754d955",
+  "skills/pixel-audit/scripts/freeze.py": "5b7941cd51512727f1c4ca4afea2a9b2222e7fc0",
+  "skills/pixel-audit/scripts/gate.py": "21986b080303e40c6d384f9177cc19d97315e8da",
+  "skills/pixel-audit/scripts/measure.py": "dba43a914a508edbcbd473fad49e2567c950cca2",
+  "skills/pixel-audit/scripts/record.py": "62bc80211ad20c1caab7a4192ba75a4bb9928208",
+  "skills/pixel-audit/scripts/render.py": "54dd0c19a7623fd07a51fbbde5e65386155e03a6",
+  "skills/pixel-audit/scripts/shots.py": "42c21f22bf73e283a7430ac4f4627bc66c68356c",
+  "skills/pixel-audit/scripts/spec.py": "cf80b60a04b3f5b024188d27222834d4235f1474"
 }

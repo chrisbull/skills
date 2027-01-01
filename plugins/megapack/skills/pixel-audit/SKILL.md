@@ -1,11 +1,15 @@
 ---
 name: pixel-audit
-description: Use for every HTML, CSS or React frontend change, even tiny fixes to existing pages, templates, styles, states, hooks, JSX/TSX or React JS/TS. Also use for new or changed UI components in any framework, pixel-level audits and visual regressions. No explicit audit request needed.
+description: Use for every HTML, CSS or React frontend change, even tiny fixes to existing pages, templates, styles, states, hooks, JSX/TSX or React JS/TS. Also use for new or changed UI components in any framework, pixel-level audits, visual regressions and requested UI matches or measured design specs from screenshots, live sites or recordings. No explicit audit request needed.
 ---
 
 # Pixel audit
 
 Check what actually renders after each batch of frontend edits, not on every save. Cover the affected pages, components and states even if the change is only to markup, a shared style, copy, state logic or a hook. Trace shared changes to their consumers. If you edit again after the audit, recheck the affected renders before sign-off.
+
+## When the reference is the task
+
+Only for a requested UI match or measured design spec from a screenshot, live site or recording, read [Reference matching](references/matching.md). Do not run that workflow for routine render checks, a style critique, a media edit or an incidental attachment. Preserve approved identity and exact content; no unsolicited restyling. The scope, report-only and evidence rules below still apply. Never turn an audit into permission to generate files.
 
 ## Set up a reproducible comparison
 

@@ -13,6 +13,8 @@ Use one owner per deliverable. Start clear work here; `megapack:router` leads mi
 
 Return the requested copy, headline or memo. Investigating disputed facts is a separate deliverable.
 
+For user-facing copy only, use the [voice and evidence checks](../skills/antislop/references/copy.md). Do not impose them on technical documentation, quoted text or an unrelated writing request. For that quality pass call the Skill tool with `megapack:antislop` unless already active, unavailable or excluded (Codex: `antislop`). Keep review-only work read-only.
+
 Name the reader, what they already know, where the words will appear and the next decision. Extract a fact ledger: verified claims, required qualifiers, exact labels and numbers, unknowns and terms that must not change. Do not fill gaps with plausible dates, quotes or promises.
 
 ## Choose a shape

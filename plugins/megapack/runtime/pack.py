@@ -126,11 +126,11 @@ KEEP_WARM = ('keep (?:(?:this|my|the) )?(?:session(?: s)? )?(?:prompt )?cache wa
 
 # Phrases outrank incidental words. Ties follow the request, not dictionary order.
 SIGNALS = {
-    'build': 'debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build|implement this|implement feature|fix build|build breaks?',
+    'build': 'clean up (?:the |these )?code comments?|remove (?:redundant |noisy )?code comments?|debug|debugging|refactor|stack trace|root cause|crash|compiler error|build failure|implement feature|fix bug|broken build|scaffold|failing build|implement this|implement feature|fix build|build breaks?',
     'review': 'code review|review this pr|review the pr|review this diff|review my code|pull request|review the patch|review code|review findings|review my pr|review this code|code quality|review (?:this )?change|check my code|regressions?|code regressions?',
     'testing': 'tests?|testing|tdd|playwright|cypress|jest|pytest|vitest|coverage|test suite|flaky tests?|qa plan|regression tests?|integration tests?|unit tests?|e2e|browser qa|qa checks?|qa the|flaky',
     'architecture': 'architecture|adr|service boundar(?:y|ies)|microservices|distributed systems?|system design|design patterns?|monolith|event sourcing|data flow diagram',
-    'frontend': 'frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility|accessib(?:le|ility)|make (?:this )?page accessible|a11y',
+    'frontend': 'core web vitals|web performance|mobile overflow|mobile layout|frontend|front end|react|jsx|tsx|css|html|tailwind|next js|vue|svelte|dom|web app|web page|keyboard navigation|responsive layout|web accessibility|accessib(?:le|ility)|make (?:this )?page accessible|a11y',
     'mobile': 'mobile app(?:lication)?s?|mobile development|mobile device|mobile ui|mobile navigation|ios|iphone|ipad|swift(?:ui)?|react native|android|expo|flutter|xcode|app store|bottom sheet|native app|expo app',
     'backend': 'backend|back end|apis?|rest|graphql|grpc|endpoints?|middleware|server side|webhooks?|idempotency|rate limiting|fastapi|express js|set up webhooks?|webhooks? setup',
     'data': 'database|data analysis|data pipeline|sql|postgres(?:ql)?|index plan|sqlite|mysql|redis|mongodb|etl|csv|analytics|query plan|schema migration|data warehouse|data science|optimi[sz]e (?:this )?sql|sql join',
@@ -758,7 +758,11 @@ def inspect_books(report, issue):
 # The routing tests check this set against the shipped invocation flags.
 USER_ONLY = {'crawl4ai-setup', 'keep-warm', 'minimalist-skill', 'skill-catalog-build', 'skill-catalog-tune'}
 OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in {
-    'pixel-audit': 'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)',
+    'pixel-audit': (
+        'pixel for pixel|pixel perfect (?:match|reproduction)|'
+        '(?:match|reproduce|recreate) (?:the |this |these |our |my )?(?:reference )?(?:screenshots?|live (?:site|page)|screen recording)|'
+        '(?:extract|measure|derive) (?:a |the )?(?:design (?:tokens|spec|system)|design md) from (?:the |this |these |a )?(?:screenshots?|live (?:site|page)|screen recording)|'
+        'pixel audit|pixel check|visual regression|check (?:the )?rendered (?:page|ui)|ui states?|render check|html|css|jsx|tsx|react|frontend (?:edits?|changes?)'),
     'prompt-rewriter': 'rewrite (?:my |this |the )?prompt|improve (?:my |this |the )?prompt|prompt rewrite|better prompt',
     'one-at-a-time-questions': 'one at a time|questions? one by one|ask (?:me )?(?:several|a few|multiple) questions',
     'continuous-learning': 'continuous learning|save (?:a |this )?lesson|learn from (?:this|the) session|lessons? learned',
@@ -794,8 +798,8 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'release-changelog': 'release changelog|write (?:the |a |our )?changelog|changelog (?:entry|for (?:the |this )?release)',
     'release-announcement': 'release announcements?|announce (?:the |this |our )?release|release posts?|launch announcement',
     'simplified-english': 'simplified english|ste100|asd ste100|simplified technical english|controlled english',
-    'antislop': 'antislop|anti slop|ai slop',
-    'antislop-human': 'antislop human|contrast checker|contrast check|accessibility rules for antislop',
+    'antislop': 'antislop|anti slop|ai slop|(?:clean up|review|audit|rewrite|remove) (?:the |these )?(?:redundant |noisy )?code comments?',
+    'antislop-human': 'keyboard focus contrast|antislop human|contrast checker|contrast check|accessibility rules for antislop',
     'improve-animations': 'improve (?:the |these |our )?animations?|animation audit|motion audit|audit (?:the |these |our )?(?:animations?|motion)|animation plan',
     'remove-animations': ('remove (?:the |these |some |unnecessary )?animations?|strip (?:the )?animations?|'
                           'unnecessary animations?|tone down (?:the )?motion|too much animation'),
@@ -909,6 +913,8 @@ def route(text, context=None):
     else:
         for domain, pattern in PATTERNS.items():
             view = clean.replace('react native', '            ') if domain == 'frontend' else clean
+            if domain == 'frontend' and PATTERNS['mobile'].search(clean):
+                view = re.sub(r'\bmobile (?:layout|overflow)\b', lambda m: ' ' * len(m[0]), view)
             hits = list(pattern.finditer(view))
             if hits:
                 markers = list(dict.fromkeys(m[0] for m in hits))
@@ -1422,6 +1428,11 @@ def inspect_tool_files(report, issue):
              'skills/crawl4ai-setup/scripts/setup.sh', 'skills/rules-distill/scripts/scan-rules.sh',
              'skills/rules-distill/scripts/scan-skills.sh',
              'benchmarks/check_workflows.py', 'benchmarks/workflow-node.cjs'}
+    paths.update(f'skills/pixel-audit/scripts/{name}.py' for name in
+                 ('capture', 'diff', 'doctor', 'freeze', 'gate', 'measure', 'record', 'render', 'shots', 'spec'))
+    paths.update({'skills/pixel-audit/requirements.txt', 'skills/pixel-audit/references/matching.md'})
+    paths.update(f'skills/antislop/references/{name}.md' for name in
+                 ('comments', 'copy', 'layout', 'ui', 'CORE-WEB-VITALS', 'WEB-BASELINE'))
     paths.update(VISUAL_EXAMPLES.values())
     try:
         probes = probe_files()

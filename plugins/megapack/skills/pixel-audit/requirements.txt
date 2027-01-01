@@ -1,0 +1,18 @@
+# Changed from miqdadbadjuber/anti-slop@aff9f88 (MIT): document strict OCR and tested Python 3.13 versions.
+# Python dependencies for pixel-audit scripts
+playwright==1.65.3
+pillow==13.0.0
+numpy==2.6.0
+scipy==1.18.1
+
+# Windows built-in OCR via Python WinRT (no Tesseract installer needed on Windows; skipped on macOS/Linux):
+winrt-Windows.Media.Ocr; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+
+# Strict text comparison requires the external Tesseract executable or WinRT OCR.
+pytesseract==0.3.13; sys_platform != "win32"
+# External prerequisites: matching Playwright Chromium for capture/render,
+# ffmpeg and ffprobe for local recordings. See references/matching.md.

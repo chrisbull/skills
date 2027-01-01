@@ -13,6 +13,8 @@ Use one owner per deliverable. Start clear work here; `megapack:router` leads mi
 
 Own responsive websites here. A visual brief alone is design work.
 
+For UI quality use [visual checks](../skills/antislop/references/ui.md); for responsive work use [reflow checks](../skills/antislop/references/layout.md). For web performance read [Core Web Vitals](../skills/antislop/references/CORE-WEB-VITALS.md); for production readiness check [the web baseline](../skills/antislop/references/WEB-BASELINE.md). Report field and lab evidence separately; no invented scores. For that quality pass call the Skill tool with `megapack:antislop` unless already active, unavailable or excluded (Codex: `antislop`). Keep review-only work read-only. For an explicit screenshot, live site or recording match or measured design spec, call the Skill tool with `megapack:pixel-audit` instead (Codex: `pixel-audit`); skip re-entry and honor exclusions.
+
 **After each batch of UI edits**, on Claude call the Skill tool with `megapack:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.
 
 Read the existing component, its nearest data owner and one analogous interaction. Trace the event, state update, render and observable result. Reuse the project’s controls, layout rules and testing facilities. Check other screens sharing the component. For a bug, reproduce the failure before editing; for a pure refactor, characterization checks must pass before and after. For new behavior, verify a failing assertion first.

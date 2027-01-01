@@ -13,6 +13,8 @@ Use one owner per deliverable. Start clear work here; `megapack:router` leads mi
 
 Responsive websites alone belong to frontend. Check native rendering, permissions, offline recovery and device performance here.
 
+For adaptive native UI use the [reflow checks](../skills/antislop/references/layout.md) in platform units, not web CSS. Skip them for device logic or permissions alone. For that quality pass call the Skill tool with `megapack:antislop` unless already active, unavailable or excluded (Codex: `antislop`). Keep review-only work read-only.
+
 **After each batch of UI edits**, on Claude call the Skill tool with `megapack:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include changed native UI components and verify on supported devices or simulators; distinguish simulated from physical coverage.
 
 Identify platform, minimum supported release, build mode, physical device or simulator, and the state the user expects to survive. Reproduce the gesture or lifecycle event, not just the initial screenshot. Match the host navigation stack and native controls before introducing custom behavior.

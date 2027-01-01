@@ -12,7 +12,7 @@ allowed-tools: Bash(python *), Bash(python3 *), Read, Write, Edit, Glob, Grep
 
 ## How to use this skill
 
-- When building, editing or reviewing UI, call the Skill tool with `megapack:antislop` for the core checks unless already active. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
+- For UI work call the Skill tool with `megapack:antislop` for the core checks unless already active, unavailable or excluded. On Codex use the listed `antislop` skill. Keep the existing mode; a standalone contrast calculation needs no UI audit. Review-only means no writes. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds the human-side depth: the parts of a UI that exclude people with different eyes, hands, and setups.
 - Every entry has the same shape: **Tell** (the pattern), **Why** (who it excludes, and why it reads as unfinished), **Fix** (what to do instead), with the governing core rule cited as R-XX.
 - Accessibility is not a checklist of extras bolted on at the end. It is part of the core promise that "the UI holds up" (C-4). The Delivery Gate in the core remains the gate; the "Human Skill Checklist" at the end of this file is the supplement to run alongside it.
 - Use the bundled contrast checker below for each text/background pairing. Do not estimate contrast by eye.
@@ -124,7 +124,7 @@ Read the table as a sanity check, not as a substitute. Any pairing not listed, o
 
 ## Zoom & Mobile Use
 
-Use the core guide's R-03 for responsive layout: check for overflow, clipped text, overlapping cards and undersized tap targets at narrow widths. Then check zoom and the on-screen keyboard below.
+Use the core guide's [R-03 reflow checks](../antislop/references/layout.md) for responsive layout: check for overflow, clipped text, overlapping cards and undersized tap targets at narrow widths. Then check zoom and the on-screen keyboard below.
 
 ### Text That Cannot Zoom
 

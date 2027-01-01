@@ -1,5 +1,10 @@
 # MegaPack changelog
 
+## 0.38.0 — Check copy, comments and UI against the brief · 2027-01-01
+
+- Use `antislop` for focused comment, voice, responsive layout and visual checks. Follow `antislop-human` for accessibility and the frontend guide for Web Vitals and production readiness.
+- Use `pixel-audit` to measure screenshots, approved live references or recordings, produce a requested design spec and compare local renders. The [matching guide](skills/pixel-audit/references/matching.md) lists prerequisites and limits. No new commands or standalone skills.
+
 ## 0.37.0 — Short Claude Code names · 2027-01-01
 
 - Install `megapack@chrisbull`. All guides and skills use `/megapack:<name>`, including `/megapack:router`, `/megapack:build` and `/megapack:pixel-audit`. Restart Claude Code and refresh the suggestion catalog after switching.

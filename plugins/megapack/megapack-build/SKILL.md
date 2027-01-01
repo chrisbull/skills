@@ -13,6 +13,10 @@ Use one owner per deliverable. Start clear work here; `megapack:router` leads mi
 
 Use this general workflow when no narrower domain owns the patch. A verdict on a diff alone is review, not implementation.
 
+For a code-comment task only, use the [comment checks](../skills/antislop/references/comments.md). Keep executable code unchanged. For that quality pass call the Skill tool with `megapack:antislop` unless already active, unavailable or excluded (Codex: `antislop`). Keep review-only work read-only.
+
+Only for a separately requested code change, check naming, duplication, dead paths, failure handling and test coverage against a real caller; prove the behavior before changing it. No blanket style pass over backend, data, infrastructure or tests.
+
 Translate the request into a before/after example at the nearest public entry point. Record one thing that must not change. Find the owning module by following a real caller through to the first side effect, not by guessing from file names. Check repository instructions and the actual test target before choosing tools.
 
 **After each batch of UI edits**, on Claude call the Skill tool with `megapack:pixel-audit`. On Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Report evidence and gaps; recheck after further edits. Include tiny HTML, CSS, React, hook and state changes. Cover CSS regressions, not just JavaScript failures.

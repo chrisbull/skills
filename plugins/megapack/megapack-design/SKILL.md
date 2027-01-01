@@ -13,6 +13,8 @@ Use one owner per deliverable. Start clear work here; `megapack:router` leads mi
 
 Critique the layout or specify onboarding here. A critique does not authorize fixes; browser implementation belongs to frontend.
 
+For UI critique use the [visual checks](../skills/antislop/references/ui.md), respecting approved brand decisions. A critique alone is not a request for reference matching. For that quality pass call the Skill tool with `megapack:antislop` unless already active, unavailable or excluded (Codex: `antislop`). Keep review-only work read-only. For an explicit screenshot, live site or recording match or measured design spec, call the Skill tool with `megapack:pixel-audit` instead (Codex: `pixel-audit`); skip re-entry and honor exclusions.
+
 Identify who is looking, what they need to decide, which evidence supports that decision and the next action. Work with actual content lengths or clearly marked examples. Preserve existing visual language unless a change is requested. Separate problems of task flow from problems of presentation.
 
 - **Workspace or queue:** keep a stable selection and comparison anchor. Place short edits beside evidence; give long edits their own route with a return point. Show draft, saved, failed and unsaved exit states. Keep precise values readable at zoom.

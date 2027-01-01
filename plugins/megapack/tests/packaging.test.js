@@ -93,7 +93,8 @@ const OWN_SKILLS = ['agent-harness-tuner', 'continuous-learning', 'crawl4ai-setu
   'minimalist-skill', 'one-at-a-time-questions', 'pixel-audit', 'prompt-rewriter', 'skill-catalog-build', 'skill-catalog-tune',
   'skill-finder', 'whats-next'];
 const ownSkill = file => file === 'skills/keep-warm/scripts/plan.py' ||
-  (OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md');
+  (OWN_SKILLS.includes(file.split('/')[1]) && file !== 'skills/skill-finder/SKILL.md' &&
+    !/^skills\/pixel-audit\/(?:references\/|scripts\/|requirements\.txt$)/.test(file));
 
 test('every copied or adapted file is credited', () => {
   const credited = [...read('CREDITS.md').matchAll(/^\| `([^`]+)` \|/gm)].map(match => match[1]).sort();
