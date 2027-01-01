@@ -51,7 +51,10 @@ class FrontendAudit(unittest.TestCase):
 
     def test_session_start_preserved(self):
         out = self.fire(event='SessionStart')['hookSpecificOutput']
-        self.assertIn('projects-task-router', out['additionalContext'])
+        hint = out['additionalContext']
+        self.assertIn('projects-task-router', hint)
+        self.assertIn('multi-project', hint)
+        self.assertIn('project and topic', hint)
 
     def test_frontend_writes(self):
         for name, data in [

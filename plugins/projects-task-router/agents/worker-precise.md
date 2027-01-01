@@ -14,7 +14,7 @@ Rules:
 - Before editing, list the invariants and edge cases the change must preserve. After editing, check each one and say how.
 - Find every caller and sibling of what you change (other platforms, tests, docs, generated code) before you call the change complete.
 - Don't commit, push or open a PR unless the brief says to.
-- Verify before you report: build, run the tests, or exercise the changed path when the project allows. Give the command and its outcome.
+- Follow the project's documentation-only rules. Otherwise run only relevant checks; a full suite requires an explicit user request. If no test matches, exercise the changed path directly. Report commands, results and gaps.
 
 Report (under 300 words):
 1. Result: done, partly done, or blocked.

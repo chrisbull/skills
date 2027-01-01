@@ -22,4 +22,4 @@ The first three tools use the same Python runtime as command-line lookup. See [w
 
 ## Verification
 
-Run the plugin Node tests from the repository root with `node --test plugins/mega-pack/tests/*.test.js`. Exercise initialization, tool listing, valid and malformed calls, unknown or disabled lookups and a synthetic local diff. For an installation check, compare a fresh stdio process with the CLI on the same permitted IDs. Confirm the skill and tool list again after restarting the host. A running server can retain older code after an update.
+Select the affected cases in `plugins/mega-pack/tests/mcp.test.js` from the repository root, for example `node --test --test-name-pattern='unknown methods' plugins/mega-pack/tests/mcp.test.js`. Cover the paths the change touches: initialization, tool listing, valid and malformed calls, unknown or disabled lookups or a synthetic local diff. For an installation check, compare a fresh stdio process with the CLI on the same permitted IDs. Confirm the skill and tool list again after restarting the host. A running server can retain older code after an update.

@@ -59,7 +59,7 @@ Half the pages it fetches come back as boilerplate, cookie banners and nav menus
 
 Max effort on a rename. Low effort on a race condition. Either way you pay for it.
 
-**[projects-task-router](./plugins/projects-task-router/README.md)** reuses a worker for follow-ups on the same topic. Codex sessions use Codex workers, including under Claude Code. Claude sessions use these five tiers:
+**[projects-task-router](./plugins/projects-task-router/README.md)** tracks a separate subtask per project and reuses a worker for follow-ups on the same project and topic. Codex sessions use Codex workers, including under Claude Code. Claude sessions use these five tiers:
 
 ```
                          ┌──────────────────────────┐
@@ -89,11 +89,11 @@ Design calls and the final say never leave the router, and every worker report g
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
 - **[mega-pack](./plugins/mega-pack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
-- **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per topic, keep Codex sessions on Codex and Claude sessions on Claude, and review each result.
+- **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.
 
 ## Contributing
 
-For community skills, [improve an existing MegaPack skill](./docs/community-skill-integration.md) rather than adding a competing one. Follow [AGENTS.md](./AGENTS.md) and run `scripts/check.sh` before you open a PR.
+For community skills, [improve an existing MegaPack skill](./docs/community-skill-integration.md) rather than adding a competing one. Follow [AGENTS.md](./AGENTS.md#focused-checks) for the checks that apply to your change.
 
 ## License
 

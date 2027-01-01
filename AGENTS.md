@@ -10,10 +10,19 @@ This repo holds my agent skills and ships them as Claude Code plugins under `plu
 
 This repo has one long-lived branch, `main`. There is no `dev`.
 
-- If the entire diff from `main` is Markdown documentation, use only the global documentation checks. Changes to skill, command or prompt behavior still require normal checks, even in `.md` files.
-- For all other changes, run `scripts/check.sh`, plus `node --test` and the Python runtime tests for MegaPack.
+- If the entire diff from `main` is Markdown documentation, use only the global documentation checks. Changes to skill, command or prompt behavior are functional, even in `.md` files.
+- Otherwise use the [focused checks](#focused-checks) below, including for mixed changes.
 - When the applicable checks pass, merge into `main` and push `main`. Never force-push.
 - Remove the worktree and its branch once the work is merged or dropped.
+
+## Focused checks
+
+- From the diff, select only the cases or files covering the change and affected callers. Prove behavior changes red then green. Run a full suite only when explicitly requested, never as a fallback. If no test matches, smoke-test the changed path directly or check it manually and report the coverage gap.
+- Run `scripts/check.sh` for changes to plugin structure, manifests, marketplace, skill state, invocation metadata, agents, commands, README indexes or the validator itself. It checks packaging, not behavior. For a routing change, also check a sample request and a nearby non-match.
+- Examples from the repo root (choose what applies, not a checklist):
+  - Script: `node --test --test-name-pattern='a plugin missing from the marketplace' scripts/repo-scripts.test.js`
+  - MegaPack manifest: `node --test --test-name-pattern='the manifest lists' plugins/mega-pack/tests/packaging.test.js`
+  - Runtime: `(cd plugins/mega-pack/runtime && python3 -B -m unittest test_task_brief.TaskBrief.test_exact_id_preserves_nested_steps_not_siblings)`
 
 ## Standalone plugins
 
@@ -32,7 +41,6 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file. Record each copied file's upstream Git blob ID in `tests/upstream-blobs.json`; a test uses it to check the "changed" column.
 - **Guards** in `hooks/` stay off unless `MEGAPACK_GUARDS` is set, and print nothing when they allow a call.
 - What is covered and what is deferred is in [docs/megapack-scope.md](./docs/megapack-scope.md#deferred). Don't add a deferred item without a decision to do so.
-- Except for Markdown documentation alone, also run `node --test plugins/mega-pack/tests/*.test.js`.
 
 ## Integrating a community skill
 
@@ -44,9 +52,9 @@ Read the [integration playbook](./docs/community-skill-integration.md) before im
 2. Add `agents/openai.yaml` beside it with `interface.display_name` and `interface.short_description`.
 3. Add the skill path to the `skills` array in that plugin's `.claude-plugin/plugin.json`, and list it in the plugin's `README.md`, with the name linked to its `SKILL.md`.
 4. For MegaPack, record where the skill came from in `CREDITS.md`: a table row for each copied file, or the "Own work" line. Add my own skills to `OWN_SKILLS` in `tests/packaging.test.js`.
-5. Run `scripts/check.sh`. It must pass before committing. After changing a script in `scripts/`, also run `node --test scripts/*.test.js`.
+5. Select [focused checks](#focused-checks) for the skill and any scripts changed with it.
 6. **Make it routable.** A skill that is not in the router is invisible to `megapack-router`. Add it to the category list the router uses for its domain (the `collections` maps, or the router's own table, whichever decides routing for that domain) and add a routing check: the router must return the new skill for a sample request. If no existing category fits, create one and add it to the README. Never finish a skill with it missing from routing.
-7. Run the routing check and `scripts/check.sh` together; both must pass before the skill is merged.
+7. Run the selected checks, the routing check and `scripts/check.sh`. All must pass before committing.
 
 ## Disabling a skill
 

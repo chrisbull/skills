@@ -1,6 +1,8 @@
 # projects-task-router
 
-**One worker per topic, on the engine you started with.** In Codex, Claude Code or [Claude Projects](https://code.claude.com/docs/en/claude-projects), follow-ups go back to the same worker while its handle is usable in this session. Unrelated topics get separate workers.
+**One worker per project and topic, on the engine you started with.** In Codex, Claude Code or [Claude Projects](https://code.claude.com/docs/en/claude-projects), follow-ups go back to the same worker while its handle is usable in this session.
+
+For changes across projects, the router lists the projects and sets shared acceptance criteria. It tracks a separate subtask for each, then checks every diff and focused result against that list. Different implementations must deliver the same requested outcome. If workers are unavailable, the router keeps the subtasks separate and works through them serially where allowed.
 
 ## How it fits into a Claude Project
 
@@ -12,7 +14,7 @@
 ```
 
 - **Coordinator:** reads each message and decides which thread does the work. It can't load plugin agents, so this plugin can only nudge it: paste [`PROJECT_INSTRUCTIONS.md`](./PROJECT_INSTRUCTIONS.md) into the project instructions, and it names a model ("Use Opus." or "Use Fable.") for new Claude threads.
-- **Thread:** a full Claude Code session that loads the plugin. On multi-step work, the router skill takes over. It plans, keeps design decisions for itself, hands each task to a worker, and checks every result.
+- **Thread:** a full Claude Code session that loads the plugin. On multi-step work or multi-project changes, the router skill takes over. It plans, keeps design decisions for itself, hands each task to a worker, and checks every result.
 - **Workers:** subagents that take one brief at a time, including corrections after review.
 
 The coordinator decides *which* thread does the work. The router decides *how* a thread splits it up. They work at different levels, so they don't conflict.
@@ -33,7 +35,7 @@ Threads started before the plugin was enabled won't have it. Start a new thread 
 /plugin install projects-task-router@chrisbull
 ```
 
-The skill starts on its own for multi-step implementation, debugging or refactoring work. You can also run `/projects-task-router <task>`.
+The skill starts on its own for multi-project changes, multi-step implementation, debugging or refactoring work. You can also run `/projects-task-router <task>`.
 
 A session-start hook adds a one-line pointer to the skill to every session's context. Claude Code cuts skill descriptions when many skills are installed, and a skill whose description was cut never gets matched to a task; the pointer keeps the router reachable either way.
 
@@ -82,6 +84,9 @@ Dry-run these cases with the skill loaded. Compare the proposed calls, not just 
 
 | Scenario | Expected action |
 | --- | --- |
+| Change one label in A and B, then correct B only | Two subtasks, two worker IDs, same criteria. Send the correction only to B's ID. A standalone one-line edit in a single new project stays inline. |
+| “All projects” includes A, B and C. A passes; B uses a different stack; C sent no result | Check B's diff and proof for equivalent behavior. Get C's result or report it blocked. Never close on two of three. |
+| Only Claude workers are available to a Codex router for A and B | Keep separate subtasks, work serially inline on Codex if permitted, otherwise report the blocker. |
 | Claude Code reports `ocx-claude-native--gpt-6.3-astra`; both Opus Quick and a matching `ocx-self` are listed | Start `ocx-self`, not Quick, even for mechanical work. |
 | Native Codex has its own agent tools; the same bug needs investigation, implementation and a review fix | Spawn once; use native continuation on the returned handle after each result. |
 | A Claude Standard worker finished login in worktree A. A small login fix and an unrelated export change arrive | Send the fix to that ID in A; use a separate worker and worktree for export. Queue another login edit until the fix returns. |
