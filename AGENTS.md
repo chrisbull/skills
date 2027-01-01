@@ -10,7 +10,9 @@ This repo holds my agent skills and ships them as Claude Code plugins under `plu
 
 This repo has one long-lived branch, `main`. There is no `dev`.
 
-- When checks pass (`scripts/check.sh`, plus `node --test` and the Python runtime tests for MegaPack), merge into `main` and push `main`. Never force-push.
+- If the entire diff from `main` is Markdown documentation, use only the global documentation checks. Changes to skill, command or prompt behavior still require normal checks, even in `.md` files.
+- For all other changes, run `scripts/check.sh`, plus `node --test` and the Python runtime tests for MegaPack.
+- When the applicable checks pass, merge into `main` and push `main`. Never force-push.
 - Remove the worktree and its branch once the work is merged or dropped.
 
 ## Standalone plugins
@@ -30,7 +32,7 @@ Everything ships as a plugin under `plugins/<plugin-name>/`, so each one can be 
 - **Copied files** come from Git at a pinned commit, never from a synced or installed copy, which may have been altered. List each one in `CREDITS.md` with its source, licence and whether it changed, and put a `Changed from <repo>@<commit> (<licence>)` comment in each changed file. Record each copied file's upstream Git blob ID in `tests/upstream-blobs.json`; a test uses it to check the "changed" column.
 - **Guards** in `hooks/` stay off unless `MEGAPACK_GUARDS` is set, and print nothing when they allow a call.
 - What is covered and what is deferred is in [docs/megapack-scope.md](./docs/megapack-scope.md#deferred). Don't add a deferred item without a decision to do so.
-- After a change, also run `node --test plugins/mega-pack/tests/*.test.js`.
+- Except for Markdown documentation alone, also run `node --test plugins/mega-pack/tests/*.test.js`.
 
 ## Integrating a community skill
 
