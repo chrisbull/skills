@@ -1,5 +1,9 @@
 # MegaPack changelog
 
+## 0.36.0 — Share signed-in layouts · 2026-12-31
+
+- Route app layout and sidebar requests to Darkmatter UI. Cover the 0.2.0 starter, migration from local styles, page widths and the source check.
+
 ## 0.35.2 — Align Darkmatter UI pages · 2026-12-31
 
 - Use one shared container per ordinary page and check both content edges against a sibling on phone and desktop. Include a CSS fallback for 0.1.0.

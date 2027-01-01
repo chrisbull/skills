@@ -736,7 +736,8 @@ OWN_SKILLS = {name: re.compile(r'\b(?:' + pattern + r')\b') for name, pattern in
     'agent-harness-tuner': 'tune (?:an |my |the )?agent|agent harness|role card|agent eval suite',
     'crawl4ai-setup': 'crawl4ai|web crawl|crawl (?:a |the )?site',
     'create-rule': CURSOR_RULE,
-    'darkmatter-ui': 'darkmatter|dark matter ui|shadcn blocks?',
+    'darkmatter-ui': ('darkmatter|dark matter ui|shadcn blocks?|app (?:layout|sidebar|shell)|'
+                      'sidebar for (?:our |the |a )?signed[- ]in app'),
     'skill-finder': 'find (?:me )?(?:a |an )?skills?|skill finder|search for (?:a )?skills?|which skill (?:exists|can)',
     'claude-md-improver': 'claude md|claude\\.md|improve (?:my |the )?claude md',
     'frontend-design': 'frontend design|distinctive (?:ui|design)|aesthetic direction',

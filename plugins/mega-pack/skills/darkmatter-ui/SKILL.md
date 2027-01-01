@@ -1,47 +1,35 @@
 ---
 name: darkmatter-ui
-description: Use when creating or laying out a page in an app that uses Darkmatter UI, or when choosing, previewing, installing, composing or upgrading Darkmatter UI controls or editable shadcn blocks, including work in apps that already use @darkmatter-ui/react or the @darkmatter-ui registry.
+description: Use when building or migrating a signed-in app layout, sidebar or page, when asked to hand-write app navigation, or when previewing, installing or upgrading Darkmatter UI controls, templates or editable shadcn blocks.
 ---
 
 # Darkmatter UI
 
-## Find the smallest fit
+## Check the source
 
-Use the local `darkmatter-ui` stdio MCP when available. Call `search_components({query: "inbox"})` (or `{}` to browse). Pass the returned lower-kebab-case guide slug to `get_component({id: "inbox"})` and, for setup, `get_installation({id: "inbox"})`. These tools only read the catalog. Review instructions, dependencies and file targets before running anything.
+Inspect the consumer's imports, lockfile, aliases, theme and installed exports. AppShell and Container require `@darkmatter-ui/react` 0.2.0 or a compatible later release. 0.1.0 has neither. Verify availability on npm or use the project's trusted local package. While pinned to 0.1.0, reuse an existing page wrapper and report the upgrade needed for the shell.
 
-Without MCP, use the local Docs app or the sibling `darkmatter-ui` checkout: `README.md`, `apps/docs/app/docs/catalog.ts`, `apps/docs/content/docs` and `apps/docs/examples`. Use the guide's live preview and TSX source to confirm behavior, exports and props against the installed version. For a preview request, return the guide and trade-offs without editing. If no trusted local source confirms an API or install target, report the gap instead of guessing or using a public substitute.
+Use the local Darkmatter MCP. Call `search_components({query: "inbox"})` or browse with `{}`. Pass the returned guide slug to `get_component({id: "inbox"})` and `get_installation({id: "inbox"})`. Without MCP, check the local Docs preview, TSX examples and registry templates. Confirm props, dependencies and file targets. For previews, show the guide and trade-offs without editing. Report unverified APIs.
 
-## Integrate in the consumer
+## Signed-in screens
 
-Check the app's existing imports, lockfile, aliases and theme first.
+Start from `app-starter` or reuse the existing `app-shell` layout and the matching overview, list, detail or settings template. Follow `darkmatter.md`.
 
-### Page container
+- Put AppShell in the layout. Use AppSidebar with SidebarHeader, AppSwitcher, NavSearch, SidebarGroup and SidebarItem. In SidebarFooter put Settings left and ThemeToggle right on one row. Pass a single router link with `asChild`.
+- Use AppHeader and HeaderAction for page actions, StatusBar with plain text StatusChip entries for status.
+- Give each page one Container. AppShell sets its maximum from the scroll panel, `min(1216px + .65 * max(0px, 100cqi - 1200px), 1840px)`. Outside AppShell the maximum is 1240px. Never nest containers, add gutters or override spacing. Blocks fill their host.
+- Use PageTitle for headings, OverviewGrid for a rail, StatGroup and Stat for metrics. Group Rows and ListRow in SectionCard with SectionLabel for subheadings. Use KeyValueRow for facts, MeterRow for progress and [Evil Charts](https://evilcharts.com) with `--dm-` tokens for charts.
+- Import `@darkmatter-ui/react/styles.css` once at the root. Use one ThemeProvider, System by default. Render saved preferences on the server for first paint. Offer ThemeSwitch in settings.
+- Never style a shell, sidebar, header, card or row locally. Add missing parts to the library and catalog first.
 
-Put every new page's content in exactly one `Container` from `@darkmatter-ui/react` (guide slug `container`) or apply `dm-container` to the page's `main`. Prefer the shared layout so pages inherit it. Never nest containers. In existing apps, reuse the container on the page you touch. Leave unrelated pages alone unless asked.
+For migration, map the existing frame, navigation, titles, cards and rows to those parts. Preserve routes, permissions, data and actions. Delete replaced styles and obsolete fallbacks. Compare with a sibling app in light and dark at desktop and phone widths.
 
-The container centers content at up to 1240px (`--dm-page-width`) with `clamp(20px, 4vw, 60px)` on each side (`--dm-page-gutter`). Don't set per-page max-widths, side padding or centering. Limit long text to about 760px and align it to the container's left edge. Each page sets its own vertical spacing.
+## Controls and editable blocks
 
-Keep full-window shells (Workspace, sidebar shells and window-filling boards) full width. Ordinary pages inside the shell's content area still use the container. Blocks fill the available space. Their host page supplies the container.
+Import shared controls from the package. For copied blocks, check Next App Router, React, TypeScript, Tailwind, pnpm and `components.json`. Use the documented local origin and pinned shadcn CLI with a versioned item URL or merge the `@darkmatter-ui` alias for `/r/<version>/{name}.json`. A scoped npm registry is separate. Inspect transitive paths for conflicts. Import Inbox under the configured components alias in `darkmatter/`. Supply stable message IDs and wire `onRead` and `onArchive` to authorized host actions.
 
-Check the installed package's exports. Published 0.1.0 lacks `Container`. If missing, use the class and add this rule once to the app's global CSS. Remove the fallback after upgrading to a version that provides it.
+Check compatibility before upgrading. Copied files stay independent. Preview each with shadcn `add <item> --diff <actual-file-path>`, merge selectively and review the lockfile.
 
-```css
-.dm-container { box-sizing: border-box; width: min(1240px, 100% - 2 * clamp(20px, 4vw, 60px)); margin-inline: auto; }
-```
+## Verify
 
-### Controls and blocks
-
-- **Shared control** (e.g. the `date-range-picker` guide): install a compatible version of `@darkmatter-ui/react` from public npm (0.1.0). Use its public exports. Import `@darkmatter-ui/react/styles.css` once in the root layout. Follow the guide's `ThemeProvider` and client boundaries for interactive controls and portals.
-- **Editable block** (e.g. `Inbox`): check the documented Next App Router, React, TypeScript, Tailwind and pnpm prerequisites and initialized `components.json`. Install blocks from the local app. Get its loopback origin from the manifest and docs. If the block guide requires a local npm source, scope it to `@darkmatter-ui:registry` in the project’s `.npmrc` and preserve other settings. Use the pinned shadcn CLI with the versioned local item URL, or merge the separate `@darkmatter-ui` registry alias pointing to `/r/<version>/{name}.json` on that origin. The npm scope alone doesn't register it. Inspect transitive files for collisions first. Import the copied block from the configured components alias under `darkmatter/`; it doesn't create a page. Load the same shared stylesheet once.
-
-Wire real app data and callbacks instead of demo fixtures. For `Inbox`, pass `messages` with stable IDs and connect `onRead` and `onArchive` to host actions. Keep persistence and authorization in the app.
-
-## Upgrade and verify
-
-Check the local compatibility table and preserve pending edits. Update only the package within the supported range; copied blocks don't update with it. For source changes, preview the target version with shadcn `add <item> --diff <actual-file-path>` per affected file. Decline overwrite prompts and merge selected changes by hand. Review source and lockfile diffs.
-
-For every new, composed or changed component or block, audit the rendered result before sign-off. Call the Skill tool with `mega-pack:pixel-audit`.
-
-On phone and desktop, check that the new page's left and right content edges match a sibling page.
-
-Run the consumer's typecheck, relevant tests and build. Exercise the actual screen with pointer and keyboard, including focus return, narrow layout and applicable loading/error states. Check System on first paint and live changes, plus Light and Dark overrides. Report what changed, what passed and what couldn't be verified.
+Run `darkmatter-ui check` in the app root. Explain deliberate exceptions inline with `// dm-ignore: reason`. Run typecheck, tests and build. Call the Skill tool with `mega-pack:pixel-audit`. Check sibling page alignment, keyboard focus, pointer actions, loading and error states, live System changes and saved overrides. Report gaps.
