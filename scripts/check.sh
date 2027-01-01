@@ -24,7 +24,11 @@ fm_name() { sed -n 's/^name: *"\{0,1\}\([^"]*\)"\{0,1\} *$/\1/p' "$1" | head -1;
 check_skill_files() {
   local dir="$1" skill_md="$1/SKILL.md" name yaml user_fm=0 user_yaml=0
   name="$(basename "$dir")"
-  [ "$(fm_name "$skill_md")" = "$name" ] || err "$skill_md: frontmatter name '$(fm_name "$skill_md")' does not match folder '$name'"
+  # Only the 24 flat MegaPack guides use short names, never nested or standalone skills.
+  if [[ "$dir" =~ ^\./plugins/megapack/megapack-(agents|ai|architecture|automation|backend|build|business|data|design|doctor|finance|frontend|infrastructure|media|mobile|product|productivity|research|review|router|security|testing|tools|writing)$ ]]; then
+    name="${name#megapack-}"
+  fi
+  [ "$(fm_name "$skill_md")" = "$name" ] || err "$skill_md: frontmatter name '$(fm_name "$skill_md")' does not match expected name '$name'"
   grep -q '^description:' "$skill_md" || err "$skill_md: missing description"
 
   yaml="$dir/agents/openai.yaml"
@@ -82,7 +86,7 @@ for pdir in ./plugins/*/; do
     [ -f "$sdir/SKILL.md" ] || { err "$pname lists $rel but $rel/SKILL.md is missing"; continue; }
     check_skill_files "$sdir"
     # MegaPack's README is the index of its guides and skills.
-    if [ "$pname" = mega-pack ]; then
+    if [ "$pname" = megapack ]; then
       grep -q "(${rel#./}/SKILL.md)" "$pdir/README.md" || err "$rel: not listed in $pdir/README.md"
     fi
   done <<< "$listed_skills"

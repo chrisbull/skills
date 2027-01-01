@@ -18,20 +18,20 @@ function fixture(t) {
   }
   const script = path.join(root, 'scripts/check-installed.js');
   put(script, fs.readFileSync(path.join(__dirname, 'check-installed.js')));
-  const source = path.join(root, 'plugins/mega-pack');
-  const install = path.join(root, '.claude/plugins/cache/chrisbull/mega-pack/0.32.0');
-  const id = 'mega-pack@chrisbull';
+  const source = path.join(root, 'plugins/megapack');
+  const install = path.join(root, '.claude/plugins/cache/chrisbull/megapack/0.32.0');
+  const id = 'megapack@chrisbull';
   const row = {id, scope: 'user', version: '0.32.0', enabled: true, installPath: install};
   put(path.join(root, 'claude'), `#!/bin/sh
 [ "$*" = 'plugin list --json' ] || exit 3
 printf '%s' "$LISTING"
 `, 0o755);
-  put(path.join(source, '.claude-plugin/plugin.json'), JSON.stringify({name:'mega-pack',version:row.version}));
+  put(path.join(source, '.claude-plugin/plugin.json'), JSON.stringify({name:'megapack',version:row.version}));
   put(path.join(source, 'skills/keep-warm/scripts/plan.py'), 'print("fixture")\n');
   put(path.join(source, 'hooks/check.sh'), 'exit 8\n', 0o755);
   git('init', '-q', '--template=');
   git('add', 'plugins');
-  git('update-index', '--chmod=+x', 'plugins/mega-pack/hooks/check.sh');
+  git('update-index', '--chmod=+x', 'plugins/megapack/hooks/check.sh');
   git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture');
   fs.cpSync(source, install, {recursive: true});
   const plan = path.join(install, 'skills/keep-warm/scripts/plan.py');
@@ -53,17 +53,26 @@ test('installed files match committed blobs, not edits or a separate synced list
   const {source, install, row, run, git, put} = fixture(t);
   put(path.join(source, 'hooks/check.sh'), 'uncommitted');
   put(path.join(install, '.in_use/1234'), '');
-  const audit = run([{id:'mega-pack@synced',scope:'synced',enabled:true},row], true);
-  assert.equal(audit.tree, git('rev-parse', 'HEAD:plugins/mega-pack'));
+  const audit = run([{id:'megapack@synced',scope:'synced',enabled:true},row], true);
+  assert.equal(audit.tree, git('rev-parse', 'HEAD:plugins/megapack'));
   assert.equal(audit.files, 3);
   assert.equal(audit.executables, 1);
   assert.equal(audit.version, '0.32.0');
   assert.equal(audit.otherEnabledRecords, 1);
 });
 
+test('competing hyphenated IDs count but cannot substitute for the canonical install', t => {
+  const {row, run} = fixture(t);
+  const competing = {...row, id: row.id.replace('pack@', '-pack@')};
+  run([competing]);
+  const audit = run([row, competing, {...competing, enabled:false}, {...row, id:'megapack-tools@other'},
+    {...row, id:'me-ga-pack@other'}], true);
+  assert.equal(audit.otherEnabledRecords, 1);
+});
+
 test('missing, substituted, disabled, duplicated or stale official install fails closed', t => {
   const {row, run} = fixture(t);
-  for (const list of [[], [row,row], [{...row,id:'mega-pack@synced'}], [{...row,enabled:false}],
+  for (const list of [[], [row,row], [{...row,id:'megapack@synced'}], [{...row,enabled:false}],
       [{...row,scope:'local'}], [{...row,version:'0.31.0'}], [{...row,installPath:row.installPath+'/..'}]]) run(list);
 });
 

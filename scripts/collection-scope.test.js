@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 
-const root = path.resolve(__dirname, '../plugins/mega-pack');
+const root = path.resolve(__dirname, '../plugins/megapack');
 const craft = ['lower-thirds', 'kinetic-typography'];
 const removed = [
   'generative-illustration', 'javascript-animation', 'javascript-animation-characters',

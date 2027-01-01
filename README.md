@@ -18,14 +18,14 @@ No framework owns your process. Every skill is one folder you can read in a few 
 
 ## Install in 30 seconds
 
-Install [MegaPack](./plugins/mega-pack/README.md) through Claude Code.
+Install [MegaPack](./plugins/megapack/README.md) through Claude Code.
 
 ```text
 /plugin marketplace add chrisbull/skills
-/plugin install mega-pack@chrisbull
+/plugin install megapack@chrisbull
 ```
 
-Update with `claude plugin update mega-pack@chrisbull`, then restart Claude Code. Skills are namespaced, for example `/mega-pack:crawl4ai-setup`. Do not link this repository into Skillshare.
+Switching from the previous plugin ID? Install `megapack@chrisbull` first, then uninstall the previous local copy with `--keep-data`. For later updates use `claude plugin update megapack@chrisbull`, then restart Claude Code. Skills are namespaced, for example `/megapack:build` and `/megapack:crawl4ai-setup`. Do not link this repository into Skillshare.
 
 To [verify the installed files](./docs/megapack-coverage-plan.md#check-the-installed-files) against the release checked out here, run `node scripts/check-installed.js` on macOS. This checks scripts and assets too, not just the version number. The optional [browser host checks](./docs/megapack-coverage-plan.md#browser-host-checks) exercise the installed examples with local dependencies.
 
@@ -35,25 +35,25 @@ To [verify the installed files](./docs/megapack-coverage-plan.md#check-the-insta
 
 It spends forty minutes cracking a misleading error, then the next session hits the same wall.
 
-**[continuous-learning](./plugins/mega-pack/skills/continuous-learning/SKILL.md)** proposes a verified lesson when a workaround is hard to rediscover. Ask to save it and the agent uses the managed skills repository, not a private copy in a harness folder.
+**[continuous-learning](./plugins/megapack/skills/continuous-learning/SKILL.md)** proposes a verified lesson when a workaround is hard to rediscover. Ask to save it and the agent uses the managed skills repository, not a private copy in a harness folder.
 
 ### 2. Your agent guesses at things it doesn't know
 
 Unfamiliar API, niche domain, obscure tool. The agent improvises and sounds confident doing it.
 
-**[skill-finder](./plugins/mega-pack/skills/skill-finder/SKILL.md)** runs when you ask to find a skill. It checks installed guides first, verifies public sources and installs only an approved match through Skillshare. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
+**[skill-finder](./plugins/megapack/skills/skill-finder/SKILL.md)** runs when you ask to find a skill. It checks installed guides first, verifies public sources and installs only an approved match through Skillshare. From [ckorhonen/claude-skills](https://github.com/ckorhonen/claude-skills) (MIT).
 
 ### 3. Your agent's prompts get tuned by vibes
 
 You tweak the role card, it feels better, and you have no idea whether it is.
 
-**[agent-harness-tuner](./plugins/mega-pack/skills/agent-harness-tuner/SKILL.md)** tunes an agent's role card and skills against its eval suite: reflect, edit, probe, compose. Then it checks the result once on a held-out set so the score means something. Follows Google Research's [Harness²](https://github.com/google-research/harness2).
+**[agent-harness-tuner](./plugins/megapack/skills/agent-harness-tuner/SKILL.md)** tunes an agent's role card and skills against its eval suite: reflect, edit, probe, compose. Then it checks the result once on a held-out set so the score means something. Follows Google Research's [Harness²](https://github.com/google-research/harness2).
 
 ### 4. Your agent can't read the web properly
 
 Half the pages it fetches come back as boilerplate, cookie banners and nav menus.
 
-**[crawl4ai-setup](./plugins/mega-pack/skills/crawl4ai-setup/SKILL.md)** stands up a local [Crawl4AI](https://github.com/unclecode/crawl4ai) Docker server and wires it into Claude Code over MCP, so pages come back as clean markdown. Run `/mega-pack:crawl4ai-setup --update` to move to the latest image.
+**[crawl4ai-setup](./plugins/megapack/skills/crawl4ai-setup/SKILL.md)** stands up a local [Crawl4AI](https://github.com/unclecode/crawl4ai) Docker server and wires it into Claude Code over MCP, so pages come back as clean markdown. Run `/megapack:crawl4ai-setup --update` to move to the latest image.
 
 ### 5. Your agent throws the same effort at every task
 
@@ -82,13 +82,13 @@ Design calls and the final say never leave the router, and every worker report g
 
 ## The full list
 
-[MegaPack](./plugins/mega-pack/README.md) is the primary set of domain guides. The Claude Code plugin includes commands, agents, the catalog, its suggestion hook, optional session hints and an MCP server. The [MegaPack README](./plugins/mega-pack/README.md#model-invoked) lists every guide and skill.
+[MegaPack](./plugins/megapack/README.md) is the primary set of domain guides. The Claude Code plugin includes commands, agents, the catalog, its suggestion hook, optional session hints and an MCP server. The [MegaPack README](./plugins/megapack/README.md#model-invoked) lists every guide and skill.
 
 ### Plugins
 
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
-- **[mega-pack](./plugins/mega-pack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
+- **[MegaPack](./plugins/megapack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
 - **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.
 
 ## Contributing
@@ -97,4 +97,4 @@ For community skills, [improve an existing MegaPack skill](./docs/community-skil
 
 ## License
 
-[MIT](./LICENSE). Take what's useful. MegaPack also includes files from other projects under Apache-2.0 and MIT, listed in its [credits](./plugins/mega-pack/CREDITS.md).
+[MIT](./LICENSE). Take what's useful. MegaPack also includes files from other projects under Apache-2.0 and MIT, listed in its [credits](./plugins/megapack/CREDITS.md).

@@ -67,6 +67,11 @@ case "$cmd" in
 esac
 
 case "$name" in */*) echo "skill-state: give the folder name, not a path" >&2; exit 2 ;; esac
+# The CLI accepts a flat guide's public name. Disk, ignore and manifest keys stay paths.
+guide="${name#megapack:}"
+if [[ "$guide" =~ ^[a-z][a-z0-9-]*$ && -f "./plugins/megapack/megapack-$guide/SKILL.md" ]]; then
+  name="megapack-$guide"
+fi
 dir="$(find_skill "$name")"
 [ -n "$dir" ] || { echo "skill-state: no skill folder named '$name'" >&2; exit 1; }
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # List the tools MegaPack uses, each with its version or "missing".
 # Exits 1 if a required tool is missing. Uses no network.
-# What each tool is for and how to install it: plugins/mega-pack/docs/tools.md
+# What each tool is for and how to install it: plugins/megapack/docs/tools.md
 missing=0
 
 # row <required|optional> <name> <version, or empty if missing>

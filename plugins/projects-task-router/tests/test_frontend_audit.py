@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOKS = json.loads((ROOT / 'hooks/hooks.json').read_text())['hooks']
-SKILL = 'mega-pack:pixel-audit'
+SKILL = 'megapack:pixel-audit'
 
 
 class FrontendAudit(unittest.TestCase):

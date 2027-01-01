@@ -50,9 +50,9 @@ function copyRepo(t) {
   };
 }
 
-const MEGA = 'plugins/mega-pack/.claude-plugin/plugin.json';
+const MEGA = 'plugins/megapack/.claude-plugin/plugin.json';
 const ROUTER = 'plugins/projects-task-router/.claude-plugin/plugin.json';
-const README = 'plugins/mega-pack/README.md';
+const README = 'plugins/megapack/README.md';
 const MARKET = '.claude-plugin/marketplace.json';
 const ignored = repo => repo.read('.skillignore').split('\n').filter(line => line && !line.startsWith('#'));
 
@@ -78,6 +78,28 @@ for (const [name, manifest, listed] of [
     repo.passes();
   });
 }
+
+test('short guide names toggle only their flat manifest path and folder ignore', t => {
+  const repo = copyRepo(t);
+  const before = repo.read(MEGA);
+  assert.strictEqual(repo.state('disable', 'megapack:mobile').status, 0);
+  assert.deepStrictEqual(ignored(repo), ['megapack-mobile']);
+  assert.ok(!repo.json(MEGA).skills.includes('./megapack-mobile'));
+  repo.passes();
+  assert.strictEqual(repo.state('enable', 'mobile').status, 0);
+  assert.deepStrictEqual(ignored(repo), []);
+  assert.strictEqual(repo.read(MEGA), before);
+});
+
+test('only flat MegaPack guides can drop the folder prefix', t => {
+  const repo = copyRepo(t);
+  for (const [folder, name] of [['megapack-mobile', 'other'], ['skills/pixel-audit', 'audit']]) {
+    const file = `plugins/megapack/${folder}/SKILL.md`;
+    fs.writeFileSync(repo.file(file), repo.read(file).replace(/^name: .+$/m, `name: ${name}`));
+  }
+  repo.fails(/megapack-mobile\/SKILL.md: frontmatter name 'other'/);
+  repo.fails(/pixel-audit\/SKILL.md: frontmatter name 'audit'/);
+});
 
 for (const name of ['skill-catalog-tune', 'frontend-design', 'pixel-audit']) {
   test(`disable refuses ${name}, which its plugin loads anyway`, t => {
@@ -111,8 +133,8 @@ for (const [problem, breakRepo, message] of [
     repo => repo.edit(MARKET, market => { market.plugins.push({ name: 'docs', source: './scripts' }); }),
     /marketplace\.json: docs: \.\/scripts has no \.claude-plugin\/plugin\.json/],
   ['a marketplace name that differs from the manifest',
-    repo => repo.edit(MARKET, market => { entry(market, 'mega-pack').name = 'megapack'; }),
-    /marketplace\.json: megapack: .*\.\/plugins\/mega-pack is named 'mega-pack'/],
+    repo => repo.edit(MARKET, market => { entry(market, 'megapack').name = 'wrong-name'; }),
+    /marketplace\.json: wrong-name: .*\.\/plugins\/megapack is named 'megapack'/],
   ['a plugin folder with no manifest',
     repo => fs.mkdirSync(repo.file('plugins/half-done')),
     /half-done: missing \.claude-plugin\/plugin\.json/],
@@ -130,13 +152,13 @@ for (const [problem, breakRepo, message] of [
 for (const [problem, breakRepo, message] of [
   ['a manifest entry with no skill folder',
     repo => repo.edit(MEGA, manifest => { manifest.skills.push('./skills/ghost'); }),
-    /mega-pack lists \.\/skills\/ghost but/],
+    /megapack lists \.\/skills\/ghost but/],
   ['a skill folder missing from the manifest',
     repo => repo.edit(MEGA, manifest => { manifest.skills = manifest.skills.filter(skill => skill !== './skills/pixel-audit'); }),
-    /mega-pack: \.\/skills\/pixel-audit is not in its plugin\.json skills/],
+    /megapack: \.\/skills\/pixel-audit is not in its plugin\.json skills/],
   ['a skill missing from the MegaPack README',
     repo => fs.writeFileSync(repo.file(README), repo.read(README).replaceAll('(skills/pixel-audit/SKILL.md)', '')),
-    /\.\/skills\/pixel-audit: not listed in \.\/plugins\/mega-pack\/README\.md/]
+    /\.\/skills\/pixel-audit: not listed in \.\/plugins\/megapack\/README\.md/]
 ]) {
   test(`check.sh fails on ${problem}`, t => {
     const repo = copyRepo(t);
@@ -148,7 +170,7 @@ for (const [problem, breakRepo, message] of [
 test('check.sh accepts a trailing slash and a remote marketplace source', t => {
   const repo = copyRepo(t);
   repo.edit(MARKET, market => {
-    entry(market, 'mega-pack').source = './plugins/mega-pack/';
+    entry(market, 'megapack').source = './plugins/megapack/';
     market.plugins.push({ name: 'elsewhere', source: { source: 'github', repo: 'example/elsewhere' } });
   });
   repo.passes();

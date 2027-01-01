@@ -8,7 +8,7 @@ const path = require('node:path');
 const repo = path.resolve(__dirname, '..');
 const options = {cwd: repo, encoding: 'utf8', timeout: 30000, maxBuffer: 8 << 20, stdio: ['ignore','pipe','pipe']};
 const git = (...args) => execFileSync('git', args, {...options, env: {...process.env, GIT_NO_LAZY_FETCH: '1'}});
-const id = 'mega-pack@chrisbull';
+const id = 'megapack@chrisbull';
 let problem = 'cannot read the committed plugin';
 
 function check(ok, reason) {
@@ -19,10 +19,10 @@ function check(ok, reason) {
 }
 
 function verify() {
-  const tree = git('rev-parse', '--verify', 'HEAD:plugins/mega-pack').trim();
+  const tree = git('rev-parse', '--verify', 'HEAD:plugins/megapack').trim();
   const manifest = JSON.parse(git('show', `${tree}:.claude-plugin/plugin.json`));
   const { version } = manifest;
-  check(manifest.name === 'mega-pack' && typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version), 'unexpected release manifest');
+  check(manifest.name === 'megapack' && typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version), 'unexpected release manifest');
   const expected = new Map();
   const dirs = new Set();
   for (const row of git('ls-tree', '-rlz', tree).split('\0')) {
@@ -38,7 +38,7 @@ function verify() {
   const records = JSON.parse(execFileSync('claude', ['plugin','list','--json'], options));
   const matches = records.filter(r => r.id === id && r.scope === 'user');
   check(matches.length === 1 && matches[0].enabled === true, 'expected one enabled user installation');
-  const root = path.join(os.homedir(), '.claude/plugins/cache/chrisbull/mega-pack', version);
+  const root = path.join(os.homedir(), '.claude/plugins/cache/chrisbull/megapack', version);
   problem = 'version or default cache location differs from this release';
   check(matches[0].version === version && matches[0].installPath === root && fs.realpathSync.native(root) === root, problem);
   let executables = 0;
@@ -72,7 +72,9 @@ function verify() {
   }
   visit('');
   check(expected.size === 0, `missing: ${expected.keys().next().value}`);
-  const otherEnabledRecords = records.filter(r => r !== matches[0] && r.enabled === true && r.id.startsWith('mega-pack@')).length;
+  // Count renamed copies as competitors, never as proof of the required installation.
+  const otherEnabledRecords = records.filter(r => r !== matches[0] && r.enabled === true &&
+    /^mega-?pack@/.test(r.id)).length;
   return {id, version, tree, files, executables, otherEnabledRecords};
 }
 

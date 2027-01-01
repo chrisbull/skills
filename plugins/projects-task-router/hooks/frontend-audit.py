@@ -9,7 +9,7 @@ import shlex
 import sys
 import time
 
-SKILL = 'mega-pack:pixel-audit'
+SKILL = 'megapack:pixel-audit'
 NOTICE = ('Frontend edits need a rendered check. After this batch, before finishing, call '
           f'the Skill tool with {SKILL} (or the listed pixel-audit equivalent). '
           'Inspect affected pages and states; report evidence and gaps. If unavailable, '
@@ -146,7 +146,7 @@ def handle(event):
         return
     config = Path(os.environ.get('CLAUDE_CONFIG_DIR') or Path.home() / '.claude')
     installed = next((s for s in (SKILL, 'pixel-audit') if (config / 'skills' / s / 'SKILL.md').is_file()), None)
-    if not installed and any((config / 'plugins').glob('**/mega-pack*/skills/pixel-audit/SKILL.md')):
+    if not installed and any((config / 'plugins').glob('**/megapack*/skills/pixel-audit/SKILL.md')):
         installed = SKILL
     dirty = False
     if kind == 'PostToolUse':

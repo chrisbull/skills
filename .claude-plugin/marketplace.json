@@ -19,8 +19,8 @@
       ]
     },
     {
-      "name": "mega-pack",
-      "source": "./plugins/mega-pack",
+      "name": "megapack",
+      "source": "./plugins/megapack",
       "description": "24 domain guides with a router and doctor, plus the feature-dev and CLAUDE.md commands, the agents they use, a skill catalog with a prompt hook that suggests skills (on by default), and opt-in session hints.",
       "category": "engineering",
       "keywords": [

@@ -16,7 +16,7 @@ Route changes across multiple projects even if each is one line. Route multi-ste
 
 **Verification:** In briefs and reviews, follow the project's documentation-only checks where applicable. Otherwise run only checks relevant to the diff and affected callers. Run a full suite only on explicit user request. If no test matches, exercise the changed path directly and report the gap.
 
-**Frontend verification:** Include this in every HTML, CSS or React frontend brief and apply it to inline edits too, including tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. After each batch of edits, the editor calls the Skill tool with `mega-pack:pixel-audit`. In Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Require evidence and gaps in the result, not just a skill invocation.
+**Frontend verification:** Include this in every HTML, CSS or React frontend brief and apply it to inline edits too, including tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. After each batch of edits, the editor calls the Skill tool with `megapack:pixel-audit`. In Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Require evidence and gaps in the result, not just a skill invocation.
 
 ## 1. Identify the engine before choosing any worker
 

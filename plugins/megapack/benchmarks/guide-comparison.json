@@ -1,0 +1,270 @@
+{
+  "collections/visual/page-figures.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+      "ab91a94324870a4f068909221182d42ddf966aff",
+      "53ef75a137df469e974120a2e0ce908a7e6cadee"
+    ],
+    "packet": "5f6acf39aa8f6cffd09836c70501fa5376ec9f04d5e207c134a5b8eb5056bb27",
+    "bundled": "7af52ee6c5563f1c4c92b5775b618ea51b4edece74d039f2bd3f89f577316a5a",
+    "baseline_revision": "04b88cf84e018aec0ea682be06deb6c75fe7048a",
+    "current_bundled": "802d24618a60b0359833ca92a2b4020abb97bc1c1893244c41505ef969eb135a",
+    "results": {
+      "visual-0": [
+        "full",
+        "full"
+      ],
+      "visual-1": [
+        "full",
+        "full"
+      ],
+      "visual-2": [
+        "partial",
+        "full"
+      ],
+      "visual-3": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/page-source-render.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+      "bd79d8ef28205a9622e160a64d7180083afb82b9",
+      "cc939cd7e4d61ccad13c8e9b4190e5ce911016d7"
+    ],
+    "packet": "7427a5ba2fcfb42da701f8f0da62c5b1128069f82072675dee62897e1be6e1a9",
+    "bundled": "d2ca33df709369cb759cfd5760384b056d753ed7a95eb71e3ff7fae9cc83fba8",
+    "results": {
+      "visual-4": [
+        "full",
+        "full"
+      ],
+      "visual-5": [
+        "full",
+        "full"
+      ],
+      "visual-6": [
+        "full",
+        "full"
+      ],
+      "visual-7": [
+        "partial",
+        "full"
+      ],
+      "s-visual-0": [
+        "partial",
+        "full"
+      ],
+      "s-visual-1": [
+        "full",
+        "full"
+      ],
+      "s-visual-2": [
+        "partial",
+        "full"
+      ],
+      "s-visual-3": [
+        "partial",
+        "full"
+      ]
+    },
+    "baseline_revision": "04b88cf84e018aec0ea682be06deb6c75fe7048a",
+    "current_bundled": "e917a7786571f5d8317b6e5a0f89a1f36a1b2974975447ada506eeaf20343d09"
+  },
+  "collections/visual/figures.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+      "d4721b03608d330395140ca624543891b2572877",
+      "cd5b2e0385709cd58958d2099cbbdf9f83e19468",
+      "ccc0f69387d695c687ddad3c42a434fcec1b5af6"
+    ],
+    "packet": "b4c44ce29cd943f86f17e1db36e8c1c2cf45c6a3a7a53a2ed8b5dac543031a3e",
+    "bundled": "2a599a1b35e7adbf7b396aacae240c757f8702017a0e5a86aa5609b1c05e6c53",
+    "results": {
+      "visual-8": [
+        "full",
+        "full"
+      ],
+      "visual-9": [
+        "partial",
+        "full"
+      ],
+      "visual-10": [
+        "partial",
+        "full"
+      ],
+      "visual-11": [
+        "partial",
+        "full"
+      ],
+      "s-visual-4": [
+        "partial",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/look-and-words.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "7719c677091c5a1289e8689bd0cbbe9f8f02ea19",
+      "5bf177ffa79470023cfc6076e48645141c9ce120",
+      "4245a3cdaffddc9d345b913c4f0205d33b022c74"
+    ],
+    "packet": "cd45f3058f498dc847dc2fe97ad09dd91ab571b365200c08a73d65d07f38b75b",
+    "bundled": "7c743357ed79a3569e2d0877244b760423368b80c3d5be9ff305ca3a94122cce",
+    "results": {
+      "visual-12": [
+        "full",
+        "full"
+      ],
+      "visual-13": [
+        "partial",
+        "full"
+      ],
+      "visual-14": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/state-machines.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "ad88f1084660dac524ca43e6bfdb160c1291d85d",
+      "a30fc7a182de5bf896f94b68980b3604742ce006"
+    ],
+    "packet": "cc6685f52767b1cca7a3b359adf0a8ecb7e2607fc55a4678634bc2262a6ddbc0",
+    "bundled": "236d97ae45313dcb823bfe259941a01e49539b99b80a120576718eb30a1b561f",
+    "results": {
+      "visual-15": [
+        "partial",
+        "full"
+      ],
+      "visual-16": [
+        "full",
+        "full"
+      ],
+      "visual-17": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/compare-and-plan.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "54e190c9984cee6c1a82e4e03198f681d7599ba6",
+      "91b1ee4b425fc2a465939826404b52e3240dac7e",
+      "204e73e88c7b8c68bec8cf411658a54c4add22b0"
+    ],
+    "packet": "1c40083909d79de7c1b84356f01080d19514a330d3b7b0c5ae8b6f3a58b74345",
+    "bundled": "afae463aca7a74c692726595425139515a48ad418356271232cbbc5630262ae4",
+    "results": {
+      "visual-18": [
+        "partial",
+        "full"
+      ],
+      "visual-19": [
+        "partial",
+        "full"
+      ],
+      "visual-20": [
+        "partial",
+        "full"
+      ],
+      "s-visual-5": [
+        "full",
+        "full"
+      ],
+      "s-visual-6": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/review.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "5f311de099d3c989a5f8642a24a41de8fa191914",
+      "5034c352eb224a07ac46056536efd3d562e6d4e8",
+      "40cbb27c29c83187913c565708de1ad665b99234"
+    ],
+    "packet": "aa8f6281c5ddc67aada0b44863df0f6c6f1b884f8723f87566b6d9dad736f1f8",
+    "bundled": "7bf2374cee78c73fe84c4eb770ad3f9e3380467416951a78bf0624413c00ad8c",
+    "results": {
+      "visual-21": [
+        "partial",
+        "full"
+      ],
+      "visual-22": [
+        "partial",
+        "full"
+      ],
+      "visual-23": [
+        "full",
+        "full"
+      ],
+      "visual-24": [
+        "full",
+        "full"
+      ]
+    }
+  },
+  "collections/visual/decks-and-video.md": {
+    "revision": "916b21212eac7ed002d00ef5dd12695099775521",
+    "blobs": [
+      "0ea08f6acb3949d9d716fad79541c22cbf8afecf",
+      "f5988d4bf205ddecdb44b129c4052574714988e9",
+      "c905feb36a294251f7284752aa2abd3e230edaaf",
+      "432edf12095ad0180485e9e200c7a7426cc26d00",
+      "f82e79145b101b0be288c618995517c0b729c2a8"
+    ],
+    "packet": "48037eea3a58535c0ad677f845f28ddc89ff4bfac6cdc7e410e51dc16425509c",
+    "bundled": "103ec95476718cc3ee09770f787626f405583568fe0b76ed59ac4ac2f54b1a17",
+    "results": {
+      "visual-25": [
+        "full",
+        "full"
+      ],
+      "visual-26": [
+        "partial",
+        "full"
+      ],
+      "visual-27": [
+        "full",
+        "full"
+      ],
+      "visual-28": [
+        "full",
+        "full"
+      ],
+      "visual-29": [
+        "partial",
+        "full"
+      ],
+      "visual-30": [
+        "partial",
+        "full"
+      ],
+      "s-visual-7": [
+        "partial",
+        "full"
+      ],
+      "s-visual-8": [
+        "absent",
+        "full"
+      ],
+      "s-visual-9": [
+        "absent",
+        "full"
+      ]
+    },
+    "baseline_revision": "04b88cf84e018aec0ea682be06deb6c75fe7048a",
+    "current_bundled": "74a0ff5cea1bd2c803171737648dbd3859182a9edfdc63e4faf52a2fbd364955"
+  }
+}
