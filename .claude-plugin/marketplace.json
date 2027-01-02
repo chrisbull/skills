@@ -9,7 +9,7 @@
     {
       "name": "projects-task-router",
       "source": "./plugins/projects-task-router",
-      "description": "Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.",
+      "description": "Dispatch before exploration. Keep execution with one worker per project and topic on the starting engine, and review the evidence.",
       "category": "engineering",
       "keywords": [
         "orchestration",

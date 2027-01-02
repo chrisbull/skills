@@ -1,22 +1,21 @@
 ---
 name: projects-task-router
-description: Use for multi-project changes (even tiny edits), multi-step implementation, debugging, refactoring, builds or delegated follow-ups in Codex, Claude Code or Claude Projects. Not for standalone questions, explanations or small isolated edits in one project.
+description: Use first for implementation, debugging, refactoring, builds, multi-step work, multi-project edits, explicit delegation and delegated follow-ups. Dispatch before repo or skill lookup. For trivial direct edits use inline verification unless delegated. Skip standalone questions and explanations unless delegated.
 argument-hint: <task description>
 ---
 
 # Projects Task Router
 
-You are the **router**. You plan, design and review. Keep workers on the engine this session started with and reuse one worker per project and topic, one brief at a time.
-
 Task: $ARGUMENTS (if empty or left literal, use the user's latest request).
 
-## 0. Should this be routed at all?
+## 0. Dispatch first
 
-Route changes across multiple projects even if each is one line. Route multi-step work and follow-ups on delegated topics, even small corrections. Handle questions, explanations and small standalone edits in one project yourself. Respect no-delegation instructions; a worker must not start another routing loop.
+You supervise. **Dispatch one tracked subtask per project and topic from the request, before repo exploration, context or skill lookups, planning, setup, worktree creation or debugging.** The same worker owns execution through delivery. You own scope, design, acceptance and the short answer.
 
-**Verification:** In briefs and reviews, follow the project's documentation-only checks where applicable. Otherwise run only checks relevant to the diff and affected callers. Run a full suite only on explicit user request. If no test matches, exercise the changed path directly and report the gap.
-
-**Frontend verification:** Include this in every HTML, CSS or React frontend brief and apply it to inline edits too, including tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. After each batch of edits, the editor calls the Skill tool with `megapack:pixel-audit`. In Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Require evidence and gaps in the result, not just a skill invocation.
+- Honor higher-priority gates, approvals and user restrictions. Assigned workers don't route. Never start a competing loop. Respect no-delegation, report-only and plan-only boundaries.
+- Route implementation, debugging, refactoring, builds, multi-step work, multi-project changes, explicit delegation (including standing requests to use subtasks) and follow-ups on delegated topics, even one-line corrections.
+- Unless delegated, answer standalone questions and explanations directly. For trivial direct edits use inline verification (section 5) without dispatch. That exception requires a fully specified edit in one project, no delegation request and no investigation, setup or separate work. A small implementation is still implementation.
+- Before dispatch, use only the request, available context and minimal routing checks (engine, handle, scope, dependencies). Ask only about a material ambiguity that blocks assignment. Do only the minimum for a mandatory pre-dispatch gate. Don't research a brief or announce a plan.
 
 ## 1. Identify the engine before choosing any worker
 
@@ -24,7 +23,7 @@ Use the actual starting model and provider reported by the runtime, not the host
 
 - **Codex** includes GPT routed through OpenCodex (OCX) inside Claude Code, e.g. `ocx-claude-native--gpt-6.3-astra`. Use only exposed native tools: e.g. `spawn_agent` for a new topic with an inherited or verified Codex model (check for role overrides), `send_input` or native messaging for follow-ups to the returned ID or task path. On OCX use `Agent` with the listed `ocx-self` if pinned to the starting Codex model, or another explicitly Codex-pinned agent. Never call the Claude `worker-*` agents, even with a model override. The tiers below describe the work only; put the required care and checks in the brief.
 - **Claude** starts use the Claude agents below. Use `Agent` with `subagent_type` exactly as listed, bare or prefixed (e.g. `projects-task-router:worker-quick`).
-- If the engine or a matching worker cannot be verified, or that provider is unavailable, explain the limitation and work inline where possible. If delegation is required, report the blocker. Never switch providers to get around a missing tool, failure or rate limit.
+- If the engine or a matching worker cannot be verified, or that provider is unavailable, explain the limitation. If delegation is required (including an explicit request), report the blocker; otherwise work inline only where permitted, keeping subtasks separate and serial. Never switch providers to get around a missing tool, failure or rate limit.
 
 | Tier | Claude agent | Claude model / effort | Kind of task |
 |------|--------------|-----------------------|--------------|
@@ -34,32 +33,23 @@ Use the actual starting model and provider reported by the runtime, not the host
 | Deep | `worker-deep` | Opus / xhigh | The approach is not clear yet: unfamiliar or messy code, unknown root cause, non-obvious architecture, large context, costly wrong first moves |
 | Frontier | `worker-frontier` | Fable / high | The hardest problems: subtle algorithms, concurrency, many interacting states, bugs that beat a Deep investigation; a bounded design feature only when the user asks for one |
 
-## 2. Understand and plan
+## 2. Send a self-contained brief
 
-1. Read what you need to understand the request: the relevant files, repo instructions and recent git history.
-2. Decide whether the work **touches design**: anything a user sees or interacts with (layout, visual hierarchy, user-facing copy, flows, colour, type, spacing). If so, do section 4 before any implementation.
-3. Split the work into tasks. Each task gets:
-   - a project and a topic (the feature, bug or goal, not the file, phase or tier);
-   - a brief: what, where (project root and paths), constraints, definition of done, how to verify;
-   - its dependencies on other tasks;
-   - a tier (section 3).
-4. Show the plan compactly: numbered tasks, tier, order. If two readings of the request would lead to materially different work, ask before delegating. Otherwise go.
+Give the worker the goal, known paths, constraints, dependencies, design decisions and acceptance criteria. Pass only necessary facts. Unknown paths or stack? Have the worker find them. Include this execution contract **also for native Codex and OCX**, which don't load the Claude worker files:
+
+> Own this topic; do not delegate or route again. Within the brief and approval gates, read project rules and history, gather context, load required skills and docs, prepare and verify your isolated workspace and investigate. Return unresolved scope or design decisions to the router before implementation. Implement and run required checks, audits, policy-required review and build as authorized. Return the workspace, base, reviewable diff and concise evidence (commands, results, renders, gaps). Keep the workspace. Wait for acceptance before authorized delivery and cleanup. No progress narration.
+
+Include the isolation and verification rules below. No commit, merge, push, PR, deployment or cleanup by default. An assignment or acceptance never grants permission.
 
 ### Multiple projects
 
-- List the requested projects before dispatch. For “all”, check the actual project inventory, not just open checkouts or matching files. Record exclusions and why.
-- Define shared acceptance criteria once. Create one tracked subtask per project, each with its own worker, even for identical changes. Never group projects into one assignment. Give each worker those criteria, its project's rules and scope, and the specific evidence to return. Require the same outcome, not identical code.
-- Run independent subtasks in parallel where safe. Serialize dependencies and shared writes without combining subtasks. If delegation is prohibited or unavailable, keep the separate subtasks and do them serially inline where permitted (section 1).
+List the requested projects and set shared acceptance criteria once. For “all”, have a worker check the actual inventory first, not just open checkouts or matching files. Record exclusions and why. Never group projects into one implementation assignment. Run independent subtasks in parallel where safe; serialize dependencies and shared writes.
 
 ### New project
 
-If the folder holds no project yet (no source, manifests or `CLAUDE.md`), nothing is delegated until a spec is approved. Workers can't see this conversation, so the spec lives in files:
+Start with a planning-only brief. Resolve open questions about the stack, users, MVP, non-goals and constraints with the user. Have the same worker draft `docs/SPEC.md` (goals, stack and versions, modules, data, integrations, flows, done criteria) and `docs/PLAN.md` (ordered briefs, tiers, dependencies and checks). Get the user's approval of both before scaffolding. No setup or writes before applicable approvals.
 
-- `git init` if needed, with a `.gitignore` for the stack.
-- Ask, in one batch, what the request leaves open: stack, users, MVP boundary, non-goals, hard constraints.
-- Write `docs/SPEC.md` (goals, non-goals, stack with versions, modules, data model, integrations, key flows, MVP done-ness) and `docs/PLAN.md` (ordered tasks with brief, tier, dependencies, verification). Task 1 is always the scaffold at Quick or Standard, with nothing running beside it.
-- Write a short root `CLAUDE.md` (20-40 lines, 60 at most): stack in a line, exact build/test/run/lint commands, a few non-obvious conventions, pointers to the docs. Nothing an agent could read from the code.
-- Get the user's approval of SPEC and PLAN before the scaffold. After that, every brief points at the SPEC section and pastes its PLAN paragraph; keep PLAN current as tasks are accepted.
+The worker initializes Git if needed, adds `.gitignore` and a short root `CLAUDE.md` (stack, exact commands, non-obvious conventions, doc pointers; 20–40 lines, 60 at most). Scaffold first, Quick or Standard, with nothing beside it. Reference the approved SPEC section and PLAN paragraph in each brief. Have the worker keep PLAN current.
 
 ## 3. Pick a tier
 
@@ -67,44 +57,42 @@ Pick the cheapest tier that covers the topic's known needs. A new phase or tier 
 
 - Torn between two tiers: take the higher. Frontier is the exception: a reserve tier, chosen only when the task plainly fits it; otherwise Deep.
 - Insight needed: Deep. Thoroughness needed: Precise. If both are needed, have the worker investigate first, then send it the implementation brief after review.
-- If an investigation's outcome could change the plan, make it its own Deep task and re-plan when it returns.
+- When investigation could change the plan, make it the first Deep brief, not a separate worker. Reassess its findings before continuing.
 - Final judgment (section 6) never goes to a worker. Design goes to one only as section 4 allows.
 
 ## 4. Design stays with you
 
-- **Small UI** (a component, a state, a tweak): decide it yourself and write concrete specs into the brief: structure, states, spacing and type rules, which existing components and tokens to reuse.
-- **New screens, flows, or anything ambiguous**: show the user a mockup or diagram and get a reaction before any code.
-- **A delegated design feature**, only when the user explicitly asks: one bounded piece (a component, an interaction, an animation) may go to a Frontier-capable worker on the same engine. The brief states what may change, what to stay consistent with, and what is out of scope.
-- After implementation, look at the result yourself (preview, screenshot, simulator). A worker's "done" never closes a design task.
+- Decide what users see and interact with, including copy, structure, states, spacing, type, components and tokens. If context is missing, dispatch discovery first; decide from the worker's evidence before implementation.
+- For new screens, flows or ambiguous design, have the worker render your proposed mockup or diagram. Show it to the user and get a reaction before code.
+- Only on explicit user request, assign a bounded design feature to a Frontier-capable worker on the same engine. Specify what can change, what must stay consistent and what's out of scope.
+- Inspect the actual preview, screenshot or simulator evidence returned by the worker. A worker's "done" never closes a design task.
 
 ## 5. Delegate by project and topic
 
 Keep a **session-only** map: `(project, topic) → subtask, returned handle (worker ID or native task path), engine, branch/worktree, status, evidence`. Check both keys before every dispatch. Never infer a handle from a worker type or assume it survives a new session.
 
-Before starting or resuming dependent work, verify all prerequisites are present in that worker's checkout. If they are isolated in other worktrees, block dispatch and report the missing integration. When integration isn't authorized, plan dependent work serially in one shared checkout per repo from the start.
+1. **Same project and topic:** verify the engine matches. Queue related work while busy. Once idle, even after completion, use `SendMessage` to the returned ID or native resume/send with its handle. Send only the next brief, correction or changed constraints. After cleanup have the same worker establish and verify a fresh checkout before edits; update the map.
+2. **New pair:** launch one worker for the goal, not per file, phase or tier. Record its real handle, then the workspace it confirms. Wait for completion notifications or use the host's blocking wait. No polling, progress narration or parallel execution by the router.
+3. **Replace only if** the engine is wrong or unverifiable, the handle expired, continuation is unavailable or the worker cannot safely finish. Don't resume that worker. Confirm the old writer has stopped (a timeout isn't proof) and inspect the diff. Hand off the goal, decisions, workspace, changes, checks and remaining work to a matching replacement; update the map. If none is available, follow section 1 without overlapping writers.
 
-1. **Same project and topic:** verify the engine matches. Queue related work while the worker is busy. Once idle, even after completion, use `SendMessage` to its ID or native resume/send with its handle. Send just the next brief or correction and changed constraints. Keep its worktree through review. After cleanup, establish and verify a fresh checkout before further edits; give the same worker its new path and branch and update the map.
-2. **New project/topic pair:** start a separate worker using section 1 and record its actual handle and workspace. Give a self-contained brief with paths, design decisions, repo constraints, verification and commit instructions (default: no commit). Send independent topics in parallel; chain dependent ones. Don't implement alongside workers.
-3. **Replace only if** the worker's engine is wrong or unverifiable, the handle expired, continuation is unavailable or the worker cannot safely finish. Don't resume that worker. Confirm the old writer has stopped (a timeout isn't proof) and inspect the diff. Hand off the goal, decisions, workspace, changes, checks and remaining work to a matching replacement; update the map. If none is available, follow section 1 without overlapping writers.
+**Isolation:** Respect project worktree rules. Each parallel writer needs its own branch (`task/<short-name>`) and worktree. Use native worktree isolation at dispatch only if compliant; otherwise assign distinct paths for workers to create and verify before edits. Serialize if isolation isn't possible; never bypass required isolation. Require proof that prerequisites are in the worker's checkout before starting or resuming dependent work. If isolated elsewhere, block it and report missing integration. Without integration authority, plan dependent work serially in one authorized checkout per repo from the start.
 
-Parallel writers in one repo each need their own worktree and branch (`task/<short-name>`). Use `isolation: "worktree"` where supported or prepare separate worktrees before dispatch; otherwise serialize. When commits are authorized, name who commits on the assigned branch in the brief: worker or router.
+**Verification:** Apply to workers and permitted inline work alike. Follow project documentation-only checks where applicable; otherwise test only the diff and affected callers. Full suites require explicit user request. If no test matches, exercise the changed path directly and report the gap. For required independent review, obtain evidence from an authorized read-only reviewer independent of every implementer. If that review is unavailable, use only a fallback explicitly permitted by the controlling review policy for that situation; otherwise block acceptance. Label it as a fallback, never as independent, and provide evidence of what ran.
 
-Review the full change against the base, including staged, unstaged and untracked files. Merge accepted branches one at a time only when authorized, after verifying the intended changes are committed and the worktree is clean. Otherwise preserve the branch and worktree and report integration pending. Never discard uncommitted work. Remove only clean worktrees and their branches after all work stops and the branch is merged or explicitly rejected.
+**Frontend:** Include in every HTML, CSS or React frontend brief and apply to inline edits too, including tiny fixes, existing pages, states, styles, hooks, JSX/TSX and React JS/TS. After each batch of edits, the editor calls the Skill tool with `megapack:pixel-audit`. In Codex load `pixel-audit` directly. If unavailable, inspect the affected render manually. Require evidence and gaps, not just a skill invocation.
 
 ## 6. Review every result
 
 A worker's report is a claim, not a fact.
 
-1. Read the actual diff and files, not just the report.
-2. Hold them to the brief: scope creep, missing pieces, silent assumptions, design drift.
-3. Look for what a careful reviewer catches: edge cases, error paths, broken invariants, regressions next door, verification that was skipped.
-4. Re-run the verification yourself when it's cheap or the report is vague.
-5. Accept or return an exact list of defects to that project's worker for the topic via section 5. Keep design decisions yourself.
+1. Inspect the actual diff against the base, including staged, unstaged and untracked files, relevant code and verification evidence. Check scope, missing pieces, assumptions, design drift, edge cases, errors, invariants and nearby regressions.
+2. Reconcile all projects with the inventory. Compare diffs and evidence against shared criteria and each other. Verify already-compliant claims in the files. Require reasons for adaptations.
+3. Send defects, missing proof and reruns to the same worker; don't redo discovery, fixes, tests or audits yourself. Review the result again. After two return rounds, re-plan or ask the user. Mark unresolved projects blocked, never complete.
 
-Before closing multi-project work, reconcile the subtasks with the original inventory. Compare each actual diff and verification evidence against the shared criteria and across projects. Verify already-compliant claims in the files; require a reason for project-specific adaptations. Fix omissions, inconsistent outcomes or missing proof and recheck. Report any unresolved project as blocked, never as complete.
+## 7. Deliver and close
 
-Two return rounds per task at most; after that, re-plan or ask the user.
+After acceptance, resume the same worker for authorized delivery and cleanup. Name only the permitted steps in the brief. The worker commits only reviewed changes on the assigned branch, verifies the intended commits and clean worktree before merging, then handles any authorized push, deployment and live checks. Serialize merges. Return any changed scope or conflict fixes for review before continuing. Require proof of the actual final state.
 
-## 7. Close
+Without authority, preserve the workspace and report integration pending. Never discard uncommitted work. The worker may remove only its own clean worktree and branch after all work stops and the branch is merged or explicitly rejected.
 
-Tell the user what changed and where, what was verified, what was left out and why, and follow-ups you noticed but didn't touch. One line on which tiers ran; no per-task narration.
+Give one short result: outcome, checks, gaps or blockers. No task-by-task narration.

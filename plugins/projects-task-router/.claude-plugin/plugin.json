@@ -1,7 +1,7 @@
 {
   "name": "projects-task-router",
-  "version": "0.7.1",
-  "description": "Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.",
+  "version": "0.8.0",
+  "description": "Dispatch before exploration. Keep execution with one worker per project and topic on the starting engine, and review the evidence.",
   "author": {
     "name": "Chris Bull",
     "url": "https://github.com/chrisbull"

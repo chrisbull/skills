@@ -55,6 +55,12 @@ class FrontendAudit(unittest.TestCase):
         self.assertIn('projects-task-router', hint)
         self.assertIn('multi-project', hint)
         self.assertIn('project and topic', hint)
+        self.assertIn('projects-task-router:projects-task-router', hint)
+        self.assertRegex(hint, r'(?i)dispatch .*before .*repo')
+        self.assertIn('explicit delegation', hint.lower())
+        self.assertIn('standalone questions', hint.lower())
+        self.assertIn('assigned worker', hint.lower())
+        self.assertRegex(hint.lower(), r'trivial direct edits[^.]*inline verification')
 
     def test_frontend_writes(self):
         for name, data in [

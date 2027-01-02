@@ -59,11 +59,11 @@ Half the pages it fetches come back as boilerplate, cookie banners and nav menus
 
 Max effort on a rename. Low effort on a race condition. Either way you pay for it.
 
-**[projects-task-router](./plugins/projects-task-router/README.md)** tracks a separate subtask per project and reuses a worker for follow-ups on the same project and topic. Codex sessions use Codex workers, including under Claude Code. Claude sessions use these five tiers:
+**[projects-task-router](./plugins/projects-task-router/README.md)** hands off eligible work before exploration. One worker per project and topic handles discovery, setup, changes, checks and, after review, authorized delivery. Codex sessions use Codex workers, including under Claude Code. Claude sessions use these five tiers:
 
 ```
                          ┌──────────────────────────┐
-   your request  ──────▶ │  router: plan · design   │ ──────▶  reviewed, verified result
+   your request  ──────▶ │  router: dispatch first  │ ──────▶  reviewed, verified result
                          │  · review every result   │
                          └────────────┬─────────────┘
           ┌──────────────┬────────────┼──────────────┬──────────────┐
@@ -89,7 +89,7 @@ Design calls and the final say never leave the router, and every worker report g
 Standalone, so you can install or enable one without the rest (`/plugin install <plugin-name>@chrisbull`, after `/plugin marketplace add chrisbull/skills`).
 
 - **[MegaPack](./plugins/megapack/README.md)**: 24 domain guides plus specialist skills, commands, agents and local tools. The skill suggestion hook defaults on; session hints default off.
-- **[projects-task-router](./plugins/projects-task-router/README.md)**: Reuse one worker per project and topic on the starting engine, and check each project's result against shared criteria.
+- **[projects-task-router](./plugins/projects-task-router/README.md)**: Dispatch before exploration. Keep execution with one worker per project and topic on the starting engine, and review the evidence.
 
 ## Run dev locally
 

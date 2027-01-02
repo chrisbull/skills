@@ -1,3 +1,3 @@
 interface:
   display_name: "Projects Task Router"
-  short_description: "Reuse workers by project and topic on the starting engine"
+  short_description: "Dispatch before exploration; reuse one worker per project/topic"
